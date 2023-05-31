@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, StyleSheet, Image, Text, TextInput} from 'react-native';
 
-export function ChessboardSample() {
+export function ChessboardExample() {
   const [username, setUsername] = React.useState('');
 
   return (
