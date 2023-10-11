@@ -15,6 +15,8 @@ export * from "./JSBundleProvider"
 export * from "./RNInstanceRegistry"
 export * from "./TextLayoutManager"
 export * from "./SurfaceHandle"
-export * from "./RNViewManager"
 export * from "./ComponentManager"
+export * from "./ComponentManagerRegistry"
 export * from './EventEmitter'
+export * from './types'
+export * from './TouchTargetHelper'
