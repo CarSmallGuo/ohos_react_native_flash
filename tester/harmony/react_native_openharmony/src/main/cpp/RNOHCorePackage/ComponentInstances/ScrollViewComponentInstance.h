@@ -17,8 +17,8 @@ class ScrollViewComponentInstance
     facebook::react::Tag tag;
     facebook::react::Float offset;
   };
-  ScrollNode m_scrollNode;
-  StackNode m_contentContainerNode;
+  ScrollNodeHHH m_scrollNode;
+  StackNodeKKK m_contentContainerNode;
   StackNode m_scrollContainerNode;
   bool m_horizontal = false;
   facebook::react::Size m_contentSize;
