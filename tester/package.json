@@ -1,6 +1,7 @@
 {
   "name": "react-native-harmony-tester",
   "version": "0.0.1",
+  
   "private": true,
   "scripts": {
     "i": "npm run pack_react_native_harmony && npm run pack_react_native_harmony_sample_package && npm run install:react_native_harmony && npm run install:react_native_harmony_sample_package && npm install",
