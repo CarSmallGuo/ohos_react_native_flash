@@ -1,0 +1,12 @@
+{
+  "module": {
+    "name": "react_native_openharmony",
+    "type": "har",
+    "deviceTypes": [
+      "default"
+    ],
+    "requestPermissions": [
+      {"name": "ohos.permission.INTERNET"}
+    ]
+  }
+}
