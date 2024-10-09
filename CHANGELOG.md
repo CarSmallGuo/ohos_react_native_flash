@@ -1,6 +1,8 @@
 # Changelog
 
 ## 5.0.0.601
+- fixed `Br dev 430 fontcollection lifecycle` ([ab1d03b](https://gitee.com/openharmony-sig/ohos_react_native/commit/ab1d03b4807b80c67599836ceb70c5177d6ecbbe))
+- fixed `Update version number 0.72.32` ([d8724d](https://gitee.com/openharmony-sig/ohos_react_native/commit/ad8724db8b9aa4f96103dbf9eede1c9ccf76d127))
 - fixed `Encodes only Chinese characters` ([7cac71a](https://gitee.com/openharmony-sig/ohos_react_native/commit/7cac71a5576e3bd4dbfedb70b1d8bb8eadcd60e2))
 - fixed `TextInput selection need double click to activate` ([d9e669e](https://gitee.com/openharmony-sig/ohos_react_native/commit/d9e669e62a03487304e0993444eca87d7b2e63c5))
 - fixed `scheduler not released` ([a70a1f8](https://gitee.com/openharmony-sig/ohos_react_native/commit/a70a1f84f85ec82725a724a7fff7d95f30eba460))
