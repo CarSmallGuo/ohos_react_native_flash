@@ -1,3 +1,10 @@
+/*
+ * Copyright (C) 2024. Huawei Technologies Co., Ltd.
+ *
+ * This source code is Licensed under the MIT License found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 import sensor from '@ohos.sensor';
 
 export type ShakeListener = () => void;
