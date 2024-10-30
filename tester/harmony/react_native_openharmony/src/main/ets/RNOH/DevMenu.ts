@@ -1,7 +1,6 @@
 import window from '@ohos.window';
 import { DevToolsController } from './DevToolsController';
 import { RNOHLogger } from './RNOHLogger';
-import { ShakeDetector } from './ShakeDetector';
 import type common from '@ohos.app.ability.common';
 
 
@@ -21,12 +20,10 @@ export class DevMenu {
   private devMenuDialogVisible: boolean = false;
   private devMenuButtons: AlertDialogButtonOptions[] = []
   private logger: RNOHLogger
-  private shakeDetector: ShakeDetector
 
   constructor(private devToolsController: DevToolsController, private uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger) {
     this.logger = logger.clone("DevMenu")
     this.createDevMenuDefaultButtons()
-    this.shakeDetector = new ShakeDetector(this.show.bind(this))
   }
 
   public addMenuItem(title: string): void {
@@ -34,7 +31,7 @@ export class DevMenu {
       value: title,
       action: () => {
         this.devToolsController.emitDidPressMenuItem(title);
-        this.hideDevMenuDialog();
+        this.devMenuDialogVisible = false;
       }
     })
   }
@@ -44,28 +41,28 @@ export class DevMenu {
       value: "Reload",
       action: () => {
         this.devToolsController.reload(undefined)
-        this.hideDevMenuDialog();
+        this.devMenuDialogVisible = false;
       },
     });
     this.devMenuButtons.push({
       value: "Toggle Element Inspector",
       action: () => {
         this.devToolsController.toggleElementInspector()
-        this.hideDevMenuDialog();
+        this.devMenuDialogVisible = false;
       },
     });
     this.devMenuButtons.push({
       value: "Open Debugger",
       action: () => {
         this.devToolsController.openDebugger();
-        this.hideDevMenuDialog();
+        this.devMenuDialogVisible = false;
       }
     });
     this.devMenuButtons.push({
       value: "Open React DevTools",
       action: () => {
         this.devToolsController.openDevTools();
-        this.hideDevMenuDialog();
+        this.devMenuDialogVisible = false;
       }
     });
   }
@@ -85,7 +82,9 @@ export class DevMenu {
           message: "",
           buttons: this.devMenuButtons,
           buttonDirection: DialogButtonDirection.VERTICAL,
-          cancel: this.hideDevMenuDialog.bind(this),
+          cancel: () => {
+            this.devMenuDialogVisible = false;
+          },
         }
         uiContext.showAlertDialog(dialogParams)
         this.devMenuDialogVisible = true;
@@ -93,12 +92,7 @@ export class DevMenu {
       }
     }).catch(() => {
       this.logger.error("DevMenu dialog couldn't be displayed.");
-      this.hideDevMenuDialog();
+      this.devMenuDialogVisible = false;
     })
-  }
-
-  private hideDevMenuDialog() {
-    this.devMenuDialogVisible = false;
-    this.shakeDetector.resetDetector();
   }
 }
