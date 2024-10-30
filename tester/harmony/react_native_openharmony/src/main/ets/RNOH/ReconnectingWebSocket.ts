@@ -1,5 +1,8 @@
-/* Copyright (C) 2024, Huawei Technologies Co., Ltd. All rights reserved.
- * MIT
+/*
+ * Copyright (C) 2024, Huawei Technologies Co., Ltd. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * This file is part of the Huawei Technologies Co., Ltd project.
  */
 
 import webSocket from '@ohos.net.webSocket';
