@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024, Huawei Technologies Co., Ltd. All rights reserved.
+ * Copyright (C) 2024, Huawei Technologies Co. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  *
  * This file is part of the Huawei Technologies Co., Ltd project.
