@@ -1,6 +1,5 @@
-/*
- * Copyright (C) 2024, Huawei Technologies Co., Ltd. All rights reserved.
- * MIT License
+/* Copyright (C) 2024, Huawei Technologies Co., Ltd. All rights reserved.
+ * MIT
  */
 
 import sensor from '@ohos.sensor';
