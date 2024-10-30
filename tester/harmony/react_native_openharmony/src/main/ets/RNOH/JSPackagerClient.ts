@@ -1,7 +1,7 @@
+import webSocket from '@ohos.net.webSocket';
 import { RNOHLogger } from './RNOHLogger';
 import type { DevToolsController } from "./DevToolsController"
 import type { DevMenu } from "./DevMenu"
-import { ReconnectingWebSocket } from './ReconnectingWebSocket';
 
 export interface JSPackagerClientConfig {
   host: string,
@@ -9,7 +9,7 @@ export interface JSPackagerClientConfig {
 }
 
 export class JSPackagerClient {
-  private webSocket: ReconnectingWebSocket;
+  private webSocket: webSocket.WebSocket;
   private logger: RNOHLogger;
 
   constructor(logger: RNOHLogger, private devToolsController: DevToolsController, private devMenu: DevMenu) {
@@ -17,9 +17,13 @@ export class JSPackagerClient {
   }
 
   public connectToMetroMessages(config: JSPackagerClientConfig) {
+    this.webSocket = webSocket.createWebSocket();
     const url = this.buildUrl(config);
-
-    const onMessage = (data) => {
+    this.webSocket.on("message", (err, data) => {
+      if (err) {
+        this.logger.error("Websocket error " + err.message);
+        return;
+      }
       if (typeof data === "string") {
         const message = JSON.parse(data);
         switch (message.method) {
@@ -33,19 +37,21 @@ export class JSPackagerClient {
             this.logger.warn(`Unsupported action: ${message.method}`)
         }
       }
-    }
-
-    const onDisconnected = (err) => {
-      if (err) {
+    })
+    this.webSocket.connect(url, (err, _data) => {
+      if (!err) {
+        this.logger.info("Websocket connected successfully");
+      } else {
         this.logger.error("Websocket connection failed, err: " + JSON.stringify(err));
       }
-    }
-
-    this.webSocket = new ReconnectingWebSocket(url, { onMessage, onDisconnected })
+    });
   }
 
   public async onDestroy() {
-    this.webSocket.close()
+    /**
+     * Closing this websocket creates prevents subsequent loading a bundle from Metro server and connecting this client, when connected using "localhost" url.
+     */
+    // await this.webSocket?.close();
   }
 
   private buildUrl(config: JSPackagerClientConfig): string {
