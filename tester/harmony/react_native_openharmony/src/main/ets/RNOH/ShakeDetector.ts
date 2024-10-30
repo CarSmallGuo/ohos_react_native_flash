@@ -1,8 +1,7 @@
 /*
- * Copyright (C) 2024. Huawei Technologies Co., Ltd.
+ * MIT License
  *
- * This source code is Licensed under the MIT License found in the
- * LICENSE file in the root directory of this source tree.
+ * Copyright (C) 2024. Huawei Technologies Co., Ltd.
  */
 
 import sensor from '@ohos.sensor';
