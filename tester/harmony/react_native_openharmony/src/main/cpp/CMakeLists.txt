@@ -356,7 +356,8 @@ add_react_common_subdir(react/renderer/components/root)
 add_react_common_subdir(react/renderer/components/image)
 # add_react_common_subdir(react/renderer/components/legacyviewmanagerinterop)
 # add_react_common_subdir(react/renderer/componentregistry/native)
-add_react_common_subdir(react/renderer/components/text)
+#add_react_common_subdir(react/renderer/components/text)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/text)
 # add_react_common_subdir(react/renderer/components/unimplementedview)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/rncore)
 add_react_common_subdir(react/renderer/components/modal)
@@ -414,7 +415,7 @@ add_library(rnoh SHARED
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/uv/Async.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/uv/Timer.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/uv/EventLoop.cpp"
-    "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/AccessibilityManagerTurboModule.cpp"
+    "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/AccessibilityInfoTurboModule.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/AlertManagerTurboModule.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/AppearanceTurboModule.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/AppStateTurboModule.cpp"
@@ -457,7 +458,8 @@ add_library(rnoh SHARED
     "${RNOH_CPP_DIR}/RNOH/arkui/NativeNodeApi.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/NativeDialogApi.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/ArkUINodeRegistry.cpp"
-    "${RNOH_CPP_DIR}/RNOH/arkui/XComponentSurface.cpp"
+    "${RNOH_CPP_DIR}/RNOH/arkui/NodeContentHandle.cpp"
+    "${RNOH_CPP_DIR}/RNOH/arkui/ArkUISurface.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/ArkUINode.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/ColumnNode.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/ImageNode.cpp"
