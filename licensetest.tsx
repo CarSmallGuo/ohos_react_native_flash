@@ -1,5 +1,6 @@
 /**
- * @license MIT License
+ * MIT License
+ * 
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  * 
  * This code is licensed under the MIT License.
