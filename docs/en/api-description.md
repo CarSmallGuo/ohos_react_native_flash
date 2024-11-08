@@ -374,7 +374,7 @@ Generally, the `createAndRegisterRNInstance` method in `RNOHCoreContext` is used
 
 When `aboutToDisappear` is executed for `RNApp`, the `destroyAndUnregisterRNInstance` method of `RNOHCoreContext` is called to destroy `RNInstance`.
 
-```typescript
+```javascript
 aboutToDisappear() {
   this.cleanUp()
 }
