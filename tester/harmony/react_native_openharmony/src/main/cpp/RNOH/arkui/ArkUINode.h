@@ -13,7 +13,6 @@
 #include <react/renderer/graphics/Rect.h>
 #include <react/renderer/graphics/Transform.h>
 #include <stdexcept>
-#include "ArkUINodeRegistry.h"
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
 
@@ -27,6 +26,8 @@ enum class ArkuiHitTestMode : int32_t {
   NONE,
 };
 } // namespace
+
+class ArkUINode;
 
 class ArkUINodeDelegate {
  public:
@@ -46,6 +47,8 @@ class ArkUINode {
 
   ArkUINode& operator=(ArkUINode&& other) noexcept;
   ArkUINode(ArkUINode&& other) noexcept;
+
+  using EventArgs = ArkUI_NumberValue[MAX_COMPONENT_EVENT_ARG_NUM];
 
  public:
   using Alignment = ArkUI_Alignment;
@@ -101,6 +104,7 @@ class ArkUINode {
   virtual ArkUINode& setAccessibilityText(
       std::string const& accessibilityLabel);
   virtual ArkUINode& setAccessibilityGroup(bool accessible);
+  virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
   virtual ArkUINode& setId(std::string const& id);
   virtual std::string getId() const;  
   virtual ArkUINode& setOpacity(facebook::react::Float opacity);
@@ -137,11 +141,18 @@ class ArkUINode {
       ArkUI_NodeEventType eventType,
       std::string_view eventString);
 
-  virtual ~ArkUINode();
+  virtual ~ArkUINode() noexcept;
 
  protected:
   void maybeThrow(int32_t status) {
     // TODO: map status to error message, maybe add a new error type
+    static const auto ARKUI_ERROR_CODE_NOT_SUPPORTED_FOR_ARKTS_NODE = 106103;
+    if (status == ARKUI_ERROR_CODE_NOT_SUPPORTED_FOR_ARKTS_NODE) {
+      // This is a quick fix for a problem that has arisen after updating the
+      // ROM and SDK.
+      LOG(WARNING) << "Couldn't set a property on ArkTS node";
+      return;
+    }
     if (status != 0) {
       auto message = std::string("ArkUINode operation failed with status: ") +
           std::to_string(status);
@@ -154,6 +165,22 @@ class ArkUINode {
   void unregisterNodeEvent(ArkUI_NodeEventType eventType);  
   const ArkUI_AttributeItem& getAttribute(
       ArkUI_NodeAttributeType attribute) const;
+
+  void setAttribute(
+      ArkUI_NodeAttributeType attribute,
+      ArkUI_AttributeItem const& item);
+
+  void setAttribute(
+      ArkUI_NodeAttributeType attribute,
+      std::initializer_list<ArkUI_NumberValue> values);
+
+  template <size_t N>
+  void setAttribute(
+      ArkUI_NodeAttributeType attribute,
+      std::array<ArkUI_NumberValue, N> const& values) {
+    ArkUI_AttributeItem item{.value = values.data(), .size = N};
+    setAttribute(attribute, item);
+  }
 
   ArkUI_NodeHandle m_nodeHandle;
 
