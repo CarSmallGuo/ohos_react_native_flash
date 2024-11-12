@@ -343,6 +343,7 @@ void ScrollViewComponentInstance::onScroll() {
 void ScrollViewComponentInstance::onScrollStart() {
   if (m_scrollState == ScrollState::IDLE) {
     m_scrollState = ScrollState::FLING; 
+    m_scrollStartFling = true;
   }
   m_allowNextScrollEvent = false;
 }
@@ -389,7 +390,10 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
     if (scrollState == ScrollState::SCROLL) {
       m_eventEmitter->onScrollBeginDrag(scrollViewMetrics);
     } else if (scrollState == ScrollState::FLING) {
-      m_eventEmitter->onMomentumScrollBegin(scrollViewMetrics);
+      if (!m_scrollStartFling) {
+        m_eventEmitter->onMomentumScrollBegin(scrollViewMetrics);
+      }
+      m_scrollStartFling = false;
     }
   }
   m_scrollState = newScrollState;
