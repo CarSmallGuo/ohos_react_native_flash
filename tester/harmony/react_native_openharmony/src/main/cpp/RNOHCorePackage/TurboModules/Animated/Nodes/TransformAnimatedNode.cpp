@@ -95,8 +95,16 @@ folly::dynamic TransformAnimatedNode::getTransform() const {
       auto& node = m_nodesManager.getValueNodeByTag(animatedConfig.nodeTag);
       value = node.getOutputAsDouble();
       property = animatedConfig.property;
+      float scaleRatioDPI;
+      if(property == "translateX"){
+        scaleRatioDPI = m_nodesManager.getScaleRatioDPI(true);
+        node.setFrameRate(scaleRatioDPI);
+      }else if(property == "translateY"){
+        scaleRatioDPI = m_nodesManager.getScaleRatioDPI(false);
+        node.setFrameRate(scaleRatioDPI);
+      }
     }
-
+        
     transform = applyTransformOperation(transform, property, value);
   }
   return folly::dynamic::array(

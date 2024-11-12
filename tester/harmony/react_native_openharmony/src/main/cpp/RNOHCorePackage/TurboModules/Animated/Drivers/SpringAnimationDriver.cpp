@@ -38,8 +38,8 @@ void SpringAnimationDriver::resetConfig(folly::dynamic const& config) {
   m_hasFinished = m_iterations == 0;
 }
 
-void SpringAnimationDriver::runAnimationStep(uint64_t frameTimeNanos) {
-  int64_t frameTimeMillis = frameTimeNanos / 1e6;
+void SpringAnimationDriver::runAnimationStep(long long timestamp) {
+  int64_t frameTimeMillis = timestamp / 1e6;
   try {
     auto& animatedValue = m_nodesManager.getValueNodeByTag(m_animatedNodeTag);
     if (!m_springStarted) {
