@@ -57,6 +57,8 @@ class ValueAnimatedNode : public AnimatedNode {
   }
     
   void setFrameRate(float scaleRatioDPI) {
+    // NOTE: The formula for converting vp to mm and xp to mm is `1px = (25.4 / DPI) mm` , 
+    // while `1vp = (densityDPI / 160) px`. So here `scaleRatioDPI` refers to `densityDPI / (160 * DPI)`   
     auto currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI;
     if(currentSpeed >= 0 && currentSpeed <= 5) {
       m_frameRate = 30;        

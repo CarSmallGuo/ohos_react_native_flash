@@ -414,8 +414,6 @@ void NativeAnimatedTurboModule::startAnimatingNode(
     react::Tag nodeTag,
     folly::dynamic const& config,
     std::function<void(bool)>&& endCallback) {
-  LOG(WARNING)<<"NativeAnimatedTurboModule::startAnimatingNode config "<<config
-    <<" nodeTag ="<<nodeTag<<" animationId "<<animationId;
   auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
                            endCallback =
                                std::move(endCallback)](bool finished) mutable {

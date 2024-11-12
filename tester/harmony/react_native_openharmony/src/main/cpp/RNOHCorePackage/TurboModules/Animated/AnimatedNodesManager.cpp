@@ -298,7 +298,6 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long timestamp) {
     m_animationById.at(animationId)->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
-  LOG(INFO)<<"AnimatedNodesManager::runUpdates frameRateFn= "<<frameRateFn;  
   if (m_animationById.empty()) {
     m_scheduleFinished();
     m_isRunningAnimations = false;
