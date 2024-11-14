@@ -63,10 +63,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
             [otherMutation, this](MountingManager::Shared 
         const& mountingManager) {
               mountingManager->didMount(otherMutation);
-              auto preAllocationBuffer = m_preAllocationBuffer.lock();
-              if(preAllocationBuffer){
-                  preAllocationBuffer->clearPreallocatedViews();
-              }
+              mountingManager->clearPreallocatedViews();
             });
         logTransactionTelemetryMarkers(transaction);
       });
@@ -114,6 +111,18 @@ void SchedulerDelegate::logTransactionTelemetryMarkers(
       HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_LAYOUT_END,
       "",
       layoutEndTime);
+}
+
+void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
+    SurfaceId /*surfaceId*/,
+    const ShadowNode& shadowNode) {
+  facebook::react::SystraceSection s(
+      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
+  auto preallocationRequestQueue = m_weakPreallocationRequestQueue.lock();
+  if (preallocationRequestQueue == nullptr) {
+    return;
+  }
+  preallocationRequestQueue->push(ShadowView{shadowNode});
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(

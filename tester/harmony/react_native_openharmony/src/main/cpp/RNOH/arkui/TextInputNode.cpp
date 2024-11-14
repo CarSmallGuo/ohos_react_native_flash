@@ -22,8 +22,7 @@ TextInputNode::TextInputNode()
     : TextInputNodeBase(ArkUI_NodeType::ARKUI_NODE_TEXT_INPUT),
       m_textInputNodeDelegate(nullptr) {
   for (auto eventType : TEXT_INPUT_NODE_EVENT_TYPES) {
-    maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
-        m_nodeHandle, eventType, eventType, this));
+    registerNodeEvent(eventType);
   }
 
   ArkUI_NumberValue value = {.i32 = 1};
@@ -34,7 +33,7 @@ TextInputNode::TextInputNode()
 
 TextInputNode::~TextInputNode() {
   for (auto eventType : TEXT_INPUT_NODE_EVENT_TYPES) {
-    NativeNodeApi::getInstance()->unregisterNodeEvent(m_nodeHandle, eventType);
+    unregisterNodeEvent(eventType);
   }
 }
 
@@ -155,6 +154,11 @@ void TextInputNode::setCaretHidden(bool hidden) {
     ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
         m_nodeHandle, NODE_TEXT_INPUT_CARET_STYLE, &item));
+
+    value = {.u32 = 0};
+    item = {&value, sizeof(ArkUI_NumberValue)};
+    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_CARET_COLOR, &item));
   } else {
     ArkUI_NumberValue value = {.f32 = 2};  //The default width of the cursor in ArkUI is 2 vp
     ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};

@@ -10,7 +10,7 @@ import type { HttpClient } from '../HttpClient/HttpClient';
 import type { RNOHLogger } from './RNOHLogger';
 import type { WorkerRNInstance } from './WorkerRNInstance';
 import type { DevToolsController } from './DevToolsController';
-import type { DisplayMetrics, DevMenu } from './types';
+import type { DisplayMetrics, DevMenu, InternalDevMenu } from './types';
 import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
 
@@ -31,7 +31,7 @@ type RNOHCoreContextDependencies = {
   isDebugModeEnabled: boolean;
   defaultBackPressHandler: () => void;
   devToolsController: DevToolsController;
-  devMenu: DevMenu;
+  devMenu: InternalDevMenu;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
 };
@@ -148,6 +148,15 @@ export class RNOHCoreContext {
   }
 }
 
+/**
+ * @internal
+ */
+export class InternalRNOHCoreContext extends RNOHCoreContext {
+  onDestroy() {
+    this._rnohCoreContextDeps.devMenu.onDestroy()
+  }
+}
+
 type RNOHContextDependencies = {
   rnInstance: RNInstance;
   rnohCoreContextDependencies: RNOHCoreContextDependencies;
@@ -251,6 +260,8 @@ export interface AnyThreadRNInstance extends Partial<RNInstance> {
   getTurboModule<T>(name: string): T;
 
   getAssetsDest(): string;
+
+  getInitialBundleUrl(): string | undefined
 }
 
 /**

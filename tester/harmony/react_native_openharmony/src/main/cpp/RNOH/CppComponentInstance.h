@@ -434,10 +434,16 @@ class CppComponentInstance : public ComponentInstance,
 
     if (!old) {
       if (static_cast<int32_t>(props->accessible) != 0) {
-        this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+          ArkUI_AccessibilityMode mode = props->accessible
+              ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
+              : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
+          this->getLocalRootArkUINode().setAccessibilityMode(mode);
       }
     } else if (props->accessible != old->accessible) {
-      this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+        ArkUI_AccessibilityMode mode = props->accessible
+            ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
+            : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
+        this->getLocalRootArkUINode().setAccessibilityMode(mode);
     } else {
       // Do nothing here.
     }
@@ -458,6 +464,14 @@ class CppComponentInstance : public ComponentInstance,
       markBoundingBoxAsDirty();
     } else {
       // Do nothing here.
+    }
+
+    auto rawProps = ViewRawProps::getFromDynamic(props->rawProps);
+    if (m_rawProps.needsOffscreenAlphaCompositing !=
+        rawProps.needsOffscreenAlphaCompositing) {
+      m_rawProps.needsOffscreenAlphaCompositing =
+          rawProps.needsOffscreenAlphaCompositing;
+      this->getLocalRootArkUINode().setRenderGroup(m_rawProps.needsOffscreenAlphaCompositing);
     }
 
     this->getLocalRootArkUINode().setId(getIdFromProps(props));
@@ -601,12 +615,13 @@ class CppComponentInstance : public ComponentInstance,
   }
 
   struct ViewRawProps {
-    std::optional<bool> needsOffscreenAlphaCompositing;
+    bool needsOffscreenAlphaCompositing = false;
     std::optional<bool> shouldRasterizeIOS;
     static ViewRawProps getFromDynamic(folly::dynamic value) {
-      auto needsOffscreenAlphaCompositing = (value.count("needsOffscreenAlphaCompositing") > 0)
-        ? std::optional(value["needsOffscreenAlphaCompositing"].asBool())
-        : std::nullopt;
+      auto needsOffscreenAlphaCompositing =
+          (value.count("needsOffscreenAlphaCompositing") > 0)
+          ? value["needsOffscreenAlphaCompositing"].asBool()
+          : false;
 
       auto shouldRasterizeIOS = (value.count("shouldRasterizeIOS") > 0)
         ? std::optional(value["shouldRasterizeIOS"].asBool())
