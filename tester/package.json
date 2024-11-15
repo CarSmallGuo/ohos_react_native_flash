@@ -13,7 +13,7 @@
     "pack_react_native_harmony": "cd ../react-native-harmony && npm pack && cd ../tester",
     "pack_react_native_harmony_sample_package": "cd ../react-native-harmony-sample-package && npm run codegen-lib && npm pack && cd ../tester",
     "dev:codegen": "npm run reinstall:react_native_harmony_sample_package && npm run install:local-cli && npm run codegen -- --debug",
-    "install:local-cli": "cd ../react-native-harmony-cli && npm pack && cd ../tester && npm i ../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.26.tgz",
+    "install:local-cli": "cd ../react-native-harmony-cli && npm pack && cd ../tester && npm i ../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.28.tgz",
     "dev:rn": "npm i && npm run dev",
     "dev": "npm run codegen && react-native bundle-harmony --dev --minify=false",
     "prod": "npm run codegen && react-native bundle-harmony --dev=false --minify=true",
@@ -39,6 +39,8 @@
   },
   "dependencies": {
     "@gorhom/portal": "^1.0.14",
+    "@react-native-ohos/react-native-linear-gradient": "^3.0.1-rc.1",
+    "@rnoh/react-native-harmony-gesture-handler": "file:rnoh-react-native-harmony-gesture-handler-2.20.0.tgz",
     "chai": "4.3.7",
     "d3-scale-chromatic": "^3.0.0",
     "react": "18.2.0",
