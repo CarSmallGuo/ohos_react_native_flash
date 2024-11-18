@@ -201,7 +201,7 @@ export interface RNInstance {
   /**
    * Used by RNSurface. It creates a surface somewhere in React Native.
    */
-  createSurface(appKey: string): SurfaceHandle;
+  createSurface(appKey: string, isSupportEventTransparent: boolean): SurfaceHandle;
 
   /**
    * Sets (Right-To-Left) mode in all surfaces.
@@ -818,11 +818,11 @@ export class RNInstanceImpl implements RNInstance {
     return this.turboModuleProvider.getModule(name) as T;
   }
 
-  public createSurface(appKey: string): SurfaceHandle {
+  public createSurface(appKey: string, isSupportEventTransparent: boolean): SurfaceHandle {
     const stopTracing = this.logger.clone("createSurface").startTracing()
     const tag = this.getNextSurfaceTag();
     const result = new SurfaceHandle(this, tag, appKey, this.defaultProps, this.napiBridge,
-      (handle) => this.surfaceHandles.delete(handle));
+      (handle) => this.surfaceHandles.delete(handle), isSupportEventTransparent);
     this.surfaceHandles.add(result)
     stopTracing()
     return result

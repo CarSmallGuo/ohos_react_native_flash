@@ -31,7 +31,8 @@ class ArkUISurface
       ArkTSMessageHub::Shared arkTSMessageHub,
       facebook::react::SurfaceId surfaceId,
       int rnInstanceId,
-      std::string const& appKey);
+      std::string const& appKey,
+      bool isSupportEventTransparent);
 
   ArkUISurface(ArkUISurface const& other) = delete;
   ArkUISurface& operator=(ArkUISurface const& other) = delete;
@@ -91,6 +92,7 @@ class ArkUISurface
   ThreadGuard m_threadGuard{};
   TaskExecutor::Shared m_taskExecutor;
   std::unique_ptr<UIInputEventHandler> m_touchEventHandler;
+  bool m_isSupportEventTransparent;
 };
 
 } // namespace rnoh

@@ -267,11 +267,13 @@ export class NapiBridge {
     instanceId: number,
     surfaceTag: number,
     appKey: string,
+    isSupportEventTransparent: boolean
   ) {
     this.libRNOHApp?.createSurface(
       instanceId,
       surfaceTag,
       appKey,
+      isSupportEventTransparent
     );
   }
 

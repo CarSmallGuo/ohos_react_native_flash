@@ -34,6 +34,7 @@ export interface SurfaceConfig1 extends SurfaceConfig {
 export interface SurfaceConfig2 extends SurfaceConfig {
   appKey: string,
   initialProps: SurfaceProps,
+  isSupportEventTransparent: boolean,
 }
 
 interface RootComponentDimensionsChangedPayload {
@@ -103,6 +104,7 @@ export struct RNSurface {
   private initialProps!: SurfaceProps;
   private logger!: RNOHLogger
   private rootViewNodeContent: NodeContent = new NodeContent();
+  private isSupportEventTransparent: boolean = false;
 
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
@@ -122,7 +124,8 @@ export struct RNSurface {
       this.surfaceHandle = (this.surfaceConfig as SurfaceConfig1).surfaceHandle;
       this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
     } else {
-      this.surfaceHandle = this.ctx.rnInstance.createSurface((this.surfaceConfig as SurfaceConfig2).appKey);
+      this.isSupportEventTransparent = (this.surfaceConfig as SurfaceConfig2).isSupportEventTransparent ?? false;
+      this.surfaceHandle = this.ctx.rnInstance.createSurface((this.surfaceConfig as SurfaceConfig2).appKey, this.isSupportEventTransparent);
       this.initialProps = (this.surfaceConfig as SurfaceConfig2).initialProps;
       this.shouldStartSurface = true;
       this.shouldStopSurface = true;

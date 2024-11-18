@@ -410,7 +410,7 @@ static napi_value measureSurface(napi_env env, napi_callback_info info) {
 static napi_value createSurface(napi_env env, napi_callback_info info) {
   ArkJS arkJs(env);
   try {
-    auto args = arkJs.getCallbackArgs(info, 3);
+    auto args = arkJs.getCallbackArgs(info, 4);
     size_t instanceId = arkJs.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -419,7 +419,8 @@ static napi_value createSurface(napi_env env, napi_callback_info info) {
     facebook::react::Tag surfaceId = arkJs.getDouble(args[1]);
     DLOG(INFO) << "createSurface: surfaceId=" << surfaceId;
     auto appKey = arkJs.getString(args[2]);
-    rnInstance->createSurface(surfaceId, appKey);
+    auto isSupportEventTransparent = arkJs.getBoolean(args[3]);
+    rnInstance->createSurface(surfaceId, appKey, isSupportEventTransparent);
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
   }

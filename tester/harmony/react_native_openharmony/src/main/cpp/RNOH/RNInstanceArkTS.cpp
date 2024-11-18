@@ -187,7 +187,8 @@ void RNInstanceArkTS::loadScript(
 
 void rnoh::RNInstanceArkTS::createSurface(
     react::Tag surfaceId,
-    std::string const& appKey) {
+    std::string const& appKey,
+    bool isSupportEventTransparent) {
   taskExecutor->runTask(TaskThread::JS, [this, surfaceId, appKey] {
     if (surfaceHandlers.count(surfaceId)) {
       LOG(ERROR) << "createSurface: Surface with surface id " << surfaceId

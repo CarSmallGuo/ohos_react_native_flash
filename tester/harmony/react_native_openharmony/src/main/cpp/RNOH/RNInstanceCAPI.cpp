@@ -426,7 +426,8 @@ TurboModule::Shared RNInstanceCAPI::getTurboModule(const std::string& name) {
 
 void RNInstanceCAPI::createSurface(
     facebook::react::Tag surfaceId,
-    std::string const& moduleName) {
+    std::string const& moduleName,
+    bool isSupportEventTransparent) {
   DLOG(INFO) << "RNInstanceCAPI::createSurface";
   m_surfaceById.emplace(
       surfaceId,
@@ -438,7 +439,8 @@ void RNInstanceCAPI::createSurface(
           m_arkTSMessageHub,
           surfaceId,
           m_id,
-          moduleName));
+          moduleName,
+          isSupportEventTransparent));
 }
 
 void RNInstanceCAPI::updateSurfaceConstraints(
