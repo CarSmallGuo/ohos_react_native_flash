@@ -28,7 +28,7 @@ class ModalHostTouchHandler : public UIInputEventHandler {
 
   void onTouchEvent(ArkUI_UIInputEvent* event) override {
     m_touchEventDispatcher.dispatchTouchEvent(
-        event, m_rootView->shared_from_this(), false);
+        event, m_rootView->shared_from_this());
   }
 };
 
