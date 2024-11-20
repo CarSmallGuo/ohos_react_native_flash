@@ -197,11 +197,14 @@ void AnimatedNodesManager::setScaleRatioDPI(float xDPI, float yDPI, float densit
   m_densityDpi = densityDpi;
 }
 
-float AnimatedNodesManager::getScaleRatioDPI(bool isTranslateX){
-  if(isTranslateX){
+float AnimatedNodesManager::getScaleRatioDPI(Transform_Operation operation){
+  if(operation == rnoh::Transform_Operation::TRANSLATE_X){
     return m_scaleRatioDPIx;
   }
-  return m_scaleRatioDPIy;
+  if(operation == rnoh::Transform_Operation::TRANSLATE_Y){
+    return m_scaleRatioDPIy;    
+  }
+  return 0;
 }
 
 void AnimatedNodesManager::updateScaleRatioDPI(float densityDpi){
@@ -303,6 +306,7 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long timestamp) {
     m_isRunningAnimations = false;
   } else {
     m_isRunningAnimations = true;
+    LOG(INFO)<<"wxjer  frameRateFn "<<frameRateFn;
     m_scheduleUpdateFn(frameRateFn);
   }
   return propUpdatesList;

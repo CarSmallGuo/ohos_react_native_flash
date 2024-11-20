@@ -15,8 +15,7 @@ namespace rnoh {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
-      public std::enable_shared_from_this<NativeAnimatedTurboModule>,
-      public ArkTSMessageHub::Observer {
+      public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
 
@@ -113,10 +112,27 @@ class NativeAnimatedTurboModule
       std::string const& eventName,
       folly::dynamic payload);
     
- protected:
-  void onMessageReceived(ArkTSMessage const& message) override;
+  void onConfigureUpdate(folly::dynamic const& payload);
     
  private:
+  using Weak = std::weak_ptr<NativeAnimatedTurboModule>;
+    /**
+   * @thread: MAIN
+   * This class listens for lifecycle events and pauses/resumes animation.
+   */
+  class LifecycleObserver : public ArkTSMessageHub::Observer {
+   public:
+    LifecycleObserver(
+        Weak nativeAnimatedTurboModule,
+        ArkTSMessageHub::Shared const& messageHub)
+        : ArkTSMessageHub::Observer(messageHub),
+          m_nativeAnimatedTurboModule(nativeAnimatedTurboModule) {}
+    void onMessageReceived(ArkTSMessage const& message) override;
+
+   private:
+    Weak m_nativeAnimatedTurboModule;
+  };
+    
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
   }
@@ -126,7 +142,9 @@ class NativeAnimatedTurboModule
   // until the first animated event is registered.
   void initializeEventListener();
    
-  int m_currentFrameRate = 0;  
+  uint64_t m_currentFrameRate = 0;
+  bool isForeground{true};
+  std::shared_ptr<LifecycleObserver> m_lifecycleObserver = nullptr;
   OH_DisplaySoloist * m_nativeDisplaySoloist = nullptr;
   std::atomic<bool> m_isRegister;
   AnimatedNodesManager m_animatedNodesManager;

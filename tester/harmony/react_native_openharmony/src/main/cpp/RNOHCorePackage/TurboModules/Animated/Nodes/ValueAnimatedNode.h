@@ -7,6 +7,19 @@
 
 namespace rnoh {
 
+typedef enum {
+  TRANSLATE_X,
+  TRANSLATE_Y,
+  SCALE,
+  SCALE_X,
+  SCALE_Y,
+  ROTATE,
+  ROTATE_X,
+  ROTATE_Y,
+  ROTATE_Z,
+  PERSPECTIVE
+} Transform_Operation;
+
 class ValueAnimatedNode : public AnimatedNode {
  public:
   using AnimatedNodeValueListener = std::function<void(double)>;
@@ -58,13 +71,14 @@ class ValueAnimatedNode : public AnimatedNode {
     
   void setFrameRate(float scaleRatioDPI) {
     // NOTE: The formula for converting vp to mm and xp to mm is `1px = (25.4 / DPI) mm` , 
-    // while `1vp = (densityDPI / 160) px`. So here `scaleRatioDPI` refers to `densityDPI / (160 * DPI)`   
-    auto currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI;
+    // while `1vp = (densityDPI / 160) px`. So here `scaleRatioDPI` refers to 
+    // `densityDPI / (160 * DPI)`, and the unit is `mm/s`, multiply by `1e3`.   
+    auto currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI * 1e3;
     if(currentSpeed >= 0 && currentSpeed <= 5) {
       m_frameRate = 30;        
-    }else if(currentSpeed > 5 && currentSpeed <= 33) {
+    }else if(currentSpeed > 5 && currentSpeed <= 22) {
       m_frameRate = 60;        
-    }else if(currentSpeed > 33 && currentSpeed <= 77) {
+    }else if(currentSpeed > 22 && currentSpeed <= 77) {
       m_frameRate = 90;        
     }else {
       m_frameRate = 120;
@@ -117,7 +131,7 @@ class ValueAnimatedNode : public AnimatedNode {
  protected:
   folly::dynamic m_value;
   double m_frameSpeed = 0.0;
-  uint32_t m_frameRate = 0;
+  uint32_t m_frameRate = 60;
   double m_offset = 0.0;
   std::optional<AnimatedNodeValueListener> m_valueListener;
 };

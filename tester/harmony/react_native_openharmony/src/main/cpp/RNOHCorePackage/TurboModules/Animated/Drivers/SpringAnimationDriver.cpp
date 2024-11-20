@@ -55,6 +55,7 @@ void SpringAnimationDriver::runAnimationStep(long long timestamp) {
     advance((frameTimeMillis - m_lastTime) / 1000.0);
     m_lastTime = frameTimeMillis;
     animatedValue.setValue(m_position);
+    animatedValue.setFrameSpeed(std::abs(m_velocity));    
     if (isAtRest()) {
       if (m_iterations == -1 || m_currentLoop < m_iterations) {
         // reset animation for the next loop

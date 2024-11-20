@@ -52,27 +52,27 @@ void FrameBasedAnimationDriver::runAnimationStep(long long timestamp) {
         m_fromValue = animatedValue.getValueAsDouble();
       }
     }
-  auto timeFromStart = timestamp - m_startTimeNanos;
-  double timeFromStartMillis = timeFromStart / 1e6;
-  auto frameIndex =
+    auto timeFromStart = timestamp - m_startTimeNanos;
+    double timeFromStartMillis = timeFromStart / 1e6;
+    auto frameIndex =
         static_cast<uint64_t>((timeFromStartMillis) / FRAME_TIME_MILLIS);
-  double nextValue;
-  double frameSpeed;
-  if (frameIndex >= m_frames.size() - 1) {
-    if(!m_speeds.empty()){
-      frameSpeed =  m_speeds.back() * 1e3 * abs(m_toValue - m_fromValue);              
-    }
-    nextValue = m_toValue;
-    if (m_iterations == -1 || m_currentLoop < m_iterations) {
-      m_startTimeNanos = 0;
-      m_currentLoop++;
-    } else {
-      m_hasFinished = true;
-    }
+    double nextValue;
+    double frameSpeed;
+    if (frameIndex >= m_frames.size() - 1) {
+      if(!m_speeds.empty()){
+        frameSpeed =  m_speeds.back() * abs(m_toValue - m_fromValue);              
+      }
+      nextValue = m_toValue;
+      if (m_iterations == -1 || m_currentLoop < m_iterations) {
+        m_startTimeNanos = 0;
+        m_currentLoop++;
+      } else {
+        m_hasFinished = true;
+      }
   } else {
     double timeStartMillis = frameIndex * FRAME_TIME_MILLIS;
     double distanceStart = m_frames[frameIndex];
-    frameSpeed = m_speeds[frameIndex]* 1e3 * abs(m_toValue - m_fromValue);
+    frameSpeed = m_speeds[frameIndex] * abs(m_toValue - m_fromValue);
     nextValue =
           m_fromValue + (m_toValue - m_fromValue) * (distanceStart + (timeFromStartMillis - timeStartMillis) * m_speeds[frameIndex]);
   }

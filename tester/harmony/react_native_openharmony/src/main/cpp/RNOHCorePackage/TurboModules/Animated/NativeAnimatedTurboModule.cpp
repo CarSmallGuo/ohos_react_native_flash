@@ -248,9 +248,9 @@ jsi::Value removeAnimatedEventFromView(
 NativeAnimatedTurboModule::NativeAnimatedTurboModule(
     const ArkTSTurboModule::Context ctx,
     const std::string name)
-    : rnoh::ArkTSTurboModule(ctx, name), ArkTSMessageHub::Observer(this->m_ctx.arkTSMessageHub),
+    : rnoh::ArkTSTurboModule(ctx, name),
         m_nativeDisplaySoloist(OH_DisplaySoloist_Create(false)),
-            m_isRegister(false), m_animatedNodesManager([this](int frameRate){
+            m_isRegister(false), m_animatedNodesManager([this](int frameRate) {
                 if(frameRate != m_currentFrameRate){
                   DisplaySoloist_ExpectedRateRange range = {0, 120, frameRate};
                   auto ret = OH_DisplaySoloist_SetExpectedFrameRateRange(m_nativeDisplaySoloist, &range);
@@ -261,7 +261,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
                   m_currentFrameRate = frameRate;
                 }
               }, [this](){
-                if(m_isRegister.load()){
+                if(m_isRegister.load()) {
                   auto ret = OH_DisplaySoloist_Stop(m_nativeDisplaySoloist);
                    if(ret != 0){
                      LOG(ERROR)<<"OH_DisplaySoloist_Stop failed";
@@ -270,7 +270,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
                   m_isRegister.store(false);
                 }
               }, [this](){
-                 if(!m_isRegister.load()){
+                 if(!m_isRegister.load()) {
                    auto  ret = OH_DisplaySoloist_Start(m_nativeDisplaySoloist, [](long long timestamp, 
                         long long targetTimestamp, void *data) {
                      NativeAnimatedTurboModule *nativeAnimatedTM = 
@@ -313,10 +313,31 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::startListeningToAnimatedNodeValue}},
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
-  auto rnInstance = std::dynamic_pointer_cast<RNInstanceCAPI>(this->m_ctx.instance.lock());
-  float xDPI, yDPI, densityDpi;
-  rnInstance->getScaleDPI(xDPI, yDPI, densityDpi);
-  this->m_animatedNodesManager.setScaleRatioDPI(xDPI, yDPI, densityDpi);
+  m_ctx.taskExecutor->runTask(
+    TaskThread::MAIN, [weakInstance = m_ctx.instance] {
+      auto rnInstance = weakInstance.lock();
+      if (!rnInstance) {
+          return;
+      }
+      // since this task is scheduled from `NativeAnimatedTurboModule` constructor,
+      // we cannot capture `weak_from_this()` into the task, and must use
+     // RNInstance to get the TurboModule instead
+    auto self = rnInstance->getTurboModule<NativeAnimatedTurboModule>("NativeAnimatedTurboModule");
+    if (!self) {
+      return;
+    }
+    if (self->m_lifecycleObserver) {
+      return;
+    }
+    auto messageHub = self->m_ctx.arkTSMessageHub;
+    self->m_lifecycleObserver = std::make_shared<LifecycleObserver>(
+        self->weak_from_this(), messageHub);
+    float xDPI, yDPI, densityDpi;
+    auto rnInstanceCAPI =
+            std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
+    rnInstanceCAPI->getScaleDPI(xDPI, yDPI, densityDpi);
+    self->m_animatedNodesManager.setScaleRatioDPI(xDPI, yDPI, densityDpi);
+  });
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
@@ -332,20 +353,6 @@ NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
     if(ret != 0){
       LOG(ERROR)<<"OH_DisplaySoloist_Destroy failed, it will cause memory leak";
     }     
-  }
-}
-
-void NativeAnimatedTurboModule::onMessageReceived(const ArkTSMessage& message){
-  if( message.name == "CONFIGURATION_UPDATE"){
-    if(message.payload.isNull()){
-      return;
-    }
-    folly::dynamic screenPhysicalPixels = message.payload["screenPhysicalPixels"];
-    if(screenPhysicalPixels.isNull() || !screenPhysicalPixels["densityDpi"].isDouble()){
-      return;
-    }
-    float densityDpi = screenPhysicalPixels["densityDpi"].asDouble();
-    m_animatedNodesManager.updateScaleRatioDPI(densityDpi);
   }
 }
 
@@ -369,6 +376,30 @@ double NativeAnimatedTurboModule::getValue(react::Tag tag) {
   auto output = m_animatedNodesManager.getNodeOutput(tag);
   RNOH_ASSERT(output.isDouble());
   return output.asDouble();
+}
+
+void NativeAnimatedTurboModule::onConfigureUpdate(folly::dynamic const& payload) {
+  if(payload.isNull()){
+    return;
+  }
+  folly::dynamic screenPhysicalPixels = payload["screenPhysicalPixels"];
+  if(screenPhysicalPixels.isNull() || !screenPhysicalPixels["densityDpi"].isDouble()){
+    return;
+  }
+  float densityDpi = screenPhysicalPixels["densityDpi"].asDouble();
+  m_animatedNodesManager.updateScaleRatioDPI(densityDpi);
+}
+
+void NativeAnimatedTurboModule::LifecycleObserver::onMessageReceived(
+    ArkTSMessage const& message) {
+  auto nativeAnimatedTurboModule = m_nativeAnimatedTurboModule.lock();
+  if (!nativeAnimatedTurboModule) {
+    return;
+  }
+
+  if( message.name == "CONFIGURATION_UPDATE"){
+    nativeAnimatedTurboModule->onConfigureUpdate(message.payload);
+  }
 }
 
 void NativeAnimatedTurboModule::startListeningToAnimatedNodeValue(
@@ -502,6 +533,7 @@ void NativeAnimatedTurboModule::addListener(const std::string& eventName) {}
 void NativeAnimatedTurboModule::removeListeners(double count) {}
 
 void NativeAnimatedTurboModule::runUpdates(long long timestamp) {
+  //react::SystraceSection s("NativeAnimatedTurboModule::runUpdates");
   ArkJS arkJs(m_ctx.env);
   auto lock = this->acquireLock();
   try {

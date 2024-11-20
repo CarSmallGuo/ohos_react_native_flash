@@ -63,7 +63,7 @@ class AnimatedNodesManager {
   void extractOffset(facebook::react::Tag tag);
     
   void setScaleRatioDPI(float xDPI, float yDPI, float densityDpi);
-  float getScaleRatioDPI(bool isTranslateX);
+  float getScaleRatioDPI(Transform_Operation operation);
   void updateScaleRatioDPI(float densityDpi);
 
   folly::dynamic getNodeOutput(facebook::react::Tag tag);
