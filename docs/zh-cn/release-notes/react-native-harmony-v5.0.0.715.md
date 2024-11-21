@@ -60,3 +60,15 @@ RNOH 5.0.0.715及以上版本，Codegen代码能生成在配置文件的lib中�
 import {RNOHCorePackage} from '@rnoh/react-native-openharmony/src/ets/RNOHCorePackage/Package'
 ```
 
+### 支持Metro局域网内远程调试
+
+RNOH 5.0.0.803及以上版本，支持Metro局域网内远程调试。
+该功能需要允许应用读取加速度传感器的数据，可以在module.json5内配置该权限
+```json5
+"requestPermissions": [
+    {
+        "name": "ohos.permission.ACCELEROMETER"
+    },
+]
+```
+想详细了解如何开启远程调试，可以参考[调试调测](../调试调测.md)。
