@@ -84,40 +84,40 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
 #endif
   LogSink::initializeLogging();
   auto logVerbosityLevel = 0;
- 
+
 #ifdef LOG_VERBOSITY_LEVEL
-    FLAGS_v = LOG_VERBOSITY_LEVEL;
-    logVerbosityLevel = LOG_VERBOSITY_LEVEL;
+  FLAGS_v = LOG_VERBOSITY_LEVEL;
+  logVerbosityLevel = LOG_VERBOSITY_LEVEL;
 #endif
   DLOG(INFO) << "onInit (LOG_VERBOSITY_LEVEL=" << logVerbosityLevel << ")";
   ArkJS arkJs(env);
   auto args = arkJs.getCallbackArgs(info, 1);
-    nextEnvId++;
+  nextEnvId++;
   auto shouldClearRNInstances = arkJs.getBoolean(args[0]);
-    if (shouldClearRNInstances) {
-      /**
-       * This CPP code can survive closing an app. The app can be closed before
-       * removing all RNInstances. As a workaround, all rnInstances are removed
-       * on the start.
-       */
-      CLEANUP_RUNNER->runAsyncTask([] {
-        decltype(RN_INSTANCE_BY_ID) instances;
-        {
-          std::lock_guard<std::mutex> lock(RN_INSTANCE_BY_ID_MTX);
-          std::swap(RN_INSTANCE_BY_ID, instances);
-        }
-        instances.clear();
-      });
-      ARK_TS_BRIDGE_BY_ENV_ID.clear();
-    }
-    auto isDebugModeEnabled = false;
+  if (shouldClearRNInstances) {
+    /**
+     * This CPP code can survive closing an app. The app can be closed before
+     * removing all RNInstances. As a workaround, all rnInstances are removed
+     * on the start.
+     */
+    CLEANUP_RUNNER->runAsyncTask([] {
+      decltype(RN_INSTANCE_BY_ID) instances;
+      {
+        std::lock_guard<std::mutex> lock(RN_INSTANCE_BY_ID_MTX);
+        std::swap(RN_INSTANCE_BY_ID, instances);
+      }
+      instances.clear();
+    });
+    ARK_TS_BRIDGE_BY_ENV_ID.clear();
+  }
+  auto isDebugModeEnabled = false;
 #ifdef REACT_NATIVE_DEBUG
   isDebugModeEnabled = true;
 #endif
-    return arkJs.createObjectBuilder()
-        .addProperty("isDebugModeEnabled", isDebugModeEnabled)
-        .addProperty("envId", nextEnvId)
-        .build();
+  return arkJs.createObjectBuilder()
+      .addProperty("isDebugModeEnabled", isDebugModeEnabled)
+      .addProperty("envId", nextEnvId)
+      .build();
 }
 
 napi_value initializeArkTSBridge(napi_env env, napi_callback_info info) {
@@ -172,9 +172,7 @@ static napi_value getNextRNInstanceId(
   }
 }
 
-static napi_value onCreateRNInstance(
-    napi_env env,
-    napi_callback_info info) {
+static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
   ArkJS arkJs(env);
   try {
     DLOG(INFO) << "createReactNativeInstance";
@@ -201,12 +199,10 @@ static napi_value onCreateRNInstance(
     auto arkTsComponentNamesDynamic = arkJs.getDynamic(args[11]);
     std::unordered_set<std::string> arkTsComponentNames = {};
     for (size_t i = 0; i < arkTsComponentNamesDynamic.size(); ++i) {
-        arkTsComponentNames.emplace(arkTsComponentNamesDynamic[i].asString());
+      arkTsComponentNames.emplace(arkTsComponentNamesDynamic[i].asString());
     }
-    auto fontPathByFontFamilyEntries =
-        arkJs.getObjectProperties(args[12]);
-    std::unordered_map<std::string, std::string>
-        fontPathByFontFamily;
+    auto fontPathByFontFamilyEntries = arkJs.getObjectProperties(args[12]);
+    std::unordered_map<std::string, std::string> fontPathByFontFamily;
     for (auto& [fontFamily, fontPathRelativeToRawfileDir] :
          fontPathByFontFamilyEntries) {
       fontPathByFontFamily.emplace(
@@ -296,9 +292,7 @@ static napi_value onCreateRNInstance(
   return arkJs.getUndefined();
 }
 
-static napi_value onDestroyRNInstance(
-    napi_env env,
-    napi_callback_info info) {
+static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
   DLOG(INFO) << "destroyReactNativeInstance";
   ArkJS arkJs(env);
   try {
@@ -620,7 +614,7 @@ static napi_value onArkTSMessage(napi_env env, napi_callback_info info) {
     if (!rnInstance) {
       return arkJs.getUndefined();
     }
-	std::weak_ptr<RNInstanceInternal> weakRNInstance = rnInstance;
+    std::weak_ptr<RNInstanceInternal> weakRNInstance = rnInstance;
     auto taskExecutor = rnInstance->getTaskExecutor();
     if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
       rnInstance->handleArkTSMessage(messageName, messagePayload);
@@ -640,7 +634,6 @@ static napi_value onArkTSMessage(napi_env env, napi_callback_info info) {
 
   return arkJs.getUndefined();
 }
-
 
 static napi_value attachRootView(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
@@ -684,8 +677,7 @@ static napi_value detachRootView(napi_env env, napi_callback_info info) {
   });
 }
 
-static napi_value setBundlePath(napi_env env, napi_callback_info info)
-{
+static napi_value setBundlePath(napi_env env, napi_callback_info info) {
   DLOG(INFO) << "setBundlePath";
   ArkJS arkJs(env);
   try {
@@ -745,7 +737,6 @@ static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
                                     : arkJs.getUndefined();
   });
 }
-
 
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
@@ -934,7 +925,7 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-       {"getNativeNodeIdByTag",
+      {"getNativeNodeIdByTag",
        nullptr,
        ::getNativeNodeIdByTag,
        nullptr,
@@ -942,7 +933,7 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-       {"attachRootView",
+      {"attachRootView",
        nullptr,
        ::attachRootView,
        nullptr,
