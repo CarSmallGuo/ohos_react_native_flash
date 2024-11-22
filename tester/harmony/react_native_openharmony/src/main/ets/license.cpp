@@ -47,13 +47,15 @@
 
 using namespace rnoh;
 
-class PackageToComponentInstanceFactoryDelegateAdapter : public ComponentInstanceFactoryDelegate {
+class PackageToComponentInstanceFactoryDelegateAdapter : public ComponentInstanceFactoryDelegate
+{
     Package::Shared m_package;
 
 public:
     PackageToComponentInstanceFactoryDelegateAdapter(Package::Shared package) : m_package(std::move(package)) {}
 
-    ComponentInstance::Shared create(ComponentInstance::Context ctx) override {
+    ComponentInstance::Shared create(ComponentInstance::Context ctx) override
+    {
         return m_package->createComponentInstance(std::move(ctx));
     };
 };
@@ -67,7 +69,8 @@ createRNInstance(int id, napi_env env, napi_env workerEnv, std::unique_ptr<NapiT
                  FeatureFlagRegistry::Shared featureFlagRegistry, UITicker::Shared uiTicker,
                  napi_value jsResourceManager, bool shouldEnableDebugger, bool shouldEnableBackgroundExecutor,
                  std::unordered_set<std::string> arkTsComponentNames,
-                 std::unordered_map<std::string, std::string> fontPathByFontFamily) {
+                 std::unordered_map<std::string, std::string> fontPathByFontFamily)
+{
     HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
     auto shouldUseCAPIArchitecture = featureFlagRegistry->getFeatureFlagStatus("C_API_ARCH");
     auto taskExecutor =
