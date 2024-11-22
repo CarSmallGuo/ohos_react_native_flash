@@ -59,4 +59,3 @@ RNOH 5.0.0.715及以上版本，Codegen代码能生成在配置文件的lib中�
 ```
 import {RNOHCorePackage} from '@rnoh/react-native-openharmony/src/ets/RNOHCorePackage/Package'
 ```
-
