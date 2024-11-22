@@ -1,3 +1,11 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This code is licensed under the MIT License.
+ * Please see the LICENSE-MIT file for more information.
+ */
 #pragma once
 #include <rawfile/raw_file_manager.h>
 #include <react/renderer/components/image/ImageComponentDescriptor.h>
