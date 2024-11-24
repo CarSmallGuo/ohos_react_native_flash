@@ -12,13 +12,17 @@ const defaultDisplayMetrics: DisplayMetrics = {
     scale: 1,
     fontScale: 1,
     densityDpi: 480,
+    xDPI: 440,
+    yDPI: 440
   },
   screenPhysicalPixels: {
     width: 0,
     height: 0,
     scale: 1,
     fontScale: 1,
-    densityDpi: 480
+    densityDpi: 480,
+    xDPI: 440,
+    yDPI: 440
   },
 } as const;
 
@@ -57,6 +61,8 @@ export class DisplayMetricsManager {
     try {
       const displayInstance = display.getDefaultDisplaySync();
       this.fontSizeScale = fontSizeScale;
+      console.log(`displayInstance.XDpi =${displayInstance.xDPI}, displayInstance.YDpi = ${displayInstance.yDPI}`);
+      console.log(`displayInstance.width =${displayInstance.width}, displayInstance.height = ${displayInstance.height}`);
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
@@ -64,6 +70,8 @@ export class DisplayMetricsManager {
           scale: displayInstance.densityPixels,
           fontScale: this.fontSizeScale,
           densityDpi: displayInstance.densityDPI,
+          xDPI: displayInstance.xDPI,
+          yDPI: displayInstance.yDPI
         },
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
@@ -71,6 +79,8 @@ export class DisplayMetricsManager {
           scale: displayInstance.densityPixels,
           fontScale: this.fontSizeScale,
           densityDpi: displayInstance.densityDPI,
+          xDPI: displayInstance.xDPI,
+          yDPI: displayInstance.yDPI
         }
       };
     }

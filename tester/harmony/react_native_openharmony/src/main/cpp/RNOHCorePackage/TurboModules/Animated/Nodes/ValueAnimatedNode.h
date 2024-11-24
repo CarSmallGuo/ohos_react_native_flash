@@ -43,6 +43,33 @@ class ValueAnimatedNode : public AnimatedNode {
   void setOffset(double offset) {
     m_offset = offset;
   }
+    
+  void setFrameSpeed(double frameSpeed) {
+    m_frameSpeed = frameSpeed;
+  }
+
+  double getFrameSpeed() {
+    return m_frameSpeed;
+  }
+    
+  uint32_t getFrameRate(){
+     return m_frameRate;
+  }
+    
+  void setFrameRate(float scaleRatioDPI) {
+    // NOTE: The formula for converting vp to mm and xp to mm is `1px = (25.4 / DPI) mm` , 
+    // while `1vp = (densityDPI / 160) px`. So here `scaleRatioDPI` refers to `densityDPI / (160 * DPI)`   
+    auto currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI;
+    if(currentSpeed >= 0 && currentSpeed <= 5) {
+      m_frameRate = 30;        
+    }else if(currentSpeed > 5 && currentSpeed <= 33) {
+      m_frameRate = 60;        
+    }else if(currentSpeed > 33 && currentSpeed <= 77) {
+      m_frameRate = 90;        
+    }else {
+      m_frameRate = 120;
+    }
+  }
 
   void flattenOffset() {
     m_value = this->getOutputAsDouble();
@@ -89,6 +116,8 @@ class ValueAnimatedNode : public AnimatedNode {
 
  protected:
   folly::dynamic m_value;
+  double m_frameSpeed = 0.0;
+  uint32_t m_frameRate = 0;
   double m_offset = 0.0;
   std::optional<AnimatedNodeValueListener> m_valueListener;
 };
