@@ -3,7 +3,6 @@
 #include <glog/logging.h>
 #include <functional>
 #include <queue>
-#include <thread>
 
 #include "Nodes/AssociativeOperationNode.h"
 #include "Nodes/DiffClampAnimatedNode.h"
@@ -25,17 +24,15 @@ using namespace facebook;
 namespace rnoh {
 
 AnimatedNodesManager::AnimatedNodesManager(
-    std::function<void(int)>&& scheduleUpdateFn,
-    std::function<void()>&& scheduleFinished,
-    std::function<void()>&& scheduleStarted)
-    : m_scheduleUpdateFn(std::move(scheduleUpdateFn)), m_scheduleFinished(std::move(scheduleFinished))
-            , m_scheduleStarted(std::move(scheduleStarted)) {}
+    std::function<void()>&& scheduleUpdateFn)
+    : m_scheduleUpdateFn(std::move(scheduleUpdateFn)) {}
 
 void AnimatedNodesManager::createNode(
     facebook::react::Tag tag,
     folly::dynamic const& config) {
   auto type = config["type"].asString();
   std::unique_ptr<AnimatedNode> node;
+
   if (type == "props") {
     node = std::make_unique<PropsAnimatedNode>(config, *this);
   } else if (type == "style") {
@@ -190,29 +187,6 @@ void AnimatedNodesManager::setOffset(facebook::react::Tag tag, double offset) {
   maybeStartAnimations();
 }
 
-void AnimatedNodesManager::setScaleRatioDPI(float xDPI, float yDPI, float densityDpi) {
-  auto scale = densityDpi / 160 ;
-  m_scaleRatioDPIx = scale / xDPI;
-  m_scaleRatioDPIy = scale / yDPI;
-  m_densityDpi = densityDpi;
-}
-
-float AnimatedNodesManager::getScaleRatioDPI(bool isTranslateX){
-  if(isTranslateX){
-    return m_scaleRatioDPIx;
-  }
-  return m_scaleRatioDPIy;
-}
-
-void AnimatedNodesManager::updateScaleRatioDPI(float densityDpi){
-  if(m_densityDpi = densityDpi){
-    return;
-  }
-  auto scaleRatio = densityDpi / m_densityDpi;
-  m_scaleRatioDPIx *= scaleRatio;
-  m_scaleRatioDPIy *= scaleRatio;
-}
-
 void AnimatedNodesManager::flattenOffset(facebook::react::Tag tag) {
   auto& node = getValueNodeByTag(tag);
   node.flattenOffset();
@@ -269,41 +243,33 @@ void AnimatedNodesManager::stopAnimation(facebook::react::Tag animationId) {
   }
 }
 
-PropUpdatesList AnimatedNodesManager::runUpdates(long long timestamp) {
+PropUpdatesList AnimatedNodesManager::runUpdates(uint64_t frameTimeNanos) {
   // we don't want to enter this while updating nodes (which can happen if a
   // tracking node starts a new animation)
   m_isRunningAnimations = true;
   std::vector<facebook::react::Tag> finishedAnimations;
-  std::vector<facebook::react::Tag> valueNodeTag;
+
   for (auto& [animationId, driver] : m_animationById) {
-    driver->runAnimationStep(timestamp);
-    auto nodeTag = driver->getAnimatedValueTag();
-    valueNodeTag.push_back(nodeTag);
-    m_nodeTagsToUpdate.insert(nodeTag);
+    driver->runAnimationStep(frameTimeNanos);
+    m_nodeTagsToUpdate.insert(driver->getAnimatedValueTag());
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
     }
   }
 
   auto propUpdatesList = updateNodes();
-  uint64_t frameRateFn = 0;
-  for(auto& tag : valueNodeTag){
-     auto& node = getValueNodeByTag(tag);
-     auto currentFrameRate = node.getFrameRate(); 
-     frameRateFn = frameRateFn < currentFrameRate? currentFrameRate : frameRateFn;
-  }
-    
+
   for (auto animationId : finishedAnimations) {
     m_animationById.at(animationId)->endCallback_(true);
     m_animationById.at(animationId)->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
+
   if (m_animationById.empty()) {
-    m_scheduleFinished();
     m_isRunningAnimations = false;
   } else {
     m_isRunningAnimations = true;
-    m_scheduleUpdateFn(frameRateFn);
+    m_scheduleUpdateFn();
   }
   return propUpdatesList;
 }
@@ -399,6 +365,7 @@ PropUpdatesList AnimatedNodesManager::updateNodes() {
       continue;
     }
   }
+
   if (activeNodesCount != updatedNodesCount) {
     // if not all active nodes were updated, it means there's a cycle in the
     // graph
@@ -425,7 +392,7 @@ void AnimatedNodesManager::stopAnimationsForNode(facebook::react::Tag tag) {
 
 void AnimatedNodesManager::maybeStartAnimations() {
   if (!m_isRunningAnimations) {
-    m_scheduleStarted();
+    m_scheduleUpdateFn();
   }
 }
 

@@ -47,8 +47,6 @@ export type PhysicalPixels = {
   scale: number,
   fontScale: number,
   densityDpi: number,
-  xDPI: number,
-  yDPI: number
 }
 
 export type InspectorPageId = number

@@ -10,8 +10,6 @@ struct PhysicalPixels {
   float scale;
   float fontScale;
   float densityDpi;
-  float xDPI;
-  float yDPI;
 
   static PhysicalPixels fromNapiValue(napi_env env, napi_value value);
 };

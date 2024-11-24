@@ -17,7 +17,7 @@ class SpringAnimationDriver : public AnimationDriver {
 
   void resetConfig(folly::dynamic const& config) override;
 
-  void runAnimationStep(long long timestamp) override;
+  void runAnimationStep(uint64_t frameTimeNanos) override;
 
  private:
   static constexpr double MAX_DELTA_TIME_SEC = 0.064;
