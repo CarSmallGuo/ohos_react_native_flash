@@ -28,8 +28,8 @@ void DecayAnimationDriver::resetConfig(folly::dynamic const& config) {
   m_lastValue = 0;
 }
 
-void DecayAnimationDriver::runAnimationStep(uint64_t frameTimeNanos) {
-  int64_t frameTimeMillis = frameTimeNanos / 1e6;
+void DecayAnimationDriver::runAnimationStep(long long timestamp) {
+  int64_t frameTimeMillis = timestamp / 1e6;
   try {
     auto& animatedValue = m_nodesManager.getValueNodeByTag(m_animatedNodeTag);
 
