@@ -1,11 +1,10 @@
 /**
- * Copyright (c) 2024 Meta Platforms, Inc. and affiliates.
+ * MIT License
  *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
- * @flow strict-local
- * @format
+ * This code is licensed under the MIT License.
+ * Please see the LICENSE-MIT file for more information.
  */
 
 
