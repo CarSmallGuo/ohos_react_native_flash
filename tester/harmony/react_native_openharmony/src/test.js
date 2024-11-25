@@ -8,86 +8,56 @@
  * @format
  */
 
-import NativeI18nManager from 'react-native/Libraries/ReactNative/NativeI18nManager';
 
-const i18nConstants: {|
-    doLeftAndRightSwapInRTL: boolean,
-    isRTL: boolean,
-    localeIdentifier?: ?string,
-        |} = getI18nManagerConstants();
+// @ts-check
+import {AppRegistry} from 'react-native';
+import App from './App';
+import {name as appName} from './app.json';
+import {AppParamsContext} from './contexts';
+// @ts-expect-error
+import ReactNativeFeatureFlags from 'react-native/Libraries/ReactNative/ReactNativeFeatureFlags';
+import {
+    AnimationsExample,
+    CheckerboardExample,
+    ChessboardExample,
+    CursorExample,
+    FlatListVsScrollViewExample,
+    ImageGalleryExample,
+    LargeImageScrollExample,
+    StickyHeadersExample,
+    TesterExample,
+    TextScrollExample,
+    TogglingComponentExample,
+} from './examples';
+import { TextTestsExample } from './examples/TestTextsExample';
 
-function getI18nManagerConstants() {
-    if (NativeI18nManager) {
-        const {isRTL, doLeftAndRightSwapInRTL, localeIdentifier} =
-            NativeI18nManager.getConstants();
-        return {isRTL, doLeftAndRightSwapInRTL, localeIdentifier};
-    }
+AppRegistry.setWrapperComponentProvider(appParams => {
+    return ({children, ..._otherProps}) => (
+        <AppParamsContext.Provider value={appParams}>
+        {children}
+        </AppParamsContext.Provider>
+    );
+});
 
-    return {
-        isRTL: false,
-        doLeftAndRightSwapInRTL: true,
-    };
-}
+ReactNativeFeatureFlags.shouldEmitW3CPointerEvents = () => true;
+ReactNativeFeatureFlags.shouldPressibilityUseW3CPointerEventsForHover = () =>
+true;
 
-module.exports = {
-    getConstants: (): {|
-    doLeftAndRightSwapInRTL: boolean,
-    isRTL: boolean,
-    localeIdentifier: ?string,
-    |} => {
-    // RNOH patch
-    return Platform.OS === "harmony" ? getI18nManagerConstants() : i18nConstants;
-    // return i18nConstants;
-},
+AppRegistry.registerComponent(appName, () => App);
 
-allowRTL: (shouldAllow: boolean) => {
-    if (!NativeI18nManager) {
-        return;
-    }
+AppRegistry.registerComponent('tester', () => TesterExample);
+AppRegistry.registerComponent('animations', () => AnimationsExample);
+AppRegistry.registerComponent('text_tests', () => TextTestsExample);
+AppRegistry.registerComponent('checkerboard', () => CheckerboardExample);
+AppRegistry.registerComponent('chessboard', () => ChessboardExample);
+AppRegistry.registerComponent('cursor', () => CursorExample);
+AppRegistry.registerComponent('image_gallery', () => ImageGalleryExample);
+AppRegistry.registerComponent(
+    'large_image_scroll',
+    () => LargeImageScrollExample,
+);
+AppRegistry.registerComponent('text_scroll', () => TextScrollExample);
+AppRegistry.registerComponent('flat_list', () => FlatListVsScrollViewExample);
+AppRegistry.registerComponent('toggling', () => TogglingComponentExample);
+AppRegistry.registerComponent('sticky_headers', () => StickyHeadersExample);
 
-    NativeI18nManager.allowRTL(shouldAllow);
-},
-
-forceRTL: (shouldForce: boolean) => {
-    if (!NativeI18nManager) {
-        return;
-    }
-
-    NativeI18nManager.forceRTL(shouldForce);
-},
-
-swapLeftAndRightInRTL: (flipStyles: boolean) => {
-    if (!NativeI18nManager) {
-        return;
-    }
-
-    NativeI18nManager.swapLeftAndRightInRTL(flipStyles);
-},
-
-// RNOH patch
-get isRTL() {
-    return Platform.OS === "harmony" ? getI18nManagerConstants().isRTL : i18nConstants.isRTL;
-    对 +69 行的评论
-    hyh
-    hyh 成员 11月22日 17:08
-    所有在源社区代码中的修改，加上RNOH-Patch的说明，参考其他修改
-
-    表态
-    回复
-    瞿欣
-    瞿欣 3 小时前
-    已修改
-
-    表态
-    回复
-    Dark
-    在此留下评论...
-},
-// isRTL: i18nConstants.isRTL,
-
-// RNOH patch
-get doLeftAndRightSwapInRTL() {
-    return Platform.OS === "harmony" ? getI18nManagerConstants().doLeftAndRightSwapInRTL : i18nConstants.doLeftAndRightSwapInRTL;
-},
-// doLeftAndRightSwapInRTL: i18nConstants.doLeftAndRightSwapInRTL,
-};
