@@ -6,19 +6,22 @@
         <licensefile></licensefile>
         <policylist>
             <policy name="projectPolicy" desc="">
-              <policyitem type="license" name="MIT" path=".*" desc=""/>
-              <policyitem type="copyright" name="Huawei Technologies Co., Ltd." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc=""/>
-              <policyitem type="copyright" name="Meta Platforms, Inc. and affiliates." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc=""/>
+                <policyitem type="license" name="MIT" path=".*" desc="" />
+                <policyitem type="copyright" name="Huawei Technologies Co., Ltd." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc="" />
+            </policy>
+            <policy name="projectPolicy" desc="">
+                <policyitem type="license" name="MIT" path=".*" desc="" />
+                <policyitem type="copyright" name="Meta Platforms, Inc. and affiliates." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc="" />
             </policy>
         </policylist>
-        
+
         <filefilterlist>
             <filefilter name="copyrightPolicyFilter" desc="">
-                <filteritem type="filename" name="README.OpenSource"/>
-                <filteritem type="filename" name="README"/>
-                <filteritem type="filename" name="README.md"/>
-                <filteritem type="filename" name="README_zh.md"/>
-                <filteritem type="filename" name="LICENSE"/>
+                <filteritem type="filename" name="README.OpenSource" />
+                <filteritem type="filename" name="README" />
+                <filteritem type="filename" name="README.md" />
+                <filteritem type="filename" name="README_zh.md" />
+                <filteritem type="filename" name="LICENSE" />
             </filefilter>
         </filefilterlist>
     </oatconfig>
