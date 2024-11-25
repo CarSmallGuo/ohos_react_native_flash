@@ -8,7 +8,7 @@
             <policy name="projectPolicy" desc="">
                 <policyitem type="license" name="MIT" path=".*" desc="" />
                 <policyitem type="copyright" name="Huawei Technologies Co., Ltd." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc="" />
-                <!-- <policyitem type="copyright" name="Meta Platforms, Inc. and affiliates." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc="" /> -->
+                <policyitem type="copyright" name="Meta Platforms, Inc. and affiliates." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter" desc="" />
             </policy>
         </policylist>
 
