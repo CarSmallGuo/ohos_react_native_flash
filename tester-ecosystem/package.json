@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "i": "npm run pack_react_native_harmony && npm run install:react_native_harmony && npm install && npm run install:hooks",
+    "i": "npm run pack_react_native_harmony && npm run install:react_native_harmony && npm install",
+    "postinstall": "node ./scripts/create-build-profile",
     "start": "react-native start",
     "reinstall:react_native_harmony": "npm uninstall react-native-harmony && npm run pack_react_native_harmony && npm run install:react_native_harmony",
     "install:react_native_harmony": "npm i react-native-harmony@file:../react-native-harmony/rnoh-react-native-harmony-0.75.2.tgz",
@@ -15,11 +16,10 @@
   "dependencies": {
     "@gorhom/portal": "^1.0.14",
     "chai": "4.3.7",
-    "d3-scale-chromatic": "^3.0.0",
     "react": "18.3.1",
     "react-native": "0.75.4",
     "react-native-flipper-performance-plugin": "^0.4.0",
-    "react-native-harmony": "npm:@rnoh/react-native-harmony@0.75.2"
+    "react-native-harmony": "file:../react-native-harmony/rnoh-react-native-harmony-0.75.2.tgz"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
