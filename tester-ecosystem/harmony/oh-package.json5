@@ -10,5 +10,6 @@
   version: "1.0.0",
   dependencies: {
     "@rnoh/react-native-openharmony": "file:../node_modules/react-native-harmony/harmony/react_native_openharmony.har",
+    "@rnoh/react-native-openharmony-gesture-handler": "file:../node_modules/@rnoh/react-native-harmony-gesture-handler/harmony/gesture_handler.har",
   },
 }
