@@ -6,6 +6,7 @@
     "i": "npm run pack_react_native_harmony && npm run install:react_native_harmony && npm install",
     "postinstall": "node ./scripts/create-build-profile",
     "start": "react-native start",
+    "build": "node ./scripts/build.js",
     "reinstall:react_native_harmony": "npm uninstall react-native-harmony && npm run pack_react_native_harmony && npm run install:react_native_harmony",
     "install:react_native_harmony": "npm i react-native-harmony@file:../react-native-harmony/rnoh-react-native-harmony-0.75.2.tgz",
     "pack_react_native_harmony": "cd ../react-native-harmony && npm i && npm pack && cd ../tester-ecosystem",
