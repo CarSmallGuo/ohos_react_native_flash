@@ -28,8 +28,8 @@ void DecayAnimationDriver::resetConfig(folly::dynamic const& config) {
   m_lastValue = 0;
 }
 
-void DecayAnimationDriver::runAnimationStep(uint64_t frameTimeNanos) {
-  int64_t frameTimeMillis = frameTimeNanos / 1e6;
+void DecayAnimationDriver::runAnimationStep(long long timestamp) {
+  int64_t frameTimeMillis = timestamp / 1e6;
   try {
     auto& animatedValue = m_nodesManager.getValueNodeByTag(m_animatedNodeTag);
 
@@ -48,13 +48,15 @@ void DecayAnimationDriver::runAnimationStep(uint64_t frameTimeNanos) {
       m_lastValue = m_fromValue;
       m_hasStarted = true;
     }
-
+    auto time = frameTimeMillis - m_startTimeMillis;
     double value = m_fromValue +
         (m_velocity / (1 - m_deceleration)) *
             (1 -
              std::exp(
-                 -(1 - m_deceleration) *
-                 (frameTimeMillis - m_startTimeMillis)));
+                 -(1 - m_deceleration) * time));
+    double speed =  m_velocity *
+            std::exp(
+                 -(1 - m_deceleration) * time) ;
 
     if (std::abs(m_lastValue - value) < 0.1) {
       if (m_iterations == -1 || m_currentLoop < m_iterations) {
@@ -69,6 +71,7 @@ void DecayAnimationDriver::runAnimationStep(uint64_t frameTimeNanos) {
 
     m_lastValue = value;
     animatedValue.setValue(value);
+    animatedValue.setFrameSpeed(speed);
   } catch (std::out_of_range& _e) {
     // if a node is not found we skip over it and proceed with the
     // animation to maintain consistency with other platforms
