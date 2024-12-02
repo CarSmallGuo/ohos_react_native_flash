@@ -172,7 +172,8 @@ std::vector<TouchPoint> getTouchesFromEvent(ArkUI_UIInputEvent* event) {
 
 void TouchEventDispatcher::dispatchTouchEvent(
     ArkUI_UIInputEvent* event,
-    TouchTarget::Shared const& rootTarget) {
+    TouchTarget::Shared const& rootTarget,
+    bool isSupportEventTransparent) {
 #ifdef C_API_ARCH
   auto action = OH_ArkUI_UIInputEvent_GetAction(event);
   auto timestamp = OH_ArkUI_UIInputEvent_GetEventTime(event);
@@ -201,6 +202,9 @@ void TouchEventDispatcher::dispatchTouchEvent(
               .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
               .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
           rootTarget);
+      if (isSupportEventTransparent && (touchTarget != rootTarget)) {
+        OH_ArkUI_PointerEvent_SetStopPropagation(event, true);
+      }      
       if (touchTarget == nullptr) {
         continue;
       }
@@ -212,6 +216,9 @@ void TouchEventDispatcher::dispatchTouchEvent(
                    m_touchTargetByTouchId.find(activeTouch.id);
                touchTargetEntry != m_touchTargetByTouchId.end()) {
       auto touchTarget = touchTargetEntry->second.lock();
+      if (isSupportEventTransparent && (touchTarget != rootTarget)) {
+        OH_ArkUI_PointerEvent_SetStopPropagation(event, true);
+      }  
       if (touchTarget == nullptr) {
         continue;
       }

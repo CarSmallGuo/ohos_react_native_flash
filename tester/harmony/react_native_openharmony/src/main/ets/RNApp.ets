@@ -46,6 +46,10 @@ export struct RNApp {
    */
   public appKey: string = ''
   /**
+   * Optional. Determines whether an event is transparently transmitted.
+   */
+  public isSupportEventTransparent: boolean = false
+  /**
    * Optional. If provided, runs JS Bundle in the rnInstance. Creates a surface after bundle has been loaded.
    */
   public jsBundleProvider: JSBundleProvider | undefined = undefined
@@ -192,6 +196,7 @@ export struct RNApp {
           surfaceConfig: {
             initialProps: this.initialProps ?? {},
             appKey: this.appKey,
+            isSupportEventTransparent: this.isSupportEventTransparent,
           } as SurfaceConfig2,
         })
       }

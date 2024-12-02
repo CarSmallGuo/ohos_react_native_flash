@@ -101,7 +101,8 @@ class RNInstanceInternal : public RNInstance,
       std::function<void(const std::string)>&& onFinish) = 0;
   virtual void createSurface(
       facebook::react::Tag surfaceId,
-      std::string const& moduleName) = 0;
+      std::string const& moduleName,
+      bool isSupportEventTransparent) = 0;
   virtual facebook::react::Size measureSurface(
       facebook::react::Tag surfaceId,
       float minWidth,

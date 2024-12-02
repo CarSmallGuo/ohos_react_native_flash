@@ -111,7 +111,8 @@ class RNInstanceArkTS : public RNInstanceInternal,
       std::function<void(const std::string)>&& onFinish) override;
   void createSurface(
       facebook::react::Tag surfaceId,
-      std::string const& moduleName) override;
+      std::string const& moduleName,
+      bool isSupportEventTransparent) override;
   void updateSurfaceConstraints(
       facebook::react::Tag surfaceId,
       float minWidth,

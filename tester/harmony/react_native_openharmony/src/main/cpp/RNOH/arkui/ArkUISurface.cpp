@@ -21,16 +21,19 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
   ComponentInstance::Shared m_rootView;
   TouchEventDispatcher m_touchEventDispatcher;
   int m_rnInstanceId;
+  bool m_isSupportEventTransparent;  
 
  public:
   SurfaceTouchEventHandler(
       ComponentInstance::Shared rootView,
       ArkTSMessageHub::Shared arkTSMessageHub,
-      int rnInstanceId)
+      int rnInstanceId,
+      bool isSupportEventTransparent)
       : UIInputEventHandler(rootView->getLocalRootArkUINode()),
         ArkTSMessageHub::Observer(arkTSMessageHub),
         m_rootView(std::move(rootView)),
-        m_rnInstanceId(rnInstanceId) {}
+        m_rnInstanceId(rnInstanceId),
+        m_isSupportEventTransparent(isSupportEventTransparent) {}
   SurfaceTouchEventHandler(SurfaceTouchEventHandler const& other) = delete;
   SurfaceTouchEventHandler& operator=(SurfaceTouchEventHandler const& other) =
       delete;
@@ -42,7 +45,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
   ~SurfaceTouchEventHandler() override = default;
 
   void onTouchEvent(ArkUI_UIInputEvent* event) override {
-    m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
+    m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView, m_isSupportEventTransparent);
   }
 
   void onMessageReceived(ArkTSMessage const& message) {
@@ -62,11 +65,13 @@ ArkUISurface::ArkUISurface(
     ArkTSMessageHub::Shared arkTSMessageHub,
     SurfaceId surfaceId,
     int rnInstanceId,
-    std::string const& appKey)
+    std::string const& appKey,
+    bool isSupportEventTransparent)
     : m_surfaceId(surfaceId),
       m_scheduler(std::move(scheduler)),
       m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
-      m_surfaceHandler(SurfaceHandler(appKey, surfaceId)) {
+      m_surfaceHandler(SurfaceHandler(appKey, surfaceId)),
+      m_isSupportEventTransparent(isSupportEventTransparent) {
   m_scheduler->registerSurface(m_surfaceHandler);
   m_taskExecutor = taskExecutor;
   m_rootView = componentInstanceFactory->create(
@@ -79,7 +84,7 @@ ArkUISurface::ArkUISurface(
   m_componentInstanceRegistry->insert(m_rootView);
   RNOH_ASSERT(arkTSMessageHub != nullptr);
   m_touchEventHandler = std::make_unique<SurfaceTouchEventHandler>(
-      m_rootView, std::move(arkTSMessageHub), rnInstanceId);
+      m_rootView, std::move(arkTSMessageHub), rnInstanceId, isSupportEventTransparent);
 }
 
 ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
@@ -90,7 +95,8 @@ ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
       m_rootView(std::move(other.m_rootView)),
       m_componentInstanceRegistry(std::move(other.m_componentInstanceRegistry)),
       m_surfaceHandler(std::move(other.m_surfaceHandler)),
-      m_touchEventHandler(std::move(other.m_touchEventHandler)) {
+      m_touchEventHandler(std::move(other.m_touchEventHandler)),
+      m_isSupportEventTransparent(std::move(other.m_isSupportEventTransparent)){
   m_threadGuard.assertThread();
   other.m_nodeContentHandle.reset();
 }
@@ -106,6 +112,7 @@ ArkUISurface& ArkUISurface::operator=(
   std::swap(m_componentInstanceRegistry, other.m_componentInstanceRegistry);
   std::swap(m_surfaceHandler, other.m_surfaceHandler);
   std::swap(m_touchEventHandler, other.m_touchEventHandler);
+  std::swap(m_isSupportEventTransparent, other.m_isSupportEventTransparent);
   return *this;
 }
 

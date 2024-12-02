@@ -39,9 +39,10 @@ export class SurfaceHandle {
     private defaultProps: SurfaceProps,
     private napiBridge: NapiBridge,
     private onDestroyed: (surfaceHandle: SurfaceHandle) => void,
+    private isSupportEventTransparent: boolean
   ) {
     this.rnInstance.descriptorRegistry.createRootDescriptor(this.tag);
-    this.napiBridge.createSurface(this.rnInstance.getId(), this.tag, this.appKey);
+    this.napiBridge.createSurface(this.rnInstance.getId(), this.tag, this.appKey, isSupportEventTransparent);
     this.props = defaultProps;
   }
 

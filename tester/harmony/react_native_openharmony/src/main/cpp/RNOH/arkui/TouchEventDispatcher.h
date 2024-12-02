@@ -20,7 +20,8 @@ class TouchEventDispatcher {
 
   void dispatchTouchEvent(
       ArkUI_UIInputEvent* event,
-      TouchTarget::Shared const& rootTarget);
+      TouchTarget::Shared const& rootTarget,
+      bool isSupportEventTransparent = false);
 
   /**
    * @internal
