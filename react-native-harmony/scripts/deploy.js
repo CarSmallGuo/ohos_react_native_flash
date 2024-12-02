@@ -2,7 +2,6 @@
 const { execSync } = require('child_process');
 const fs = require('node:fs');
 const readline = require('readline');
-const https = require('node:https');
 
 const RNOH_REPO_TOKEN = process.env.RNOH_REPO_TOKEN ?? '';
 
@@ -48,78 +47,65 @@ function runDeployment() {
       execSync(`npm run update_version  -- --new-version ${version}`, {
         stdio: 'inherit',
       });
+      execSync(`npm run build:har`, { stdio: 'inherit' });
+      console.log(`Copying ${`../${HAR_FILE_OUTPUT_PATH}`} to ./harmony dir`);
+      if (!fs.existsSync(`../${HAR_FILE_OUTPUT_PATH}`)) {
+        console.log(`Couldn't find ${HAR_FILE_OUTPUT_PATH}.`);
+        process.exit(1);
+      }
+      fs.rmSync('./harmony', { recursive: true, force: true });
+      fs.mkdirSync('./harmony');
+      fs.renameSync(
+        `../${HAR_FILE_OUTPUT_PATH}`,
+        './harmony/react_native_openharmony.har'
+      );
+
+      console.log('Refreshing rnoh-hvigor-plugin.tgz...');
+      execSync(
+        'cd ../react-native-harmony-hvigor-plugin && npm run deploy && cd ../react-native-harmony'
+      );
+
+      const changelogForCurrentVersion = execSync(
+        `npm run -s gen:changelog`
+      ).toString();
+
+      updateChangelog(version, changelogForCurrentVersion);
+
+      execSync(`npm publish --dry-run`, { stdio: 'inherit' });
 
       rl.question(
-        `Please generate ${HAR_FILE_OUTPUT_PATH} file. Open DevEco Studio, select any file in 'react_native_openharmony' module, and run Build > Make Module 'react_native_openharmony'.\nOnce you finish type 'done': `,
-        (answer) => {
-          if (answer !== 'done') {
-            console.log('Deployment aborted');
-            process.exit(1);
-          }
-          console.log(
-            `Copying ${`../${HAR_FILE_OUTPUT_PATH}`} to ./harmony dir`
-          );
-          if (!fs.existsSync(`../${HAR_FILE_OUTPUT_PATH}`)) {
-            console.log(`Couldn't find ${HAR_FILE_OUTPUT_PATH}.`);
-            process.exit(1);
-          }
-          fs.rmSync('./harmony', { recursive: true, force: true });
-          fs.mkdirSync('./harmony');
-          fs.renameSync(
-            `../${HAR_FILE_OUTPUT_PATH}`,
-            './harmony/react_native_openharmony.har'
-          );
-
-          console.log('Refreshing rnoh-hvigor-plugin.tgz...');
-          execSync(
-            'cd ../react-native-harmony-hvigor-plugin && npm run deploy && cd ../react-native-harmony'
-          );
-
-          const changelogForCurrentVersion = execSync(
-            `npm run -s gen:changelog`
-          ).toString();
-
-          updateChangelog(version, changelogForCurrentVersion);
-
-          execSync(`npm publish --dry-run`, { stdio: 'inherit' });
-
-          rl.question(
-            'Are changes good to be published and pushed to the upstream? (yes/no): ',
-            async (answer) => {
-              if (answer.toLowerCase() === 'yes') {
-                execSync(`npm publish`, { stdio: 'inherit' });
-                console.log('NPM Package was published successfully.');
-                execSync(
-                  `git checkout -b release-react-native-harmony-${version}`
-                );
-                execSync('git add -A');
-                execSync(
-                  `git commit -m "release: react-native-harmony@${version}"`,
-                  {
-                    stdio: 'inherit',
-                  }
-                );
-                execSync(`git push -u origin HEAD --no-verify`, {
-                  stdio: 'inherit',
-                });
-
-                execSync(`git tag v${version}`);
-                execSync(`git push -u origin v${version} --no-verify`, {
-                  stdio: 'inherit',
-                });
-                const mergeRequestId = await createMergeRequest(
-                  `release-react-native-harmony-${version}`,
-                  `release: react-native-harmony@${version}`
-                );
-                console.log(`Please merge the following Merge Request:\n
-                https://gl.swmansion.com/rnoh/react-native-harmony/-/merge_requests/${mergeRequestId}`);
-                rl.close();
-              } else {
-                console.log('Deployment aborted.');
-                rl.close();
+        'Are changes good to be published and pushed to the upstream? (yes/no): ',
+        async (answer) => {
+          if (answer.toLowerCase() === 'yes') {
+            execSync(`npm publish`, { stdio: 'inherit' });
+            console.log('NPM Package was published successfully.');
+            execSync(`git checkout -b release-react-native-harmony-${version}`);
+            execSync('git add -A');
+            execSync(
+              `git commit -m "release: react-native-harmony@${version}"`,
+              {
+                stdio: 'inherit',
               }
-            }
-          );
+            );
+            execSync(`git push -u origin HEAD --no-verify`, {
+              stdio: 'inherit',
+            });
+
+            execSync(`git tag v${version}`);
+            execSync(`git push -u origin v${version} --no-verify`, {
+              stdio: 'inherit',
+            });
+            const mergeRequestId = await createMergeRequest(
+              `release-react-native-harmony-${version}`,
+              `release: react-native-harmony@${version}`
+            );
+            console.log(`Please merge the following Merge Request:\n
+                https://gl.swmansion.com/rnoh/react-native-harmony/-/merge_requests/${mergeRequestId}`);
+            rl.close();
+          } else {
+            console.log('Deployment aborted.');
+            rl.close();
+          }
         }
       );
     }
