@@ -8,179 +8,179 @@
  * @flow strict-local
  */
 
-// RNOH - added missing .harmony file
+// RNOH patch: fix imports and require()s
 
-import type { PartialViewConfigWithoutName } from "react-native/Libraries/NativeComponent/PlatformBaseViewConfig";
+import type {PartialViewConfigWithoutName} from 'react-native/Libraries/NativeComponent/PlatformBaseViewConfig';
 
-import ReactNativeStyleAttributes from "react-native/Libraries/Components/View/ReactNativeStyleAttributes";
+import ReactNativeStyleAttributes from 'react-native/Libraries/Components/View/ReactNativeStyleAttributes';
 import {
   ConditionallyIgnoredEventHandlers,
   DynamicallyInjectedByGestureHandler,
-} from "./ViewConfigIgnore";
+} from './ViewConfigIgnore';
 
 const bubblingEventTypes = {
   // Generic Events
   topPress: {
     phasedRegistrationNames: {
-      bubbled: "onPress",
-      captured: "onPressCapture",
+      bubbled: 'onPress',
+      captured: 'onPressCapture',
     },
   },
   topChange: {
     phasedRegistrationNames: {
-      bubbled: "onChange",
-      captured: "onChangeCapture",
+      bubbled: 'onChange',
+      captured: 'onChangeCapture',
     },
   },
   topFocus: {
     phasedRegistrationNames: {
-      bubbled: "onFocus",
-      captured: "onFocusCapture",
+      bubbled: 'onFocus',
+      captured: 'onFocusCapture',
     },
   },
   topBlur: {
     phasedRegistrationNames: {
-      bubbled: "onBlur",
-      captured: "onBlurCapture",
+      bubbled: 'onBlur',
+      captured: 'onBlurCapture',
     },
   },
   topSubmitEditing: {
     phasedRegistrationNames: {
-      bubbled: "onSubmitEditing",
-      captured: "onSubmitEditingCapture",
+      bubbled: 'onSubmitEditing',
+      captured: 'onSubmitEditingCapture',
     },
   },
   topEndEditing: {
     phasedRegistrationNames: {
-      bubbled: "onEndEditing",
-      captured: "onEndEditingCapture",
+      bubbled: 'onEndEditing',
+      captured: 'onEndEditingCapture',
     },
   },
   topKeyPress: {
     phasedRegistrationNames: {
-      bubbled: "onKeyPress",
-      captured: "onKeyPressCapture",
+      bubbled: 'onKeyPress',
+      captured: 'onKeyPressCapture',
     },
   },
 
   // Touch Events
   topTouchStart: {
     phasedRegistrationNames: {
-      bubbled: "onTouchStart",
-      captured: "onTouchStartCapture",
+      bubbled: 'onTouchStart',
+      captured: 'onTouchStartCapture',
     },
   },
   topTouchMove: {
     phasedRegistrationNames: {
-      bubbled: "onTouchMove",
-      captured: "onTouchMoveCapture",
+      bubbled: 'onTouchMove',
+      captured: 'onTouchMoveCapture',
     },
   },
   topTouchCancel: {
     phasedRegistrationNames: {
-      bubbled: "onTouchCancel",
-      captured: "onTouchCancelCapture",
+      bubbled: 'onTouchCancel',
+      captured: 'onTouchCancelCapture',
     },
   },
   topTouchEnd: {
     phasedRegistrationNames: {
-      bubbled: "onTouchEnd",
-      captured: "onTouchEndCapture",
+      bubbled: 'onTouchEnd',
+      captured: 'onTouchEndCapture',
     },
   },
 
   // Experimental/Work in Progress Pointer Events (not yet ready for use)
   topClick: {
     phasedRegistrationNames: {
-      captured: "onClickCapture",
-      bubbled: "onClick",
+      captured: 'onClickCapture',
+      bubbled: 'onClick',
     },
   },
   topPointerCancel: {
     phasedRegistrationNames: {
-      captured: "onPointerCancelCapture",
-      bubbled: "onPointerCancel",
+      captured: 'onPointerCancelCapture',
+      bubbled: 'onPointerCancel',
     },
   },
   topPointerDown: {
     phasedRegistrationNames: {
-      captured: "onPointerDownCapture",
-      bubbled: "onPointerDown",
+      captured: 'onPointerDownCapture',
+      bubbled: 'onPointerDown',
     },
   },
   topPointerMove: {
     phasedRegistrationNames: {
-      captured: "onPointerMoveCapture",
-      bubbled: "onPointerMove",
+      captured: 'onPointerMoveCapture',
+      bubbled: 'onPointerMove',
     },
   },
   topPointerUp: {
     phasedRegistrationNames: {
-      captured: "onPointerUpCapture",
-      bubbled: "onPointerUp",
+      captured: 'onPointerUpCapture',
+      bubbled: 'onPointerUp',
     },
   },
   topPointerEnter: {
     phasedRegistrationNames: {
-      captured: "onPointerEnterCapture",
-      bubbled: "onPointerEnter",
+      captured: 'onPointerEnterCapture',
+      bubbled: 'onPointerEnter',
       skipBubbling: true,
     },
   },
   topPointerLeave: {
     phasedRegistrationNames: {
-      captured: "onPointerLeaveCapture",
-      bubbled: "onPointerLeave",
+      captured: 'onPointerLeaveCapture',
+      bubbled: 'onPointerLeave',
       skipBubbling: true,
     },
   },
   topPointerOver: {
     phasedRegistrationNames: {
-      captured: "onPointerOverCapture",
-      bubbled: "onPointerOver",
+      captured: 'onPointerOverCapture',
+      bubbled: 'onPointerOver',
     },
   },
   topPointerOut: {
     phasedRegistrationNames: {
-      captured: "onPointerOutCapture",
-      bubbled: "onPointerOut",
+      captured: 'onPointerOutCapture',
+      bubbled: 'onPointerOut',
     },
   },
   topGotPointerCapture: {
     phasedRegistrationNames: {
-      captured: "onGotPointerCaptureCapture",
-      bubbled: "onGotPointerCapture",
+      captured: 'onGotPointerCaptureCapture',
+      bubbled: 'onGotPointerCapture',
     },
   },
   topLostPointerCapture: {
     phasedRegistrationNames: {
-      captured: "onLostPointerCaptureCapture",
-      bubbled: "onLostPointerCapture",
+      captured: 'onLostPointerCaptureCapture',
+      bubbled: 'onLostPointerCapture',
     },
   },
 };
 
 const directEventTypes = {
   topAccessibilityAction: {
-    registrationName: "onAccessibilityAction",
+    registrationName: 'onAccessibilityAction',
   },
   topAccessibilityTap: {
-    registrationName: "onAccessibilityTap",
+    registrationName: 'onAccessibilityTap',
   },
   topMagicTap: {
-    registrationName: "onMagicTap",
+    registrationName: 'onMagicTap',
   },
   topAccessibilityEscape: {
-    registrationName: "onAccessibilityEscape",
+    registrationName: 'onAccessibilityEscape',
   },
   topLayout: {
-    registrationName: "onLayout",
+    registrationName: 'onLayout',
   },
   onGestureHandlerEvent: DynamicallyInjectedByGestureHandler({
-    registrationName: "onGestureHandlerEvent",
+    registrationName: 'onGestureHandlerEvent',
   }),
   onGestureHandlerStateChange: DynamicallyInjectedByGestureHandler({
-    registrationName: "onGestureHandlerStateChange",
+    registrationName: 'onGestureHandlerStateChange',
   }),
 };
 
@@ -196,25 +196,17 @@ const validAttributesForNonEventProps = {
   accessibilityElementsHidden: true,
   accessibilityIgnoresInvertColors: true,
   testID: true,
-  backgroundColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  backgroundColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   backfaceVisibility: true,
   opacity: true,
-  shadowColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
-  shadowOffset: {
-    diff: require("react-native/Libraries/Utilities/differ/sizesDiffer"),
-  },
+  shadowColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
+  shadowOffset: {diff: require('react-native/Libraries/Utilities/differ/sizesDiffer')},
   shadowOpacity: true,
   shadowRadius: true,
   needsOffscreenAlphaCompositing: true,
   overflow: true,
   shouldRasterizeIOS: true,
-  transform: {
-    diff: require("react-native/Libraries/Utilities/differ/matricesDiffer"),
-  },
+  transform: {diff: require('react-native/Libraries/Utilities/differ/matricesDiffer')},
   transformOrigin: true,
   accessibilityRole: true,
   accessibilityState: true,
@@ -223,45 +215,29 @@ const validAttributesForNonEventProps = {
   removeClippedSubviews: true,
   role: true,
   borderRadius: true,
-  borderColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderCurve: true,
   borderWidth: true,
   borderStyle: true,
-  hitSlop: {
-    diff: require("react-native/Libraries/Utilities/differ/insetsDiffer"),
-  },
+  hitSlop: {diff: require('react-native/Libraries/Utilities/differ/insetsDiffer')},
   collapsable: true,
   collapsableChildren: true,
   experimental_filter: {
-    process: require("react-native/Libraries/StyleSheet/processFilter").default,
+    process: require('react-native/Libraries/StyleSheet/processFilter').default,
   },
 
   borderTopWidth: true,
-  borderTopColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderTopColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderRightWidth: true,
-  borderRightColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderRightColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderBottomWidth: true,
-  borderBottomColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderBottomColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderLeftWidth: true,
-  borderLeftColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderLeftColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderStartWidth: true,
-  borderStartColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderStartColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
   borderEndWidth: true,
-  borderEndColor: {
-    process: require("react-native/Libraries/StyleSheet/processColor").default,
-  },
+  borderEndColor: {process: require('react-native/Libraries/StyleSheet/processColor').default},
 
   borderTopLeftRadius: true,
   borderTopRightRadius: true,
