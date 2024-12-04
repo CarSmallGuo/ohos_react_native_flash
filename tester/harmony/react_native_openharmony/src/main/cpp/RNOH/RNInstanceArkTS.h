@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 #include <js_native_api.h>
 #include <js_native_api_types.h>
@@ -29,7 +36,6 @@
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/TurboModuleProvider.h"
 #include "RNOH/UITicker.h"
-#include <react/renderer/runtimescheduler/RuntimeScheduler.h>
 
 namespace rnoh {
 
@@ -217,8 +223,6 @@ class RNInstanceArkTS : public RNInstanceInternal,
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;
   std::string m_bundlePath;
-  std::shared_ptr<facebook::react::RuntimeScheduler> m_runtimeScheduler =
-      nullptr;
 
   void initialize();
   void initializeScheduler(
