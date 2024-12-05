@@ -50,12 +50,14 @@ export const commandCodegenHarmony: Command = {
     {
       name: '--debug [boolean]',
       description: 'Enables logging details',
+      parse: (val: string) => val !== 'false',
       default: false,
     },
     {
       name: '--no-safety-check [boolean]',
       description:
         'Skips the check that prevents file operations outside the current working directory. This command permanently deletes previously generated files. Files are generated in the path specified by cpp-output-path.',
+      parse: (val: string) => val !== 'false',
     },
   ],
   func: async (_argv, _config, args: any) => {
@@ -67,7 +69,7 @@ export const commandCodegenHarmony: Command = {
       const etsOutputPath = new AbsolutePath(
         args.rnohModulePath
       ).copyWithNewSegment('generated');
-      const enableSafetyCheck: boolean = args.safetyCheck;
+      const enableSafetyCheck: boolean = !args.safetyCheck;
       const cppOutputPath = new AbsolutePath(args.cppOutputPath);
       const projectRootPath = new AbsolutePath(args.projectRootPath);
       const uberSchemaFromArkTSLibraries = await UberSchema.fromProject(
