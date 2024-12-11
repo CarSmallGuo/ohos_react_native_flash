@@ -69,11 +69,16 @@ class CppComponentInstance : public ComponentInstance,
 
  public:
   using Shared = std::shared_ptr<CppComponentInstance>;
+  const std::unordered_set<std::string> SVG_TYPE_ARR = {"RNSVGCircle", "RNSVGClipPath", "RNSVGDefs", "RNSVGEllipse", "RNSVGForeignObject", "RNSVGGroup", "RNSVGSvgView", "RNSVGImage", "RNSVGLine", "RNSVGLinearGradient", "RNSVGRadialGradient", "RNSVGMarker", "RNSVGMask", "RNSVGPath", "RNSVGPattern", "RNSVGRadialGradient", "RNSVGRect", "RNSVGSymbol", "RNSVGTSpan", "RNSVGText", "RNSVGTextPath", "RNSVGUse"};
 
   CppComponentInstance(Context context)
       : ComponentInstance(std::move(context)) {}
 
   void onCreate() override {
+    std::string componentName = this->getComponentName();
+    if (SVG_TYPE_ARR.find(componentName) != SVG_TYPE_ARR.end()) {
+        return;
+    }
     this->getLocalRootArkUINode().setArkUINodeDelegate(this);
   }
 
@@ -437,7 +442,7 @@ class CppComponentInstance : public ComponentInstance,
           ArkUI_AccessibilityMode mode = props->accessible
               ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
               : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
-          this->getLocalRootArkUINode().setAccessibilityMode(mode);
+          this->getLocalRootArkUINode().setAccessibilityMode(mode); 
       }
     } else if (props->accessible != old->accessible) {
         ArkUI_AccessibilityMode mode = props->accessible
@@ -608,8 +613,7 @@ class CppComponentInstance : public ComponentInstance,
       return props->nativeId;
     } else {
       std::ostringstream id;
-      id << ShadowNodeT::Name() << "(" << m_tag << ")"
-         << "@" << this;
+      id << m_tag;
       return id.str();
     }
   }
