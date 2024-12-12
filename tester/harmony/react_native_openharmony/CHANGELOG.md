@@ -1,6 +1,32 @@
 # Changelog
 
 ## v0.72.44
+- 版本升到0.72.45,([666ca95f7](https://gitee.com/openharmony-sig/ohos_react_native/commit/666ca95f7a49b9259b49e351ccf489862a45c5f0))
+- delet extra log,([bd038bbb4](https://gitee.com/openharmony-sig/ohos_react_native/commit/bd038bbb466216c54f72f4c59980186867b5a759))
+- add tgz,([fe9920a55](https://gitee.com/openharmony-sig/ohos_react_native/commit/fe9920a5555f81eaf85ea5f2b5c2c27595f36776))
+- 新建 harmony,([d06c0672d](https://gitee.com/openharmony-sig/ohos_react_native/commit/d06c0672d437669ff0d710cbe2593eb96d7c8335))
+- delete tgz,([ec3a9335f](https://gitee.com/openharmony-sig/ohos_react_native/commit/ec3a9335fac5134b75b0b75991a3f50a028e05e9))
+- Review Suggestions.,([c5bdcf0ad](https://gitee.com/openharmony-sig/ohos_react_native/commit/c5bdcf0ad0f7bb5822f9f0d3f68a37615435e6ca))
+- fix testerino,([5ddde7612](https://gitee.com/openharmony-sig/ohos_react_native/commit/5ddde761296cc8d182ba2cd22f0466bca643d3d1))
+- add log,([c511be870](https://gitee.com/openharmony-sig/ohos_react_native/commit/c511be87049acbb31b5bfc4fec047e2a6da2c49c))
+- testing on nodeModulePath,([f9d71fd44](https://gitee.com/openharmony-sig/ohos_react_native/commit/f9d71fd44f90bf1d5ba37d55929d0ce65b2e47a3))
+- add dependency in tester json,([308599802](https://gitee.com/openharmony-sig/ohos_react_native/commit/308599802725673d1525384c76cd9eb1d4b0f9f3))
+- add hvigor tgz,([119df7c8d](https://gitee.com/openharmony-sig/ohos_react_native/commit/119df7c8d48a43d8d780852a75335c9c418ccda2))
+- 新建 harmony,([6e6afa4c3](https://gitee.com/openharmony-sig/ohos_react_native/commit/6e6afa4c37c9b29b985c56ee54a458b747cf4898))
+- feat: do not ignore harmony,([32955f85c](https://gitee.com/openharmony-sig/ohos_react_native/commit/32955f85c3419a00063211003cd4cce3a87f4147))
+- feat: support Autolink,([a56649e74](https://gitee.com/openharmony-sig/ohos_react_native/commit/a56649e74775da245dff65f1ae3ab04d8a5e11e2))
+- fix: remove extra Stack in ScrollView,([dd162f688](https://gitee.com/openharmony-sig/ohos_react_native/commit/dd162f68846059513c0a6e61dd23ec22ef35f796))
+- fix: Fix the mismatch between pointerEvents and OHOS's hitTestBehavior.,([14e13057d](https://gitee.com/openharmony-sig/ohos_react_native/commit/14e13057d2a3b83cae43aa2ac1c6e416729e3559))
+- feat: Support autolink feature,([d6ef8ae01](https://gitee.com/openharmony-sig/ohos_react_native/commit/d6ef8ae012618317e7ad568febe95fcccdced530))
+- fix: Fix documentation issues,([f5f70820b](https://gitee.com/openharmony-sig/ohos_react_native/commit/f5f70820b763304194d269c50d2caafe6af120e5))
+- fix: change the share mode to systemShare,([37f74a9eb](https://gitee.com/openharmony-sig/ohos_react_native/commit/37f74a9eb354fd065fe8bf651d541013b33ae46d))
+- fix: Fix documentation issues,([5f1ea9d2b](https://gitee.com/openharmony-sig/ohos_react_native/commit/5f1ea9d2baae2cf66a329602ed18f192bc56500d))
+- fix: Document Modification,([db8d84d6b](https://gitee.com/openharmony-sig/ohos_react_native/commit/db8d84d6b274a3a7f162b90ac48de1234a5eb46d))
+- 更新0.72.44 CHANGELOG.md,([2b85bf3d0](https://gitee.com/openharmony-sig/ohos_react_native/commit/2b85bf3d0774b5a8c2fb75ccf2cf87df049fb267))
+- fix: save and get ArkUINode from nodeByHandle instead of userData,([1e6f74dd5](https://gitee.com/openharmony-sig/ohos_react_native/commit/1e6f74dd57f1e89a085b57a1becf3ef55e498dba))
+- fix: The faq related to release packaging is added.,([8fe35a951](https://gitee.com/openharmony-sig/ohos_react_native/commit/8fe35a95106119a9fb1f13559d15abc86024199f))
+
+## v0.72.44
 - 版本升到0.72.44,([4182eff0c](https://gitee.com/openharmony-sig/ohos_react_native/commit/4182eff0c6dfe958414c2ac8ff13d0b93be55b01))
 - fix: selectTextOnFocus cannot select all after manually typing,([afefa6c7d](https://gitee.com/openharmony-sig/ohos_react_native/commit/afefa6c7d07eeb18c908641e369d6bf8b24da9ac))
 - remove return,([6f902b000](https://gitee.com/openharmony-sig/ohos_react_native/commit/6f902b000f7fe7f33a1914cbaee2603b83f6f9bc))
