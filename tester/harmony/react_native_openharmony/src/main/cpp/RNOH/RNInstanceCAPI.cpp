@@ -82,6 +82,8 @@ void RNInstanceCAPI::start() {
 
     float fontScale = displayMetrics.fontScale;
     float scale = displayMetrics.scale;
+    m_xDPI = displayMetrics.xDPI;
+    m_yDPI = displayMetrics.yDPI;
     m_densityDpi = displayMetrics.densityDpi;
 
     auto halfLeading = ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
@@ -633,6 +635,12 @@ NativeResourceManager const* rnoh::RNInstanceCAPI::getNativeResourceManager()
 void RNInstanceCAPI::setBundlePath(std::string const& path)
 {
   m_bundlePath = path;
+}
+
+void RNInstanceCAPI::getScaleDPI(float& xDPI, float& yDPI, float& densityDpi){
+    xDPI = m_xDPI;
+    yDPI = m_yDPI;
+    densityDpi = m_densityDpi;
 }
 
 std::string RNInstanceCAPI::getBundlePath() {

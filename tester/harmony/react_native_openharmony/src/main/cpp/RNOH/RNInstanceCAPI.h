@@ -216,6 +216,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
+  void getScaleDPI(float& xDPI, float& yDPI, float& densityDpi);
     
 
  protected:
@@ -250,6 +251,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
   MountingManager::Shared m_mountingManager;
   std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
   float m_densityDpi;
+  float m_xDPI;
+  float m_yDPI;
   /**
    * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.
    * These values must be destructed before the runtime.
