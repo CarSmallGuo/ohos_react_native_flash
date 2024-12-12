@@ -4,17 +4,17 @@
  
 - 现象
  
-    鸿蒙项目中加载本地 rawfile 中的 bundle 时 **RN** 界面Image组件可以正常显示本地图片，从沙盒中加载 bundle 时 **RN** 界面 Image 组件图片显示不出来。
+  鸿蒙项目中加载本地 rawfile 中的 bundle 时 **RN** 界面Image组件可以正常显示本地图片，从沙盒中加载 bundle 时 **RN** 界面 Image 组件图片显示不出来。
  
 - 原因
  
-    对于从沙盒中加载图片，放资源文件，需要按照 bundles 本身文件的解压位置来确定。
+  对于从沙盒中加载图片，放资源文件，需要按照 bundles 本身文件的解压位置来确定。
  
 - 解决
  
-    读取沙箱中的图片资源请参考[文档](../常见开发场景.md#如何加载沙箱路径bundle和图片)。
- 
-    对于从沙盒中加载图片，放资源文件，需要按照 bundles 本身文件的解压位置来确定，可参考以下：
+  读取沙箱中的图片资源请参考[文档](../常见开发场景.md#如何加载沙箱路径bundle和图片)。
+
+  对于从沙盒中加载图片，放资源文件，需要按照 bundles 本身文件的解压位置来确定，可参考以下：
 - 打包场景
   - 打包路径
     
@@ -242,7 +242,7 @@
       1. 解压har包：找一个空目录（比如temp），将har包复制到改目录，然后解压，解压后将看到一个 `package` 文件夹；
       2. 下载hermes源码：通过[hermes源码](https://github.com/facebook/hermes/tree/hermes-2023-08-07-RNv0.72.4-813b2def12bc9df02654b3e3653ae4a68d0572e0)的链接下载hermes源码，然后替换掉 `package/src/main/cpp/third-party/hermes` 文件夹；
       3. 下载编译脚本：通过上述链接下载编译脚本，然后将其拷贝到 `package/src/main/cpp/third-party/scripts` 路径下（没有scripts目录就自己建）；
-      4. 配置 SDK 环境变量：将 IDE 中 `sdk/default/openharmony` 的路径配置在系统的环境变量中，环境变量名为 `OHOS_SDK`，或者也可以将这个路径写在编译脚本中，见4；
+      4. 配置 SDK 环境变量：将 IDE 中 `sdk/default/openharmony` 的路径配置在系统的环境变量中，环境变量名为 `OHOS_SDK`，或者也可以将这个路径写在编译脚本中；
       5. 调整编译脚本：见下面的文件变更：
           ```diff
           #!/bin/bash
@@ -267,92 +267,284 @@
 
 ### 原生页面切换到RN页面字体偏小问题
 
-- 现象
-![原生页面切换到RN页面字体偏小问题](../figures/原生页面切换到RN页面字体偏小问题图.png)  
-- 原因
+- 现象  
+采用非直板机设备(折叠屏，平板)，在开启capi架构，从原生页面切换到RN页面字体会出现偏小问题。
+- 原因  
 1.不使用rnability
 2.从原生页面切换到RN页面不会触发onWindiwSizeChange，导致DisplayMetricsManager的displayMetrics默认的scale是1，与预期不符。
-- 解决
+- 解决  
 需要手动执行下`this.rnInstancesCoordinator.onWindowSizeChange(windowSize)`来触发displayMetrics更新。
 
 ### 使用KeyboardAvoidingView组件后页面被异常抬高的问题
 
 - 现象
 
-    使用KeyboardAvoidingView包裹TextInput设置一个底部弹窗，键盘弹出的时候，弹窗底部没有与键盘顶部对齐，中间间隔一段空白。
+  使用KeyboardAvoidingView包裹TextInput设置一个底部弹窗，键盘弹出的时候，弹窗底部没有与键盘顶部对齐，中间间隔一段空白。
 
 - 原因
 
-    当TextInput聚焦，键盘弹出的时候，TextInput本身会自动避让键盘抬高组件高度。而当TextInput被KeyboardAvoidingView包裹时，不仅TextInput高度被抬高，其所在的页面会为了躲避键盘而重新计算页面高度，页面整体会被抬升一个键盘的高度。故出现了键盘顶部和弹窗底部中间有一段空白，没有对齐。
+  当TextInput聚焦，键盘弹出的时候，TextInput本身会自动避让键盘抬高组件高度。而当TextInput被KeyboardAvoidingView包裹时，不仅TextInput高度被抬高，其所在的页面会为了躲避键盘而重新计算页面高度，页面整体会被抬升一个键盘的高度。故出现了键盘顶部和弹窗底部中间有一段空白，没有对齐。
 
 - 解决
 
-    在KeyboardAvoidingView所在页面的原生容器中，设置键盘安全区域属性 `.expandSafeArea([SafeAreaType.KEYBOARD])` ，如下示例：
-      ```typescript 
-      build() {
-        Stack() {
-          if (this.shouldShow) {
-            RNSurface({
-              ctx: this.ctx,
-              surfaceConfig: {
-                initialProps: this.initialProps ?? {},
-                appKey: this.appKey,
-              } as SurfaceConfig2,
-            })
-          }
-          if (this.rnohCoreContext!.isDebugModeEnabled) {
-            RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })
-          }
-        }
-        .expandSafeArea([SafeAreaType.KEYBOARD])
-        .width("100%")
-        .height("100%")
+  在KeyboardAvoidingView所在页面的原生容器中，设置键盘安全区域属性 `.expandSafeArea([SafeAreaType.KEYBOARD])` ，如下示例：
+
+  ```typescript
+  build() {
+    Stack() {
+      if (this.shouldShow) {
+        RNSurface({
+          ctx: this.ctx,
+          surfaceConfig: {
+            initialProps: this.initialProps ?? {},
+            appKey: this.appKey,
+          } as SurfaceConfig2,
+        })
       }
-      ```
+      if (this.rnohCoreContext!.isDebugModeEnabled) {
+        RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })
+      }
+    }
+    .expandSafeArea([SafeAreaType.KEYBOARD])
+    .width("100%")
+    .height("100%")
+  }
+  ```
 
 - 参考
 
-    鸿蒙[规格文档](https://developer.huawei.com/consumer/cn/doc/best-practices-V5/bpta-keyboard-layout-adapt-V5)。      
+  鸿蒙[规格文档](https://developer.huawei.com/consumer/cn/doc/best-practices-V5/bpta-keyboard-layout-adapt-V5)。      
 
 ### 加载多个实例后，仅进行一次手势侧滑返回，页面却执行了多次返回动作的问题
 
 - 现象
 
-    加载多个实例后，仅进行一次手势侧滑返回，页面却执行了多次返回动作。
+  加载多个实例后，仅进行一次手势侧滑返回，页面却执行了多次返回动作。
 
 - 原因
 
-    1. 在原生端的@Entry页面中，`onBackPress`方法拦截返回动作，定义如下：
-        ```typescript
-          onBackPress(): boolean | undefined {
-            if (this.rnohCoreContext) {
-              this.rnohCoreContext!.dispatchBackPress()
-            }
-            return true
-          }
-        ```
-    2. 创建实例时，自定义返回拦截处理方法`backPressHandler`如下：
-        ```typescript
-          const rnInstance: RNInstance = await this.rnohCoreContext.createAndRegisterRNInstance({
-            createRNPackages: createRNPackages,
-            ...
-            backPressHandler: () => {
-              router.back()
-            }
-          }
-        ```
-    3. 假设开发者在首页中依次打开两个页面，每个页面都通过各自的实例`rnInstance`进行加载，当在第二个页面中侧滑返回时，应该返回到第一个页面，然而实际却执行了两次返回动作，直接回到了首页。
-
-- 解决
-
-    有以下两种办法可以选择：
-    - 在`backPressHandler`方法中根据实际情况增加判断逻辑，比如通过路由获取当前页面的路径名称，与创建当前页面实例时所定义的名称对比，如果两者一致，则执行页面返回逻辑，反之则不作任何处理。
-    - 去除实例中的`backPressHandler`拦截方法，且跳过`onBackPress`中定义的`dispatchBackPress`方法，直接执行返回逻辑，比如下面示例的方法：
-      ```typescript 
+  1. 在原生端的@Entry页面中，`onBackPress`方法拦截返回动作，定义如下：
+      ```typescript
         onBackPress(): boolean | undefined {
           if (this.rnohCoreContext) {
-            router.back()
+            this.rnohCoreContext!.dispatchBackPress()
           }
           return true
         }
-      ``` 
+      ```
+  2. 创建实例时，自定义返回拦截处理方法`backPressHandler`如下：
+      ```typescript
+        const rnInstance: RNInstance = await this.rnohCoreContext.createAndRegisterRNInstance({
+          createRNPackages: createRNPackages,
+          ...
+          backPressHandler: () => {
+            router.back()
+          }
+        }
+      ```
+  3. 假设开发者在首页中依次打开两个页面，每个页面都通过各自的实例`rnInstance`进行加载，当在第二个页面中侧滑返回时，应该返回到第一个页面，然而实际却执行了两次返回动作，直接回到了首页。
+
+- 解决
+
+  有以下两种办法可以选择：
+  - 在`backPressHandler`方法中根据实际情况增加判断逻辑，比如通过路由获取当前页面的路径名称，与创建当前页面实例时所定义的名称对比，如果两者一致，则执行页面返回逻辑，反之则不作任何处理。
+  - 去除实例中的`backPressHandler`拦截方法，且跳过`onBackPress`中定义的`dispatchBackPress`方法，直接执行返回逻辑，比如下面示例的方法：
+    ```typescript 
+      onBackPress(): boolean | undefined {
+        if (this.rnohCoreContext) {
+          router.back()
+        }
+        return true
+      }
+    ``` 
+
+### 原生组件嵌套RNSurface，滚动时容易触发RN页面的点击事件
+
+- 现象
+
+    原生Scroll组件嵌套RNSurface时，在滚动原生组件时极易触发RN的点击事件。
+
+- 原因
+
+    触摸滑动原生Scroll时，RN监听到了触摸事件从而触发了点击事件。
+
+- 解决
+
+    在滚动事件中调用`this.rnohCoreContext?.cancelTouches()`主动阻止RN的触摸事件。
+    ```typescript
+    Scroll() {
+      RNApp({
+        rnInstanceConfig: {
+          createRNPackages,
+          enableNDKTextMeasuring: true,
+          enableBackgroundExecutor: true,
+          enableCAPIArchitecture: true,
+          enablePartialSyncOfDescriptorRegistryInCAPI: true,
+        },
+        initialProps: { "foo": "bar" } as Record<string, string>,
+        appKey: "app_name",
+        wrappedCustomRNComponentBuilder: wrappedCustomRNComponentBuilder,
+        onSetUp: (rnInstance) => {
+          rnInstance.enableFeatureFlag("ENABLE_RN_INSTANCE_CLEAN_UP")
+        },
+        jsBundleProvider: new TraceJSBundleProviderDecorator(
+          new AnyJSBundleProvider([
+            new MetroJSBundleProvider(),
+            new FileJSBundleProvider('/data/storage/el2/base/files/bundle.harmony.js'),
+            new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
+            new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
+          ]),
+          this.rnohCoreContext.logger),
+      })
+    }.height(2000).backgroundColor("red").onScroll(() => {
+      this.rnohCoreContext?.cancelTouches()
+    })
+    ```
+
+### RN中StatusBar作用域问题
+
+- 现象
+
+    由原生页面进入RN页面后设置StatusBar的样式，再退到原生页面，原生页面的StatusBar样式没有还原，变成在RN页面中设置的样式了。
+
+- 原因
+
+    ArkUI中设置StatusBar对整个窗口生效，不是对页面生效。
+
+- 解决
+
+    由RN页面退到原生页面后重新设置StatusBar的样式。
+
+### release包相关问题
+
+- 现象
+
+  - 滚动条滚动缓慢、闪烁问题。
+  - 两个scrollView联动滚动的时候会有卡顿、延迟。
+  - RN中动画卡顿。
+
+- 原因
+
+  debug包性能有一定的瓶颈。
+
+- 方案
+
+  用release版本的RN包编译release版本的包，性能会好很多。
+
+### 如何提高编译效率
+
+- 现象
+    
+  用 release 包的时候，由于没有 x86_64 架构，就编译不到 Windows 的模拟器上；用 Windows 或者 intel 芯片的 mac的同事，都需要用源码的版本编译到模拟器上，如果有c++的改动，一次编译都得在30分钟左右。
+
+- 原因
+
+  主要是c++编译较慢
+
+- 解决
+
+一、创建rnoh静态模块
+  - [release包使用](../环境搭建.md)  
+  1. ⽤DevEco打开鸿蒙⼯程，右键->New->Module->Static Library,填写模块名。
+  2. 解压华为公司提供的react_native_openharmony-x.x.x.xxx.har。
+  3. 将解压后的src/main/cpp⽂件夹、ets.ets⽂件、ts.ts⽂件复制粘贴到新模块。
+  4. ⽤解压后的src/main/ets⽂件夹替换掉新模块的src/main/ets⽂件夹。
+  5. ⽤解压后的index.ets⽂件替换掉新模块的index.ets⽂件。
+  6. 新模块的build-profile.json5如下：
+    ```json5
+    {
+        "apiType": "stageMode",
+        "targets": [
+            {
+                "name": "default",
+                "runtimeOS": "HarmonyOS",
+            }
+        ]
+    }
+    ```
+  7. 新模块的oh-package.json5如下：
+    ```json5
+    {
+        license: 'ISC',
+        types: '',
+        devDependencies: {},
+        name: '@rnoh/react-native-openharmony',
+        description: 'React Native for OpenHarmony',
+        ohos: {
+            org: '',
+        },
+        type: 'module',
+        version: '', # 版本号到解压后的oh-package.json5⽂件中查看
+        dependencies: {},
+        main: 'index.ets',
+    }
+    ```
+  8. 新模块的src/main/module.json5内容如下：
+    ```json5
+    {
+        "module": {
+            "name": "react_native_openharmony",
+            "type": "har",
+            "deviceTypes": [
+                "default"
+            ],
+            "requestPermissions": [
+                {"name": "ohos.permission.INTERNET"},
+                {"name": "ohos.permission.VIBRATE"}
+            ]
+        }
+    }
+    ```
+  9. 删除新模块的混淆配置⽂件consumer-rules.txt和obfuscation-rules.txt。
+
+二、编译rnoh release
+
+  1. 解压华为公司提供的react_native_openharmony_release-x.x.x.xxx.har。
+  2. 将解压后的src/main/include⽂件夹复制粘贴到新模块。
+  3. 修改新模块的src/main/cpp/CMakeLists.txt。
+  4. 修改新模块的build-profile.json5。
+  
+  ```json
+    {
+        "apiType": "stageMode",
+      + "buildOption": {
+        + "externalNativeOptions": {
+        + "path": "./src/main/cpp/CMakeLists.txt",
+        + "arguments": "",
+        + "cppFlags": ""
+        + }
+      + },
+        "targets": [
+            {
+                "name": "default",
+                "runtimeOS": "HarmonyOS",
+            }
+        ]
+    }
+  ```
+  5. 切换成release模式构建 entry旁边左边有个按钮，product，build Mode选择release。
+  6. 编译，选中新建的模块（rnoh）-> Build -> Make Module xxx，等待编译完成，编译好后的⽂件位于`build/default/outputs/default`, ⼤⼩约35M。
+
+三、使⽤release包
+
+使⽤release版本的har包需要使⽤release版本的[CMakeLists.txt⽂件](../../Zips/MyApplicationReplace/entry/src/main/cpp/CMakeLists%20-%20release.txt)，将该⽂件内容复制粘贴到⾃⼰鸿蒙⼯程的CMakeLists.txt中，并做对应的调整。  
+
+### Keyboard下的监听事件未响应的问题
+
+- 现象
+
+    Keyboard下的监听事件未响应。
+
+- 原因
+
+    RNOH只监听了最上层子窗口的键盘事件，如果遇到上述情况，可能原因就是当前应用中RN并不是在最上层子窗口中展示。
+
+- 解决
+
+    根据上面的分析，这个问题可以有2种解决方案：
+    1. 调整RN显示的窗口，让其显示在 `lastWindow`；
+    2. 修改RNOH的源码，让RNOH监听对应窗口（如：`MainWindow`）上的键盘事件。  
+  
+    <br>RNOH中，键盘事件监听的代码位于：  
+    `oh_modules/@rnoh/react-native-openharmony/src/main/ets/RNOHCorePackage/turboModules/KeyboardObserverTurboModule.ts`  
+    具体功能实现可以参考[窗口](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V13/js-apis-window-V13#windowgetlastwindow9)。
