@@ -1,5 +1,5 @@
 # Changelog
-
+## 5.0.0.812
 ## 5.0.0.715
 - apply LongLivedObjectCollection fix from newer version of RN (#991) ([1daf5b1a](https://github.com/react-native-openharmony/rnoh/commit/1daf5b1aa2706b2755a4efcaf513652fad76d12f))
 - fix: deadlock when calling TurboModuleProvider::getTurboModule (#987) ([a26036ba](https://github.com/react-native-openharmony/rnoh/commit/a26036ba21240eb9c86af2eccf9881b8983d4444))
