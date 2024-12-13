@@ -13,3 +13,4 @@
 | DevEco Studio     | DevEco Studio 5.0.5.309 |
 | HarmonyOS SDK     | HarmonyOS SDK 5.0.1.115(SP2) |
 | 手机ROM           | ALN-AL00 205.0.0.115(SP6C00E115R4P22) <br> ALN-AL80 205.0.0.115(SP6C00E115R4P22) <br> BRA-AL00 205.0.0.115(SP6C00E115R4P22) |
+
