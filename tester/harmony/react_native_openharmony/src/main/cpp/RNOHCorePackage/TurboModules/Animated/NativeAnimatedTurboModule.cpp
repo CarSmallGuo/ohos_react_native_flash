@@ -6,10 +6,11 @@
  */
 
 #include "NativeAnimatedTurboModule.h"
+#include "RNOH/ArkTSBridge.h"
 
 #include <jsi/jsi/JSIDynamic.h>
-#include <chrono>
 #include "RNOH/RNInstance.h"
+#include "RNOH/RNInstanceCAPI.h"
 
 using namespace facebook;
 
@@ -254,14 +255,46 @@ jsi::Value removeAnimatedEventFromView(
 NativeAnimatedTurboModule::NativeAnimatedTurboModule(
     const ArkTSTurboModule::Context ctx,
     const std::string name)
-    : rnoh::ArkTSTurboModule(ctx, name), m_animatedNodesManager([this] {
-        m_vsyncListener->requestFrame(
-            [weakSelf = weak_from_this()](long long _timestamp) {
-              if (auto self = weakSelf.lock()) {
-                self->runUpdates();
-              }
-            });
-      }) {
+    : rnoh::ArkTSTurboModule(ctx, name),
+        m_nativeDisplaySoloist(OH_DisplaySoloist_Create(false)),
+            m_isRegister(false), m_animatedNodesManager([this](int frameRate) {
+                if(frameRate != m_currentFrameRate){
+                  DisplaySoloist_ExpectedRateRange range = {0, 120, frameRate};
+                  auto ret = OH_DisplaySoloist_SetExpectedFrameRateRange(m_nativeDisplaySoloist, &range);
+                   if(ret != 0){
+                     LOG(ERROR)<<"OH_DisplaySoloist_SetExpectedFrameRateRange failed";
+                     return;    
+                   }
+                  m_currentFrameRate = frameRate;
+                }
+              }, [this](){
+                if(m_isRegister.load()) {
+                  auto ret = OH_DisplaySoloist_Stop(m_nativeDisplaySoloist);
+                   if(ret != 0){
+                     LOG(ERROR)<<"OH_DisplaySoloist_Stop failed";
+                     return;    
+                   }
+                  m_isRegister.store(false);
+                }
+              }, [this](){
+                 if(!m_isRegister.load()) {
+                   auto  ret = OH_DisplaySoloist_Start(m_nativeDisplaySoloist, [](long long timestamp, 
+                        long long targetTimestamp, void *data) {
+                     NativeAnimatedTurboModule *nativeAnimatedTM = 
+                            static_cast<NativeAnimatedTurboModule *>(data);      
+                     if (nativeAnimatedTM == nullptr) {
+                       LOG(INFO)<<"TestCallback: nativeAnimatedTurboModule is null";
+                       return;
+                     }
+                      nativeAnimatedTM->runUpdates(timestamp);
+                     }, this);
+                   if(ret != 0){
+                     LOG(ERROR)<<"OH_DisplaySoloist_Start failed";
+                     return;    
+                   }
+                   m_isRegister.store(true);  
+                 }
+              }) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
       {"finishOperationBatch", {0, rnoh::finishOperationBatch}},
@@ -287,11 +320,46 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::startListeningToAnimatedNodeValue}},
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
+  m_ctx.taskExecutor->runTask(
+    TaskThread::MAIN, [weakInstance = m_ctx.instance] {
+      auto rnInstance = weakInstance.lock();
+      if (!rnInstance) {
+          return;
+      }
+      // since this task is scheduled from `NativeAnimatedTurboModule` constructor,
+      // we cannot capture `weak_from_this()` into the task, and must use
+     // RNInstance to get the TurboModule instead
+    auto self = rnInstance->getTurboModule<NativeAnimatedTurboModule>("NativeAnimatedTurboModule");
+    if (!self) {
+      return;
+    }
+    if (self->m_lifecycleObserver) {
+      return;
+    }
+    auto messageHub = self->m_ctx.arkTSMessageHub;
+    self->m_lifecycleObserver = std::make_shared<LifecycleObserver>(
+        self->weak_from_this(), messageHub);
+    float xDPI, yDPI, densityDpi;
+    auto rnInstanceCAPI =
+            std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
+    rnInstanceCAPI->getScaleDPI(xDPI, yDPI, densityDpi);
+    self->m_animatedNodesManager.setScaleRatioDPI(xDPI, yDPI, densityDpi);
+  });
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
+  }
+  if(m_nativeDisplaySoloist){
+    auto ret = OH_DisplaySoloist_Stop(m_nativeDisplaySoloist);
+    if(ret != 0){
+      LOG(ERROR)<<"OH_DisplaySoloist_Stop failed";
+    }    
+    ret = OH_DisplaySoloist_Destroy(m_nativeDisplaySoloist);
+    if(ret != 0){
+      LOG(ERROR)<<"OH_DisplaySoloist_Destroy failed, it will cause memory leak";
+    }     
   }
 }
 
@@ -315,6 +383,30 @@ double NativeAnimatedTurboModule::getValue(react::Tag tag) {
   auto output = m_animatedNodesManager.getNodeOutput(tag);
   RNOH_ASSERT(output.isDouble());
   return output.asDouble();
+}
+
+void NativeAnimatedTurboModule::onConfigureUpdate(folly::dynamic const& payload) {
+  if(payload.isNull()){
+    return;
+  }
+  folly::dynamic screenPhysicalPixels = payload["screenPhysicalPixels"];
+  if(screenPhysicalPixels.isNull() || !screenPhysicalPixels["densityDpi"].isDouble()){
+    return;
+  }
+  float densityDpi = screenPhysicalPixels["densityDpi"].asDouble();
+  m_animatedNodesManager.updateScaleRatioDPI(densityDpi);
+}
+
+void NativeAnimatedTurboModule::LifecycleObserver::onMessageReceived(
+    ArkTSMessage const& message) {
+  auto nativeAnimatedTurboModule = m_nativeAnimatedTurboModule.lock();
+  if (!nativeAnimatedTurboModule) {
+    return;
+  }
+
+  if( message.name == "CONFIGURATION_UPDATE"){
+    nativeAnimatedTurboModule->onConfigureUpdate(message.payload);
+  }
 }
 
 void NativeAnimatedTurboModule::startListeningToAnimatedNodeValue(
@@ -447,15 +539,13 @@ void NativeAnimatedTurboModule::addListener(const std::string& eventName) {}
 
 void NativeAnimatedTurboModule::removeListeners(double count) {}
 
-void NativeAnimatedTurboModule::runUpdates() {
+void NativeAnimatedTurboModule::runUpdates(long long timestamp) {
+  //react::SystraceSection s("NativeAnimatedTurboModule::runUpdates");
   ArkJS arkJs(m_ctx.env);
   auto lock = this->acquireLock();
   try {
-    auto now = std::chrono::high_resolution_clock::now();
-    auto frameTime = std::chrono::duration_cast<std::chrono::nanoseconds>(
-        now.time_since_epoch());
     auto tagsToUpdate =
-        this->m_animatedNodesManager.runUpdates(frameTime.count());
+        this->m_animatedNodesManager.runUpdates(timestamp);
 
     if (m_ctx.taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
       this->setNativeProps(tagsToUpdate);
@@ -473,15 +563,6 @@ void NativeAnimatedTurboModule::runUpdates() {
     }
   } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
-
-    m_vsyncListener->requestFrame(
-        [weakSelf = weak_from_this()](long long _timestamp) {
-          if (auto self = weakSelf.lock()) {
-            // facebook::react::SystraceSection s(
-            //     "NativeAnimatedTurboModule::runUpdates");
-            self->runUpdates();
-          }
-        });
   }
 }
 

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <folly/dynamic.h>
+#include <chrono>
 
 #include "RNOHCorePackage/TurboModules/Animated/AnimatedNodesManager.h"
 #include "RNOHCorePackage/TurboModules/Animated/Nodes/ValueAnimatedNode.h"
@@ -31,7 +32,7 @@ class AnimationDriver {
     }
   };
 
-  virtual void runAnimationStep(uint64_t frameTimeNanos) = 0;
+  virtual void runAnimationStep(long long timestamp) = 0;
   virtual void resetConfig(folly::dynamic const& config);
 
   facebook::react::Tag getId() const;
