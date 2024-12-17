@@ -57,7 +57,7 @@ class SettingDialog {
       isModal: true,
       onWillDismiss: this.close.bind(this),
       autoCancel: false,
-      keyboardAvoidMode: KeyboardAvoidMode.NONE,
+      // keyboardAvoidMode: KeyboardAvoidMode.NONE,
     });
     this.visible = true
   }
