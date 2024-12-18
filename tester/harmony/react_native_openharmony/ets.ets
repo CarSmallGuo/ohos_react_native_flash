@@ -20,7 +20,8 @@ export { RNComponentContext,
   RNInstancesCoordinator,
   RNInstancesCoordinatorOptions,
   RNInstancesCoordinatorDependencies,
-  EtsWorkerTurboModule } from "./src/main/ets/RNOH/ets"
+  EtsWorkerTurboModule,
+  EtsUITurboModule } from "./src/main/ets/RNOH/ets"
 
 export * from "./src/main/ets/RNOHCorePackage/components/RNComponentFactory"
 
