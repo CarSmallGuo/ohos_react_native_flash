@@ -177,7 +177,7 @@ export class SampleTurboModule extends EtsUITurboModule implements TM.GeneratedS
     await this.ctx.runOnWorkerThread(new FibonacciRunnable(), params);
     return params.result
   }
-
+}
 
   @Sendable
   class FibonacciRunnableParams {
@@ -204,5 +204,4 @@ class FibonacciRunnable implements WorkerTaskRunnable<FibonacciRunnableParams> {
 
     params.result = fibo(params.n);
   }
-}
 }
