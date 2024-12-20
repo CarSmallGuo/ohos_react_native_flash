@@ -82,6 +82,12 @@ function getMetadata(name: string): string {
   return finalMetadata;
 }
 
+function getAppInfo(): bundleManager.ApplicationInfo {
+  let bundleFlags = bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION;
+  let appInfo = bundleManager.getBundleInfoForSelfSync(bundleFlags).appInfo;
+  return appInfo
+}
+
 /**
  * Bootstraps React Native and forwards device events to RNInstances. This class is created for UIAbility's usage.
  * Use this class if RNAbility is too limiting for your use case, and adapting code to breaking changes is not a big deal in your project.
@@ -120,7 +126,8 @@ export class RNInstancesCoordinator {
           getIsSplitScreenMode: () => displayMetricsManager.getIsSplitScreenMode(),
           getMetadata,
         });
-    const devMenu = new InternalDevMenu(devToolsController, dependencies.uiAbilityContext, dependencies.logger);
+    const isRelease = !getAppInfo().debug || getAppInfo().appProvisionType === 'release';
+    const devMenu = new InternalDevMenu(devToolsController, dependencies.uiAbilityContext, dependencies.logger, isRelease);
     const jsPackagerClient = new JSPackagerClient(
       dependencies.logger,
       devToolsController,
