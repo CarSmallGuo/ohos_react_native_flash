@@ -79,15 +79,19 @@ export class DevMenu {
   private devToolsController: DevToolsController;
   private uiAbilityContext: common.UIAbilityContext;
   private settingDialog: SettingDialog | undefined = undefined;
+  private isRelease: boolean = false;
 
-  constructor(devToolsController: DevToolsController, uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger) {
+  constructor(devToolsController: DevToolsController, uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger, isRelease: boolean) {
     this.devToolsController = devToolsController;
     this.uiAbilityContext = uiAbilityContext;
+    this.isRelease = isRelease
     this.logger = logger.clone("DevMenu");
     const localLogger = this.logger.clone("constructor")
     this.createDevMenuDefaultButtons();
     try {
-      this.shakeDetector = ShakeDetector.from(this.show.bind(this))
+      if (!isRelease) {
+        this.shakeDetector = ShakeDetector.from(this.show.bind(this))
+      }
     } catch (err) {
       if (err instanceof RNOHError) {
         localLogger.error(new RNOHError({
