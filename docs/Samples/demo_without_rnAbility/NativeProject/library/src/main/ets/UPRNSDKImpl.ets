@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import UIAbility from '@ohos.app.ability.UIAbility';
 import type { RNOHLogger } from '@rnoh/react-native-openharmony/src/main/ets/RNOH/RNOHLogger';
 import { StandardRNOHLogger } from '@rnoh/react-native-openharmony/src/main/ets/RNOH/RNOHLogger';
@@ -48,6 +55,14 @@ export class UPRNSDKImpl{
       defaultHttpClient: this.onCreateDefaultHttpClient()
     })
     AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
+  }
+
+  public async onAppSetup(windowStage: window.WindowStage){
+    const mainWindow = await windowStage.getMainWindow();
+    const onWindowSizeChange = (windowSize: window.Size) => {
+      this.rnInstancesCoordinator?.onWindowSizeChange(windowSize)
+    }
+    mainWindow.on('windowSizeChange', onWindowSizeChange)
   }
 
   protected createLogger(): RNOHLogger {

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "TextInputComponentInstance.h"
 #include "RNOH/arkui/conversions.h"
 #include "conversions.h"
@@ -42,10 +49,9 @@ std::string TextInputComponentInstance::getTextContentFromState(SharedConcreteSt
 
 void TextInputComponentInstance::onChange(std::string text) {
   m_nativeEventCount++;
+  m_content = std::move(text);
   m_eventEmitter->onChange(getOnChangeMetrics());
-  
-  auto content = getTextContentFromState(m_state);
-  m_valueChanged = content != m_content;
+  m_valueChanged = true;
 }
 
 void TextInputComponentInstance::onSubmit() {
@@ -73,10 +79,6 @@ void TextInputComponentInstance::onFocus() {
   if (this->m_clearTextOnFocus) {
     m_textAreaNode.setTextContent("");
     m_textInputNode.setTextContent("");
-  }
-  if (m_props->traits.selectTextOnFocus) {
-    m_textInputNode.setTextSelection(0, m_content.size());
-    m_textAreaNode.setTextSelection(0, m_content.size());
   }
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
@@ -415,6 +417,10 @@ void TextInputComponentInstance::onPropsChanged(
   if (!m_props || props->traits.editable != m_props->traits.editable) {
     m_textAreaNode.setEnabled(props->traits.editable);
   m_textInputNode.setEnabled(props->traits.editable);
+  }
+  if (!m_props || props->traits.selectTextOnFocus != m_props->traits.selectTextOnFocus) {
+    m_textInputNode.setSelectAll(props->traits.selectTextOnFocus);
+    m_textAreaNode.setSelectAll(props->traits.selectTextOnFocus);
   }
 }
 

@@ -1,5 +1,8 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
  */
 
 import { BasePrecreateView } from '../rn/';
@@ -22,7 +25,7 @@ export default struct PrecreateRN {
     'apiFontSize': this.apiFontSize
   }
   initProps: Record<string, string | object> = {
-    'stringParam': 'ArkTs传递给RN的参数',
+    'stringParam': 'ArkTS传递给RN的参数',
     'styles': this.styles
   };
 

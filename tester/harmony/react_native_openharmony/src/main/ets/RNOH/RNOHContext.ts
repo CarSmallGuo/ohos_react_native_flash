@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { RNInstanceImpl } from './RNInstance';
 import { RNInstanceError, RNOHError, RNOHErrorEventEmitter } from './RNOHError';
 import type common from '@ohos.app.ability.common';
@@ -34,6 +41,7 @@ type RNOHCoreContextDependencies = {
   devMenu: InternalDevMenu;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
+  erasedWorkerTaskRunner: unknown;
 };
 
 /**
@@ -145,6 +153,10 @@ export class RNOHCoreContext {
 
   get safeAreaInsetsProvider() {
     return this._rnohCoreContextDeps.safeAreaInsetsProvider;
+  }
+
+  protected get erasedWorkerTaskRunner() {
+    return this._rnohCoreContextDeps.erasedWorkerTaskRunner;
   }
 }
 

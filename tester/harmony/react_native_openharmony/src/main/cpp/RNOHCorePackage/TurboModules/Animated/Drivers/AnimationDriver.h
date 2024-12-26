@@ -1,6 +1,14 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 
 #include <folly/dynamic.h>
+#include <chrono>
 
 #include "RNOHCorePackage/TurboModules/Animated/AnimatedNodesManager.h"
 #include "RNOHCorePackage/TurboModules/Animated/Nodes/ValueAnimatedNode.h"
@@ -24,7 +32,7 @@ class AnimationDriver {
     }
   };
 
-  virtual void runAnimationStep(uint64_t frameTimeNanos) = 0;
+  virtual void runAnimationStep(long long timestamp) = 0;
   virtual void resetConfig(folly::dynamic const& config);
 
   facebook::react::Tag getId() const;

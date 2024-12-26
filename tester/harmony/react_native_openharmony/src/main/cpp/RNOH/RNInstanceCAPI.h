@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 #include <js_native_api.h>
 #include <js_native_api_types.h>
@@ -36,7 +43,6 @@
 #include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/arkui/ArkUISurface.h"
 #include "RNOH/arkui/NodeContentHandle.h"
-#include <react/renderer/runtimescheduler/RuntimeScheduler.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
 
 namespace rnoh {
@@ -210,6 +216,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
+  void getScaleDPI(float& xDPI, float& yDPI, float& densityDpi);
     
 
  protected:
@@ -244,6 +251,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
   MountingManager::Shared m_mountingManager;
   std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
   float m_densityDpi;
+  float m_xDPI;
+  float m_yDPI;
   /**
    * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.
    * These values must be destructed before the runtime.
@@ -257,8 +266,6 @@ class RNInstanceCAPI : public RNInstanceInternal,
   SharedNativeResourceManager m_nativeResourceManager;
   std::string m_bundlePath;
   ArkTSMessageHub::Shared m_arkTSMessageHub;
-  std::shared_ptr<facebook::react::RuntimeScheduler> m_runtimeScheduler =
-      nullptr;
 
   void initialize();
   void initializeScheduler(

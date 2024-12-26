@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 #include "ComponentInstanceFactory.h"
 #include "ComponentInstancePreallocationRequestQueue.h"
@@ -26,6 +33,7 @@ class ComponentInstanceProvider
 
  public:
   using Shared = std::shared_ptr<ComponentInstanceProvider>;
+  using PreallocationRequest = ComponentInstancePreallocationRequestQueue::Request;
 
   ComponentInstanceProvider(
       ComponentInstancePreallocationRequestQueue::Shared
@@ -62,7 +70,7 @@ class ComponentInstanceProvider
   void onUITick(UITicker::Timestamp recentVSyncTimestamp);
 
   void processPreallocationRequest(
-      facebook::react::ShadowView const& shadowView);
+      PreallocationRequest const& shadowView);
 
   bool shouldPausePreallocationToAvoidBlockingMainThread(
       UITicker::Timestamp recentVSyncTimestamp);

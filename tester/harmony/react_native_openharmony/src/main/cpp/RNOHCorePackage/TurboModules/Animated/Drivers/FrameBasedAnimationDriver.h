@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 
 #include "AnimationDriver.h"
@@ -17,11 +24,12 @@ class FrameBasedAnimationDriver : public AnimationDriver {
 
   void resetConfig(folly::dynamic const& config) override;
 
-  void runAnimationStep(uint64_t frameTimeNanos) override;
+  void runAnimationStep(long long timestamp) override;
 
  private:
-  int64_t m_startTimeNanos;
+  long long m_startTimeNanos;
   std::vector<double> m_frames;
+  std::vector<double> m_speeds;
   double m_toValue;
   double m_fromValue;
   int64_t m_iterations;
