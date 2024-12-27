@@ -5,15 +5,17 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import {Image, ImageSourcePropType, ScrollView, Text, View} from 'react-native';
+import {Dimensions, Image, ImageSourcePropType, ScrollView, Text, View} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import React from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {Button, TestCase} from '../components';
 import {getScrollViewContentHorizontal} from './ScrollViewTest/fixtures';
+import {useEnvironment} from '../contexts';
 
 const WRONG_IMAGE_SRC = 'not_image';
 const LOCAL_IMAGE_ASSET_ID = require('../assets/pravatar-131.jpg');
 const REMOTE_IMAGE_URL = 'https://i.pravatar.cc/100?img=31';
+const INVALID_IMAGE_URL = '';
 const BASE64_IMAGE_STRING =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
 const LARGE_REMOTE_IMAGE_URL =
@@ -26,6 +28,14 @@ const DATA_URI =
 const FILE_URI = 'file:///data/storage/el2/base/files/pravatar-131.jpg';
 
 export const ImageTest = () => {
+  const {
+    env: {isConnectedToInternet},
+  } = useEnvironment();
+
+  const noInternetSkipMsg = isConnectedToInternet
+    ? undefined
+    : 'Internet connection required';
+
   return (
     <TestSuite name="Image">
       <TestCase.Example itShould="support loading local images">
@@ -167,6 +177,7 @@ export const ImageTest = () => {
         }}
       />
       <TestCase.Logical
+        skip={noInternetSkipMsg}
         itShould="prefetch image"
         fn={async ({expect}) => {
           let ex: any;
@@ -181,7 +192,7 @@ export const ImageTest = () => {
         }}
       />
       <TestCase.Logical
-        skip={{android: true, harmony: false}}
+        skip={{android: true, harmony: noInternetSkipMsg ?? false}}
         itShould="query cache"
         fn={async ({expect}) => {
           await Image.prefetch(REMOTE_IMAGE_URL);
@@ -197,22 +208,49 @@ export const ImageTest = () => {
         }}
       />
       <TestCase.Example
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/246
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/246
         itShould="render circular image on a red rectangle (overlayColor)">
         <Image
           source={LOCAL_IMAGE_ASSET_ID}
           style={{overlayColor: 'red', borderRadius: Number.MAX_SAFE_INTEGER}}
         />
       </TestCase.Example>
+      <TestCase.Example itShould="Image should have 10 edge insertion area on four edges.">
+        <Image
+          source={LOCAL_IMAGE_ASSET_ID}
+          capInsets={{top: 10, left: 10, bottom: 10, right: 10}}
+        />
+      </TestCase.Example>
       <TestCase.Manual
         itShould="call onLoadStart"
         initialState={'not called'}
-        arrange={({setState}) => {
+        arrange={({state, setState}) => {
           return (
-            <Image
-              source={LOCAL_IMAGE_ASSET_ID}
-              onLoadStart={() => setState('called')}
-            />
+            <View>
+              <Text>{JSON.stringify(state)}</Text>
+              <Image
+                source={LOCAL_IMAGE_ASSET_ID}
+                onLoadStart={() => setState('called')}
+              />
+            </View>
+          );
+        }}
+        assert={({expect, state}) => {
+          expect(state).to.be.eq('called');
+        }}
+      />
+      <TestCase.Manual
+        itShould="call onProgress"
+        initialState={'not called'}
+        arrange={({state, setState}) => {
+          return (
+            <View>
+              <Text>{JSON.stringify(state)}</Text>
+              <Image
+                source={LOCAL_IMAGE_ASSET_ID}
+                onProgress={() => setState('called')}
+              />
+            </View>
           );
         }}
         assert={({expect, state}) => {
@@ -374,33 +412,6 @@ export const ImageTest = () => {
           </View>
         </TestCase.Example>
       </TestSuite>
-      <TestSuite name="capInsets" >
-        <TestCase.Example
-          itShould="capInsets images with various cap insets">
-          <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
-            <Image
-              style={{width: 100, height: 100, margin: 4}}
-              source={LOCAL_IMAGE_ASSET_ID}
-              capInsets={{left:0, right:0, top:0, bottom:0}}
-            />
-            <Image
-              style={{width: 100, height: 100, margin: 4}}
-              source={LOCAL_IMAGE_ASSET_ID}
-              capInsets={{left:10, right:10, top:10, bottom:10}}
-            />
-            <Image
-              style={{width: 100, height: 100, margin: 4}}
-              source={LOCAL_IMAGE_ASSET_ID}
-              capInsets={{left:20, right:20, top:20, bottom:20}}
-            />
-            <Image
-              style={{width: 100, height: 100, margin: 4}}
-              source={LOCAL_IMAGE_ASSET_ID}
-              capInsets={{left:30, right:30, top:30, bottom:30}}
-            />
-          </View>
-        </TestCase.Example>
-      </TestSuite>
       <TestCase.Example itShould="replace opaque pixels with the green color (tintColor)">
         <View
           style={{
@@ -445,7 +456,7 @@ export const ImageTest = () => {
       </TestCase.Example>
       <TestCase.Example
         modal
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/483
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/483
         itShould="fade images with varying durations">
         <View style={{flexDirection: 'row', gap: 24}}>
           <View style={{width: 100}}>
@@ -550,6 +561,14 @@ export const ImageTest = () => {
           style={{width: '100%', height: 200, marginVertical: 16}}
         />
       </TestCase.Example>
+      <TestCase.Example modal itShould="Prefetch large number of images">
+        <ImagePrefetchTest />
+      </TestCase.Example>
+      <TestCase.Example
+        modal
+        itShould="Load proper image source for different container dimensions">
+        <MultipleSourceImage />
+      </TestCase.Example>
     </TestSuite>
   );
 };
@@ -605,7 +624,7 @@ const FileExampleCase = () => {
 
   return (
     <TestCase.Example
-      skip={{android: true, harmony: {arkTS: false, cAPI: false}}}
+      skip={{android: true, harmony: {arkTs: false, cAPI: false}}}
       itShould="load image from local file">
       {error !== undefined ? (
         <Text>{error}</Text>
@@ -692,6 +711,153 @@ const LoadLocalImagesFromDifferentFolders = () => {
           style={{width: 100, height: 100, margin: 4, borderRadius: 8}}
           source={LOCAL_DASHBOARD_IMAGE_ASSET_2}
         />
+      </View>
+    </View>
+  );
+};
+
+const IMAGE_ID_OFFSET = new Date().getTime();
+const NUMBER_OF_IMAGES = 45;
+
+const ImagePrefetchTest = () => {
+  const [renderImageList, setRenderImageList] = useState(false);
+
+  useEffect(() => {
+    // Delay the rendering of the images to allow the prefetch to start
+    setTimeout(() => {
+      setRenderImageList(true);
+    }, 500);
+
+    const promisesArray: Promise<boolean>[] = [];
+    for (let i = 0; i < NUMBER_OF_IMAGES; i++) {
+      const promise = Image.prefetch(
+        REMOTE_IMAGE_URL + '&v=' + (i + IMAGE_ID_OFFSET),
+      );
+      promisesArray.push(promise);
+    }
+    Promise.all(promisesArray)
+      .then(res => console.log('Successfully loaded all images', res))
+      .catch(err => console.log('Failed to load all images', err));
+  }, []);
+
+  return (
+    <>
+      {renderImageList && (
+        <ScrollView style={{height: '70%'}}>
+          <Button
+            label="Reload Images"
+            onPress={() => {
+              setRenderImageList(false);
+
+              setTimeout(() => {
+                setRenderImageList(true);
+              }, 500);
+            }}
+          />
+          <View
+            style={{
+              width: '100%',
+              flexWrap: 'wrap',
+              flexDirection: 'row',
+              justifyContent: 'center',
+            }}>
+            {new Array(NUMBER_OF_IMAGES).fill(0).map((_, idx) => {
+              return (
+                <Image
+                  key={idx}
+                  source={{
+                    uri: REMOTE_IMAGE_URL + '&v=' + (idx + IMAGE_ID_OFFSET),
+                  }}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    aspectRatio: 1,
+                    backgroundColor: 'blue',
+                  }}
+                />
+              );
+            })}
+          </View>
+        </ScrollView>
+      )}
+    </>
+  );
+};
+
+const MultipleSourceImage = () => {
+  const {containerSizes, imageSources} = useMemo(() => {
+    const imageContainerSizes = [
+      [100, 100],
+      [200, 200],
+      [300, 300],
+    ];
+    const imageSourcesArr = [
+      {
+        uri: 'https://images.pexels.com/photos/5370674/pexels-photo-5370674.jpeg?cs=tinysrgb&w=100&h=100',
+        width: 100,
+        height: 100,
+      },
+      {
+        uri: 'https://images.pexels.com/photos/5475178/pexels-photo-5475178.jpeg?w=200&h=200',
+        width: 200,
+        height: 200,
+      },
+      {
+        uri: 'https://images.pexels.com/photos/27849695/pexels-photo-27849695/free-photo-of-a-man-riding-a-motorcycle-down-a-narrow-street.jpeg?cs=tinysrgb&w=300&h=300',
+        width: 300,
+        height: 300,
+      },
+    ];
+    const pointScaleFactor = Dimensions.get('screen').scale;
+    imageContainerSizes.map(el => [
+      el[0] * pointScaleFactor,
+      el[1] * pointScaleFactor,
+    ]);
+    imageSourcesArr.map(el => {
+      el.width = el.width * pointScaleFactor;
+      el.height = el.height * pointScaleFactor;
+    });
+
+    return {
+      containerSizes: imageContainerSizes,
+      imageSources: imageSourcesArr,
+    };
+  }, []);
+
+  const [containerSizeIndex, setContainerSizeIndex] = useState(0);
+  const [mountImageComponent, setMountImageComponent] = useState(true);
+
+  return (
+    <View>
+      <Button
+        label="Change container size"
+        onPress={() => {
+          setContainerSizeIndex(
+            (containerSizeIndex + 1) % containerSizes.length,
+          );
+          // Make sure that component is re-mounted to apply new size
+          setMountImageComponent(false);
+          setTimeout(() => {
+            setMountImageComponent(true);
+          }, 50);
+        }}
+      />
+      <View
+        style={{
+          padding: 16,
+          backgroundColor: 'red',
+          width: '100%',
+          height: 325,
+        }}>
+        {mountImageComponent && (
+          <Image
+            source={imageSources}
+            style={{
+              width: containerSizes[containerSizeIndex][0],
+              height: containerSizes[containerSizeIndex][1],
+            }}
+          />
+        )}
       </View>
     </View>
   );

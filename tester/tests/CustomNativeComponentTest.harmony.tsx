@@ -24,7 +24,7 @@ import {
   IncomingData as GeneratedSampleNativeComponentCAPICustomProps,
   SupportedCommandArgs as GeneratedSampleNativeComponentCAPICommandArgs,
 } from 'react-native-harmony-sample-package/src/specs/v2/GeneratedSampleNativeComponent';
-import {Text, View} from 'react-native';
+import {Text, TextInput, View} from 'react-native';
 
 export function CustomNativeComponentTest() {
   return (
@@ -209,7 +209,7 @@ function GeneratedCustomComponentTest() {
         >
           skip={{
             android: true,
-            harmony: {arkTS: 'C-API only test', cAPI: false},
+            harmony: {arkTs: 'C-API only test', cAPI: false},
           }}
           itShould="receive props and emit them back via event"
           initialState={undefined}
@@ -271,7 +271,7 @@ function GeneratedCustomComponentTest() {
         >
           skip={{
             android: true,
-            harmony: {arkTS: 'C-API only test', cAPI: false},
+            harmony: {arkTs: 'C-API only test', cAPI: false},
           }}
           itShould="receive command args and emit them back via event"
           initialState={undefined}
@@ -370,12 +370,38 @@ function GeneratedCustomComponentTest() {
 }
 
 function ContainerViewTest() {
+  const [childCount, setChildCount] = React.useState(0);
+
+  React.useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (childCount === 0) {
+        setChildCount(5);
+      } else {
+        setChildCount(childCount - 1);
+      }
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
+  }, [childCount]);
+
   return (
     <TestSuite name="Custom container component">
       <TestCase.Example itShould="display a custom component with children">
         <ContainerView>
           <View style={{width: 100, height: 100, backgroundColor: 'red'}} />
           <Text>Content</Text>
+        </ContainerView>
+      </TestCase.Example>
+
+      <TestCase.Example itShould="maintain correct positions of custom components when removing">
+        <ContainerView>
+          <View collapsable={false}>
+            {Array.from({length: childCount}, (_v, k) => (
+              <ContainerView key={k}>
+                <Text>Element no. {k + 1}</Text>
+              </ContainerView>
+            ))}
+          </View>
         </ContainerView>
       </TestCase.Example>
 
@@ -387,6 +413,68 @@ function ContainerViewTest() {
           </Blinker>
         </ContainerView>
       </TestCase.Example>
+
+      <TestCase.Example itShould="support arbitrary levels of custom component nesting">
+        <ArbitraryNestingTest />
+      </TestCase.Example>
+
+      <TestCase.Example itShould="display a custom component with ArkTS and CAPI children">
+        <ContainerView>
+          <View
+            collapsable={false}
+            style={{backgroundColor: 'blue', padding: 40}}>
+            <GeneratedSampleComponentArkTS
+              testProps={{
+                booleanTest: true,
+                intTest: 42,
+                floatTest: 42.5,
+                doubleTest: 42.5,
+                stringTest: 'foobar',
+                objectTest: {foo: {bar: 'baz'}},
+                colorTest: 'red',
+                arrayTest: ['foo', 'bar'],
+                readOnlyArrayTest: ['foo', 'bar'],
+                intEnumTest: 1,
+              }}
+            />
+          </View>
+        </ContainerView>
+      </TestCase.Example>
     </TestSuite>
+  );
+}
+
+function ArbitraryNestingTest() {
+  const [depthString, setDepthString] = React.useState('3');
+  const depth = Math.min(parseInt(depthString) ?? 0, 15);
+
+  return (
+    <View>
+      <TextInput
+        value={depthString}
+        onChange={e => setDepthString(e.nativeEvent.text)}
+        style={{height: 30}}
+      />
+      <IterativeContainer depth={depth} />
+    </View>
+  );
+}
+
+function IterativeContainer({depth}: {depth: number}) {
+  const COLORS = ['red', 'blue', 'white'];
+
+  if (depth <= 0 || isNaN(depth)) {
+    return null;
+  }
+
+  const backgroundColor = COLORS[depth % COLORS.length];
+
+  return (
+    <ContainerView>
+      <View collapsable={false} style={{backgroundColor, padding: 10}}>
+        <Text>Depth: {depth}</Text>
+        <IterativeContainer depth={depth - 1} />
+      </View>
+    </ContainerView>
   );
 }
