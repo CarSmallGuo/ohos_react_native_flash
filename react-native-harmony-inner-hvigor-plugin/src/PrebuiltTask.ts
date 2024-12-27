@@ -3,8 +3,20 @@ import fse from 'fs-extra';
 import { OhosHarContext } from '@ohos/hvigor-ohos-plugin';
 import { RNOHOther, BuildProfile, BuildOptionSetOfABC, BuildOptionSetOfRelease } from './Template';
 
+// RNOH module path
 const RNOH_PATH = 'react_native_openharmony';
+// main path of RNOH
 const MAIN_PATH = `${RNOH_PATH}/src/main`;
+// build mode: release
+const RELEASE_BUILD_MODE = 'release';
+// product name: abc
+const ABC_PRODUCT_NAME = 'abc';
+// build-profile.json5 content type
+const BUILD_PROFILE_TYPE = {
+  DEFAULT: 0,
+  ABC: 1,
+  RELEASE: 2,
+};
 
 /**
  * Logger interface.
@@ -33,15 +45,15 @@ class OverwriteBuildProfileSubtask implements Subtask {
   constructor(
     private context: OhosHarContext,
     private logger: Logger,
-    private mode: string,
+    private type: number,
   ) {}
   
   run(): void {
     const buildProfileOpt = Object.assign({}, BuildProfile);
-    if (this.mode === 'ABC') {
+    if (this.type === BUILD_PROFILE_TYPE.ABC) {
       // @ts-ignore
       buildProfileOpt.buildOptionSet = BuildOptionSetOfABC;
-    } else if (this.mode === 'Release') {
+    } else if (this.type === BUILD_PROFILE_TYPE.RELEASE) {
       // @ts-ignore
       buildProfileOpt.buildOptionSet = BuildOptionSetOfRelease;
     }
@@ -197,12 +209,12 @@ export class RealsePrebuildTask {
   
   run(): void {
     const { productName, buildMode, isPipeline } = this.options;
-    const mode = (buildMode === 'release' && productName === 'abc') ? 'ABC' :
-                 (buildMode === 'release' && isPipeline) ? 'Release' : '';
-    const isRelease = buildMode === 'release' && (productName === 'abc' || isPipeline);
+    const type = (buildMode === RELEASE_BUILD_MODE && productName === ABC_PRODUCT_NAME) ? BUILD_PROFILE_TYPE.ABC :
+                 (buildMode === RELEASE_BUILD_MODE && isPipeline) ? BUILD_PROFILE_TYPE.RELEASE : BUILD_PROFILE_TYPE.DEFAULT;
+    const isRelease = buildMode === RELEASE_BUILD_MODE && (productName === ABC_PRODUCT_NAME || isPipeline);
     
     let subtasks: Subtask[] = [
-      new OverwriteBuildProfileSubtask(this.context, this.logger, mode),
+      new OverwriteBuildProfileSubtask(this.context, this.logger, type),
       new OverwriteMakefileSubtask(MAIN_PATH, this.logger, isRelease)
     ];
     if (isRelease) {
