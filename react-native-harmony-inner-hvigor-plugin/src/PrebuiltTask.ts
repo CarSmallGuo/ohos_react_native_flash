@@ -6,6 +6,13 @@ import { RNOHOther, BuildProfile, BuildOptionSetOfABC, BuildOptionSetOfRelease }
 const RNOH_PATH = 'react_native_openharmony';
 const MAIN_PATH = `${RNOH_PATH}/src/main`;
 
+/**
+ * Logger interface.
+ * @interface Logger
+ * @method info Log an informational message.
+ * @method warn Log a warning message.
+ * @method error Log an error message.
+ */
 export interface Logger {
   info(message: string): void;
 
