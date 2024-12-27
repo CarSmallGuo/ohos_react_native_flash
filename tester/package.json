@@ -28,14 +28,15 @@
     "lint:js": "eslint App.tsx ./benchmarks ./components ./examples ./jests ./scripts ./tests --max-warnings 0",
     "lint:js:fix": "npm run lint -- --fix",
     "lint:cpp": "node ./scripts/lint-cpp-fast.js",
-    "verify": "npm run typecheck && npm run test && npm run lint:js && npm run format:cpp:check",
     "start": "npm run codegen && hdc rport tcp:8081 tcp:8081 && react-native start",
     "codegen": "react-native codegen-harmony --rnoh-module-path ./harmony/react_native_openharmony",
     "benchmark-fps": "node ./scripts/get-frame-times | node ./scripts/create-fps-stats",
     "find_changed_files": "{ git diff --name-only main...; git diff --name-only; git diff --name-only --cached; } | sort | uniq",
     "find_changed_files:cpp": "npm run find_changed_files | grep -E '\\.(h|cpp)$' | grep -v '/generated/'",
     "test": "jest ./jests",
-    "hiprofiler": "./scripts/run-hiprofiler-cmd.sh"
+    "hiprofiler": "./scripts/run-hiprofiler-cmd.sh",
+    "ci": "npm run verify:fast && npm run test:e2e && echo '\\SUCCESS'",
+    "verify": "npm run typecheck && npm run test && npm run lint:js && npm run format:cpp:check && npm run check:deprecations",
   },
   "dependencies": {
     "@gorhom/portal": "^1.0.14",
