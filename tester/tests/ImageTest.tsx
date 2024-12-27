@@ -5,7 +5,14 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import {Dimensions, Image, ImageSourcePropType, ScrollView, Text, View} from 'react-native';
+import {
+  Dimensions,
+  Image,
+  ImageSourcePropType,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import React, {useEffect, useMemo, useState} from 'react';
 import {Button, TestCase} from '../components';
@@ -569,6 +576,9 @@ export const ImageTest = () => {
         itShould="Load proper image source for different container dimensions">
         <MultipleSourceImage />
       </TestCase.Example>
+      <TestCase.Example modal itShould="Use higher resolution image">
+        <ImageSuffixesTest />
+      </TestCase.Example>
     </TestSuite>
   );
 };
@@ -613,7 +623,7 @@ const ImageExampleCase = ({
     <Image
       style={{borderRadius: 8, borderWidth: 1, height: 150}}
       source={source}
-      onError={e => console.error(e.nativeEvent.error)}
+      onError={e => console.error(e.nativeEvent.error, source)}
       // resizeMode="contain"
     />
   </TestCase.Example>
@@ -862,3 +872,11 @@ const MultipleSourceImage = () => {
     </View>
   );
 };
+
+function ImageSuffixesTest() {
+  return (
+    <View>
+      <Image source={require('../assets/fig-without-poppy.jpeg')} />
+    </View>
+  );
+}
