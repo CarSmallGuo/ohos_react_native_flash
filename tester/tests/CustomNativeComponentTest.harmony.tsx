@@ -15,6 +15,7 @@ import {
   GeneratedSampleComponentArkTS,
   CodegenLibSampleComponent,
   ContainerView,
+  Blank,
 } from 'react-native-sample-package';
 import {useEffect, useState} from 'react';
 import React from 'react';
@@ -114,6 +115,13 @@ function ManualCustomComponentImplementationTest() {
             );
           }}
         />
+      </TestCase.Example>
+      <TestCase.Example itShould="not report an error when Blank is added as a child to SampleComponent">
+        <SampleComponent backgroundColor="blue" size={32}>
+          <Blank />
+          <Blank />
+          <Blank />
+        </SampleComponent>
       </TestCase.Example>
     </TestSuite>
   );
@@ -228,6 +236,7 @@ function GeneratedCustomComponentTest() {
                       colorTest: 'red',
                       arrayTest: ['foo', 'bar'],
                       readOnlyArrayTest: ['foo', 'bar'],
+                      objectTest: {foo: {bar: 'baz'}},
                     }}
                     onDirectEvent={setState}>
                     <Effect
@@ -262,6 +271,7 @@ function GeneratedCustomComponentTest() {
             expect(state?.readOnlyArrayTest).to.deep.eq(['foo', 'bar']);
             expect(state?.stringEnumTest).to.be.eq('foo');
             expect(state?.colorTest).to.be.not.undefined;
+            expect(state?.objectTest?.foo?.bar).to.be.eq('baz');
           }}
         />
         <TestCase.Manual<
@@ -291,6 +301,7 @@ function GeneratedCustomComponentTest() {
                       colorTest: 'blue',
                       arrayTest: [],
                       readOnlyArrayTest: [],
+                      objectTest: {foo: {bar: ''}},
                     }}
                     onReceivedCommandArgs={setState}>
                     <Effect

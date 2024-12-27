@@ -19,8 +19,13 @@ import {
   ViewabilityConfig,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import {Button, ObjectDisplayer, TestCase} from '../components';
-import { MockedVideoPlayer } from './VirtualizedListTest';
+import {
+  Button,
+  MockedVideoPlayer,
+  ObjectDisplayer,
+  TestCase,
+} from '../components';
+
 interface ItemData {
   title: string;
   id: string;
@@ -559,10 +564,12 @@ const secondViewabilityConfig: ViewabilityConfig = {
   itemVisiblePercentThreshold: 20,
 };
 
-const CUSTOM_DATA: ItemData[] = Array(50).fill(0).map((_, index) => ({
-  id: index.toString(),
-  title: `Item ${index + 1}`,
-}));
+const CUSTOM_DATA: ItemData[] = Array(50)
+  .fill(0)
+  .map((_, index) => ({
+    id: index.toString(),
+    title: `Item ${index + 1}`,
+  }));
 
 function FlatListTestViewabiliyConfigCallbackPairs() {
   const [firstVisibleItems, setFirstVisibleItems] = useState<string[]>([]);
@@ -617,7 +624,9 @@ function FlatListTestViewabiliyConfigCallbackPairs() {
           />
         )}
         keyExtractor={(item: ItemData) => item.id}
-        viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairsRef.current}
+        viewabilityConfigCallbackPairs={
+          viewabilityConfigCallbackPairsRef.current
+        }
       />
     </View>
   );
