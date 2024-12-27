@@ -1,10 +1,3 @@
-/**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
- */
-
 //@ts-check
 const fs = require('fs');
 const path = require('path');
@@ -29,6 +22,8 @@ const JSON5 = require('json5');
   console.log('Updated react-native-harmony/package.json');
   updatePackageScript('../tester', version);
   console.log('Updated tester/package.json');
+  updatePackageScript('../tester-ecosystem', version);
+  console.log('Updated tester-ecosystem/package.json');
   updatePackageScript('../react-native-harmony-sample-package', version);
   console.log('Updated react-native-harmony-sample-package/package.json');
   updateOHPackageVersion(
