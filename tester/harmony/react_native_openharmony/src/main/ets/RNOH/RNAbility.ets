@@ -80,7 +80,7 @@ export abstract class RNAbility extends UIAbility {
    * Invoked when the React application doesn't handle the device back press.
    */
   protected defaultBackPressHandler() {
-    this.context.terminateSelf()
+    this.context.moveAbilityToBackground();
   }
 
   // endregion
