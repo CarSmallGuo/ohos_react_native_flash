@@ -80,7 +80,6 @@ struct Index {
         } else {
           Row() {
             Text('未加载bundle')
-            Text(this.bundleStatus)
           }
           .height(100)
         }
