@@ -13,12 +13,19 @@ import {TestCase} from '../../components';
 export function TextStyleTest() {
   return (
     <TestSuite name="TextStyle">
-      <TestCase.Example itShould="show text with the Pacifico Regular font">
-        <View style={{height: 30, width: '100%'}}>
+      <TestCase.Example itShould="show text with the Pacifico Regular font on the blue background">
+        <View style={{backgroundColor: 'cyan', alignSelf: 'flex-start'}}>
           <Text
             style={{
-              ...styles.blackText,
               fontFamily: 'Pacifico-Regular',
+              padding: 5,
+            }}>
+            Lorem ipsum dolor sit amet
+          </Text>
+        </View>
+        <View style={{backgroundColor: 'pink', alignSelf: 'flex-start'}}>
+          <Text
+            style={{
               padding: 5,
             }}>
             Lorem ipsum dolor sit amet
@@ -27,7 +34,7 @@ export function TextStyleTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="show text with the 'sans-serif' font"
-        skip={Platform.select({harmony: 'Not supported'})}
+
         // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/860
       >
         <View style={{height: 30, width: '100%'}}>
@@ -41,11 +48,7 @@ export function TextStyleTest() {
           </Text>
         </View>
       </TestCase.Example>
-      <TestCase.Example
-        itShould="show text with the 'serif' font"
-        skip={Platform.select({harmony: 'Not supported'})}
-        // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/860
-      >
+      <TestCase.Example itShould="show text with the 'serif' font">
         <View style={{height: 30, width: '100%'}}>
           <Text
             style={{
@@ -57,11 +60,7 @@ export function TextStyleTest() {
           </Text>
         </View>
       </TestCase.Example>
-      <TestCase.Example
-        itShould="show text with the 'monospace' font"
-        skip={Platform.select({harmony: 'Not supported'})}
-        // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/860
-      >
+      <TestCase.Example itShould="show text with the 'monospace' font">
         <View style={{height: 30, width: '100%'}}>
           <Text
             style={{
@@ -218,7 +217,7 @@ export function TextStyleTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="show lined-through text with text decoration color or font color"
-        skip={{android: false, harmony: {arkTS: true, cAPI: false}}}
+        skip={{android: false, harmony: {arkTs: true, cAPI: false}}}
         //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/271
       >
         <View style={styles.container}>
@@ -336,21 +335,37 @@ export function TextStyleTest() {
           </Text>
         </View>
       </TestCase.Example>
+      <TestCase.Example itShould="show text with different dataDetectorType">
+        <Text>phoneNumber:</Text>
+        <Text dataDetectorType={'phoneNumber'}>13612345678</Text>
+        <Text>link:</Text>
+        <Text dataDetectorType={'link'}>www.huawei.com</Text>
+        <Text>email:</Text>
+        <Text dataDetectorType={'email'}>huawei@huawei.com</Text>
+        <Text>all:</Text>
+        <Text dataDetectorType={'all'}>
+          13612345678 www.huawei.com huawei@huawei.com
+        </Text>
+        <Text>none:</Text>
+        <Text dataDetectorType={'none'}>
+          13612345678 www.huawei.com huawei@huawei.com
+        </Text>
+      </TestCase.Example>
       <TestCase.Example itShould="show text with font variants">
         <Text style={{fontFamily: 'serif', fontVariant: ['small-caps']}}>
-            The quick brown fox jumps over the lazy dog
+          The quick brown fox jumps over the lazy dog
         </Text>
         <Text style={{fontFamily: 'serif', fontVariant: ['oldstyle-nums']}}>
-            0123456789
+          0123456789
         </Text>
         <Text style={{fontFamily: 'serif', fontVariant: ['lining-nums']}}>
-            0123456789
+          0123456789
         </Text>
         <Text style={{fontFamily: 'serif', fontVariant: ['tabular-nums']}}>
-            0123456789
+          0123456789
         </Text>
         <Text style={{fontFamily: 'serif', fontVariant: ['proportional-nums']}}>
-            0123456789
+          0123456789
         </Text>
       </TestCase.Example>
     </TestSuite>
