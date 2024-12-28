@@ -316,7 +316,7 @@ export function ViewTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="render square with elevation"
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}}
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}}
         //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/238
       >
         <View style={{width: '100%', height: 100}}>
@@ -335,7 +335,7 @@ export function ViewTest() {
         skip={{
           android: false,
           harmony: {
-            arkTS: true,
+            arkTs: true,
             cAPI: true,
           },
         }}
@@ -383,6 +383,48 @@ export function ViewTest() {
           </View>
         </View>
       </TestCase.Example>
+      <TestSuite name="Hover">
+        <TestCase.Manual
+          initialState={{onPointerEnter: false}}
+          arrange={({setState, reset}) => {
+            return (
+              <>
+                <Button onPress={() => reset()} label="Reset" />
+                <View
+                  onPointerEnter={() => setState({onPointerEnter: true})}
+                  style={{height: 100, width: 100, backgroundColor: 'red'}}
+                />
+              </>
+            );
+          }}
+          assert={({expect, state}) => {
+            expect(state).to.be.deep.eq({
+              onPointerEnter: true,
+            });
+          }}
+          itShould="Trigger onPointerEnter when the mouse pointer is moved over the component"
+        />
+        <TestCase.Manual
+          initialState={{onPointerLeave: false}}
+          arrange={({setState, reset}) => {
+            return (
+              <>
+                <Button onPress={() => reset()} label="Reset" />
+                <View
+                  onPointerLeave={() => setState({onPointerLeave: true})}
+                  style={{height: 100, width: 100, backgroundColor: 'red'}}
+                />
+              </>
+            );
+          }}
+          assert={({expect, state}) => {
+            expect(state).to.be.deep.eq({
+              onPointerLeave: true,
+            });
+          }}
+          itShould="Trigger onPointerLeave when the mouse pointer is moved away from the component."
+        />
+      </TestSuite>
       <TestSuite name="pointerEvents">
         <TestCase.Manual
           itShould="call inner and outer view when pressing inner"
@@ -670,7 +712,7 @@ export function ViewTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="render a view with role"
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/603
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/603
       >
         <View role="alert">
           <Text>Alert</Text>
@@ -727,7 +769,7 @@ export function ViewTest() {
         modal
         itShould='call the "escape" gesture handler'
         initialState={false}
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/602
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/602
         arrange={({setState}) => (
           <View
             accessible={true}
@@ -822,42 +864,19 @@ export function ViewTest() {
         />
       </TestCase.Example>
       <TestCase.Example
-        skip={{android: false, harmony: {arkTS: true, cAPI: true}}}
+        skip={{android: false, harmony: {arkTs: true, cAPI: true}}}
         modal
         itShould="allow user to move with keyboard's arrows keys between blue squares">
         <ViewNextFocus />
       </TestCase.Example>
       <TestCase.Example
         modal
-        itShould="change backgroundColor to red after pressing a button (setNativeProps)">
+        itShould="Change the various properties of the View by using setNativeProps">
         <SetNativePropsTest />
-      </TestCase.Example>
-      <TestCase.Example
-        modal
-        itShould="Change the height of the View by using setNativeProps({height: h}), similarly for width, top, right, bottom, and left">
-        <SetNativePropsOfHeight />
       </TestCase.Example>
     </TestSuite>
   );
 }
-
-const SetNativePropsTest = () => {
-  const ref = useRef<View>(null);
-  return (
-    <View>
-      <View
-        style={{backgroundColor: 'yellow', width: 50, height: 50}}
-        ref={ref}
-      />
-      <Button
-        label="setBackgroudColor"
-        onPress={() =>
-          ref.current?.setNativeProps({style: {backgroundColor: 'red'}})
-        }
-      />
-    </View>
-  );
-};
 
 function PointerEventsView(props: {
   disableOuterContainerTouch?: boolean;
@@ -1008,17 +1027,114 @@ function ViewNextFocus() {
   );
 }
 
-function SetNativePropsOfHeight() {
+function SetNativePropsTest() {
+  return (
+    <>
+      <SetNativePropsTestProp
+        propName="height"
+        propInitialValue={50}
+        propNewValue={100}
+      />
+      <SetNativePropsTestProp
+        propName="backgroundColor"
+        propInitialValue="red"
+        propNewValue="blue"
+      />
+      <SetNativePropsTestProp
+        propName="borderWidth"
+        propInitialValue={10}
+        propNewValue={1}
+      />
+      <SetNativePropsTestProp
+        propName="borderColor"
+        propInitialValue="red"
+        propNewValue="blue"
+        style={{borderWidth: 20}}
+      />
+      <SetNativePropsTestProp
+        propName="borderStyle"
+        propInitialValue="dotted"
+        propNewValue="dashed"
+        style={{borderWidth: 20}}
+      />
+      <SetNativePropsTestProp
+        propName="opacity"
+        propInitialValue={1}
+        propNewValue={0.3}
+        style={{backgroundColor: 'blue'}}
+      />
+      <SetNativePropsTestProp
+        propName="backfaceVisibility"
+        propInitialValue="visible"
+        propNewValue="hidden"
+        style={{backgroundColor: 'blue', transform: [{rotateY: '180deg'}]}}
+      />
+      <SetNativePropsTestProp
+        propName="transform"
+        propInitialValue={[{rotateY: '45deg'}]}
+        propNewValue={[{rotateY: '0deg'}]}
+        style={{backgroundColor: 'blue'}}
+      />
+      <SetNativePropsTestZIndexProp
+        propName="zIndex"
+        propInitialValue={3}
+        propNewValue={1}
+      />
+      <SetNativePropsTestProp
+        propName="shadowColor"
+        propInitialValue="#ff00ff"
+        propNewValue="#ffff00"
+        style={{
+          margin: 20,
+          backgroundColor: 'blue',
+          shadowOffset: {width: 20, height: 20},
+          shadowOpacity: 0.8,
+          shadowRadius: 3,
+        }}
+      />
+    </>
+  );
+}
+
+function SetNativePropsTestProp({
+  propName,
+  propInitialValue,
+  propNewValue,
+  style,
+}: any) {
   const viewRef = useRef<View>(null);
   const onPress = () => {
-    viewRef?.current?.setNativeProps({height: Math.random() * 256});
+    viewRef?.current?.setNativeProps({[propName]: propNewValue});
   };
   return (
     <TouchableWithoutFeedback onPress={onPress}>
-      <View ref={viewRef} style={{backgroundColor: 'deepskyblue'}}>
-        <Text>Press Me to change the height of View</Text>
+      <View
+        ref={viewRef}
+        style={{...style, minHeight: 50, [propName]: propInitialValue}}>
+        <Text>Press Me to change the {propName} value of the View</Text>
       </View>
     </TouchableWithoutFeedback>
+  );
+}
+
+function SetNativePropsTestZIndexProp(props: any) {
+  return (
+    <>
+      <View>
+        <View
+          style={{
+            minHeight: 50,
+            backgroundColor: 'red',
+            zIndex: 2,
+            position: 'relative',
+          }}
+        />
+        <SetNativePropsTestProp
+          {...props}
+          style={{backgroundColor: 'blue', position: 'absolute'}}
+        />
+      </View>
+    </>
   );
 }
 
