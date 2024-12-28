@@ -8,7 +8,6 @@
 import {
   AnyJSBundleProvider,
   ComponentBuilderContext,
-  FileJSBundleProvider,
   MetroJSBundleProvider,
   ResourceJSBundleProvider,
   RNApp,
@@ -32,51 +31,12 @@ struct Index {
   @State shouldShow: boolean = false;
   private logger!: RNOHLogger;
   @StorageLink('RNAbility') rnAbility: RNAbility | undefined = undefined;
-  // bundlePath 和 assetsPath 都是相对于 rnAbility.context.filesDir目录下的路径
-  bundlePath: string = 'sandbox.harmony.bundle';
-  assetsPath: string = 'assets';
-  @State hasBundle: Boolean = false;
-  @State bundleStatus: string = '';
 
   aboutToAppear() {
     this.logger = this.rnohCoreContext!.logger.clone("Index");
     const stopTracing = this.logger.clone("aboutToAppear").startTracing();
     this.shouldShow = true;
     stopTracing();
-    this.checkBundleUpdated();
-  }
-
-  async downloadBundle() {
-    if (this.rnAbility) {
-      // 将bundlejs下载并保存到沙箱
-      let uint8Array = await this.rnAbility.context.resourceManager.getRawFileContent('rawfile/bundle/sandbox.harmony.bundle');
-      let rawBuffer = uint8Array.buffer;
-      let num = rawBuffer.byteLength;
-      // 获取沙箱路径
-      const sandboxDir = this.rnAbility.context.filesDir;
-      const bundlePath = sandboxDir + '/' + this.bundlePath;
-      let stream = fs.createStreamSync(bundlePath, 'w');
-      stream.writeSync(rawBuffer);
-      stream.closeSync();
-      this.hasBundle = true;
-    }
-  }
-
-  checkBundleUpdated(): void {
-    if (this.rnAbility) {
-      const sandboxDir = this.rnAbility.context.filesDir;
-      const bundlePath = sandboxDir + '/' + this.bundlePath;
-      try {
-        const stat = fs.statSync(bundlePath);
-        if (stat.size == 0) {
-          this.downloadBundle();
-        } else {
-          this.hasBundle = true;
-        }
-      } catch (e) {
-        this.downloadBundle();
-      }
-    }
   }
 
   onBackPress(): boolean | undefined {
@@ -94,7 +54,7 @@ struct Index {
         if (this.rnohCoreContext?.isDebugModeEnabled) {
           RNOHErrorDialog({ ctx: this.rnohCoreContext })
         }
-        if (this.rnAbility && this.hasBundle) {
+        if (this.rnAbility) {
           RNApp({
             rnInstanceConfig: { 
               createRNPackages,             
@@ -110,7 +70,12 @@ struct Index {
               rnInstance.enableFeatureFlag("ENABLE_RN_INSTANCE_CLEAN_UP");
               rnInstance.registerFont("Pacifico-Regular", $rawfile("fonts/Pacifico-Regular.ttf"));
             },
-            jsBundleProvider: new FileJSBundleProvider(this.rnAbility.context.filesDir + '/' + this.bundlePath)
+            jsBundleProvider: new TraceJSBundleProviderDecorator(
+              new AnyJSBundleProvider([
+                new MetroJSBundleProvider("http://localhost:8066/index.bundle?platform=harmony&dev=true&minify=false"),
+                new ResourceJSBundleProvider(getContext().resourceManager, 'bundle/RegisterFont.harmony.bundle')
+              ]),
+              this.rnohCoreContext!.logger),
           })
         } else {
           Row() {
