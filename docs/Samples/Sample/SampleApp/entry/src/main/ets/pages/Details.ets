@@ -1,5 +1,8 @@
-/*
- * Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
  */
 
 import { RNInstance } from '@rnoh/react-native-openharmony';
@@ -28,13 +31,13 @@ export default struct Details {
     'apiFontSize': this.apiFontSize
   }
   private initProps: Record<string, string | object> = {
-    // 'stringParam': 'ArkTs传递给RN的参数',
+    // 'stringParam': 'ArkTS传递给RN的参数',
     // 'styles' : this.styles
   };
 
   aboutToAppear() {
     this.initProps = {
-      'stringParam': 'ArkTs传递给RN的参数：' + this.name,
+      'stringParam': 'ArkTS传递给RN的参数：' + this.name,
       'styles': this.styles
     };
   }
@@ -47,7 +50,7 @@ export default struct Details {
           .fontWeight(30)
           .margin({ top: 10 })
         Row() {
-          Text('紫色区域及文字ArkTs渲染')
+          Text('紫色区域及文字ArkTS渲染')
             .fontSize(30)
             .fontColor('white')
             .fontWeight(20)

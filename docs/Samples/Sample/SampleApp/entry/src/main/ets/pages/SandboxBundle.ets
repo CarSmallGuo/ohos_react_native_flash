@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import {
   RNApp,
   TraceJSBundleProviderDecorator,
@@ -76,7 +83,7 @@ export default struct SandBoxApp {
   build() {
     NavDestination() {
       Row() {
-        Text('紫色区域由ArkTs渲染')
+        Text('紫色区域由ArkTS渲染')
           .fontSize(30)
           .fontWeight(30)
           .margin({ top: 10 })

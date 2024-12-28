@@ -3,4 +3,6 @@
 *.code-workspace
 .DS_Store
 *.drawio.*
+package-lock.json
 # build
+tester/harmony/react_native_openharmony/src/main/include

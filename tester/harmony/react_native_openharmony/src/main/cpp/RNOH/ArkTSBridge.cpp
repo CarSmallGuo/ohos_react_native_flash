@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "ArkTSBridge.h"
 
 #include <boost/exception/diagnostic_information.hpp>
@@ -103,6 +110,10 @@ auto PhysicalPixels::fromNapiValue(napi_env env, napi_value value)
           arkJs.getDouble(arkJs.getObjectProperty(value, "fontScale"))),
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "densityDpi"))),
+      static_cast<float>(
+          arkJs.getDouble(arkJs.getObjectProperty(value, "xDPI"))),
+      static_cast<float>(
+          arkJs.getDouble(arkJs.getObjectProperty(value, "yDPI"))),        
   };
 }
 

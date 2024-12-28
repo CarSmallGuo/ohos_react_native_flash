@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 export type Point = {
   x: number,
   y: number,
@@ -47,6 +54,8 @@ export type PhysicalPixels = {
   scale: number,
   fontScale: number,
   densityDpi: number,
+  xDPI: number,
+  yDPI: number
 }
 
 export type InspectorPageId = number

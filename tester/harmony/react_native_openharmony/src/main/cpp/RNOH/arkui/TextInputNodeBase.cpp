@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "TextInputNodeBase.h"
 #include "NativeNodeApi.h"
 #include "RNOH/arkui/conversions.h"
@@ -151,8 +158,15 @@ void TextInputNodeBase::setTextAlign(
 
 void TextInputNodeBase::setTextSelection(int32_t start, int32_t end) {
   std::array<ArkUI_NumberValue, 2> value = {{{.i32 = start}, {.i32 = end}}};
-  ArkUI_AttributeItem item = {.value = value.data(), .size = 2};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_TEXT_SELECTION, &item));
+    if (start == end) {
+        ArkUI_NumberValue value = {.i32 = start};
+        ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+        maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+            m_nodeHandle, NODE_TEXT_INPUT_CARET_OFFSET, &item));
+    } else {
+        ArkUI_AttributeItem item = {.value = value.data(), .size = 2};
+        maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+            m_nodeHandle, NODE_TEXT_INPUT_TEXT_SELECTION, &item));
+    }
 }
 } // namespace rnoh

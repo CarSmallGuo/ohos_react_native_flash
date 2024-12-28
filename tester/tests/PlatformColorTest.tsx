@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import {PlatformColor, View, Text, Platform} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {TestCase} from '../components';
@@ -143,6 +150,21 @@ export function PlatformColorTest() {
           }}
         />
       </TestCase.Example>
+      <TestCase.Logical
+        itShould="get customs colors from color.json in resources"
+        skip={Platform.select({
+          android: 'Works only for Open Harmony system colors',
+          ios: 'Works only for Open Harmony system colors',
+        })}
+        fn={({expect}) => {
+          expect(PlatformColor('start_window_background')).to.be.eq(
+            'rgba(255, 255, 255, 1)',
+          );
+          expect(PlatformColor('color_software_mansion')).to.be.eq(
+            'rgba(0, 26, 114, 1)',
+          );
+        }}
+      />
     </TestSuite>
   );
 }

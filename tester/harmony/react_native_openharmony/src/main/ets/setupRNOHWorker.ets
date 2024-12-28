@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { lang, worker, MessageEvents } from '@kit.ArkTS';
 import { HttpClient, DefaultHttpClient } from "./HttpClient/HttpClient"
 import {
@@ -11,14 +18,13 @@ import {
   RNOHError,
   WorkerRNInstanceInternal,
   WorkerTurboModule,
-  WorkerTurboModuleContext,
   SafeAreaInsetsProvider,
   AnyThreadTurboModule,
-  AnyThreadTurboModuleFactory
 } from "./RNOH/ts"
 import { RNOHCorePackage } from "./RNOHCorePackage/Package"
 import { EtsWorkerTurboModuleContext } from "./RNOH/EtsRNOHContext"
 import { UITaskRunner, UITask } from "./RNOH/UITaskRunner"
+import { WorkerTask } from "./RNOH/WorkerTaskRunner"
 import common from '@ohos.app.ability.common'
 
 
@@ -116,6 +122,12 @@ interface WorkerTurboModuleDeps {
   turboModuleProvider: TurboModuleProvider<WorkerTurboModule | AnyThreadTurboModule>
 }
 
+interface WorkerScheduleTaskResultPayload {
+  rnInstanceId: number
+  taskId: string,
+  result: lang.ISendable | undefined
+}
+
 /**
  * @api: RN_APP_DEVELOPER
  * @thread: WORKER
@@ -178,7 +190,9 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
             turboModuleProvider =
               await createTurboModuleProvider(etsWorkerTurboModuleContext, packages, localLogger)
             turboModuleDepsByRNInstanceId.set(rnInstanceId, {
-              uiTaskRunner, rnInstance, turboModuleProvider
+              uiTaskRunner,
+              rnInstance,
+              turboModuleProvider,
             })
             napiBridge.registerWorkerTurboModuleProvider(turboModuleProvider, rnInstanceId)
             localLogger.info("registered WorkerTurboModuleProvider")
@@ -222,6 +236,23 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
             postMessage("RNOH_DESTROY_WORKER_RN_INSTANCE_ACK",
               new DestroyWorkerRNInstanceAckPayload(destroyWorkerRNInstancePayload.rnInstanceId))
             break;
+          case "RNOH_WORKER_SCHEDULE_TASK":
+            const task = messagePayload as WorkerTask;
+            const rnInstanceId = task.rnInstanceId;
+            const turboModuleDeps = turboModuleDepsByRNInstanceId.get(rnInstanceId);
+            if (!turboModuleDeps) {
+              throw new RNOHError({
+                whatHappened: "Tried to schedule task in a not existing WorkerRNInstance",
+                howCanItBeFixed: []
+              })
+            }
+            const result = task.runnable.run(turboModuleDeps.rnInstance, task.params);
+            postMessage("RNOH_WORKER_SCHEDULE_TASK_RESULT", {
+              rnInstanceId,
+              taskId: task.id,
+              result
+            } as WorkerScheduleTaskResultPayload);
+            break;
         }
       }
     } catch (err) {
@@ -250,7 +281,8 @@ async function createTurboModuleProvider(etsWorkerTurboModuleContext: EtsWorkerT
     logger.clone(loggerName).debug("")
     const workerTurboModuleFactory = pkg.createWorkerTurboModuleFactory(etsWorkerTurboModuleContext);
     const anyThreadTurboModuleFactory = pkg.createAnyThreadTurboModuleFactory(etsWorkerTurboModuleContext);
-    await Promise.all([workerTurboModuleFactory?.prepareEagerTurboModules(), anyThreadTurboModuleFactory?.prepareEagerTurboModules()]);
+    await Promise.all([workerTurboModuleFactory?.prepareEagerTurboModules(),
+      anyThreadTurboModuleFactory?.prepareEagerTurboModules()]);
     return [workerTurboModuleFactory, anyThreadTurboModuleFactory]
   }))).flat();
   return new TurboModuleProvider<WorkerTurboModule | AnyThreadTurboModule>(

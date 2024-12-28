@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "SchedulerDelegate.h"
 #include <react/renderer/debug/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
@@ -122,7 +129,11 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
   if (preallocationRequestQueue == nullptr) {
     return;
   }
-  preallocationRequestQueue->push(ShadowView{shadowNode});
+  preallocationRequestQueue->push(
+      PreallocationRequest{
+          shadowNode.getTag(),
+          shadowNode.getComponentHandle(),
+          shadowNode.getComponentName()});
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(

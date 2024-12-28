@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #pragma once
 
 #include <react/renderer/scheduler/SchedulerDelegate.h>
@@ -20,6 +27,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   using ShadowNode = facebook::react::ShadowNode;
   using ShadowView = facebook::react::ShadowView;
   using SurfaceId = facebook::react::SurfaceId;
+  using PreallocationRequest = ComponentInstancePreallocationRequestQueue::Request;
 
  public:
   SchedulerDelegate(

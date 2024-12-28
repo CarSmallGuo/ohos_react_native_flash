@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import {Linking} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {Button, TestCase} from '../components';
@@ -63,9 +70,9 @@ export function LinkingTest() {
           label="Call 1234567890"
         />
       </TestCase.Example>
-      <TestCase.Example itShould="open sms app (sms app doesn't accept parameters)">
+      <TestCase.Example itShould="open sms app and  write content automatically">
         <Button
-          onPress={() => Linking.openURL('sms:1234567890')}
+          onPress={() => Linking.openURL('sms:+15105550101?body=hello%20there')}
           label="Send SMS to 1234567890"
         />
       </TestCase.Example>

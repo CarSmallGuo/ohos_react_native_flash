@@ -1,6 +1,20 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { StackFrame } from '../RNOHCorePackage/turboModules';
 import { EventEmitter } from './EventEmitter'
 import { RNInstance } from './RNInstance'
+
+export interface ErrorData {
+  whatHappened: string,
+  howCanItBeFixed: string[]
+  extraData?: any
+  customStack?: RNOHErrorStack | string
+}
 
 export class RNOHError extends Error {
   protected data: undefined | {
@@ -22,12 +36,7 @@ export class RNOHError extends Error {
   }
 
 
-  constructor(data: {
-    whatHappened: string,
-    howCanItBeFixed: string[]
-    extraData?: any
-    customStack?: RNOHErrorStack | string
-  } | RNOHError) {
+  constructor(data: ErrorData | RNOHError) {
     super(data instanceof RNOHError ? data.getMessage() : data.whatHappened)
     if (data instanceof RNOHError) {
       this.rnohError = data;

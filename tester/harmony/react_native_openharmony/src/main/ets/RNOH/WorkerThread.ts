@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import worker from "@ohos.worker"
 import { RNOHLogger } from "./RNOHLogger"
 import { RNOHError } from "./RNOHError"
@@ -9,7 +16,12 @@ interface WorkerThreadDependencies {
   onWorkerError: (rnohError: RNOHError) => void
 }
 
-type WorkerThreadMessageListener = (string, unknown) => void
+type WorkerThreadMessageListener = (string, WorkerMessage) => void
+
+/**
+ * @internal
+ */
+export interface WorkerMessage {}
 
 /**
  * @internal

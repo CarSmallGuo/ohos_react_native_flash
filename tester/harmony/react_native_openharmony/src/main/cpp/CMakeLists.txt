@@ -1,3 +1,8 @@
+# Copyright (c) 2024 Huawei Technologies Co., Ltd.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE-MIT file in the root directory of this source tree.
+
 cmake_minimum_required(VERSION 3.4.1)
 cmake_policy(SET CMP0079 NEW) # Allow to link libraries from different
                               # directories than targets
@@ -409,8 +414,6 @@ add_library(rnoh SHARED
     "${RNOH_CPP_DIR}/RNOH/TouchTarget.cpp"
     "${RNOH_CPP_DIR}/RNOH/TextMeasurer.cpp"
     "${RNOH_CPP_DIR}/RNOH/TextMeasureRegistry.cpp"
-    "${RNOH_CPP_DIR}/RNOH/AsynchronousEventBeat.cpp"
-    "${RNOH_CPP_DIR}/RNOH/SynchronousEventBeat.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/TaskExecutor.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/NapiTaskRunner.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/EventLoopTaskRunner.cpp"
@@ -517,6 +520,7 @@ target_link_libraries(rnoh PUBLIC
     librawfile.z.so
     libnative_vsync.so
     libnative_drawing.so
+    libnative_display_soloist.so
     uv
     Boost::context
     reactnative

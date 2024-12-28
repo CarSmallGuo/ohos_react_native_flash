@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "ComponentInstanceProvider.h"
 #include <cxxreact/SystraceSection.h>
 
@@ -116,7 +123,7 @@ void ComponentInstanceProvider::onUITick(
 }
 
 void ComponentInstanceProvider::processPreallocationRequest(
-    facebook::react::ShadowView const& shadowView) {
+    PreallocationRequest const& shadowView) {
   bool isRequestOutdated =
       m_componentInstanceRegistry->findByTag(shadowView.tag) != nullptr;
   if (isRequestOutdated) {

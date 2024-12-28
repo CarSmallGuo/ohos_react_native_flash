@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 #include "TextAreaNode.h"
 #include <bits/alltypes.h>
 #include "NativeNodeApi.h"
@@ -89,6 +96,7 @@ void TextAreaNode::onNodeEvent(
       if (m_setTextContent == true && text==m_textContent){ //it does not trigger onChange when using setTextContent
         m_setTextContent = false;
       } else{
+        m_setTextContent = false;
         m_textAreaNodeDelegate->onChange(std::move(text));
       }
     }
@@ -301,6 +309,13 @@ void TextAreaNode::setInputFilter(const std::string &inputFilter) {
   ArkUI_AttributeItem item = {.string = inputFilter.c_str()};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_AREA_INPUT_FILTER, &item));
+}
+
+void TextAreaNode::setSelectAll(bool selectAll) {
+  ArkUI_NumberValue value = {.i32 = int32_t(selectAll)};
+  ArkUI_AttributeItem item = {&value, 1};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_SELECT_ALL, &item));
 }
 
 void TextAreaNode::setAutoFocus(bool const &autoFocus){

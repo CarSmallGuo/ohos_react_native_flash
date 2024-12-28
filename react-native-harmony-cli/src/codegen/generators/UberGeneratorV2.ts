@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { AbsolutePath } from '../../core';
 import { CodeGenerator } from '../core';
 import {
@@ -16,7 +23,8 @@ export class UberGeneratorV2 implements CodeGenerator<LibraryData[]> {
 
   constructor(
     private cppOutputPath: AbsolutePath,
-    private etsOutputPath: AbsolutePath,
+    private etsOutputPath: AbsolutePath | undefined,
+    private rnohModulePath: AbsolutePath | undefined,
     private codegenNoticeLines: string[]
   ) {}
 
@@ -78,15 +86,16 @@ export class UberGeneratorV2 implements CodeGenerator<LibraryData[]> {
         .getSpecSchemaByFilenameMap()
         .entries()) {
         if (specSchema.type === 'NativeModule') {
+          const etsOutputPath = this.etsOutputPath || this.rnohModulePath;
           const nativeModuleCodeGenerator = new NativeModuleCodeGenerator(
             libraryCppOutput.copyWithNewSegment(
               'RNOH',
               'generated',
               'turbo_modules'
             ),
-            this.etsOutputPath.copyWithNewSegment('turboModules'),
+            etsOutputPath!.copyWithNewSegment('turboModules'),
             this.codegenNoticeLines,
-            '../../ts'
+            this.etsOutputPath ? '@rnoh/react-native-openharmony/ts' : '../../ts'
           );
           nativeModuleCodeGenerator
             .generate(specSchema)

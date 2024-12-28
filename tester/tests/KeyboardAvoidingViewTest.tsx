@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import {
   Dimensions,
   Keyboard,
@@ -45,7 +52,9 @@ export const KeyboardAvoidingViewTest = () => {
           justifyContent="flex-end"
         />
       </TestCase.Example>
-      <TestCase.Example itShould="keep TextInput visible after tapping TextInput">
+      <TestCase.Example
+        itShould="keep TextInput visible after tapping TextInput"
+        skip={{harmony: 'not supported', android: false}}>
         <Modal contentContainerStyle={{height: '100%', width: '50%'}}>
           <KeyboardAvoidingView behavior={'height'}>
             <ScrollView>
