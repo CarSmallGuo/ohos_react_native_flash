@@ -519,6 +519,7 @@ target_link_libraries(rnoh PUBLIC
     libhilog_ndk.z.so
     librawfile.z.so
     libnative_vsync.so
+    libdeviceinfo_ndk.z.so
     libnative_drawing.so
     uv
     Boost::context

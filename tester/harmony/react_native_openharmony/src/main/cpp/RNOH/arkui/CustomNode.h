@@ -8,6 +8,7 @@
 #pragma once
 
 #include "ArkUINode.h"
+#include <deviceinfo.h>
 
 namespace rnoh {
 class CustomNodeDelegate {
