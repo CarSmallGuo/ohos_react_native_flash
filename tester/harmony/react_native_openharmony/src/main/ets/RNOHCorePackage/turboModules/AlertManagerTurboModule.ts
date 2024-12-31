@@ -25,19 +25,6 @@ export class AlertManagerTurboModule extends TurboModule {
     secondaryButton: 2,
   }
 
-  private parseButton(button?: string, buttonKey?: number, onAction?: (action: string, buttonKey?: number) => void) {
-    if (button) {
-      return ({
-        value: button,
-        action: () => {
-          onAction?.(this.constants.buttonClicked, buttonKey);
-          onAction = undefined;
-        }
-      })
-    }
-    return undefined;
-  }
-
   getConstants() {
     return this.constants;
   }
@@ -47,8 +34,22 @@ export class AlertManagerTurboModule extends TurboModule {
       {
         const uiContext = value.getUIContext()
 
-        const primaryButton = this.parseButton(options.primaryButton, this.constants.primaryButton, onAction);
-        const secondaryButton = this.parseButton(options.secondaryButton, this.constants.secondaryButton, onAction);
+        const primaryButton = 
+        options.primaryButton? {
+          value: options.primaryButton,
+          action: () => {
+            onAction?.(this.constants.buttonClicked, this.constants.primaryButton);
+            onAction = undefined;
+          }
+        } : undefined;
+        const secondaryButton = 
+        options.secondaryButton? {
+          value: options.secondaryButton,
+          action: () => {
+            onAction?.(this.constants.buttonClicked, this.constants.secondaryButton);
+            onAction = undefined;
+          }
+        } : undefined;
 
         const alertParams = {
           title: options.title,
@@ -57,7 +58,8 @@ export class AlertManagerTurboModule extends TurboModule {
           primaryButton: primaryButton,
           secondaryButton: secondaryButton,
           cancel: () => {
-            onAction(this.constants.dismissed);
+            onAction?.(this.constants.dismissed);
+            onAction = undefined;
           },
         }
         uiContext.showAlertDialog(alertParams)
