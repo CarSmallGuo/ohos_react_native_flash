@@ -61,7 +61,7 @@ CustomNode::CustomNode()
   ArkUI_NumberValue value[] = {{.i32 = 0}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   maybeThrow(NativeNodeApi::getInstance() -> setAttribute(
-    m_nodeHandle, NODE_Z_INDEX, &item));
+      m_nodeHandle, NODE_Z_INDEX, &item));
   }
 }
 
