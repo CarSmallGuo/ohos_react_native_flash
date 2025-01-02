@@ -58,7 +58,7 @@ CustomNode::CustomNode()
    * Setting z-index ahead would preventing focusing drawing to 
    * set the z-index again. 
    */
-  value[] = {{.i32 = 0}};
+  ArkUI_NumberValue value[] = {{.i32 = 0}};
   item = {.value = value, .size = 1};
   maybeThrow(NativeNodeApi::getInstance() -> setAttribute(
       m_nodeHandle, NODE_Z_INDEX, &item));
