@@ -59,7 +59,7 @@ CustomNode::CustomNode()
    * set the z-index again. 
    */
   ArkUI_NumberValue value[] = {{.i32 = 0}};
-  item = {.value = value, .size = 1};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
   maybeThrow(NativeNodeApi::getInstance() -> setAttribute(
       m_nodeHandle, NODE_Z_INDEX, &item));
 }
