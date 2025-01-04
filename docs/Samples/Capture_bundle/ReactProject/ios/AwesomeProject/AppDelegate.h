@@ -5,6 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
+#pragma once
 #import <RCTAppDelegate.h>
 #import <UIKit/UIKit.h>
 
