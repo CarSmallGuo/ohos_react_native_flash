@@ -644,4 +644,9 @@ void RNInstanceCAPI::registerFont(
   m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
     ->registerFont(m_nativeResourceManager, fontFamily, fontFilePath);
 }
+
+std::string RNInstanceCAPI::getAssetsDest()
+{
+    return m_assetsDest;
+}
 }

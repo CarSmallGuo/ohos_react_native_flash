@@ -501,3 +501,7 @@ void RNInstanceArkTS::registerFont(
     std::string const& fontFilePath) {
   // not needed to register here
 }
+
+std::string RNInstanceArkTS::getAssetsDest() {
+    return m_assetsDest;
+}

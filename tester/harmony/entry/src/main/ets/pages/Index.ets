@@ -100,6 +100,7 @@ struct Index {
             enableBackgroundExecutor: false,
             enableCAPIArchitecture: true,
             arkTsComponentNames: arkTsComponentNames,
+            // assetsDest: "THIS_IS/A_CUSTOM/ASSETS_DEST/assets/",
             fontResourceByFontFamily: {
               // NOTE: you can provide fonts in `RNInstanceConfig` ahead of time, when creating the RN application
               "StintUltraCondensed-Regular": $rawfile('fonts/StintUltraCondensed-Regular.ttf'),

@@ -187,7 +187,7 @@ static napi_value onCreateRNInstance(
     DLOG(INFO) << "createReactNativeInstance";
     HarmonyReactMarker::setAppStartTime(
         facebook::react::JSExecutor::performanceNow());
-    auto args = arkJs.getCallbackArgs(info, 14);
+    auto args = arkJs.getCallbackArgs(info, 15);
     size_t instanceId = arkJs.getDouble(args[0]);
     auto mainArkTSTurboModuleProviderRef = arkJs.createReference(args[1]);
     auto arkTsTurboModuleProviderRef = arkJs.createReference(args[1]);
@@ -221,6 +221,7 @@ static napi_value onCreateRNInstance(
           arkJs.getString(fontPathRelativeToRawfileDir));
     }
     int envId = arkJs.getDouble(args[13]);
+    auto assetsDest = arkJs.getString(args[14]);
     auto workerLock = std::lock_guard(WORKER_DATA_MTX);
     std::unique_ptr<NapiTaskRunner> workerTaskRunner = nullptr;
     auto workerTaskRunnerIt =
@@ -287,7 +288,8 @@ static napi_value onCreateRNInstance(
         shouldEnableDebugger,
         shouldEnableBackgroundExecutor,
         arkTsComponentNames,
-        std::move(fontPathByFontFamily));
+        std::move(fontPathByFontFamily),
+        assetsDest);
 
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(instanceId) != RN_INSTANCE_BY_ID.end()) {

@@ -78,7 +78,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableDebugger,
     bool shouldEnableBackgroundExecutor,
     std::unordered_set<std::string> arkTsComponentNames,
-    std::unordered_map<std::string, std::string> fontPathByFontFamily
+    std::unordered_map<std::string, std::string> fontPathByFontFamily,
+    std::string assetsDest
     ) {  
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
@@ -278,7 +279,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         componentInstancePreallocationRequestQueue,
         std::move(nativeResourceManager),
         shouldEnableDebugger,
-        shouldEnableBackgroundExecutor);
+        shouldEnableBackgroundExecutor,
+        assetsDest);
     componentInstanceDependencies->rnInstance = rnInstance;
     HarmonyReactMarker::logMarker(
         HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);
@@ -307,5 +309,6 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(mountingManager),
       std::move(arkTSMessageHandlers),
       shouldEnableDebugger,
-      shouldEnableBackgroundExecutor);
+      shouldEnableBackgroundExecutor,
+      assetsDest);
 }

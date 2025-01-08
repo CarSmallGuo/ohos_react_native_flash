@@ -168,6 +168,7 @@ class RNInstanceInternal : public RNInstance,
   virtual void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) = 0;
+    virtual std::string getAssetsDest() = 0;
 };
 
 } // namespace rnoh

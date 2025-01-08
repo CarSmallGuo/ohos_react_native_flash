@@ -138,7 +138,8 @@ export class NapiBridge {
     cppFeatureFlags: CppFeatureFlag[],
     resourceManager: ohosResourceManager.ResourceManager,
     arkTsComponentNames: Array<string>,
-    fontPathByFontFamily: Record<string, string>
+    fontPathByFontFamily: Record<string, string>,
+    assetsDest: string
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
       acc[cppFeatureFlag] = true
@@ -169,7 +170,8 @@ export class NapiBridge {
       resourceManager,
       arkTsComponentNames,
       fontPathByFontFamily,
-      envId
+      envId,
+      assetsDest
     );
   }
 
