@@ -104,6 +104,7 @@ class ArkTSTurboModule : public TurboModule {
   };
 
   ArkTSTurboModule(Context ctx, std::string name);
+  virtual ~ArkTSTurboModule();
 
   facebook::jsi::Value call(
       facebook::jsi::Runtime& runtime,

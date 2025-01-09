@@ -2,19 +2,19 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
+ * LICENSE file in the root directory of this source tree.
  */
 
 #include <ReactCommon/CallbackWrapper.h>
 #include <ReactCommon/TurboModuleUtils.h>
+#include <cxxreact/SystraceSection.h>
 #include <glog/logging.h>
 #include <jsi/JSIDynamic.h>
-#include <react/renderer/debug/SystraceSection.h>
 #include <exception>
 
 #include "ArkTSTurboModule.h"
-#include "RNOH/JsiConversions.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
+#include "react/bridging/CallbackWrapper.h"
 
 using namespace rnoh;
 using namespace facebook;
@@ -36,6 +36,13 @@ std::string preparePromiseRejectionResult(
 
 ArkTSTurboModule::ArkTSTurboModule(Context ctx, std::string name)
     : m_ctx(ctx), TurboModule(ctx, name) {}
+
+ArkTSTurboModule::~ArkTSTurboModule() noexcept {
+  auto taskExecutor = m_ctx.taskExecutor;
+  taskExecutor->runTask(
+      m_ctx.turboModuleThread,
+      [ref = std::move(m_ctx.arkTSTurboModuleInstanceRef)] {});
+}
 
 // calls a TurboModule method and blocks until it returns, returning its result
 jsi::Value ArkTSTurboModule::call(
@@ -84,9 +91,9 @@ folly::dynamic ArkTSTurboModule::callSync(
   auto duration =
       std::chrono::duration_cast<std::chrono::milliseconds>(stop - start);
   if (duration.count() > 2) {
-    DLOG(WARNING) << "ArkTSTurboModule::callSync: execution time — "
-                  << duration.count()
-                  << " ms (" + this->name_ + "::" + methodName + ")";
+    LOG(WARNING) << "ArkTSTurboModule::callSync: execution time — "
+                 << duration.count()
+                 << " ms (" + this->name_ + "::" + methodName + ")";
   }
   return result;
 }
@@ -245,24 +252,27 @@ IntermediaryCallback createIntermediaryCallback(
     std::weak_ptr<react::CallbackWrapper> weakCallback,
     std::shared_ptr<react::CallInvoker> const& jsInvoker) {
   auto weakInvoker = std::weak_ptr(jsInvoker);
+  auto callbackWrapper = weakCallback.lock();
+  RNOH_ASSERT(callbackWrapper != nullptr);
+
+  // NOTE: we keep the callback alive for exactly as long as the returned
+  // function object by capturing it via shared_ptr, so we can safely remove it
+  // from the LongLivedObjectCollection
+  callbackWrapper->allowRelease();
+
   return std::function(
-      [weakCallback, weakInvoker](std::vector<folly::dynamic> cbArgs) -> void {
+      [callbackWrapper,
+       weakInvoker](std::vector<folly::dynamic> cbArgs) -> void {
         auto jsInvoker = weakInvoker.lock();
         if (!jsInvoker) {
           return;
         }
         jsInvoker->invokeAsync(
-            [weakCallback, callbackArgs = std::move(cbArgs)]() {
-              auto callbackWrapper = weakCallback.lock();
-              if (!callbackWrapper) {
-                return;
-              }
-
+            [callbackWrapper, callbackArgs = std::move(cbArgs)]() {
               const auto jsArgs = convertDynamicsToJSIValues(
                   callbackWrapper->runtime(), callbackArgs);
               callbackWrapper->callback().call(
                   callbackWrapper->runtime(), jsArgs.data(), jsArgs.size());
-              callbackWrapper->allowRelease();
             });
       });
 }

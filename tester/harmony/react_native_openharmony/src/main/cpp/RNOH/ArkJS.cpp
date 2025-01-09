@@ -2,13 +2,13 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
+ * LICENSE file in the root directory of this source tree.
  */
 
 #include "ArkJS.h"
+#include <js_native_api.h>
 #include <stdexcept>
 #include <string>
-#include "napi/native_api.h"
 
 static void
 maybeThrowFromStatus(napi_env env, napi_status status, const char* message) {
@@ -230,39 +230,13 @@ void ArkJS::deleteReference(napi_ref reference) {
   this->maybeThrowFromStatus(status, "Couldn't delete a reference");
 }
 
-std::function<napi_value(napi_env, std::vector<napi_value>)>*
-createNapiCallback(
-    std::function<void(std::vector<folly::dynamic>)>&& callback) {
-  return new std::function(
-      [callback = std::move(callback)](
-          napi_env env,
-          std::vector<napi_value> callbackNapiArgs) mutable -> napi_value {
-        ArkJS arkJS(env);
-        callback(arkJS.getDynamics(callbackNapiArgs));
-        return arkJS.getUndefined();
-      });
+napi_value ArkJS::getReferenceValue(NapiRef const& ref) {
+  RNOH_ASSERT(ref.m_env == m_env);
+  return getReferenceValue(ref.m_ref.get());
 }
 
-napi_value singleUseCallback(napi_env env, napi_callback_info info) {
-  void* data;
-  napi_get_cb_info(env, info, nullptr, nullptr, nullptr, &data);
-  auto callback = static_cast<
-      std::function<napi_value(napi_env, std::vector<napi_value>)>*>(data);
-  ArkJS arkJS(env);
-  (*callback)(env, arkJS.getCallbackArgs(info));
-  delete callback;
-  return arkJS.getUndefined();
-}
-
-/*
- * The callback will be deallocated after is called. It cannot be called more
- * than once. Creates memory leaks if the callback is not called. Consider
- * changing this implementation when adding napi finalizers is supported. .
- */
-napi_value ArkJS::createSingleUseCallback(
-    std::function<void(std::vector<folly::dynamic>)>&& callback) {
-  return createFunction(
-      "callback", singleUseCallback, createNapiCallback(std::move(callback)));
+NapiRef ArkJS::createNapiRef(napi_value value) {
+  return {m_env, createReference(value)};
 }
 
 napi_value ArkJS::createFunction(
@@ -314,6 +288,20 @@ RNOHNapiObject ArkJS::getObject(napi_ref objectRef) {
   return getObject(getReferenceValue(objectRef));
 }
 
+RNOHNapiObject ArkJS::getObject(NapiRef const& objectRef) {
+  return getObject(getReferenceValue(objectRef));
+}
+
+bool ArkJS::hasProperty(napi_value object, std::string const& key) {
+  return hasProperty(object, this->createString(key));
+}
+
+bool ArkJS::hasProperty(napi_value object, napi_value key) {
+  bool result;
+  auto status = napi_has_property(m_env, object, key, &result);
+  this->maybeThrowFromStatus(status, "Failed to check if object has property");
+  return result;
+}
 napi_value ArkJS::getObjectProperty(napi_value object, std::string const& key) {
   return getObjectProperty(object, this->createString(key));
 }
@@ -467,7 +455,7 @@ napi_value ArkJS::convertIntermediaryValueToNapiValue(IntermediaryArg arg) {
         if constexpr (std::is_same_v<T, folly::dynamic>) {
           return this->createFromDynamic(std::move(arg));
         } else if constexpr (std::is_same_v<T, IntermediaryCallback>) {
-          return this->createSingleUseCallback(std::move(arg));
+          return this->createCallback(std::move(arg));
         } else {
           static_assert(
               std::is_same_v<T, folly::dynamic> ||
@@ -678,13 +666,20 @@ Promise::Promise(napi_env env, napi_value value)
 Promise& Promise::then(
     std::function<void(std::vector<folly::dynamic>)>&& callback) {
   auto obj = m_arkJS.getObject(m_value);
-  obj.call("then", {m_arkJS.createSingleUseCallback(std::move(callback))});
+  obj.call("then", {m_arkJS.createCallback(std::move(callback))});
   return *this;
 }
 
 Promise& Promise::catch_(
     std::function<void(std::vector<folly::dynamic>)>&& callback) {
   auto obj = m_arkJS.getObject(m_value);
-  obj.call("catch", {m_arkJS.createSingleUseCallback(std::move(callback))});
+  obj.call("catch", {m_arkJS.createCallback(std::move(callback))});
   return *this;
+}
+bool ArkJS::isArrayBuffer(napi_value value) {
+  bool result = false;
+  maybeThrowFromStatus(
+      napi_is_arraybuffer(m_env, value, &result),
+      "Failed to check if value is an ArrayBuffer");
+  return result;
 }
