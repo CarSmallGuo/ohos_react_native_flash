@@ -216,4 +216,20 @@ module.exports = {
       .dispatchCommand;
   },
   // END: react-native-harmony specific exports
+  // partners: react-native-harmony specific exports
+  get ActionSheetIOS() {
+    return require('./Libraries/partner/ActionSheetIOS/ActionSheetIOS');
+  },
+  get PermissionsAndroid() {
+    return require('react-native/Libraries/PermissionsAndroid/PermissionsAndroid');
+  },
+  get DeviceEventEmitter() {
+    return require('./Libraries/partner/DeviceEventEmitter/RCTDeviceEventEmitter').default;
+  },
+  get TouchableOpacity() {
+    return require('./Libraries/partner/Touchable/TouchableOpacity');
+  },
+  get ViewPropTypes() {
+    return require('./Libraries/partner/deprecated-react-native-prop-types/index');
+  },
 };
