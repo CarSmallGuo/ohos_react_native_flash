@@ -1,0 +1,17 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "@rnoh/react-native-openharmony": "file:../libs/react_native_openharmony-5.0.0.302.har",
+    "rnoh-sample-package": "file:../libs/sample_package-5.0.0.302.har",
+    "@react-native-oh-tpl/react-native-video": "file:../../AwesomeProject/node_modules/@react-native-oh-tpl/react-native-video/harmony/rn_video.har",
+    "rnoh-gesture-handler": "file:../../AwesomeProject/node_modules/@react-native-oh-tpl/react-native-gesture-handler/harmony/gesture_handler.har",
+    "@react-native-oh-tpl/react-native-safe-area-context": "file:../../AwesomeProject/node_modules/@react-native-oh-tpl/react-native-safe-area-context/harmony/safe_area.har",
+    "@react-native-oh-tpl/lottie-react-native": "file:../../AwesomeProject/node_modules/@react-native-oh-tpl/lottie-react-native/harmony/lottie.har",
+    "@react-native-oh-tpl/flash-list": "file:../../AwesomeProject/node_modules/@react-native-oh-tpl/flash-list/harmony/flash_list.har"
+  }
+}
