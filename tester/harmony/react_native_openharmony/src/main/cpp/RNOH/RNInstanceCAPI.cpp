@@ -194,44 +194,6 @@ std::optional<Surface::Weak> RNInstanceCAPI::getSurfaceByRootTag(
   return it->second;
 };
 
-void RNInstanceCAPI::loadScript(
-    std::vector<uint8_t>&& bundle,
-    std::string const sourceURL,
-    std::function<void(const std::string)>&& onFinish) {
-  DLOG(INFO) << "RNInstanceCAPI::loadScript";
-  this->taskExecutor->runTask(
-      TaskThread::JS,
-      [this,
-       bundle = std::move(bundle),
-       sourceURL,
-       onFinish = std::move(onFinish)]() mutable {
-        std::unique_ptr<react::JSBigBufferString> jsBundle;
-        jsBundle = std::make_unique<react::JSBigBufferString>(bundle.size());
-        memcpy(jsBundle->data(), bundle.data(), bundle.size());
-
-        react::BundleHeader header;
-        memcpy(&header, bundle.data(), sizeof(react::BundleHeader));
-        react::ScriptTag scriptTag = react::parseTypeFromHeader(header);
-        // NOTE: Hermes bytecode bundles are treated as String bundles,
-        // and don't throw an error here.
-        if (scriptTag != react::ScriptTag::String) {
-          throw new std::runtime_error("RAM bundles are not yet supported");
-        }
-        try {
-          this->instance->loadScriptFromString(
-              std::move(jsBundle), sourceURL, true);
-          onFinish("");
-        } catch (std::exception const& e) {
-          try {
-            std::rethrow_if_nested(e);
-            onFinish(e.what());
-          } catch (const std::exception& nested) {
-            onFinish(e.what() + std::string("\n") + nested.what());
-          }
-        }
-      });
-}
-
 void rnoh::RNInstanceCAPI::emitComponentEvent(
     napi_env env,
     react::Tag tag,
@@ -626,20 +588,6 @@ void RNInstanceCAPI::postMessageToArkTS(
   m_arkTSChannel->postMessage(name, payload);
 }
 
-NativeResourceManager const* rnoh::RNInstanceCAPI::getNativeResourceManager()
-    const {
-  RNOH_ASSERT(m_nativeResourceManager != nullptr);
-  return m_nativeResourceManager.get();
-}
-
-void RNInstanceCAPI::setBundlePath(std::string const& path)
-{
-  m_bundlePath = path;
-}
-
-std::string RNInstanceCAPI::getBundlePath() {
-  return m_bundlePath;
-}
 void RNInstanceCAPI::registerFont(
     std::string const& fontFamily,
     std::string const& fontFilePath) {
