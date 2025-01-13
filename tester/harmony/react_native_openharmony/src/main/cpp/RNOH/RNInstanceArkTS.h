@@ -60,7 +60,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
       std::vector<ArkTSMessageHandler::Shared> arkTSMessageHandlers,
       bool shouldEnableDebugger,
       bool shouldEnableBackgroundExecutor)
-      : RNInstanceInternal(),
+      : RNInstanceInternal(nullptr),
         m_id(id),
         instance(std::make_shared<facebook::react::Instance>()),
         m_contextContainer(contextContainer),
@@ -112,10 +112,6 @@ class RNInstanceArkTS : public RNInstanceInternal,
   TaskExecutor::Shared getTaskExecutor() override;
 
   void start() override;
-  void loadScript(
-      std::vector<uint8_t>&& bundle,
-      std::string const sourceURL,
-      std::function<void(const std::string)>&& onFinish) override;
   void createSurface(
       facebook::react::Tag surfaceId,
       std::string const& moduleName) override;
@@ -185,8 +181,6 @@ class RNInstanceArkTS : public RNInstanceInternal,
       const std::string& name,
       folly::dynamic const& payload) override;
   NativeResourceManager const* getNativeResourceManager() const override;
-  void setBundlePath(std::string const& path) override;
-  std::string getBundlePath() override;
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
@@ -222,7 +216,6 @@ class RNInstanceArkTS : public RNInstanceInternal,
   bool m_shouldEnableBackgroundExecutor;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;
-  std::string m_bundlePath;
 
   void initialize();
   void initializeScheduler(
