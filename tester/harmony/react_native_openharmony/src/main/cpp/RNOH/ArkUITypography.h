@@ -138,11 +138,9 @@ class ArkUITypographyBuilder final {
       OH_Drawing_TypographyStyle* typographyStyle,
       std::shared_ptr<OH_Drawing_FontCollection> fontCollection,
       float scale,
-      bool halfleading,
       std::string defaultFontFamilyName)
       : m_styledString(OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()), OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
-        m_halfleading(halfleading),
         m_defaultFontFamilyName(defaultFontFamilyName),
         m_fontCollection(fontCollection) {}
 
@@ -183,7 +181,6 @@ class ArkUITypographyBuilder final {
 
  private:
   float m_scale;
-  bool m_halfleading;
   std::string m_defaultFontFamilyName;
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
@@ -203,8 +200,6 @@ class ArkUITypographyBuilder final {
         unique_ptr<OH_Drawing_TextStyle, decltype(&OH_Drawing_DestroyTextStyle)>
             textStyle(
                 OH_Drawing_CreateTextStyle(), OH_Drawing_DestroyTextStyle);
-    OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), m_halfleading
-        || !isnan(fragment.textAttributes.lineHeight));
     // fontSize
     auto fontSize = fragment.textAttributes.fontSize;
     if (fontSize <= 0) {
@@ -212,7 +207,12 @@ class ArkUITypographyBuilder final {
       fontSize = 14;
     }
     OH_Drawing_SetTextStyleFontSize(textStyle.get(), fontSize * m_scale);
-    
+
+    // halfLeading
+    if (!isnan(fragment.textAttributes.lineHeight)) {
+      OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), fragment.textAttributes.lineHeight > fontSize);
+    }
+
     // fontStyle
     if (fragment.textAttributes.fontStyle.has_value()) {
       OH_Drawing_SetTextStyleFontStyle(textStyle.get(), (int)fragment.textAttributes.fontStyle.value());

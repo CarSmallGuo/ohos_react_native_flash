@@ -269,7 +269,7 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
     }
   }
   ArkUITypographyBuilder typographyBuilder(
-      typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
+      typographyStyle.get(), getFontCollection(), m_scale, getDefaultFontFamilyName());
   for (auto const& fragment : attributedString.getFragments()) {
     typographyBuilder.addFragment(fragment);
   }
@@ -466,10 +466,9 @@ std::vector<uint8_t> readSandboxFile(std::string const& absoluteFontFilePath) {
   return buffer;
 }
 
-void TextMeasurer::setTextMeasureParams(float fontScale, float scale, float DPI, bool halfleading) {
+void TextMeasurer::setTextMeasureParams(float fontScale, float scale, float DPI) {
   m_fontScale = fontScale;
   m_scale = scale;
-  m_halfleading = halfleading;
   m_DPI = DPI;
   updateDefaultFont();
 }
