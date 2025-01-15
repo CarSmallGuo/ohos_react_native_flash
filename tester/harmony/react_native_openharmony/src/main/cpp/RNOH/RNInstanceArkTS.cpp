@@ -11,18 +11,18 @@
 #include <react/renderer/animations/LayoutAnimationDriver.h>
 #include <react/renderer/componentregistry/ComponentDescriptorProvider.h>
 #include <react/renderer/componentregistry/ComponentDescriptorRegistry.h>
+#include <react/renderer/debug/SystraceSection.h>
 #include <react/renderer/scheduler/Scheduler.h>
 #include "NativeLogger.h"
 #include "RNOH/EventBeat.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/Performance/NativeTracing.h"
 #include "RNOH/RNOHError.h"
+#include "RNOH/SchedulerDelegate.h"
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/TurboModuleProvider.h"
 #include "hermes/executor/HermesExecutorFactory.h"
-#include "RNOH/SchedulerDelegate.h"
-#include <react/renderer/debug/SystraceSection.h>
 
 using namespace facebook;
 using namespace rnoh;
@@ -112,8 +112,10 @@ void RNInstanceArkTS::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       this->instance->getRuntimeExecutor(), m_contextContainer, this);
-    m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
-      m_mountingManager, taskExecutor, ComponentInstancePreallocationRequestQueue::Weak());
+  m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
+      m_mountingManager,
+      taskExecutor,
+      ComponentInstancePreallocationRequestQueue::Weak());
   this->scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
   turboModuleProvider->setScheduler(this->scheduler);
@@ -128,43 +130,6 @@ RNInstanceArkTS::createTurboModuleProvider() {
       std::move(m_jsQueue));
   turboModuleProvider->installJSBindings(this->instance->getRuntimeExecutor());
   return turboModuleProvider;
-}
-
-void RNInstanceArkTS::loadScript(
-    std::vector<uint8_t>&& bundle,
-    std::string const sourceURL,
-    std::function<void(const std::string)>&& onFinish) {
-  this->taskExecutor->runTask(
-      TaskThread::JS,
-      [this,
-       bundle = std::move(bundle),
-       sourceURL,
-       onFinish = std::move(onFinish)]() mutable {
-        std::unique_ptr<react::JSBigBufferString> jsBundle;
-        jsBundle = std::make_unique<react::JSBigBufferString>(bundle.size());
-        memcpy(jsBundle->data(), bundle.data(), bundle.size());
-
-        react::BundleHeader header;
-        memcpy(&header, bundle.data(), sizeof(react::BundleHeader));
-        react::ScriptTag scriptTag = react::parseTypeFromHeader(header);
-        // NOTE: Hermes bytecode bundles are treated as String bundles,
-        // and don't throw an error here.
-        if (scriptTag != react::ScriptTag::String) {
-          throw new std::runtime_error("RAM bundles are not yet supported");
-        }
-        try {
-          this->instance->loadScriptFromString(
-              std::move(jsBundle), sourceURL, true);
-          onFinish("");
-        } catch (std::exception const& e) {
-          try {
-            std::rethrow_if_nested(e);
-            onFinish(e.what());
-          } catch (const std::exception& nested) {
-            onFinish(e.what() + std::string("\n") + nested.what());
-          }
-        }
-      });
 }
 
 void rnoh::RNInstanceArkTS::createSurface(
@@ -193,7 +158,7 @@ facebook::react::Size RNInstanceArkTS::measureSurface(
     float viewportOffsetY,
     float pixelRatio,
     bool isRTL) {
-    throw std::runtime_error("Not implemented");
+  throw std::runtime_error("Not implemented");
 }
 
 void RNInstanceArkTS::startSurface(
@@ -219,8 +184,8 @@ void RNInstanceArkTS::startSurface(
       surfaceHandler->setProps(std::move(initialProps));
       auto layoutConstraints = surfaceHandler->getLayoutConstraints();
       layoutConstraints.layoutDirection = react::LayoutDirection::LeftToRight;
-      layoutConstraints.minimumSize =
-          layoutConstraints.maximumSize = {.width = maxWidth, .height = maxHeight};
+      layoutConstraints.minimumSize = layoutConstraints.maximumSize = {
+          .width = maxWidth, .height = maxHeight};
       auto layoutContext = surfaceHandler->getLayoutContext();
       layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
       layoutContext.pointScaleFactor = pixelRatio;
@@ -454,15 +419,6 @@ void RNInstanceArkTS::synchronouslyUpdateViewOnUIThread(
       << "RNInstance::synchronouslyUpdateViewOnUIThread is not supported in ArkTS architecture";
 };
 
-void RNInstanceArkTS::setBundlePath(std::string const& path)
-{
-  m_bundlePath = path;
-}
-
-std::string RNInstanceArkTS::getBundlePath() {
-  return m_bundlePath;
-}
-
 TurboModule::Shared RNInstanceArkTS::getTurboModule(const std::string& name) {
   auto turboModule = m_turboModuleProvider->getTurboModule(name);
   if (turboModule != nullptr) {
@@ -471,7 +427,7 @@ TurboModule::Shared RNInstanceArkTS::getTurboModule(const std::string& name) {
       return rnohTurboModule;
     } else {
       LOG(ERROR) << "TurboModule '" << name
-                  << "' should extend rnoh::TurboModule";
+                 << "' should extend rnoh::TurboModule";
       return nullptr;
     }
   }

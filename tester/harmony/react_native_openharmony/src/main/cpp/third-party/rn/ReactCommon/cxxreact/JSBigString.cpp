@@ -33,7 +33,9 @@ JSBigFileString::JSBigFileString(int fd, size_t size, off_t offset /*= 0*/)
     const static auto ps = sysconf(_SC_PAGESIZE);
     auto d = lldiv(offset, ps);
 
-    m_mapOff = d.quot;
+    // RNOH patch - multiply by page size so we get offset in bytes instead of
+    // number of pages.
+    m_mapOff = d.quot * ps;
     m_pageOff = d.rem;
     m_size = size + m_pageOff;
   } else {
@@ -45,18 +47,18 @@ JSBigFileString::JSBigFileString(int fd, size_t size, off_t offset /*= 0*/)
 
 JSBigFileString::~JSBigFileString() {
   if (m_data) {
-    munmap((void *)m_data, m_size);
+    munmap((void*)m_data, m_size);
   }
   close(m_fd);
 }
 
-const char *JSBigFileString::c_str() const {
+const char* JSBigFileString::c_str() const {
   if (m_size == 0) {
     return "";
   }
   if (!m_data) {
     m_data =
-        (const char *)mmap(0, m_size, PROT_READ, MAP_PRIVATE, m_fd, m_mapOff);
+        (const char*)mmap(0, m_size, PROT_READ, MAP_PRIVATE, m_fd, m_mapOff);
     CHECK(m_data != MAP_FAILED)
         << " fd: " << m_fd << " size: " << m_size << " offset: " << m_mapOff
         << " error: " << std::strerror(errno);
@@ -64,7 +66,7 @@ const char *JSBigFileString::c_str() const {
   static const size_t kMinPageSize = 4096;
   CHECK(!(reinterpret_cast<uintptr_t>(m_data) & (kMinPageSize - 1)))
       << "mmap address misaligned, likely corrupted"
-      << " m_data: " << (const void *)m_data;
+      << " m_data: " << (const void*)m_data;
   CHECK(m_pageOff <= m_size)
       << "offset impossibly large, likely corrupted"
       << " m_pageOff: " << m_pageOff << " m_size: " << m_size;
@@ -82,7 +84,7 @@ int JSBigFileString::fd() const {
 }
 
 std::unique_ptr<const JSBigFileString> JSBigFileString::fromPath(
-    const std::string &sourceURL) {
+    const std::string& sourceURL) {
   int fd = ::open(sourceURL.c_str(), O_RDONLY);
   folly::checkUnixError(fd, "Could not open file", sourceURL);
   SCOPE_EXIT {

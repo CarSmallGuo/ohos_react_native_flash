@@ -23,6 +23,7 @@ import { AnyThreadTurboModule, UITurboModule,
   WorkerTurboModule, WorkerTurboModuleContext } from './TurboModule';
 import display from '@ohos.display';
 import { NodeContent } from '@ohos.arkui.node';
+import { JsBundle } from './JSBundleProvider';
 
 export type CppFeatureFlag = "ENABLE_NDK_TEXT_MEASURING" | "C_API_ARCH" | "WORKER_THREAD_ENABLED"
 
@@ -182,7 +183,7 @@ export class NapiBridge {
       payload);
   }
 
-  loadScript(instanceId: number, bundle: ArrayBuffer, sourceURL: string): Promise<void> {
+  loadScript(instanceId: number, bundle: JsBundle, sourceURL: string): Promise<void> {
     return new Promise((resolve, reject) => {
       this.libRNOHApp?.loadScript(instanceId, bundle, sourceURL, (errorMsg: string) => {
         errorMsg ? reject(new Error(errorMsg)) : resolve()
