@@ -239,7 +239,7 @@ static napi_value onCreateRNInstance(
     auto arkTSChannel = std::make_shared<ArkTSChannel>(
         taskExecutor, ArkJS(env), eventDispatcherRef);
     auto markerListener = std::make_unique<
-        RNInstanceInternal::RNInstanceHarmonyReactMarkerListener>(arkTSChannel);
+        RNInstanceCAPI::RNInstanceHarmonyReactMarkerListener>(arkTSChannel);
     auto rnInstance = createRNInstance(
         instanceId,
         env,

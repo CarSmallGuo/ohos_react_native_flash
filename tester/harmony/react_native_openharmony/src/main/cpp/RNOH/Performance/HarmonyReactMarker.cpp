@@ -6,6 +6,7 @@
  */
 
 #include "HarmonyReactMarker.h"
+#include "glog/logging.h"
 
 namespace rnoh {
 
@@ -114,16 +115,6 @@ HarmonyReactMarker::harmonyMarkerIdForReactMarkerId(
 std::string HarmonyReactMarker::harmonyMarkerIdToString(
     const HarmonyReactMarkerId markerId) {
   switch (markerId) {
-    case HarmonyReactMarkerId::UNKNOWN_REACT_MARKER:
-      return "UNKNOWN_REACT_MARKER";
-    case HarmonyReactMarkerId::APP_STARTUP_START:
-      return "APP_STARTUP_START";
-    case HarmonyReactMarkerId::APP_STARTUP_STOP:
-      return "APP_STARTUP_STOP";
-    case HarmonyReactMarkerId::INIT_REACT_RUNTIME_START:
-      return "INIT_REACT_RUNTIME_START";
-    case HarmonyReactMarkerId::INIT_REACT_RUNTIME_STOP:
-      return "INIT_REACT_RUNTIME_STOP";
     case HarmonyReactMarkerId::NATIVE_REQUIRE_START:
       return "NATIVE_REQUIRE_START";
     case HarmonyReactMarkerId::NATIVE_REQUIRE_STOP:
