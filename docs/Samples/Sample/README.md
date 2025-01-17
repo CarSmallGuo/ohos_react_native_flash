@@ -37,7 +37,7 @@
   
 | HomePage| Goods| Test| Detail|
 | --- | --- | --- | ---|
-| ![HomePage](./figures/environment-setup-homepage.png)| ![Goods](./figures/environment-setup-goods.png)| ![Test](./figures/environment-setup-test.png)| ![Detail](./figures/environment-setup-detail.png)|
+| ![HomePage](./firures_en/environment-setup-homepage.png)| ![Goods](./firures_en/environment-setup-goods.png)| ![Test](./firures_en/environment-setup-test.png)| ![Detail](./firures_en/environment-setup-detail.png)|
 
 ### React Native Project Structure
 
