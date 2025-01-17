@@ -44,6 +44,7 @@
 #include "RNOH/arkui/ArkUISurface.h"
 #include "RNOH/arkui/NodeContentHandle.h"
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
+#include "RNOH/Performance/HarmonyReactMarker.h"
 
 namespace rnoh {
 using MutationsListener = std::function<void(
@@ -76,6 +77,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       ComponentInstancePreallocationRequestQueue::Shared
           componentInstancePreallocationRequestQueue,
       SharedNativeResourceManager nativeResourceManager,
+      HarmonyReactMarker::HarmonyReactMarkerListener::Unique markerListener,
       bool shouldEnableDebugger,
       bool shouldEnableBackgroundExecutor)
       : RNInstanceInternal(),
@@ -102,8 +104,9 @@ class RNInstanceCAPI : public RNInstanceInternal,
         m_arkTSMessageHandlers(std::move(arkTSMessageHandlers)),
         m_nativeResourceManager(std::move(nativeResourceManager)),
         m_componentInstancePreallocationRequestQueue(
-            std::move(componentInstancePreallocationRequestQueue)) {
-        }
+            std::move(componentInstancePreallocationRequestQueue)), 
+        m_markerListener(std::move(markerListener)) {}
+    
 
  ~RNInstanceCAPI() noexcept override;
 
@@ -216,8 +219,21 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
-    
 
+   class RNInstanceHarmonyReactMarkerListener
+      : public HarmonyReactMarker::HarmonyReactMarkerListener {
+    public:
+        RNInstanceHarmonyReactMarkerListener(ArkTSChannel::Weak arkTSChannel);
+
+        void logMarker(
+            const HarmonyReactMarker::HarmonyReactMarkerId markerId,
+            const std::string& tag,
+            const double timestamp) override;
+
+    private:
+        ArkTSChannel::Weak m_arkTSChannel;
+  };
+    
  protected:
   int m_id;
   facebook::react::ContextContainer::Shared m_contextContainer;
@@ -263,6 +279,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   SharedNativeResourceManager m_nativeResourceManager;
   std::string m_bundlePath;
   ArkTSMessageHub::Shared m_arkTSMessageHub;
+  HarmonyReactMarker::HarmonyReactMarkerListener::Unique m_markerListener;
 
   void initialize();
   void initializeScheduler(

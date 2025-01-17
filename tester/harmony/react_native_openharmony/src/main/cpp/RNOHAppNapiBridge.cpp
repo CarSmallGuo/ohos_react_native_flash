@@ -87,7 +87,7 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
   static int nextEnvId = 0;
   HarmonyReactMarker::setLogMarkerIfNeeded();
 #ifdef WITH_HITRACE_REACT_MARKER
-  HarmonyReactMarker::addListener(OHReactMarkerListener::getInstance());
+  HarmonyReactMarker::addListener(&OHReactMarkerListener::getInstance());
 #endif
   LogSink::initializeLogging();
   auto logVerbosityLevel = 0;
@@ -234,10 +234,19 @@ static napi_value onCreateRNInstance(
         WORKER_TURBO_MODULE_PROVIDER_REF_AND_ENV_BY_RN_INSTANCE_ID,
         instanceId,
         std::make_pair(nullptr, nullptr));
+    auto taskExecutor =
+        std::make_shared<TaskExecutor>(env, std::move(workerTaskRunner));
+    auto arkTSChannel = std::make_shared<ArkTSChannel>(
+        taskExecutor, ArkJS(env), eventDispatcherRef);
+    auto markerListener = std::make_unique<
+        RNInstanceInternal::RNInstanceHarmonyReactMarkerListener>(arkTSChannel);
     auto rnInstance = createRNInstance(
         instanceId,
         env,
         workerTurboModuleProviderRefAndEnv.second,
+        std::move(taskExecutor),
+        std::move(arkTSChannel),
+        std::move(markerListener),
         std::move(workerTaskRunner),
         getOrDefault(ARK_TS_BRIDGE_BY_ENV_ID, envId, nullptr),
         mainArkTSTurboModuleProviderRef,
@@ -280,7 +289,6 @@ static napi_value onCreateRNInstance(
           arkJs.call<3>(commandDispatcher, napiArgsArray);
         },
         measureTextFnRef,
-        eventDispatcherRef,
         featureFlagRegistry,
         UI_TICKER,
         jsResourceManager,
