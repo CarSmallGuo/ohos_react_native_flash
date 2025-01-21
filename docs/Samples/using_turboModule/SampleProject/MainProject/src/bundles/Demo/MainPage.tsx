@@ -142,7 +142,7 @@ function App() {
             '•在worker线程中调用原生console.log方法：'
           }
           onPress={() => {
-            SampleWorkerTurboModule.rnLog("在Native的worker线程中打印日志")
+            SampleWorkerTurboModule.rnLog("在Native的worker线程中打印日志");
           }}
         />
       </View>
