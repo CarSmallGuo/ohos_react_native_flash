@@ -81,6 +81,11 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      let finalScale: number = displayInstance.densityPixels;
+      let defaultDensityEnable: AbstractProperty<boolean> | undefined = AppStorage.ref('DefaultDensityEnable');
+      if (defaultDensityEnable?.get() == true) {
+        finalScale = 3.25;
+      }
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,

@@ -145,6 +145,10 @@ export abstract class RNAbility extends UIAbility {
       }
       mainWindow.on('windowSizeChange', onWindowSizeChange)
       windowStage.on('windowStageEvent', onWindowStageChange)
+      const WindowDensityInfo = mainWindow.getWindowDensityInfo();
+      if (WindowDensityInfo.DefaultDensity == WindowDensityInfo.CustomDensity) {
+        AppStorage.SetOrCreate('DefaultDensityEnable', true);
+      }
       this.unregisterWindowListenerCallback()
       this.unregisterWindowListenerCallback = () => {
         try {
