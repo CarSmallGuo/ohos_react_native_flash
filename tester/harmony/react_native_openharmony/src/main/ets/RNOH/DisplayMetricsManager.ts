@@ -90,14 +90,14 @@ export class DisplayMetricsManager {
         screenPhysicalPixels: {
           width: displayInstance.width,
           height: displayInstance.height,
-          scale: displayInstance.densityPixels,
+          scale: finalScale,
           fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         },
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: displayInstance.densityPixels,
+          scale: finalScale,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
