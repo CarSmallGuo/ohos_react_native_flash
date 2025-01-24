@@ -602,6 +602,12 @@ void YogaLayoutableShadowNode::layout(LayoutContext layoutContext) {
 
       childNode.setLayoutMetrics(newLayoutMetrics);
 
+      SystraceSection s(
+          "YogaLayoutableShadowNode::layout. width: ",
+          newLayoutMetrics.frame.size.width,
+          " height: ",
+          newLayoutMetrics.frame.size.height);
+
       if (newLayoutMetrics.displayType != DisplayType::None) {
         childNode.layout(layoutContext);
       }

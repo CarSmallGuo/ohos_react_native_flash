@@ -53,24 +53,28 @@ void MountingManagerCAPI::willMount(MutationList const& mutations) {
 }
 
 void MountingManagerCAPI::doMount(MutationList const& mutations) {
-  m_arkTsMountingManager->doMount(mutations);
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::doMount ", mutations.size());
+    m_arkTsMountingManager->doMount(mutations);
 }
 
 void MountingManagerCAPI::didMount(MutationList const& mutations) {
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::didMount ", mutations.size());
     auto validMutations = getValidMutations(mutations);
     m_arkTsMountingManager->didMount(validMutations);
- 
-  HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START); 
-  m_componentInstanceProvider->clearPreallocationRequestQueue();
-  for (auto const& mutation : mutations) {
-    try {
-      this->handleMutation(mutation);
-    } catch (std::exception const& e) {
-      LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
-                 << " failed: " << e.what();
+
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
+    m_componentInstanceProvider->clearPreallocationRequestQueue();
+    for (auto const& mutation : mutations) {
+        try {
+            this->handleMutation(mutation);
+        } catch (std::exception const& e) {
+            LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
+                       << " failed: " << e.what();
+        }
     }
-  }
   this->finalizeMutationUpdates(mutations);
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
@@ -135,10 +139,14 @@ void MountingManagerCAPI::dispatchCommand(
     const facebook::react::ShadowView& shadowView,
     const std::string& commandName,
     folly::dynamic const& args) {
-
-  if (!isCAPIComponent(shadowView)) {
-    m_arkTsMountingManager->dispatchCommand(shadowView, commandName, args);
-  }
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::dispatchCommand ",
+        shadowView.tag,
+        " ",
+        commandName);
+    if (!isCAPIComponent(shadowView)) {
+        m_arkTsMountingManager->dispatchCommand(shadowView, commandName, args);
+    }
   auto componentInstance =
       m_componentInstanceRegistry->findByTag(shadowView.tag);
   if (componentInstance) {
@@ -354,14 +362,15 @@ void MountingManagerCAPI::finalizeMutationUpdates(
 void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
   const facebook::react::ShadowView& shadowView,
   std::string const& eventType) {
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::schedulerDidSendAccessibilityEvent");
     auto componentInstance =
-      m_componentInstanceRegistry->findByTag(shadowView.tag);
+        m_componentInstanceRegistry->findByTag(shadowView.tag);
     folly::dynamic payload = folly::dynamic::object("type", eventType)(
-      "targetId", componentInstance->getLocalRootArkUINode().getId());
+        "targetId", componentInstance->getLocalRootArkUINode().getId());
     m_arkTSChannel->postMessage(
-      "RNOH::schedulerDidSendAccessibilityEvent", payload);
+        "RNOH::schedulerDidSendAccessibilityEvent", payload);
 };
-
 
 void MountingManagerCAPI::clearPreallocatedViews() {
   m_componentInstanceProvider->clearPreallocatedViews();
