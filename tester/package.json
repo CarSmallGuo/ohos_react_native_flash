@@ -16,6 +16,7 @@
     "install:local-cli": "cd ../react-native-harmony-cli && npm pack && cd ../tester && npm i ../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.28.tgz",
     "dev:rn": "npm i && npm run dev",
     "dev": "npm run codegen && react-native bundle-harmony --dev --minify=false",
+    "dev:assetsDest": "npm run codegen && react-native bundle-harmony --dev --minify=false --assets-dest=harmony/entry/src/main/resources/rawfile/THIS_IS/A_CUSTOM/ASSETS_DEST/assets",
     "prod": "npm run codegen && react-native bundle-harmony --dev=false --minify=true",
     "prod:hbc": "npm run codegen && react-native bundle-harmony --dev=false --minify=true --bundle-output /tmp/bundle.harmony.js && hermesc --emit-binary /tmp/bundle.harmony.js -out ./harmony/entry/src/main/resources/rawfile/hermes_bundle.hbc",
     "dev:hbc": "npm run codegen && react-native bundle-harmony --dev --bundle-output /tmp/bundle.harmony.js && hermesc --emit-binary /tmp/bundle.harmony.js -out ./harmony/entry/src/main/resources/rawfile/hermes_bundle.hbc",

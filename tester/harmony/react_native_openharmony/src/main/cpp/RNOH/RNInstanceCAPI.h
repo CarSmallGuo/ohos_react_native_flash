@@ -77,7 +77,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
           componentInstancePreallocationRequestQueue,
       SharedNativeResourceManager nativeResourceManager,
       bool shouldEnableDebugger,
-      bool shouldEnableBackgroundExecutor)
+      bool shouldEnableBackgroundExecutor,
+      std::string assetsDest)
       : RNInstanceInternal(),
         m_id(id),
         instance(std::make_shared<facebook::react::Instance>()),
@@ -102,7 +103,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
         m_arkTSMessageHandlers(std::move(arkTSMessageHandlers)),
         m_nativeResourceManager(std::move(nativeResourceManager)),
         m_componentInstancePreallocationRequestQueue(
-            std::move(componentInstancePreallocationRequestQueue)) {
+            std::move(componentInstancePreallocationRequestQueue)),
+        m_assetsDest(assetsDest) {
         }
 
  ~RNInstanceCAPI() noexcept override;
@@ -216,6 +218,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
+    std::string getAssetsDest() override;
     
 
  protected:
@@ -263,6 +266,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   SharedNativeResourceManager m_nativeResourceManager;
   std::string m_bundlePath;
   ArkTSMessageHub::Shared m_arkTSMessageHub;
+  std::string m_assetsDest;
 
   void initialize();
   void initializeScheduler(

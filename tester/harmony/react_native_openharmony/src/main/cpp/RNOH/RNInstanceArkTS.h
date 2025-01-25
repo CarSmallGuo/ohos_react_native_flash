@@ -59,7 +59,8 @@ class RNInstanceArkTS : public RNInstanceInternal,
       MountingManager::Shared mountingManager,
       std::vector<ArkTSMessageHandler::Shared> arkTSMessageHandlers,
       bool shouldEnableDebugger,
-      bool shouldEnableBackgroundExecutor)
+      bool shouldEnableBackgroundExecutor,
+      std::string assetsDest)
       : RNInstanceInternal(),
         m_id(id),
         instance(std::make_shared<facebook::react::Instance>()),
@@ -78,7 +79,8 @@ class RNInstanceArkTS : public RNInstanceInternal,
         m_arkTSMessageHandlers(std::move(arkTSMessageHandlers)),
         m_shouldEnableDebugger(shouldEnableDebugger),
         m_arkTSChannel(std::move(arkTSChannel)),
-        m_shouldEnableBackgroundExecutor(shouldEnableBackgroundExecutor) {
+        m_shouldEnableBackgroundExecutor(shouldEnableBackgroundExecutor),
+        m_assetsDest(assetsDest) {
   }
 
   ~RNInstanceArkTS() {
@@ -190,6 +192,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath) override;
+    std::string getAssetsDest() override;
 
   std::shared_ptr<TaskExecutor> taskExecutor;
 
@@ -223,6 +226,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;
   std::string m_bundlePath;
+  std::string m_assetsDest;
 
   void initialize();
   void initializeScheduler(

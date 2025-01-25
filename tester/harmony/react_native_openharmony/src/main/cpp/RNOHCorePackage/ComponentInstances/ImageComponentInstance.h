@@ -33,6 +33,7 @@ class ImageComponentInstance
 
   std::string getBundlePath();
   std::string getAbsolutePathPrefix(std::string const& bundlePath);
+  std::string getAssetsPrefix();
 
  public:
   ImageComponentInstance(Context context);

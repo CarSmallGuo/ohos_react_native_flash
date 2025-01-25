@@ -13,6 +13,7 @@
 
 namespace rnoh {
 
+const std::string RAWFILE_ROOT = "resource://RAWFILE/";
 const std::string RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 const std::string INVALID_PATH_PREFIX = "invalidpathprefix/";
 
@@ -97,6 +98,30 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
   return prefix;
 }
 
+std::string ImageComponentInstance::getAssetsPrefix()
+{
+    if (!m_deps) {
+        return "";
+    }
+
+    auto rnInstance = m_deps->rnInstance.lock();
+    if (!rnInstance) {
+        return "";
+    }
+
+    auto internalInstance = std::dynamic_pointer_cast<RNInstanceInternal>(rnInstance);
+    if (!internalInstance) {
+        return "";
+    }
+
+    std::string assetsDest = internalInstance->getAssetsDest();
+    if (assetsDest.empty()) {
+        return "";
+    }
+
+    return  RAWFILE_ROOT + assetsDest;
+}
+
 void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   CppComponentInstance::onPropsChanged(props);
 
@@ -104,7 +129,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
 
   if (!m_props || m_props->sources != props->sources) {
     std::string uri = FindLocalCacheByUri(props->sources[0].uri);
-    this->getLocalRootArkUINode().setSources(uri, getAbsolutePathPrefix(getBundlePath()));
+    this->getLocalRootArkUINode().setSources(uri, getAssetsPrefix());
     if (!this->getLocalRootArkUINode().getUri().empty()) {
       onLoadStart();
     }
@@ -129,7 +154,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
 
   if (!m_props || m_props->defaultSources != props->defaultSources) {
     if (!(props->defaultSources.empty())) {
-      this->getLocalRootArkUINode().setAlt(props->defaultSources[0].uri, getAbsolutePathPrefix(getBundlePath()));
+        this->getLocalRootArkUINode().setAlt(props->defaultSources[0].uri, getAssetsPrefix());
     }
   }
 
@@ -145,7 +170,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
     m_rawProps.loadingIndicatorSource = rawProps.loadingIndicatorSource;
     if (m_rawProps.loadingIndicatorSource.has_value()) {
       this->getLocalRootArkUINode().setAlt(
-          m_rawProps.loadingIndicatorSource.value(), getAbsolutePathPrefix(getBundlePath()));
+          m_rawProps.loadingIndicatorSource.value(), getAssetsPrefix());
     }
   }
 
@@ -182,7 +207,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
   auto source = state->getData().getImageSource();
-  this->getLocalRootArkUINode().setSources(FindLocalCacheByUri(source.uri), getAbsolutePathPrefix(getBundlePath()));
+  this->getLocalRootArkUINode().setSources(FindLocalCacheByUri(source.uri), getAssetsPrefix());
   this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
 }
 

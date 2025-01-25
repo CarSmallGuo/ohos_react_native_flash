@@ -601,6 +601,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
+      this.assetsDest
     )
     stopTracing()
   }
