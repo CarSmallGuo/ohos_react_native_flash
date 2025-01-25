@@ -34,3 +34,4 @@ export * from "./DisplayMetricsManager"
 export * from "./HttpClientProvider"
 export * from "./WorkerThread"
 export * from "./WorkerRNInstance"
+export * from './RNOHMarker'

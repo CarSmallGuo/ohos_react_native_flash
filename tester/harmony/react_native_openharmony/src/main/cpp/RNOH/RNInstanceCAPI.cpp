@@ -646,4 +646,25 @@ void RNInstanceCAPI::registerFont(
   m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
     ->registerFont(m_nativeResourceManager, fontFamily, fontFilePath);
 }
+
+RNInstanceCAPI::RNInstanceHarmonyReactMarkerListener::
+    RNInstanceHarmonyReactMarkerListener(ArkTSChannel::Weak arkTSChannel)
+    : m_arkTSChannel(arkTSChannel) {};
+
+void RNInstanceCAPI::RNInstanceHarmonyReactMarkerListener::logMarker(
+    const HarmonyReactMarker::HarmonyReactMarkerId markerId,
+    const std::string& tag,
+    const double timestamp) {
+  auto arkTSChannel = m_arkTSChannel.lock();
+  if (!arkTSChannel) {
+    return;
+  }
+  folly::dynamic payload = folly::dynamic::object(
+      "markerId", HarmonyReactMarker::harmonyMarkerIdToString(markerId))(
+      "tag", tag)("timestamp", timestamp);
+  arkTSChannel->postMessage("logRNOHMarker", payload);
+}
+
+
+
 }

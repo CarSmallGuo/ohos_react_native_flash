@@ -32,6 +32,7 @@ import resourceManager from '@ohos.resourceManager'
 import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
+import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -501,6 +502,7 @@ export class RNInstanceImpl implements RNInstance {
     this.responderLockDispatcher =
       new ResponderLockDispatcher(this.componentManagerRegistry, this.componentCommandHub, this.injectedLogger)
     this.subscribeToDevTools();
+    this.registerRNOHMarker();
   }
 
   public async onDestroy() {
@@ -992,6 +994,15 @@ export class RNInstanceImpl implements RNInstance {
     })()
     this.fontPathByFontFamily[fontFamily] = fontPath
     this.napiBridge.registerFont(this.id, fontFamily, fontPath)
+  }
+
+  private registerRNOHMarker() {
+    this.cppEventEmitter.subscribe("logRNOHMarker",
+      (payload: RNOHMarkerEventPayload): void =>
+      RNOHMarker.notifyListeners(payload.markerId, payload.tag,
+        payload.timestamp
+      )
+    )
   }
 }
 
