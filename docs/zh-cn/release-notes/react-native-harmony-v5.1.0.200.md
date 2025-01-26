@@ -3,7 +3,7 @@
 | 名称                          | 版本号                            |
 | ----------------------------- | -------------------------------|
 | react-native-harmony.tgz        | 0.72.54 |
-| react-native-harmony-cli.tgz    | 0.0.27 |
+| react-native-harmony-cli.tgz    | 0.0.28 |
 | react_native_openharmony-5.1.0.200.har                          | 0.72.54 |
 | react_native_openharmony_release-5.1.0.200.har                  | 5.1.0.200 |
 
