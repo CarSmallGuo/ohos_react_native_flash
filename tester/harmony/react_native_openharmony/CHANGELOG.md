@@ -1,6 +1,7 @@
 # Changelog
 
-## v0.72.53
+## v0.72.55
+- fix: Fix the issue of accessibility and inability to click,([d627bbd4a](https://gitee.com/openharmony-sig/ohos_react_native/commit/d627bbd4aa59f4b474975cbddec59b0d67b6ad98))
 - fix:change delay time,([f19bda388](https://gitee.com/openharmony-sig/ohos_react_native/commit/f19bda388633c9e3290737c1500df1b2387b8cdc))
 - fix:surface change delay in non-windowed change scenes,([f084903c5](https://gitee.com/openharmony-sig/ohos_react_native/commit/f084903c58d2dcc321e5f225a824ffe981d0f686))
 - ix: Modify the type of onFinished,([8973483e3](https://gitee.com/openharmony-sig/ohos_react_native/commit/8973483e36fbbfe445944ab5ed572576c23514cf))
