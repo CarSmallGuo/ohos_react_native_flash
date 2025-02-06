@@ -602,9 +602,17 @@ void YogaLayoutableShadowNode::layout(LayoutContext layoutContext) {
 
       childNode.setLayoutMetrics(newLayoutMetrics);
 
-      if (newLayoutMetrics.displayType != DisplayType::None) {
-        childNode.layout(layoutContext);
-      }
+      SystraceSection s(
+          "YogaLayoutableShadowNode::layout. width: ",
+          newLayoutMetrics.frame.size.width,
+          " height: ",
+          newLayoutMetrics.frame.size.height,
+          " component: ",
+          childNode.getComponentName());
+
+        if (newLayoutMetrics.displayType != DisplayType::None) {
+            childNode.layout(layoutContext);
+        }
     }
 
     auto layoutMetricsWithOverflowInset = childNode.getLayoutMetrics();
