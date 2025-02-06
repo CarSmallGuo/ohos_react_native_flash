@@ -33,14 +33,13 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomComponent);
 @Entry
 @Component
 export struct Index {
-  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined
+  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined;
   private instance: RNInstance | undefined;
-  private bundlePath = 'bundle.harmony.js'
-  private moduleName = 'App'
+  private bundlePath = 'bundle.harmony.js';
+  private moduleName = 'App';
   @State isBundleReady: boolean = false;
 
   async aboutToAppear() {
-    console.log("MultiSurface=====")
     if (!this.rnohCoreContext) {
       return;
     }
@@ -55,7 +54,7 @@ export struct Index {
     await this.instance.runJSBundle(new ResourceJSBundleProvider(getContext().resourceManager, this.bundlePath)).then(() => {
       this.isBundleReady = true;
       console.log('instance 加载完成' + this.bundlePath);
-    })
+    });
 
   }
 

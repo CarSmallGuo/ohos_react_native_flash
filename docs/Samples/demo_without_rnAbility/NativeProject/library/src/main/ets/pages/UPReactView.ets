@@ -18,11 +18,11 @@ export function buildCustomComponent(ctx: ComponentBuilderContext) { }
 export struct UPReactView {
   rnInfo!: RNInfo;
   @StorageLink('UPRNSDK') rnSdk: UPRNSDK | undefined = undefined;
-  private rnInstance!: RNInstance
+  private rnInstance!: RNInstance;
   @State isBundleReady: boolean = false;
-  @StorageLink('RNAbility') private rnAbility: RNAbility = {} as RNAbility
-  private rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext')
-  @Builder public buildCustomComponent(ctx: ComponentBuilderContext) {}
+  @StorageLink('RNAbility') private rnAbility: RNAbility = {} as RNAbility;
+  private rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext');
+  @Builder public buildCustomComponent(ctx: ComponentBuilderContext) {};
 
   async aboutToAppear() {
     if (this.rnSdk) {
@@ -34,8 +34,8 @@ export struct UPReactView {
         arkTsComponentNames: []
       });
       await this.rnInstance.runJSBundle(new ResourceJSBundleProvider(getContext().resourceManager, this.rnInfo.bundlePath)).then(() => {
-        this.isBundleReady = true
-      })
+        this.isBundleReady = true;
+      });
     }
   }
 

@@ -11,7 +11,7 @@ import { RNOHContext, RNInstance, RNInstanceOptions } from '@rnoh/react-native-o
 export interface UPRNSDK {
   abilityContext: common.UIAbilityContext;
 
-  createAndRegisterRNInstance(options: RNInstanceOptions): Promise<RNInstance>
+  createAndRegisterRNInstance(options: RNInstanceOptions): Promise<RNInstance>;
 
   createRNOHContext({rnInstance}: { rnInstance: RNInstance }): RNOHContext;
 

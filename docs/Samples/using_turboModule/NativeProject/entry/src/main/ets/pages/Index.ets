@@ -100,7 +100,7 @@ export struct MultiSurface {
     NavDestination() {
       Column() {
         if (this.isBundleReady) {
-          this.MultiSurfaceItem(this.moduleName, this.instance!)
+          this.MultiSurfaceItem(this.moduleName, this.instance!);
         }
       }
       .width('100%')
