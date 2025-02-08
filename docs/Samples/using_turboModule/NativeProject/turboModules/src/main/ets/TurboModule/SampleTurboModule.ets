@@ -7,7 +7,7 @@
 
 import { TurboModule } from '@rnoh/react-native-openharmony/ts';
 import emitter from '@ohos.events.emitter';
-// import { preferences } from '../entryability/EntryAbility'
+import { preferences } from '../components/MainPage';
 import { BusinessError } from '@ohos.base';
 
 export interface TurboModuleEventData {
@@ -46,29 +46,29 @@ export class SampleTurboModule extends TurboModule {
     console.log("ReactNative.log: " + info);
   }
 
-  // getPreferencesData(key: string): string {
-  //   if (!preferences) return 'null';
-  //   try {
-  //     let val = preferences.getSync(key, '默认值') as string
-  //     return val
-  //   } catch (err) {
-  //     return '未赋值'
-  //   }
-  // }
+  getPreferencesData(key: string): string {
+    if (!preferences) return 'null';
+    try {
+      let val = preferences.getSync(key, '默认值') as string
+      return val
+    } catch (err) {
+      return '未赋值'
+    }
+  }
 
-  // putPreferencesData(key: string, value: string) {
-  //   if (!preferences) return;
-  //   preferences.putSync(key, value)
-  //   try {
-  //     preferences.flush((err: BusinessError) => {
-  //       if (err) {
-  //         console.error('Failed to flush')
-  //         return;
-  //       }
-  //       console.info('Succeeded in flushing.')
-  //     })
-  //   } catch (err) {
-  //     console.error('Failed to flush')
-  //   }
-  // }
+  putPreferencesData(key: string, value: string) {
+    if (!preferences) return;
+    preferences.putSync(key, value)
+    try {
+      preferences.flush((err: BusinessError) => {
+        if (err) {
+          console.error('Failed to flush')
+          return;
+        }
+        console.info('Succeeded in flushing.')
+      })
+    } catch (err) {
+      console.error('Failed to flush')
+    }
+  }
 }
