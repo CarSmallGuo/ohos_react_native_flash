@@ -87,7 +87,7 @@ void TextComponentInstance::onPropsChanged(
   m_textNode.setTextCopyOption(testCopyOption);
     
   // Because the default text text in harmony is not focused without barrier, the default value is yes.        
-  if (static_cast<int32_t>(textProps->importantForAccessibility) == 0) {
+  if (static_cast<int32_t>(textProps->importantForAccessibility) == 0 && textProps->nativeId != "inButton") {
     facebook::react::ImportantForAccessibility accessibilityValue = facebook::react::ImportantForAccessibility::Yes;         
     this->getLocalRootArkUINode().setAccessibilityLevel(accessibilityValue);
   }
