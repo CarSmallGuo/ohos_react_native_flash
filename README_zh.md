@@ -22,6 +22,7 @@
 从[官网](https://developer.huawei.com/consumer/cn/deveco-studio/)下载并安装最新版本 DevEco Studio。
 
 ### 启动项目
+> 如果是编译源码，在拉取工程后需要在工程的根目录执行`git submodule update --init`命令，拉取三方库依赖。 
 
 > 如果是编译源码，在拉取工程后需要在工程的根目录执行`git submodule update --init --recursive`命令，拉取三方库依赖。
 
