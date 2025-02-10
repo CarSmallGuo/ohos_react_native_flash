@@ -187,6 +187,12 @@ export interface RNInstance {
   enableFeatureFlag(featureFlagName: FeatureFlagName): void
 
   /**
+   * Can be used to get the surface handle.
+   * Returns a SurfaceHandle that can be used to stop rendering when the RNSurface is not visible.
+   */
+  getSurfaceHandleByAppKey(appKey: string): SurfaceHandle | undefined
+
+  /**
    * Checks if given feature flag is enabled.
    */
   isFeatureFlagEnabled(featureFlagName: FeatureFlagName): boolean
@@ -425,7 +431,7 @@ export class RNInstanceImpl implements RNInstance {
   public backPressHandler: () => void | undefined;
   private componentNameByDescriptorType = new Map<string, string>();
   private logger: RNOHLogger;
-  private surfaceHandles: Set<SurfaceHandle> = new Set();
+  private surfaceHandleByAppKey: Map<string, SurfaceHandle> = new Map();
   private responderLockDispatcher: ResponderLockDispatcher;
   private isFeatureFlagEnabledByName = new Map<FeatureFlagName, boolean>();
   private initialBundleUrl: string | undefined = undefined;
@@ -507,7 +513,7 @@ export class RNInstanceImpl implements RNInstance {
   public async onDestroy() {
     const stopTracing = this.logger.clone("onDestroy").startTracing()
     this.unregisterWorkerMessageListener()
-    for (const surfaceHandle of this.surfaceHandles) {
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
       if (surfaceHandle.isRunning()) {
         this.logger.warn(
           'Destroying instance with running surface with tag: ' +
@@ -530,6 +536,10 @@ export class RNInstanceImpl implements RNInstance {
 
   public getName() {
     return this.name;
+  }
+
+  getSurfaceHandleByAppKey(appKey: string): SurfaceHandle | undefined {
+    return this.surfaceHandleByAppKey.get(appKey);
   }
 
   enableFeatureFlag(featureFlagName: FeatureFlagName): void {
@@ -851,14 +861,14 @@ export class RNInstanceImpl implements RNInstance {
     const stopTracing = this.logger.clone("createSurface").startTracing()
     const tag = this.getNextSurfaceTag();
     const result = new SurfaceHandle(this, tag, appKey, this.defaultProps, this.napiBridge,
-      (handle) => this.surfaceHandles.delete(handle));
-    this.surfaceHandles.add(result)
+      handle => this.surfaceHandleByAppKey.delete(appKey));
+    this.surfaceHandleByAppKey.set(appKey, result);
     stopTracing()
     return result
   }
 
   public updateRTL(isRTL: boolean): void {
-    this.surfaceHandles.forEach((SurfaceHandle) => {
+    this.surfaceHandleByAppKey.forEach((SurfaceHandle) => {
       SurfaceHandle.updateRTL(isRTL);
     })
   }

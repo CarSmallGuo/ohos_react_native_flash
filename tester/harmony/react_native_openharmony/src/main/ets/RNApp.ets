@@ -22,6 +22,7 @@ import {
 } from './RNOH';
 import { RNSurface, SurfaceConfig2 } from './RNSurface';
 import { LogBoxDialog } from "./LogBoxDialog"
+import { DisplayMode } from '@rnoh/react-native-openharmony';
 
 
 interface CustomRNInstance {
@@ -201,6 +202,14 @@ export struct RNApp {
             appKey: this.appKey,
           } as SurfaceConfig2,
         })
+          .onVisibleAreaChange([0.0, 1.0], (isVisible: boolean, currentRatio: number) => {
+            if (isVisible && currentRatio >= 1.0) {
+              this.rnInstance?.getSurfaceHandleByAppKey(this.appKey)?.setDisplayMode(DisplayMode.Visible);
+            }
+            if (!isVisible && currentRatio <= 0.0) {
+              this.rnInstance?.getSurfaceHandleByAppKey(this.appKey)?.setDisplayMode(DisplayMode.Hidden);
+            }
+          })
       }
       if (this.rnohCoreContext!.isDebugModeEnabled) {
         RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })

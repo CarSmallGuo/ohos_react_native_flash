@@ -81,18 +81,23 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      let finalScale: number = displayInstance.densityPixels;
+      let defaultDensityEnable: AbstractProperty<boolean> | undefined = AppStorage.ref('DefaultDensityEnable');
+      if (defaultDensityEnable?.get() == true) {
+        finalScale = 3.25;
+      }
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
           height: displayInstance.height,
-          scale: displayInstance.densityPixels,
+          scale: finalScale,
           fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         },
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: displayInstance.densityPixels,
+          scale: finalScale,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
