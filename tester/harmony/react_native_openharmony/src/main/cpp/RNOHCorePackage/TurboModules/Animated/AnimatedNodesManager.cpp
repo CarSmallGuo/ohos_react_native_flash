@@ -135,12 +135,13 @@ void AnimatedNodesManager::removeAnimatedEventFromView(
     std::string const& eventName,
     facebook::react::Tag animatedValueTag) {
     if(!m_eventDrivers.empty()){
-         m_eventDrivers.erase(std::remove_if(
-      m_eventDrivers.begin(), m_eventDrivers.end(), [&](auto& driver) {
-        return driver->getViewTag() == viewTag &&
+      m_eventDrivers.erase(std::remove_if(
+        m_eventDrivers.begin(), m_eventDrivers.end(), [&](auto& driver) {
+          return driver->getViewTag() == viewTag &&
             driver->getEventName() == eventName &&
             driver->getNodeTag() == animatedValueTag;
-      }));
+        }), m_eventDrivers.end()
+      );
     }
  
 }
