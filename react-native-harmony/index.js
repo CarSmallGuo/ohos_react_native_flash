@@ -162,8 +162,9 @@ module.exports = {
   get TouchableWithoutFeedback() {
     return require('./Libraries/Components/Touchable/TouchableWithoutFeedback');
   },
+  // 解决mijia无法往TurboModule对象中添加属性的问题
   get TurboModuleRegistry() {
-    return require('react-native/Libraries/TurboModule/TurboModuleRegistry');
+    return require('./Libraries/TurboModule/TurboModuleRegistry');
   },
   get UIManager() {
     return require('./Libraries/ReactNative/UIManager');

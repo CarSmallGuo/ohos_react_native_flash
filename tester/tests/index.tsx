@@ -71,3 +71,5 @@ export * from './partner/PermissionAndroidTest';
 export * from './partner/EventEmitterListeners';
 export * from './partner/TouchableOpacityWithOpacity';
 export * from './partner/setLayoutAnimationEnabledExperimental';
+export * from './partner/getTurboModules';
+
