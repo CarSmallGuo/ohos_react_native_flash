@@ -23,7 +23,8 @@ import fs from '@ohos.file.fs';
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
-};
+}
+;
 const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent);
 
 @Entry
@@ -87,7 +88,6 @@ struct Index {
     // when handled by RN。
     this.rnohCoreContext!.dispatchBackPress();
     return true;
-
   }
 
   build() {

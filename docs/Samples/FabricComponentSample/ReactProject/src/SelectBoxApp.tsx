@@ -5,7 +5,6 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-
 import React, { useRef, useState } from 'react';
 import {
   Text,
