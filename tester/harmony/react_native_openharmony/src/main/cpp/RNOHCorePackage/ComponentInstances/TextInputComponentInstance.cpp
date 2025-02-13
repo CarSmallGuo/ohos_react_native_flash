@@ -469,9 +469,8 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // input (which is the ArkUI default behaviour)
   //auto selectionFromEnd = m_content.size() - m_selectionLocation;
 
-  int32_t selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
-  int32_t selectionStart = getTextSize(content) - selectionFromEnd;
-  int32_t selectionEnd = selectionStart + m_selectionLength;
+  int32_t selectionEnd = getTextSize(m_content);
+  int32_t selectionStart = getTextSize(content);
   setTextContentAndSelection(content, selectionStart, selectionEnd);
 }
 
@@ -496,6 +495,7 @@ void TextInputComponentInstance::onCommandReceived(
     auto textContent = args[1].asString();
     m_selectionStart = args[2].asInt();
     m_selectionEnd = args[3].asInt();
+    m_content = textContent;
     if (m_selectionStart < 0) {
       setTextContent(textContent);
     } else {
