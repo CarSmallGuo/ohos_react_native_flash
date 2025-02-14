@@ -24,7 +24,7 @@ const Tab = createBottomTabNavigator();
 const CustomTabBarButton = ({ children, onPress, isHome }) => {
   return (
     <TouchableOpacity
-      onPress={isHome ? onPress : () => {}}
+      onPress={isHome ? onPress : () => { }}
       activeOpacity={isHome ? 0.2 : 1}
       style={{ flex: 1 }}
     >
