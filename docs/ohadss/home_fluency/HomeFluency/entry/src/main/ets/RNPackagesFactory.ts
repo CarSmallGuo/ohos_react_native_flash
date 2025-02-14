@@ -20,6 +20,6 @@ import { SafeAreaViewPackage } from '@react-native-oh-tpl/react-native-safe-area
 
 export function createRNPackages(ctx: RNPackageContext): RNPackage[] {
   return [new RNCVideoPackage(ctx),
-    new GestureHandlerPackage(ctx),
-    new SafeAreaViewPackage(ctx)];
+  new GestureHandlerPackage(ctx),
+  new SafeAreaViewPackage(ctx)];
 }
