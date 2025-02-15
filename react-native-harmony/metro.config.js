@@ -12,7 +12,8 @@ const colors = require('colors/safe');
 const partenrFile = [
   'ScrollResponder',
   'DeprecatedStyleSheetPropType',
-  'DeprecatedViewPropTypes'
+  'DeprecatedViewPropTypes',
+  'DeprecatedViewStylePropTypes'
 ]
 const endsWithAny = (str, suffixes) => suffixes.some(suffix => str.endsWith(suffix));
 let shouldPrintInfoAboutRNRedirection = true;
