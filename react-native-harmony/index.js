@@ -223,9 +223,9 @@ module.exports = {
   get PermissionsAndroid() {
     return require('react-native/Libraries/PermissionsAndroid/PermissionsAndroid');
   },
-  get DeviceEventEmitter() {
-    return require('./Libraries/partner/DeviceEventEmitter/RCTDeviceEventEmitter').default;
-  },
+  // get DeviceEventEmitter() {
+  //   return require('./Libraries/partner/DeviceEventEmitter/RCTDeviceEventEmitter').default;
+  // },
   get TouchableOpacity() {
     return require('./Libraries/partner/Touchable/TouchableOpacity');
   },
