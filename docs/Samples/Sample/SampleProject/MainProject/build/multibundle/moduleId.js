@@ -54,25 +54,25 @@ function postProcessModulesFilterWrap(projectRootPath) {
         const path = module.path;
         if (
             path.indexOf('__prelude__') >= 0 ||
-                path.indexOf(
-                    pathSep +
-                        'node_modules' +
-                        pathSep +
-                        '@react-native' +
-                        pathSep +
-                        // 'js-polyfills',
-                        'polyfills',
-                ) >= 0 ||
-                path.indexOf(
-                    pathSep +
-                        'node_modules' +
-                        pathSep +
-                        'metro-runtime' +
-                        pathSep +
-                        'src' +
-                        pathSep +
-                        'polyfills',
-                ) >= 0
+            path.indexOf(
+                pathSep +
+                'node_modules' +
+                pathSep +
+                '@react-native' +
+                pathSep +
+                // 'js-polyfills',
+                'polyfills',
+            ) >= 0 ||
+            path.indexOf(
+                pathSep +
+                'node_modules' +
+                pathSep +
+                'metro-runtime' +
+                pathSep +
+                'src' +
+                pathSep +
+                'polyfills',
+            ) >= 0
         ) {
             return false;
         }
@@ -89,7 +89,7 @@ function postProcessModulesFilterWrap(projectRootPath) {
 
         // 正在打业务包
         if (
-        basicNameArray.includes(jsItem)
+            basicNameArray.includes(jsItem)
         ) {
             return false;
         }

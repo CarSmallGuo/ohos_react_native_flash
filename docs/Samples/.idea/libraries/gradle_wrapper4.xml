@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="gradle-wrapper4">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/gradle/wrapper/gradle-wrapper.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

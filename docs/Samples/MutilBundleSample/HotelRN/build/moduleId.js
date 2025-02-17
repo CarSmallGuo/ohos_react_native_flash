@@ -26,7 +26,7 @@ function createModuleIdFactoryWrap(projectRootPath, bundleName) {
         return (path) => {
             const pathRelative = path.substr(projectRootPath.length + 1);
             const moduleId = basicModuleIds[pathRelative] || businessModuleIds[pathRelative] ||
-            getModuleId(projectRootPath, path, bundleName);
+                getModuleId(projectRootPath, path, bundleName);
             return moduleId;
         };
     };
