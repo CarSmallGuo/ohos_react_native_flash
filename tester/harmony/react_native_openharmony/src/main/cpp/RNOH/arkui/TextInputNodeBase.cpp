@@ -98,7 +98,7 @@ void TextInputNodeBase::setCommonFontAttributes(
   }
   if (!allowFontScaling) {
     maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
-         m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
+        m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
   } else {
     maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
         m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
