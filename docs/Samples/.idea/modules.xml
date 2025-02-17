@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/Samples.iml" filepath="$PROJECT_DIR$/.idea/Samples.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/debug/debug.iml" filepath="$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/debug/debug.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/debug/debug1.iml" filepath="$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/debug/debug1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/debug/debug2.iml" filepath="$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/debug/debug2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/debug/debug3.iml" filepath="$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/debug/debug3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/debug/debug4.iml" filepath="$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/debug/debug4.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/debug/debug5.iml" filepath="$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/debug/debug5.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/debug/debug6.iml" filepath="$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/debug/debug6.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/debug/debug7.iml" filepath="$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/debug/debug7.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/main/main.iml" filepath="$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/main/main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/main/main1.iml" filepath="$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/main/main1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/main/main2.iml" filepath="$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/main/main2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/main/main3.iml" filepath="$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/main/main3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/main/main4.iml" filepath="$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/main/main4.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/main/main5.iml" filepath="$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/main/main5.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/main/main6.iml" filepath="$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/main/main6.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/main/main7.iml" filepath="$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/main/main7.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/release/release.iml" filepath="$PROJECT_DIR$/using_turboModule/SampleProject/MainProject/android/app/src/release/release.iml" />
+      <module fileurl="file://$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/release/release1.iml" filepath="$PROJECT_DIR$/RegisterFont/RegisterFontRnProject/android/app/src/release/release1.iml" />
+      <module fileurl="file://$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/release/release2.iml" filepath="$PROJECT_DIR$/demo_without_rnAbility/RNProject/MainProject/android/app/src/release/release2.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/release/release3.iml" filepath="$PROJECT_DIR$/Sample/SampleProject/MainProject/android/app/src/release/release3.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/release/release4.iml" filepath="$PROJECT_DIR$/Capture_bundle/ReactProject/android/app/src/release/release4.iml" />
+      <module fileurl="file://$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/release/release5.iml" filepath="$PROJECT_DIR$/using_RNSurface/SampleProject/MainProject/android/app/src/release/release5.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/release/release6.iml" filepath="$PROJECT_DIR$/Sandbox/SandBoxRnProject/android/app/src/release/release6.iml" />
+      <module fileurl="file://$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/release/release7.iml" filepath="$PROJECT_DIR$/FrameNodeSample/GenerateBundle/android/app/src/release/release7.iml" />
+    </modules>
+  </component>
+</project>
