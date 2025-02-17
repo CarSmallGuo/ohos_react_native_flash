@@ -23,8 +23,7 @@ import fs from '@ohos.file.fs';
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
-}
-;
+};
 const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent);
 
 @Entry
