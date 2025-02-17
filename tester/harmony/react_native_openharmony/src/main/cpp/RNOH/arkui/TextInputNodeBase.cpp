@@ -104,7 +104,7 @@ void TextInputNodeBase::setCommonFontAttributes(
         m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
   }
 
-  float fontSize = DEFAULT_FONT_SIZE;
+  float fontSize = defaultFontSize;
   if (!std::isnan(textAttributes.fontSize)) {
     fontSize = static_cast<float>(textAttributes.fontSize);
   }

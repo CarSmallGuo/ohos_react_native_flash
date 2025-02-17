@@ -18,7 +18,7 @@ class TextInputNodeBase : public ArkUINode {
   TextInputNodeBase(ArkUI_NodeType nodeType);
   void setCommonFontAttributes(
       facebook::react::TextAttributes const& textAttributes);
-      const float DEFAULT_FONT_SIZE = 16.0;
+      const float defaultFontSize = 16.0;
 
  public:
   void setPadding(
