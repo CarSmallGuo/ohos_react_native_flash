@@ -463,18 +463,6 @@ void TextInputComponentInstance::setTextContentAndSelection(std::string const &c
     m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
 }
 
-void TextInputComponentInstance::setTextContent(std::string const& content) {
-  // NOTE: if selection isn't set explicitly by JS side, we want it to stay
-  // roughly in the same place, rather than have it move to the end of the
-  // input (which is the ArkUI default behaviour)
-  //auto selectionFromEnd = m_content.size() - m_selectionLocation;
-
-  int32_t selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
-  int32_t selectionStart = getTextSize(content) - selectionFromEnd;
-  int32_t selectionEnd = selectionStart + m_selectionLength;
-  setTextContentAndSelection(content, selectionStart, selectionEnd);
-}
-
 void TextInputComponentInstance::onCommandReceived(
     std::string const& commandName,
     folly::dynamic const& args) {
@@ -497,7 +485,9 @@ void TextInputComponentInstance::onCommandReceived(
     m_selectionStart = args[2].asInt();
     m_selectionEnd = args[3].asInt();
     if (m_selectionStart < 0) {
-      setTextContent(textContent);
+      m_content = textContent;
+      int32_t selectionPosition = getTextSize(textContent);
+      setTextContentAndSelection(textContent, selectionPosition, selectionPosition);
     } else {
       setTextContentAndSelection(textContent, m_selectionStart, m_selectionEnd);
     }
@@ -512,7 +502,9 @@ void TextInputComponentInstance::onStateChanged(
   }
 
   auto content = getTextContentFromState(state);
-  setTextContent(content);
+  int32_t selectionStart = getTextSize(content) - getTextSize(m_content) + m_selectionLocation;
+  int32_t selectionEnd = selectionStart + m_selectionLength;
+  setTextContentAndSelection(content, selectionStart, selectionEnd);
 }
 
 ArkUINode& TextInputComponentInstance::getLocalRootArkUINode() {
