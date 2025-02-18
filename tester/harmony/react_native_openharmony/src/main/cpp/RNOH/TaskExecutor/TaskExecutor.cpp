@@ -65,9 +65,14 @@ void TaskExecutor::setTaskThreadPriority(QoS_Level level) {
 }
 
 void TaskExecutor::runTask(TaskThread thread, Task&& task) {
-  facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask");
-  auto taskRunner = this->getTaskRunner(thread);
-  taskRunner->runAsyncTask(std::move(task));
+    unsigned short taskId = generateTaskId();
+    facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask ", taskId);
+    auto taskRunner = this->getTaskRunner(thread);
+    taskRunner->runAsyncTask([task = std::move(task), taskId]() mutable {
+        facebook::react::SystraceSection s(
+            "#RNOH::TaskExecutor::runningTask ", taskId);
+        task();
+    });
 }
 
 void TaskExecutor::runSyncTask(TaskThread thread, Task&& task) {
