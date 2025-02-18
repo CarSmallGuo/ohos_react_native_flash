@@ -98,10 +98,10 @@ void TextInputNodeBase::setCommonFontAttributes(
     }
     if (!allowFontScaling) {
         maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
-        m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
+            m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
     } else {
         maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
-        m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
+            m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
     }
     
     float fontSize = defaultFontSize;
@@ -111,7 +111,7 @@ void TextInputNodeBase::setCommonFontAttributes(
     std::array<ArkUI_NumberValue, 1> value = {{{.f32 = fontSize}}};
     ArkUI_AttributeItem item = {value.data(), value.size()};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-    m_nodeHandle, NODE_FONT_SIZE, &item));
+        m_nodeHandle, NODE_FONT_SIZE, &item));
 
   if (textAttributes.fontWeight.has_value()) {
     std::array<ArkUI_NumberValue, 1> value = {
