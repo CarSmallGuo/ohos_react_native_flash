@@ -81,18 +81,19 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      const windowDensityInfo = this.mainWindow.getWindowDensityInfo();
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
           height: displayInstance.height,
-          scale: displayInstance.densityPixels,
+          scale: windowDensityInfo.customDensity,
           fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         },
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: displayInstance.densityPixels,
+          scale: windowDensityInfo.customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
