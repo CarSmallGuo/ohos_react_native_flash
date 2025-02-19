@@ -186,7 +186,8 @@ void TextAreaNode::setFont(
         maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
             m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
     }
-    std::array<ArkUI_NumberValue, 3> value = {
+    int32_t arraySize = 3;
+    std::array<ArkUI_NumberValue, arraySize> value = {
         {{.f32 = fontSize},
         {.i32 = static_cast<int32_t>(fontStyle)},
         {.i32 = static_cast<int32_t>(fontWeight)}}};
