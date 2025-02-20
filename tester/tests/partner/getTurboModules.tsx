@@ -12,23 +12,8 @@ export function getTurboModules() {
     console.log(miotSDK);
     return (
         <View style={styles.container}>
+            <Text>下方如果包含test属性则说明修补成功</Text>
+            <Text>{miotSDK}</Text>
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#f5f5f5',
-    },
-    title: {
-        fontSize: 18,
-        marginBottom: 20,
-        fontWeight: 'bold',
-    },
-    spacing: {
-        height: 20,
-    },
-});

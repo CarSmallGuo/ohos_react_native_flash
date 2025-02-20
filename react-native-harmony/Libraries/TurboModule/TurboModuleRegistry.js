@@ -16,10 +16,10 @@ const NativeModules = require('react-native/Libraries/BatchedBridge/NativeModule
 
 const turboModuleProxy = global.__turboModuleProxy;
 
-const isNonEmptyObject = (obj) =>
+const isEmptyObject = (obj) =>
   obj !== null &&
   typeof obj === "object" &&
-  Object.keys(obj).length > 0;
+  Object.keys(obj).length === 0;
 function requireModule<T: TurboModule>(name: string): ?T {
   // Bridgeless mode requires TurboModules
   if (global.RN$Bridgeless !== true) {
@@ -32,7 +32,7 @@ function requireModule<T: TurboModule>(name: string): ?T {
 
   if (turboModuleProxy != null) {
     const module: ?T = turboModuleProxy(name);
-    if (isNonEmptyObject(module)) {
+    if (!isEmptyObject(module)) {
       const keys = Reflect.ownKeys(module);
       const newObj = {};
       keys.forEach(key => newObj[key] = module[key])
