@@ -182,13 +182,12 @@ void TextComponentInstance::onPropsChanged(
 }
 
 void TextComponentInstance::onFinalizeUpdates() {
-  auto parent = m_parent.lock();
-  if (m_props->importantForAccessibility ==
-          facebook::react::ImportantForAccessibility::Auto &&
-      parent && !parent->getAccessibilityGroup()) {
-    m_textNode.setAccessibilityMode(
-        ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
-  }
+    auto parent = m_parent.lock();
+    if (m_props->importantForAccessibility ==
+        facebook::react::ImportantForAccessibility::Auto &&
+        parent && !parent->getAccessibilityGroup()) {
+        m_textNode.setAccessibilityMode(ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
+    }
 }
 
 void TextComponentInstance::onStateChanged(
