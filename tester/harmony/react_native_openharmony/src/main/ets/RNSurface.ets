@@ -126,7 +126,7 @@ export struct RNSurface {
   private navDestinationInfo: NavDestinationInfo | undefined;
 
   onNavDestinationSwitch(): void {
-    if (!this.isOnNavDestinationSwitch) {
+    if (this.isOnNavDestinationSwitch) {
       return;
     }
     this.navgationInfo = this.queryNavigationInfo();
