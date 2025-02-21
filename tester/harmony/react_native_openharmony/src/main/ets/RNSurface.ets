@@ -138,21 +138,20 @@ export struct RNSurface {
       const navDestinationInfoFrom = (info.from) as NavDestinationInfo;
       const navDestinationInfoTo = (info.to) as NavDestinationInfo;
       // navigation to navDestination
-      if (navDestinationInfoFrom.state == undefined
-        && (this.navDestinationInfo == undefined ||
-          this.navDestinationInfo.state == observer.NavDestinationState.ON_HIDDEN)) {
+      if (navDestinationInfoFrom.state == undefined && this.navDestinationInfo == undefined) {
         this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
         return;
       }
       // navDestination to navDestination
       if (navDestinationInfoFrom.state == observer.NavDestinationState.ON_HIDDEN
-        && navDestinationInfoFrom == this.navDestinationInfo) {
+        && navDestinationInfoFrom.name == this.navDestinationInfo?.name) {
         this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
       }
       return;
     }
     this.isOnNavDestinationSwitch = true;
-    observer.on('navDestinationSwitch', this.getUIContext(), callBackNavDestinationSwitchInfo);
+    observer.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo.navigationId},
+     callBackNavDestinationSwitchInfo);
   }
 
   aboutToAppear() {
@@ -201,7 +200,9 @@ export struct RNSurface {
 
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
-    observer.off('navDestinationSwitch', this.getUIContext(), null);
+    if (this.isOnNavDestinationSwitch) {
+      observer.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo?.navigationId}, null);
+    }
     if (this.timerId) {
       clearTimeout(this.timerId);
       this.timerId = undefined;
