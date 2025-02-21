@@ -272,3 +272,32 @@ target_link_libraries(xxx PUBLIC ${folly_compile_options})
             "check-action-status":"false"
         }
         ```
+
+## ERROR: Bytecode HARs: [@rnoh/react-native-openharmony] not supported when useNormalizedOHMUrl is not true.
+
+- 现象
+
+    ![useNormalizedOHMUrl](./figures/faqs-useNormalizedOHMUrl.png)
+
+- 原因
+
+    从0.72.58版本开始，RNOH的release版本har包中的ets文件会编译成字节码，因此从该版本之后，使用release版本的har包时，需要在工程级的build-profile.json5设置 `useNormalizedOHMUrl: true`。
+
+- 解决
+
+    在工程级的build-profile.json5设置 `useNormalizedOHMUrl: true`。
+    ```diff
+     "products": [
+       {
+         "name": "default",
+         "signingConfig": "default",
+         "compatibleSdkVersion": "5.0.1(13)",
+         "runtimeOS": "HarmonyOS",
+    +    "buildOption": {
+    +      "strictMode": {
+    +        "useNormalizedOHMUrl": true
+    +      }
+    +    }
+       }
+     ],
+    ```
