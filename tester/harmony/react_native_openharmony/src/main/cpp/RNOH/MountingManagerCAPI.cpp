@@ -65,8 +65,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
     m_arkTsMountingManager->didMount(validMutations);
  
   HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START); 
-  m_componentInstanceProvider->clearPreallocationRequestQueue();
+        HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START); 
   for (auto const& mutation : mutations) {
     try {
       this->handleMutation(mutation);
@@ -373,5 +372,10 @@ void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
 
 void MountingManagerCAPI::clearPreallocatedViews() {
   m_componentInstanceProvider->clearPreallocatedViews();
+}
+
+void MountingManagerCAPI::clearPreallocationRequestQueue()
+{
+    m_componentInstanceProvider->clearPreallocationRequestQueue();
 }
 } // namespace rnoh
