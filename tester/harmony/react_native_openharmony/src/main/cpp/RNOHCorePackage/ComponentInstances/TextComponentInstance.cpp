@@ -210,9 +210,11 @@ void TextComponentInstance::onStateChanged(
     m_key = "";
     return;
   }
-  m_key = std::to_string(m_rnInstanceId) + "_" + 
-    std::to_string(fragments[0].parentShadowView.tag) + "_" + 
-    std::to_string(fragments[0].parentShadowView.surfaceId);
+  m_key = TextMeasureRegistry::toKey(
+    m_rnInstanceId,
+    fragments[0].parentShadowView.surfaceId,
+    fragments[0].parentShadowView.tag
+    );
   auto info = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfoByKey(m_key);
   if (info.has_value()) {
     VLOG(3) << "[text-debug] setTextContentWithStyledString";
