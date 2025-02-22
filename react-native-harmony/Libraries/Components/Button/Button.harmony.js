@@ -379,8 +379,8 @@ class Button extends React.Component<ButtonProps> {
         testID={testID}
         disabled={disabled}
         onPress={onPress}
-        touchSoundDisabled={touchSoundDisabled}>
-        <View style={buttonStyles}>
+        touchSoundDisabled={touchSoundDisabled}>  
+        <View style={buttonStyles} focusable={false}>
           <Text style={textStyles} disabled={disabled}>
             {formattedTitle}
           </Text>

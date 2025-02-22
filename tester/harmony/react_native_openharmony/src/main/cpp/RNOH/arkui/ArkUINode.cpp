@@ -771,6 +771,16 @@ ArkUINode& ArkUINode::setZIndex(float index) {
   return *this;
 }
 
+ArkUINode& ArkUINode::setFocusable(bool focusable) {
+  int32_t focusableValue = focusable;
+  ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
+  ArkUI_AttributeItem focusItem = {
+      preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_FOCUSABLE, &focusItem));
+  return *this;
+}
+
 ArkUINode& ArkUINode::setRenderGroup(bool flag) {
   ArkUI_NumberValue value[] = {{.i32 = (int32_t)flag}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
