@@ -144,6 +144,7 @@ class ArkUINode {
   virtual ArkUINode& setRenderGroup(bool flag);
   virtual ArkUINode& setDirection(ArkUI_Direction direction);
   virtual ArkUINode& setZIndex(float index);
+  virtual ArkUINode& setFocusable(bool focusable);
 
   virtual ArkUINode& resetAccessibilityText();
 

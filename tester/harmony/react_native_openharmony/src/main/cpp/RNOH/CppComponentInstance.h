@@ -502,6 +502,14 @@ class CppComponentInstance : public ComponentInstance,
       this->getLocalRootArkUINode().setRenderGroup(m_rawProps.needsOffscreenAlphaCompositing);
     }
 
+    if (props->rawProps.count("focusable") > 0) {
+      if (!m_props ||
+          props->rawProps["focusable"].asBool() !=
+              m_props->rawProps["focusable"].asBool()) {
+        getLocalRootArkUINode().setFocusable(props->rawProps["focusable"].asBool());
+      }
+    }
+
     this->getLocalRootArkUINode().setId(getIdFromProps(props));
 
     m_oldBorderMetrics = props->resolveBorderMetrics(this->m_layoutMetrics);
