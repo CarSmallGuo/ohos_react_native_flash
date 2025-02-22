@@ -1,6 +1,6 @@
 ### README
 
-这个项目包含了两个演示：一个演示RN侧注册字体的方法，另一个演示原生侧使用字体的效果。
+这个项目包含了两个演示：一个演示 RN 侧注册字体的方法，另一个演示原生侧使用字体的效果。
 
 #### 目录结构
 
@@ -17,11 +17,11 @@
 #### OpenHarmony 侧
 
 1. **fontResourceByFontFamily**: 常规注册字体方法，创建实例时注册
-2. **rnInstance.registerFont**: 找到对应的rnInstance可随时注册字体
+2. **rnInstance.registerFont**: 找到对应的 rnInstance 可随时注册字体
 
 #### React Native 侧
 
-1. **使用字体文件**: 使用 `example.tsx` 中的代码，直接使用OpenHarmony 侧注册的字体
+1. **使用字体文件**: 使用 `example.tsx` 中的代码，直接使用 OpenHarmony 侧注册的字体
 
 #### 运行步骤
 
@@ -32,6 +32,10 @@
 5. 点击右上角的 **run** 启动项目；
 6. 确保鸿蒙和 rn 侧依赖下载无缺，版本配套正常；
 7. 打开生成的 app 来确认文件已正确加载。
+
+#### 加载预期效果
+
+![alt text](preview.png)
 
 #### 注意事项
 
