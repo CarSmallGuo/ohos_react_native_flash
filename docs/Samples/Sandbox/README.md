@@ -33,6 +33,10 @@ This project includes two demos. One demonstrates how to push raw files to the s
 6. Ensure that the dependency downloaded on the Harmony and RN sides is complete and the version mapping is normal.
 7. Open the generated app and check whether the file is correctly loaded.
 
+#### Load expected effect
+
+![alt text](preview.png)
+
 #### Notes
 
 - Ensure that the OpenHarmony and React Native projects are correctly configured so that files can be seamlessly transferred and loaded between the two systems.
