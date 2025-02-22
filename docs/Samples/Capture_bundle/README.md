@@ -14,3 +14,17 @@ NativeProject -- 原生工程
 3. 检查 `NativeProject`、`entry` 目录下是否生成 `oh-modules` 文件夹；
 4. 用 DevEco Studio 打开 `NativeProject`，执行 **Sync and Refresh Project**；
 5. 点击右上角的 **run** 启动项目。
+
+# 预览
+运行界面  
+![捕捉bundle异常运行界面图](../../zh-cn/figures/捕捉bundle运行界面图.png)
+
+日志输出
+- 基础错误信息   
+- 错误消息   
+- 错误建议   
+- 额外数据  
+- 堆栈数据  
+- RNInstanceError类型的错误实例    
+
+![异常bundle日志信息输出图](../../zh-cn//figures/异常bundle错误信息输出.png)
