@@ -1,7 +1,8 @@
 import {TestSuite} from '@rnoh/testerino';
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, createRef} from 'react';
 import {Appearance, ColorSchemeName, Text, useColorScheme} from 'react-native';
 import {Button, TestCase} from '../components';
+import {useEnvironment} from '../contexts';
 
 export function AppearanceTest() {
   const [colorScheme, setColorScheme] = useState<ColorSchemeName>(
@@ -74,21 +75,38 @@ export function AppearanceTest() {
 }
 
 const ColorSchemeTestCase = ({colorScheme}: {colorScheme: ColorSchemeName}) => {
+  const {
+    env: {driver},
+  } = useEnvironment();
   return (
-    <TestCase.Manual
+    <TestCase.Automated
+      // tags={['sequential']}
       itShould={`set colorScheme to ${colorScheme}`}
-      initialState={undefined as ColorSchemeName}
-      arrange={({setState}) => (
+      initialState={{
+        colorScheme: undefined as ColorSchemeName,
+        ref: createRef<React.ElementRef<typeof Button>>(),
+      }}
+      arrange={({setState, reset, state, done}) => (
         <Button
+          ref={state.ref}
           label={`set ${colorScheme}`}
           onPress={() => {
             Appearance.setColorScheme(colorScheme);
-            setState(Appearance.getColorScheme());
+            setTimeout(() => {
+              setState(prevState => ({
+                ...prevState,
+                colorScheme: Appearance.getColorScheme(),
+              }));
+              done();
+            }, 200);
           }}
         />
       )}
+      act={async ({state}) => {
+        await driver?.click({ref: state.ref});
+      }}
       assert={({expect, state}) => {
-        expect(state).to.be.eq(colorScheme);
+        expect(state.colorScheme).to.be.eq(colorScheme);
       }}
     />
   );
