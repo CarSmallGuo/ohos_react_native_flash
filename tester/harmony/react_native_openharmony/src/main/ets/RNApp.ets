@@ -202,9 +202,6 @@ export struct RNApp {
           } as SurfaceConfig2,
         })
       }
-      if (this.rnohCoreContext!.isDebugModeEnabled) {
-        RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })
-      }
     }
     .expandSafeArea([SafeAreaType.KEYBOARD])
     .width("100%")
