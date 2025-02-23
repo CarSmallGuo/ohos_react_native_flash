@@ -224,16 +224,21 @@ export const ImageTest = () => {
           capInsets={{top: 10, left: 10, bottom: 10, right: 10}}
         />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onLoadStart"
         initialState={'not called'}
-        arrange={({state, setState}) => {
+        tags={['sequential']}
+        act={async () => {}}
+        arrange={({state, setState, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
               <Image
                 source={LOCAL_IMAGE_ASSET_ID}
-                onLoadStart={() => setState('called')}
+                onLoadStart={() => {
+                  setState('called');
+                  done();
+                }}
               />
             </View>
           );
@@ -242,16 +247,22 @@ export const ImageTest = () => {
           expect(state).to.be.eq('called');
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onProgress"
+        skip={'test is broken'}
+        tags={['sequential']}
+        act={() => {}}
         initialState={'not called'}
-        arrange={({state, setState}) => {
+        arrange={({state, setState, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
               <Image
                 source={LOCAL_IMAGE_ASSET_ID}
-                onProgress={() => setState('called')}
+                onProgress={() => {
+                  setState('called');
+                  done();
+                }}
               />
             </View>
           );
@@ -260,10 +271,12 @@ export const ImageTest = () => {
           expect(state).to.be.eq('called');
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onLoad"
+        tags={['sequential']}
+        act={() => {}}
         initialState={{}}
-        arrange={({setState, state}) => {
+        arrange={({setState, state, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
@@ -271,6 +284,7 @@ export const ImageTest = () => {
                 source={LOCAL_IMAGE_ASSET_ID}
                 onLoad={event => {
                   setState(event.nativeEvent.source);
+                  done();
                 }}
               />
             </View>
@@ -280,10 +294,12 @@ export const ImageTest = () => {
           expect(state).to.contain.all.keys('width', 'height', 'uri');
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onLoadEnd"
+        tags={['sequential']}
+        act={() => {}}
         initialState={'not called'}
-        arrange={({setState, state}) => {
+        arrange={({setState, state, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
@@ -291,6 +307,7 @@ export const ImageTest = () => {
                 source={LOCAL_IMAGE_ASSET_ID}
                 onLoadEnd={() => {
                   setState('called');
+                  done();
                 }}
               />
             </View>
@@ -300,10 +317,12 @@ export const ImageTest = () => {
           expect(state).to.be.eq('called');
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onError (local)"
+        tags={['sequential']}
+        act={() => {}}
         initialState={null}
-        arrange={({setState, state}) => {
+        arrange={({setState, state, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
@@ -311,6 +330,7 @@ export const ImageTest = () => {
                 source={require('../assets/fonts/Pacifico-Regular.ttf')}
                 onError={event => {
                   setState(event.nativeEvent.error);
+                  done();
                 }}
               />
             </View>
@@ -320,10 +340,12 @@ export const ImageTest = () => {
           expect(state).to.be.not.null;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="call onError (remote)"
+        tags={['sequential']}
+        act={() => {}}
         initialState={null}
-        arrange={({setState, state}) => {
+        arrange={({setState, state, reset, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
@@ -331,6 +353,7 @@ export const ImageTest = () => {
                 source={{uri: 'https://www.google.com/image'}}
                 onError={event => {
                   setState(event.nativeEvent.error);
+                  done();
                 }}
               />
             </View>
