@@ -80,7 +80,7 @@ const ColorSchemeTestCase = ({colorScheme}: {colorScheme: ColorSchemeName}) => {
   } = useEnvironment();
   return (
     <TestCase.Automated
-      // tags={['sequential']}
+      // tags={['sequential']} pauses tester???
       itShould={`set colorScheme to ${colorScheme}`}
       initialState={{
         colorScheme: undefined as ColorSchemeName,
