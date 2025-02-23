@@ -1,28 +1,41 @@
-import React, {useState} from 'react';
+import React, {createRef, useState} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {TestCase} from '../components';
+import {useEnvironment} from '../contexts';
 
 export function PressableTest() {
+  const {
+    env: {driver},
+  } = useEnvironment();
   return (
     <TestSuite name="Pressable">
-      <TestCase.Manual
+      <TestCase.Automated
+        tags={['sequential']}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         itShould="handle short presses"
         initialState={{
           onPressIn: false,
           onPress: false,
+          ref: createRef<React.ElementRef<typeof Pressable>>(),
         }}
-        arrange={({setState}) => {
+        arrange={({setState, state, done}) => {
           return (
             <Pressable
+              ref={state.ref}
               onPressIn={() => setState(prev => ({...prev, onPressIn: true}))}
-              onPress={() => setState(prev => ({...prev, onPress: true}))}>
+              onPress={() => {
+                setState(prev => ({...prev, onPress: true}));
+                done();
+              }}>
               <View style={styles.unpressed} />
             </Pressable>
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.deep.eq({
+          expect(state).to.be.include({
             onPressIn: true,
             onPress: true,
           });
@@ -46,20 +59,30 @@ export function PressableTest() {
           });
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="handle pressing out"
+        tags={['sequential']}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         initialState={{
           onPressOut: false,
+          ref: createRef<React.ElementRef<typeof Pressable>>(),
         }}
-        arrange={({setState}) => {
+        arrange={({setState, state, done}) => {
           return (
-            <Pressable onPressOut={() => setState({onPressOut: true})}>
+            <Pressable
+              ref={state.ref}
+              onPressOut={() => {
+                setState(prev => ({...prev, onPressOut: true}));
+                done();
+              }}>
               <View style={styles.unpressed} />
             </Pressable>
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.deep.eq({
+          expect(state).to.include({
             onPressOut: true,
           });
         }}
