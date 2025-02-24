@@ -4,6 +4,8 @@ Welcome to the React Native for OpenHarmony documentation.
 
 ## 启动
 
+
+
 ### 前提条件
 
 #### 安装了HarmonyOS NEXT的模拟器或真机
