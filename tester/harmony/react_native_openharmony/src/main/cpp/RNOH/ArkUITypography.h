@@ -107,11 +107,11 @@ class ArkUITypography final {
     }
   }
 
-    facebook::react::TextMeasurement getMeasurement() const
+    facebook::react::TextMeasurement getMeasurement(const facebook::react::LayoutConstraints& layoutConstraints) const
     {
         // add offset to eliminate gap
         static const facebook::react::Float OFFSET{0.5f};
-        facebook::react::Size clampedSize = m_layoutConstraints.clamp({
+        facebook::react::Size clampedSize = layoutConstraints.clamp({
             .width = getLongestLineWidth() + OFFSET,
             .height = getHeight(),
         });
@@ -123,28 +123,28 @@ class ArkUITypography final {
       ArkUI_StyledString* typographyHandler,
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
-      facebook::react::LayoutConstraints layoutConstraints,
+      facebook::react::Float maximumWidth,
       float scale)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(typographyHandler),
             OH_Drawing_DestroyTypography),
         m_attachmentCount(attachmentCount),
         m_fragmentLengths(std::move(fragmentLengths)),
-        m_layoutConstraints(layoutConstraints),
         m_scale(scale) {
     facebook::react::Float scaledWidth =
-        layoutConstraints.maximumSize.width * m_scale;
+        maximumWidth * m_scale;
     if (isnan(scaledWidth) || scaledWidth <= 0) {
         scaledWidth = std::numeric_limits<decltype(scaledWidth)>::max();
     }
     OH_Drawing_TypographyLayout(m_typography.get(), scaledWidth);
+    OH_Drawing_TypographyLayout(m_typography.get(), std::min(scaledWidth, 
+        OH_Drawing_TypographyGetLongestLine(m_typography.get())));
   }
 
   std::shared_ptr<OH_Drawing_Typography>
           m_typography;
   size_t m_attachmentCount;
   std::vector<size_t> m_fragmentLengths;
-  facebook::react::LayoutConstraints m_layoutConstraints;
 
   float m_scale = 1.0;
   friend class ArkUITypographyBuilder;
@@ -157,12 +157,12 @@ class ArkUITypographyBuilder final {
       std::shared_ptr<OH_Drawing_FontCollection> fontCollection,
       float scale,
       std::string defaultFontFamilyName,
-      facebook::react::LayoutConstraints const& layoutConstraints)
+      facebook::react::Float maximumWidth)
       : m_styledString(OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()), OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
         m_defaultFontFamilyName(defaultFontFamilyName),
         m_fontCollection(fontCollection),
-        m_layoutConstraints(layoutConstraints) {}
+        m_maximumWidth(maximumWidth) {}
 
   void addFragment(
       const facebook::react::AttributedString::Fragment& fragment) {
@@ -178,7 +178,7 @@ class ArkUITypographyBuilder final {
         m_styledString.get(),
         m_attachmentCount,
         m_fragmentLengths,
-        m_layoutConstraints,
+        m_maximumWidth,
         m_scale);
   }
 
@@ -387,8 +387,9 @@ std::map<std::string, int> mapValueToFontVariant(int value) {
     m_styledString;
   size_t m_attachmentCount = 0;
   std::vector<size_t> m_fragmentLengths{};
+  facebook::react::Float m_maximumWidth =
+      std::numeric_limits<facebook::react::Float>::max();
   SharedFontCollection m_fontCollection;
-  facebook::react::LayoutConstraints m_layoutConstraints;
 };
 
 } // namespace rnoh
