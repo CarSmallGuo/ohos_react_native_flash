@@ -32,7 +32,7 @@ function requireModule<T: TurboModule>(name: string): ?T {
 
   if (turboModuleProxy != null) {
     const module: ?T = turboModuleProxy(name);
-    if (!isEmptyObject(module)) {
+    if (module !== null && !isEmptyObject(module)) {
       const keys = Reflect.ownKeys(module);
       const newObj = {};
       keys.forEach(key => newObj[key] = module[key])
