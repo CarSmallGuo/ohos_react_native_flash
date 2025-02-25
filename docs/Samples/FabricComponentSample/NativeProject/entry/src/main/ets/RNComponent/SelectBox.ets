@@ -58,7 +58,7 @@ export struct SelectBox {
     const value = this.descriptorWrapper.props.value;
     for (const item of data) {
       this.data.push(
-        new SelectItems(item.id, item.text, value.includes(item.id));
+        new SelectItems(item.id, item.text, value.includes(item.id))
       )
     }
   }
