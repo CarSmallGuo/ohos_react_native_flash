@@ -14,11 +14,11 @@
 #ifndef HARMONY_TEXTMEASUREREGISTRY_H
 #define HARMONY_TEXTMEASUREREGISTRY_H
 
-#include <map>
 #include "RNOH/ArkUITypography.h"
 #include <react/renderer/textlayoutmanager/TextMeasureCache.h>
-#include <arkui/styled_string.h>
 #include <mutex>
+
+namespace rnoh {
 
 struct TextMeasureInfo {
   TextMeasureInfo();
@@ -33,23 +33,24 @@ struct TextMeasureInfo {
 class TextMeasureRegistry {
 public:
   static TextMeasureRegistry& getTextMeasureRegistry();
+  static std::string toKey(int m_rnInstanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag);
   void setTextMeasureInfo(const std::string& key, std::shared_ptr<TextMeasureInfo> textMeasureInfo, facebook::react::TextMeasureCacheKey& cacheKey);
-  ArkUI_StyledString* getTextStyledString(const std::string& key);
   std::optional<std::shared_ptr<TextMeasureInfo>> getTextMeasureInfoByKey(const std::string& key);
   void eraseTextMeasureInfo(const std::string& key);
   std::optional<std::shared_ptr<TextMeasureInfo>> getTextMeasureInfo(
-    const facebook::react::TextMeasureCacheKey& cacheKey, float scale);
+    const facebook::react::TextMeasureCacheKey& cacheKey);
+  void clearCache();
 
  private:
 
-  std::unordered_map<std::string, facebook::react::TextMeasureCacheKey> m_keyToCacheKey; // saved which cacheKey using by key
-
   std::unordered_map<std::string, std::shared_ptr<TextMeasureInfo>> m_keyToMeasureInfo; // saved which measureInfo using by key
 
-  mutable std::unordered_map<facebook::react::TextMeasureCacheKey, std::shared_ptr<TextMeasureInfo>>
+  folly::EvictingCacheMap<facebook::react::TextMeasureCacheKey, std::shared_ptr<TextMeasureInfo>>
     m_textMeasureInfoCache{facebook::react::kSimpleThreadSafeCacheSizeCap}; // cached all measure result
   std::mutex m_mutex;
 };
+
+} // namespace rnoh
 
 
 
