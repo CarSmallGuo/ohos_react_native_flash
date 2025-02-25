@@ -12,9 +12,9 @@
 import {
   Platform,
 } from "react-native";
-import type {ExtendedError} from '../Core/ExtendedError';
+import type {ExtendedError} from 'react-native/Libraries/Core/ExtendedError';
 
-const BatchedBridge = require('./BatchedBridge');
+const BatchedBridge = require('react-native/Libraries/BatchedBridge/BatchedBridge');
 const invariant = require('invariant');
 
 export type ModuleConfig = [
@@ -190,7 +190,7 @@ if (Platform.OS === 'harmony') {
     '__fbBatchedBridgeConfig is not set, cannot invoke native modules',
   );
 
-  const defineLazyObjectProperty = require('../Utilities/defineLazyObjectProperty');
+  const defineLazyObjectProperty = require('react-native/Libraries/Utilities/defineLazyObjectProperty');
   (bridgeConfig.remoteModuleConfig || []).forEach(
     (config: ModuleConfig, moduleID: number) => {
       // Initially this config will only contain the module name when running in JSC. The actual
@@ -205,8 +205,6 @@ if (Platform.OS === 'harmony') {
       }
       // If there's no module config, define a lazy getter
       else {
-  
-
         defineLazyObjectProperty(NativeModules, info.name, {
           get: () => loadModule(info.name, moduleID),
           enumerable: true,
