@@ -91,7 +91,7 @@ module.exports = {
       .default;
   },
   get NativeModules() {
-    return require('react-native/Libraries/BatchedBridge/NativeModules');
+    return require('./Libraries/BatchedBridge/NativeModules');
   },
   get PixelRatio() {
     return require('react-native/Libraries/Utilities/PixelRatio').default;
