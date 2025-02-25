@@ -14,7 +14,7 @@ import type { RNOHLogger } from './RNOHLogger'
 export default class JavaScriptLoader {
   constructor(private resourceManager: resmgr.ResourceManager, private logger: RNOHLogger) {
   }
-  
+
   public async loadBundle(uriString: string): Promise<string> {
     if (uriString.startsWith("http")) {
       return this.loadFromNetwork(uriString);
@@ -26,7 +26,7 @@ export default class JavaScriptLoader {
   async loadFromFile(bundlePath: string): Promise<string> {
     try {
       const bundleFileContent = await this.resourceManager.getRawFileContent(bundlePath);
-      const bundle = util.TextDecoder.create("utf-8").decodeWithStream(bundleFileContent);
+      const bundle = util.TextDecoder.create("utf-8").decodeToString(bundleFileContent);
       return bundle;
     } catch (err) {
       this.logger.fatal("Failed to load local bundle: " + bundlePath);

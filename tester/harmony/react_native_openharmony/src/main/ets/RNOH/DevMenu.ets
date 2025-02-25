@@ -55,7 +55,7 @@ class SettingDialog {
   public open() {
     this.promptAction?.openCustomDialog(this.contentNode, {
       isModal: true,
-      onWillDismiss: this.close.bind(this),
+      onWillDismiss: () => this.close(),
       autoCancel: false,
       keyboardAvoidMode: KeyboardAvoidMode.NONE,
     });
@@ -87,7 +87,7 @@ export class DevMenu {
     const localLogger = this.logger.clone("constructor")
     this.createDevMenuDefaultButtons();
     try {
-      this.shakeDetector = ShakeDetector.from(this.show.bind(this))
+      this.shakeDetector = ShakeDetector.from(() => this.show())
     } catch (err) {
       if (err instanceof RNOHError) {
         localLogger.error(new RNOHError({
@@ -163,7 +163,7 @@ export class DevMenu {
           message: "",
           buttons: this.devMenuButtons,
           buttonDirection: DialogButtonDirection.VERTICAL,
-          cancel: this.hideDevMenuDialog.bind(this),
+          cancel: () => this.hideDevMenuDialog(),
         }
         uiContext.showAlertDialog(dialogParams)
         this.devMenuDialogVisible = true;

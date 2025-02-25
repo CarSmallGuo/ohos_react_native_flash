@@ -3,8 +3,8 @@
 # This source code is licensed under the MIT license found in the
 # LICENSE-MIT file in the root directory of this source tree.
 
-project(rnapp)
 cmake_minimum_required(VERSION 3.5)
+project(rnapp)
 set(CMAKE_SKIP_BUILD_RPATH TRUE)
 set(RNOH_APP_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 set(NODE_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../node_modules")

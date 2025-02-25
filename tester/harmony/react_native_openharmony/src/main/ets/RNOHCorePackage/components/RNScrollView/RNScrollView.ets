@@ -595,7 +595,7 @@ export struct RNScrollView {
     .onScrollFrameBegin((offset, state) => {
       return this.onScroll(offset, state)
     })
-    .onScroll(() => {
+    .onWillScroll(() => {
       this.onScrollEvent()
     })
     .onScrollStart(() => {
