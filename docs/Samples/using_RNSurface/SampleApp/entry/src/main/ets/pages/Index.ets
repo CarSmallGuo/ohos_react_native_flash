@@ -44,9 +44,13 @@ export struct Index {
   private moduleName = 'App';
   @State isBundleReady: boolean = false;
 
-  async aboutToAppear() {
+  aboutToAppear() {
     this.init();
     this.subscribeReload();
+  }
+
+  aboutToDisappear(){
+    this.cleanUp();
   }
 
   private async init() {
