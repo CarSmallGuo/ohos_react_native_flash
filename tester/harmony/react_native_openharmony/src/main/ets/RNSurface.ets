@@ -137,9 +137,6 @@ export struct RNSurface {
     }
     const callBackNavDestinationSwitchInfo = (info: observer.NavDestinationSwitchInfo) => {
       this.navDestinationInfo = this.queryNavDestinationInfo();
-      if (this.navDestinationInfo?.state == observer.NavDestinationState.ON_HIDDEN) {
-        return;
-      }
       const navDestinationInfoFrom = (info.from) as NavDestinationInfo;
       const navDestinationInfoTo = (info.to) as NavDestinationInfo;
       // navigation to navDestination
