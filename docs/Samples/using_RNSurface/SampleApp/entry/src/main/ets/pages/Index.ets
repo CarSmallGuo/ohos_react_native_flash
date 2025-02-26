@@ -37,7 +37,7 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomComponent);
 
 @Entry
 @Component
-export struct Index {
+struct Index {
   @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined;
   private instance: RNInstance | undefined;
   private bundlePath = 'bundle.harmony.js';
