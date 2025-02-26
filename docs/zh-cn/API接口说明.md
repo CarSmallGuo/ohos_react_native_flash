@@ -486,7 +486,7 @@ callRNFunction(moduleName: string, functionName: string, args: unknown[]): void
 emitDeviceEvent(eventName: string, payload: any): void
 ```
 
-向 React js 端的 `RCTDeviceEventEmitter` 模块的 emit 发送事件件。
+向 React js 端的 `RCTDeviceEventEmitter` 模块的 emit 发送事件。
 
 ##### 参数
 
