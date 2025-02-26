@@ -25,8 +25,8 @@ export interface EnglishNovelModel {
 }
 
 export interface ResultModel {
-  code: number
-  result: EnglishNovelModel
+  code: number,
+  result: EnglishNovelModel,
   msg: string
 }
 
