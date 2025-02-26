@@ -27,6 +27,7 @@ import { SurfaceHandle, SurfaceProps } from './RNOH/SurfaceHandle';
 import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
+import { uiObserver as observer } from '@kit.ArkUI';
 
 interface RootViewState {}
 
@@ -121,8 +122,50 @@ export struct RNSurface {
   */
   private readonly delayTime: number = 100;
 
+  private isOnNavDestinationSwitch: boolean = false;
+  private navgationInfo: NavigationInfo | undefined;
+  private navDestinationInfo: NavDestinationInfo | undefined;
+
+  onNavDestinationSwitch(): void {
+    if (this.isOnNavDestinationSwitch) {
+      return;
+    }
+    this.navgationInfo = this.queryNavigationInfo();
+    this.navDestinationInfo = this.queryNavDestinationInfo();
+    if (this.navgationInfo == undefined) {
+      return;
+    }
+    const callBackNavDestinationSwitchInfo = (info: observer.NavDestinationSwitchInfo) => {
+      this.navDestinationInfo = this.queryNavDestinationInfo();
+      if (this.navDestinationInfo?.state == observer.NavDestinationState.ON_HIDDEN) {
+        return;
+      }
+      const navDestinationInfoFrom = (info.from) as NavDestinationInfo;
+      const navDestinationInfoTo = (info.to) as NavDestinationInfo;
+      // navigation to navDestination
+      if (navDestinationInfoFrom.state == undefined && this.navDestinationInfo == undefined) {
+        this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
+        return;
+      }
+      // navDestination to navDestination
+      if (navDestinationInfoFrom.state == observer.NavDestinationState.ON_HIDDEN
+        && navDestinationInfoFrom.name == this.navDestinationInfo?.name) {
+        this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
+      }
+      return;
+    }
+    this.isOnNavDestinationSwitch = true;
+    if (this.navgationInfo.navigationId.length == 0) {
+      observer.on('navDestinationSwitch', this.getUIContext(), callBackNavDestinationSwitchInfo);
+    } else {
+      observer.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo.navigationId},
+        callBackNavDestinationSwitchInfo);
+    }
+  }
+
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
+    this.onNavDestinationSwitch()
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
         whatHappened: "RNSurface received RNOHContext instead of RNComponentContext. Custom RN components won't be visible.",
@@ -166,6 +209,13 @@ export struct RNSurface {
 
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
+    if (this.isOnNavDestinationSwitch) {
+      if (this.navgationInfo?.navigationId.length == 0) {
+        observer.off('navDestinationSwitch', this.getUIContext(), null);
+      } else {
+        observer.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo?.navigationId}, null);
+      }
+    }
     if (this.timerId) {
       clearTimeout(this.timerId);
       this.timerId = undefined;
