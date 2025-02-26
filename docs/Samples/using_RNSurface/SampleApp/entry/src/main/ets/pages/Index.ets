@@ -45,6 +45,11 @@ export struct Index {
   @State isBundleReady: boolean = false;
 
   async aboutToAppear() {
+    this.init();
+    this.subscribeReload();
+  }
+
+  private async init() {
     console.log("MultiSurface=====");
     if (!this.rnohCoreContext) {
       return;
@@ -57,6 +62,7 @@ export struct Index {
       enableCAPIArchitecture: true,
       arkTsComponentNames: []
     });
+
     await this.instance.runJSBundle(new TraceJSBundleProviderDecorator(
       new AnyJSBundleProvider([
         new ResourceJSBundleProvider(getContext().resourceManager, this.bundlePath),
@@ -64,13 +70,26 @@ export struct Index {
         new FileJSBundleProvider('/data/storage/el2/base/files/bundle.harmony.js'),
         new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
         new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
-  ]),this.rnohCoreContext.logger))
-  .then(() => {
-    this.isBundleReady = true;
-    console.log('instance 加载完成' + this.bundlePath);
-  })
-
+      ]), this.rnohCoreContext.logger))
+      .then(() => {
+        this.isBundleReady = true;
+        console.log('instance 加载完成' + this.bundlePath);
+      })
   }
+
+  private async cleanUp() {
+    if (this.isBundleReady) {
+      await this.rnohCoreContext!.destroyAndUnregisterRNInstance(this.instance);
+    }
+  }
+
+  subscribeReload() {
+    this.rnohCoreContext!.devToolsController.eventEmitter.subscribe("RELOAD", async () => {
+      this.cleanUp();
+      this.init();
+    })
+  }
+
 
   build() {
     NavDestination() {
