@@ -4,10 +4,15 @@ This example demonstrates a common scenario in app development: a high-performan
 ## Running Effect Screenshot
 ![](./RNHomeFluency/screenshots/home_fluency.gif)
 
-**Operation Flow:**
-1. Pull down to refresh the page and pull up to load more data (network load);
-2. If a live stream card exists in the current waterfall flow, it automatically plays the live stream;
-3. Click on the homepage tab to scroll back to the top.
+Page Layout: The page consists of a top search bar, a functional area, and a waterfall layout. The waterfall layout contains live video cards, image cards, and video cards.
+
+**Operation Process:**
+
+1. Ensure the phone is successfully connected to the network;
+2. Perform a pull-down refresh operation: trigger a network request, display a loading animation, and once the data is loaded, hide the loading animation and refresh the page content;
+3. Perform a pull-up to load more operation: trigger a network request, display a loading animation, and once the data is loaded, hide the loading animation and display more card content;
+4. In the waterfall layout, if there is a complete live video card, it will automatically start playing;
+5. When clicking the bottom Home Tab, the page will automatically scroll back to the top.
 
 ## Scene Implementation
 For a detailed implementation, please refer to [High-Performance Waterfall Flow Page with RN Framework](https://developer.huawei.com/consumer/cn/forum/topic/0202160237461682658).
