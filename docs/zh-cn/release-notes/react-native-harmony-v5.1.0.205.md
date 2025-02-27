@@ -18,7 +18,7 @@
 
 ### 支持Worker线程执行自定义任务
 
-RNOH 5.0.0.715及以上版本，支持Worker线程执行自定义任务。在`EtsUITurboModuleContext`和`RNComponentContext`中添加`runOnWorkerThread`方法，允许`UITurboModules`和`ArkTS`组件调度WorkerTurboModule线程上的任务。
+RNOH 5.1.0.205及以上版本，支持Worker线程执行自定义任务。在`EtsUITurboModuleContext`和`RNComponentContext`中添加`runOnWorkerThread`方法，允许`UITurboModules`和`ArkTS`组件调度WorkerTurboModule线程上的任务。
 
 ### RN适配支持新增11种智能填充类型
 
