@@ -122,47 +122,56 @@ export struct RNSurface {
   */
   private readonly delayTime: number = 100;
 
-  private isOnNavDestinationSwitch: boolean = false;
-  private navgationInfo: NavigationInfo | undefined;
+  private hasRegisteredNavDestinationSwitchCallback: boolean = false;
+  private navigationInfo: NavigationInfo | undefined;
   private navDestinationInfo: NavDestinationInfo | undefined;
 
-  onNavDestinationSwitch(): void {
-    if (this.isOnNavDestinationSwitch) {
+  registerNavDestinationCallback(): void {
+    if (this.hasRegisteredNavDestinationSwitchCallback) {
       return;
     }
-    this.navgationInfo = this.queryNavigationInfo();
-    this.navDestinationInfo = this.queryNavDestinationInfo();
-    if (this.navgationInfo == undefined) {
+    this.navigationInfo = this.queryNavigationInfo();
+    if (this.navigationInfo == undefined) {
       return;
     }
-    const callBackNavDestinationSwitchInfo = (info: observer.NavDestinationSwitchInfo) => {
+    const navDestinationSwitchInfoCallback = (info: observer.NavDestinationSwitchInfo) => {
       this.navDestinationInfo = this.queryNavDestinationInfo();
-      const navDestinationInfoFrom = (info.from) as NavDestinationInfo;
-      const navDestinationInfoTo = (info.to) as NavDestinationInfo;
       // navigation to navDestination
-      if (navDestinationInfoFrom.state == undefined && this.navDestinationInfo == undefined) {
-        this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
+      if (info.from == "navBar" && this.navigationInfo?.navigationId != "") {
+        (this.ctx.rnInstance as RNInstanceImpl).onBackground();
         return;
       }
-      // navDestination to navDestination
+
+      // navDestination to navigation
+      if (info.to == "navBar" && this.navigationInfo?.navigationId != "") {
+        (this.ctx.rnInstance as RNInstanceImpl).onForeground();
+        return;
+      }
+
+      const navDestinationInfoFrom = (info.from) as NavDestinationInfo;
+      const navDestinationInfoTo = (info.to) as NavDestinationInfo;
+
+      // navDestination to navDestination background
       if (navDestinationInfoFrom.state == observer.NavDestinationState.ON_HIDDEN
         && navDestinationInfoFrom.name == this.navDestinationInfo?.name) {
-        this.surfaceHandle.setDisplayMode(DisplayMode.Hidden);
+        (this.ctx.rnInstance as RNInstanceImpl).onBackground();
+        return;
+      }
+      // navDestination to navDestination foreground
+      if (navDestinationInfoTo.state == observer.NavDestinationState.ON_SHOWN
+        && navDestinationInfoTo.name == this.navDestinationInfo?.name) {
+        (this.ctx.rnInstance as RNInstanceImpl).onForeground();
       }
       return;
     }
-    this.isOnNavDestinationSwitch = true;
-    if (this.navgationInfo.navigationId.length == 0) {
-      observer.on('navDestinationSwitch', this.getUIContext(), callBackNavDestinationSwitchInfo);
-    } else {
-      observer.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo.navigationId},
-        callBackNavDestinationSwitchInfo);
-    }
+    this.hasRegisteredNavDestinationSwitchCallback = true;
+    observer.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationInfo.navigationId},
+        navDestinationSwitchInfoCallback);
   }
 
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
-    this.onNavDestinationSwitch()
+    this.registerNavDestinationCallback()
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
         whatHappened: "RNSurface received RNOHContext instead of RNComponentContext. Custom RN components won't be visible.",
@@ -206,12 +215,8 @@ export struct RNSurface {
 
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
-    if (this.isOnNavDestinationSwitch) {
-      if (this.navgationInfo?.navigationId.length == 0) {
-        observer.off('navDestinationSwitch', this.getUIContext(), null);
-      } else {
-        observer.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo?.navigationId}, null);
-      }
+    if (this.hasRegisteredNavDestinationSwitchCallback) {
+      observer.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navgationInfo?.navigationId}, null);
     }
     if (this.timerId) {
       clearTimeout(this.timerId);
