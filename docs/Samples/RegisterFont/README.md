@@ -41,4 +41,8 @@
 ---
 
 # 效果预览
+- 默认字体  
+- 常规注册字体  
+- rnInstance.registerFont方法注册字体  
+
 ![注册字体运行效果图](../../zh-cn/figures/注册字体运行效果图.png)
