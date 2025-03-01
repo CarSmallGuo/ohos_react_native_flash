@@ -16,5 +16,45 @@ NativeProject -- 原生工程
 5. 点击右上角的 **run** 启动项目。
 
 # 效果预览
-- 功能页面
-[!RootTag运行界面](../../zh-cn/figures/RootTag消息发送前.png)
+启动后页面效果如下：
+
+<table style="width: 100%; margin: 0 auto; text-align: center;">
+  <thead>
+    <tr>
+      <th style="width: 20%;">
+        <img src="./screenshots/Screenshot_home.jpeg" alt="Screenshot_home">
+      </th>
+      <th style="width: 20%;">
+        <img src="./screenshots/Screenshot_reference.jpeg" alt="Screenshot_reference">
+      </th>
+      <th style="width: 20%;">
+        <img src="./screenshots/Screenshot_standard.jpeg" alt="Screenshot_standard">
+      </th>
+      <th style="width: 20%;">
+        <img src="./screenshots/Screenshot_Frozen.jpeg" alt="Screenshot_Frozen">
+      </th>
+      <th style="width: 20%;">
+        <img src="./screenshots/Screenshot_Warning.jpeg" alt="Screenshot_Warning">
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="width: 20%;">
+        首页
+      </td>
+      <td style="width: 20%;">
+        点击【ReferenceError】按钮
+      </td>
+      <td style="width: 20%;">
+        点击【Standard Error】按钮
+      </td>
+      <td style="width: 20%;">
+        点击【Frozen Error】按钮
+      </td>
+      <td style="width: 20%;">
+        点击【Warning】按钮
+      </td>
+    </tr>
+  </tbody>
+</table>
