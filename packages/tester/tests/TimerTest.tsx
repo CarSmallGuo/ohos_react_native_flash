@@ -14,20 +14,9 @@ const PRECISION_IN_MS = 100;
 export function TimerTest() {
   return (
     <TestSuite name="Timer">
-      <TestCase.Manual
+      <TestCase.Logical
         itShould="take three seconds to finish this test (setTimeout, 3s)"
-        initialState={0}
-        arrange={({setState}) => {
-          return (
-            <Button
-              label="Start Timeout"
-              onPress={() => {
-                setState(prev => prev + 1);
-              }}
-            />
-          );
-        }}
-        assert={async ({expect}) => {
+        fn={async ({expect}) => {
           const waitTimeInMs = 3000;
           const time1 = new Date().getTime();
           await wait(waitTimeInMs);
@@ -40,20 +29,9 @@ export function TimerTest() {
           );
         }}
       />
-      <TestCase.Manual
+      <TestCase.Logical
         itShould="take a short time to finish this test (setTimeout, 0ms)"
-        initialState={0}
-        arrange={({setState}) => {
-          return (
-            <Button
-              label="Start Timeout"
-              onPress={() => {
-                setState(prev => prev + 1);
-              }}
-            />
-          );
-        }}
-        assert={async ({expect}) => {
+        fn={async ({expect}) => {
           const waitTimeInMs = 0;
           const time1 = new Date().getTime();
           await wait(waitTimeInMs);
@@ -66,20 +44,9 @@ export function TimerTest() {
           );
         }}
       />
-      <TestCase.Manual
+      <TestCase.Logical
         itShould="take three seconds to finish this test (setInterval)"
-        initialState={0}
-        arrange={({setState}) => {
-          return (
-            <Button
-              label="Start Interval"
-              onPress={() => {
-                setState(prev => prev + 1);
-              }}
-            />
-          );
-        }}
-        assert={async ({expect}) => {
+        fn={async ({expect}) => {
           await wait(3000);
           let i = 0;
           const time1 = new Date().getTime();
@@ -99,20 +66,9 @@ export function TimerTest() {
           );
         }}
       />
-      <TestCase.Manual
+      <TestCase.Logical
         itShould="cancel the timer before it's triggered"
-        initialState={0}
-        arrange={({setState}) => {
-          return (
-            <Button
-              label="Start test"
-              onPress={() => {
-                setState(prev => prev + 1);
-              }}
-            />
-          );
-        }}
-        assert={async ({expect}) => {
+        fn={async ({expect}) => {
           let finished = 0;
           const timerId = setTimeout(() => {
             finished = 2;
