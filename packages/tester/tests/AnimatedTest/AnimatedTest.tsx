@@ -24,10 +24,12 @@ export function AnimatedTest() {
       <AnimatedValueTest />
       <TestSuite name="timing">
         <TestSuite name="start">
-          <TestCase.Manual
+          <TestCase.Automated
             itShould="call start callback"
             initialState={-1}
-            arrange={({setState, state}) => {
+            act={() => {}}
+            tags={['sequential']}
+            arrange={({setState, state, done}) => {
               return (
                 <Effect
                   onMount={() => {
@@ -38,6 +40,7 @@ export function AnimatedTest() {
                       duration: 1000,
                     }).start(() => {
                       setState(c => c + 1);
+                      done();
                     });
                   }}>
                   <Text>{state}</Text>
