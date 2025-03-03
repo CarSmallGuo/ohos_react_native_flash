@@ -8,10 +8,14 @@ import {
   ViewProps,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import {useState} from 'react';
+import {createRef, useState} from 'react';
 import {TestCase} from '../components';
+import {useEnvironment} from '../contexts';
 
 export const TouchablesTest = () => {
+  const {
+    env: {driver},
+  } = useEnvironment();
   const [pressCountHighlight, setPressCountHighlight] = useState(0);
   return (
     <TestSuite name="Touchables">
@@ -70,11 +74,19 @@ export const TouchablesTest = () => {
           expect(state).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
+        tags={['sequential']}
         itShould="pass when blue background is pressed"
-        initialState={false}
-        arrange={({setState}) => (
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, done, state}) => (
           <View
+            ref={state.ref}
             style={{
               backgroundColor: 'blue',
               alignSelf: 'center',
@@ -83,7 +95,8 @@ export const TouchablesTest = () => {
             <TouchableWithoutFeedback
               hitSlop={{top: 48, left: 48, bottom: 48, right: 48}}
               onPress={() => {
-                setState(true);
+                setState((prev: any) => ({...prev, pressed: true}));
+                done();
               }}>
               <View style={{width: 48, height: 48, margin: 48}} />
             </TouchableWithoutFeedback>
@@ -94,7 +107,8 @@ export const TouchablesTest = () => {
                 backgroundColor: 'red',
                 position: 'absolute',
                 top: 48,
-                left: 48,
+                //test driver currently doesnt support offsets, so to click the background we need to offset the view to not be in the center
+                left: 90,
               }}
               onTouchEnd={e => {
                 e.stopPropagation();
