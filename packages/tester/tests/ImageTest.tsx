@@ -247,6 +247,7 @@ export const ImageTest = () => {
           expect(state).to.be.eq('called');
         }}
       />
+      {/* TODO: BROKEN */}
       <TestCase.Automated
         itShould="call onProgress"
         skip={'test is broken'}
