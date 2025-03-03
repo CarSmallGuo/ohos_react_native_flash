@@ -322,7 +322,7 @@ export const ImageTest = () => {
         tags={['sequential']}
         act={() => {}}
         initialState={null}
-        arrange={({setState, state, reset, done}) => {
+        arrange={({setState, state, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>
@@ -345,7 +345,7 @@ export const ImageTest = () => {
         tags={['sequential']}
         act={() => {}}
         initialState={null}
-        arrange={({setState, state, reset, done}) => {
+        arrange={({setState, state, done}) => {
           return (
             <View>
               <Text>{JSON.stringify(state)}</Text>

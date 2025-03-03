@@ -87,19 +87,31 @@ export function PressableTest() {
           });
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="inner view should not react to presses"
+        tags={['sequential']}
         initialState={{
           tested: false,
           pressed: false,
+          ref: createRef<React.ElementRef<typeof Pressable>>(),
         }}
-        arrange={({setState}) => {
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <Pressable
-              onPress={() => setState(prev => ({...prev, tested: true}))}
+              onPress={() => {
+                setState(prev => ({...prev, tested: true}));
+                done();
+              }}
               style={styles.pressed}>
               <Pressable
-                onPress={() => setState(prev => ({...prev, pressed: true}))}
+                ref={state.ref}
+                onPress={() => {
+                  setState(prev => ({...prev, pressed: true}));
+                  done();
+                }}
                 style={styles.unpressed}
                 disabled
               />
@@ -107,7 +119,7 @@ export function PressableTest() {
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.deep.eq({
+          expect(state).to.include({
             tested: true,
             pressed: false,
           });
