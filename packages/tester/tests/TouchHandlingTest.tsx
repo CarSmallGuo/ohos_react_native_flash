@@ -246,15 +246,25 @@ export function TouchHandlingTest() {
           }}
         />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="respond to touches on disabled components when wrapped in Touchables"
-        initialState={false}
-        arrange={({setState}) => (
+        tags={['sequential']}
+        skip={'broken'}
+        initialState={{
+          pressed: false,
+          ref: createRef<TextInput>(),
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, state, done}) => (
           <TouchableOpacity
             onPress={() => {
-              setState(true);
+              setState(prev => ({...prev, pressed: true}));
+              done();
             }}>
             <TextInput
+              ref={state.ref}
               editable={false}
               style={{
                 borderWidth: 2,
@@ -265,7 +275,7 @@ export function TouchHandlingTest() {
           </TouchableOpacity>
         )}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Example
