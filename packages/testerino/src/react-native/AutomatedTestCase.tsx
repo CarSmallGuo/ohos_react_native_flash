@@ -17,7 +17,10 @@ export type SmartAutomatedTestCaseProps<TState> = {
     reset: () => void;
     done: () => void;
   }) => JSX.Element;
-  act: (ctx: {state: TState; done: () => void,    setState: React.Dispatch<React.SetStateAction<TState>>;
+  act: (ctx: {
+    state: TState;
+    done: () => void;
+    setState: React.Dispatch<React.SetStateAction<TState>>;
   }) => void;
   assert: (utils: {
     expect: typeof expect_;

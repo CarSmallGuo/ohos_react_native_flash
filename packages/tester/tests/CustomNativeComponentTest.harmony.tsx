@@ -318,10 +318,6 @@ function GeneratedCustomComponentTest() {
             );
           }}
           assert={async ({expect, state}) => {
-            if (state === 'IN_PROGRESS') {
-              await new Promise(() => {});
-              return;
-            }
             expect(state?.intTest).to.be.eq(42);
             expect(state?.floatTest).closeTo(42.5, 0.1);
             expect(state?.doubleTest).closeTo(42.5, 0.1);
