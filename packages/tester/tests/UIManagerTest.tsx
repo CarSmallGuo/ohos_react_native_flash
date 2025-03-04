@@ -225,36 +225,6 @@ const MeasureLayoutTest = (props: {
   );
 };
 
-const MeasureInWindowTest = (props: {
-  setState: React.Dispatch<
-    React.SetStateAction<{x: number; y: number; width: number; height: number}>
-  >;
-  done: () => void;
-}) => {
-  const ref = useRef<View>(null);
-  return (
-    <>
-      <View
-        style={{
-          width: 20,
-          height: 20,
-          backgroundColor: 'blue',
-        }}
-        ref={ref}
-      />
-      <Button
-        label="measureInWindow"
-        onPress={() => {
-          ref.current?.measureInWindow((x, y, width, height) => {
-            props.setState({x: x, y: y, width: width, height: height});
-          });
-          props.done();
-        }}
-      />
-    </>
-  );
-};
-
 function DispatchCommandTest() {
   const ref = useRef<ScrollView>(null);
 

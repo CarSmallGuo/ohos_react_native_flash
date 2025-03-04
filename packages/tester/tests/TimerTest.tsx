@@ -1,7 +1,7 @@
 import {TestSuite} from '@rnoh/testerino';
 import React, {useEffect} from 'react';
 import {AppState, AppStateStatus, Text, View} from 'react-native';
-import {Button, TestCase} from '../components';
+import {TestCase} from '../components';
 
 async function wait(ms: number) {
   return new Promise(resolve => {
