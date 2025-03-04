@@ -40,14 +40,13 @@ export function TouchHandlingTest() {
           pressed: false,
           ref: createRef<View>(),
         }}
-        act={async ({state}) => {
-          setTimeout(() => {
-            driver?.click({ref: state.ref});
-          }, 2050);
-        }}
+        act={() => {}}
         arrange={({setState, state, done}) => {
           return (
             <TouchIssue1
+              onNRendersChanged={() => {
+                driver?.click({ref: state.ref});
+              }}
               ref={state.ref}
               onPress={() => {
                 setState(prev => ({...prev, pressed: true}));
@@ -60,60 +59,103 @@ export function TouchHandlingTest() {
           expect(state.pressed).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="pass when pressed red rectangle which is outside its green parent view"
-        initialState={false}
-        arrange={({setState}) => {
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={async ({state}) => {
+          driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <TouchIssue2
+              ref={state.ref}
               onPress={() => {
-                setState(true);
+                setState(prev => ({...prev, pressed: true}));
+                done();
               }}
             />
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="register a touch after native transform animation"
-        initialState={false}
-        arrange={({setState}) => (
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={() => {}}
+        arrange={({setState, state, done}) => (
           <RectangleSlider
+            ref={state.ref}
             onPress={() => {
-              setState(prev => !prev);
+              setState(prev => ({...prev, pressed: true}));
+              done();
+            }}
+            onAnimationFinished={() => {
+              setTimeout(() => {
+                driver?.click({ref: state.ref});
+              }, 100);
             }}
           />
         )}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="handle press on rotated view"
-        initialState={false}
-        arrange={({setState}) => (
+        tags={['sequential']}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        arrange={({setState, state, done}) => (
           <TouchableTransformedTest
-            setState={setState}
+            ref={state.ref}
+            onPress={() => {
+              setState(prev => ({...prev, pressed: true}));
+              done();
+            }}
             transform={[{rotate: '180deg'}, {translateX: 100}]}
           />
         )}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="handle press on scaled view"
-        initialState={false}
-        arrange={({setState}) => (
+        tags={['sequential']}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        arrange={({setState, state, done}) => (
           <TouchableTransformedTest
-            setState={setState}
+            ref={state.ref}
+            onPress={() => {
+              setState(prev => ({...prev, pressed: true}));
+              done();
+            }}
             transform={[{scaleX: -1}, {translateX: 100}]}
           />
         )}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Manual
@@ -427,7 +469,10 @@ function TimestampExample() {
   );
 }
 
-function RectangleSlider(props: {onPress: () => void}) {
+const RectangleSlider = forwardRef<
+  View,
+  {onPress: () => void; onAnimationFinished: () => void}
+>(({onPress, onAnimationFinished}, ref) => {
   const square1Anim = useRef(new Animated.Value(0)).current;
   const animation = Animated.timing(square1Anim, {
     toValue: 64,
@@ -436,15 +481,20 @@ function RectangleSlider(props: {onPress: () => void}) {
   });
   const handleAnimation = () => {
     animation.reset();
-    animation.start();
+    animation.start(onAnimationFinished);
   };
+
+  useEffect(() => {
+    handleAnimation();
+  }, []);
 
   return (
     <>
       <Animated.View
         onTouchEnd={() => {
-          props.onPress();
+          onPress();
         }}
+        ref={ref}
         style={{
           height: 64,
           width: 64,
@@ -459,29 +509,30 @@ function RectangleSlider(props: {onPress: () => void}) {
       <Button label="Animate" onPress={handleAnimation} />
     </>
   );
-}
+});
 
-function TouchableTransformedTest({
-  setState,
-  transform,
-}: {
-  setState: (v: boolean) => void;
-  transform: ViewStyle['transform'];
-}) {
+const TouchableTransformedTest = forwardRef<
+  View,
+  {
+    onPress: () => void;
+    transform: ViewStyle['transform'];
+  }
+>(({onPress, transform}, ref) => {
   return (
     <View
+      ref={ref}
       style={{
         alignSelf: 'center',
         width: 75,
         backgroundColor: 'red',
         transform,
       }}>
-      <TouchableOpacity onPress={() => setState(true)}>
+      <TouchableOpacity onPress={onPress}>
         <Text>Press me!</Text>
       </TouchableOpacity>
     </View>
   );
-}
+});
 
 function TouchCoordinatesTest({
   transform,
@@ -520,70 +571,80 @@ function TouchCoordinatesTest({
   );
 }
 
-const TouchIssue1 = forwardRef<View, {onPress: () => void}>(
+const TouchIssue1 = forwardRef<
+  View,
+  {onNRendersChanged: () => void; onPress: () => void}
+>(({onPress, onNRendersChanged}, ref) => {
+  const nPressesRef = useRef(0);
+  const [nRenders, setNRenders] = useState(0);
+  const [label, setLabel] = useState('hello');
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setNRenders(1);
+    }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    onNRendersChanged();
+  }, [nRenders]);
+
+  if (nRenders > 0) {
+    return (
+      <View style={{opacity: 1, marginTop: 50}}>
+        <View collapsable={false}>
+          <TouchableOpacity
+            ref={ref}
+            onPress={() => {
+              onPress();
+              setLabel(`${label}+${nPressesRef.current}`);
+              nPressesRef.current++;
+            }}>
+            <Text>{label}</Text>
+            <View
+              id="foo"
+              style={{height: 100, width: 100, backgroundColor: 'red'}}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  } else {
+    return (
+      <View style={{opacity: 0, marginTop: 50}}>
+        <View collapsable={false}>
+          <View style={{height: 100, width: 100}} />
+        </View>
+      </View>
+    );
+  }
+});
+
+const TouchIssue2 = forwardRef<View, {onPress: () => void}>(
   ({onPress}: {onPress: () => void}, ref) => {
-    const nPressesRef = useRef(0);
-    const [nRenders, setNRenders] = useState(0);
-    const [label, setLabel] = useState('hello');
-
-    useEffect(() => {
-      const timeout = setTimeout(() => {
-        setNRenders(1);
-      }, 2000);
-      return () => {
-        clearTimeout(timeout);
-      };
-    }, []);
-
-    if (nRenders > 0) {
-      return (
-        <View style={{opacity: 1, marginTop: 50}}>
-          <View collapsable={false}>
-            <TouchableOpacity
+    return (
+      <View style={{height: 150}}>
+        <View
+          style={{opacity: 1, width: 100, height: 50, backgroundColor: 'green'}}
+          collapsable={false}>
+          <TouchableOpacity
+            style={{marginTop: 50}}
+            onPress={() => {
+              onPress();
+            }}>
+            <View
               ref={ref}
-              onPress={() => {
-                onPress();
-                setLabel(`${label}+${nPressesRef.current}`);
-                nPressesRef.current++;
-              }}>
-              <Text>{label}</Text>
-              <View
-                id="foo"
-                style={{height: 100, width: 100, backgroundColor: 'red'}}
-              />
-            </TouchableOpacity>
-          </View>
+              style={{height: 100, width: 100, backgroundColor: 'red'}}
+            />
+          </TouchableOpacity>
         </View>
-      );
-    } else {
-      return (
-        <View style={{opacity: 0, marginTop: 50}}>
-          <View collapsable={false}>
-            <View style={{height: 100, width: 100}} />
-          </View>
-        </View>
-      );
-    }
+      </View>
+    );
   },
 );
-
-const TouchIssue2 = ({onPress}: {onPress: () => void}) => {
-  return (
-    <View style={{height: 150}}>
-      <View
-        style={{opacity: 1, width: 100, height: 50, backgroundColor: 'green'}}
-        collapsable={false}>
-        <TouchableOpacity
-          style={{marginTop: 50}}
-          onPress={() => {
-            onPress();
-          }}>
-          <View style={{height: 100, width: 100, backgroundColor: 'red'}} />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
 
 class ScrollViewLockedIssue extends React.Component {
   textInput: any;
