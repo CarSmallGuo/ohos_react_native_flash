@@ -1,5 +1,5 @@
 import {TestSuite} from '@rnoh/testerino';
-import {useEffect, useRef, useState} from 'react';
+import {createRef, forwardRef, useEffect, useRef, useState} from 'react';
 import {
   Animated,
   FlatList,
@@ -18,10 +18,13 @@ import {
 import {Button, StateKeeper, TestCase} from '../components';
 import React from 'react';
 import {PALETTE} from '../components/palette';
+import {useEnvironment} from '../contexts';
 
 export function TouchHandlingTest() {
   const [refreshing, setRefreshing] = React.useState(false);
-
+  const {
+    env: {driver},
+  } = useEnvironment();
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -30,20 +33,31 @@ export function TouchHandlingTest() {
   }, []);
   return (
     <TestSuite name="Touch Handling">
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="pass when pressed red rectangle"
-        initialState={false}
-        arrange={({setState}) => {
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={async ({state}) => {
+          setTimeout(() => {
+            driver?.click({ref: state.ref});
+          }, 2050);
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <TouchIssue1
+              ref={state.ref}
               onPress={() => {
-                setState(true);
+                setState(prev => ({...prev, pressed: true}));
+                done();
               }}
             />
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Manual
@@ -506,49 +520,52 @@ function TouchCoordinatesTest({
   );
 }
 
-const TouchIssue1 = ({onPress}: {onPress: () => void}) => {
-  const nPressesRef = useRef(0);
-  const [nRenders, setNRenders] = useState(0);
-  const [label, setLabel] = useState('hello');
+const TouchIssue1 = forwardRef<View, {onPress: () => void}>(
+  ({onPress}: {onPress: () => void}, ref) => {
+    const nPressesRef = useRef(0);
+    const [nRenders, setNRenders] = useState(0);
+    const [label, setLabel] = useState('hello');
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setNRenders(1);
-    }, 2000);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+    useEffect(() => {
+      const timeout = setTimeout(() => {
+        setNRenders(1);
+      }, 2000);
+      return () => {
+        clearTimeout(timeout);
+      };
+    }, []);
 
-  if (nRenders > 0) {
-    return (
-      <View style={{opacity: 1, marginTop: 50}}>
-        <View collapsable={false}>
-          <TouchableOpacity
-            onPress={() => {
-              onPress();
-              setLabel(`${label}+${nPressesRef.current}`);
-              nPressesRef.current++;
-            }}>
-            <Text>{label}</Text>
-            <View
-              id="foo"
-              style={{height: 100, width: 100, backgroundColor: 'red'}}
-            />
-          </TouchableOpacity>
+    if (nRenders > 0) {
+      return (
+        <View style={{opacity: 1, marginTop: 50}}>
+          <View collapsable={false}>
+            <TouchableOpacity
+              ref={ref}
+              onPress={() => {
+                onPress();
+                setLabel(`${label}+${nPressesRef.current}`);
+                nPressesRef.current++;
+              }}>
+              <Text>{label}</Text>
+              <View
+                id="foo"
+                style={{height: 100, width: 100, backgroundColor: 'red'}}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    );
-  } else {
-    return (
-      <View style={{opacity: 0, marginTop: 50}}>
-        <View collapsable={false}>
-          <View style={{height: 100, width: 100}} />
+      );
+    } else {
+      return (
+        <View style={{opacity: 0, marginTop: 50}}>
+          <View collapsable={false}>
+            <View style={{height: 100, width: 100}} />
+          </View>
         </View>
-      </View>
-    );
-  }
-};
+      );
+    }
+  },
+);
 
 const TouchIssue2 = ({onPress}: {onPress: () => void}) => {
   return (
