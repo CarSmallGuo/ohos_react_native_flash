@@ -58,20 +58,31 @@ export const TouchablesTest = () => {
       <TestCase.Example itShould="handle press without showing feedback">
         <TouchableWithoutFeedbackDemo />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
+        tags={['sequential']}
         itShould="handle presses on empty views"
-        initialState={false}
-        arrange={({setState}) => {
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <View style={{height: 100, backgroundColor: 'red'}}>
-              <TouchableWithoutFeedback onPress={() => setState(true)}>
-                <View style={{height: '100%', width: '100%'}} />
+              <TouchableWithoutFeedback
+                onPress={() => {
+                  setState(prev => ({...prev, pressed: true}));
+                  done();
+                }}>
+                <View ref={state.ref} style={{height: '100%', width: '100%'}} />
               </TouchableWithoutFeedback>
             </View>
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Automated
