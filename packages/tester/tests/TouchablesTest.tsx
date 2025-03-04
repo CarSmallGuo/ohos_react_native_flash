@@ -117,7 +117,7 @@ export const TouchablesTest = () => {
           </View>
         )}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
     </TestSuite>
