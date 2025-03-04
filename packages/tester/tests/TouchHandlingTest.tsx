@@ -283,6 +283,7 @@ export function TouchHandlingTest() {
         itShould="allow vertical scroll when flinging fast after horizontal swipe on gray area">
         <ScrollViewLockedIssue />
       </TestCase.Example>
+      {/* TODO: change to Automated after adding offset argument to driver.click*/}
       <TestCase.Manual
         itShould="pass after tapping cyan area but not red area (child's hitSlop)"
         initialState={false}
@@ -323,14 +324,26 @@ export function TouchHandlingTest() {
           expect(state).to.be.true;
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="handle views with scale: 0 correctly"
-        initialState={false}
-        arrange={({setState, reset}) => {
+        tags={['sequential']}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        arrange={({setState, done, state}) => {
           return (
             <View>
-              <TouchableOpacity onPress={() => setState(true)}>
+              <TouchableOpacity
+                onPress={() => {
+                  setState(prev => ({...prev, pressed: true}));
+                  done();
+                }}>
                 <View
+                  ref={state.ref}
                   style={{
                     backgroundColor: 'red',
                     width: 100,
@@ -365,32 +378,47 @@ export function TouchHandlingTest() {
                   height: 100,
                 }}
               />
-              <Button label="Reset" onPress={reset} />
             </View>
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Example itShould="emit touch events with resonable timestamps (event.timeStamp is the UNIX time, nativeEvent.timestamp is the device uptime, both are in ms)">
         <TimestampExample />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="report touches to transformed children that exceed parent"
-        initialState={false}
-        arrange={({setState}) => {
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <View>
-              <TouchableWithoutFeedback onPress={() => setState(false)}>
+              <TouchableWithoutFeedback
+                onPress={() => {
+                  setState(prev => ({...prev, pressed: false}));
+                  done();
+                }}>
                 <View
                   style={{
                     width: 50,
                     height: 50,
                     backgroundColor: 'red',
                   }}>
-                  <TouchableWithoutFeedback onPress={() => setState(true)}>
+                  <TouchableWithoutFeedback
+                    onPress={() => {
+                      setState(prev => ({...prev, pressed: true}));
+                      done();
+                    }}>
                     <View
+                      ref={state.ref}
                       style={{
                         width: 50,
                         height: 50,
@@ -405,7 +433,7 @@ export function TouchHandlingTest() {
           );
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Manual
