@@ -228,7 +228,6 @@ export const ImageTest = () => {
         itShould="call onLoadStart"
         initialState={'not called'}
         tags={['sequential']}
-        act={async () => {}}
         arrange={({state, setState, done}) => {
           return (
             <View>
@@ -243,16 +242,17 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.be.eq('called');
         }}
       />
-      {/* TODO: BROKEN */}
+
       <TestCase.Automated
         itShould="call onProgress"
-        skip={'test is broken'}
+        //TODO: https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1521
+        skip={'broken'}
         tags={['sequential']}
-        act={() => {}}
         initialState={'not called'}
         arrange={({state, setState, done}) => {
           return (
@@ -268,6 +268,7 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.be.eq('called');
         }}
@@ -275,7 +276,6 @@ export const ImageTest = () => {
       <TestCase.Automated
         itShould="call onLoad"
         tags={['sequential']}
-        act={() => {}}
         initialState={{}}
         arrange={({setState, state, done}) => {
           return (
@@ -291,6 +291,7 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.contain.all.keys('width', 'height', 'uri');
         }}
@@ -298,7 +299,6 @@ export const ImageTest = () => {
       <TestCase.Automated
         itShould="call onLoadEnd"
         tags={['sequential']}
-        act={() => {}}
         initialState={'not called'}
         arrange={({setState, state, done}) => {
           return (
@@ -314,6 +314,7 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.be.eq('called');
         }}
@@ -321,7 +322,6 @@ export const ImageTest = () => {
       <TestCase.Automated
         itShould="call onError (local)"
         tags={['sequential']}
-        act={() => {}}
         initialState={null}
         arrange={({setState, state, done}) => {
           return (
@@ -337,6 +337,7 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.be.not.null;
         }}
@@ -344,7 +345,6 @@ export const ImageTest = () => {
       <TestCase.Automated
         itShould="call onError (remote)"
         tags={['sequential']}
-        act={() => {}}
         initialState={null}
         arrange={({setState, state, done}) => {
           return (
@@ -360,6 +360,7 @@ export const ImageTest = () => {
             </View>
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state).to.be.not.null;
         }}
