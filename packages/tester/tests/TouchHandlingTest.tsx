@@ -249,6 +249,7 @@ export function TouchHandlingTest() {
       <TestCase.Automated
         itShould="respond to touches on disabled components when wrapped in Touchables"
         tags={['sequential']}
+        //TODO: https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1522
         skip={'broken'}
         initialState={{
           pressed: false,
