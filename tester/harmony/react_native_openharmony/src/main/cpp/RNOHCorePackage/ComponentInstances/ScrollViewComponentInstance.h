@@ -35,6 +35,7 @@ class ScrollViewComponentInstance
   long long m_lastScrollDispatchTime = 0;
   bool m_allowNextScrollEvent = false;
   bool m_scrollStartFling = false;
+  int m_onScrollCallsAfterFrameBeginCallCounter = 0;
   facebook::react::Float m_scrollEventThrottle = 0;
   bool m_isNativeResponderBlocked = false;
   std::weak_ptr<NativeAnimatedTurboModule> m_nativeAnimatedTurboModule{};

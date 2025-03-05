@@ -315,6 +315,9 @@ bool ScrollViewComponentInstance::isHandlingTouches() const {
 }
 
 void ScrollViewComponentInstance::onScroll() {
+  if (m_onScrollCallsAfterFrameBeginCallCounter == 1 && m_scrollState == ScrollState::SCROLL) {
+    emitOnScrollEndDragEvent();
+  }
   auto scrollViewMetrics = getScrollViewMetrics();
   sendEventForNativeAnimations(scrollViewMetrics);
   if (!isContentSmallerThanContainer() && m_allowScrollPropagation &&
@@ -344,6 +347,7 @@ void ScrollViewComponentInstance::onScroll() {
     m_currentOffset.x = adjustOffsetToRTL(m_currentOffset.x);
     updateContentClippedSubviews();
   }
+  m_onScrollCallsAfterFrameBeginCallCounter++;
 }
 
 void ScrollViewComponentInstance::onScrollStart() {
@@ -359,8 +363,6 @@ void ScrollViewComponentInstance::onScrollStop() {
 
   if (m_scrollState == ScrollState::FLING) {
     emitOnMomentumScrollEndEvent();
-  } else if (m_scrollState == ScrollState::SCROLL) {
-    emitOnScrollEndDragEvent();
   }
   m_scrollState = ScrollState::IDLE;
   if (!isContentSmallerThanContainer() && !m_allowScrollPropagation &&
