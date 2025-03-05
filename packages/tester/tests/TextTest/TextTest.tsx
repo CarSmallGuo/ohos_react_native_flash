@@ -133,10 +133,21 @@ export function TextTest() {
       />
       <TestCase.Manual
         itShould="fire onLayout event after layout change"
-        initialState={{}}
-        arrange={ctx => <OnLayoutView ctx={ctx} />}
+        initialState={{
+          innerRef: createRef<View>(),
+          layout: {} as Partial<{
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+          }>,
+        }}
+        arrange={ctx => <OnLayoutView ctx={ctx} ref={ctx.state.innerRef} />}
+        act={async ({state}) => {
+          await driver?.click({ref: state.innerRef});
+        }}
         assert={({expect, state}) => {
-          expect(state).to.have.all.keys('x', 'y', 'width', 'height');
+          expect(state.layout).to.have.all.keys('x', 'y', 'width', 'height');
         }}
       />
       <TestCase.Example itShould="display text with a selection color of Indian Red">

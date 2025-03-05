@@ -65,9 +65,6 @@ export const TouchablesTest = () => {
           pressed: false,
           ref: createRef<View>(),
         }}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         arrange={({setState, state, done}) => {
           return (
             <View style={{height: 100, backgroundColor: 'red'}}>
@@ -81,6 +78,9 @@ export const TouchablesTest = () => {
             </View>
           );
         }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -91,9 +91,6 @@ export const TouchablesTest = () => {
         initialState={{
           pressed: false,
           ref: createRef<View>(),
-        }}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
         }}
         arrange={({setState, done, state}) => (
           <View
@@ -127,6 +124,9 @@ export const TouchablesTest = () => {
             />
           </View>
         )}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}

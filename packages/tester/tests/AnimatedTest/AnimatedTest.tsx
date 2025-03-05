@@ -27,7 +27,6 @@ export function AnimatedTest() {
           <TestCase.Automated
             itShould="call start callback"
             initialState={-1}
-            act={() => {}}
             tags={['sequential']}
             arrange={({setState, state, done}) => {
               return (
@@ -47,6 +46,7 @@ export function AnimatedTest() {
                 </Effect>
               );
             }}
+            act={() => {}}
             assert={async ({expect, state}) => {
               const result = await new Promise(resolve => {
                 if (state > 0) {

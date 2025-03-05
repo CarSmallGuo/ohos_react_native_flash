@@ -143,10 +143,8 @@ function GeneratedCustomComponentTest() {
         <TestCase.Automated<
           GeneratedSampleNativeComponentArkTSCustomProps | undefined
         >
-          tags={['sequential']}
           itShould="ensure equality between provided and received data"
           initialState={undefined}
-          act={({}) => {}}
           arrange={({setState, done}) => {
             const setStateWithDone = (state: any) => {
               setState(state);
@@ -182,6 +180,7 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
+          act={({}) => {}}
           assert={async ({expect, state}) => {
             expect(state?.booleanTest).to.be.true;
             expect(state?.booleanWithDefaultTest).to.be.true;
@@ -205,8 +204,6 @@ function GeneratedCustomComponentTest() {
         <TestCase.Automated<
           GeneratedSampleNativeComponentCAPICustomProps | undefined
         >
-          act={() => {}}
-          tags={['sequential']}
           skip={{
             android: true,
             harmony: {arkTs: 'C-API only test', cAPI: false},
@@ -247,6 +244,7 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
+          act={() => {}}
           assert={async ({expect, state}) => {
             expect(state?.booleanTest).to.be.true;
             expect(state?.booleanWithDefaultTest).to.be.true;
@@ -275,7 +273,6 @@ function GeneratedCustomComponentTest() {
           }}
           itShould="receive command args and emit them back via event"
           initialState={undefined}
-          act={({}) => {}}
           arrange={({setState, done}) => {
             const setStateWithDone = (state: any) => {
               setState(state);
@@ -317,6 +314,7 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
+          act={({}) => {}}
           assert={async ({expect, state}) => {
             expect(state?.intTest).to.be.eq(42);
             expect(state?.floatTest).closeTo(42.5, 0.1);

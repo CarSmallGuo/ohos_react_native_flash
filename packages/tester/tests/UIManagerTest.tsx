@@ -19,8 +19,6 @@ export function UIManagerTest() {
           view: {width: 0, height: 0},
           text: {width: 0, height: 0},
         }}
-        tags={['sequential']}
-        act={() => {}}
         arrange={({setState, done}) => {
           return (
             <Ref<View>
@@ -83,6 +81,7 @@ export function UIManagerTest() {
             />
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state.view.width).to.be.closeTo(16.5, 0.49);
           expect(state.view.width).not.to.be.eq(16);
@@ -119,17 +118,6 @@ export function UIManagerTest() {
       />
       <TestCase.Automated
         itShould="measure the view with respect to the window"
-        act={({state, setState, done}) => {
-          state.ref.current?.measureInWindow(
-            (x: number, y: number, width: number, height: number) => {
-              setState(prevState => ({
-                ...prevState,
-                measure: {x, y, width, height},
-              }));
-            },
-          );
-          done();
-        }}
         tags={['sequential']}
         initialState={{
           measure: {} as {x: number; y: number; width: number; height: number},
@@ -146,6 +134,17 @@ export function UIManagerTest() {
               ref={state.ref}
             />
           );
+        }}
+        act={({state, setState, done}) => {
+          state.ref.current?.measureInWindow(
+            (x: number, y: number, width: number, height: number) => {
+              setState(prevState => ({
+                ...prevState,
+                measure: {x, y, width, height},
+              }));
+            },
+          );
+          done();
         }}
         assert={({state, expect}) => {
           expect(state.measure.width).to.equal(20);

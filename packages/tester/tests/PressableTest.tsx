@@ -12,9 +12,6 @@ export function PressableTest() {
     <TestSuite name="Pressable">
       <TestCase.Automated
         tags={['sequential']}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         itShould="handle short presses"
         initialState={{
           onPressIn: false,
@@ -33,6 +30,9 @@ export function PressableTest() {
               <View style={styles.unpressed} />
             </Pressable>
           );
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
         }}
         assert={({expect, state}) => {
           expect(state).to.be.include({
@@ -62,9 +62,6 @@ export function PressableTest() {
       <TestCase.Automated
         itShould="handle pressing out"
         tags={['sequential']}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         initialState={{
           onPressOut: false,
           ref: createRef<React.ElementRef<typeof Pressable>>(),
@@ -81,6 +78,9 @@ export function PressableTest() {
             </Pressable>
           );
         }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state).to.include({
             onPressOut: true,
@@ -94,9 +94,6 @@ export function PressableTest() {
           tested: false,
           pressed: false,
           ref: createRef<React.ElementRef<typeof Pressable>>(),
-        }}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
         }}
         arrange={({setState, state, done}) => {
           return (
@@ -117,6 +114,9 @@ export function PressableTest() {
               />
             </Pressable>
           );
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
         }}
         assert={({expect, state}) => {
           expect(state).to.include({
