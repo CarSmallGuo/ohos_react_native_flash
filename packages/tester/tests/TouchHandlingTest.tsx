@@ -40,7 +40,6 @@ export function TouchHandlingTest() {
           pressed: false,
           ref: createRef<View>(),
         }}
-        act={() => {}}
         arrange={({setState, state, done}) => {
           return (
             <TouchIssue1
@@ -55,6 +54,7 @@ export function TouchHandlingTest() {
             />
           );
         }}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -65,9 +65,6 @@ export function TouchHandlingTest() {
         initialState={{
           pressed: false,
           ref: createRef<View>(),
-        }}
-        act={async ({state}) => {
-          driver?.click({ref: state.ref});
         }}
         arrange={({setState, state, done}) => {
           return (
@@ -80,6 +77,9 @@ export function TouchHandlingTest() {
             />
           );
         }}
+        act={async ({state}) => {
+          driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -91,7 +91,6 @@ export function TouchHandlingTest() {
           pressed: false,
           ref: createRef<View>(),
         }}
-        act={() => {}}
         arrange={({setState, state, done}) => (
           <RectangleSlider
             ref={state.ref}
@@ -106,6 +105,7 @@ export function TouchHandlingTest() {
             }}
           />
         )}
+        act={() => {}}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -113,9 +113,6 @@ export function TouchHandlingTest() {
       <TestCase.Automated
         itShould="handle press on rotated view"
         tags={['sequential']}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         initialState={{
           pressed: false,
           ref: createRef<View>(),
@@ -130,6 +127,9 @@ export function TouchHandlingTest() {
             transform={[{rotate: '180deg'}, {translateX: 100}]}
           />
         )}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -137,9 +137,6 @@ export function TouchHandlingTest() {
       <TestCase.Automated
         itShould="handle press on scaled view"
         tags={['sequential']}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         initialState={{
           pressed: false,
           ref: createRef<View>(),
@@ -154,6 +151,9 @@ export function TouchHandlingTest() {
             transform={[{scaleX: -1}, {translateX: 100}]}
           />
         )}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -254,9 +254,6 @@ export function TouchHandlingTest() {
           pressed: false,
           ref: createRef<TextInput>(),
         }}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         arrange={({setState, state, done}) => (
           <TouchableOpacity
             onPress={() => {
@@ -274,6 +271,9 @@ export function TouchHandlingTest() {
             />
           </TouchableOpacity>
         )}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -327,9 +327,6 @@ export function TouchHandlingTest() {
       <TestCase.Automated
         itShould="handle views with scale: 0 correctly"
         tags={['sequential']}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
-        }}
         initialState={{
           pressed: false,
           ref: createRef<View>(),
@@ -381,6 +378,9 @@ export function TouchHandlingTest() {
             </View>
           );
         }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
         }}
@@ -394,9 +394,6 @@ export function TouchHandlingTest() {
         initialState={{
           pressed: false,
           ref: createRef<View>(),
-        }}
-        act={async ({state}) => {
-          await driver?.click({ref: state.ref});
         }}
         arrange={({setState, state, done}) => {
           return (
@@ -431,6 +428,9 @@ export function TouchHandlingTest() {
               </TouchableWithoutFeedback>
             </View>
           );
+        }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref});
         }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;

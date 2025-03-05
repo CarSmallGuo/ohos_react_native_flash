@@ -16,6 +16,7 @@ export function TimerTest() {
     <TestSuite name="Timer">
       <TestCase.Logical
         itShould="take three seconds to finish this test (setTimeout, 3s)"
+        tags={['sequential']}
         fn={async ({expect}) => {
           const waitTimeInMs = 3000;
           const time1 = new Date().getTime();
