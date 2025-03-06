@@ -284,11 +284,14 @@ export function TouchHandlingTest() {
         itShould="allow vertical scroll when flinging fast after horizontal swipe on gray area">
         <ScrollViewLockedIssue />
       </TestCase.Example>
-      {/* TODO: change to Automated after adding offset argument to driver.click*/}
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="pass after tapping cyan area but not red area (child's hitSlop)"
-        initialState={false}
-        arrange={({setState}) => {
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        arrange={({setState, state, done}) => {
           return (
             <View style={{alignItems: 'center', backgroundColor: 'black'}}>
               <View
@@ -301,9 +304,11 @@ export function TouchHandlingTest() {
                 }}>
                 <TouchableOpacity
                   onPress={() => {
-                    setState(true);
+                    setState(prev => ({...prev, pressed: true}));
+                    done();
                   }}>
                   <View
+                    ref={state.ref}
                     style={{backgroundColor: 'purple', width: 48, height: 48}}
                     hitSlop={{top: 48, bottom: 48, left: 48, right: 48}}
                   />
@@ -321,8 +326,11 @@ export function TouchHandlingTest() {
             </View>
           );
         }}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref, offset: {x: 48, y: 48}});
+        }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
       <TestCase.Automated

@@ -131,10 +131,14 @@ export function PressableTest() {
       >
         <HoverView />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="pass when blue background is pressed"
-        initialState={false}
-        arrange={({setState}) => (
+        tags={['sequential']}
+        initialState={{
+          pressed: false,
+          ref: createRef<View>(),
+        }}
+        arrange={({setState, state, done}) => (
           <View
             style={{
               backgroundColor: 'blue',
@@ -150,10 +154,12 @@ export function PressableTest() {
                 margin: 48,
               }}
               onPress={() => {
-                setState(true);
+                setState(prev => ({...prev, pressed: true}));
+                done();
               }}
             />
             <View
+              ref={state.ref}
               style={{
                 width: 48,
                 height: 48,
@@ -168,8 +174,11 @@ export function PressableTest() {
             />
           </View>
         )}
+        act={async ({state}) => {
+          await driver?.click({ref: state.ref, offset: {x: 48, y: 48}});
+        }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.pressed).to.be.true;
         }}
       />
     </TestSuite>
