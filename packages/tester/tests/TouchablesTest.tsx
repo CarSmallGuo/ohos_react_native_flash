@@ -86,8 +86,8 @@ export const TouchablesTest = () => {
         }}
       />
       <TestCase.Automated
-        tags={['sequential']}
         itShould="pass when blue background is pressed"
+        tags={['sequential']}
         initialState={{
           pressed: false,
           ref: createRef<View>(),
