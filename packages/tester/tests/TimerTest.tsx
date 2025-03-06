@@ -32,6 +32,7 @@ export function TimerTest() {
       />
       <TestCase.Logical
         itShould="take a short time to finish this test (setTimeout, 0ms)"
+        tags={['sequential']}
         fn={async ({expect}) => {
           const waitTimeInMs = 0;
           const time1 = new Date().getTime();
@@ -47,6 +48,7 @@ export function TimerTest() {
       />
       <TestCase.Logical
         itShould="take three seconds to finish this test (setInterval)"
+        tags={['sequential']}
         fn={async ({expect}) => {
           await wait(3000);
           let i = 0;
@@ -69,6 +71,7 @@ export function TimerTest() {
       />
       <TestCase.Logical
         itShould="cancel the timer before it's triggered"
+        tags={['sequential']}
         fn={async ({expect}) => {
           let finished = 0;
           const timerId = setTimeout(() => {
