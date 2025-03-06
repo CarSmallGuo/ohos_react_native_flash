@@ -115,8 +115,7 @@ export const TouchablesTest = () => {
                 backgroundColor: 'red',
                 position: 'absolute',
                 top: 48,
-                //test driver currently doesnt support offsets, so to click the background we need to offset the view to not be in the center
-                left: 90,
+                left: 48,
               }}
               onTouchEnd={e => {
                 e.stopPropagation();
@@ -125,7 +124,7 @@ export const TouchablesTest = () => {
           </View>
         )}
         act={async ({state}) => {
-          await driver?.click({ref: state.ref});
+          await driver?.click({ref: state.ref, offset: {x: 48, y: 48}});
         }}
         assert={({expect, state}) => {
           expect(state.pressed).to.be.true;
