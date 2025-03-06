@@ -35,6 +35,12 @@ class ScrollViewComponentInstance
   long long m_lastScrollDispatchTime = 0;
   bool m_allowNextScrollEvent = false;
   bool m_scrollStartFling = false;
+  /**
+   * `onScrollFrameBegin` is not called in certain situations, but it's needed
+   * to detect when the user stops dragging. This property is used by a hacky
+   * fix. The fix assumes `onScrollFrameBegin` is always called after `onScroll`
+   * when the user is actively scrolling.
+   */
   int m_onScrollCallsAfterFrameBeginCallCounter = 0;
   facebook::react::Float m_scrollEventThrottle = 0;
   bool m_isNativeResponderBlocked = false;

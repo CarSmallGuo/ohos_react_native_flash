@@ -383,6 +383,7 @@ void ScrollViewComponentInstance::onScrollStop() {
 float ScrollViewComponentInstance::onScrollFrameBegin(
     float offset,
     int32_t scrollState) {
+  m_onScrollCallsAfterFrameBeginCallCounter = 0;
   if (!m_props->scrollEnabled) {
     m_recentScrollFrameOffset = 0;
     return 0;
