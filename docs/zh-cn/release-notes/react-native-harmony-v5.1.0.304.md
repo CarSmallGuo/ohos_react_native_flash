@@ -9,7 +9,7 @@
 | react_native_openharmony-5.1.0.304.har                          | 0.72.60 |
 | react_native_openharmony_release-5.1.0.304.har                  | 5.1.0.304 |
 
-配套IDE、SDK版本和手机ROM：
+配套IDE、SDK版本和手机ROM:
 
 | 名称                          | 版本号                            |
 | ----------------------------- | -------------------------------|
