@@ -54,19 +54,17 @@ TextMeasurement TextMeasurer::measure(
     }
     // calc typograph
     facebook::react::TextMeasureCacheKey cacheKey{attributedString, paragraphAttributes, layoutConstraints};
-    std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey, m_scale);
+    std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey);
     if (measureInfo.has_value()) {
       if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
+        std::string key = TextMeasureRegistry::toKey(
+          m_rnInstanceId,
+          attributedString.getFragments()[0].parentShadowView.surfaceId,
+          attributedString.getFragments()[0].parentShadowView.tag
+          );
         TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, measureInfo.value(), cacheKey);
       }
-        const auto& typography = measureInfo.value()->typography;
-        auto height = typography.getHeight();
-        auto longestLineWidth = typography.getLongestLineWidth();
-        auto attachments = typography.getAttachments();
-        return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
+        return measureInfo.value()->typography.getMeasurement(layoutConstraints);
     }
     if (paragraphAttributes.adjustsFontSizeToFit) {
       int maxFontSize = 0;
@@ -76,38 +74,31 @@ TextMeasurement TextMeasurer::measure(
       std::pair<ArkUITypographyBuilder, ArkUITypography> measureRes = findFitFontSize(maxFontSize, attributedString, paragraphAttributes, layoutConstraints);
       auto typographyBuilder = std::move(measureRes.first);
       auto typography = std::move(measureRes.second);
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      auto attachments = typography.getAttachments();
+        auto measurement = typography.getMeasurement(layoutConstraints);
       if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
+        std::string key = TextMeasureRegistry::toKey(
+          m_rnInstanceId,
+          attributedString.getFragments()[0].parentShadowView.surfaceId,
+          attributedString.getFragments()[0].parentShadowView.tag
+          );
         std::shared_ptr<TextMeasureInfo> textMeasureInfo = std::make_shared<TextMeasureInfo>(std::move(typographyBuilder), std::move(typography));
         TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, textMeasureInfo, cacheKey);
       }
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
+        return measurement;
     } else {
       auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
       auto typography = typographyBuilder.build();
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      if (longestLineWidth < layoutConstraints.maximumSize.width) {
-          layoutConstraints.maximumSize.width = longestLineWidth;
-          typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-          typography = typographyBuilder.build();
-          height = typography.getHeight();
-          longestLineWidth = typography.getLongestLineWidth();
-      }
-      auto attachments = typography.getAttachments();
+        auto measurement = typography.getMeasurement(layoutConstraints);
       if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
+        std::string key = TextMeasureRegistry::toKey(
+          m_rnInstanceId,
+          attributedString.getFragments()[0].parentShadowView.surfaceId,
+          attributedString.getFragments()[0].parentShadowView.tag
+          );
         std::shared_ptr<TextMeasureInfo> textMeasureInfo = std::make_shared<TextMeasureInfo>(std::move(typographyBuilder), std::move(typography));
         TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, textMeasureInfo, cacheKey);
       }
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
+        return measurement;
     }
   } else {
     TextMeasurement result = {{0, 0}, {}};
@@ -269,11 +260,10 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
     }
   }
   ArkUITypographyBuilder typographyBuilder(
-      typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
+      typographyStyle.get(), getFontCollection(), m_scale, getDefaultFontFamilyName(), layoutConstraints.maximumSize.width);
   for (auto const& fragment : attributedString.getFragments()) {
     typographyBuilder.addFragment(fragment);
   }
-    typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
     return typographyBuilder;
 }
 
@@ -306,9 +296,11 @@ std::vector<OH_Drawing_LineMetrics> TextMeasurer::getLineMetrics(
     LayoutConstraints const& layoutConstraints) {
     std::vector<OH_Drawing_LineMetrics> data;
   if (!attributedString.getFragments().empty()) {
-    std::string key =
-      std::to_string(m_rnInstanceId) + "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.tag) +
-      "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
+    std::string key = TextMeasureRegistry::toKey(
+      m_rnInstanceId,
+      attributedString.getFragments()[0].parentShadowView.surfaceId,
+      attributedString.getFragments()[0].parentShadowView.tag
+    );
     auto measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfoByKey(key);
     if (measureInfo.has_value()) {
       measureInfo.value()->typography.getLineMetrics(data);
@@ -466,11 +458,14 @@ std::vector<uint8_t> readSandboxFile(std::string const& absoluteFontFilePath) {
   return buffer;
 }
 
-void TextMeasurer::setTextMeasureParams(float fontScale, float scale, float DPI, bool halfleading) {
-  m_fontScale = fontScale;
+void TextMeasurer::setTextMeasureParams(float fontScale, float scale, float dpi)
+{
+  if (m_fontScale != fontScale) {
+    TextMeasureRegistry::getTextMeasureRegistry().clearCache();
+    m_fontScale = fontScale;
+  }
   m_scale = scale;
-  m_halfleading = halfleading;
-  m_DPI = DPI;
+  m_DPI = dpi;
   updateDefaultFont();
 }
 

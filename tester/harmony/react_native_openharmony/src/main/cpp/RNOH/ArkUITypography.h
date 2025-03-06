@@ -107,12 +107,23 @@ class ArkUITypography final {
     }
   }
 
+    facebook::react::TextMeasurement getMeasurement(const facebook::react::LayoutConstraints& layoutConstraints) const
+    {
+        // add offset to eliminate gap
+        static const facebook::react::Float OFFSET{0.5f};
+        facebook::react::Size clampedSize = layoutConstraints.clamp({
+            .width = getLongestLineWidth() + OFFSET,
+            .height = getHeight(),
+        });
+        return {clampedSize, getAttachments()};
+    }
+
  private:
   ArkUITypography(
       ArkUI_StyledString* typographyHandler,
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
-       facebook::react::Float maxWidth,
+      facebook::react::Float maximumWidth,
       float scale)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(typographyHandler),
@@ -120,8 +131,17 @@ class ArkUITypography final {
         m_attachmentCount(attachmentCount),
         m_fragmentLengths(std::move(fragmentLengths)),
         m_scale(scale) {
-            OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
-        }
+    facebook::react::Float scaledWidth =
+        maximumWidth * m_scale;
+    if (isnan(scaledWidth) || scaledWidth <= 0) {
+        scaledWidth = std::numeric_limits<decltype(scaledWidth)>::max();
+    }
+    OH_Drawing_TypographyLayout(m_typography.get(), scaledWidth);
+    auto longestLine = OH_Drawing_TypographyGetLongestLine(m_typography.get());
+    if (longestLine < scaledWidth) {
+      OH_Drawing_TypographyLayout(m_typography.get(), longestLine);
+    }
+  }
 
   std::shared_ptr<OH_Drawing_Typography>
           m_typography;
@@ -138,21 +158,13 @@ class ArkUITypographyBuilder final {
       OH_Drawing_TypographyStyle* typographyStyle,
       std::shared_ptr<OH_Drawing_FontCollection> fontCollection,
       float scale,
-      bool halfleading,
-      std::string defaultFontFamilyName)
+      const std::string& defaultFontFamilyName,
+      facebook::react::Float maximumWidth)
       : m_styledString(OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()), OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
-        m_halfleading(halfleading),
         m_defaultFontFamilyName(defaultFontFamilyName),
-        m_fontCollection(fontCollection) {}
-    
-    void setMaximumWidth(facebook::react::Float maximumWidth) {
-        if (!isnan(maximumWidth) && maximumWidth > 0) {
-            m_maximumWidth = maximumWidth;
-        } else {
-            m_maximumWidth = std::numeric_limits<facebook::react::Float>::max();
-        }
-    }
+        m_fontCollection(fontCollection),
+        m_maximumWidth(maximumWidth) {}
 
   void addFragment(
       const facebook::react::AttributedString::Fragment& fragment) {
@@ -168,7 +180,7 @@ class ArkUITypographyBuilder final {
         m_styledString.get(),
         m_attachmentCount,
         m_fragmentLengths,
-         m_maximumWidth,
+        m_maximumWidth,
         m_scale);
   }
 
@@ -183,7 +195,6 @@ class ArkUITypographyBuilder final {
 
  private:
   float m_scale;
-  bool m_halfleading;
   std::string m_defaultFontFamilyName;
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
@@ -198,13 +209,12 @@ class ArkUITypographyBuilder final {
   }
   
     void addTextFragment(
-        const facebook::react::AttributedString::Fragment& fragment) {
+        const facebook::react::AttributedString::Fragment& fragment)
+    {
         std::
         unique_ptr<OH_Drawing_TextStyle, decltype(&OH_Drawing_DestroyTextStyle)>
             textStyle(
                 OH_Drawing_CreateTextStyle(), OH_Drawing_DestroyTextStyle);
-        OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), m_halfleading
-        || !isnan(fragment.textAttributes.lineHeight));
     // fontSize
     auto fontSize = fragment.textAttributes.fontSize;
     if (fontSize <= 0) {
@@ -212,6 +222,11 @@ class ArkUITypographyBuilder final {
       fontSize = 14;
     }
     OH_Drawing_SetTextStyleFontSize(textStyle.get(), fontSize * m_scale);
+
+    // halfLeading
+    if (!isnan(fragment.textAttributes.lineHeight)) {
+        OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), fragment.textAttributes.lineHeight > fontSize);
+    }
 
     // fontStyle
     if (fragment.textAttributes.fontStyle.has_value()) {
