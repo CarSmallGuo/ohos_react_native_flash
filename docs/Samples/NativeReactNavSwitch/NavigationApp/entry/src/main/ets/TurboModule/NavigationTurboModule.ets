@@ -10,9 +10,9 @@ import { NavigationManager } from '../NavigationTool/NavigationManager'
 
 export class NavigationTurboModule extends TurboModule {
 
-  navigatePush(name: string, param: object) {
+  navigatePush(name: string) {
     console.log("NavigationTurboModule navigatePush name: " + name);
-    NavigationManager.getInstance().pushDestinationByName(name, param);
+    NavigationManager.getInstance().pushDestinationByName(name);
   }
 
   navigatePop() {

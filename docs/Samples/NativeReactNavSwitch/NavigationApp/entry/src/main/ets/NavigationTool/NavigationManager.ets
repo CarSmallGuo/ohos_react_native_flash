@@ -21,7 +21,7 @@ export class NavigationManager {
     return this.pathStack;
   }
 
-  pushDestinationByName(name: string, param: Object, animated?: boolean): void {
+  pushDestinationByName(name: string, param?: Object, animated?: boolean): void {
     this.pathStack?.pushDestinationByName(name, param, animated);
   }
 

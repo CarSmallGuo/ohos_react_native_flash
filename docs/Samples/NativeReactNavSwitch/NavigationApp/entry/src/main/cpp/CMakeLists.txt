@@ -14,7 +14,7 @@ add_subdirectory("${RNOH_CPP_DIR}" ./rn)
 
 add_library(rnoh_app SHARED
     "./PackageProvider.cpp"
-    "./TurboModule/NavigationTurboModuleSpec.cpp"
+    "./generated/NavigationTurboModule.cpp"
     "${RNOH_CPP_DIR}/RNOHAppNapiBridge.cpp"
 )
 add_compile_definitions(WITH_HITRACE_SYSTRACE)
