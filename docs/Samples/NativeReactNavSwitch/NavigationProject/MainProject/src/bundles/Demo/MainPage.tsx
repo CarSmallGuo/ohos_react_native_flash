@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { View, Text, Button, StyleSheet } from 'react-native';
-import NavigationTurboModule from '../navigation/NavigationTurboModule';
+import { NavigationTurboModule } from 'react-native-harmony-navigation-package';
 
 // 自定义导航头
 const CustomHeader = ({ title }) => {
@@ -21,7 +21,7 @@ const CustomHeader = ({ title }) => {
 // React Native页面B
 const PageB = () => {
   const handleNavigationPush = () => {
-    NavigationTurboModule.navigatePush("NativePageC", "NativePageC param");
+    NavigationTurboModule.navigatePush("NativePageC");
   };
 
   const handleNavgationPop = () => {
