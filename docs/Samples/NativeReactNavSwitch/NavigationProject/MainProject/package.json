@@ -10,7 +10,7 @@
     "start": "react-native start",
     "test": "jest",
     "dev": "npm run codegen && react-native bundle-harmony --dev false --entry-file ./src/bundles/Demo/index.js    --bundle-output ../../NavigationApp/entry/src/main/resources/rawfile/bundle.harmony.js     --config ./demo.config.js    --assets-dest ../../NavigationApp/entry/src/main/resources/rawfile",
-    "codegen": "react-native codegen-harmony --cpp-output-path ../../NavigationApp/entry/src/main/cpp/generated --rnoh-module-path ../../NavigationApp/entry/oh_modules/@rnoh/react-native-openharmony",
+    "codegen": "react-native codegen-harmony --no-safety-check --cpp-output-path ../../NavigationApp/entry/src/main/cpp/generated --rnoh-module-path ../../NavigationApp/entry/oh_modules/@rnoh/react-native-openharmony",
     "install:react_native_harmony_navigation_package": "npm i ../react-native-harmony-navigation-package/react-native-harmony-navigation-package-1.0.0.tgz",
     "pack_react_native_harmony_navigation_package": "cd ../react-native-harmony-navigation-package && npm pack && cd ../MainProject"
   },
