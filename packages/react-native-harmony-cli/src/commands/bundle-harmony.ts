@@ -10,14 +10,14 @@ import { getAssetDestRelativePath } from '../assetResolver';
 import { execSync } from 'child_process';
 import { Logger } from '../io';
 import { DescriptiveError } from '../core';
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 
 type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
 
 const HERMESC_BIN_PATH = {
-  darwin: 'osx-bin/hermesc',
-  linux: 'linux64-bin/hermesc',
-  win32: 'win64-bin/hermesc.exe',
+  darwin: `osx-bin${pathUtils.sep}hermesc`,
+  linux: `linux64-bin${pathUtils.sep}hermesc`,
+  win32: `win64-bin${pathUtils.sep}hermesc.exe`,
 };
 const HERMESC_PATH_PREFIX = './node_modules/react-native/sdks/hermesc/';
 const HARMONY_RESOURCE_PATH = './harmony/entry/src/main/resources/rawfile';
