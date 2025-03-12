@@ -10,6 +10,7 @@ import { getAssetDestRelativePath } from '../assetResolver';
 import { execSync } from 'child_process';
 import { Logger } from '../io';
 import { DescriptiveError } from '../core';
+import { randomUUID } from 'crypto';
 
 type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
 
@@ -177,7 +178,7 @@ async function saveHbcBundle(
       ],
     });
   }
-  const tmpBundlePath = `${os.tmpdir()}/bundle.harmony.js`;
+  const tmpBundlePath = `${os.tmpdir()}/b-${randomUUID()}.harmony.js`;
   await fse.writeFile(tmpBundlePath, bundleCode);
   const hbcFilePath = bundleOutput.endsWith('.hbc')
     ? bundleOutput
