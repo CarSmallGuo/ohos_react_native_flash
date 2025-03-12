@@ -1,5 +1,6 @@
 import { Command } from './types';
 import fs from 'fs';
+import os from 'os';
 import fse from 'fs-extra';
 import Metro from 'metro';
 import { RunBuildOptions as BuildOptions } from 'metro';
@@ -12,16 +13,15 @@ import { DescriptiveError } from '../core';
 
 type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
 
-const HERMESC_BIN_DIR = {
-  darwin: 'osx-bin',
-  linux: 'linux64-bin',
-  win32: 'win64-bin',
+const HERMESC_BIN_PATH = {
+  darwin: 'osx-bin/hermesc',
+  linux: 'linux64-bin/hermesc',
+  win32: 'win64-bin/hermesc.exe',
 };
 const HERMESC_PATH_PREFIX = './node_modules/react-native/sdks/hermesc/';
 const HARMONY_RESOURCE_PATH = './harmony/entry/src/main/resources/rawfile';
 const ASSETS_DEFAULT_DEST_PATH =
   './harmony/entry/src/main/resources/rawfile/assets';
-const TMP_BUNDLE_PATH = '/tmp/bundle.harmony.js';
 
 type AssetData = Metro.AssetData;
 type Bundle = { code: string; map: string };
@@ -166,8 +166,7 @@ async function saveHbcBundle(
   }
   const resolvedHermescPath = pathUtils.resolve(
     hermescPath,
-    HERMESC_BIN_DIR[process.platform as OSType],
-    'hermesc'
+    HERMESC_BIN_PATH[process.platform as OSType]
   );
 
   if (!fs.existsSync(resolvedHermescPath)) {
@@ -178,19 +177,20 @@ async function saveHbcBundle(
       ],
     });
   }
-  await fse.writeFile(TMP_BUNDLE_PATH, bundleCode);
+  const tmpBundlePath = `${os.tmpdir()}/bundle.harmony.js`;
+  await fse.writeFile(tmpBundlePath, bundleCode);
   const hbcFilePath = bundleOutput.endsWith('.hbc')
     ? bundleOutput
     : pathUtils.join(pathUtils.dirname(bundleOutput), 'hermes_bundle.hbc');
   const hermescOptionsString =
     hermescOptions?.map((e) => `-${e}`).join(' ') || '';
   execSync(
-    `${resolvedHermescPath} ${hermescOptionsString} --emit-binary -out ${hbcFilePath} ${TMP_BUNDLE_PATH}`,
+    `${resolvedHermescPath} ${hermescOptionsString} --emit-binary -out ${hbcFilePath} ${tmpBundlePath}`,
     {
       stdio: 'inherit',
     }
   );
-  fs.unlinkSync(TMP_BUNDLE_PATH);
+  fs.unlinkSync(tmpBundlePath);
   logger.info((s) => `Created ${hbcFilePath}`);
 }
 
@@ -311,8 +311,4 @@ function copyFile(
       .pipe(fs.createWriteStream(dest))
       .on('finish', onFinished);
   });
-}
-
-function stringToBoolean(value: string): boolean {
-  return value.toLowerCase() === 'true';
 }
