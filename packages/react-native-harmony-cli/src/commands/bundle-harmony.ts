@@ -1,5 +1,5 @@
 import { Command } from './types';
-import fs from 'fs';
+import fs from 'node:fs';
 import os from 'os';
 import fse from 'fs-extra';
 import Metro from 'metro';
@@ -15,14 +15,19 @@ import { randomUUID } from 'node:crypto';
 type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
 
 const HERMESC_BIN_PATH = {
-  darwin: `osx-bin${pathUtils.sep}hermesc`,
-  linux: `linux64-bin${pathUtils.sep}hermesc`,
-  win32: `win64-bin${pathUtils.sep}hermesc.exe`,
+  darwin: pathUtils.normalize('osx-bin/hermesc'),
+  linux: pathUtils.normalize('linux64-bin/hermesc'),
+  win32: pathUtils.normalize('win64-bin/hermesc.exe'),
 };
-const HERMESC_PATH_PREFIX = './node_modules/react-native/sdks/hermesc/';
-const HARMONY_RESOURCE_PATH = './harmony/entry/src/main/resources/rawfile';
-const ASSETS_DEFAULT_DEST_PATH =
-  './harmony/entry/src/main/resources/rawfile/assets';
+const HERMESC_PATH_PREFIX = pathUtils.normalize(
+  './node_modules/react-native/sdks/hermesc/'
+);
+const HARMONY_RESOURCE_PATH = pathUtils.normalize(
+  './harmony/entry/src/main/resources/rawfile'
+);
+const ASSETS_DEFAULT_DEST_PATH = pathUtils.normalize(
+  './harmony/entry/src/main/resources/rawfile/assets'
+);
 
 type AssetData = Metro.AssetData;
 type Bundle = { code: string; map: string };
@@ -45,25 +50,30 @@ export const commandBundleHarmony: Command = {
       description:
         'Path to the root JS file, either absolute or relative to JS root',
       default: 'index.js',
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--config <path>',
       description: 'Path to the Metro configuration file',
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--bundle-output <path>',
       description: `File name where to store the resulting bundle (default: "${HARMONY_RESOURCE_PATH}/hermes_bundle.hbc" if generating HBC bundle, otherwise "${HARMONY_RESOURCE_PATH}/bundle.harmony.js").`,
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--assets-dest <path>',
       description:
         'Directory name where to store assets referenced in the bundle',
       default: ASSETS_DEFAULT_DEST_PATH,
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--sourcemap-output <path>',
       description:
         'File name where to store the resulting source map, ex. /tmp/groups.map',
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--minify [boolean]',
@@ -75,6 +85,7 @@ export const commandBundleHarmony: Command = {
       description:
         'Path to hermesc directory. hermesc is used only when generating a HBC bundle.',
       default: HERMESC_PATH_PREFIX,
+      parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--hermesc-options <string...>',
@@ -89,8 +100,8 @@ export const commandBundleHarmony: Command = {
       const bundleOutput: string =
         args.bundleOutput ??
         (!args.dev
-          ? `${HARMONY_RESOURCE_PATH}/hermes_bundle.hbc`
-          : `${HARMONY_RESOURCE_PATH}/bundle.harmony.js`);
+          ? `${HARMONY_RESOURCE_PATH}${pathUtils.sep}hermes_bundle.hbc`
+          : `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony.js`);
       const shouldGenerateHbcBundle = bundleOutput
         .toLowerCase()
         .endsWith('hbc');
@@ -178,7 +189,8 @@ async function saveHbcBundle(
       ],
     });
   }
-  const tmpBundlePath = `${os.tmpdir()}/b-${randomUUID()}.harmony.js`;
+
+  const tmpBundlePath = `${os.tmpdir()}${pathUtils.sep}b-${randomUUID()}.harmony.js`;
   await fse.writeFile(tmpBundlePath, bundleCode);
   const hbcFilePath = bundleOutput.endsWith('.hbc')
     ? bundleOutput
