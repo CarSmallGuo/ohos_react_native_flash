@@ -177,7 +177,7 @@ async function saveHbcBundle(
       ],
     });
   }
-  const tmpBundlePath = `${os.tmpdir()}/bundle.harmony.js`;
+  // const tmpBundlePath = `${os.tmpdir()}/bundle.harmony.js`;
   await fse.writeFile(tmpBundlePath, bundleCode);
   const hbcFilePath = bundleOutput.endsWith('.hbc')
     ? bundleOutput
