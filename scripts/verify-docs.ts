@@ -1,14 +1,16 @@
-const { exec } = require("child_process");
-const { glob } = require("glob");
+import { exec } from "child_process";
+import { glob } from "glob";
 
-async function runMarkdownLinkCheck(filePath) {
+async function runMarkdownLinkCheck(filePath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     exec(`npx markdown-link-check ${filePath}`, (error, stdout, stderr) => {
-      if (stderr) {
-        console.error(`In ${filePath}:`, stderr);
+      if (error) {
         return reject(error);
       }
-      resolve(stdout);
+      if (stderr) {
+        return reject(stdout);
+      }
+      resolve();
     });
   });
 }
@@ -24,7 +26,8 @@ async function runMarkdownLinkCheck(filePath) {
 
     console.log("👌 All checks completed");
   } catch (error) {
-    console.error("☹️ Error occurred during the link verification process.");
+    console.error("☹️  Error occurred during the link verification process");
+    console.error(error);
     process.exit(1);
   }
 })();

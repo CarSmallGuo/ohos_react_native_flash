@@ -15,7 +15,7 @@
     "test:ecosystem": "pnpm run --filter ./packages/tester-ecosystem test",
     "verify": "concurrently --kill-others-on-fail -n 'verify-packages,verify-docs' -c 'green,blue' \"pnpm run _verify:packages\" \"pnpm run _verify:docs\"",
     "gen:changelog": "ts-node ./scripts/generate-changelog.js",
-    "_verify:docs": "node ./scripts/verify-docs.js",
+    "_verify:docs": "ts-node ./scripts/verify-docs.ts",
     "_verify:packages": "pnpm run --recursive --parallel verify"
   },
   "devDependencies": {
