@@ -1,38 +1,36 @@
 <!-- Please remove all comments before submitting to avoid them being included in merge commit message -->
+## Why are these changes being made?
 
-# Description
-<!--
-What's this pr for, eg:
-Implements metro remote debugging within lan
--->
 
-# Changelog
-<!--
-This section is supposed to go into the changelog section of the release note.
-Thus only list changes that are visible to downstream users, don't list internal changes.
-Each line should start with
-- [added]
-- [fixed]
-- [deprecated]
-- [removed]
+## Changelog
+<!-- List user-visible changes in a concise manner. Use one of the following verbs in past tense:
+- added
+- fixed
+- deprecated
+- removed
+- optimized
+Include [breaking] prefix for breaking changes -->
 
-eg:
-- [added] Add inverted property support for FlatList
--->
+## Test Plan
 
-# Test Plan
-<!-- 
-How to test changes in this pr. eg:
-1. Open tester project
-2. run `npm start`
-...
--->
 
-# Checklist
-<!--
-Please check the following and mark [x] for completed checks. eg:
-- [x] 不涉及非兼容性变更；若涉及，已通过相应评审。
--->
-- [ ] No breaking change to downstream developer experience or the breaking change has been reviewed and approved
-- [ ] Performance didn't deteriorate
-- [ ] Pre-push hook succeeded
+## Contributor Checklist
+- [ ] `pnpm verify` command didn't fail
+- [ ] No automatic test fails on `CONCURRENT TESTER` page in the tester app
+- [ ] No automatic test fails on `SEQUENTIAL TESTER` page in the tester app
+- [ ] If MR includes a breaking change, requested MR from a Huawei reviewer
+
+## Reviewer Checklist
+<!-- Based on: https://google.github.io/eng-practices/review/reviewer/looking-for.html#summary -->
+- [ ] The code doesn't degrade system health
+- [ ] The code is well-designed.
+- [ ] The functionality is good for the users of the code.
+- [ ] Any parallel programming is done safely.
+- [ ] The code isn’t more complex than it needs to be.
+- [ ] The developer isn’t implementing things they might need in the future but don’t know they need now.
+- [ ] Code has appropriate tests.
+- [ ] Tests are well-designed.
+- [ ] The developer used clear names for everything.
+- [ ] Comments are clear and useful, and mostly explain why instead of what.
+- [ ] Code is appropriately documented (MR description or docs).
+- [ ] The code conforms to our style guides.
