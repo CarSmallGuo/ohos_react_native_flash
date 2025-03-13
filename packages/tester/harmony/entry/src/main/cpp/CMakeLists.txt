@@ -17,6 +17,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
 
 # RNOH_BEGIN: manual_package_linking_1
 add_subdirectory("../../../../sample_package/src/main/cpp" ./sample-package)
+add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-svg/src/main/cpp" ./svg)
 # RNOH_END: manual_package_linking_1
 
 file(GLOB GENERATED_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp") # this line is needed by codegen v1
@@ -31,4 +32,5 @@ autolink_libraries(rnoh_app)
 
 # RNOH_BEGIN: manual_package_linking_2
 target_link_libraries(rnoh_app PUBLIC rnoh__react_native_harmony_sample_package)
+target_link_libraries(rnoh_app PUBLIC rnoh_svg)
 # RNOH_END: manual_package_linking_2

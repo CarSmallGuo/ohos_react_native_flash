@@ -3,6 +3,7 @@
 #include "RNOHPackagesFactory.h"
 #include "ReactNativeHarmonySamplePackagePackage.h"
 #include "generated/RNOHGeneratedPackage.h"
+#include "SVGPackage.h"
 
 using namespace rnoh;
 
@@ -15,5 +16,6 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(
       std::make_shared<CodegenLibSamplePackage>(ctx)); // manual linking
   packages.push_back(std::make_shared<ReactNativeHarmonySamplePackagePackage>(
       ctx)); // comment this line out when testing autolinking
+  packages.push_back(std::make_shared<SVGPackage>(ctx));
   return packages;
 }
