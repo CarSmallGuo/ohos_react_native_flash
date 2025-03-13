@@ -5,9 +5,14 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
+#ifndef AppDelegate_h
+#define AppDelegate_h
+
 #import <RCTAppDelegate.h>
 #import <UIKit/UIKit.h>
 
 @interface AppDelegate : RCTAppDelegate
 
 @end
+
+#endif /* AppDelegate_h */
