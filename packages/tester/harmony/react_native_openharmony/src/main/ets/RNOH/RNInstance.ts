@@ -73,6 +73,7 @@ export type LifecycleEventArgsByEventName = {
   ];
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
+  WINDOW_RECT_DRAG: [isWindowRectDrag: boolean];
 };
 
 export type StageChangeEventArgsByEventName = {
@@ -938,6 +939,10 @@ export class RNInstanceImpl implements RNInstance {
     ...args: Parameters<UIAbility['onConfigurationUpdate']>
   ) {
     this.lifecycleEventEmitter.emit('CONFIGURATION_UPDATE', ...args);
+  }
+
+  public onWindowReactChange(isWindowRectDrag: boolean) {
+    this.lifecycleEventEmitter.emit("WINDOW_RECT_DRAG", isWindowRectDrag);
   }
 
   public onWindowSizeChange(windowSize: window.Size) {
