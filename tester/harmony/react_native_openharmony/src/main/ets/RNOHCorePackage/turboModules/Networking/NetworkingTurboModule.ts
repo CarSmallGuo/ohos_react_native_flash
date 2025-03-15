@@ -190,7 +190,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
   private isEncodedURI(str: string): boolean {
     try {
-      const decodedStr = decodeURI(str);
+      let decodedStr = decodeURI(str);
       if (decodedStr === str) {
         decodedStr = decodeURIComponent(str);
       }
