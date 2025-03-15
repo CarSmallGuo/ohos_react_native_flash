@@ -191,6 +191,9 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   private isEncodedURI(str: string): boolean {
     try {
       const decodedStr = decodeURI(str);
+      if (decodedStr === str) {
+        decodedStr = decodeURIComponent(str);
+      }
       return decodedStr !== str;
     } catch (e) {
       return false;
@@ -201,7 +204,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     if (this.isEncodedURI(str)) {
       return str;
     }
-    return str.replace(/[\u4e00-\u9fa5]/g, (char) => encodeURIComponent(char));
+    return encodeURI(str);
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
