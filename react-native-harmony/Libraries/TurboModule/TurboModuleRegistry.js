@@ -35,7 +35,13 @@ function requireModule<T: TurboModule>(name: string): ?T {
     if (module !== null && !isEmptyObject(module)) {
       const keys = Reflect.ownKeys(module);
       const newObj = {};
-      keys.forEach(key => newObj[key] = module[key])
+      keys.forEach(key => {
+        if (key === "getConstants") {
+          let kv = module.getConstants();
+          Object.assign(newObj, kv);
+        }
+        newObj[key] = module[key]
+      })
       return newObj;
     }
     return module;
