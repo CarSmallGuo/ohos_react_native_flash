@@ -55,34 +55,21 @@ export async function findChangedCppFiles(): Promise<Set<string>> {
   return changedFiles;
 }
 
-async function findFirstFile(
-  directory: string,
-  filename: string,
-): Promise<string | null> {
-  try {
-    const files = await glob(`${directory}/**/${filename}`, {nodir: true});
-    return files.length > 0 ? files[0] : null;
-  } catch (err) {
-    console.error(`Error searching for ${filename}: ${err}`);
-    return null;
-  }
-}
-
 async function getClangFormatPath(): Promise<string> {
   const sdkHome = process.env.DEVECO_SDK_HOME;
   if (!sdkHome) {
     console.error('DEVECO_SDK_HOME environment variable is not set');
     process.exit(1);
   }
-  const clangFormatPath = await findFirstFile(
-    pathUtils.join(sdkHome, '..'),
-    'clang-format',
+  const clangFormatPathCandidates = await glob(
+    `${pathUtils.join(sdkHome, '..')}/**/clang-format${process.platform === 'win32' ? '.exe' : ''}`,
+    {nodir: true},
   );
-  if (!clangFormatPath) {
+  if (clangFormatPathCandidates.length === 0) {
     console.error('clang-format not found in DEVECO_SDK_HOME');
     process.exit(1);
   }
-  return clangFormatPath;
+  return clangFormatPathCandidates[0];
 }
 
 function stringifyFilePaths(changedFiles: Set<string>): string {
