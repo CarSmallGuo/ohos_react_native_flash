@@ -153,6 +153,8 @@ export function TextTest() {
         }}
         assert={({expect, state}) => {
           expect(state.layout).to.have.all.keys('x', 'y', 'width', 'height');
+          expect(state.layout.width).to.be.greaterThan(0);
+          expect(state.layout.height).to.be.greaterThan(0);
         }}
       />
       <TestCase.Example itShould="display text with a selection color of Indian Red">

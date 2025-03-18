@@ -227,7 +227,6 @@ export const ImageTest = () => {
       <TestCase.Automated
         itShould="call onLoadStart"
         initialState={'not called'}
-        tags={['sequential']}
         arrange={({state, setState, done}) => {
           return (
             <View>
@@ -252,7 +251,6 @@ export const ImageTest = () => {
         itShould="call onProgress"
         //TODO: https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1521
         skip={'broken'}
-        tags={['sequential']}
         initialState={'not called'}
         arrange={({state, setState, done}) => {
           return (
@@ -275,7 +273,6 @@ export const ImageTest = () => {
       />
       <TestCase.Automated
         itShould="call onLoad"
-        tags={['sequential']}
         initialState={{}}
         arrange={({setState, state, done}) => {
           return (
@@ -298,7 +295,6 @@ export const ImageTest = () => {
       />
       <TestCase.Automated
         itShould="call onLoadEnd"
-        tags={['sequential']}
         initialState={'not called'}
         arrange={({setState, state, done}) => {
           return (
@@ -321,7 +317,6 @@ export const ImageTest = () => {
       />
       <TestCase.Automated
         itShould="call onError (local)"
-        tags={['sequential']}
         initialState={null}
         arrange={({setState, state, done}) => {
           return (
@@ -344,7 +339,6 @@ export const ImageTest = () => {
       />
       <TestCase.Automated
         itShould="call onError (remote)"
-        tags={['sequential']}
         initialState={null}
         arrange={({setState, state, done}) => {
           return (

@@ -9,16 +9,16 @@ async function wait(ms: number) {
   });
 }
 
-const PRECISION_IN_MS = 100;
+const PRECISION_IN_MS = 25;
 
 export function TimerTest() {
   return (
     <TestSuite name="Timer">
       <TestCase.Logical
-        itShould="take three seconds to finish this test (setTimeout, 3s)"
+        itShould="take one second to finish this test (setTimeout, 1s)"
         tags={['sequential']}
         fn={async ({expect}) => {
-          const waitTimeInMs = 3000;
+          const waitTimeInMs = 1000;
           const time1 = new Date().getTime();
           await wait(waitTimeInMs);
           const time2 = new Date().getTime();
@@ -47,10 +47,9 @@ export function TimerTest() {
         }}
       />
       <TestCase.Logical
-        itShould="take three seconds to finish this test (setInterval)"
+        itShould="take one second to finish this test (setInterval)"
         tags={['sequential']}
         fn={async ({expect}) => {
-          await wait(3000);
           let i = 0;
           const time1 = new Date().getTime();
 
@@ -60,11 +59,11 @@ export function TimerTest() {
                 resolve(null);
               }
               i++;
-            }, 1000);
+            }, 500);
           });
 
           const time2 = new Date().getTime();
-          expect(Math.abs(time2 - time1 - 2000)).to.be.lessThan(
+          expect(Math.abs(time2 - time1 - 1000)).to.be.lessThan(
             PRECISION_IN_MS,
           );
         }}
@@ -76,14 +75,14 @@ export function TimerTest() {
           let finished = 0;
           const timerId = setTimeout(() => {
             finished = 2;
-          }, 1000);
+          }, 500);
 
           setTimeout(() => {
             clearTimeout(timerId);
             finished = 1;
-          }, 500);
+          }, 250);
 
-          await wait(2000);
+          await wait(1000);
           expect(finished).to.be.eq(1);
         }}
       />

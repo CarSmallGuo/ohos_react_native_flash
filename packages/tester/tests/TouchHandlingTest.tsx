@@ -628,7 +628,7 @@ const TouchIssue1 = forwardRef<
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      setNRenders(1);
+      setNRenders(prev => prev + 1);
     }, 2000);
     return () => {
       clearTimeout(timeout);
