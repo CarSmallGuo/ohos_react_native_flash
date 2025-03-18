@@ -118,7 +118,6 @@ export function UIManagerTest() {
       />
       <TestCase.Automated
         itShould="measure the view with respect to the window"
-        tags={['sequential']}
         initialState={{
           measure: {} as {x: number; y: number; width: number; height: number},
           ref: createRef<View>(),
@@ -136,15 +135,17 @@ export function UIManagerTest() {
           );
         }}
         act={({state, setState, done}) => {
-          state.ref.current?.measureInWindow(
-            (x: number, y: number, width: number, height: number) => {
-              setState(prevState => ({
-                ...prevState,
-                measure: {x, y, width, height},
-              }));
-            },
-          );
-          done();
+          setTimeout(() => {
+            state.ref.current?.measureInWindow(
+              (x: number, y: number, width: number, height: number) => {
+                setState(prevState => ({
+                  ...prevState,
+                  measure: {x, y, width, height},
+                }));
+              },
+            );
+            done();
+          }, 1000);
         }}
         assert={({state, expect}) => {
           expect(state.measure.width).to.equal(20);

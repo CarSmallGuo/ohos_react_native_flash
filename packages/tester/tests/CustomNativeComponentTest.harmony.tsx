@@ -146,10 +146,6 @@ function GeneratedCustomComponentTest() {
           itShould="ensure equality between provided and received data"
           initialState={undefined}
           arrange={({setState, done}) => {
-            const setStateWithDone = (state: any) => {
-              setState(state);
-              done();
-            };
             return (
               <Ref<GeneratedSampleComponentArkTSRef>
                 render={ref => (
@@ -167,7 +163,10 @@ function GeneratedCustomComponentTest() {
                       readOnlyArrayTest: ['foo', 'bar'],
                       intEnumTest: 1,
                     }}
-                    onDirectEvent={setStateWithDone}>
+                    onDirectEvent={(state: any) => {
+                      setState(state);
+                      done();
+                    }}>
                     <Effect
                       onMount={() => {
                         setTimeout(() =>
@@ -211,10 +210,6 @@ function GeneratedCustomComponentTest() {
           itShould="receive props and emit them back via event"
           initialState={undefined}
           arrange={({setState, done}) => {
-            const setStateWithDone = (state: any) => {
-              setState(state);
-              done();
-            };
             return (
               <Ref<GeneratedSampleComponentCAPIRef>
                 render={ref => (
@@ -231,7 +226,10 @@ function GeneratedCustomComponentTest() {
                       readOnlyArrayTest: ['foo', 'bar'],
                       objectTest: {foo: {bar: 'baz'}},
                     }}
-                    onDirectEvent={setStateWithDone}>
+                    onDirectEvent={(state: any) => {
+                      setState(state);
+                      done();
+                    }}>
                     <Effect
                       onMount={() => {
                         setTimeout(() =>
@@ -274,10 +272,6 @@ function GeneratedCustomComponentTest() {
           itShould="receive command args and emit them back via event"
           initialState={undefined}
           arrange={({setState, done}) => {
-            const setStateWithDone = (state: any) => {
-              setState(state);
-              done();
-            };
             return (
               <Ref<GeneratedSampleComponentCAPIRef>
                 render={ref => (
@@ -295,7 +289,10 @@ function GeneratedCustomComponentTest() {
                       readOnlyArrayTest: [],
                       objectTest: {foo: {bar: ''}},
                     }}
-                    onReceivedCommandArgs={setStateWithDone}>
+                    onReceivedCommandArgs={(state: any) => {
+                      setState(state);
+                      done();
+                    }}>
                     <Effect
                       onMount={() => {
                         setTimeout(() => {
