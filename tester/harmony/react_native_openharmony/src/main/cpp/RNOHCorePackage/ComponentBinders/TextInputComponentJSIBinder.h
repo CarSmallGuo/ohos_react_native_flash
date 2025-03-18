@@ -41,6 +41,7 @@ class TextInputComponentJSIBinder : public ViewComponentJSIBinder {
     nativeProps.setProperty(rt, "blurOnSubmit", "boolean");
     nativeProps.setProperty(rt, "showSoftInputOnFocus", "boolean");
     nativeProps.setProperty(rt, "textAlignVertical", "string");
+    nativeProps.setProperty(rt, "importantForAutofill", "string");
     return nativeProps;
   };
   facebook::jsi::Object createDirectEventTypes(
