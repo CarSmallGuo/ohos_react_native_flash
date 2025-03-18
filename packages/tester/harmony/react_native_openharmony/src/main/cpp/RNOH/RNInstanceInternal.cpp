@@ -30,6 +30,7 @@
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TurboModuleProvider.h"
 #include "TextMeasurer.h"
+#include "JSVMInstance.h"
 
 namespace rnoh {
 using namespace facebook;
@@ -132,8 +133,10 @@ void RNInstanceInternal::initialize() {
         LOG(ERROR) << "Error raised when executing JS: " << msg.str();
       };
 
-  auto jsRuntime = facebook::react::HermesInstance::createJSRuntime(
-      std::move(reactConfig), nullptr, m_jsQueue, false);
+//  auto jsRuntime = facebook::react::HermesInstance::createJSRuntime(
+//      std::move(reactConfig), nullptr, m_jsQueue, false);
+  auto jsRuntime = jsvm::JSVMInstance::createJSRuntime(
+      std::move(reactConfig), m_jsQueue, false);
 
   // start the inspector
   auto& inspectorFlags = jsinspector_modern::InspectorFlags::getInstance();
