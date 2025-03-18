@@ -4,7 +4,7 @@
 
 # 目录结构
 
-GenerateBundle -- RN 侧工程  
+GenerateBundle -- RN 侧工程
 FrameNodeSampleApp -- 原生工程
 
 # 环境搭建
