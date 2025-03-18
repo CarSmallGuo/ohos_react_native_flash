@@ -27,7 +27,6 @@ export function AnimatedTest() {
           <TestCase.Automated
             itShould="call start callback"
             initialState={-1}
-            tags={['sequential']}
             arrange={({setState, state, done}) => {
               return (
                 <Effect
