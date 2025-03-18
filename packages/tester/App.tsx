@@ -1,5 +1,6 @@
 import React, {useLayoutEffect} from 'react';
 import {
+  Dimensions,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -22,6 +23,16 @@ function App() {
   useLayoutEffect(() => {
     LogBox.ignoreLogs(['Maximum update depth exceeded']);
   }, []);
+
+  return (
+    <View
+      style={{
+        backgroundColor: 'blue',
+        height: '100%',
+        width: '100%',
+      }}
+    />
+  );
 
   return (
     <Environment>

@@ -240,7 +240,7 @@ export struct RNApp {
             initialProps: this.initialProps ?? {},
             appKey: this.appKey,
           },
-        })
+        }).borderWidth(5)
       }
       if (this.rnohCoreContext!.isDebugModeEnabled) {
         RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })

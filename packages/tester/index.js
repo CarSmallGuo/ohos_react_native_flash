@@ -30,6 +30,10 @@ AppRegistry.setWrapperComponentProvider(appParams => {
   );
 });
 
+AppRegistry.setRootViewStyleProvider(() => {
+  return {};
+});
+
 ReactNativeFeatureFlags.shouldEmitW3CPointerEvents = () => true;
 ReactNativeFeatureFlags.shouldPressibilityUseW3CPointerEventsForHover = () =>
   true;

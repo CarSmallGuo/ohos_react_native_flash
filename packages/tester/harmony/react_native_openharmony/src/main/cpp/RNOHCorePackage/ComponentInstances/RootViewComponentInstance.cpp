@@ -66,5 +66,8 @@ void RootViewComponentInstance::onLayoutChanged(
       "height", layoutMetrics.frame.size.height);
   m_deps->arkTSChannel->postMessage(
       "RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED", payload);
+  DLOG(INFO) << "@@@RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED: width: "
+             << layoutMetrics.frame.size.width << "; "
+             << layoutMetrics.frame.size.height;
 }
 } // namespace rnoh
