@@ -40,7 +40,7 @@ export class CustomRNComponentFrameNodeFactory implements FrameNodeFactory {
     const stopTracing = logger.startTracing()
     if (this.componentContext === undefined) {
       this.componentContext = this.getRNComponentContext();
-      logger.fatal("ComponentContext is undefined")
+      logger.fatal(`ComponentContext is undefined for: ${componentName}`)
     }
     const nodeContent = new NodeContent()
     this.componentContext!.__setContentForTag(tag, nodeContent);
