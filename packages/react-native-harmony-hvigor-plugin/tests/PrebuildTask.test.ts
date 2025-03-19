@@ -48,9 +48,8 @@ it('should handle port forwarding, call codegen-harmony, and log progress', () =
   });
 
   const executedCommands = fakeCliExecutor.getCommands();
-  expect(executedCommands[0].split("\"").length).toEqual(3);
   expect(executedCommands[0]).toContain(
-    'rport tcp:8081 tcp:8081'
+    '"/test/path" rport tcp:8081 tcp:8081'
   );
   expect(executedCommands[1]).toBe(
     pathUtils.join('node_modules', '.bin', 'react-native') +
