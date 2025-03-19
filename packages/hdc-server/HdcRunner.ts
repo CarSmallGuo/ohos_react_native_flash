@@ -1,5 +1,6 @@
 import {execSync} from 'node:child_process';
 import {globSync} from 'glob';
+import pathUtils from 'node:path';
 
 export class HdcRunner {
   target: string;
@@ -13,7 +14,8 @@ export class HdcRunner {
       throw new Error('DEVECO_SDK_HOME environment variable is undefined');
     }
 
-    const files = globSync(`${DEVECO_SDK_HOME}/**/hdc`, {nodir: true});
+    const basePath = pathUtils.join(DEVECO_SDK_HOME, '..');
+    const files = globSync(`${basePath}/**/hdc`, {nodir: true});
     if (files.length === 0) {
       throw new Error('hdc not found in DEVECO_SDK_HOME');
     }
