@@ -10,6 +10,7 @@ import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
 import { RNOHError } from "./RNOHError"
+import AbilityConfiguration from '@ohos.app.ability.Configuration';
 
 const defaultDisplayMetrics: DisplayMetrics = {
   windowPhysicalPixels: {
@@ -34,6 +35,7 @@ const defaultDisplayMetrics: DisplayMetrics = {
 export class DisplayMetricsManager {
   private displayMetrics: DisplayMetrics = defaultDisplayMetrics;
   private logger: RNOHLogger
+  private displayId: number | undefined;
 
   constructor(logger: RNOHLogger) {
     this.logger = logger.clone("DisplayMetricsManager");
@@ -45,22 +47,29 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
+  public updateConfiguration(config: AbilityConfiguration.Configuration) {
+    this.displayId = config.displayId;
+    this.displayMetrics.screenPhysicalPixels.fontScale = config.fontSizeScale;
+    this.displayMetrics.windowPhysicalPixels.fontScale = config.fontSizeScale;
+    this.updateDisplayMetrics()
+  }
+
   public updateDisplayMetrics() {
     try {
-      const displayInstance = display.getDefaultDisplaySync();
+      const displayInstance = this.displayId ? display.getDisplayByIdSync(this.displayId) : display.getDefaultDisplaySync();
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
           height: displayInstance.height,
           scale: displayInstance.densityPixels,
-          fontScale: 1,
+          fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         },
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
           scale: displayInstance.densityPixels,
-          fontScale: 1,
+          fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
       };
