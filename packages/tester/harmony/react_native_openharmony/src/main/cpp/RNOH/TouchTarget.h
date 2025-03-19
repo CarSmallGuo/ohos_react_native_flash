@@ -43,6 +43,9 @@ class TouchTarget {
     return false;
   };
   virtual facebook::react::Tag getTouchTargetTag() const = 0;
+  virtual std::string getTouchTargetName() const {
+    return "UNKNOWN";
+  };
   virtual facebook::react::SharedTouchEventEmitter getTouchEventEmitter()
       const = 0;
   /**

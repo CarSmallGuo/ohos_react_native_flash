@@ -34,6 +34,23 @@ void ComponentInstance::removeChild(
       std::find(m_children.begin(), m_children.end(), childComponentInstance);
   if (it != m_children.end()) {
     auto childComponentInstance = std::move(*it);
+
+    auto rnInstance = m_deps->rnInstance.lock();
+    auto rootTag = m_tag;
+    auto tmpWeakParent = this->getParent();
+    auto tmpParent = tmpWeakParent.lock();
+    while (tmpParent != nullptr) {
+      rootTag = tmpParent->getTag();
+      tmpParent = tmpParent->getParent().lock();
+    }
+    auto maybeWeakSurface = rnInstance->getSurfaceByRootTag(rootTag);
+    if (maybeWeakSurface.has_value()) {
+      auto surface = maybeWeakSurface.value().lock();
+      if (surface != nullptr) {
+        surface->cancelTouchTargetEvents(childComponentInstance);
+      }
+    }
+    
     m_children.erase(it);
     onChildRemoved(childComponentInstance);
   }

@@ -42,7 +42,6 @@ auto rnoh::TouchTarget::computeChildPoint(
 
   // add back the offset of the center relative to the origin of the view
   auto localPoint = transformedOffsetFromCenter + center;
-
   return localPoint;
 }
 

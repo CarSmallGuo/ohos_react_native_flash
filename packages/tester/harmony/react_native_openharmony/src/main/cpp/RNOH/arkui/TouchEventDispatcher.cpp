@@ -332,7 +332,7 @@ bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
   }
 
   // emit cancel event
-  DLOG(INFO) << "TOUCH::CANCEL";
+  DLOG(INFO) << "@@TOUCH::CANCEL";
   touchTarget->getTouchEventEmitter()->onTouchCancel(touchCancelEvent);
   return true;
 }
@@ -395,11 +395,11 @@ void TouchEventDispatcher::sendEvent(
         canIgnoreMoveEvent(touchEvent)) {
       continue;
     }
-
+    
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        VLOG(2) << "TOUCH::DOWN";
+        DLOG(INFO) << "@@TOUCH::DOWN: " << eventTarget->getTouchTargetName() << "; " << eventTarget->getTouchTargetTag();
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
@@ -407,12 +407,12 @@ void TouchEventDispatcher::sendEvent(
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        VLOG(2) << "TOUCH::UP";
+        DLOG(INFO) << "@@TOUCH::UP: " << eventTarget->getTouchTargetName() << "; " << eventTarget->getTouchTargetTag();
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-        DLOG(INFO) << "TOUCH::CANCEL";
+        DLOG(INFO) << "@@TOUCH::CANCEL";
         eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
         break;
     }
@@ -429,12 +429,17 @@ void TouchEventDispatcher::cancelActiveTouches() {
     auto touchTarget = touchIdAndTouchTarget->second.lock();
     if (touchTarget) {
       if (m_previousEvent.changedTouches.size() > 0) {
-        DLOG(INFO) << "TOUCH::CANCEL";
+        DLOG(INFO) << "@@TOUCH::CANCEL: " << touchTarget->getTouchTargetTag();
         m_touchTargetByTouchId.erase(touchIdAndTouchTarget->first);
         touchTarget->getTouchEventEmitter()->onTouchCancel(m_previousEvent);
       }
     }
   }
+}
+
+void TouchEventDispatcher::cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
+  auto touchTarget = weakTouchTarget.lock();
+  touchTarget->getTouchEventEmitter()->onTouchCancel(m_previousEvent);
 }
 
 } // namespace rnoh

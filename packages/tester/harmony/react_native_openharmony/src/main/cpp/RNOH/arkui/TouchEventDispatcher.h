@@ -34,6 +34,13 @@ class TouchEventDispatcher {
   void dispatchTouchEvent(
       ArkUI_UIInputEvent* event,
       TouchTarget::Shared const& rootTarget);
+  
+  /**
+   * @internal
+   */
+  void onTargetRemoved(TouchTarget::Shared const& touchTarget) {
+    
+  }
 
   /**
    * @internal
@@ -46,6 +53,11 @@ class TouchEventDispatcher {
    * rnohCoreContext.cancelTouches().
    */
   void cancelActiveTouches();
+  
+  /**
+   * @internal
+   */
+  void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget);
 
  private:
   TouchTarget::Shared registerTargetForTouch(
