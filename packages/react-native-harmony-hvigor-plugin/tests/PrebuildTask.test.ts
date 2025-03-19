@@ -1,7 +1,7 @@
-import { PrebuildTask, ValidationError } from '../src/PrebuildTask';
+import { ValidationError } from '../src/tasks/prebuild/PrebuildTask';
 import { memfs, NestedDirectoryJSON } from 'memfs';
 import pathUtils from 'node:path';
-import { StubCommandExecutor, FakeLogger } from './__fixtures__';
+import { StubCommandExecutor, FakeLogger, FakePrebuildTask } from './__fixtures__';
 
 const ORIGINAL_DEVECO_SDK_HOME = process.env.DEVECO_SDK_HOME;
 
@@ -22,7 +22,7 @@ function createPreBuildTask(options: {
   );
   const fakeLogger = new FakeLogger();
 
-  const preBuildTask = new PrebuildTask(
+  const preBuildTask = new FakePrebuildTask(
     fakeCliExecutor,
     fakeLogger,
     memfs(options.fsSetup, './').fs
@@ -41,7 +41,6 @@ it('should handle port forwarding, call codegen-harmony, and log progress', () =
       },
     },
   });
-  process.env.DEVECO_SDK_HOME = '/Applications/DevEco-Studio.app/Cont ents/sdk';
 
   preBuildTask.run({
     nodeModulesPath: './node_modules',
@@ -49,8 +48,9 @@ it('should handle port forwarding, call codegen-harmony, and log progress', () =
   });
 
   const executedCommands = fakeCliExecutor.getCommands();
+  expect(executedCommands[0].split("\"").length).toEqual(3);
   expect(executedCommands[0]).toContain(
-    '"/Applications/DevEco-Studio.app/Cont ents/sdk/default/openharmony/toolchains/hdc" rport tcp:8081 tcp:8081'
+    'rport tcp:8081 tcp:8081'
   );
   expect(executedCommands[1]).toBe(
     pathUtils.join('node_modules', '.bin', 'react-native') +

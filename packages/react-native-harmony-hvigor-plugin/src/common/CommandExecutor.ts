@@ -1,5 +1,8 @@
-import { execSync, ExecSyncOptionsWithStringEncoding } from "node:child_process";
-import { toKebabCase } from "./utils/kebabCase";
+import {
+  execSync,
+  ExecSyncOptionsWithStringEncoding,
+} from "node:child_process";
+import { toKebabCase } from "../utils/kebabCase";
 
 export class CommandExecutor {
   public run(
