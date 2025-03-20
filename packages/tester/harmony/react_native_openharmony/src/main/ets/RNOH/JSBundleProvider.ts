@@ -12,6 +12,9 @@ import { RNOHLogger } from './RNOHLogger';
 import urlUtils from '@ohos.url';
 import { fetchDataFromUrl } from './HttpRequestHelper';
 import fs from '@ohos.file.fs';
+import { preferences } from '@kit.ArkData';
+import { common } from '@kit.AbilityKit';
+import { RNOHCoreContext } from './RNOHContext';
 
 export interface HotReloadConfig {
   bundleEntry: string,
@@ -129,13 +132,30 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       appKeys)
   }
 
-  constructor(private bundleUrl: string = "http://localhost:8081/index.bundle?platform=harmony&dev=true&minify=false",
+  private uiAbilityContext: common.UIAbilityContext
+  private bundleUrl: string
+
+  constructor(
+    private defaultBundleUrl: string = "http://localhost:8081/index.bundle?platform=harmony&dev=true&minify=false",
     private appKeys: string[] = []) {
     super()
+    this.setUIAbilityContext()
+  }
+
+  public setUIAbilityContext() {
+    const rnohCoreContext: RNOHCoreContext = AppStorage.get("RNOHCoreContext")
+    this.uiAbilityContext = rnohCoreContext.uiAbilityContext
+    this.setBundleUrl()
   }
 
   getAppKeys() {
     return this.appKeys
+  }
+
+  setBundleUrl() {
+    const dataPreferences: preferences.Preferences = preferences.getPreferencesSync(this.uiAbilityContext, { name: 'devSettings' });
+    const address: preferences.ValueType = dataPreferences.getSync('devHostAndPortAddress', '');
+    this.bundleUrl = address.toString() ? `http://${address.toString()}/index.bundle?platform=harmony&dev=true&minify=false` : this.defaultBundleUrl;
   }
 
   getURL() {

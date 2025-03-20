@@ -26,6 +26,7 @@ import { bundleManager } from '@kit.AbilityKit';
 import { EventEmitter } from './EventEmitter';
 import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from './EtsRNOHContext';
+import SettingDialogImpl from './SettingsDialog';
 
 /**
  * This interface allows providing dependencies in any order.
@@ -129,7 +130,7 @@ export class RNInstancesCoordinator {
     // NOTE: only initialize DevMenu in debug mode
     if (envInfo.isDebugModeEnabled) {
       const internalDevMenu =
-        new InternalDevMenu(devToolsController, dependencies.uiAbilityContext, dependencies.logger);
+        new InternalDevMenu(devToolsController, new SettingDialogImpl(), dependencies.uiAbilityContext, dependencies.logger);
       onDestroyCallbacks.push(() => {
         internalDevMenu.onDestroy()
       })
