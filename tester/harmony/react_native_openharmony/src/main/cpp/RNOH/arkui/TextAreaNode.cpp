@@ -255,9 +255,11 @@ void TextAreaNode::SetContextMenuHidden(bool const& hidden) {
 
 void TextAreaNode::setTextContentType(std::string const& textContentType){
    ArkUI_NumberValue type = rnoh::convertContentType(textContentType); 
-    if (type.i32 == -1){
-        return;
-    }
+   if (type.i32 == -1){
+        this->setAutoFill(false); // When the ContentType is set to none, the auto-fill function is disabled
+    }else {
+        this->setAutoFill(true);
+   }
     std::array<ArkUI_NumberValue, 1> value = {type}; 
     ArkUI_AttributeItem item = {value.data(), value.size()};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
