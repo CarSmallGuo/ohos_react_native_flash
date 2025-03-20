@@ -4,6 +4,7 @@
 #include <functional>
 #include <unordered_map>
 #include "RNOH/ArkTSBridge.h"
+#include "RNOH/TouchTarget.h"
 
 namespace rnoh {
 
@@ -14,6 +15,9 @@ using EventArgs = ArkUI_NumberValue[MAX_COMPONENT_EVENT_ARG_NUM];
 class TouchEventHandler {
  public:
   virtual void onTouchEvent(ArkUI_UIInputEvent* event) = 0;
+  virtual void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
+    // TODO: remove this method from this interface
+  }
   virtual ~TouchEventHandler() = default;
 };
 

@@ -436,4 +436,9 @@ void TouchEventDispatcher::cancelActiveTouches() {
   }
 }
 
+void TouchEventDispatcher::cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
+  auto touchTarget = weakTouchTarget.lock();
+  touchTarget->getTouchEventEmitter()->onTouchCancel(m_previousEvent);
+}
+
 } // namespace rnoh

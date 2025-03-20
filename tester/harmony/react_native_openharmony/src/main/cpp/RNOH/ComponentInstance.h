@@ -192,6 +192,10 @@ class ComponentInstance
   }
 
   // TouchTarget implementation
+  std::string getTouchTargetName() const override {
+    return this->getComponentName();
+  }
+
   Tag getTouchTargetTag() const override {
     return getTag();
   }

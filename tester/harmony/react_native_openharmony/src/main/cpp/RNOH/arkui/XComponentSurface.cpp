@@ -93,6 +93,10 @@ class SurfaceTouchEventHandler : public TouchEventHandler,
     m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
   }
 
+  void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
+    m_touchEventDispatcher.cancelTouchTargetEvent(weakTouchTarget);
+  }
+    
   void onMessageReceived(ArkTSMessage const& message) {
     DLOG(INFO) << "onMessageReceived: " << message.name;
     if (message.name == "CANCEL_TOUCHES" &&
@@ -296,4 +300,10 @@ Surface::LayoutContext XComponentSurface::getLayoutContext() {
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
 
+bool XComponentSurface::cancelTouchTargetEvents(TouchTarget::Weak touchTarget) {
+  m_threadGuard.assertThread();
+  m_touchEventHandler->cancelTouchTargetEvent(touchTarget);
+  // TODO: remove hardcoded value
+  return true;
+};
 } // namespace rnoh

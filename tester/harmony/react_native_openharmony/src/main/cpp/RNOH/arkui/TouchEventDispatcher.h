@@ -33,7 +33,19 @@ class TouchEventDispatcher {
    * rnohCoreContext.cancelTouches().
    */
   void cancelActiveTouches();
-
+    
+   /**
+   * @internal
+   */
+  void onTargetRemoved(TouchTarget::Shared const& touchTarget) {
+    
+  }
+  
+   /**
+   * @internal
+   */
+  void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget);
+    
  private:
   TouchTarget::Shared registerTargetForTouch(
       TouchPoint touchPoint,

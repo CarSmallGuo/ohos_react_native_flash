@@ -24,6 +24,7 @@
 #include "RNOH/TurboModuleProvider.h"
 #include "RNOH/UITicker.h"
 #include "RNOH/Assert.h"
+#include "RNOH/TouchTarget.h"
 
 namespace rnoh {
 using MutationsListener = std::function<void(
@@ -49,6 +50,7 @@ class Surface {
   using Weak = std::weak_ptr<Surface>;
 
   virtual LayoutContext getLayoutContext() = 0;
+  virtual bool cancelTouchTargetEvents(TouchTarget::Weak touchTarget) = 0;
 };
 
 class RNInstance {
