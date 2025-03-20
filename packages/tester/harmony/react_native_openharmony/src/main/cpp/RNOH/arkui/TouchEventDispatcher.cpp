@@ -332,7 +332,7 @@ bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
   }
 
   // emit cancel event
-  DLOG(INFO) << "TOUCH::CANCEL";
+  DLOG(INFO) << "@@TOUCH::CANCEL";
   touchTarget->getTouchEventEmitter()->onTouchCancel(touchCancelEvent);
   return true;
 }
@@ -345,6 +345,9 @@ void TouchEventDispatcher::sendEvent(
       touchesByTarget;
 
   for (auto const& touch : changedTouches) {
+    if (action != UI_TOUCH_EVENT_ACTION_MOVE) {
+      LOG(INFO) << "@@touch.identifier=" << touch.identifier;  
+    }
     auto touchTargetIt = m_touchTargetByTouchId.find(touch.identifier);
     if (touchTargetIt == m_touchTargetByTouchId.end()) {
       LOG(ERROR) << "Touch with id " << touch.identifier
@@ -399,7 +402,8 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        VLOG(2) << "TOUCH::DOWN";
+        DLOG(INFO) << "@@TOUCH::DOWN: " << eventTarget->getTouchTargetName()
+                   << "; " << eventTarget->getTouchTargetTag();
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
@@ -407,12 +411,13 @@ void TouchEventDispatcher::sendEvent(
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        VLOG(2) << "TOUCH::UP";
+        DLOG(INFO) << "@@TOUCH::UP: " << eventTarget->getTouchTargetName()
+                   << "; " << eventTarget->getTouchTargetTag() << "ct.size=" << changedTouches.size() << "; ";
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-        DLOG(INFO) << "TOUCH::CANCEL";
+        DLOG(INFO) << "@@TOUCH::CANCEL";
         eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
         break;
     }
@@ -429,10 +434,52 @@ void TouchEventDispatcher::cancelActiveTouches() {
     auto touchTarget = touchIdAndTouchTarget->second.lock();
     if (touchTarget) {
       if (m_previousEvent.changedTouches.size() > 0) {
-        DLOG(INFO) << "TOUCH::CANCEL";
+        DLOG(INFO) << "@@TOUCH::CANCEL: " << touchTarget->getTouchTargetTag();
         m_touchTargetByTouchId.erase(touchIdAndTouchTarget->first);
         touchTarget->getTouchEventEmitter()->onTouchCancel(m_previousEvent);
       }
+    }
+  }
+}
+
+void TouchEventDispatcher::cancelTouchTargetEvent(
+    TouchTarget::Weak weakTouchTarget) {
+  auto touchTargetToCancel = weakTouchTarget.lock();
+  if (touchTargetToCancel == nullptr) {
+    return;
+  }
+  auto touchTargetByTouchId = m_touchTargetByTouchId;
+
+  for (const auto& [touchId, weakActiveTouchTarget] : touchTargetByTouchId) {
+    auto touchCancelEvent = m_previousEvent;
+    touchCancelEvent.targetTouches = {};
+    touchCancelEvent.changedTouches = {};
+    touchCancelEvent.touches = {};
+    auto activeTouchTarget = weakActiveTouchTarget.lock();
+    if (activeTouchTarget == nullptr) {
+      continue;
+    }
+    for (auto touch : m_previousEvent.touches) {
+      if (touch.target != touchTargetToCancel->getTouchTargetTag() ||
+          touch.identifier != touchId) {
+        continue;
+      }
+
+      auto newTouch = touch;
+      newTouch.timestamp = newTouch.timestamp + 1;
+      newTouch.identifier = touchId;
+      touchCancelEvent.changedTouches.insert(newTouch);
+    }
+    if (touchTargetToCancel->getTouchTargetTag() ==
+        activeTouchTarget->getTouchTargetTag()) {
+      m_touchTargetByTouchId.erase(touchId);
+
+      DLOG(INFO) << "@@@TOUCH::CANCEL: "
+                 << activeTouchTarget->getTouchTargetTag()
+                 << "; ct.size=" << touchCancelEvent.changedTouches.size()
+                 << "; touchId=" << touchId;
+      touchTargetToCancel->getTouchEventEmitter()->onTouchCancel(
+          touchCancelEvent);
     }
   }
 }

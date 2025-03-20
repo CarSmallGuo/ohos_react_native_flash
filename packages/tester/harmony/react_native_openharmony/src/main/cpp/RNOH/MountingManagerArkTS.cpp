@@ -14,7 +14,8 @@ namespace rnoh {
 
 using namespace facebook;
 
-void MountingManagerArkTS::willMount(MutationList const& mutations) {}
+void MountingManagerArkTS::willMount(MutationList const& mutations) {
+}
 
 void MountingManagerArkTS::doMount(MutationList const& mutations) {
   for (auto& mutation : mutations) {

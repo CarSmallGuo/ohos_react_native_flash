@@ -27,6 +27,7 @@ TextComponentInstance::TextComponentInstance(Context context)
 
 TextComponentInstance::~TextComponentInstance() {
   this->disposeTextStorage();
+  
 }
 
 void TextComponentInstance::onChildInserted(

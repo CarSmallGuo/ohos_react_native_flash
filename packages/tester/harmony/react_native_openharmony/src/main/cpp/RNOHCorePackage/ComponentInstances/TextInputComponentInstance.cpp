@@ -23,7 +23,8 @@ namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {}
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {
+      }
 
 void TextInputComponentInstance::onChange(std::string text) {
   m_content = std::move(text);
@@ -278,21 +279,21 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setPlaceholderColor(props->placeholderTextColor);
     }
   }
-  if (props->rawProps.count("focusable") > 0) {
-    if (m_props->rawProps.count("focusable") == 0 ||
-        props->rawProps["focusable"].asBool() !=
-            m_props->rawProps["focusable"].asBool()) {
-      m_textAreaNode.setFocusable(props->rawProps["focusable"].asBool());
-      m_textInputNode.setFocusable(props->rawProps["focusable"].asBool());
-    }
-  }
+//  if (props->rawProps.count("focusable") > 0) {
+//    if (m_props->rawProps.count("focusable") == 0 ||
+//        props->rawProps["focusable"].asBool() !=
+//            m_props->rawProps["focusable"].asBool()) {
+//      m_textAreaNode.setFocusable(props->rawProps["focusable"].asBool());
+//      m_textInputNode.setFocusable(props->rawProps["focusable"].asBool());
+//    }
+//  }
   m_textAreaNode.setId(getIdFromProps(props));
   m_textInputNode.setId(getIdFromProps(props));
 
-  if (props->autoFocus != m_props->autoFocus) {
-    m_textAreaNode.setAutoFocus(props->autoFocus);
-    m_textInputNode.setAutoFocus(props->autoFocus);
-  }
+//  if (props->autoFocus != m_props->autoFocus) {
+//    m_textAreaNode.setAutoFocus(props->autoFocus);
+//    m_textInputNode.setAutoFocus(props->autoFocus);
+//  }
   if (*(props->selectionColor) != *(m_props->selectionColor)) {
     if (props->selectionColor) {
       m_textInputNode.setSelectedBackgroundColor(props->selectionColor);
@@ -363,12 +364,12 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setInputFilter(".*");
     m_textAreaNode.setInputFilter(".*");
   }
-  if (!m_props ||
-      props->traits.showSoftInputOnFocus !=
-          m_props->traits.showSoftInputOnFocus) {
-    m_textAreaNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
-    m_textInputNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
-  }
+//  if (!m_props ||
+//      props->traits.showSoftInputOnFocus !=
+//          m_props->traits.showSoftInputOnFocus) {
+//    m_textAreaNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
+//    m_textInputNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
+//  }
   if (!m_props ||
       *(props->underlineColorAndroid) != *(m_props->underlineColorAndroid)) {
     m_textInputNode.setUnderlineColor(props->underlineColorAndroid);
@@ -441,6 +442,7 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
 void TextInputComponentInstance::onCommandReceived(
     std::string const& commandName,
     folly::dynamic const& args) {
+      LOG(INFO) << "@@@@@@@@@@@@command" << commandName;
   if (commandName == "focus") {
     focus();
     if (m_selectionStart >= 0 && m_selectionEnd >= 0) {
