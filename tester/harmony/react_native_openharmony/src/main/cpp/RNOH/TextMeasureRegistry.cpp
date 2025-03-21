@@ -21,7 +21,7 @@ TextMeasureRegistry& TextMeasureRegistry::getTextMeasureRegistry() {
 
 void TextMeasureRegistry::setTextMeasureInfo(const std::string& key, std::shared_ptr<TextMeasureInfo> measureInfo, facebook::react::TextMeasureCacheKey& cacheKey) {
   std::lock_guard<std::mutex> lock(m_mutex);
-  m_textMeasureInfoCache.emplace(cacheKey, measureInfo);
+  m_textMeasureInfoCache.set({cacheKey.attributedString, cacheKey.paragraphAttributes, cacheKey.layoutConstraints}, measureInfo);
   m_keyToMeasureInfo.erase(key);
   m_keyToCacheKey.erase(key);
   m_keyToMeasureInfo.emplace(key, measureInfo);
@@ -42,7 +42,7 @@ std::optional<std::shared_ptr<TextMeasureInfo>> TextMeasureRegistry::getTextMeas
 {
   std::lock_guard<std::mutex> lock(m_mutex);
   std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = std::nullopt;
-  auto itor = m_textMeasureInfoCache.find(cacheKey);
+  auto itor = m_textMeasureInfoCache.find({cacheKey.attributedString, cacheKey.paragraphAttributes, cacheKey.layoutConstraints});
   if (itor != m_textMeasureInfoCache.end()) {
     if (scale == itor->second->builder.getScale()) {
         measureInfo = itor->second;

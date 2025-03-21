@@ -20,6 +20,47 @@
 #include <arkui/styled_string.h>
 #include <mutex>
 
+namespace rnoh {
+
+class TextMeasureCacheKey final {
+ public:
+  facebook::react::AttributedString attributedString{};
+  facebook::react::ParagraphAttributes paragraphAttributes{};
+  facebook::react::LayoutConstraints layoutConstraints{};
+};
+
+inline bool operator==(
+    TextMeasureCacheKey const &lhs,
+    TextMeasureCacheKey const &rhs) {
+  return lhs.attributedString == rhs.attributedString &&
+      lhs.paragraphAttributes == rhs.paragraphAttributes &&
+      lhs.layoutConstraints == rhs.layoutConstraints;
+}
+
+inline bool operator!=(
+    TextMeasureCacheKey const &lhs,
+    TextMeasureCacheKey const &rhs) {
+  return !(lhs == rhs);
+}
+
+
+} // namespace rnoh
+
+namespace std {
+
+template <>
+struct hash<rnoh::TextMeasureCacheKey> {
+  size_t operator()(rnoh::TextMeasureCacheKey const &key) const {
+    return folly::hash::hash_combine(
+        0,
+        key.attributedString,
+        key.paragraphAttributes,
+        key.layoutConstraints);
+  }
+};
+
+} // namespace std
+
 struct TextMeasureInfo {
   TextMeasureInfo();
   TextMeasureInfo(rnoh::ArkUITypographyBuilder builder,
@@ -46,7 +87,7 @@ public:
 
   std::unordered_map<std::string, std::shared_ptr<TextMeasureInfo>> m_keyToMeasureInfo; // saved which measureInfo using by key
 
-  mutable std::unordered_map<facebook::react::TextMeasureCacheKey, std::shared_ptr<TextMeasureInfo>>
+  mutable folly::EvictingCacheMap<rnoh::TextMeasureCacheKey, std::shared_ptr<TextMeasureInfo>>
     m_textMeasureInfoCache{facebook::react::kSimpleThreadSafeCacheSizeCap}; // cached all measure result
   std::mutex m_mutex;
 };

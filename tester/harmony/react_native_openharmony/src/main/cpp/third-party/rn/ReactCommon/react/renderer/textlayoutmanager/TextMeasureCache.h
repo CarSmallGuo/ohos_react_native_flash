@@ -117,32 +117,17 @@ inline size_t textAttributesHashLayoutWise(
   // `areTextAttributesEquivalentLayoutWise` mentions.
   return folly::hash::hash_combine(
       0,
-      textAttributes.foregroundColor,
-      textAttributes.backgroundColor,
-      textAttributes.fontSize,
-      textAttributes.opacity,
-      textAttributes.fontSizeMultiplier,
       textAttributes.fontFamily,
+      textAttributes.fontSize,
+      textAttributes.fontSizeMultiplier,
       textAttributes.fontWeight,
       textAttributes.fontStyle,
       textAttributes.fontVariant,
       textAttributes.allowFontScaling,
       textAttributes.dynamicTypeRamp,
-      textAttributes.alignment,
-      textAttributes.baseWritingDirection,
-      textAttributes.lineBreakStrategy,
       textAttributes.letterSpacing,
-      textAttributes.textDecorationColor,
-      textAttributes.textDecorationLineType,
-      textAttributes.textDecorationStyle,
-      textAttributes.textShadowOffset,
-      textAttributes.textShadowColor,
-      textAttributes.textShadowRadius,
-      textAttributes.isHighlighted,
-      textAttributes.layoutDirection,
-      textAttributes.accessibilityRole,
-      textAttributes.textTransform
-      );
+      textAttributes.lineHeight,
+      textAttributes.alignment);
 }
 
 inline bool areAttributedStringFragmentsEquivalentLayoutWise(
