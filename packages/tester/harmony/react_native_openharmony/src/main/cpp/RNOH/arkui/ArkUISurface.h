@@ -86,6 +86,7 @@ class ArkUISurface : public Surface,
   void stop(std::function<void()> onStop);
   void setDisplayMode(facebook::react::DisplayMode displayMode);
   Surface::LayoutContext getLayoutContext() override;
+  bool cancelTouchTargetEvents(TouchTarget::Weak touchTarget) override;
 
  private:
   facebook::react::SurfaceId m_surfaceId;

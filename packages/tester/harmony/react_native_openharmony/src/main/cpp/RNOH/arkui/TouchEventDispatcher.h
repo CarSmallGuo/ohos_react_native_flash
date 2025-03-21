@@ -46,6 +46,11 @@ class TouchEventDispatcher {
    * rnohCoreContext.cancelTouches().
    */
   void cancelActiveTouches();
+  
+  /**
+   * @internal
+   */
+  void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget);
 
  private:
   TouchTarget::Shared registerTargetForTouch(

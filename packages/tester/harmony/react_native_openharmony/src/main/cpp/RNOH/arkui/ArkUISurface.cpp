@@ -69,6 +69,10 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
             .c_str());
     m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
   }
+  
+  void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
+    m_touchEventDispatcher.cancelTouchTargetEvent(weakTouchTarget);
+  }
 
   void onMessageReceived(ArkTSMessage const& message) override {
     LOG(INFO) << "onMessageReceived: " << message.name;
@@ -280,4 +284,11 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
   m_threadGuard.assertThread();
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
+
+bool ArkUISurface::cancelTouchTargetEvents(TouchTarget::Weak touchTarget) {
+  m_threadGuard.assertThread();
+  m_touchEventHandler->cancelTouchTargetEvent(touchTarget);
+  // TODO: remove hardcoded value
+  return true;
+};
 } // namespace rnoh
