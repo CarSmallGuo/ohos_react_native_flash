@@ -52,7 +52,7 @@ CustomNode::CustomNode()
   /**
    * This is for 2in1 CustomNode focusing problem, we want to mark 
    * custom node focusable, so that when using keyboard tab to switch
-   * focus between element, we want CutomNode to be focusable. 
+   * focus between element, we want CustomNode to be focusable. 
    */
   ArkUI_NumberValue focusValue[] = {{.i32 = 1}};
   ArkUI_AttributeItem focusItem = {.value = focusValue, .size = 1};
