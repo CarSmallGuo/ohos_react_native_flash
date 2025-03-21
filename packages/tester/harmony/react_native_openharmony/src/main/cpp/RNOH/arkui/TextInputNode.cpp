@@ -21,6 +21,13 @@ static constexpr std::array TEXT_INPUT_NODE_EVENT_TYPES = {
     NODE_TEXT_INPUT_ON_CONTENT_SCROLL,
     NODE_TEXT_INPUT_ON_CONTENT_SIZE_CHANGE};
 
+
+/**
+ * TextInput_TextContentType is defined to replace 
+ * ArkUI_TextInputContentType. Directly using enum from IDE SDK may raise
+ * compiling error when developer use lower IDE SDK version that does not
+ * contain new supported type. 
+ */
 typedef enum {
   USER_NAME,
   PASSWORD,
