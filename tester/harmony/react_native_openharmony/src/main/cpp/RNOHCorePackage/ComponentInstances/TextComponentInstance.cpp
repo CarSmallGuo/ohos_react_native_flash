@@ -384,9 +384,12 @@ void TextComponentInstance::updateFragmentTouchTargets(
   auto height = m_layoutMetrics.frame.size.height;
   auto maxWidth = width - left - right;
   Size size = {maxWidth, height};
+  auto attributedString = newState.attributedString;
+  auto paragraphAttributes = m_props->paragraphAttributes;
+  textMeasurer->dealTextCase(attributedString, paragraphAttributes);
   auto typography = textMeasurer->measureTypography(
-      newState.attributedString,
-      m_props->paragraphAttributes,
+      attributedString,
+      paragraphAttributes,
       {size, size}).build();
   auto rects = typography.getRectsForFragments({left, top});
 
