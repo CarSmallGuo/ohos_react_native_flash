@@ -96,7 +96,7 @@ export class Driver {
     offset?: Offset;
   }): Promise<void> {
     await this.measureAndPerformAction(
-      (x, y) => this.hdcClient.uiTest().uiInput().click(x, y),
+      async (x, y) => await this.hdcClient.uiTest().uiInput().click(x, y),
       ref,
       offset,
     );
@@ -110,7 +110,7 @@ export class Driver {
     offset?: Offset;
   }): Promise<void> {
     await this.measureAndPerformAction(
-      (x, y) => this.hdcClient.uiTest().uiInput().doubleClick(x, y),
+      async (x, y) => await this.hdcClient.uiTest().uiInput().doubleClick(x, y),
       ref,
       offset,
     );
@@ -124,7 +124,7 @@ export class Driver {
     offset?: Offset;
   }): Promise<void> {
     await this.measureAndPerformAction(
-      (x, y) => this.hdcClient.uiTest().uiInput().longclick(x, y),
+      async (x, y) => await this.hdcClient.uiTest().uiInput().longclick(x, y),
       ref,
       offset,
     );
