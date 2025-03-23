@@ -130,6 +130,34 @@ export class Driver {
     );
   }
 
+  keyEvent() {
+    const keyEventInstance = this.hdcClient.uiTest().uiInput().keyEvent(); // Create keyEvent instance once
+
+    const keyEventChain = {
+      back: () => {
+        keyEventInstance.back();
+        return keyEventChain;
+      },
+      home: () => {
+        keyEventInstance.home();
+        return keyEventChain;
+      },
+      power: () => {
+        keyEventInstance.power();
+        return keyEventChain;
+      },
+      code: (keyCode: number) => {
+        keyEventInstance.code(keyCode);
+        return keyEventChain;
+      },
+      send: async () => {
+        await keyEventInstance.send();
+      },
+    };
+
+    return keyEventChain;
+  }
+
   async beginTracing() {
     await this.hdcClient.hitrace().begin('app');
     return new Tracing(this.hdcClient);

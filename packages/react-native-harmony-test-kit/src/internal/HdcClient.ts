@@ -115,6 +115,65 @@ export class HdcClient {
 
             await this.sendCommand(`uitest uiInput dircFling ${dir} ${speed}`);
           },
+          keyEvent: () => {
+            const that = this;
+            let keyChain: (string | number)[] = [];
+
+            const keyEventChain: {
+              back: () => typeof keyEventChain;
+              home: () => typeof keyEventChain;
+              power: () => typeof keyEventChain;
+              code: (keyCode: number) => typeof keyEventChain;
+              send: () => Promise<void>;
+            } = {
+              back: (): typeof keyEventChain => {
+                if (keyChain.length >= 3) {
+                  throw new HdcClientError(
+                    'Cannot send more than 3 key events at once.',
+                  );
+                }
+                keyChain.push('Back');
+                return keyEventChain;
+              },
+              home: (): typeof keyEventChain => {
+                if (keyChain.length >= 3) {
+                  throw new HdcClientError(
+                    'Cannot send more than 3 key events at once.',
+                  );
+                }
+                keyChain.push('Home');
+                return keyEventChain;
+              },
+              power: (): typeof keyEventChain => {
+                if (keyChain.length >= 3) {
+                  throw new HdcClientError(
+                    'Cannot send more than 3 key events at once.',
+                  );
+                }
+                keyChain.push('Power');
+                return keyEventChain;
+              },
+              code: (keyCode: number): typeof keyEventChain => {
+                if (keyChain.length >= 3) {
+                  throw new HdcClientError(
+                    'Cannot send more than 3 key events at once.',
+                  );
+                }
+                keyChain.push(keyCode);
+                return keyEventChain;
+              },
+              send: async (): Promise<void> => {
+                if (keyChain.length === 0) {
+                  throw new HdcClientError('At least one key must be sent.');
+                }
+                const command = `uitest uiInput keyEvent ${keyChain.join(' ')}`;
+                keyChain = [];
+                await that.sendCommand(command);
+              },
+            };
+
+            return keyEventChain;
+          },
         };
       },
     };
