@@ -86,6 +86,22 @@ export class HdcClient {
             }
             await this.sendCommand(`uitest uiInput click ${x} ${y}`);
           },
+          doubleClick: async (x: number, y: number): Promise<void> => {
+            if (!isCoord(x) || !isCoord(y)) {
+              throw new HdcClientError(
+                'Coordinates must be a positive integers',
+              );
+            }
+            await this.sendCommand(`uitest uiInput doubleClick ${x} ${y}`);
+          },
+          longclick: async (x: number, y: number): Promise<void> => {
+            if (!isCoord(x) || !isCoord(y)) {
+              throw new HdcClientError(
+                'Coordinates must be a positive integers',
+              );
+            }
+            await this.sendCommand(`uitest uiInput longClick ${x} ${y}`);
+          },
 
           dircFling: async (
             dir: Direction,

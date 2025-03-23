@@ -67,17 +67,14 @@ export class Driver {
       .dircFling(UIDirectionEnum[direction], speed);
   }
 
-  async click({
-    ref,
-    offset = {x: 0, y: 0},
-  }: {
-    ref: React.RefObject<React.Component<any>>;
-    offset?: Offset;
-  }): Promise<void> {
+  private async measureAndPerformAction(
+    action: (x: number, y: number) => Promise<void>,
+    ref: React.RefObject<React.Component<any>>,
+    offset: Offset = {x: 0, y: 0},
+  ) {
     if (!ref.current) {
       throw new DriverError('Ref is undefined');
     }
-
     if (!isMeasurable(ref.current)) {
       throw new DriverError('Component does not have measure method');
     }
@@ -86,8 +83,50 @@ export class Driver {
       async (_, __, width: number, height: number, pageX, pageY) => {
         const pX = this.dpToPhysical(pageX + width / 2 + offset.x);
         const pY = this.dpToPhysical(pageY + height / 2 + offset.y);
-        await this.hdcClient.uiTest().uiInput().click(pX, pY);
+        await action(pX, pY);
       },
+    );
+  }
+
+  async click({
+    ref,
+    offset,
+  }: {
+    ref: React.RefObject<React.Component<any>>;
+    offset?: Offset;
+  }): Promise<void> {
+    await this.measureAndPerformAction(
+      (x, y) => this.hdcClient.uiTest().uiInput().click(x, y),
+      ref,
+      offset,
+    );
+  }
+
+  async doubleClick({
+    ref,
+    offset,
+  }: {
+    ref: React.RefObject<React.Component<any>>;
+    offset?: Offset;
+  }): Promise<void> {
+    await this.measureAndPerformAction(
+      (x, y) => this.hdcClient.uiTest().uiInput().doubleClick(x, y),
+      ref,
+      offset,
+    );
+  }
+
+  async longClick({
+    ref,
+    offset,
+  }: {
+    ref: React.RefObject<React.Component<any>>;
+    offset?: Offset;
+  }): Promise<void> {
+    await this.measureAndPerformAction(
+      (x, y) => this.hdcClient.uiTest().uiInput().longclick(x, y),
+      ref,
+      offset,
     );
   }
 

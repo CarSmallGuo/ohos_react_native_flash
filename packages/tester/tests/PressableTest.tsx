@@ -35,26 +35,36 @@ export function PressableTest() {
           await driver?.click({ref: state.ref});
         }}
         assert={({expect, state}) => {
-          expect(state).to.be.include({
+          expect(state).to.include({
             onPressIn: true,
             onPress: true,
           });
         }}
       />
-      <TestCase.Manual
+      <TestCase.Automated
         itShould="handle long press"
+        tags={['sequential']}
         initialState={{
           onLongPress: false,
+          ref: createRef<React.ElementRef<typeof Pressable>>(),
         }}
-        arrange={({setState}) => {
+        arrange={({setState, state, done}) => {
           return (
-            <Pressable onLongPress={() => setState({onLongPress: true})}>
+            <Pressable
+              ref={state.ref}
+              onLongPress={() => {
+                setState(prev => ({...prev, onLongPress: true}));
+                setTimeout(done, 1000); //wait for longClick to finish
+              }}>
               <View style={styles.unpressed} />
             </Pressable>
           );
         }}
+        act={async ({state}) => {
+          await driver?.longClick({ref: state.ref});
+        }}
         assert={({expect, state}) => {
-          expect(state).to.be.deep.eq({
+          expect(state).to.include({
             onLongPress: true,
           });
         }}
