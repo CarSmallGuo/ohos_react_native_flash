@@ -15,7 +15,6 @@
 #include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/FeatureFlagRegistry.h"
 #include "RNOH/MountingManager.h"
-#include "RNOH/arkui/TouchEventDispatcher.h"
 
 namespace rnoh {
 

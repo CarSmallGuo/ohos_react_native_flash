@@ -48,6 +48,7 @@ void ComponentInstance::removeChild(
         if (ancestorUIInputEventHandler != nullptr) {
           ancestorUIInputEventHandler->cancelTouchTargetEvent(
               childComponentInstance);
+          break;
         }
         currentAncestor = currentAncestor->getParent().lock();
       }

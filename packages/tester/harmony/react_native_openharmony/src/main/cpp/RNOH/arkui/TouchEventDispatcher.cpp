@@ -332,6 +332,7 @@ bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
   }
 
   // emit cancel event
+  DLOG(INFO) << "TOUCH::CANCEL";
   touchTarget->getTouchEventEmitter()->onTouchCancel(touchCancelEvent);
   return true;
 }

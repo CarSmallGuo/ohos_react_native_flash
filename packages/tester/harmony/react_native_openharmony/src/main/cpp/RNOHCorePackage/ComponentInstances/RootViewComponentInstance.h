@@ -44,13 +44,14 @@ class RootViewComponentInstance
       return {};
     }
     auto maybeWeakSurface = rnInstance->getSurfaceByRootTag(m_tag);
-    if (maybeWeakSurface.has_value()) {
-      auto surface = maybeWeakSurface.value().lock();
-      if (surface != nullptr) {
-        return surface->getUIInputEventHandler();
-      }
+    if (!maybeWeakSurface.has_value()) {
+      return {};
     }
-    return {};
+    auto surface = maybeWeakSurface.value().lock();
+    if (surface == nullptr) {
+      return {};
+    }
+    return surface->getUIInputEventHandler();
   }
 };
 } // namespace rnoh
