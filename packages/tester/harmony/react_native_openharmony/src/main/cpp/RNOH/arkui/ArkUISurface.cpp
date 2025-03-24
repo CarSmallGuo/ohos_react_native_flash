@@ -107,7 +107,7 @@ ArkUISurface::ArkUISurface(
   }
   m_componentInstanceRegistry->insert(m_rootView);
   RNOH_ASSERT(arkTSMessageHub != nullptr);
-  m_touchEventHandler = std::make_unique<SurfaceTouchEventHandler>(
+  m_touchEventHandler = std::make_shared<SurfaceTouchEventHandler>(
       m_rootView, std::move(arkTSMessageHub), rnInstanceId);
 }
 
@@ -285,10 +285,8 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
 
-bool ArkUISurface::cancelTouchTargetEvents(TouchTarget::Weak touchTarget) {
-  m_threadGuard.assertThread();
-  m_touchEventHandler->cancelTouchTargetEvent(touchTarget);
-  // TODO: remove hardcoded value
-  return true;
+std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() {
+  return m_touchEventHandler;
 };
+
 } // namespace rnoh

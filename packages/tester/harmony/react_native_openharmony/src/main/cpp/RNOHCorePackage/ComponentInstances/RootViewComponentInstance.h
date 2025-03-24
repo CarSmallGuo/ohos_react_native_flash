@@ -37,5 +37,20 @@ class RootViewComponentInstance
   bool canHandleTouch() const override {
     return false;
   }
+
+  std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override {
+    auto rnInstance = m_deps->rnInstance.lock();
+    if (!rnInstance) {
+      return {};
+    }
+    auto maybeWeakSurface = rnInstance->getSurfaceByRootTag(m_tag);
+    if (maybeWeakSurface.has_value()) {
+      auto surface = maybeWeakSurface.value().lock();
+      if (surface != nullptr) {
+        return surface->getUIInputEventHandler();
+      }
+    }
+    return {};
+  }
 };
 } // namespace rnoh
