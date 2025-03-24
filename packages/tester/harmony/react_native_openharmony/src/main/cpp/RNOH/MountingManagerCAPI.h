@@ -37,7 +37,7 @@ class MountingManagerCAPI final : public MountingManager {
         m_componentInstanceProvider(std::move(componentInstanceProvider)),
         m_arkTSMountingManager(std::move(arkTSMountingManager)),
         m_featureFlagRegistry(std::move(featureFlagRegistry)),
-        m_arkTSChannel(std::move(arkTSChannel)) {};
+        m_arkTSChannel(std::move(arkTSChannel)){};
 
   void willMount(MutationList const& mutations) override;
 

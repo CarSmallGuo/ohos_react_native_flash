@@ -69,7 +69,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
             .c_str());
     m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
   }
-  
+
   void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
     m_touchEventDispatcher.cancelTouchTargetEvent(weakTouchTarget);
   }

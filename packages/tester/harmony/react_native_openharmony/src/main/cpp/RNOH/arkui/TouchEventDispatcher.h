@@ -46,7 +46,7 @@ class TouchEventDispatcher {
    * rnohCoreContext.cancelTouches().
    */
   void cancelActiveTouches();
-  
+
   /**
    * @internal
    */

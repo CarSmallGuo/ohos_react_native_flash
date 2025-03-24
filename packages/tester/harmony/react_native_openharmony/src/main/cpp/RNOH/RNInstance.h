@@ -22,8 +22,8 @@
 #include <react/renderer/scheduler/Scheduler.h>
 
 #include "RNOH/MutationsToNapiConverter.h"
-#include "RNOH/TurboModule.h"
 #include "RNOH/TouchTarget.h"
+#include "RNOH/TurboModule.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 
 namespace rnoh {
