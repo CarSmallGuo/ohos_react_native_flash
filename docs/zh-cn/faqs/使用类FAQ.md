@@ -567,3 +567,15 @@
   ```json5
     "querySchemes": ["http", "https"],
   ```
+### rnoh组件作为子view嵌入arkts scroll组件时，滑动会触发点击事件
+- 现象
+
+  - 当用户在滚动过程中触碰到React Native组件时，滚动事件和点击事件会同时触发，导致滚动过程中意外触发了React Native组件的点击逻辑
+
+- 原因
+
+  在原生滚动视图（scroll）的滚动事件里，未对React Native(RN)框架的点击事件透传进行取消操作
+
+- 方案
+
+  当碰到类似问题场景时，可针对原生滚动组件设置 `onScroll` 事件。在该事件的处理逻辑中，调用被包裹的RN组件的 `rnInstance` 或者 `rnohCoreContext` 的 `cancelTouches` 方法，以此在滑动过程中阻止 React Native(RN)里触摸（touch）事件的触发。
