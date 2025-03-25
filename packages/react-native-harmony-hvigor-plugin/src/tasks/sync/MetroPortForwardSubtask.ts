@@ -2,7 +2,7 @@ import { Logger } from "../../common/Logger";
 import { globSync } from "glob";
 import { CommandExecutor } from "../../common/CommandExecutor";
 import { Subtask } from "../../types";
-import { ValidationError } from "./PrebuildTask";
+import { ValidationError } from "./SyncTask";
 import * as pathUtils from "node:path";
 
 export type MetroPortForwardSubtaskInput = { port: any } | null;

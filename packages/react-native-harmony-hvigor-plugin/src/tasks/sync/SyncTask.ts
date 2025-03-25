@@ -21,7 +21,7 @@ export class ValidationError extends RNOHModulePluginError {
   }
 }
 
-export class PrebuildTask {
+export class SyncTask {
   constructor(
     protected commandExecutor: CommandExecutor,
     protected logger: Logger,

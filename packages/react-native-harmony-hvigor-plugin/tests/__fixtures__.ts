@@ -3,10 +3,10 @@ import { Logger } from "../src/common/Logger";
 import {
   AutolinkingArgs,
   AutolinkingSubtask,
-} from "../src/tasks/prebuild/AutolinkingSubtask";
-import { CodegenSubtask } from "../src/tasks/prebuild/CodegenSubtask";
-import { MetroPortForwardSubtaskInput } from "../src/tasks/prebuild/MetroPortForwardSubtask";
-import { PrebuildTask } from "../src/tasks/prebuild/PrebuildTask";
+} from "../src/tasks/sync/AutolinkingSubtask";
+import { CodegenSubtask } from "../src/tasks/sync/CodegenSubtask";
+import { MetroPortForwardSubtaskInput } from "../src/tasks/sync/MetroPortForwardSubtask";
+import { SyncTask } from "../src/tasks/sync/SyncTask";
 import { CodegenConfig, Subtask } from "../src/types";
 
 export class StubCommandExecutor extends CommandExecutor {
@@ -53,7 +53,7 @@ export class FakeLogger implements Logger {
   }
 }
 
-export class FakePrebuildTask extends PrebuildTask {
+export class FakeSyncTask extends SyncTask {
   protected runSubtasks(input: {
     nodeModulesPath: string;
     metro: MetroPortForwardSubtaskInput;

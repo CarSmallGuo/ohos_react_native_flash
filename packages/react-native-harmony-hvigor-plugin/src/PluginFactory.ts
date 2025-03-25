@@ -1,5 +1,5 @@
 import { HvigorNode, HvigorPlugin } from "@ohos/hvigor";
-import { PrebuildTask } from "./tasks/prebuild/PrebuildTask";
+import { SyncTask } from "./tasks/sync/SyncTask";
 import fs from "node:fs";
 import { Logger } from "./common/Logger";
 import { BuildTask } from "./tasks/build/BuildTask";
@@ -14,7 +14,7 @@ export function createRNOHModulePlugin(
     apply: () => {
       const commandExecutor = new CommandExecutor();
       const logger = new Logger();
-      const task = new PrebuildTask(commandExecutor, logger, fs);
+      const task = new SyncTask(commandExecutor, logger, fs);
       task.run(options);
     },
   };
