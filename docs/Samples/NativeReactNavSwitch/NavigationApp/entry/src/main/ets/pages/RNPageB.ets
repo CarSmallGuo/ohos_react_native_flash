@@ -15,8 +15,7 @@ import {
   buildRNComponentForTag,
   ComponentBuilderContext
 } from '@rnoh/react-native-openharmony';
-
-import { createRNPackages } from '../RNPackage/RNPackagesFactory'
+import { createRNPackages } from '../RNPackage/RNPackagesFactory';
 
 @Builder
 export function buildCustomComponent(ctx: ComponentBuilderContext) {
@@ -33,19 +32,16 @@ export function RNPageBBuilder() {
 @Entry
 @Component
 export struct RNPageB {
-  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined
+  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined;
   private instance: RNInstance | undefined;
-  private bundlePath = 'bundle.harmony.js'
-  private moduleName = 'App'
+  private bundlePath = 'bundle.harmony.js';
+  private moduleName = 'App';
   @State isBundleReady: boolean = false;
-
-
 
   async aboutToAppear() {
     if (!this.rnohCoreContext) {
       return;
     }
-
     this.instance = await this.rnohCoreContext.createAndRegisterRNInstance({
       createRNPackages: createRNPackages,
       enableNDKTextMeasuring: true,
@@ -60,8 +56,8 @@ export struct RNPageB {
       new Map()
     );
     await this.instance.runJSBundle(new ResourceJSBundleProvider(getContext().resourceManager, this.bundlePath)).then(() => {
-      this.isBundleReady = true
-      console.log('instance 加载完成' + this.bundlePath)
+      this.isBundleReady = true;
+      console.log('instance 加载完成' + this.bundlePath);
     })
   }
 

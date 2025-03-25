@@ -6,10 +6,9 @@
  */
 
 import { TurboModule } from '@rnoh/react-native-openharmony/ts';
-import { NavigationManager } from '../NavigationTool/NavigationManager'
+import { NavigationManager } from '../NavigationTool/NavigationManager';
 
 export class NavigationTurboModule extends TurboModule {
-
   navigatePush(name: string) {
     console.log("NavigationTurboModule navigatePush name: " + name);
     NavigationManager.getInstance().pushDestinationByName(name);
