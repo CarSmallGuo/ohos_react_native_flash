@@ -54,7 +54,9 @@ export function PressableTest() {
               ref={state.ref}
               onLongPress={() => {
                 setState(prev => ({...prev, onLongPress: true}));
-                setTimeout(done, 1000); //wait for longClick to finish
+                // The long click in the test kit is very long.
+                // If we don't wait for it to finish and proceed, it will cause the next test to fail.
+                setTimeout(done, 1000);
               }}>
               <View style={styles.unpressed} />
             </Pressable>

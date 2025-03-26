@@ -8,7 +8,7 @@ function isVelocity(num: number): boolean {
   return Number.isInteger(num) && num >= 200 && num <= 40000;
 }
 
-export class HdcClientError extends Error {}
+export class HdcClientError extends Error { }
 
 export class HdcClient {
   private ws: WebSocket;
@@ -49,11 +49,11 @@ export class HdcClient {
 
   private async sendCommand(cmd: string): Promise<string> {
     const id = Date.now();
-    const msg = {id, cmd};
+    const msg = { id, cmd };
 
     return new Promise<string>((resolve, reject) => {
       const onMessage = (event: WebSocketMessageEvent) => {
-        const data = JSON.parse(event.data) as {id: number; result: string};
+        const data = JSON.parse(event.data) as { id: number; result: string };
         if (data.id === id) {
           this.ws.removeEventListener('message', onMessage);
           resolve(data.result);
@@ -102,7 +102,6 @@ export class HdcClient {
             }
             await this.sendCommand(`uitest uiInput longClick ${x} ${y}`);
           },
-
           dircFling: async (
             dir: Direction,
             speed: number = 600,
@@ -123,7 +122,6 @@ export class HdcClient {
               back: () => typeof keyEventChain;
               home: () => typeof keyEventChain;
               power: () => typeof keyEventChain;
-              code: (keyCode: number) => typeof keyEventChain;
               send: () => Promise<void>;
             } = {
               back: (): typeof keyEventChain => {
@@ -153,15 +151,6 @@ export class HdcClient {
                 keyChain.push('Power');
                 return keyEventChain;
               },
-              code: (keyCode: number): typeof keyEventChain => {
-                if (keyChain.length >= 3) {
-                  throw new HdcClientError(
-                    'Cannot send more than 3 key events at once.',
-                  );
-                }
-                keyChain.push(keyCode);
-                return keyEventChain;
-              },
               send: async (): Promise<void> => {
                 if (keyChain.length === 0) {
                   throw new HdcClientError('At least one key must be sent.');
@@ -171,7 +160,6 @@ export class HdcClient {
                 await that.sendCommand(command);
               },
             };
-
             return keyEventChain;
           },
         };

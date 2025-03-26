@@ -1,6 +1,6 @@
-import {HdcClient} from './HdcClient';
-import {PixelRatio} from 'react-native';
-import {Tracing} from './Tracing';
+import { HdcClient } from './HdcClient';
+import { PixelRatio } from 'react-native';
+import { Tracing } from './Tracing';
 
 interface Measurable {
   measure: (
@@ -31,7 +31,7 @@ interface Offset {
   y: number;
 }
 
-export class DriverError extends Error {}
+export class DriverError extends Error { }
 
 export type UIDirection = 'LEFT' | 'RIGHT' | 'DOWN' | 'UP';
 
@@ -70,7 +70,7 @@ export class Driver {
   private async measureAndPerformAction(
     action: (x: number, y: number) => Promise<void>,
     ref: React.RefObject<React.Component<any>>,
-    offset: Offset = {x: 0, y: 0},
+    offset: Offset = { x: 0, y: 0 },
   ) {
     if (!ref.current) {
       throw new DriverError('Ref is undefined');
@@ -88,6 +88,28 @@ export class Driver {
     );
   }
 
+
+  private getAbsolutePosition(
+    ref: React.RefObject<React.Component<any>>,
+    offset: Offset = { x: 0, y: 0 }
+  ): Promise<{ x: number; y: number }> {
+    return new Promise((resolve, reject) => {
+      if (!ref.current) {
+        return reject(new DriverError("Ref is undefined"));
+      }
+      if (!isMeasurable(ref.current)) {
+        return Promise.reject(new DriverError("Component does not have measure method"));
+      }
+
+      ref.current.measure((_, __, width, height, pageX, pageY) => {
+        resolve({
+          x: this.dpToPhysical(pageX + width / 2 + offset.x),
+          y: this.dpToPhysical(pageY + height / 2 + offset.y),
+        });
+      });
+    });
+  }
+
   async click({
     ref,
     offset,
@@ -95,11 +117,8 @@ export class Driver {
     ref: React.RefObject<React.Component<any>>;
     offset?: Offset;
   }): Promise<void> {
-    await this.measureAndPerformAction(
-      async (x, y) => await this.hdcClient.uiTest().uiInput().click(x, y),
-      ref,
-      offset,
-    );
+    const { x, y } = await this.getAbsolutePosition(ref, offset);
+    await this.hdcClient.uiTest().uiInput().click(x, y);
   }
 
   async doubleClick({
@@ -109,11 +128,8 @@ export class Driver {
     ref: React.RefObject<React.Component<any>>;
     offset?: Offset;
   }): Promise<void> {
-    await this.measureAndPerformAction(
-      async (x, y) => await this.hdcClient.uiTest().uiInput().doubleClick(x, y),
-      ref,
-      offset,
-    );
+    const { x, y } = await this.getAbsolutePosition(ref, offset)
+    await this.hdcClient.uiTest().uiInput().doubleClick(x, y)
   }
 
   async longClick({
@@ -123,15 +139,12 @@ export class Driver {
     ref: React.RefObject<React.Component<any>>;
     offset?: Offset;
   }): Promise<void> {
-    await this.measureAndPerformAction(
-      async (x, y) => await this.hdcClient.uiTest().uiInput().longclick(x, y),
-      ref,
-      offset,
-    );
+    const { x, y } = await this.getAbsolutePosition(ref, offset)
+    await this.hdcClient.uiTest().uiInput().longclick(x, y)
   }
 
   keyEvent() {
-    const keyEventInstance = this.hdcClient.uiTest().uiInput().keyEvent(); // Create keyEvent instance once
+    const keyEventInstance = this.hdcClient.uiTest().uiInput().keyEvent();
 
     const keyEventChain = {
       back: () => {
@@ -144,10 +157,6 @@ export class Driver {
       },
       power: () => {
         keyEventInstance.power();
-        return keyEventChain;
-      },
-      code: (keyCode: number) => {
-        keyEventInstance.code(keyCode);
         return keyEventChain;
       },
       send: async () => {
