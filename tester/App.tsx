@@ -1,135 +1,73 @@
-/**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
- */
-
-import React from 'react';
+import React, {useRef} from 'react';
 import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
+  TextInput,
   View,
+  TouchableOpacity,
+  StyleSheet,
+  Text,
 } from 'react-native';
-import * as exampleByName from './examples';
-import {NavigationContainer, Page} from './components';
-import {
-  Benchmarker,
-  DeepTree,
-  SierpinskiTriangle,
-  StressTest,
-} from './benchmarks';
-import {PortalHost, PortalProvider} from '@gorhom/portal';
-import * as testSuiteByName from './tests';
-import {Tester} from '@rnoh/testerino';
+import {enableScreens} from 'react-native-screens';
+enableScreens(false);
 
-const {TesterExample, ...remainingExampleByName} = exampleByName;
+import {NavigationContainer} from '@react-navigation/native';
+import {createStackNavigator} from '@react-navigation/stack';
 
-function App() {
+const Stack = createStackNavigator();
+
+function ScrollViewA({navigation}) {
+  const onRight = () => {
+    navigation.push('ScrollViewB', {});
+  };
   return (
-    //<Environment>
-    <View style={{backgroundColor: 'black'}}>
-      <StatusBar barStyle="light-content" />
-      <SafeAreaView>
-        <NavigationContainer>
-          <PortalProvider>
-            <View id="__harmony::ready" />
-            <Page name="BENCHMARK: Stress Tests">
-              <StressTest />
-            </Page>
-            <Page name="_DEV Tests">
-              <TesterExample filter={{tags: ['dev']}} />
-            </Page>
-            <Page name="AUTOMATED & MANUAL Tests">
-              <TesterExample filter={{types: ['automated', 'manual']}} />
-            </Page>
-            {Object.keys(testSuiteByName).map(testSuiteName => {
-              const TestSuite =
-                testSuiteByName[testSuiteName as keyof typeof testSuiteByName];
-              return (
-                <Page
-                  key={testSuiteName}
-                  name={`${testSuiteName.replace('Test', '')}`}>
-                  <Tester style={{flex: 1}}>
-                    <ScrollView style={{flex: 1}}>
-                      <TestSuite key={testSuiteName} />
-                    </ScrollView>
-                  </Tester>
-                </Page>
-              );
-            })}
-            <Page name="BENCHMARK: DEEP TREE">
-              <Benchmarker
-                samplesCount={0}
-                renderContent={refreshKey =>
-                  refreshKey % 2 === 0 ? (
-                    <DeepTree depth={9} breadth={2} id={0} wrap={1} />
-                  ) : null
-                }
-              />
-            </Page>
-            <Page name="BENCHMARK: DEEP TREE (20 samples)">
-              <Benchmarker
-                samplesCount={20}
-                renderContent={refreshKey =>
-                  refreshKey % 2 === 0 ? (
-                    <DeepTree depth={6} breadth={2} id={0} wrap={1} />
-                  ) : null
-                }
-              />
-            </Page>
-            <Page name="BENCHMARK: UPDATING COLORS">
-              <Benchmarker
-                samplesCount={100}
-                renderContent={refreshKey => (
-                  <SierpinskiTriangle
-                    s={150}
-                    x={150}
-                    y={75}
-                    depth={1}
-                    renderCount={refreshKey}
-                  />
-                )}
-              />
-            </Page>
-            <Page name="BENCHMARK: UPDATING LAYOUT">
-              <Benchmarker
-                samplesCount={200}
-                renderContent={refreshKey => (
-                  <SierpinskiTriangle
-                    s={refreshKey}
-                    x={160}
-                    y={75}
-                    depth={1}
-                    renderCount={refreshKey}
-                  />
-                )}
-              />
-            </Page>
-            {Object.entries(remainingExampleByName).map(
-              ([exampleName, Example]) => {
-                return (
-                  <Page key={exampleName} name={`EXAMPLE: ${exampleName}`}>
-                    <Example />
-                  </Page>
-                );
-              },
-            )}
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                {zIndex: 100, pointerEvents: 'box-none'},
-              ]}>
-              <PortalHost name="ModalHost" />
-            </View>
-          </PortalProvider>
-        </NavigationContainer>
-      </SafeAreaView>
+    <View style={[styles.view]}>
+      <TouchableOpacity onPress={onRight}>
+        <Text style={{backgroundColor: '#eee', height: 40, fontSize: 18}}>
+          Jump to ScrollViewB
+        </Text>
+      </TouchableOpacity>
     </View>
-    //</Environment>
   );
 }
 
+function ScrollViewB() {
+  return (
+    <View style={[styles.view]}>
+      <TextInput style={styles.input} />
+    </View>
+  );
+}
+
+const App = () => {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          animationEnabled: true, // Disabling page transition animations
+        }}>
+        <Stack.Screen name="ScrollViewA" component={ScrollViewA} />
+        <Stack.Screen name="ScrollViewB" component={ScrollViewB} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
 export default App;
+
+const styles = StyleSheet.create({
+  view: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 16,
+  },
+  input: {
+    height: 40,
+    borderColor: 'gray',
+    borderWidth: 1,
+    marginBottom: 20,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+  },
+});

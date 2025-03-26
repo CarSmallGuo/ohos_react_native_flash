@@ -6,12 +6,16 @@
  */
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
-import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
+// import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
 import { SamplePackage } from '@rnoh/sample-package/src/main/ets/SamplePackage';
+import ReactNativeOhTplReactNativeGestureHandlerPackage from '@react-native-oh-tpl/react-native-gesture-handler';
+import { SafeAreaViewPackage } from '@react-native-oh-tpl/react-native-safe-area-context';
 
 export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
   return [
-    ...createRNOHPackagesAutolinking(ctx),
+    // ...createRNOHPackagesAutolinking(ctx),
+    new ReactNativeOhTplReactNativeGestureHandlerPackage(ctx),
     new SamplePackage(ctx), // comment this line out when testing SamplePackage autolinking
+    new SafeAreaViewPackage(ctx),
   ]
 }
