@@ -49,7 +49,7 @@ export const BackHandlerTest = () => {
             setTimeout(() => {
               listener.remove();
               reject(
-                new Error('Back press event was not received within 1 second'),
+                new Error('Back press event was not received within 500 ms'),
               );
             }, 500);
 
