@@ -102,7 +102,6 @@ export class HdcClient {
             }
             await this.sendCommand(`uitest uiInput longClick ${x} ${y}`);
           },
-
           dircFling: async (
             dir: Direction,
             speed: number = 600,
@@ -123,7 +122,6 @@ export class HdcClient {
               back: () => typeof keyEventChain;
               home: () => typeof keyEventChain;
               power: () => typeof keyEventChain;
-              code: (keyCode: number) => typeof keyEventChain;
               send: () => Promise<void>;
             } = {
               back: (): typeof keyEventChain => {
@@ -153,15 +151,6 @@ export class HdcClient {
                 keyChain.push('Power');
                 return keyEventChain;
               },
-              code: (keyCode: number): typeof keyEventChain => {
-                if (keyChain.length >= 3) {
-                  throw new HdcClientError(
-                    'Cannot send more than 3 key events at once.',
-                  );
-                }
-                keyChain.push(keyCode);
-                return keyEventChain;
-              },
               send: async (): Promise<void> => {
                 if (keyChain.length === 0) {
                   throw new HdcClientError('At least one key must be sent.');
@@ -171,7 +160,6 @@ export class HdcClient {
                 await that.sendCommand(command);
               },
             };
-
             return keyEventChain;
           },
         };
