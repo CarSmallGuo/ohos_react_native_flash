@@ -28,11 +28,8 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
       },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
         int taskId = random();
-        char taskTrace[64];
-        snprintf(taskTrace,
-            sizeof(taskTrace),
-            "#RNOH::TaskExecutor::runningTask t%d",
-            taskId);
+        std::string taskTrace =
+            "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
         auto mutationVecs = transaction.getMutations();
         facebook::react::ShadowViewMutationList mutationVec;
         facebook::react::ShadowViewMutationList otherMutation;
@@ -63,7 +60,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                 performOnMainThread(
                     [mutations, taskTrace](
                         MountingManager::Shared const &mountingManager) {
-                    facebook::react::SystraceSection s(taskTrace);
+                    facebook::react::SystraceSection s(taskTrace.c_str());
                     mountingManager->didMount(mutations);
                 });
             }
@@ -71,7 +68,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
         performOnMainThread(
             [otherMutation, mutationVecs, taskTrace, this](
                 MountingManager::Shared const &mountingManager) {
-            facebook::react::SystraceSection s(taskTrace);
+            facebook::react::SystraceSection s(taskTrace.c_str());
             mountingManager->didMount(otherMutation);
             mountingManager->finalizeMutationUpdates(mutationVecs);
         });
@@ -83,7 +80,6 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
         logTransactionTelemetryMarkers(transaction);
         facebook::react::SystraceSection s(
             "#RNOH::TaskExecutor::runTask t", taskId);
-
       });
         if (auto mountingManager = m_mountingManager.lock()) {
             mountingManager->clearPreallocationRequestQueue();
