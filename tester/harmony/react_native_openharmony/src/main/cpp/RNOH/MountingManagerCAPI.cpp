@@ -58,6 +58,8 @@ void MountingManagerCAPI::doMount(MutationList const& mutations) {
 }
 
 void MountingManagerCAPI::didMount(MutationList const& mutations) {
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::didMount ", mutations.size());
     auto validMutations = getValidMutations(mutations);
     m_arkTsMountingManager->didMount(validMutations);
  
