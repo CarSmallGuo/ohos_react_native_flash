@@ -22,7 +22,7 @@ export class HdcRunner {
       throw new Error('hdc not found in DEVECO_SDK_HOME');
     }
 
-    this.hdcPath = files[0];
+    this.hdcPath = `"${files[0]}"`;
   }
 
   public run(command: string): string {
