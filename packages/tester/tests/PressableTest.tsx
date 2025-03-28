@@ -193,6 +193,12 @@ export function PressableTest() {
           expect(state.pressed).to.be.true;
         }}
       />
+      <TestCase.Example
+        itShould="The color will change when clicked with the mouse."
+        skip={{android: false, harmony: true}}
+      >
+        <PressView />
+      </TestCase.Example>
     </TestSuite>
   );
 }
@@ -210,6 +216,20 @@ const HoverView = () => {
         console.log('onHoverOut');
       }}
       style={{...styles.unpressed, backgroundColor: hovered ? 'blue' : 'red'}}
+    />
+  );
+};
+
+let pressed = true;
+const PressView = () => {
+  const [count, setCount] = useState(0);
+  return (
+    <Pressable
+      onPress={() => {
+        pressed = !pressed;
+        setCount(count + 1);
+      }}
+      style={{...styles.unpressed, backgroundColor: pressed ? 'blue' : 'red'}}
     />
   );
 };
