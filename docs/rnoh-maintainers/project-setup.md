@@ -73,3 +73,5 @@ Follow [official instructions](https://pnpm.io/installation) or run `npm install
 1. Go to File > Project Structure > Signing Configs and Sign In to generate signature, and then press OK.
 1. Select 'entry' run configuration (top right corner).
 1. Press the `Debug 'entry'` button (top right corner).
+
+[](https://fdkljasdhjgoueashrglkjhsdfgjsddsrgkfjldixfgjl.com)
