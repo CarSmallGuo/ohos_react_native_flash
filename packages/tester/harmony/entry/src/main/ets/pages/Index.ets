@@ -10,9 +10,12 @@ import {
   TraceJSBundleProviderDecorator,
   RNOHCoreContext
 } from '@rnoh/react-native-openharmony';
-import { GeneratedSampleView } from '@rnoh/react-native-harmony-sample-package';
+import { GeneratedSampleView ,PropsDisplayer, SampleView, CodegenLibSampleArkTSComponent } from '@rnoh/react-native-harmony-sample-package';
+import { ContainerView } from 'rnoh/generated/components/ContainerView';
 import { getRNOHPackages } from '../PackageProvider';
 
+
+const arkTsComponentNames: Array<string> = [SampleView.NAME, GeneratedSampleView.NAME, PropsDisplayer.NAME, CodegenLibSampleArkTSComponent.NAME, ContainerView.NAME];
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
   /**
@@ -63,6 +66,10 @@ struct Index {
           rnInstanceConfig: {
             name: "app_name",
             createRNPackages: getRNOHPackages,
+            enableNDKTextMeasuring: true,
+            enableBackgroundExecutor: false,
+            enableCAPIArchitecture: true,
+            arkTsComponentNames:arkTsComponentNames,
             fontResourceByFontFamily: {
               // NOTE: you can provide fonts in `RNInstanceConfig` ahead of time, when creating the RN application
               "StintUltraCondensed-Regular": $rawfile('fonts/StintUltraCondensed-Regular.ttf'),
