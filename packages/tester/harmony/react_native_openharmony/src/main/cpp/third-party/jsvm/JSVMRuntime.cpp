@@ -56,6 +56,7 @@ JSVMRuntime::JSVMRuntime(std::shared_ptr<facebook::react::MessageQueueThread> js
 
 JSVMRuntime::~JSVMRuntime()
 {
+    microtaskQueue_.clear();
     OH_JSVM_CloseEnvScope(env, envScope);
     OH_JSVM_DestroyEnv(env);
     OH_JSVM_CloseVMScope(vm, vmScope);
@@ -143,9 +144,22 @@ Value JSVMRuntime::evaluatePreparedJavaScript(const std::shared_ptr<const Prepar
     return JSVMConverter::JSVMToJsi(env, result);
 }
 
+void JSVMRuntime::queueMicrotask(const Function &callback) {
+    microtaskQueue_.emplace_back(callback.getFunction(*this));
+}
+
 bool JSVMRuntime::drainMicrotasks(int maxMicrotasksHint)
 {
-    return true;
+    while (maxMicrotasksHint && !microtaskQueue_.empty()) {
+        Function callback = std::move(microtaskQueue_.front());
+        
+        microtaskQueue_.pop_front();
+        maxMicrotasksHint--;
+
+        callback.call(*this);
+    }
+
+    return microtaskQueue_.empty();
 }
 
 // TODO: optimize
@@ -170,22 +184,6 @@ bool JSVMRuntime::isInspectable()
     return false;
 }
 
-// TODO new 0.77
-void JSVMRuntime::registerForProfiling() {
-    // throw std::logic_error("JSVM was not compiled with SamplingProfiler support");
-}
-
-void JSVMRuntime::queueMicrotask(const facebook::jsi::Function &callback) {
-  throw facebook::jsi::JSINativeException(
-        "Could not enqueue microtask because they are disabled in this runtime");
-}
-
-void JSVMRuntime::setExternalMemoryPressure(
-    const facebook::jsi::Object &obj,
-    size_t amt) {
-    // TODO
-}
-// new End
 
 Runtime::PointerValue* JSVMRuntime::cloneSymbol(
     const Runtime::PointerValue* pv) {
@@ -537,7 +535,7 @@ std::shared_ptr<NativeState> JSVMRuntime::getNativeState(const Object& obj) {
   JSVMUtil::HandleScopeWrapper scope(env);
   const JSVM_Value jsObject = JSVMConverter::PointerValueToJSVM(env, obj);
   HostProxy* hostProxy = HostProxy::GetHostProxyFromJSVM(env, jsObject);
-  RNOH_ASSERT(hostProxy && !hostProxy->HasNativeState());
+  RNOH_ASSERT(hostProxy && hostProxy->HasNativeState());
 
   return static_cast<ObjectNativeState*>(hostProxy)->GetNativeState();
 }
@@ -959,6 +957,34 @@ bool JSVMRuntime::instanceOf(const Object &o, const Function &f)
     CALL_JSVM(env, OH_JSVM_Instanceof(env, obj, type, &result));
 
     return result;
+}
+
+void JSVMRuntime::setExternalMemoryPressure(const Object& obj, size_t amount)
+{
+    DFX();
+    JSVMUtil::HandleScopeWrapper scope(env);
+    void* oldData = nullptr;
+    JSVM_Value object = JSVMConverter::PointerValueToJSVM<Object>(env, obj);
+    JSVM_Status status = OH_JSVM_Unwrap(env, object, &oldData);
+
+    int64_t delta = 0;
+    if (status == JSVM_OK && oldData != nullptr) {
+        size_t oldAmount = *static_cast<size_t*>(oldData);
+        delta = static_cast<int64_t>(amount) - static_cast<int64_t>(oldAmount);
+        *static_cast<size_t*>(oldData) = amount;
+    } else {
+        size_t* newData = new size_t(amount);
+        JSVM_Ref ref;
+        OH_JSVM_Wrap(env, object, newData, [](JSVM_Env env, void* data, void* hint) {
+            size_t* amountPtr = static_cast<size_t*>(data);
+            int64_t delta = -static_cast<int64_t>(*amountPtr);
+            OH_JSVM_AdjustExternalMemory(env, delta, nullptr);
+            delete amountPtr;
+        }, nullptr, &ref);
+        delta = static_cast<int64_t>(amount);
+    }
+
+    OH_JSVM_AdjustExternalMemory(env, delta, nullptr);
 }
 
 inline std::string JSVMRuntime::GetValueString(JSVM_Value value) {

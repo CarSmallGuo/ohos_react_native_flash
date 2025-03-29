@@ -9,6 +9,7 @@
 #define JSVMRUNTIME_H
 #include "ark_runtime/jsvm.h"
 #include "common.h"
+#include <deque>
 #include <unordered_map>
 #include <cxxreact/MessageQueueThread.h>
 #include "JSVMUtil.h"
@@ -36,6 +37,7 @@ class JSVMRuntime : public Runtime {
   virtual Value evaluatePreparedJavaScript(
       const std::shared_ptr<const PreparedJavaScript>& js);
 
+  void queueMicrotask(const Function& callback);
   bool drainMicrotasks(int maxMicrotasksHint = -1);
 
   Object global();
@@ -44,9 +46,6 @@ class JSVMRuntime : public Runtime {
 
   bool isInspectable();
     
-  void registerForProfiling();
-  void queueMicrotask(const facebook::jsi::Function &callback) override;
-  void setExternalMemoryPressure(const facebook::jsi::Object &, size_t) override;
 
  protected:
   Runtime::PointerValue* cloneSymbol(const Runtime::PointerValue* pv);
@@ -135,6 +134,10 @@ class JSVMRuntime : public Runtime {
   bool strictEquals(const Object& a, const Object& b) const;
 
   bool instanceOf(const Object& o, const Function& f);
+
+  void setExternalMemoryPressure(
+      const Object& obj,
+      size_t amount);
  
  protected:
   void ThrowError();
@@ -167,6 +170,7 @@ class JSVMRuntime : public Runtime {
   static bool initialized;
   std::shared_ptr<facebook::react::MessageQueueThread> jsQueue;
   JSVM_Ref hostObjectClass;
+  std::deque<Function> microtaskQueue_;
 
  private:
     enum {

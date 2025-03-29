@@ -38,9 +38,7 @@ class JSVMJSRuntime : public JSRuntime {
     return *targetDelegate_;
   }
 
-  void unstable_initializeOnJsThread() override {
-    runtime_->registerForProfiling();
-  }
+  void unstable_initializeOnJsThread() override {}
 
  private:
   std::shared_ptr<JSVMRuntime> runtime_;
@@ -55,8 +53,11 @@ std::unique_ptr<JSRuntime> JSVMInstance::createJSRuntime(
     bool allocInOldGenBeforeTTI) noexcept {
   assert(msgQueueThread != nullptr);
 
-  std::unique_ptr<JSVMRuntime> jsvmRuntime =
-      std::make_unique<JSVMRuntime>(msgQueueThread);
+  std::unique_ptr<JSVMRuntime> jsvmRuntime;
+  msgQueueThread->runOnQueueSync([&] () {
+    jsvmRuntime =
+        std::make_unique<JSVMRuntime>(msgQueueThread);
+  });
 
   // Add js engine information to Error.prototype so in error reporting we
   // can send this information.
