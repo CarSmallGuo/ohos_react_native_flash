@@ -14,7 +14,8 @@ import {useEnvironment} from '../contexts';
 
 const WRONG_IMAGE_SRC = 'not_image';
 const LOCAL_IMAGE_ASSET_ID = require('../assets/pravatar-131.jpg');
-const REMOTE_IMAGE_URL = 'https://i.pravatar.cc/100?img=31';
+const REMOTE_IMAGE_URL =
+  'https://raw.gitcode.com/openharmony-sig/ohos_react_native/files/0.77.1-rc.1-ohos/packages/tester/assets/pravatar-131.jpg';
 const INVALID_IMAGE_URL = '';
 const BASE64_IMAGE_STRING =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
@@ -22,7 +23,7 @@ const LARGE_REMOTE_IMAGE_URL =
   'https://images.unsplash.com/photo-1556740749-887f6717d7e4';
 const REMOTE_REDIRECT_IMAGE_URL = 'http://placeholder.com/350x150';
 const REMOTE_GIF_URL =
-  'https://upload.wikimedia.org/wikipedia/commons/2/2c/Rotating_earth_%28large%29.gif';
+  'https://raw.gitcode.com/openharmony-sig/ohos_react_native/files/0.77.1-rc.1-ohos/packages/tester/assets/black-white.gif';
 const DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==';
 const FILE_URI = 'file:///data/storage/el2/base/files/pravatar-131.jpg';
