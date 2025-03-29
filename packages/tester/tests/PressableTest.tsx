@@ -194,9 +194,8 @@ export function PressableTest() {
         }}
       />
       <TestCase.Example
-        itShould="The color will change when clicked with the mouse."
-        skip={{android: false, harmony: true}}
-      >
+        itShould="change color upon mouse click"
+        skip={{android: true, harmony: false}}>
         <PressView />
       </TestCase.Example>
     </TestSuite>
