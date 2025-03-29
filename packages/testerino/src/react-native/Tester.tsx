@@ -43,6 +43,9 @@ export const Tester: FC<{
 
   const reportTestCaseResult = useCallback(
     (testCaseId: string, result: TestCaseResultType) => {
+      if (['broken', 'fail'].includes(result)) {
+        console.log(result, testCaseId);
+      }
       setTestCaseResultTypeByTestCaseId(prev => ({
         ...prev,
         [testCaseId]: result,
