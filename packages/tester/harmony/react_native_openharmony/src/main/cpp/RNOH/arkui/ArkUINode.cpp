@@ -367,8 +367,9 @@ ArkUINode& ArkUINode::setShadow(
   shadowColorValue = (alpha << 24) + (shadowColorValue & 0xffffff);
   float offsetXInPX = shadowOffset.width * pointScaleFactor;
   float offsetYInPX = shadowOffset.height * pointScaleFactor;
+  float shadowRadiusInPX = shadowRadius * pointScaleFactor;
   ArkUI_NumberValue shadowValue[] = {
-      {.f32 = shadowRadius},
+      {.f32 = shadowRadiusInPX},
       {.i32 = 0},
       {.f32 = offsetXInPX},
       {.f32 = offsetYInPX},
