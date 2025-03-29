@@ -13,6 +13,8 @@ import {
 import { GeneratedSampleView } from '@rnoh/react-native-harmony-sample-package';
 import { getRNOHPackages } from '../PackageProvider';
 
+
+const arkTsComponentNames: Array<string> = [];
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
   /**
@@ -63,6 +65,10 @@ struct Index {
           rnInstanceConfig: {
             name: "app_name",
             createRNPackages: getRNOHPackages,
+            enableNDKTextMeasuring: true,
+            enableBackgroundExecutor: false,
+            enableCAPIArchitecture: true,
+            arkTsComponentNames:arkTsComponentNames,
             fontResourceByFontFamily: {
               // NOTE: you can provide fonts in `RNInstanceConfig` ahead of time, when creating the RN application
               "StintUltraCondensed-Regular": $rawfile('fonts/StintUltraCondensed-Regular.ttf'),
