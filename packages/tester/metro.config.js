@@ -15,7 +15,7 @@ module.exports = mergeConfig(
   {
     serializer: {
       getModulesRunBeforeMainModule: () => [
-        require.resolve("@react-native-oh/react-native-core/Libraries/Core/InitializeCore"),
+        require.resolve('@react-native-oh/react-native-core/Libraries/Core/InitializeCore'),
       ]
     },
     transformer: {
