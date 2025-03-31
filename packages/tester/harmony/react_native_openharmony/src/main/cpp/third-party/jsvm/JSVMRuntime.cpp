@@ -959,33 +959,7 @@ bool JSVMRuntime::instanceOf(const Object &o, const Function &f)
     return result;
 }
 
-void JSVMRuntime::setExternalMemoryPressure(const Object& obj, size_t amount)
-{
-    DFX();
-    JSVMUtil::HandleScopeWrapper scope(env);
-    void* oldData = nullptr;
-    JSVM_Value object = JSVMConverter::PointerValueToJSVM<Object>(env, obj);
-    JSVM_Status status = OH_JSVM_Unwrap(env, object, &oldData);
-
-    int64_t delta = 0;
-    if (status == JSVM_OK && oldData != nullptr) {
-        size_t oldAmount = *static_cast<size_t*>(oldData);
-        delta = static_cast<int64_t>(amount) - static_cast<int64_t>(oldAmount);
-        *static_cast<size_t*>(oldData) = amount;
-    } else {
-        size_t* newData = new size_t(amount);
-        JSVM_Ref ref;
-        OH_JSVM_Wrap(env, object, newData, [](JSVM_Env env, void* data, void* hint) {
-            size_t* amountPtr = static_cast<size_t*>(data);
-            int64_t delta = -static_cast<int64_t>(*amountPtr);
-            OH_JSVM_AdjustExternalMemory(env, delta, nullptr);
-            delete amountPtr;
-        }, nullptr, &ref);
-        delta = static_cast<int64_t>(amount);
-    }
-
-    OH_JSVM_AdjustExternalMemory(env, delta, nullptr);
-}
+void JSVMRuntime::setExternalMemoryPressure(const Object& obj, size_t amount) {}
 
 inline std::string JSVMRuntime::GetValueString(JSVM_Value value) {
     constexpr size_t PREALLOC_SIZE = 256;
