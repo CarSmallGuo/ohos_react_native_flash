@@ -34,15 +34,15 @@ export function TouchHandlingTest() {
   return (
     <TestSuite name="Touch Handling">
       <TestCase.Automated
-        tags={['dev', 'sequential']}
-        itShould="recognize subsequent touch correctly after a target view was removed during touch"
+        tags={['sequential']}
+        itShould="recognize the subsequent touch correctly after a target view has been removed during touch"
         initialState={{
           isVisible: true,
           ref1: createRef<View>(),
           ref2: createRef<View>(),
           wasTouchEndCalled: false,
         }}
-        arrange={({state, setState}) => {
+        arrange={({state, setState, done}) => {
           return (
             <View style={{width: 128, height: 128}}>
               <View
@@ -50,11 +50,11 @@ export function TouchHandlingTest() {
                 style={{
                   width: 64,
                   height: 64,
-                  backgroundColor: 'red',
+                  backgroundColor: state.wasTouchEndCalled ? 'green' : 'red',
                 }}
                 onTouchEnd={() => {
-                  console.error('foo');
                   setState(prev => ({...prev, wasTouchEndCalled: true}));
+                  done();
                 }}
               />
               {state.isVisible && (
@@ -72,13 +72,12 @@ export function TouchHandlingTest() {
         act={async ({state, done}) => {
           driver?.click({ref: state.ref2});
           await new Promise(resolve => {
-            setTimeout(resolve, 500);
+            setTimeout(resolve, 0);
           });
           driver?.click({ref: state.ref1});
           await new Promise(resolve => {
-            setTimeout(resolve, 750);
+            setTimeout(resolve, 1000);
           });
-
           done();
         }}
         assert={({expect, state}) => {
