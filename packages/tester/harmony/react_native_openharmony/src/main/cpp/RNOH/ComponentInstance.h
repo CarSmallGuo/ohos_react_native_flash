@@ -325,7 +325,7 @@ class ComponentInstance
   std::unordered_set<std::string> m_ignoredPropKeys;
 
   /**
-   * @deprecated: This property shouldn't be private.
+   * @deprecated: This property should be private.
    * Deprecated when preparing 0.77 version for a release.
    * @internal
    */
