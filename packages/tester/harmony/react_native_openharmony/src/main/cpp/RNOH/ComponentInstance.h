@@ -258,7 +258,19 @@ class ComponentInstance
  protected:
   virtual void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
-      std::size_t index) {}
+      std::size_t index) {
+    m_index = index;
+  }
+
+  /**
+   * @deprecated: This method shouldn't be part of the API. It's an internal
+   * method. Deprecated when preparing 0.77 branch for a release.
+   * @internal
+   * @return Index of this component within its parent.
+   */
+  virtual std::size_t const getIndex() const {
+    return m_index;
+  }
 
   virtual void onChildRemoved(
       ComponentInstance::Shared const& childComponentInstance) {}
@@ -311,6 +323,13 @@ class ComponentInstance
    * @internal
    */
   std::unordered_set<std::string> m_ignoredPropKeys;
+
+  /**
+   * @deprecated: This property shouldn't be private.
+   * Deprecated when preparing 0.77 version for a release.
+   * @internal
+   */
+  std::size_t m_index = 0;
 };
 
 } // namespace rnoh
