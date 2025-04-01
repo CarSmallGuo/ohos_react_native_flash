@@ -41,7 +41,6 @@ TextInputNode::~TextInputNode() {
   }
 }
 
-
 void TextInputNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     EventArgs& eventArgs) {
@@ -156,9 +155,9 @@ void TextInputNode::setCaretHidden(bool hidden) {
         m_nodeHandle, NODE_TEXT_INPUT_CARET_STYLE, &item));
 
     /**
-     * Following setting is trying to set caret as transparent when 
+     * Following setting is trying to set caret as transparent when
      * user sets caretHidden as true and selects input content
-     * in TextInput Component. 
+     * in TextInput Component.
      */
     value = {.u32 = 0};
     item = {&value, sizeof(ArkUI_NumberValue)};
