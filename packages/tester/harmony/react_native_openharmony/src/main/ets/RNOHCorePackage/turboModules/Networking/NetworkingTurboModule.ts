@@ -213,7 +213,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
         var encodedValue = encodeURIComponent(value)
         urlObject.params.set(name, encodedValue);
       });
-      return encodeURI(urlObject.toString());
+      return urlObject.toString();
     } catch (e) {
       return encodeURI(str);
     }
