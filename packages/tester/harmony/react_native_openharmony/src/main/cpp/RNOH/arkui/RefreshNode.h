@@ -45,8 +45,8 @@ class RefreshNode : public ArkUINode {
   RefreshNode& setRefreshContent(ArkUINode& refreshContent);
   RefreshNode& setRefreshPullDownRatio(float pullDownRatio);
   /**
-   * @deprecated: use setRefreshPullDownRatio
-   * (latestRNOHVersion: 0.77.1)
+   * @deprecated: use setRefreshPullDownRatio. Deprecated when preparing the
+   * 0.77 branch for release.
    */
   RefreshNode& setRefreshPullDownRation(float pullDownRatio) {
     return setRefreshPullDownRatio(pullDownRatio);

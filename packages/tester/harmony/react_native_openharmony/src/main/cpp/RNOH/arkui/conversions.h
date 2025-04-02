@@ -41,8 +41,8 @@ inline ArkUI_BorderStyle convertReactBorderStyleToArk(
 
 /**
  * @api
- * @deprecated dead code
- * (latestRNOHVersion: 0.77.1)
+ * @deprecated: dead code. Deprecated when preparing the 0.77 branch for
+ * release.
  */
 inline uint32_t convertColorToTranslucent(
     facebook::react::SharedColor const& color) {
@@ -55,9 +55,9 @@ inline uint32_t convertColorToTranslucent(
   return colorValue;
 }
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertColorToTranslucentUnderline
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline uint32_t convertColorToTranslucentUnderline(
     facebook::react::SharedColor const& color) {
@@ -71,9 +71,9 @@ inline uint32_t convertColorToTranslucentUnderline(
 }
 
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertColorToTranslucentSelection
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline uint32_t convertColorToTranslucentSelection(
     facebook::react::SharedColor const& color) {
@@ -87,9 +87,9 @@ inline uint32_t convertColorToTranslucentSelection(
 }
 
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertInputType
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline ArkUI_TextInputType convertInputType(
     facebook::react::KeyboardType keyboardType) {
@@ -109,9 +109,9 @@ inline ArkUI_TextInputType convertInputType(
 }
 
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertEnterKeyType
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline ArkUI_EnterKeyType convertEnterKeyType(
     facebook::react::ReturnKeyType returnKeyType) {
@@ -132,9 +132,9 @@ inline ArkUI_EnterKeyType convertEnterKeyType(
 }
 
 /**
- * @api
- * @deprecated use TextAreaNode::convertTextAreaEnterKeyType
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline ArkUI_EnterKeyType convertTextAreaEnterKeyType(
     facebook::react::ReturnKeyType returnKeyType) {
@@ -157,9 +157,9 @@ inline ArkUI_EnterKeyType convertTextAreaEnterKeyType(
   }
 }
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertEnterKeyLabel
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline ArkUI_EnterKeyType convertEnterKeyLabel(std::string returnKeyLabel) {
   if (!returnKeyLabel.compare("done")) {
@@ -178,9 +178,9 @@ inline ArkUI_EnterKeyType convertEnterKeyLabel(std::string returnKeyLabel) {
 }
 
 /**
- * @api
- * @deprecated use TextAreaNode::convertTextAreaEnterKeyLabel
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 inline ArkUI_EnterKeyType convertTextAreaEnterKeyLabel(
     std::string returnKeyLabel) {
@@ -203,9 +203,9 @@ inline ArkUI_EnterKeyType convertTextAreaEnterKeyLabel(
 }
 
 /**
- * @api
- * @deprecated use TextInputNodeBase::convertContentType
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 
 inline ArkUI_NumberValue convertContentType(
@@ -319,9 +319,9 @@ inline ArkUI_TextAlignment convertTextAlign(
   }
 }
 /**
- * @api
- * @deprecated use TextAreaNode::convertTextAreaInputType
- * (latestRNOHVersion: 0.77.1)
+ * @internal
+ * @deprecated This method is no longer part of the native API.
+ * Deprecated when preparing the 0.77 branch for release.
  */
 
 inline ArkUI_TextAreaType convertTextAreaInputType(
