@@ -7,6 +7,7 @@
 
 import http from '@ohos.net.http'
 import util from "@ohos.util";
+import { url } from '@kit.ArkTS';
 
 import { AnyThreadTurboModule, WorkerTurboModule } from "../../../RNOH/TurboModule";
 import { NetworkEventsDispatcher } from './NetworkEventDispatcher';
@@ -18,6 +19,7 @@ import {
   ReceivingProgress,
   SendingProgress
 } from '../../../HttpClient/types';
+import { decode } from 'punycode';
 
 type ResponseType =
 | 'base64'
@@ -190,7 +192,10 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
   private isEncodedURI(str: string): boolean {
     try {
-      const decodedStr = decodeURI(str);
+      let decodedStr = decodeURI(str);
+      if (decodedStr === str) {
+        decodedStr = decodeURIComponent(str);
+      }
       return decodedStr !== str;
     } catch (e) {
       return false;
@@ -201,7 +206,18 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     if (this.isEncodedURI(str)) {
       return str;
     }
-    return encodeURI(str);
+    try {
+      const urlObject = url.URL.parseURL(str);
+      urlObject.host = encodeURI(urlObject.host);
+      urlObject.pathname = encodeURI(urlObject.pathname);
+      urlObject.params.forEach((value, name, searchParams) => {
+        var encodedValue = encodeURIComponent(value)
+        urlObject.params.set(name, encodedValue);
+      });
+      return encodeURI(urlObject.toString());
+    } catch (e) {
+      return encodeURI(str);
+    }
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
