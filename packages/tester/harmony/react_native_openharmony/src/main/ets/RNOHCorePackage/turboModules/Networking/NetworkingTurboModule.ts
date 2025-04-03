@@ -191,6 +191,12 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
   private isEncodedURI(str: string): boolean {
     try {
+      /**
+       * There's situation that decodeURI cannot decode all 
+       * special symbols in the given url, e.g. symbols like / and :. 
+       * Therefore we decode given url twice and see if they are the same 
+       * to avoid double encoding. 
+       */
       let decodedStr = decodeURI(str);
       if (decodedStr === str) {
         decodedStr = decodeURIComponent(str);
