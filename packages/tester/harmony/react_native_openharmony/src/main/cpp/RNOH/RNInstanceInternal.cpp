@@ -22,6 +22,7 @@
 #include "HarmonyTimerRegistry.h"
 #include "JSBigStringHelpers.h"
 #include "JSInspectorHostTargetDelegate.h"
+#include "JSVMInstance.h"
 #include "RNOH/EventBeat.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/Performance/RNOHMarker.h"
@@ -132,8 +133,10 @@ void RNInstanceInternal::initialize() {
         LOG(ERROR) << "Error raised when executing JS: " << msg.str();
       };
 
-  auto jsRuntime = facebook::react::HermesInstance::createJSRuntime(
-      std::move(reactConfig), nullptr, m_jsQueue, false);
+  //  auto jsRuntime = facebook::react::HermesInstance::createJSRuntime(
+  //      std::move(reactConfig), nullptr, m_jsQueue, false);
+  auto jsRuntime = jsvm::JSVMInstance::createJSRuntime(
+      std::move(reactConfig), m_jsQueue, false);
 
   // start the inspector
   auto& inspectorFlags = jsinspector_modern::InspectorFlags::getInstance();
