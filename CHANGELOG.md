@@ -9,7 +9,6 @@
 - docs: Fix the sample project documentation of NativeReactNavSwitch does not use CRLF line breaks.,([b03635b0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b03635b06e7436d6f16ce7118759d3036faef27f))
 - chore: update to version 5.1.0.307(0.72.63),([64bf2419](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b8fc93fe3fa2a4c181a679767e12aaa39e1c6fa8))
 
-
 ## 5.1.0.307
 - optimize time consuming dfx trace,([d9a7ec7e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d9a7ec7e5f97b22d8a6d46d7febf9adb87661ceb))
 - fix:crash when push ComponentInstancePreallocationRequestQueue,([4a233029](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4a233029ad2abcc4033e3716afe9cd6bf1c0c51a))
