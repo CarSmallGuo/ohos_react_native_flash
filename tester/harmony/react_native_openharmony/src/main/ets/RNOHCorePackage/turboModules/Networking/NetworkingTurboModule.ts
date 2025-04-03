@@ -217,7 +217,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
       const urlObject = url.URL.parseURL(str);
       urlObject.host = encodeURI(urlObject.host);
       urlObject.pathname = encodeURI(urlObject.pathname);
-      urlObject.params.forEach((value, name, searchParams) => {
+      urlObject.params.forEach((value, name) => {
         var encodedValue = encodeURIComponent(value)
         urlObject.params.set(name, encodedValue);
       });
