@@ -53,7 +53,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
   }
     
   void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {
-    m_touchEventDispatcher.cancelTouchTargetEvent(weakTouchTarget);
+      m_touchEventDispatcher.cancelTouchTargetEvent(weakTouchTarget);
   }
     
   void onMessageReceived(ArkTSMessage const& message) {
@@ -270,7 +270,5 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
 
-std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() {
-  return m_touchEventHandler;
-};
+std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() { return m_touchEventHandler; };
 } // namespace rnoh

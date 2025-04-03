@@ -45,9 +45,8 @@ class ModalHostViewComponentInstance
  public:
   ModalHostViewComponentInstance(Context context);
   
-  std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override {
-    return m_touchHandler;
-  }
+  std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override { return m_touchHandler; }
+    
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
   void setLayout(facebook::react::LayoutMetrics layoutMetrics) override;
