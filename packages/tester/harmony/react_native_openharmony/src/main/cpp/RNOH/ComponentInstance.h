@@ -331,8 +331,9 @@ class ComponentInstance
    */
   Dependencies::Shared m_deps;
   /**
-   * @api
-   * @deprecated Do not use it.
+   * @internal
+   * @deprecated Do not use it. It's an internal property. This property was
+   * added and immediately deprecated when preparing 0.77 version.
    * Warning: This property isn't always set.
    */
   facebook::react::ShadowView m_shadowView;
