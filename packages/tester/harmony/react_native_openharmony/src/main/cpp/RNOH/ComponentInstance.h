@@ -255,6 +255,15 @@ class ComponentInstance
     return m_ignoredPropKeys;
   }
 
+  /**
+   * @deprecated: It's no longer part of the API. Do NOT use it. Use downcasting
+   * instead.
+   * @internal
+   */
+  virtual bool isRefreshControlComponentInstance() const {
+    return false;
+  }
+
  protected:
   virtual void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
