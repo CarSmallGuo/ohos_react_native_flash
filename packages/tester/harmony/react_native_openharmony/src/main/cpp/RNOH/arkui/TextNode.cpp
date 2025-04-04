@@ -336,4 +336,20 @@ TextNode& TextNode::setTextDataDetectorType(ArkUI_TextDataDetectorType type) {
   return *this;
 }
 
+TextNode& TextNode::setTextDataDetectorType(
+    int32_t enable,
+    const ArkUI_NumberValue* types,
+    int size) {
+  ArkUI_AttributeItem item = {.value = types, .size = size};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_ENABLE_DATA_DETECTOR_CONFIG, &item));
+
+  ArkUI_NumberValue value[] = {{.i32 = enable}};
+  ArkUI_AttributeItem item2 = {
+      .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_ENABLE_DATA_DETECTOR, &item2));
+  return *this;
+}
+
 } // namespace rnoh
