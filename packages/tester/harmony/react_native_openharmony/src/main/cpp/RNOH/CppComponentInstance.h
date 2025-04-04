@@ -586,7 +586,6 @@ class CppComponentInstance : public ComponentInstance,
   SharedConcreteEventEmitter m_eventEmitter;
   std::optional<facebook::react::Rect> m_boundingBox;
   bool m_isClipping = false;
-  facebook::react::BorderMetrics m_oldBorderMetrics = {};
 
   static ArkUI_Direction convertLayoutDirection(
       facebook::react::LayoutDirection layoutDirection) {

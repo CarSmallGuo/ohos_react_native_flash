@@ -330,6 +330,13 @@ class ComponentInstance
    * @internal
    */
   float m_oldPointScaleFactor = 0.0f;
+  /**
+   * @deprecated This property is no longer part of the native API. It was
+   * deprecated when preparing 0.77 branch for release. This property should be
+   * private and in CppComponentInstance
+   * @internal
+   */
+  facebook::react::BorderMetrics m_oldBorderMetrics;
 };
 
 } // namespace rnoh
