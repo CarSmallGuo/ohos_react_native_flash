@@ -324,6 +324,12 @@ class ComponentInstance
    * @api
    */
   int m_rnInstanceId = -1;
+  /**
+   * @deprecated This property is no longer part of the native API. It was
+   * deprecated when preparing 0.77 branch for release.
+   * @internal
+   */
+  float m_oldPointScaleFactor = 0.0f;
 };
 
 } // namespace rnoh
