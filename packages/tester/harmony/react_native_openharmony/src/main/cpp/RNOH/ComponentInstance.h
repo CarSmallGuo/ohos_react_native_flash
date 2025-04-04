@@ -320,6 +320,10 @@ class ComponentInstance
    * @internal
    */
   std::unordered_set<std::string> m_ignoredPropKeys;
+  /**
+   * @api
+   */
+  int m_rnInstanceId = -1;
 };
 
 } // namespace rnoh
