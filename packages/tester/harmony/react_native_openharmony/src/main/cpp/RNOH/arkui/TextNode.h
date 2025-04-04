@@ -91,6 +91,14 @@ class TextNode : public ArkUINode {
   TextNode& resetTextContentWithStyledString();
   TextNode& setTextDataDetectorEnable(int32_t enableFlag);
   TextNode& setTextDataDetectorType(ArkUI_TextDataDetectorType type);
+  /**
+   * @Deprecated: use setTextDataDetectorEnable and setTextDataDetectorType
+   * separately. Deprecated when preparing the 0.77 branch for release.
+   */
+  TextNode& setTextDataDetectorType(
+      int32_t enable,
+      const ArkUI_NumberValue types[],
+      int size);
 };
 
 } // namespace rnoh
