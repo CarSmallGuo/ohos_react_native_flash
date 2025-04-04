@@ -71,6 +71,11 @@ class ScrollNode : public ArkUINode {
       bool animated,
       bool scrollToOverflowEnabled = false);
   void setNestedScroll(ArkUI_ScrollNestedMode scrollNestedMode);
+  /**
+   * @Deprecated: this method is no longer part of the native API. Deprecated
+   * when preparing the 0.77 branch for release.
+   */
+  void setNestedScrollEnabled(bool nestedScrollEnabled);
 };
 
 } // namespace rnoh

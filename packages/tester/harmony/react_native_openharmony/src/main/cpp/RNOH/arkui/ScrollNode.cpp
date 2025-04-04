@@ -224,4 +224,11 @@ ScrollNode& ScrollNode::resetScrollSnap() {
   return *this;
 }
 
+void ScrollNode::setNestedScrollEnabled(bool nestedScrollEnabled) {
+  ArkUI_NumberValue value[] = {{.i32 = nestedScrollEnabled}};
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_SCROLL_ENABLE_SCROLL_INTERACTION, &item));
+}
+
 } // namespace rnoh
