@@ -44,6 +44,15 @@ class SpanNode : public ArkUINode {
       float textShadowOffsetY);
   SpanNode& setTextLineHeight(float textLineHeight);
   SpanNode& setTextCase(int32_t textCase);
+  /**
+   * @Deprecated: This method is no longer part of the native Api.
+   * Deprecated when preparing 0.77 for release.
+   */
+  SpanNode& resetBackgroundStyle();
+  /**
+   * @Deprecated: This method is no longer part of the native Api.
+   * Deprecated when preparing 0.77 for release.
+   */
   SpanNode& setBackgroundStyle(uint32_t color);
   SpanNode& setLengthMetricUnit(ArkUI_LengthMetricUnit unit);
 };
