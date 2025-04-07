@@ -59,7 +59,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
   } else {
     m_arkTSMountingManager->didMount(getArkTSMutations(mutations));
   }
-
+  facebook::react::SystraceSection s("RNOH::MountingManagerCAPI::didMount");
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
   for (auto const& mutation : mutations) {
@@ -71,7 +71,6 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
     }
   }
   this->finalizeMutationUpdates(mutations);
-  m_componentInstanceProvider->clearPreallocatedViews();
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_END);
 }
 
@@ -146,8 +145,6 @@ void MountingManagerCAPI::updateView(
 void MountingManagerCAPI::updateComponentWithShadowView(
     ComponentInstance::Shared const& componentInstance,
     facebook::react::ShadowView const& shadowView) {
-  facebook::react::SystraceSection s(
-      "RNOH::MountingManagerCAPI::updateComponentWithShadowView");
   // NOTE: updating tag by id must happen before updating props
   m_componentInstanceRegistry->updateTagById(
       shadowView.tag, shadowView.props->nativeId, componentInstance->getId());
@@ -159,9 +156,6 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
-  facebook::react::SystraceSection s(
-      "RNOH::MountingManagerCAPI::handleMutation");
-
   DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
            << "; componentName: "
            << (mutation.newChildShadowView.componentName != nullptr
@@ -336,5 +330,9 @@ void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
   m_arkTSChannel->postMessage(
       "RNOH::schedulerDidSendAccessibilityEvent", payload);
 };
+
+void MountingManagerCAPI::clearPreallocatedViews() {
+  m_componentInstanceProvider->clearPreallocatedViews();
+}
 
 } // namespace rnoh
