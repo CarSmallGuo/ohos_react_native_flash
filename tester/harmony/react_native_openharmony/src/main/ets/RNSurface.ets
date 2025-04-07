@@ -136,8 +136,8 @@ export struct RNSurface {
     const navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
       const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
       const subTreeInspector = this.getUIContext().getFilteredInspectorTreeById(this.navigationId, 50, ['id']);
-      const isRNPage = (subTreeInspector.search(this.RNPageName) == 0);
-      if (info.from == "navBar" && info.operation == NavigationOperation.PUSH && isRNPage) {
+      const isRNPage = (subTreeInspector.indexOf(this.RNPageName) != -1);
+      if (info.from == "navBar" && info.operation == NavigationOperation.PUSH && !isRNPage) {
         (this.ctx.rnInstance as RNInstanceImpl).onBackground();
       }
       if (info.to == "navBar" && info.operation == NavigationOperation.POP) {
