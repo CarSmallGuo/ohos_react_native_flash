@@ -70,7 +70,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       std::shared_ptr<facebook::react::Scheduler> const& scheduler);
     
   void performTransaction(
-      const std::shared_ptr<const MountingCoordinator>& mountingCoordinator)  
+      const std::shared_ptr<const MountingCoordinator> & mountingCoordinator);   
 
  private:
   template <typename Operation>
