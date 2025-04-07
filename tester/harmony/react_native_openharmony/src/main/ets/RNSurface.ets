@@ -27,6 +27,7 @@ import { SurfaceHandle, SurfaceProps } from './RNOH/SurfaceHandle';
 import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
+import { uiObserver } from '@kit.ArkUI';
 
 interface RootViewState {}
 
@@ -121,8 +122,35 @@ export struct RNSurface {
   */
   private readonly delayTime: number = 100;
 
+  private readonly RNPageName: string = "react_native_page";
+  private navigationId: string | undefined;
+
+  registerNavDestinationCallback(): void {
+    if (this.navigationId != undefined) {
+      return;
+    }
+    this.navigationId = this.queryNavigationInfo()?.navigationId;
+    if (this.navigationId == undefined) {
+      return;
+    }
+    const navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
+      const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
+      const subTreeInspector = this.getUIContext().getFilteredInspectorTreeById(this.navigationId, 50, ['id']);
+      const isRNPage = (subTreeInspector.search(this.RNPageName) == 0);
+      if (info.from == "navBar" && info.operation == NavigationOperation.PUSH && isRNPage) {
+        (this.ctx.rnInstance as RNInstanceImpl).onBackground();
+      }
+      if (info.to == "navBar" && info.operation == NavigationOperation.POP) {
+        (this.ctx.rnInstance as RNInstanceImpl).onForeground();
+      }
+    }
+    uiObserver.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId},
+      navDestinationSwitchInfoCallback);
+  }
+
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
+    this.registerNavDestinationCallback()
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
         whatHappened: "RNSurface received RNOHContext instead of RNComponentContext. Custom RN components won't be visible.",
@@ -166,6 +194,9 @@ export struct RNSurface {
 
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
+    if (this.navigationId != undefined) {
+      uiObserver.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, null);
+    }
     if (this.timerId) {
       clearTimeout(this.timerId);
       this.timerId = undefined;
