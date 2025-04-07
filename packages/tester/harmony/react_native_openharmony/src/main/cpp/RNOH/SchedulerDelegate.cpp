@@ -106,7 +106,6 @@ void SchedulerDelegate::performTransaction(
       "#RNOH::SchedulerDelegate::performTransaction");
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
-  auto surfaceId = mountingCoordinator->getSurfaceId();
   mountingCoordinator->getTelemetryController().pullTransaction(
       [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
       [this](auto const& transaction, auto const& surfaceTelemetry) {
@@ -116,47 +115,50 @@ void SchedulerDelegate::performTransaction(
             });
       },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
-        auto mutationVecs = transaction.getMutations();
-        facebook::react::ShadowViewMutationList mutationVec;
-        facebook::react::ShadowViewMutationList otherMutation;
-        // The reason for using 70 here is that the average time for each mutation 
-        // creation is about 60 microseconds,and the time for 70 is 4.2 milliseconds, 
-        // which corresponds to the length of half a frame
-        size_t fragmentSize = 70;
-        std::vector<facebook::react::ShadowViewMutationList> destVec;
-        auto it = mutationVecs.begin();
-        while (it != mutationVecs.end() ) {
-            if( it->type == facebook::react::ShadowViewMutation::Create ){
-                mutationVec.push_back(*it);
-            } else {
-                otherMutation.push_back(*it);
-            }
-            ++it;
+        auto allMutations = transaction.getMutations();
+        facebook::react::ShadowViewMutationList sliceableMutations;
+        facebook::react::ShadowViewMutationList otherMutations;
+        // The reason for using 70 here is that the average time for each
+        // mutation creation is about 60 microseconds,and the time for 70 is 4.2
+        // milliseconds which corresponds to the length of half a frame
+        size_t maxSliceSize = 70;
+        std::vector<facebook::react::ShadowViewMutationList> slicesOfMutations;
+        auto it = allMutations.begin();
+        while (it != allMutations.end()) {
+          if (it->type == facebook::react::ShadowViewMutation::Create) {
+            sliceableMutations.push_back(*it);
+          } else {
+            otherMutations.push_back(*it);
+          }
+          ++it;
         }
-        size_t mutationSize = mutationVec.size();
-        if( mutationSize > 0 ){
-            destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
-            for (size_t i = 0; i < mutationSize; i += fragmentSize) {
-                    destVec.emplace_back(
-                        mutationVec.begin() + i,
-                        mutationVec.begin() +
-                            std::min(mutationSize, i + fragmentSize));
-            }
-            for (const auto& mutations : destVec) {
-                facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::slice");
-                performOnMainThread(
-                    [mutations](
-                        MountingManager::Shared const& mountingManager) {
-                      mountingManager->didMount(mutations);
-                    });
-            }
+        size_t sliceableMutationsSize = sliceableMutations.size();
+        if (sliceableMutationsSize > 0) {
+          slicesOfMutations.reserve(
+              (sliceableMutationsSize + maxSliceSize - 1) / maxSliceSize);
+          for (size_t i = 0; i < sliceableMutationsSize; i += maxSliceSize) {
+            slicesOfMutations.emplace_back(
+                sliceableMutations.begin() + i,
+                sliceableMutations.begin() +
+                    std::min(sliceableMutationsSize, i + maxSliceSize));
+          }
+          for (const auto& mutations : slicesOfMutations) {
+            facebook::react::SystraceSection s(
+                "#RNOH::SchedulerDelegate::slice");
+            performOnMainThread(
+                [mutations](MountingManager::Shared const& mountingManager) {
+                  mountingManager->didMount(mutations);
+                });
+          }
         }
-        facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::slicefinished");
+        facebook::react::SystraceSection s(
+            "#RNOH::SchedulerDelegate::otherMutations");
         performOnMainThread(
-                    [otherMutation,this](
-                        MountingManager::Shared const& mountingManager) {
-                      mountingManager->didMount(otherMutations);
-                    });
+            [otherMutations,
+             this](MountingManager::Shared const& mountingManager) {
+              mountingManager->didMount(otherMutations);
+              mountingManager->clearPreallocatedViews();
+            });
         logTransactionTelemetryMarkers(transaction);
       });
 }
@@ -165,19 +167,17 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
-    auto transactionState = m_transactionState;
-    auto scheduler = m_scheduler;
-    if (transactionState->transactionInFlight) {
-      transactionState->followUpTransactionRequired = true;
-      return;
-    }
+  if (m_transactionState->transactionInFlight) {
+    m_transactionState->followUpTransactionRequired = true;
+    return;
+  }
 
-    do {
-      transactionState->followUpTransactionRequired = false;
-      transactionState->transactionInFlight = true;
-      performTransaction(mountingCoordinator);
-      transactionState->transactionInFlight = false;
-    } while (transactionState->followUpTransactionRequired);
+  do {
+    m_transactionState->followUpTransactionRequired = false;
+    m_transactionState->transactionInFlight = true;
+    performTransaction(mountingCoordinator);
+    m_transactionState->transactionInFlight = false;
+  } while (m_transactionState->followUpTransactionRequired);
 }
 
 void SchedulerDelegate::setScheduler(

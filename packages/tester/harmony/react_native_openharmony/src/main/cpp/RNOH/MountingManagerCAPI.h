@@ -62,6 +62,8 @@ class MountingManagerCAPI final : public MountingManager {
   void schedulerDidSendAccessibilityEvent(
       const facebook::react::ShadowView& shadowView,
       std::string const& eventType) override;
+    
+  void clearPreallocatedViews();  
 
  private:
   void updateComponentWithShadowView(
