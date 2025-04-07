@@ -100,29 +100,63 @@ void SchedulerDelegate::schedulerDidSetIsJSResponder(
   });
 }
 
-static void performTransaction(
-    const std::shared_ptr<const MountingCoordinator>& mountingCoordinator,
-    MountingManager::Shared const& mountingManager,
-    std::weak_ptr<facebook::react::Scheduler> const& weakScheduler) {
+void SchedulerDelegate::performTransaction(
+    const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::performTransaction");
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
   auto surfaceId = mountingCoordinator->getSurfaceId();
   mountingCoordinator->getTelemetryController().pullTransaction(
-      [&mountingManager](
-          auto const& transaction, auto const& /*surfaceTelemetry*/) {
-        mountingManager->willMount(transaction.getMutations());
+      [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
+      [this](auto const& transaction, auto const& surfaceTelemetry) {
+        performOnMainThread(
+            [transaction](MountingManager::Shared const& mountingManager) {
+              mountingManager->doMount(transaction.getMutations());
+            });
       },
-      [&mountingManager](
-          auto const& transaction, auto const& /*surfaceTelemetry*/) {
-        mountingManager->doMount(transaction.getMutations());
-      },
-      [&](auto const& transaction, auto const& /*surfaceTelemetry*/) {
-        mountingManager->didMount(transaction.getMutations());
-        if (auto scheduler = weakScheduler.lock()) {
-          scheduler->reportMount(surfaceId);
+      [this](auto const& transaction, auto const& surfaceTelemetry) {
+        auto mutationVecs = transaction.getMutations();
+        facebook::react::ShadowViewMutationList mutationVec;
+        facebook::react::ShadowViewMutationList otherMutation;
+        // The reason for using 70 here is that the average time for each mutation 
+        // creation is about 60 microseconds,and the time for 70 is 4.2 milliseconds, 
+        // which corresponds to the length of half a frame
+        size_t fragmentSize = 70;
+        std::vector<facebook::react::ShadowViewMutationList> destVec;
+        auto it = mutationVecs.begin();
+        while (it != mutationVecs.end() ) {
+            if( it->type == facebook::react::ShadowViewMutation::Create ){
+                mutationVec.push_back(*it);
+            } else {
+                otherMutation.push_back(*it);
+            }
+            ++it;
         }
+        size_t mutationSize = mutationVec.size();
+        if( mutationSize > 0 ){
+            destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
+            for (size_t i = 0; i < mutationSize; i += fragmentSize) {
+                    destVec.emplace_back(
+                        mutationVec.begin() + i,
+                        mutationVec.begin() +
+                            std::min(mutationSize, i + fragmentSize));
+            }
+            for (const auto& mutations : destVec) {
+                facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::slice");
+                performOnMainThread(
+                    [mutations](
+                        MountingManager::Shared const& mountingManager) {
+                      mountingManager->didMount(mutations);
+                    });
+            }
+        }
+        facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::slicefinished");
+        performOnMainThread(
+                    [otherMutation,this](
+                        MountingManager::Shared const& mountingManager) {
+                      mountingManager->didMount(otherMutations);
+                    });
         logTransactionTelemetryMarkers(transaction);
       });
 }
@@ -131,11 +165,8 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
-  performOnMainThread([transactionState = m_transactionState,
-                       mountingCoordinator,
-                       scheduler = m_scheduler](auto mountingManager) {
-    facebook::react::SystraceSection s(
-        "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions::MAIN");
+    auto transactionState = m_transactionState;
+    auto scheduler = m_scheduler;
     if (transactionState->transactionInFlight) {
       transactionState->followUpTransactionRequired = true;
       return;
@@ -144,10 +175,9 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     do {
       transactionState->followUpTransactionRequired = false;
       transactionState->transactionInFlight = true;
-      performTransaction(mountingCoordinator, mountingManager, scheduler);
+      performTransaction(mountingCoordinator);
       transactionState->transactionInFlight = false;
     } while (transactionState->followUpTransactionRequired);
-  });
 }
 
 void SchedulerDelegate::setScheduler(
