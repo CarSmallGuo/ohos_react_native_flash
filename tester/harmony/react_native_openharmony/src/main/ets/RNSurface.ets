@@ -330,6 +330,10 @@ export struct RNSurface {
       }
     }
     /**
+     * Mark this ID to identify the RN page during runtime. Please do not delete or modify it.
+     */
+    .id(this.RNPageName)
+    /**
      * width and height are used here only to trigger layout calculations. Actual values are set in onMeasureSize method.
      */
     .width(this.rootComponentSize?.width)
