@@ -28,7 +28,7 @@ export class FileReaderTurboModule extends AnyThreadTurboModule {
     const blobModule = this.getBlobTurboModule();
     const bytes = new Uint8Array(blobModule.findByMetaData(blobMetadata));
     const textDecoder = util.TextDecoder.create(encoding);
-    const result = textDecoder.decodeWithStream(bytes, { stream: false });
+    const result = textDecoder.decodeToString(bytes, { stream: false });
     return result;
   }
 

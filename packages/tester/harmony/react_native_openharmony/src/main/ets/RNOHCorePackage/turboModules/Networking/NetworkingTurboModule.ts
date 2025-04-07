@@ -121,7 +121,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   decodeBufferToText(buf: ArrayBuffer): string {
     const textDecoder = util.TextDecoder.create();
     const byteArray = new Uint8Array(buf);
-    return textDecoder.decodeWithStream(byteArray, { stream: false });
+    return textDecoder.decodeToString(byteArray, { stream: false });
   }
 
   async encodeResponse(response: string | Object | ArrayBuffer, responseType: ResponseType): Promise<string | Object> {
@@ -257,7 +257,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
         const textDecoder = util.TextDecoder.create('utf-8');
         onReceiveProgress = (receiveProgress: ReceivingProgress) => {
           const uintArray = new Uint8Array(receiveProgress.bitsReceived);
-          const decodedStr = textDecoder.decodeWithStream(uintArray,
+          const decodedStr = textDecoder.decodeToString(uintArray,
             { stream: true }); //we want to carry over bytes from incomplete characters
           this.networkEventDispatcher.dispatchDidReceiveNetworkIncrementalData(requestId, decodedStr,
             receiveProgress.lengthReceived, receiveProgress.totalLength)
