@@ -210,7 +210,7 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       return colorChunks.join("");
     }
     const textDecoder = util.TextDecoder.create();
-    const err: { message: string, stack: string } = JSON.parse(textDecoder.decodeWithStream(new Uint8Array(result)));
+    const err: { message: string, stack: string } = JSON.parse(textDecoder.decodeToString(new Uint8Array(result)));
     throw new MetroJSBundleProviderError({
       whatHappened: ansiToText(err.message),
       customStack: err.stack?.replace(err.message, ""),
