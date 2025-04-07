@@ -53,6 +53,14 @@ export function TurboModuleTest() {
             expect(timesCalled).to.equal(2);
           }}
         />
+        <TestCase.Logical
+          itShould="return expect result when calling getValueWithPromise"
+          fn={async ({ expect }) => {
+            const result = await SampleTurboModule.getValueWithPromise(false);
+            await sleep(1000);
+            expect(result).to.equal('result!');
+          }}
+        />
         <CommonTurboModuleTestCases sampleTurboModule={SampleTurboModule} />
       </TestSuite>
       <TestSuite name="generated">
