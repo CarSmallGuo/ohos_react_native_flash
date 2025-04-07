@@ -155,7 +155,7 @@ void SchedulerDelegate::performTransaction(
         performOnMainThread(
                     [otherMutation,this](
                         MountingManager::Shared const& mountingManager) {
-                      mountingManager->didMount(otherMutations);
+                      mountingManager->didMount(otherMutation);
                     });
         logTransactionTelemetryMarkers(transaction);
       });
