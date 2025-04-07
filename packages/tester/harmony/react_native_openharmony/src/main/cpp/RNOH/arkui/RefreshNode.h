@@ -10,7 +10,7 @@
 #include "NativeNodeApi.h"
 
 /**
- * @Deprecated: use rnoh::RefreshNodDelegate.
+ * @Deprecated: use rnoh::RefreshNodeDelegate.
  * Deprecated when preparing the 0.77 for release.
  */
 class RefreshNodeDelegate {
