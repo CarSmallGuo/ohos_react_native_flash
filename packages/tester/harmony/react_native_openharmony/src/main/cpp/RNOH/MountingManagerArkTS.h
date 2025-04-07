@@ -71,6 +71,8 @@ class MountingManagerArkTS final : public MountingManager {
       facebook::react::Tag tag,
       folly::dynamic props,
       facebook::react::ComponentDescriptor const& componentDescriptor) override;
+    
+  void clearPreallocatedViews();
 
  private:
   ShadowViewRegistry::Shared shadowViewRegistry;
