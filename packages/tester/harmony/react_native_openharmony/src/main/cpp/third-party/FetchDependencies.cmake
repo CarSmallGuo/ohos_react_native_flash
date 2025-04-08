@@ -2,6 +2,11 @@ include(FetchContent)
 
 message("Fetching third-party dependencies, this may take a while...")
 
+# Avoid warning about DOWNLOAD_EXTRACT_TIMESTAMP in newer versions of CMake:
+if (CMAKE_VERSION VERSION_GREATER_EQUAL "3.24.0")
+	cmake_policy(SET CMP0135 NEW)
+endif()
+
 # FMT
 FetchContent_Declare(
   Fmt
