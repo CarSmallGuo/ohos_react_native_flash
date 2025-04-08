@@ -97,9 +97,9 @@ void CustomNode::onNodeEvent(
   if (eventType == ArkUI_NodeEventType::NODE_ON_HOVER) {
     if (m_customNodeDelegate != nullptr) {
       if (eventArgs[0].i32 != 0) {
-        m_customNodeDelegate->onHoverIn(m_customNodeDelegate);
+        m_customNodeDelegate->onHoverIn();
       } else {
-        m_customNodeDelegate->onHoverOut(m_customNodeDelegate);
+        m_customNodeDelegate->onHoverOut();
       }
     }
   }
@@ -107,7 +107,7 @@ void CustomNode::onNodeEvent(
 
 void CustomNode::onClick() {
   if (m_customNodeDelegate != nullptr) {
-    m_customNodeDelegate->onClick(m_customNodeDelegate);
+    m_customNodeDelegate->onClick();
   }
 }
 
