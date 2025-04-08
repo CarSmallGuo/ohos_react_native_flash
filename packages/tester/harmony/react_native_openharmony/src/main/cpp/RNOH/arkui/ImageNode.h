@@ -37,6 +37,11 @@ class ImageNode : public ArkUINode {
   ImageNode();
   ~ImageNode();
   ImageNode& setSource(std::string const& src);
+  /**
+   * @Deprecated: Use setSource. Deprecated when preparing 0.77 version for
+   * release.
+   */
+  ImageNode& setSources(std::string const& uri, std::string prefix = "");
   ImageNode& setResizeMode(facebook::react::ImageResizeMode const& mode);
   ImageNode& setTintColor(facebook::react::SharedColor const& sharedColor);
   ImageNode& setBlur(facebook::react::Float blur);
@@ -51,6 +56,11 @@ class ImageNode : public ArkUINode {
   ImageNode& setFocusable(bool focusable);
   ImageNode& setResizeMethod(std::string const& resizeMethod);
   ImageNode& setAlt(std::string const& uri);
+  /**
+   * @Deprecated: Use setAlt(std::string const& uri). Deprecated when preparing
+   * 0.77 version for release.
+   */
+  ImageNode& setAlt(std::string const& uri, std::string prefix = "");
   ImageNode& setFadeDuration(int32_t duration);
   ImageNode& setAccessibilityMode(
       facebook::react::ImportantForAccessibility importance) override;
