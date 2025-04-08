@@ -824,8 +824,8 @@ export class RNInstanceImpl implements RNInstance {
 
   public async runJSBundle(jsBundleProvider: JSBundleProvider) {
     let bundleURL: string = "";
-    const bundleURLPre = jsBundleProvider.getURL();
-    const bundleURLPreList: string[] = [];
+    const activeBundleUrl = jsBundleProvider.getURL();
+    const processedBundleUrls: string[] = [];
     const stopTracing = this.logger.clone('runJSBundle').startTracing();
     const isMetroServer = jsBundleProvider.getHotReloadConfig() !== null;
     try {
@@ -834,8 +834,8 @@ export class RNInstanceImpl implements RNInstance {
         this.id,
         `Loading from ${jsBundleProvider.getHumanFriendlyURL()}...`,
       );
-      if (bundleURLPre) {
-        this.bundleExecutionStatusByBundleURL.set(bundleURLPre, "RUNNING");
+      if (activeBundleUrl) {
+        this.bundleExecutionStatusByBundleURL.set(activeBundleUrl, "RUNNING");
       }
       this.logMarker('DOWNLOAD_START');
       const jsBundle = await jsBundleProvider.getBundle(progress => {
@@ -848,14 +848,14 @@ export class RNInstanceImpl implements RNInstance {
         const currentURL = currentProvider.getURL();
         if (currentURL) {
           bundleURL = currentURL;
-          bundleURLPreList.push(currentURL);
+          processedBundleUrls.push(currentURL);
           this.bundleExecutionStatusByBundleURL.set(currentURL, "RUNNING");
         }
       });
       this.logMarker('DOWNLOAD_END');
       const bundleURLCur = jsBundleProvider.getURL()
-      if(bundleURLCur !== bundleURLPre && bundleURLPreList.length){
-        for(const url of bundleURLPreList){
+      if(bundleURLCur !== activeBundleUrl && processedBundleUrls.length){
+        for(const url of processedBundleUrls){
           this.bundleExecutionStatusByBundleURL.delete(url)
         }
         this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
