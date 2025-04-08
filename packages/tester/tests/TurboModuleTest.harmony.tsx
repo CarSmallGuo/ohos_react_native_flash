@@ -57,7 +57,6 @@ export function TurboModuleTest() {
           itShould="return expect result when calling getValueWithPromise"
           fn={async ({ expect }) => {
             const result = await SampleTurboModule.getValueWithPromise(false);
-            await sleep(1000);
             expect(result).to.equal('result!');
           }}
         />
