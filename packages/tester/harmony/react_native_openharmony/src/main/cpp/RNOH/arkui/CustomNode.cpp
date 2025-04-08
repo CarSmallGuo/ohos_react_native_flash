@@ -75,7 +75,10 @@ void CustomNode::insertChild(ArkUINode& child, std::size_t index) {
   maybeThrow(NativeNodeApi::getInstance()->insertChildAt(
       m_nodeHandle, child.getArkUINodeHandle(), static_cast<int32_t>(index)));
 }
-
+void CustomNode::addChild(ArkUINode& child) {
+  maybeThrow(NativeNodeApi::getInstance()->addChild(
+      m_nodeHandle, child.getArkUINodeHandle()));
+}
 void CustomNode::removeChild(ArkUINode& child) {
   maybeThrow(NativeNodeApi::getInstance()->removeChild(
       m_nodeHandle, child.getArkUINodeHandle()));
@@ -118,6 +121,10 @@ void CustomNode::onMeasure() {
       m_nodeHandle, width, height));
 }
 
+void CustomNode::onMeasure(ArkUI_NodeCustomEventType eventType) {
+  onMeasure();
+}
+
 void CustomNode::onLayout() {}
 
 CustomNode::~CustomNode() {
@@ -150,6 +157,16 @@ CustomNode& CustomNode::setLayoutRect(
   auto height = static_cast<int32_t>(size.height * pointScaleFactor + 0.5);
   updateMeasuredSize(width, height);
   ArkUINode::setLayoutRect(position, size, pointScaleFactor);
+  return *this;
+}
+
+CustomNode& CustomNode::setFocusable(bool focusable) {
+  int32_t focusableValue = focusable;
+  ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
+  ArkUI_AttributeItem focusItem = {
+      preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   return *this;
 }
 
