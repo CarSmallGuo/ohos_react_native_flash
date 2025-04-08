@@ -3,6 +3,7 @@ packages:
   - 'packages/react-native-harmony-cli'
   - 'packages/react-native-harmony-sample-package'
   - 'packages/tester'
+  - 'packages/tester-performance'
   - 'packages/tester-ecosystem'
   - 'packages/testerino'
   - 'packages/react-native-core/packages/react-native'
