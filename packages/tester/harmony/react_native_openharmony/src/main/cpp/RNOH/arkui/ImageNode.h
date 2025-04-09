@@ -55,7 +55,7 @@ class ImageNode : public ArkUINode {
   ImageNode& setDraggable(bool draggable);
   ImageNode& setFocusable(bool focusable);
   ImageNode& setResizeMethod(std::string const& resizeMethod);
-  ImageNode& setAlt(std::string const& uri);
+//  ImageNode& setAlt(std::string const& uri);
   /**
    * @Deprecated: Use setAlt(std::string const& uri). Deprecated when preparing
    * 0.77 version for release.
