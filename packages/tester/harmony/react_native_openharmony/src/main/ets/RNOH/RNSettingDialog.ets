@@ -11,7 +11,7 @@ import type common from '@ohos.app.ability.common';
 import { RNOHLogger } from '@rnoh/react-native-openharmony';
 import { ComponentContent, PromptAction, window } from '@kit.ArkUI';
 
-export class SettingsPageParams {
+class SettingsPageParams {
   public uiAbilityContext: common.UIAbilityContext;
   public offsetY: number;
 
@@ -153,7 +153,7 @@ function SettingsPageDialogBuilder(Params: SettingsPageParams) {
   SettingsPageDialog({ uiAbilityContext: Params.uiAbilityContext, offsetY: Params.offsetY })
 }
 
-export default class SettingDialogImpl {
+export class RNSettingDialog {
   private contentNode: ComponentContent<Object> | undefined = undefined;
   private promptAction: PromptAction | undefined = undefined;
   private offsetY: number = 0;
