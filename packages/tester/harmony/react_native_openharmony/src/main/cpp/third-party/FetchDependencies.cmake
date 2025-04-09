@@ -2,7 +2,11 @@ include(FetchContent)
 
 message("Fetching third-party dependencies, this may take a while...")
 
-# Avoid warning about DOWNLOAD_EXTRACT_TIMESTAMP in newer versions of CMake:
+# The NEW policy ensures that when using a URL download, the timestamps of extracted
+# files are set to the time of extraction. 
+# This ensuring that code depending on the extracted contents is rebuilt if the URL changes.
+# Without this policy, the OLD behavior preserves the timestamps from the archive,
+# which can lead to issues where changes in the downloaded content are not detected.
 if (CMAKE_VERSION VERSION_GREATER_EQUAL "3.24.0")
 	cmake_policy(SET CMP0135 NEW)
 endif()
