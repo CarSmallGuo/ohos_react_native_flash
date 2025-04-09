@@ -177,7 +177,10 @@ export class RemoteImageLoader {
         });
         downloadTask.on("remove", () => {
           this.abortRequestById.delete(requestId);
-          reject(`The download task has been removed.`)
+          reject({
+            code: 'E_PREFETCH_ABORT',
+            message: `The download task has been removed.`
+          })
         });
         downloadTask.on("fail", (err: number) => {
           this.abortRequestById.delete(requestId);

@@ -78,7 +78,12 @@ export class ImageLoaderTurboModule extends UITurboModule {
   }
 
   public async prefetchImage(uri: string, requestId: number = 0): Promise<boolean> {
-    return this.imageLoader.prefetch(uri, requestId);
+    return this.imageLoader.prefetch(uri, requestId).catch(err => {
+      if (err?.code === 'E_PREFETCH_ABORT') {
+        return false;
+      }
+      return Promise.reject(err);
+    });
   }
 
   public prefetchImageWithMetadata(uri: string, queryRootName: string, rootTag: number): Promise<boolean> {

@@ -201,21 +201,17 @@ export const ImageTest = () => {
         skip={noInternetSkipMsg}
         itShould="abort prefetch image"
         fn={async ({expect}) => {
-          let ex: any;
-          try {
+          expect(
             await Image.prefetch(
-              RANDOM_REMOTE_IMAGE_URL,
+              `${RANDOM_REMOTE_IMAGE_URL}?t=${new Date().getTime()}`,
               // @ts-ignore
               (requestId: number) => {
                 setTimeout(() => {
                   Image.abortPrefetch?.(requestId);
                 }, 50);
               },
-            );
-          } catch (e) {
-            ex = e;
-          }
-          expect(ex?.message).to.be.eq('The download task has been removed.');
+            ),
+          ).to.be.false;
         }}
       />
       <TestCase.Logical
