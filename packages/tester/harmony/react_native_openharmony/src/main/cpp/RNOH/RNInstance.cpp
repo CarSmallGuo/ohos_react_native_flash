@@ -6,4 +6,4 @@ namespace rnoh {
  * when using LLVM (Clang). See: https://github.com/android/ndk/issues/533
  */
 RNInstance::~RNInstance() = default;
-}
+} // namespace rnoh
