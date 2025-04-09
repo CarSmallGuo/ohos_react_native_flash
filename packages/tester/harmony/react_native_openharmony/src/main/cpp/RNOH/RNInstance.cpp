@@ -1,4 +1,5 @@
 #include "RNInstance.h"
+
 namespace rnoh {
 /**
  * Define the virtual destructor out-of-line to emit a strong vtable symbol.
