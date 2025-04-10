@@ -37,10 +37,6 @@ class ImageNode : public ArkUINode {
   ImageNode();
   ~ImageNode();
   ImageNode& setSource(std::string const& src);
-  /**
-   * @Deprecated: Use setSource. Deprecated when preparing 0.77 version for
-   * release.
-   */
   ImageNode& setSources(std::string const& uri, std::string prefix = "");
   ImageNode& setResizeMode(facebook::react::ImageResizeMode const& mode);
   ImageNode& setTintColor(facebook::react::SharedColor const& sharedColor);
