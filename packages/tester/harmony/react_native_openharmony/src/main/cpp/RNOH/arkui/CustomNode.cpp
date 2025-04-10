@@ -23,6 +23,7 @@ void CustomNode::receiveCustomEvent(ArkUI_NodeCustomEvent* event) {
   switch (type) {
     case ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE:
       node->onMeasure();
+      node->onMeasure(type);
       break;
     case ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT:
       node->onLayout();
@@ -120,10 +121,7 @@ void CustomNode::onMeasure() {
   maybeThrow(NativeNodeApi::getInstance()->setMeasuredSize(
       m_nodeHandle, width, height));
 }
-
-void CustomNode::onMeasure(ArkUI_NodeCustomEventType eventType) {
-  onMeasure();
-}
+void CustomNode::onMeasure(ArkUI_NodeCustomEventType eventType) {}
 
 void CustomNode::onLayout() {}
 
