@@ -26,6 +26,11 @@ void StackNode::insertChild(ArkUINode& child, std::size_t index) {
       m_nodeHandle, child.getArkUINodeHandle(), static_cast<int32_t>(index)));
 }
 
+void StackNode::addChild(ArkUINode& child) {
+  maybeThrow(NativeNodeApi::getInstance()->addChild(
+      m_nodeHandle, child.getArkUINodeHandle()));
+}
+
 void StackNode::removeChild(ArkUINode& child) {
   maybeThrow(NativeNodeApi::getInstance()->removeChild(
       m_nodeHandle, child.getArkUINodeHandle()));
@@ -40,7 +45,8 @@ void StackNode::onNodeEvent(
     EventArgs& eventArgs) {
   ArkUINode::onNodeEvent(eventType, eventArgs);
   if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
-      eventArgs[3].i32 != 2) {
+      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
+      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
     onClick();
   }
   if (eventType == ArkUI_NodeEventType::NODE_ON_HOVER) {
