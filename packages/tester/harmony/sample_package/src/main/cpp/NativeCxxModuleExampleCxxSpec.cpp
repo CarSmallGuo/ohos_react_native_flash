@@ -367,5 +367,5 @@ NativeCxxModuleExampleCxxSpecJSI::NativeCxxModuleExampleCxxSpecJSI(
   methodMap_["getValueWithCallback"] = MethodMetadata{
       1, __hostFunction_NativeCxxModuleExampleCxxSpecJSI_getValueWithCallback};
   methodMap_["getValueWithPromise"] = MethodMetadata{
-           1, __hostFunction_NativeCxxModuleExampleCxxSpecJSI_getValueWithPromise};
+      1, __hostFunction_NativeCxxModuleExampleCxxSpecJSI_getValueWithPromise};
 }

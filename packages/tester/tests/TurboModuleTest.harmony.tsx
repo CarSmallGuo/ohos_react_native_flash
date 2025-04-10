@@ -55,7 +55,7 @@ export function TurboModuleTest() {
         />
         <TestCase.Logical
           itShould="return expect result when calling getValueWithPromise"
-          fn={async ({ expect }) => {
+          fn={async ({expect}) => {
             const result = await SampleTurboModule.getValueWithPromise(false);
             expect(result).to.equal('result!');
           }}
