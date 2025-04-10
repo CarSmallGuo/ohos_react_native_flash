@@ -59,7 +59,7 @@ class CustomNode : public ArkUINode {
       facebook::react::Float pointScaleFactor) override;
   void updateMeasuredSize(int32_t width, int32_t height);
   /**
-   * @Deprecated: Do not use it. Deprecated when preparing 0.77 branch for
+   * @Deprecated: Use onMeasure(). Deprecated when preparing 0.77 branch for
    * release.
    */
   void onMeasure(ArkUI_NodeCustomEventType eventType);
