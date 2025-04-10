@@ -63,5 +63,6 @@ class TouchEventDispatcher {
 
   std::unordered_map<TouchId, TouchTarget::Weak> m_touchTargetByTouchId;
   facebook::react::TouchEvent m_previousEvent;
+  bool m_shouldSendMoveEventToUpdateInteractionLock = false;
 };
 } // namespace rnoh

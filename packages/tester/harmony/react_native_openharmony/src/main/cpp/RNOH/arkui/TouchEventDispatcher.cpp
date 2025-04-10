@@ -112,7 +112,8 @@ bool isParentHandlingTouches(
 
 bool TouchEventDispatcher::canIgnoreMoveEvent(
     facebook::react::TouchEvent currentEvent) {
-  if (m_previousEvent.touches.empty()) {
+  if (m_shouldSendMoveEventToUpdateInteractionLock ||
+      m_previousEvent.touches.empty()) {
     return false;
   }
   for (auto touch : currentEvent.changedTouches) {
@@ -294,12 +295,12 @@ TouchTarget::Shared TouchEventDispatcher::registerTargetForTouch(
     TouchTarget::Shared const& touchTarget) {
   auto id = activeTouch.id;
   if (m_touchTargetByTouchId.find(id) != m_touchTargetByTouchId.end()) {
-    LOG(ERROR) << "Touch with id " << id << " already exists";
+    m_shouldSendMoveEventToUpdateInteractionLock = true;
     return nullptr;
   }
 
   if (touchTarget) {
-    m_touchTargetByTouchId.emplace(activeTouch.id, touchTarget);
+    m_touchTargetByTouchId.insert_or_assign(activeTouch.id, touchTarget);
     VLOG(2) << "Touch with id " << id << " started on target with tag "
             << touchTarget->getTouchTargetTag();
     return touchTarget;
