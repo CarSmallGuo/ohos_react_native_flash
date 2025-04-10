@@ -232,7 +232,6 @@ export class ComponentBuilderContext {
     this.componentName = componentName
     this.descriptor = descriptor
     const rnInstance = this.rnComponentContext.rnInstance;
-    console.log("aaaa")
     if (rnInstance instanceof RNInstanceImpl) {
       this.customRNComponentWrappedBuilderByName = rnInstance.getPackages().flatMap(pkg => {
         if (!(pkg instanceof RNOHPackage)) {
