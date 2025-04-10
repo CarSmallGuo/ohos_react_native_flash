@@ -34,10 +34,14 @@ class TouchEventDispatcher {
   void dispatchTouchEvent(
       ArkUI_UIInputEvent* event,
       TouchTarget::Shared const& rootTarget);
+    
+  void dispatchArkTSTouchEvent(
+    const folly::dynamic& event,
+    TouchTarget::Shared const& rootTarget);
 
   /**
    * @internal
-   * Native apps can place RNSurface inside a Scroll component. When that Scroll
+   * Native apps can place  inside a Scroll component. When that Scroll
    * is being scrolled, RN shouldn't recognize swipe gestures as clicks. To
    * achieve this, RN needs to receive a CANCEL event. At the time of creating
    * this method, the platform didn't send the CANCEL touch event, so RNOH
@@ -53,6 +57,13 @@ class TouchEventDispatcher {
   void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget);
 
  private:
+  void findTargetAndSendTouchEvent(
+    TouchTarget::Shared const& rootTarget, 
+    std::vector<TouchPoint>& activeTouchPoints, 
+    int32_t action, 
+    int64_t timestamp,
+    bool isTouchEventFromArkTS = false);
+    
   TouchTarget::Shared registerTargetForTouch(
       TouchPoint touchPoint,
       TouchTarget::Shared const& rootTarget);

@@ -19,6 +19,8 @@ export { RNComponentContext,
 
 export * from "./src/main/ets/RNOHCorePackage/components/RNComponentFactory"
 
+export * from "./src/main/ets/RNOHCorePackage/components/RNSheet"
+
 export * from "./src/main/ets/RNOHCorePackage/components/RNViewBase/ets"
 
 export * from "./src/main/ets/setupRNOHWorker"

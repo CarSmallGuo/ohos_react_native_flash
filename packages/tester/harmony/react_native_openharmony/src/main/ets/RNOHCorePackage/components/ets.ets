@@ -5,5 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+export * from "./RNSheet"
 export * from "./RNViewBase"
 export * from "./RNComponentFactory"

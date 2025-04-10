@@ -148,7 +148,7 @@ class RNOHCorePackage : public Package {
   }
 
   ComponentInstance::Shared createComponentInstance(
-      const ComponentInstance::Context& ctx) override {
+      const ComponentInstance::Context& ctx) override {  
     if (ctx.componentName == "RootView") {
       return std::make_shared<RootViewComponentInstance>(std::move(ctx));
     }

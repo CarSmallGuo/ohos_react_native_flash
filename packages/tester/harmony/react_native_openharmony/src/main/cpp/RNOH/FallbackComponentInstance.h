@@ -12,6 +12,7 @@
 #include "RNOH/arkui/ArkUINode.h"
 #include "arkui/NodeContentHandle.h"
 #include "arkui/StackNode.h"
+#include "RNOH/arkui/TouchEventDispatcher.h"
 
 namespace rnoh {
 /**
@@ -19,7 +20,8 @@ namespace rnoh {
  * It is used for backward compatibility reasons with ArkTS-based architecture.
  */
 class FallbackComponentInstance
-    : public CppComponentInstance<facebook::react::ViewShadowNode> {
+    : public CppComponentInstance<facebook::react::ViewShadowNode>,
+      public ArkTSMessageHub::Observer {
  private:
   // NOTE: the order matters. `m_arkUINode` must be deleted before
   // `m_arkUIBuilderNodeDeleter`
@@ -27,7 +29,9 @@ class FallbackComponentInstance
   std::unique_ptr<ArkUINode> m_arkUINode;
   StackNode m_stackNode;
   NodeContentHandle m_contentHandle;
-
+  TouchEventDispatcher m_touchEventDispatcher;
+  bool m_shouldHandleOnlyArkTSTouches = false;  
+    
  public:
   FallbackComponentInstance(
       Context ctx,
@@ -37,7 +41,8 @@ class FallbackComponentInstance
       : CppComponentInstance(ctx),
         m_arkUIBuilderNodeDeleter(std::move(arkUIBuilderNodeDeleter)),
         m_arkUINode(std::move(arkUINode)),
-        m_contentHandle(std::move(contentHandle)) {
+        m_contentHandle(std::move(contentHandle)),
+        ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {
     m_arkUINode->setArkUINodeDelegate(this);
     m_stackNode.insertChild(*m_arkUINode, 0);
   };
@@ -73,5 +78,16 @@ class FallbackComponentInstance
     ComponentInstance::onChildRemoved(childComponentInstance);
     m_contentHandle.removeNode(childComponentInstance->getLocalRootArkUINode());
   }
+    
+  virtual bool shouldHandleOnlyArkTSTouchEvents() const override {
+    return m_shouldHandleOnlyArkTSTouches;      
+  }
+    
+    void onMessageReceived(ArkTSMessage const& message) override {
+        if (message.name == "RNOH::ARKTS_TOUCH_EVENT" && message.payload["tag"].asInt() == this->getTag()) {
+            m_shouldHandleOnlyArkTSTouches = true;
+            m_touchEventDispatcher.dispatchArkTSTouchEvent(message.payload["touchEvent"], shared_from_this());
+        }
+    }
 };
 } // namespace rnoh

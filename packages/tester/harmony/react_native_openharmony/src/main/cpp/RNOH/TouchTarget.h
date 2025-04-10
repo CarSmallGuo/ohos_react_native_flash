@@ -33,6 +33,9 @@ class TouchTarget {
   virtual bool canHandleTouch() const = 0;
   virtual bool canChildrenHandleTouch() const = 0;
   virtual bool canSubtreeHandleTouch(Point const& point) = 0;
+  virtual bool shouldHandleOnlyArkTSTouchEvents() const {
+    return false;      
+  }
   /**
    If a component is designed to handle touch events (e.g., Scroll), it should
    return true if handling is currently in progress. This is done to prevent
@@ -42,7 +45,7 @@ class TouchTarget {
   virtual bool isHandlingTouches() const {
     return false;
   };
-  virtual facebook::react::Tag getTouchTargetTag() const = 0;
+  virtual facebook::react::Tag getTouchTargetTag() const = 0; 
   virtual facebook::react::SharedTouchEventEmitter getTouchEventEmitter()
       const = 0;
   /**

@@ -3,8 +3,9 @@ import {
   ViewBaseProps,
   RNViewBase,
   RNComponentContext,
-} from '@rnoh/react-native-openharmony';
+  RNSheet,
 
+} from '@rnoh/react-native-openharmony';
 
 interface ContainerViewProps extends ViewBaseProps {
   size: number
@@ -34,12 +35,20 @@ export struct ContainerView {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
 
-  build() {
-    Stack() {
-      RNViewBase({ tag: this.tag, ctx: this.ctx }) {
-        ContentSlot(this.ctx.getContentForTag(this.tag))
+  @Builder 
+  myBuilder() {
+    Column() {
+      Column() {
+        ContentSlot(this.ctx.getContentForTag(this.tag)) //onLayoutChanged
       }
-      Text("Custom Container").alignSelf(ItemAlign.Center)
+      .width('100%')
+      .height('100%')
+    }
+  }
+
+  build() {
+    RNSheet({ctx: this.ctx, tagForComponentHandlingTouches: this.tag}) {
+      this.myBuilder()
     }
   }
 }

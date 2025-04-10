@@ -11,12 +11,32 @@
 #include "RNOH/Assert.h"
 
 namespace rnoh {
-
 using Point = facebook::react::Point;
+
+int32_t convertFromArkTSToUITouchEventAction(int32_t action) {
+  if (action == 0) {
+      return UI_TOUCH_EVENT_ACTION_DOWN;
+  }
+  else if (action == 1) {
+      return UI_TOUCH_EVENT_ACTION_UP;
+  }
+  else if (action == 2) {
+      return UI_TOUCH_EVENT_ACTION_MOVE;
+  }
+  else if (action == 3) {
+      return UI_TOUCH_EVENT_ACTION_CANCEL;
+  }
+  return action;    
+}
 
 static std::pair<TouchTarget::Shared, Point> findTargetForTouchPoint(
     Point const& point,
-    TouchTarget::Shared const& target) {
+    TouchTarget::Shared const& target,
+    bool isTouchEventFromArkTS = false) {
+  if (!isTouchEventFromArkTS && target->shouldHandleOnlyArkTSTouchEvents()) {
+        return std::make_pair(nullptr, Point{});
+  }  
+
   bool canHandleTouch = target->canHandleTouch() &&
       target->containsPoint(point) &&
       (target->getTouchEventEmitter() != nullptr);
@@ -155,6 +175,23 @@ TouchPoint getActiveTouchFromEvent(ArkUI_UIInputEvent* event) {
   return actionTouch;
 }
 
+TouchPoint getActiveTouchFromArkTSTouchEvent(const folly::dynamic& event) {
+  // Since the ArkTS API does not provide information about the active touch point, the touch point at index 0 is returned.
+  TouchPoint actionTouch{};  
+  if (event["touches"].size() == 0) {
+        return actionTouch;
+  }
+    
+  actionTouch = TouchPoint{
+      .id = int32_t(event["touches"][0]["id"].asInt()),
+      .force = float(event["pressure"].asDouble()),
+      .nodeX = int32_t(event["touches"][0]["x"].asDouble()),
+      .nodeY = int32_t(event["touches"][0]["y"].asDouble()),
+      .screenX = int32_t(event["touches"][0]["displayX"].asDouble()),
+      .screenY = int32_t(event["touches"][0]["displayY"].asDouble())};
+  return actionTouch;
+}
+
 std::vector<TouchPoint> getTouchesFromEvent(ArkUI_UIInputEvent* event) {
   std::vector<TouchPoint> result;
   auto touchPointCount = OH_ArkUI_PointerEvent_GetPointerCount(event);
@@ -173,25 +210,38 @@ std::vector<TouchPoint> getTouchesFromEvent(ArkUI_UIInputEvent* event) {
   return result;
 }
 
-void TouchEventDispatcher::dispatchTouchEvent(
-    ArkUI_UIInputEvent* event,
-    TouchTarget::Shared const& rootTarget) {
-  auto action = OH_ArkUI_UIInputEvent_GetAction(event);
-  auto timestamp = OH_ArkUI_UIInputEvent_GetEventTime(event);
-  std::vector<TouchPoint> activeTouchPoints;
-
-  if (action == UI_TOUCH_EVENT_ACTION_MOVE) {
-    activeTouchPoints = getTouchesFromEvent(event);
-  } else {
-    activeTouchPoints = {getActiveTouchFromEvent(event)};
+std::vector<TouchPoint> getTouchesFromArkTSTouchEvent(const folly::dynamic& event) {
+  std::vector<TouchPoint> result;
+  auto touchPointCount = event["touches"].size();
+  result.reserve(touchPointCount);
+  for (auto idx = 0; idx < touchPointCount; idx++) {
+    result.emplace_back(TouchPoint{
+        .id = int32_t(event["touches"][idx]["id"].asInt()),
+        .force = float(event["pressure"].asDouble()),
+        .nodeX = int32_t(event["touches"][idx]["x"].asDouble()),
+        .nodeY = int32_t(event["touches"][idx]["y"].asDouble()),
+        .screenX =
+            int32_t(event["touches"][idx]["displayX"].asDouble()),
+        .screenY =
+            int32_t(event["touches"][idx]["displayY"].asDouble())});
   }
+  return result;
+}
 
+void TouchEventDispatcher::findTargetAndSendTouchEvent(
+    TouchTarget::Shared const& rootTarget, 
+    std::vector<TouchPoint>& activeTouchPoints, 
+    int32_t action, 
+    int64_t timestamp,
+    bool isTouchEventFromArkTS
+) {
+    
   // react-native expects a timestamp in seconds (because rn multiplies the
   // value by 1e3). The timestamp passed by ArkUI is in nanoseconds. We convert
   // it first to miliseconds before casting to lose unnecessary precision. Then
   // we cast it to a double and convert it to seconds.
   double timestampSeconds = static_cast<double>(timestamp) / 1e9;
-
+    
   facebook::react::Touches touches(m_previousEvent.touches);
   facebook::react::Touches changedTouches;
   facebook::react::Touches cancelTouches;
@@ -202,7 +252,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
           Point{
               .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
               .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
-          rootTarget);
+          rootTarget, isTouchEventFromArkTS);
       if (touchTarget == nullptr) {
         continue;
       }
@@ -285,8 +335,50 @@ void TouchEventDispatcher::dispatchTouchEvent(
       touches.insert(touch);
     }
   }
+    
+  sendEvent(touches, changedTouches, action);    
+}
 
-  sendEvent(touches, changedTouches, action);
+void TouchEventDispatcher::dispatchArkTSTouchEvent(
+    const folly::dynamic& event,
+    TouchTarget::Shared const& rootTarget) {
+  auto action = convertFromArkTSToUITouchEventAction(event["type"].asInt());  
+  auto timestamp = event["timestamp"].asInt();
+  std::vector<TouchPoint> activeTouchPoints;
+    
+  if (action == UI_TOUCH_EVENT_ACTION_MOVE) {
+    activeTouchPoints = getTouchesFromArkTSTouchEvent(event);
+  } else {
+    activeTouchPoints = {getActiveTouchFromArkTSTouchEvent(event)};
+  }
+    
+  findTargetAndSendTouchEvent(
+    rootTarget, 
+    activeTouchPoints, 
+    action, 
+    timestamp, 
+    true);
+}
+
+void TouchEventDispatcher::dispatchTouchEvent(
+    ArkUI_UIInputEvent* event,
+    TouchTarget::Shared const& rootTarget) {
+  auto action = OH_ArkUI_UIInputEvent_GetAction(event);
+  auto timestamp = OH_ArkUI_UIInputEvent_GetEventTime(event);
+  std::vector<TouchPoint> activeTouchPoints;
+
+  if (action == UI_TOUCH_EVENT_ACTION_MOVE) {
+    activeTouchPoints = getTouchesFromEvent(event);
+  } else {
+    activeTouchPoints = {getActiveTouchFromEvent(event)};
+  }
+
+  findTargetAndSendTouchEvent(
+    rootTarget, 
+    activeTouchPoints, 
+    action, 
+    timestamp, 
+    false);
 }
 
 TouchTarget::Shared TouchEventDispatcher::registerTargetForTouch(
@@ -384,7 +476,7 @@ void TouchEventDispatcher::sendEvent(
       targetIter->second.insert(touch);
     }
   }
-
+       
   for (auto const& [eventTarget, targetTouches] : touchesByTarget) {
     facebook::react::TouchEvent touchEvent{
         .touches = touches,
@@ -395,7 +487,7 @@ void TouchEventDispatcher::sendEvent(
         canIgnoreMoveEvent(touchEvent)) {
       continue;
     }
-
+    
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
