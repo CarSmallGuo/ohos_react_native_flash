@@ -43,7 +43,7 @@ target_sources(
 target_link_libraries(folly PUBLIC Boost::context Boost::algorithm
                                    Boost::intrusive fmt glog double-conversion fast_float)
 
-# HERMES
+# HERMES  TODO xiedr
 add_library(hermes-engine::libhermes SHARED IMPORTED)
 target_compile_definitions(hermes-engine::libhermes INTERFACE
  # TODO: check if building in debug mode
@@ -56,3 +56,4 @@ set(hermes_include_dirs "${hermes_SOURCE_DIR}/API"
                         "${hermes_SOURCE_DIR}/public")
 
 add_subdirectory("rn")
+add_subdirectory("jsvm")
