@@ -218,15 +218,6 @@ ImageNode& ImageNode::setResizeMethod(std::string const& resizeMethod) {
   return *this;
 }
 
-// ImageNode& ImageNode::setAlt(std::string const& imageSource) {
-//   if (!imageSource.empty()) {
-//     ArkUI_AttributeItem item = {.string = imageSource.c_str()};
-//     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-//         m_nodeHandle, NODE_IMAGE_ALT, &item));
-//   }
-//   return *this;
-// }
-
 ImageNode& ImageNode::setAlt(std::string const& uri, std::string prefix) {
   if (!uri.empty()) {
     std::string resourceStr = prefix == "" ? RAWFILE_PREFIX : prefix;
