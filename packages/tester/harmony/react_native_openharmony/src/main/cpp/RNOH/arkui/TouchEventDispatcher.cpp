@@ -399,7 +399,7 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+        DLOG(INFO) << "TouchEventDispatcher:: DOWN";
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
