@@ -6,11 +6,11 @@
  */
 
 // @ts-check
-const { mergeConfig, getDefaultConfig } = require("@react-native/metro-config");
+const { mergeConfig, getDefaultConfig } = require('@react-native/metro-config');
 const {
   createHarmonyMetroConfig,
-} = require("react-native-harmony/metro.config");
-const pathUtils = require("node:path");
+} = require('react-native-harmony/metro.config');
+const pathUtils = require('node:path');
 
 const projectRoot = __dirname;
 const monorepoRoot = pathUtils.resolve(projectRoot, '../..');
