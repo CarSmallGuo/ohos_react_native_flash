@@ -48,9 +48,6 @@ class TouchEventDispatcher {
   void cancelActiveTouches();
 
  private:
-  TouchTarget::Shared registerTargetForTouch(
-      TouchPoint touchPoint,
-      TouchTarget::Shared const& rootTarget);
   bool canIgnoreMoveEvent(facebook::react::TouchEvent currentEvent);
   bool maybeCancelPreviousTouchEvent(
       double timestampInMs,
@@ -63,6 +60,5 @@ class TouchEventDispatcher {
 
   std::unordered_map<TouchId, TouchTarget::Weak> m_touchTargetByTouchId;
   facebook::react::TouchEvent m_previousEvent;
-  bool m_shouldSendMoveEventToUpdateInteractionLock = false;
 };
 } // namespace rnoh

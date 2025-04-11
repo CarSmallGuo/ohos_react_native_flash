@@ -112,8 +112,7 @@ bool isParentHandlingTouches(
 
 bool TouchEventDispatcher::canIgnoreMoveEvent(
     facebook::react::TouchEvent currentEvent) {
-  if (m_shouldSendMoveEventToUpdateInteractionLock ||
-      m_previousEvent.touches.empty()) {
+  if (m_previousEvent.touches.empty()) {
     return false;
   }
   for (auto touch : currentEvent.changedTouches) {
@@ -210,11 +209,22 @@ void TouchEventDispatcher::dispatchTouchEvent(
       if (isParentHandlingTouches(touchTarget, rootTarget)) {
         continue;
       }
-      registerTargetForTouch(activeTouch, touchTarget);
-    } else if (auto touchTargetEntry =
-                   m_touchTargetByTouchId.find(activeTouch.id);
-               touchTargetEntry != m_touchTargetByTouchId.end()) {
-      auto touchTarget = touchTargetEntry->second.lock();
+      m_touchTargetByTouchId.insert_or_assign(activeTouch.id, touchTarget);
+    } else {
+      TouchTarget::Shared touchTarget = nullptr;
+      if (action == UI_TOUCH_EVENT_ACTION_UP) {
+        auto [newTouchTarget, touchPoint] = findTargetForTouchPoint(
+            Point{
+                .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
+                .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
+            rootTarget);
+        touchTarget = newTouchTarget;
+        m_touchTargetByTouchId.insert_or_assign(activeTouch.id, touchTarget);
+      } else if (auto touchTargetEntry =
+                     m_touchTargetByTouchId.find(activeTouch.id);
+                 touchTargetEntry != m_touchTargetByTouchId.end()) {
+        touchTarget = touchTargetEntry->second.lock();
+      }
       if (touchTarget == nullptr) {
         continue;
       }
@@ -288,24 +298,6 @@ void TouchEventDispatcher::dispatchTouchEvent(
   }
 
   sendEvent(touches, changedTouches, action);
-}
-
-TouchTarget::Shared TouchEventDispatcher::registerTargetForTouch(
-    TouchPoint activeTouch,
-    TouchTarget::Shared const& touchTarget) {
-  auto id = activeTouch.id;
-  if (m_touchTargetByTouchId.find(id) != m_touchTargetByTouchId.end()) {
-    m_shouldSendMoveEventToUpdateInteractionLock = true;
-    return nullptr;
-  }
-
-  if (touchTarget) {
-    m_touchTargetByTouchId.insert_or_assign(activeTouch.id, touchTarget);
-    VLOG(2) << "Touch with id " << id << " started on target with tag "
-            << touchTarget->getTouchTargetTag();
-    return touchTarget;
-  }
-  return nullptr;
 }
 
 bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
@@ -400,14 +392,26 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN: "
+                   << touchEvent.changedTouches.begin()->target;
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
+        DLOG(INFO) << "TouchEventDispatcher::sendEvent MOVE+UP: "
+                   << touchEvent.changedTouches.begin()->target;
+        /**
+         * "MOVE" events can transfer the "responder lock" to a new view,
+         * whereas "UP" events do not. Without this transfer, RN might recognize
+         * a press on an incorrect view (e.g. TextInput). RNOH sparingly sends
+         * "MOVE" events (see canIgnoreMoveEvent) to fix touch issues in
+         * animated components. Not transferring the responder lock on "UP"
+         * event, could be considered a bug in React Native. Sending more "MOVE"
+         * events reduces the occurrence of this issue.
+         */
+        eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
