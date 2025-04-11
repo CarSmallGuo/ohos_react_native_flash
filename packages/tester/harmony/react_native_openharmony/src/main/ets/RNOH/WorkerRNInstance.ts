@@ -22,12 +22,12 @@ export class WorkerRNInstance implements AnyThreadRNInstance {
     functionName: string;
     args: unknown[];
   }[] = [];
-  protected initialBundleUrl: string | undefined = undefined;
+  private initialBundleUrl: string | undefined = undefined;
 
   constructor(
     protected id: number,
     protected napiBridge: NapiBridge,
-    protected architecture: 'C_API',
+    protected architecture: 'ARK_TS' | 'C_API',
     protected assetsDest: string,
     protected getTurboModuleProvider: () =>
       | TurboModuleProvider<WorkerTurboModule | AnyThreadTurboModule>
@@ -81,6 +81,13 @@ export class WorkerRNInstance implements AnyThreadRNInstance {
   getInitialBundleUrl(): string | undefined {
     return this.initialBundleUrl
   }
+
+  /**
+   * @internal
+   */
+  setBundleUrl(bundleURL: string) {
+    this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
+  }
 }
 
 /**
@@ -93,9 +100,5 @@ export class WorkerRNInstanceInternal extends WorkerRNInstance {
     });
     this.rnFunctionCallsQueue = [];
     this.canCallRNFunction = true;
-  }
-
-  setBundleUrl(bundleURL: string) {
-    this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
   }
 }
