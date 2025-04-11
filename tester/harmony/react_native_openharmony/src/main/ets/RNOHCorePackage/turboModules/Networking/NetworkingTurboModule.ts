@@ -190,15 +190,13 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   }
 
   private isEncodedURI(str: string): boolean {
+    /**
+     * There's situation that decodeURI cannot decode all
+     * special symbols in the given url, e.g. symbols like / and :.
+     * Therefore we decode given url twice and see if they are the same
+     * to avoid double encoding.
+     */
     try {
-      /**
-       * Only encodeURI and encodeURIComponent are used for 
-       * URI encoding by default. 
-       * There's situation that decodeURI cannot decode all 
-       * special symbols in the given url, e.g. symbols like / and :. 
-       * Therefore we decode given url twice and see if they are the same 
-       * to avoid double encoding. 
-       */
       let decodedStr = decodeURI(str);
       if (decodedStr === str) {
         decodedStr = decodeURIComponent(str);
@@ -215,13 +213,28 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     }
     try {
       const urlObject = url.URL.parseURL(str);
-      urlObject.host = encodeURI(urlObject.host);
-      urlObject.pathname = encodeURI(urlObject.pathname);
-      urlObject.params.forEach((value, name) => {
-        var encodedValue = encodeURIComponent(value)
-        urlObject.params.set(name, encodedValue);
-      });
-      return urlObject.toString();
+      const encodePath = (path) => {
+        // if path is empty then return
+        if (path === '/') {
+          return path;
+        }
+        return path.split('/').map(segment =>
+        encodeURIComponent(segment)
+        ).join('/');
+      };
+      const encodedPath = encodePath(urlObject.pathname);
+
+      let finalUrl = `${urlObject.protocol}//${urlObject.host}`;
+      // only add when path exists
+      if (encodedPath !== '/') {
+        finalUrl += encodedPath;
+      }
+      if (urlObject.params.toString() !== '') {
+        // URLParams.toString would encode params value using encodeURIComponent
+        // only add ? when params exist
+        finalUrl += `?${urlObject.params.toString()}`;
+      }
+      return finalUrl;
     } catch (e) {
       return encodeURI(str);
     }
