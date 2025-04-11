@@ -215,7 +215,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
       const urlObject = url.URL.parseURL(str);
       let finalUrl = urlObject.toString();
       if (urlObject.params.toString() !== '') {
-        let urlWithoutParams = encodeURI(finalUrl.split('?')[0]);
+        let urlWithoutParams = finalUrl.split('?')[0];
         let pair:Iterable<Object[]> = urlObject.params.entries();
         let arrayValue = Array.from(pair);
         urlWithoutParams += '?';
@@ -223,6 +223,9 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
           urlWithoutParams += `${encodeURIComponent(pair[0].toString())}=${encodeURIComponent(pair[1].toString())}&`;
         }
         finalUrl = urlWithoutParams.slice(0, -1);
+        if (urlObject.hash !== '') {
+          finalUrl += `${urlObject.hash}`
+        }
       } else {
         finalUrl = encodeURI(finalUrl);
       }
