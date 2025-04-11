@@ -13,12 +13,12 @@ const {
 const pathUtils = require("node:path");
 
 const projectRoot = __dirname;
-const monorepoRoot = pathUtils.resolve(projectRoot, "../..");
+const monorepoRoot = pathUtils.resolve(projectRoot, '../..');
 
 module.exports = mergeConfig(
   getDefaultConfig(__dirname),
   createHarmonyMetroConfig({
-    reactNativeHarmonyPackageName: "react-native-harmony",
+    reactNativeHarmonyPackageName: 'react-native-harmony',
     reactNativeCorePattern: `${pathUtils.sep}react-native-core${pathUtils.sep}packages${pathUtils.sep}react-native${pathUtils.sep}`,
   }),
   {
@@ -33,8 +33,8 @@ module.exports = mergeConfig(
     watchFolders: [monorepoRoot],
     resolver: {
       nodeModulesPaths: [
-        pathUtils.resolve(projectRoot, "node_modules"),
-        pathUtils.resolve(monorepoRoot, "node_modules"),
+        pathUtils.resolve(projectRoot, 'node_modules'),
+        pathUtils.resolve(monorepoRoot, 'node_modules'),
       ],
     },
   }
