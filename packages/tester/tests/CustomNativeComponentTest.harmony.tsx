@@ -9,6 +9,7 @@ import {
   CodegenLibSampleComponent,
   ContainerView,
   Blank,
+  ContainerViewWithModal,
 } from 'react-native-sample-package';
 import {useEffect, useState} from 'react';
 import React from 'react';
@@ -26,6 +27,7 @@ export function CustomNativeComponentTest() {
       <ManualCustomComponentImplementationTest />
       <GeneratedCustomComponentTest />
       <ContainerViewTest />
+      <ContainerViewWithModalTest />
     </TestSuite>
   );
 }
@@ -474,5 +476,20 @@ function IterativeContainer({depth}: {depth: number}) {
         <IterativeContainer depth={depth - 1} />
       </View>
     </ContainerView>
+  );
+}
+
+function ContainerViewWithModalTest() {
+  return (
+    <TestSuite name="Custom container component with modal">
+      <TestCase.Example itShould="display custom ArkTS component with modal">
+        <ContainerViewWithModal>
+          <Button
+            label="Test touch event"
+            onPress={() => console.log('Button in modal pressed')}
+          />
+        </ContainerViewWithModal>
+      </TestCase.Example>
+    </TestSuite>
   );
 }
