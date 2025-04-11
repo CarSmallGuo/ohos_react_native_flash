@@ -43,7 +43,7 @@ target_sources(
 target_link_libraries(folly PUBLIC Boost::context Boost::algorithm
                                    Boost::intrusive fmt glog double-conversion fast_float)
 
-# HERMES  TODO xiedr
+# HERMES
 add_library(hermes-engine::libhermes SHARED IMPORTED)
 target_compile_definitions(hermes-engine::libhermes INTERFACE
  # TODO: check if building in debug mode
