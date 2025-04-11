@@ -190,15 +190,13 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   }
 
   private isEncodedURI(str: string): boolean {
+    /**
+     * There's situation that decodeURI cannot decode all
+     * special symbols in the given url, e.g. symbols like / and :.
+     * Therefore we decode given url twice and see if they are the same
+     * to avoid double encoding.
+     */
     try {
-      /**
-       * Only encodeURI and encodeURIComponent are used for 
-       * URI encoding by default. 
-       * There's situation that decodeURI cannot decode all 
-       * special symbols in the given url, e.g. symbols like / and :. 
-       * Therefore we decode given url twice and see if they are the same 
-       * to avoid double encoding. 
-       */
       let decodedStr = decodeURI(str);
       if (decodedStr === str) {
         decodedStr = decodeURIComponent(str);
@@ -215,13 +213,20 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     }
     try {
       const urlObject = url.URL.parseURL(str);
-      urlObject.host = encodeURI(urlObject.host);
-      urlObject.pathname = encodeURI(urlObject.pathname);
-      urlObject.params.forEach((value, name) => {
-        var encodedValue = encodeURIComponent(value)
-        urlObject.params.set(name, encodedValue);
-      });
-      return urlObject.toString();
+      let finalUrl = urlObject.toString();
+      if (urlObject.params.toString() !== '') {
+        let urlWithoutParams = encodeURI(finalUrl.split('?')[0]);
+        let pair:Iterable<Object[]> = urlObject.params.entries();
+        let arrayValue = Array.from(pair);
+        urlWithoutParams += '?';
+        for (let pair of arrayValue) {
+          urlWithoutParams += `${encodeURIComponent(pair[0].toString())}=${encodeURIComponent(pair[1].toString())}&`;
+        }
+        finalUrl = urlWithoutParams.slice(0, -1);
+      } else {
+        finalUrl = encodeURI(finalUrl);
+      }
+      return finalUrl;
     } catch (e) {
       return encodeURI(str);
     }
