@@ -572,12 +572,12 @@
 
 - 现象
 
-  当用户在滚动过程中触碰到 React Native 组件时，滚动事件和点击事件会同时触发，导致滚动过程中意外触发了 React Native 组件的点击逻辑
+  在用户滚动过程中，当触碰到 React Native 组件时，滚动事件和点击事件会同时触发，导致滚动过程中意外触发了 React Native 组件的点击
 
 - 原因
 
-  在原生滚动视图（scroll）的滚动事件里，未对 React Native(RN)框架的点击事件透传进行取消操作
+  在原生滚动视图（scroll）的滚动事件里，未对 React Native 框架的点击事件透传进行取消操作
 
 - 方案
 
-  当碰到类似问题场景时，可针对原生滚动组件设置 `onScroll` 事件。在该事件的处理逻辑中，调用被包裹的 RN 组件的 `rnInstance` 或者 `rnohCoreContext` 的 `cancelTouches` 方法，以此在滑动过程中阻止 React Native(RN)里触摸（touch）事件的触发。 
+  当遇到类似问题时，可以在原生滚动组件上设置 `onScroll` 事件。在该事件的处理逻辑中，调被封装的 React Native 组件 `rnInstance` 或者 `rnohCoreContext` 的 `cancelTouches` 方法，以阻止滑动过程中 React Native 内部触摸的触发
