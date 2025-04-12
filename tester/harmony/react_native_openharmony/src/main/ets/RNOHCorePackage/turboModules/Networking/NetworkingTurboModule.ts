@@ -213,6 +213,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   }
 
   private getEncodedURI(str: string): string {
+    str = "https://www.baidu.com/?q=哈哈哈&q1=123";
     if (this.isEncodedURI(str)) {
       return str;
     }
@@ -233,6 +234,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
           finalUrl += `${urlObject.hash}`
         }
       }
+      console.log("zicion: finalUrl: ", finalUrl);
       return finalUrl;
     } catch (e) {
       return encodeURI(str);
@@ -242,22 +244,39 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   private splitUrlParams(paramsStr: string): UrlParam[] {
     if (!paramsStr) return [];
 
-    return paramsStr.split('&').map((pair: string) => {
-      if (!pair) return { name: '', value: '' };
-      
-      // find the first = position (make sure = in value could be kept)
-      const eqIndex = pair.indexOf('=');
+    const params: UrlParam[] = [];
+    let currentParam = '';
+    let inQuotes = false;
 
-      if (eqIndex === -1) {
-        // when there's no value
-        return { name: pair, value: '' };
+    // parse string, handle content in '' or ""
+    for (const char of paramsStr) {
+      if (char === '"') inQuotes = !inQuotes;
+
+      if (char === '&' && !inQuotes) {
+        // parse only when & is in '' or ""
+        this.processParam(currentParam, params);
+        currentParam = '';
       } else {
-        // split name and value
-        const name = pair.substring(0, eqIndex);
-        const value = pair.substring(eqIndex + 1);
-        return { name, value };
+        currentParam += char;
       }
-    });
+    }
+
+    // handle last param
+    if (currentParam) this.processParam(currentParam, params);
+
+    return params;
+  }
+
+  private processParam(paramStr: string, params: UrlParam[]) {
+    const eqIndex = paramStr.indexOf('=');
+    if (eqIndex === -1) {
+      params.push({ name: paramStr, value: '' });
+    } else {
+      params.push({
+        name: paramStr.substring(0, eqIndex),
+        value: paramStr.substring(eqIndex + 1)
+      });
+    }
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
