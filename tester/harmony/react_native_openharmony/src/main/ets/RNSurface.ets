@@ -28,6 +28,7 @@ import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
 import { uiObserver } from '@kit.ArkUI';
+import { LightWeightSet } from '@kit.ArkTS';
 
 interface RootViewState {}
 
@@ -135,7 +136,7 @@ export struct RNSurface {
     }
     const navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
       const isRNPage = RNSurface.navDestinationIdArray.has((info.to as NavDestinationInfo).navDestinationId);
-      if (info.from == "navBar" && info.operation == NavigationOperation.PUSH && !isRNPage) {
+      if (info.operation == NavigationOperation.PUSH && !isRNPage) {
         (this.ctx.rnInstance as RNInstanceImpl).onBackground();
       }
       if (info.to == "navBar" || isRNPage) {
@@ -330,7 +331,7 @@ export struct RNSurface {
             buildCustomComponent: this.buildCustomComponent
           })
         }
-      }
+      } 
     }
     /**
      * width and height are used here only to trigger layout calculations. Actual values are set in onMeasureSize method.
