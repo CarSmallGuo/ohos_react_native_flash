@@ -260,18 +260,21 @@ void TextInputNodeBase::setCommonFontAttributes(
         m_nodeHandle, NODE_FONT_FAMILY, &item));
   }
 
-  if (std::isnan(textAttributes.fontSize)) {
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_FONT_SIZE));
-  } else {
     bool allowFontScaling = true;
     if (textAttributes.allowFontScaling.has_value()) {
-      allowFontScaling = textAttributes.allowFontScaling.value();
+        allowFontScaling = textAttributes.allowFontScaling.value();
     }
-
-    float fontSize = static_cast<float>(textAttributes.fontSize);
     if (!allowFontScaling) {
-      fontSize /= fontSizeScale;
+        maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
+            m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
+    } else {
+        maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
+            m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
+    }
+    
+    float fontSize = defaultFontSize;
+    if (!std::isnan(textAttributes.fontSize)) {
+        fontSize = static_cast<float>(textAttributes.fontSize);
     }
     std::array<ArkUI_NumberValue, 1> value = {{{.f32 = fontSize}}};
     ArkUI_AttributeItem item = {value.data(), value.size()};
