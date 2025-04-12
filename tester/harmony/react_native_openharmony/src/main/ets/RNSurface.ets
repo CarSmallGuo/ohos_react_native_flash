@@ -121,9 +121,9 @@ export struct RNSurface {
   * onWindowSizeChange delay, as both have an effect on window changes. 
   */
   private readonly delayTime: number = 100;
-
-  private readonly RNPageName: string = "react_native_page";
   private navigationId: string | undefined;
+  private navDestinationId: string | undefined;
+  private static navDestinationIdArray: LightWeightSet<string> = new LightWeightSet();
 
   registerNavDestinationCallback(): void {
     if (this.navigationId != undefined) {
@@ -134,13 +134,11 @@ export struct RNSurface {
       return;
     }
     const navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
-      const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
-      const subTreeInspector = this.getUIContext().getFilteredInspectorTreeById(this.navigationId, 50, ['id']);
-      const isRNPage = (subTreeInspector.indexOf(this.RNPageName) != -1);
+      const isRNPage = RNSurface.navDestinationIdArray.has((info.to as NavDestinationInfo).navDestinationId);
       if (info.from == "navBar" && info.operation == NavigationOperation.PUSH && !isRNPage) {
         (this.ctx.rnInstance as RNInstanceImpl).onBackground();
       }
-      if (info.to == "navBar" && info.operation == NavigationOperation.POP) {
+      if (info.to == "navBar" || isRNPage) {
         (this.ctx.rnInstance as RNInstanceImpl).onForeground();
       }
     }
@@ -150,6 +148,10 @@ export struct RNSurface {
 
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
+    this.navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
+    if (this.navDestinationId != undefined) {
+      RNSurface.navDestinationIdArray.add(this.navDestinationId);
+    }
     this.registerNavDestinationCallback()
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
@@ -195,6 +197,7 @@ export struct RNSurface {
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
     if (this.navigationId != undefined) {
+      RNSurface.navDestinationIdArray.remove(this.navDestinationId);
       uiObserver.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, null);
     }
     if (this.timerId) {
@@ -329,10 +332,6 @@ export struct RNSurface {
         }
       }
     }
-    /**
-     * Mark this ID to identify the RN page during runtime. Please do not delete or modify it.
-     */
-    .id(this.RNPageName)
     /**
      * width and height are used here only to trigger layout calculations. Actual values are set in onMeasureSize method.
      */
