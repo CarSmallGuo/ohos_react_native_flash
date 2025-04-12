@@ -36,6 +36,11 @@ interface Query {
   withCredentials: boolean,
 }
 
+interface UrlParam {
+  name: string;
+  value: string;
+}
+
 export type UriHandler = {
   supports: (query: Query) => boolean;
   fetch: (query: Query) => Promise<Object>;
@@ -216,11 +221,12 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
       let finalUrl = urlObject.toString();
       if (urlObject.params.toString() !== '') {
         let urlWithoutParams = finalUrl.split('?')[0];
-        let pair:Iterable<Object[]> = urlObject.params.entries();
-        let arrayValue = Array.from(pair);
+        let paramsStr = "";
+        paramsStr = paramsStr + urlObject.params;
+        let encodedParams = this.splitUrlParams(paramsStr);
         urlWithoutParams += '?';
-        for (let pair of arrayValue) {
-          urlWithoutParams += `${encodeURIComponent(pair[0].toString())}=${encodeURIComponent(pair[1].toString())}&`;
+        for (let param of encodedParams) {
+          urlWithoutParams += `${param.name}=${param.value}&`;
         }
         finalUrl = urlWithoutParams.slice(0, -1);
         if (urlObject.hash !== '') {
@@ -231,6 +237,27 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     } catch (e) {
       return encodeURI(str);
     }
+  }
+
+  private splitUrlParams(paramsStr: string): UrlParam[] {
+    if (!paramsStr) return [];
+
+    return paramsStr.split('&').map((pair: string) => {
+      if (!pair) return { name: '', value: '' };
+      
+      // find the first = position (make sure = in value could be kept)
+      const eqIndex = pair.indexOf('=');
+
+      if (eqIndex === -1) {
+        // when there's no value
+        return { name: pair, value: '' };
+      } else {
+        // split name and value
+        const name = encodeURIComponent(pair.substring(0, eqIndex));
+        const value = encodeURIComponent(pair.substring(eqIndex + 1));
+        return { name, value };
+      }
+    });
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
