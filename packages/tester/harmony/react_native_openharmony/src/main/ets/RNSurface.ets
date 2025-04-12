@@ -11,6 +11,7 @@ import {
   Descriptor,
   DisplayMode,
   RNComponentContext,
+  RNInstance,
   RNInstanceImpl,
   RNOHContext,
   RNOHError,
@@ -103,6 +104,12 @@ export struct RNSurface {
    * @deprecated: provide RNComponentContext to RNSurface::ctx instead
    */
   @BuilderParam buildCustomComponent: (ctx: ComponentBuilderContext) => void;
+  /**
+   * Optional,
+   * Used to return the corresponding RNInstance and root tag for this 
+   * specific RNSurface. 
+   */
+  public updateViewRootTag: ((rnInstance:RNInstance, rootViewTag: number) => void) | undefined;
   // -------------------------------------------------------------------------------------------------------------------
   private surfaceOffsetX: number = 0;
   private surfaceOffsetY: number = 0;
@@ -148,6 +155,7 @@ export struct RNSurface {
       this.shouldStartSurface = true;
       this.shouldStopSurface = true;
     }
+    this.updateViewRootTag && this.updateViewRootTag(this.ctx.rnInstance, tag);
     this.cleanUpCallbacks.push(this.ctx.rnInstance.cppEventEmitter.subscribe("RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED",
       (payload: RootComponentDimensionsChangedPayload) => {
         if (payload.surfaceId === this.surfaceHandle.getTag()) {
