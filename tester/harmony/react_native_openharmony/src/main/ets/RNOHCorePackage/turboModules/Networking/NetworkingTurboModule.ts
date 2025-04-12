@@ -250,11 +250,11 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
       if (eqIndex === -1) {
         // when there's no value
-        return { name: pair, value: '' };
+        return { name: pair, value: '' };s
       } else {
         // split name and value
-        const name = encodeURIComponent(pair.substring(0, eqIndex));
-        const value = encodeURIComponent(pair.substring(eqIndex + 1));
+        const name = pair.substring(0, eqIndex);
+        const value = pair.substring(eqIndex + 1);
         return { name, value };
       }
     });
