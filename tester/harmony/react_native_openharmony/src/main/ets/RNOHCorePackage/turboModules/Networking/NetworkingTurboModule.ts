@@ -250,7 +250,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
       if (eqIndex === -1) {
         // when there's no value
-        return { name: pair, value: '' };s
+        return { name: pair, value: '' };
       } else {
         // split name and value
         const name = pair.substring(0, eqIndex);
