@@ -5,6 +5,7 @@ export * from './CheckerboardExample';
 export * from './ChessboardExample';
 export * from './CursorExample';
 export * from './FlatListVsScrollViewExample';
+export * from './I18nManagerExample';
 export * from './ImageGalleryExample';
 export * from './ImageGalleryWithMultipleSourcesExample';
 export * from './KeyboardDismissExample';
