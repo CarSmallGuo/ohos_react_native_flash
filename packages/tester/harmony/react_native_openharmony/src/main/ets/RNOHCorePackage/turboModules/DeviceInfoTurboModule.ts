@@ -18,7 +18,8 @@ export class DeviceInfoTurboModule extends TurboModule {
   }
 
   private displayMetrics?: DisplayMetrics = null;
-  private cleanUpCallbacks?: (() => void)[] = []
+  private cleanUpCallbacks?: (() => void)[] = [];
+  private readonly windowSizeChangeDebounceTimeInMs: number = 500;
 
   constructor(protected ctx: TurboModuleContext, initialDisplayMetrics: DisplayMetrics) {
     super(ctx);
@@ -26,12 +27,13 @@ export class DeviceInfoTurboModule extends TurboModule {
     const updateDisplayMetrics = () => {
       this.displayMetrics = this.ctx.getDisplayMetrics();
       this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.displayMetrics);
+      this.ctx.rnInstance.postMessageToCpp("CONFIGURATION_UPDATE", this.displayMetrics);
     }
     this.cleanUpCallbacks.push(
       this.ctx.rnInstance.subscribeToLifecycleEvents("CONFIGURATION_UPDATE", updateDisplayMetrics)
     )
     this.cleanUpCallbacks.push(
-      this.ctx.rnInstance.subscribeToLifecycleEvents("WINDOW_SIZE_CHANGE", updateDisplayMetrics)
+      this.ctx.rnInstance.subscribeToLifecycleEvents("WINDOW_SIZE_CHANGE", updateDisplayMetrics, { debounceInMs: this.windowSizeChangeDebounceTimeInMs })
     )
   }
 

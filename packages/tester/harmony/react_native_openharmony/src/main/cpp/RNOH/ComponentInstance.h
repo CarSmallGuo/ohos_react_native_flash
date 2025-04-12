@@ -24,6 +24,7 @@
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "RNOH/TouchTarget.h"
 #include "RNOH/arkui/ArkUINode.h"
+#include "RNOH/arkui/UIInputEventHandler.h"
 #include "TaskExecutor/TaskExecutor.h"
 
 namespace rnoh {
@@ -107,6 +108,10 @@ class ComponentInstance
     return m_tag;
   }
 
+  /**
+    @return A string representing the nativeId if it exists; otherwise, an empty
+    string.
+   */
   std::string getId() const {
     auto props = getProps();
     if (props == nullptr) {
@@ -114,6 +119,11 @@ class ComponentInstance
     }
     return props->nativeId;
   }
+
+  /**
+   * @return Either the test ID, the native ID, or a generated unique ID.
+   */
+  virtual std::string getCompId() = 0;
 
   const std::string getComponentName() const {
     return m_componentName;
@@ -129,6 +139,15 @@ class ComponentInstance
   void insertChild(
       ComponentInstance::Shared childComponentInstance,
       std::size_t index);
+
+  /**
+   * @internal
+   * @deprecated Do not use it.
+   * This method was used by a hack in MountingManager in RNOH 0.72.
+   */
+  virtual bool checkUpdateBaseNode() {
+    return false;
+  }
 
   /**
    * @internal
@@ -208,6 +227,29 @@ class ComponentInstance
     m_parent = parent;
   }
 
+  /**
+   * @internal
+   * @deprecated: Do not use it. This method is internal. This method was added
+   * and deprecated when preparing 0.77 version.
+   */
+  virtual facebook::react::ShadowView& getShadowView() {
+    return m_shadowView;
+  }
+
+  /**
+   * @internal
+   * @deprecated: Do not use it. This method is meant to be internal. This
+   * method was added and immediately deprecated when preparing 0.77 version.
+   */
+  virtual void setShadowView(facebook::react::ShadowView const& shadowView) {
+    /**
+     * NOOP, because it was NOOP in RNOH 0.72, but some library may override
+     * this method. This method could make sense if methods like onPropsChanged,
+     * onStateChanged etc. were replaced with with e.g.
+     * onShadowViewChanged(newShadowView, oldShadowView).
+     */
+  }
+
   void setNativeResponderBlocked(
       bool blocked,
       const std::string& origin = "REACT_NATIVE") {
@@ -219,6 +261,10 @@ class ComponentInstance
       m_nativeResponderBlockOrigins.erase(origin);
     }
     onNativeResponderBlockChange(m_nativeResponderBlockOrigins.size() > 0);
+  }
+
+  virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() {
+    return {};
   }
 
   // TouchTarget implementation
@@ -250,10 +296,31 @@ class ComponentInstance
     return m_ignoredPropKeys;
   }
 
+  /**
+   * @deprecated: It's no longer part of the API. Do NOT use it. Use downcasting
+   * instead.
+   * @internal
+   */
+  virtual bool isRefreshControlComponentInstance() const {
+    return false;
+  }
+
  protected:
   virtual void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
-      std::size_t index) {}
+      std::size_t index) {
+    m_index = index;
+  }
+
+  /**
+   * @deprecated: This method shouldn't be part of the API. It's an internal
+   * method. Deprecated when preparing 0.77 branch for a release.
+   * @internal
+   * @return Index of this component within its parent.
+   */
+  virtual std::size_t const getIndex() const {
+    return m_index;
+  }
 
   virtual void onChildRemoved(
       ComponentInstance::Shared const& childComponentInstance) {}
@@ -304,8 +371,38 @@ class ComponentInstance
   Dependencies::Shared m_deps;
   /**
    * @internal
+   * @deprecated Do not use it. It's an internal property. This property was
+   * added and immediately deprecated when preparing 0.77 version.
+   * Warning: This property isn't always set.
+   */
+  facebook::react::ShadowView m_shadowView;
+  /**
+   * @internal
    */
   std::unordered_set<std::string> m_ignoredPropKeys;
+  /**
+   * @api
+   */
+  int m_rnInstanceId = -1;
+  /**
+   * @deprecated This property is no longer part of the native API. It was
+   * deprecated when preparing 0.77 branch for release.
+   * @internal
+   */
+  float m_oldPointScaleFactor = 0.0f;
+  /**
+   * @deprecated This property is no longer part of the native API. It was
+   * deprecated when preparing 0.77 branch for release. This property should be
+   * private and in CppComponentInstance
+   * @internal
+   */
+  facebook::react::BorderMetrics m_oldBorderMetrics;
+  /**
+   * @deprecated: This property should be private.
+   * Deprecated when preparing 0.77 version for a release.
+   * @internal
+   */
+  std::size_t m_index = 0;
 };
 
 } // namespace rnoh

@@ -12,7 +12,7 @@ import { DescriptorRegistry, DescriptorWrapperFactory } from './DescriptorRegist
 import { ComponentManagerRegistry } from './ComponentManagerRegistry'
 import { SurfaceHandle } from './SurfaceHandle'
 import { TurboModuleProvider } from './TurboModuleProvider'
-import { EventEmitter } from './EventEmitter'
+import { EventEmitter, EventEmitterOptions } from './EventEmitter'
 import type { RNOHLogger } from './RNOHLogger'
 import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
 import type { UITurboModuleContext } from './RNOHContext'
@@ -73,6 +73,7 @@ export type LifecycleEventArgsByEventName = {
   ];
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
+  WINDOW_RECT_DRAG: [isWindowRectDrag: boolean];
 };
 
 export type StageChangeEventArgsByEventName = {
@@ -142,6 +143,7 @@ export interface RNInstance {
   subscribeToLifecycleEvents: <TEventName extends keyof LifecycleEventArgsByEventName,>(
     eventName: TEventName,
     listener: (...args: LifecycleEventArgsByEventName[TEventName]) => void,
+    options?: EventEmitterOptions
   ) => () => void;
 
   /**
@@ -150,6 +152,7 @@ export interface RNInstance {
   subscribeToStageChangeEvents: <TEventName extends keyof StageChangeEventArgsByEventName,>(
     eventName: TEventName,
     listener: (...args: StageChangeEventArgsByEventName[TEventName]) => void,
+    options?: EventEmitterOptions
   ) => () => void;
 
   /**
@@ -390,6 +393,37 @@ export type RNInstanceOptions = {
    * }
    */
   fontResourceByFontFamily?: Record<string, Resource | string>;
+  /**
+   * @architecture: ArkTS
+   * Enables text measurement using NDK (C++) interface.
+   * The NDK approach is faster and relatively stable, and will become the default in future versions.
+   * @deprecated: Do not enable this option.
+   */
+  enableNDKTextMeasuring?: boolean;
+  /**
+   * UNSTABLE: Enables an additional BACKGROUND thread for layout calculations. This improves performance
+   * but increases the risk of deadlocks and crashes. Usually crashes the app due to "Assertion failed: parser was already assigned" error.
+   * @deprecated: Do not enable this option. This feature causes too many problems to justify performance improvements (latestRNOHVersion: 0.72.27)
+   */
+  enableBackgroundExecutor?: boolean;
+  /**
+   * Toggles between the ArkTS (older, more stable but slower) and C-API (newer, less stable but faster) architectures.
+   * Choose based on preference for stability or performance.
+   * @deprecated: Do not enable this option.
+   */
+  enableCAPIArchitecture?: boolean;
+   /**
+   * config the ArkTsComponent names to be use
+   * @deprecated: Do not enable this option.
+   */
+  arkTsComponentNames?: Array<string>;
+  /**
+   * @architecture: ArkTS
+   * Manages image loading and caching. When enabled, RNOH takes responsibility; when disabled, it delegates to ArkUI's Image component.
+   * Each approach presents issues under different scenarios.
+   * @deprecated: Do not enable this option.
+   */
+  enableImageLoader?: boolean;
 };
 
 /**
@@ -724,15 +758,17 @@ export class RNInstanceImpl implements RNInstance {
   public subscribeToLifecycleEvents<TEventName extends keyof LifecycleEventArgsByEventName,>(
     type: TEventName,
     listener: (...args: LifecycleEventArgsByEventName[TEventName]) => void,
+    options?: EventEmitterOptions
   ) {
-    return this.lifecycleEventEmitter.subscribe(type, listener);
+    return this.lifecycleEventEmitter.subscribe(type, listener, options);
   }
 
   public subscribeToStageChangeEvents<TEventName extends keyof StageChangeEventArgsByEventName,>(
     eventName: TEventName,
     listener: (...args: StageChangeEventArgsByEventName[TEventName]) => void,
+    options?: EventEmitterOptions
   ): () => void {
-    return this.stageEventEmitter.subscribe(eventName, listener);
+    return this.stageEventEmitter.subscribe(eventName, listener, options);
   }
 
   public getLifecycleState(): LifecycleState {
@@ -787,8 +823,10 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public async runJSBundle(jsBundleProvider: JSBundleProvider) {
+    let bundleURL: string = "";
+    const activeBundleUrl = jsBundleProvider.getURL();
+    const processedBundleUrls: string[] = [];
     const stopTracing = this.logger.clone('runJSBundle').startTracing();
-    const bundleURL = jsBundleProvider.getURL();
     const isMetroServer = jsBundleProvider.getHotReloadConfig() !== null;
     try {
       this.devToolsController.eventEmitter.emit(
@@ -796,7 +834,9 @@ export class RNInstanceImpl implements RNInstance {
         this.id,
         `Loading from ${jsBundleProvider.getHumanFriendlyURL()}...`,
       );
-      this.bundleExecutionStatusByBundleURL.set(bundleURL, 'RUNNING');
+      if (activeBundleUrl) {
+        this.bundleExecutionStatusByBundleURL.set(activeBundleUrl, "RUNNING");
+      }
       this.logMarker('DOWNLOAD_START');
       const jsBundle = await jsBundleProvider.getBundle(progress => {
         this.devToolsController.eventEmitter.emit(
@@ -804,10 +844,26 @@ export class RNInstanceImpl implements RNInstance {
           this.id,
           `Loading from ${jsBundleProvider.getHumanFriendlyURL()} (${Math.round(progress * 100)}%)`,
         );
+      },(currentProvider) => {
+        const currentURL = currentProvider.getURL();
+        if (currentURL) {
+          bundleURL = currentURL;
+          processedBundleUrls.push(currentURL);
+          this.bundleExecutionStatusByBundleURL.set(currentURL, "RUNNING");
+        }
       });
       this.logMarker('DOWNLOAD_END');
+      const bundleURLCur = jsBundleProvider.getURL()
+      if(bundleURLCur !== activeBundleUrl && processedBundleUrls.length){
+        for(const url of processedBundleUrls){
+          this.bundleExecutionStatusByBundleURL.delete(url)
+        }
+        this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
+      }else {
+        bundleURL = bundleURLCur
+      }
       this.initialBundleUrl =
-        this.initialBundleUrl ?? jsBundleProvider.getURL();
+        this.initialBundleUrl ?? bundleURL;
 
       await this.napiBridge.loadScript(
         this.id,
@@ -940,6 +996,10 @@ export class RNInstanceImpl implements RNInstance {
     this.lifecycleEventEmitter.emit('CONFIGURATION_UPDATE', ...args);
   }
 
+  public onWindowReactChange(isWindowRectDrag: boolean) {
+    this.lifecycleEventEmitter.emit("WINDOW_RECT_DRAG", isWindowRectDrag);
+  }
+
   public onWindowSizeChange(windowSize: window.Size) {
     this.lifecycleEventEmitter.emit('WINDOW_SIZE_CHANGE', windowSize);
     this.postMessageToCpp('WINDOW_SIZE_CHANGE', windowSize);
@@ -984,13 +1044,13 @@ export class RNInstanceImpl implements RNInstance {
   private subscribeToDevTools() {
     const emitter = this.devToolsController.eventEmitter;
     emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () =>
-    this.emitDeviceEvent('toggleElementInspector', {}),
+      this.emitDeviceEvent('toggleElementInspector', {}),
     );
     emitter.subscribe('DEV_MENU_SHOWN', () =>
-    this.emitDeviceEvent('RCTDevMenuShown', {}),
+      this.emitDeviceEvent('RCTDevMenuShown', {}),
     );
     emitter.subscribe('DID_PRESS_MENU_ITEM', item =>
-    this.emitDeviceEvent('didPressMenuItem', item),
+      this.emitDeviceEvent('didPressMenuItem', item),
     );
     emitter.subscribe('OPEN_URL', (url, onError) => {
       DevServerHelper.openUrl(url, this.getInitialBundleUrl(), onError);
@@ -1044,7 +1104,7 @@ export class RNInstanceImpl implements RNInstance {
         if (!fontResource.startsWith('/')) {
           throw new RNOHError({
             whatHappened:
-            'Font path must be an absolute path or a $rawfile Resource',
+              'Font path must be an absolute path or a $rawfile Resource',
             howCanItBeFixed: [
               'Provide an absolute path to the font (starting with a "/")',
             ],
@@ -1064,9 +1124,9 @@ export class RNInstanceImpl implements RNInstance {
   private registerRNOHMarker() {
     this.cppEventEmitter.subscribe("logRNOHMarker",
       (payload: RNOHMarkerEventPayload): void =>
-      RNOHMarker.notifyListeners(payload.markerId, payload.tag,
-        payload.timestamp
-      )
+        RNOHMarker.notifyListeners(payload.markerId, payload.tag,
+          payload.timestamp
+        )
     )
   }
 }

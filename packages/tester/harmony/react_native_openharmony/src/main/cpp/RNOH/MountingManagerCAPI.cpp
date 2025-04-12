@@ -151,6 +151,7 @@ void MountingManagerCAPI::updateComponentWithShadowView(
   // NOTE: updating tag by id must happen before updating props
   m_componentInstanceRegistry->updateTagById(
       shadowView.tag, shadowView.props->nativeId, componentInstance->getId());
+  componentInstance->setShadowView(shadowView);
   componentInstance->setLayout(shadowView.layoutMetrics);
   componentInstance->setEventEmitter(shadowView.eventEmitter);
   componentInstance->setState(shadowView.state);
@@ -213,10 +214,11 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
       auto parentComponentInstance =
           m_componentInstanceRegistry->findByTag(mutation.parentShadowView.tag);
       if (parentComponentInstance) {
-        parentComponentInstance->removeChild(
-            m_componentInstanceRegistry->findByTag(
-                mutation.oldChildShadowView.tag));
+        auto childComponentInstance = m_componentInstanceRegistry->findByTag(
+            mutation.oldChildShadowView.tag);
+        parentComponentInstance->removeChild(childComponentInstance);
       }
+
       break;
     }
     case facebook::react::ShadowViewMutation::Update: {

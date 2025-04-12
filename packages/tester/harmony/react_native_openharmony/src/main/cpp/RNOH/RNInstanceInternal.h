@@ -162,6 +162,7 @@ class RNInstanceInternal
       std::string const& componentName,
       facebook::react::Tag tag,
       napi_value newState);
+  void onConfigurationChange(folly::dynamic const& payload);
   void handleArkTSMessage(
       const std::string& name,
       folly::dynamic const& payload);
@@ -169,6 +170,19 @@ class RNInstanceInternal
   void registerFont(
       std::string const& fontFamily,
       std::string const& fontFilePath);
+
+  /**
+   * @deprecated: If a message needs to be handled by a specific component
+   * or turbo module, use ArkTSMessageHub::Observer instead. The class
+   * is expected to be instantiated in Package::createArkTSMessageHandlers.
+   */
+  void addArkTSMessageHandler(ArkTSMessageHandler::Shared handler);
+  /**
+   * @deprecated: If a message needs to be handled by a specific component
+   * or turbo module, use ArkTSMessageHub::Observer instead. The class
+   * is expected to be instantiated in Package::createArkTSMessageHandlers.
+   */
+  void removeArkTSMessageHandler(ArkTSMessageHandler::Shared handler);
 
  protected:
   void initialize();

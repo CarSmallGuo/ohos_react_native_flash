@@ -20,7 +20,6 @@ static constexpr std::array TEXT_INPUT_NODE_EVENT_TYPES = {
     NODE_TEXT_INPUT_ON_TEXT_SELECTION_CHANGE,
     NODE_TEXT_INPUT_ON_CONTENT_SCROLL,
     NODE_TEXT_INPUT_ON_CONTENT_SIZE_CHANGE};
-
 namespace rnoh {
 
 TextInputNode::TextInputNode()
@@ -39,133 +38,6 @@ TextInputNode::TextInputNode()
 TextInputNode::~TextInputNode() {
   for (auto eventType : TEXT_INPUT_NODE_EVENT_TYPES) {
     unregisterNodeEvent(eventType);
-  }
-}
-
-inline ArkUI_NumberValue convertContentType(
-    std::string const& textContentType) {
-  if (textContentType == "addressCity") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_CITY_ADDRESS};
-  } else if (textContentType == "addressState") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PROVINCE_ADDRESS};
-  } else if (textContentType == "countryName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_COUNTRY_ADDRESS};
-  } else if (textContentType == "creditCardNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_BANK_CARD_NUMBER};
-  } else if (textContentType == "fullStreetAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_FULL_STREET_ADDRESS};
-  } else if (textContentType == "sublocality") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_DISTRICT_ADDRESS};
-  } else if (textContentType == "telephoneNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PHONE_NUMBER};
-  } else if (textContentType == "username") {
-    return {
-        .i32 =
-            ArkUI_TextInputContentType::ARKUI_TEXTINPUT_CONTENT_TYPE_USER_NAME};
-  } else if (textContentType == "password") {
-    return {
-        .i32 =
-            ArkUI_TextInputContentType::ARKUI_TEXTINPUT_CONTENT_TYPE_PASSWORD};
-  } else if (textContentType == "newPassword") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_NEW_PASSWORD};
-  } else if (textContentType == "houseNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_HOUSE_NUMBER};
-  } else if (textContentType == "districtAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_DISTRICT_ADDRESS};
-  } else if (textContentType == "cityAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_CITY_ADDRESS};
-  } else if (textContentType == "provinceAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PROVINCE_ADDRESS};
-  } else if (textContentType == "countryAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_COUNTRY_ADDRESS};
-  } else if (textContentType == "personFullName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_FULL_NAME};
-  } else if (textContentType == "personLastName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_LAST_NAME};
-  } else if (textContentType == "personFirstName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_FIRST_NAME};
-  } else if (textContentType == "phoneNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PHONE_NUMBER};
-  } else if (textContentType == "phoneCountryCode") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PHONE_COUNTRY_CODE};
-  } else if (textContentType == "fullPhoneNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_FULL_PHONE_NUMBER};
-  } else if (textContentType == "emailAddress") {
-    return {
-        .i32 =
-            ArkUI_TextInputContentType::ARKUI_TEXTINPUT_CONTENT_EMAIL_ADDRESS};
-  } else if (textContentType == "bankCardNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_BANK_CARD_NUMBER};
-  } else if (textContentType == "idCardNumber") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_ID_CARD_NUMBER};
-  } else if (textContentType == "nickName") {
-    return {
-        .i32 =
-            ArkUI_TextInputContentType::ARKUI_TEXTINPUT_CONTENT_TYPE_NICKNAME};
-  } else if (textContentType == "name") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_FULL_NAME};
-  } else if (textContentType == "familyName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_LAST_NAME};
-  } else if (textContentType == "givenName") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_PERSON_FIRST_NAME};
-  } else if (textContentType == "detailInfoWithoutStreet") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_DETAIL_INFO_WITHOUT_STREET};
-  } else if (textContentType == "formatAddress") {
-    return {
-        .i32 = ArkUI_TextInputContentType::
-            ARKUI_TEXTINPUT_CONTENT_TYPE_FORMAT_ADDRESS};
-  } else {
-    return {.i32 = -1};
   }
 }
 
@@ -281,6 +153,16 @@ void TextInputNode::setCaretHidden(bool hidden) {
     ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
         m_nodeHandle, NODE_TEXT_INPUT_CARET_STYLE, &item));
+
+    /**
+     * Following setting is trying to set caret as transparent when
+     * user sets caretHidden as true and selects input content
+     * in TextInput Component.
+     */
+    value = {.u32 = 0};
+    item = {&value, sizeof(ArkUI_NumberValue)};
+    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+        m_nodeHandle, NODE_TEXT_INPUT_CARET_COLOR, &item));
   } else {
     ArkUI_NumberValue value = {
         .f32 = 2}; // The default width of the cursor in ArkUI is 2 vp
@@ -302,6 +184,7 @@ void TextInputNode::setInputType(
       TextInputNodeBase::convertInputType(rawKeyboardType);
   if (securityEntry) {
     keyboardType = ARKUI_TEXTINPUT_TYPE_PASSWORD;
+    this->setPasswordIconVisibility(false);
   }
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
