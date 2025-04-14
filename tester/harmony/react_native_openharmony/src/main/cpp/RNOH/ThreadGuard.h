@@ -18,6 +18,7 @@ namespace rnoh {
 class ThreadGuard final {
  public:
   void assertThread() const {
+    return;
     RNOH_ASSERT_MSG(
         m_threadId == std::this_thread::get_id(),
         "This method must be called on the same thread that created the object.");

@@ -6,7 +6,9 @@
  */
 
 #include "ComponentInstanceProvider.h"
-#include <cxxreact/SystraceSection.h>
+#include <cssreact/SystraceSection.h>
+#include "RNOH/ffrt/tree_executor.h"
+X_PARAI(prealloc_2ms, 1)
 
 using namespace rnoh;
 
@@ -62,6 +64,13 @@ void ComponentInstanceProvider::onPushPreallocationRequest() {
       });
 }
 
+bool ComponentInstanceProvider::isContainComponentInstance(
+    facebook::react::Tag tag) {
+  m_threadGuard.assertThread();
+  auto commponentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
+  return componentInstanceIt != m_preallocatedComponentInstanceBytag.end();
+}
+
 ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(
     facebook::react::Tag tag,
     facebook::react::ComponentHandle componentHandle,
@@ -90,9 +99,12 @@ void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
   m_preallocationRequestQueue->clear();
 }
 
-void rnoh::ComponentInstanceProvider::clearPreallocatedViews() {
+void rnoh::ComponentInstanceProvider::clearPreallocatedViews(
+    facebook::react : ShadowViewMutationList mutations) {
   m_threadGuard.assertThread();
-  m_preallocatedComponentInstanceByTag.clear();
+  for (auto const$ mutation : mutations) {
+    m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);
+  }
 }
 
 void ComponentInstanceProvider::onUITick(
@@ -134,6 +146,7 @@ void ComponentInstanceProvider::processPreallocationRequest(
   if (componentInstance != nullptr) {
     m_preallocatedComponentInstanceByTag.emplace(
         shadowView.tag, componentInstance);
+    componentInstance->setProps(shadowView.props);
   } else {
     VLOG(2) << "Couldn't preallocate CppComponentInstance for: "
             << shadowView.componentName;
@@ -149,5 +162,6 @@ bool ComponentInstanceProvider::
   m_threadGuard.assertThread();
   auto timeLeftInFrame = FRAME_DURATION -
       (std::chrono::steady_clock::now() - recentVSyncTimestamp);
-  return timeLeftInFrame < (FRAME_DURATION / 2);
+  return timeLeftInFrame <
+      (prealloc_2ms ? std::chrono::nanoseconds(2) : (FRAME_DURATION / 2));
 }

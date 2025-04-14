@@ -9,20 +9,19 @@
  * @architecture: C-API
  */
 #pragma once
-#include <time.h>
 #include <folly/dynamic.h>
 #include <react/renderer/core/ComponentDescriptor.h>
 #include <react/renderer/scheduler/SchedulerDelegate.h>
+#include <time.h>
+#include "ArkTSChannel.h"
+#include "RNOH/ArkTSChannel.h"
 #include "RNOH/ComponentInstanceFactory.h"
-#include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/ComponentInstanceProvider.h"
+#include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/FeatureFlagRegistry.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
-#include "RNOH/FeatureFlagRegistry.h"
-#include "ArkTSChannel.h"
-#include "RNOH/ArkTSChannel.h"
 
 namespace facebook {
 namespace react {
@@ -52,24 +51,24 @@ class MountingManagerCAPI final : public MountingManager {
         m_componentInstanceFactory(std::move(componentInstanceFactory)),
         m_componentInstanceProvider(std::move(componentInstanceProvider)),
         m_arkTsMountingManager(std::move(arkTsMountingManager)),
-        m_arkTsComponentNames(std::move(arkTsComponentNames)) ,
+        m_arkTsComponentNames(std::move(arkTsComponentNames)),
         m_featureFlagRegistry(std::move(featureFlagRegistry)),
-        m_arkTSChannel(std::move(arkTSChannel)){};
-    
-    ~MountingManagerCAPI() {
+        m_arkTSChannel(std::move(arkTSChannel)) {};
+
+  ~MountingManagerCAPI() {
     DLOG(INFO) << "~MountingManagerCAPI";
   }
-    
+
   void willMount(MutationList const& mutations) override;
 
   void doMount(MutationList const& mutations) override;
 
   void didMount(MutationList const& mutations) override;
-    
+
   facebook::react::ShadowViewMutationList getValidMutations(
       facebook::react::ShadowViewMutationList const& mutations);
   bool isCAPIComponent(facebook::react::ShadowView const& shadowView);
-    
+
   void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,
@@ -84,13 +83,14 @@ class MountingManagerCAPI final : public MountingManager {
       facebook::react::Tag tag,
       folly::dynamic props,
       facebook::react::ComponentDescriptor const& componentDescriptor) override;
-    
+
   void schedulerDidSendAccessibilityEvent(
       const facebook::react::ShadowView& shadowView,
       std::string const& eventType) override;
 
-    void clearPreallocatedViews();
-    void clearPreallocationRequestQueue();
+  void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations);
+  void clearPreallocationRequestQueue();
 
  private:
   void updateComponentWithShadowView(

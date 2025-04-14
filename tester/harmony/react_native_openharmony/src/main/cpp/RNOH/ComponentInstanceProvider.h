@@ -33,7 +33,8 @@ class ComponentInstanceProvider
 
  public:
   using Shared = std::shared_ptr<ComponentInstanceProvider>;
-  using PreallocationRequest = ComponentInstancePreallocationRequestQueue::Request;
+  using PreallocationRequest =
+      ComponentInstancePreallocationRequestQueue::Request;
 
   ComponentInstanceProvider(
       ComponentInstancePreallocationRequestQueue::Shared
@@ -47,10 +48,12 @@ class ComponentInstanceProvider
 
   void initialize();
 
-  ComponentInstance::Shared getComponentInstance(
-      facebook::react::Tag tag,
-      facebook::react::ComponentHandle componentHandle,
-      std::string componentName);
+  bool isContainComponentInstance(facebook::Tag tag)
+
+      ComponentInstance::Shared getComponentInstance(
+          facebook::react::Tag tag,
+          facebook::react::ComponentHandle componentHandle,
+          std::string componentName);
 
   ComponentInstance::Shared createArkTSComponent(
       facebook::react::Tag tag,
@@ -59,18 +62,18 @@ class ComponentInstanceProvider
 
   void clearPreallocationRequestQueue();
 
-  void clearPreallocatedViews();
+  void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations)
 
- private:
-  /**
-   * @thread: JS
-   */
-  void onPushPreallocationRequest() override;
+      //  private :
+      /**
+       * @thread: JS
+       */
+      void onPushPreallocationRequest() override;
 
   void onUITick(UITicker::Timestamp recentVSyncTimestamp);
 
   void processPreallocationRequest(
-      PreallocationRequest const& shadowView);
+      PreallocationRequest const& shadowView) override;
 
   bool shouldPausePreallocationToAvoidBlockingMainThread(
       UITicker::Timestamp recentVSyncTimestamp);

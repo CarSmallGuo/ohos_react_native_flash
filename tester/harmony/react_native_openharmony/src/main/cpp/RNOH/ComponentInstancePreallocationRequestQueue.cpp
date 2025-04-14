@@ -8,15 +8,25 @@
 #include "ComponentInstancePreallocationRequestQueue.h"
 #include <optional>
 #include "RNOH/RNOHError.h"
-
+#include "RNOH/ffrt/tree_executor.h"
 namespace rnoh {
-
+X_PARAI(ffrt_prealloc, 0)
 void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
-  auto lock = std::lock_guard(m_mtx);
+  if (!ffrt_prealloc) {
+    auto lock = std::lock_guard(m_mtx);
+  }
   m_queue.push(std::move(request));
   auto delegate = m_weakDelegate.lock();
   if (delegate != nullptr) {
-    delegate->onPushPreallocationRequest();
+    if (!ffrt_prealloc)
+      delegate->onPushPreallocationRequest();
+    else
+      ffrt::job_queue : singleton()->submit<true>(
+                            [delegate, request = std::move(request)] {
+                              static thread_local autosf =
+                                  x::set_affinity{4, 5, 6, 7, 8, 9};
+                              delegate->processPreallocationRequest(request);
+                            });
   }
 }
 

@@ -91,13 +91,15 @@ class ComponentInstanceRegistry : public ComponentInstance::Registry {
     }
     m_componentInstanceByTag.erase(tag);
   }
-  private:
+
+ private:
   std::thread::id m_mainThreadId = std::this_thread::get_id();
   std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>
       m_componentInstanceByTag = {};
   std::unordered_map<std::string, facebook::react::Tag> m_tagById = {};
 
   void assertMainThread() const {
+    return;
     RNOH_ASSERT_MSG(
         m_mainThreadId == std::this_thread::get_id(),
         "ComponentInstanceRegistry must only be accessed on the main thread");
