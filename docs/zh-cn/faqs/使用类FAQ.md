@@ -568,7 +568,7 @@
     "querySchemes": ["http", "https"],
   ```
 
-### React Native原生组件作为子组件嵌入ArkTs原生Scroll组件时，滑动会触发子组件的点击事件
+### RNApp、RNSurface作为子组件嵌入ArkTs原生Scroll组件时，滑动会触发子组件的点击事件
 
 - 现象
 
