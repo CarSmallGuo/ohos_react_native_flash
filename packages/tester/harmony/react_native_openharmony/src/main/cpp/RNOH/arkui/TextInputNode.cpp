@@ -300,8 +300,8 @@ void TextInputNode::setCaretColor(facebook::react::SharedColor const& color) {
 }
 
 void TextInputNode::setUnderlineColor(
-    facebook::react::SharedColor const& underlineColorAndroid) {
-  if (*underlineColorAndroid >> 24 == 0) {
+    facebook::react::SharedColor const& underlineColor) {
+  if (*underlineColor >> 24 == 0) {
     return;
   }
   ArkUI_NumberValue showValue = {.i32 = 1};
@@ -310,23 +310,18 @@ void TextInputNode::setUnderlineColor(
       m_nodeHandle, NODE_TEXT_INPUT_SHOW_UNDERLINE, &showItem));
   ArkUI_NumberValue value[] = {
       {.u32 = TextInputNodeBase::convertColorToTranslucentUnderline(
-           underlineColorAndroid)},
+           underlineColor)},
       {.u32 = TextInputNodeBase::convertColorToTranslucentUnderline(
-           underlineColorAndroid)},
+           underlineColor)},
       {.u32 = TextInputNodeBase::convertColorToTranslucentUnderline(
-           underlineColorAndroid)},
+           underlineColor)},
       {.u32 = TextInputNodeBase::convertColorToTranslucentUnderline(
-           underlineColorAndroid)}};
+           underlineColor)}};
 
   ArkUI_AttributeItem item = {
       .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_UNDERLINE_COLOR, &item));
-}
-
-void TextInputNode::setUnderlineColorAndroid(
-    facebook::react::SharedColor const& underlineColorAndroid) {
-  this->setUnderlineColor(underlineColorAndroid);
 }
 
 void TextInputNode::setMaxLength(int32_t maxLength) {
