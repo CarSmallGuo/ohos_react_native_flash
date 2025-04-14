@@ -114,6 +114,13 @@ class TextAreaNode : public TextInputNodeBase {
   void setTextContentType(std::string const& textContentType);
 
   void setContextMenuHidden(bool hidden);
+  /**
+   * @Deprecated: use setContextMenuHidden.
+   * Deprecated when preparing 0.77 for release.
+   */
+  inline void SetContextMenuHidden(bool hidden) {
+    this->setContextMenuHidden(hidden);
+  }
 
   void setBlurOnSubmit(bool blurOnSubmit);
 
@@ -128,8 +135,10 @@ class TextAreaNode : public TextInputNodeBase {
    * @Deprecated: use setUnderlineColor.
    * Deprecated when preparing 0.77 for release.
    */
-  void setUnderlineColorAndroid(
-      facebook::react::SharedColor const& underlineColorAndroid);
+  inline void setUnderlineColorAndroid(
+      facebook::react::SharedColor const& underlineColorAndroid) {
+    this->setUnderlineColor(underlineColorAndroid);
+  };
 
   void setAutoFill(bool autoFill);
 
