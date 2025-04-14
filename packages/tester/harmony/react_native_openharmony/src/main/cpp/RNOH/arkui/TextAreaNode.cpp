@@ -355,6 +355,11 @@ void TextAreaNode::setUnderlineColor(
       m_nodeHandle, NODE_TEXT_INPUT_UNDERLINE_COLOR, &item));
 }
 
+void TextAreaNode::setUnderlineColorAndroid(
+    facebook::react::SharedColor const& underlineColorAndroid) {
+  this->setUnderlineColor(underlineColorAndroid);
+}
+
 void TextAreaNode::setAutoFill(bool autoFill) {
   uint32_t isAutoFill = static_cast<uint32_t>(autoFill);
   ArkUI_NumberValue value = {.u32 = isAutoFill};

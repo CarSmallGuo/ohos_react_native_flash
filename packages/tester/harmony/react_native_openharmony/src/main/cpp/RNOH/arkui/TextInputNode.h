@@ -98,9 +98,6 @@ class TextInputNode : public TextInputNodeBase {
 
   void setLineHeight(float lineHeight);
 
-  void setUnderlineColorAndroid(
-      facebook::react::SharedColor const& underlineColorAndroid);
-
   void setAutoFill(bool autoFill);
 
   void setshowSoftInputOnFocus(bool enable);
@@ -108,6 +105,12 @@ class TextInputNode : public TextInputNodeBase {
   void setInputFilter(std::string const& inputFilter);
 
   void setUnderlineColor(
+      facebook::react::SharedColor const& underlineColorAndroid);
+  /**
+   * @Deprecated: use setUnderlineColor.
+   * Deprecated when preparing 0.77 for release.
+   */
+  void setUnderlineColorAndroid(
       facebook::react::SharedColor const& underlineColorAndroid);
 
   void setShowKeyboardOnFocus(bool enable);

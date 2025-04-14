@@ -314,6 +314,11 @@ void TextInputNode::setUnderlineColor(
       m_nodeHandle, NODE_TEXT_INPUT_UNDERLINE_COLOR, &item));
 }
 
+void TextInputNode::setUnderlineColorAndroid(
+    facebook::react::SharedColor const& underlineColorAndroid) {
+  this->setUnderlineColor(underlineColorAndroid);
+}
+
 void TextInputNode::setMaxLength(int32_t maxLength) {
   ArkUI_NumberValue value = {.i32 = maxLength};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
