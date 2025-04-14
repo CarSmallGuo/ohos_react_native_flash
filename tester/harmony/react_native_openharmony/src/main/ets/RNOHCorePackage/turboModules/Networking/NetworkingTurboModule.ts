@@ -234,7 +234,6 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
           finalUrl += `${urlObject.hash}`
         }
       }
-      console.log("zicion: finalUrl: ", finalUrl);
       return finalUrl;
     } catch (e) {
       return encodeURI(str);
