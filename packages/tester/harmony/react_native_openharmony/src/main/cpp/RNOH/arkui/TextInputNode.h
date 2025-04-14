@@ -151,6 +151,14 @@ class TextInputNode : public TextInputNodeBase {
 
   void setContextMenuHidden(bool hidden);
 
+  /**
+   * @Deprecated: use setContextMenuHidden.
+   * Deprecated when preparing 0.77 for release.
+   */
+  inline void SetContextMenuHidden(bool hidden) {
+    this->setContextMenuHidden(hidden);
+  }
+
   void setBlurOnSubmit(bool blurOnSubmit);
 
   void setLineHeight(float lineHeight);
@@ -161,14 +169,15 @@ class TextInputNode : public TextInputNodeBase {
 
   void setInputFilter(std::string const& inputFilter);
 
-  void setUnderlineColor(
-      facebook::react::SharedColor const& underlineColorAndroid);
+  void setUnderlineColor(facebook::react::SharedColor const& underlineColor);
   /**
    * @Deprecated: use setUnderlineColor.
    * Deprecated when preparing 0.77 for release.
    */
-  void setUnderlineColorAndroid(
-      facebook::react::SharedColor const& underlineColorAndroid);
+  inline void setUnderlineColorAndroid(
+      facebook::react::SharedColor const& underlineColorAndroid) {
+    this->setUnderlineColor(underlineColorAndroid);
+  }
 
   void setShowKeyboardOnFocus(bool enable);
 
