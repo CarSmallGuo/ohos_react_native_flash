@@ -87,6 +87,12 @@ class TextAreaNode : public TextInputNodeBase {
       std::string returnKeyLabel);
 
   void setUnderlineColor(facebook::react::SharedColor const& underlineColor);
+  /**
+   * @Deprecated: use setUnderlineColor.
+   * Deprecated when preparing 0.77 for release.
+   */
+  void setUnderlineColorAndroid(
+      facebook::react::SharedColor const& underlineColorAndroid);
 
   void setAutoFill(bool autoFill);
 
