@@ -412,6 +412,11 @@ void TextInputComponentInstance::onPropsChanged(
     m_textAreaNode.setEnabled(props->traits.editable);
     m_textInputNode.setEnabled(props->traits.editable);
   }
+  if (!m_props ||
+      props->traits.selectTextOnFocus != m_props->traits.selectTextOnFocus) {
+    m_textInputNode.setSelectAll(props->traits.selectTextOnFocus);
+    m_textAreaNode.setSelectAll(props->traits.selectTextOnFocus);
+  }
 }
 
 void TextInputComponentInstance::onLayoutChanged(
