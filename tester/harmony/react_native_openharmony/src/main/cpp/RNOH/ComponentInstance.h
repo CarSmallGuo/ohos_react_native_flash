@@ -9,9 +9,10 @@
  * @architecture: C-API
  */
 #pragma once
-#include <RNOH?arkui/NativeNodeApi.h>
+#include <RNOH/arkui/NativeNodeApi.h>
 #include <arkui/native_type.h>
 #include <react/renderer/components/view/TouchEventEmitter.h>
+#include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/components/view/primitives.h>
 #include <react/renderer/core/EventEmitter.h>
@@ -21,7 +22,7 @@
 #include <react/renderer/core/State.h>
 #include <map>
 #include <vector>
-#include "RNOH/ComponentInstance.h"
+#include "RMOH/ComponentInstance.h"
 
 namespace rnoh {
 

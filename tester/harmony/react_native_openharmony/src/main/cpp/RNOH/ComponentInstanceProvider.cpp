@@ -68,7 +68,7 @@ bool ComponentInstanceProvider::isContainComponentInstance(
     facebook::react::Tag tag) {
   m_threadGuard.assertThread();
   auto componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
-  return componentInstanceIt != m_preallocatedComponentInstanceBytag.end();
+  return componentInstanceIt != m_preallocatedComponentInstanceByTag.end();
 }
 
 ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(

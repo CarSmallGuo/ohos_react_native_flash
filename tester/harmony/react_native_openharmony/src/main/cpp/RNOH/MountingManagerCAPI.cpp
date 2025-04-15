@@ -77,7 +77,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   facebook::react::SystraceSection s("didMount");
 
-  for (uint64_t i = 0; i < mutations.size(), i++) {
+  for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
     if (mutation.type == facebook::react::ShadowViewMutation::Create) {
       if (ffrt_mutation) {
@@ -104,7 +104,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
   if (ffrt_mutation)
     ffrt::executor::singleton()->wait();
   for (uint64_t i = 0; i < mutations.size(); i++) {
-    auto const& mutation = mutation[i];
+    auto const& mutation = mutations[i];
     if (mutation.type != facebook::react::ShadowViewMutation::Create) {
       try {
         this->handleMutation(mutation);
@@ -112,12 +112,11 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
         LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
                    << "failed:" << e.what();
       }
-    });
+    }
   }
-}
 
-HarmonyReactMarker::logMarker(
-    HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
 }
 
 auto MountingManagerCAPI::getValidMutations(MutationList const& mutations)
