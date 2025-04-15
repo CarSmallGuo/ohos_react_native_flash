@@ -10,7 +10,6 @@
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/CustomNode.h"
 
-
 namespace rnoh {
 using EdgeInsets = facebook::react::EdgeInsets;
 using Size = facebook::react::Size;
@@ -21,10 +20,10 @@ class SafeAreaViewComponentInstance
       public ArkTSMessageHub::Observer {
  private:
   CustomNode m_customNode;
-  EdgeInsets m_safeAreaInsets {};
-  Size m_windowSize {};
+  EdgeInsets m_safeAreaInsets{};
+  Size m_windowSize{};
   ArkUIArea m_lastArea;
-  
+
   void updateWindowSize();
   void updateSafeAreaInsets(folly::dynamic insets);
   void updatePadding(EdgeInsets newPadding);

@@ -6,8 +6,8 @@
  */
 
 #include "SafeAreaViewComponentInstance.h"
-#include "conversions.h"
 #include "RNOHCorePackage/TurboModules/SafeAreaTurboModule.h"
+#include "conversions.h"
 
 namespace rnoh {
 SafeAreaViewComponentInstance::SafeAreaViewComponentInstance(Context context)
@@ -33,7 +33,7 @@ void SafeAreaViewComponentInstance::onChildRemoved(
 };
 
 void SafeAreaViewComponentInstance::onAreaChange(ArkUIArea newArea) {
-  EdgeInsets padding {};
+  EdgeInsets padding{};
   auto positionX = newArea.position.x;
   auto positionY = newArea.position.y;
   auto pageX = newArea.globalPosition.x;
@@ -43,8 +43,11 @@ void SafeAreaViewComponentInstance::onAreaChange(ArkUIArea newArea) {
     return;
   }
   auto parentSize = parent->getBoundingBox().size;
-  auto maxInsetsBottom = std::max<float>(m_safeAreaInsets.bottom - parentSize.height + positionY + newArea.height, 0);
-  auto maxInsetsRight = std::max<float>(m_safeAreaInsets.right - parentSize.width + positionX + newArea.width, 0);
+  auto maxInsetsBottom = std::max<float>(
+      m_safeAreaInsets.bottom - parentSize.height + positionY + newArea.height,
+      0);
+  auto maxInsetsRight = std::max<float>(
+      m_safeAreaInsets.right - parentSize.width + positionX + newArea.width, 0);
   auto oldPadding = m_state->getData().padding;
   /**
    * SafeAreaView's paddingTop behavior:
@@ -53,25 +56,35 @@ void SafeAreaViewComponentInstance::onAreaChange(ArkUIArea newArea) {
    */
   auto maybeTop = m_safeAreaInsets.top - pageY;
   auto maybeLeft = m_safeAreaInsets.left - pageX;
-  padding.top = maybeTop > m_safeAreaInsets.top ? m_safeAreaInsets.top : maybeTop > 0 ? maybeTop : 0;
-  padding.left = maybeLeft > m_safeAreaInsets.left ? m_safeAreaInsets.left : maybeLeft > 0 ? maybeLeft : 0;
+  padding.top = maybeTop > m_safeAreaInsets.top ? m_safeAreaInsets.top
+      : maybeTop > 0                            ? maybeTop
+                                                : 0;
+  padding.left = maybeLeft > m_safeAreaInsets.left ? m_safeAreaInsets.left
+      : maybeLeft > 0                              ? maybeLeft
+                                                   : 0;
   /**
    * For SafeAreaView's paddingBottom:
    * - It returns 0 when either:
-   *   1. The SafeAreaView's bottom edge is above the bottom safe area boundary, OR
-   *   2. There's sufficient content below the SafeAreaView to fill the safe area margin
+   *   1. The SafeAreaView's bottom edge is above the bottom safe area boundary,
+   * OR
+   *   2. There's sufficient content below the SafeAreaView to fill the safe
+   * area margin
    * - Otherwise, it equals:
    *   m_safeAreaInsets.bottom - (Height of other bottom content)
    * These behaviors are most noticeable when used within a ScrollView.
    */
   auto epsilon = 0.005f;
-  auto isAboveBottom = pageY + newArea.height - oldPadding.bottom + epsilon < m_windowSize.height - m_safeAreaInsets.bottom;
-  auto isInsideRight = pageX + newArea.width - oldPadding.right + epsilon < m_windowSize.width - m_safeAreaInsets.right;
+  auto isAboveBottom = pageY + newArea.height - oldPadding.bottom + epsilon <
+      m_windowSize.height - m_safeAreaInsets.bottom;
+  auto isInsideRight = pageX + newArea.width - oldPadding.right + epsilon <
+      m_windowSize.width - m_safeAreaInsets.right;
   auto maybeBottom = isAboveBottom ? 0 : maxInsetsBottom;
   auto maybeRight = isInsideRight ? 0 : maxInsetsRight;
-  // Recalculate to prevent incorrect results in flexible layouts. 
-  isAboveBottom = pageY + newArea.height - maybeBottom + epsilon < m_windowSize.height - m_safeAreaInsets.bottom;
-  isInsideRight = pageX + newArea.width - maybeRight + epsilon < m_windowSize.width - m_safeAreaInsets.right;
+  // Recalculate to prevent incorrect results in flexible layouts.
+  isAboveBottom = pageY + newArea.height - maybeBottom + epsilon <
+      m_windowSize.height - m_safeAreaInsets.bottom;
+  isInsideRight = pageX + newArea.width - maybeRight + epsilon <
+      m_windowSize.width - m_safeAreaInsets.right;
   padding.bottom = isAboveBottom ? 0 : maxInsetsBottom;
   padding.right = isInsideRight ? 0 : maxInsetsRight;
   m_lastArea = newArea;
@@ -82,13 +95,15 @@ CustomNode& SafeAreaViewComponentInstance::getLocalRootArkUINode() {
   return m_customNode;
 }
 
-void SafeAreaViewComponentInstance::updateSafeAreaInsets(folly::dynamic insets) {
+void SafeAreaViewComponentInstance::updateSafeAreaInsets(
+    folly::dynamic insets) {
   if (insets == nullptr) {
     auto instance = m_deps->rnInstance.lock();
     if (instance == nullptr) {
       return;
     }
-    auto safeAreaTurboModule = instance->getTurboModule<SafeAreaTurboModule>("SafeAreaTurboModule");
+    auto safeAreaTurboModule =
+        instance->getTurboModule<SafeAreaTurboModule>("SafeAreaTurboModule");
     if (safeAreaTurboModule != nullptr) {
       insets = safeAreaTurboModule->callSync("getInitialInsets", {});
     }
@@ -116,8 +131,10 @@ void SafeAreaViewComponentInstance::updatePadding(EdgeInsets newPadding) {
   auto oldPadding = m_state->getData().padding;
   auto deltaPadding = newPadding - oldPadding;
   auto threshold = 0.5;
-  if (std::abs(deltaPadding.left) < threshold && std::abs(deltaPadding.top) < threshold &&
-      std::abs(deltaPadding.right) < threshold && std::abs(deltaPadding.bottom) < threshold) {
+  if (std::abs(deltaPadding.left) < threshold &&
+      std::abs(deltaPadding.top) < threshold &&
+      std::abs(deltaPadding.right) < threshold &&
+      std::abs(deltaPadding.bottom) < threshold) {
     return;
   }
   DLOG(INFO) << "SafeAreaViewComponentInstance::updatePadding";
