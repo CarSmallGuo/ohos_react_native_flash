@@ -135,6 +135,12 @@ class TextInputNode : public TextInputNodeBase {
   void setEnterKeyType(
       facebook::react::ReturnKeyType returnKeyType,
       std::string returnKeyLabel);
+  /**
+   * @Deprecated: use setEnterKeyType(facebook::react::ReturnKeyType
+   * returnKeyType, std::string returnKeyLabel)
+   * Deprecated when preparing 0.77 for release.
+   */
+  void setEnterKeyType(ArkUI_EnterKeyType returnKeyType);
 
   void setCancelButtonMode(
       facebook::react::TextInputAccessoryVisibilityMode mode);
