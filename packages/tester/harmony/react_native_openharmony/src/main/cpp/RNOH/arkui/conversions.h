@@ -341,7 +341,7 @@ inline ArkUI_TextAreaType convertTextAreaInputType(
 
 /**
  * @api
- * @deprecated: Use ComponentInstances/conversions.h getAutoFill. Deprecated
+ * @deprecated: This method is no longer part of the native API. Deprecated
  * when preparing 0.77 branch for release.
  */
 inline bool convertImportantForAutofill(std::string const& autoFill) {
