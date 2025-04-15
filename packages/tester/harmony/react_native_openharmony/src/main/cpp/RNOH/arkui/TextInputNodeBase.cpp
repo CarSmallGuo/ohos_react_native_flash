@@ -210,6 +210,13 @@ void TextInputNodeBase::setAutoFocus(bool autoFocus) {
       m_nodeHandle, NODE_DEFAULT_FOCUS, &item));
 }
 
+bool TextInputNodeBase::getTextFocusStatus() {
+  return NativeNodeApi::getInstance()
+      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
+      ->value[0]
+      .i32;
+}
+
 void TextInputNodeBase::setResponseRegion(
     facebook::react::Point const& position,
     facebook::react::Size const& size) {
