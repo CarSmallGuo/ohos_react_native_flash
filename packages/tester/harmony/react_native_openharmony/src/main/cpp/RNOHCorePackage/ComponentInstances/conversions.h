@@ -27,6 +27,20 @@ inline ArkUI_ScrollSnapAlign getArkUI_ScrollSnapAlign(
   }
 }
 /**
+ * @api
+ */
+inline bool getAutoFill(std::string const& autoFill) {
+  auto string = (std::string)autoFill;
+  if (string == "no" || string == "noExcludeDescendants" || string == "auto") {
+    return false;
+  } else if (string == "yes" || string == "yesExcludeDescendants") {
+    return true;
+  } else {
+    LOG(WARNING) << "Invalid ImportantForAutofill";
+    return true;
+  }
+}
+/**
  * @internal
  */
 inline facebook::react::RectangleEdges<facebook::react::Float> resolveEdges(
