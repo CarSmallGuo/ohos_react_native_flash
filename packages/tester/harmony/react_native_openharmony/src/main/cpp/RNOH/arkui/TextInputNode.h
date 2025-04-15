@@ -176,8 +176,13 @@ class TextInputNode : public TextInputNodeBase {
   void setLineHeight(float lineHeight);
 
   void setAutoFill(bool autoFill);
-
-  void setshowSoftInputOnFocus(bool enable);
+  /**
+   * @Deprecated: use setShowKeyboardOnFocus
+   * Deprecated when preparing 0.77 branch for release.
+   */
+  inline void setshowSoftInputOnFocus(bool enable) {
+    this->setShowKeyboardOnFocus(enable);
+  }
 
   void setInputFilter(std::string const& inputFilter);
 
