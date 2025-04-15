@@ -192,6 +192,13 @@ void TextInputNode::setInputType(
       m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item));
 }
 
+void TextInputNode::setInputType(ArkUI_TextInputType keyboardType) {
+  ArkUI_NumberValue value = {.i32 = keyboardType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item));
+}
+
 void TextInputNode::setPasswordIconVisibility(bool isVisible) {
   ArkUI_NumberValue value = {.i32 = isVisible ? 1 : 0};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
