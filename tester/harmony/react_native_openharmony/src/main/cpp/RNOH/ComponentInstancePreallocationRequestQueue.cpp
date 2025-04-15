@@ -14,8 +14,8 @@ X_PARAI(ffrt_prealloc, 0)
 void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
   if (!ffrt_prealloc) {
     auto lock = std::lock_guard(m_mtx);
+    m_queue.push(std::move(request));
   }
-  m_queue.push(std::move(request));
   auto delegate = m_weakDelegate.lock();
   if (delegate != nullptr) {
     if (!ffrt_prealloc)
@@ -23,7 +23,7 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
     else
       ffrt::job_queue::singleton()->submit<true>(
           [delegate, request = std::move(request)] {
-            static thread_local auto sf = x::set_affinity{4, 5, 6, 7, 8, 9};
+            static thread_local auto sf = x::set_affinity({4, 5, 6, 7, 8, 9});
             delegate->processPreallocationRequest(request);
           });
   }

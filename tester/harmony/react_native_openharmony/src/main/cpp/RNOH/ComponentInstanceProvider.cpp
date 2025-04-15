@@ -67,7 +67,7 @@ void ComponentInstanceProvider::onPushPreallocationRequest() {
 bool ComponentInstanceProvider::isContainComponentInstance(
     facebook::react::Tag tag) {
   m_threadGuard.assertThread();
-  auto commponentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
+  auto componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
   return componentInstanceIt != m_preallocatedComponentInstanceBytag.end();
 }
 
@@ -102,7 +102,7 @@ void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
 void rnoh::ComponentInstanceProvider::clearPreallocatedViews(
     facebook::react::ShadowViewMutationList mutations) {
   m_threadGuard.assertThread();
-  for (auto const$ mutation : mutations) {
+  for (auto const& mutation : mutations) {
     m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);
   }
 }

@@ -22,7 +22,7 @@ class ComponentInstancePreallocationRequestQueue {
   using Request = struct {
     facebook::react::Tag tag;
     facebook::react::ComponentHandle componentHandle;
-    facebook::react::CommponentName componentName;
+    facebook::react::ComponentName componentName;
     facebook::react::Props::Shared props;
   };
   class Delegate {

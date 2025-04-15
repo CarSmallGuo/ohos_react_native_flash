@@ -66,7 +66,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
     facebook::react::SystraceSection s("arkdidMount");
     auto validMutations = getValidMutations(mutations);
     facebook::react::SystraceSection s1("arkdidMount", validMutations.size());
-    m_arkTsMountingManager->didMount(validMutations)
+    m_arkTsMountingManager->didMount(validMutations);
   }
   {
     facebook::react::SystraceSection s("clearReq");
@@ -75,7 +75,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
         HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
   }
 
-  feacebook::react::SystraceSection s("didMount");
+  facebook::react::SystraceSection s("didMount");
 
   for (uint64_t i = 0; i < mutations.size(), i++) {
     auto const& mutation = mutations[i];
@@ -93,22 +93,19 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
       } else {
         try {
           this->handleMutation(mutation);
+        } catch (std::exception const& e) {
+          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                     << "failed:" << e.what();
         }
-      }
-      catch (std::exception const& e) {
-        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                   << "failed:" << e.what();
       }
     }
   }
-}
 
-if (ffrt_mutation)
-  ffrt::executor::singleton()->wait();
-for (uint64_t i = 0; i < mutations.size(); i++) {
-  auto const& mutation = mutation[i];
-  if (mutation.type != facebook::react::ShadowViewMutation::Create) {
-    ffrt::executor::singletion()->submit([this, &mutation] {
+  if (ffrt_mutation)
+    ffrt::executor::singleton()->wait();
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutation[i];
+    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
       try {
         this->handleMutation(mutation);
       } catch (std::exception const& e) {
@@ -118,8 +115,6 @@ for (uint64_t i = 0; i < mutations.size(); i++) {
     });
   }
 }
-
-ffrt::executor::singleton()->wait();
 
 HarmonyReactMarker::logMarker(
     HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
@@ -164,9 +159,6 @@ auto MountingManagerCAPI::getValidMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponent(
     facebook::react::ShadowView const& shadowView) {
   std::string componentName = shadowView.componentName;
-  if (m_cApiComponentNames.count(componentName) > 0) {
-    return true;
-  }
   if (m_arkTsComponentNames.count(componentName) > 0) {
     return false;
   } else

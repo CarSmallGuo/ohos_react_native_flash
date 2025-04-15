@@ -9,19 +9,19 @@
  * @architecture: C-API
  */
 #pragma once
+#include <RNOH?arkui/NativeNodeApi.h>
+#include <arkui/native_type.h>
+#include <react/renderer/components/view/TouchEventEmitter.h>
 #include <react/renderer/components/view/ViewProps.h>
+#include <react/renderer/components/view/primitives.h>
 #include <react/renderer/core/EventEmitter.h>
 #include <react/renderer/core/LayoutMetrics.h>
 #include <react/renderer/core/Props.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include <react/renderer/core/State.h>
+#include <map>
 #include <vector>
-#include "RNOH/ArkTSChannel.h"
-#include "RNOH/ArkTSMessageHub.h"
-#include "RNOH/RNInstance.h"
-#include "RNOH/TouchTarget.h"
-#include "RNOH/arkui/ArkUINode.h"
-#include "RNOH/arkui/UIInputEventHandler.h"
+#include "RNOH/ComponentInstance.h"
 
 namespace rnoh {
 
@@ -47,7 +47,7 @@ class ComponentInstance
 
   class Registry {
    public:
-   using Weak = std::weak_ptr<Registry>;
+    using Weak = std::weak_ptr<Registry>;
     virtual ComponentInstance::Shared findById(const std::string& id) const = 0;
   };
 
@@ -84,7 +84,7 @@ class ComponentInstance
   Tag getTag() const {
     return m_tag;
   }
-    
+
   virtual std::string getCompId() = 0;
 
   std::string getId() const {
@@ -116,8 +116,7 @@ class ComponentInstance
   void removeChild(ComponentInstance::Shared childComponentInstance);
 
   virtual facebook::react::Props::Shared getProps() const = 0;
-  
-    
+
   virtual bool getAccessibilityGroup() const = 0;
 
   /**
@@ -130,23 +129,23 @@ class ComponentInstance
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
-  virtual void setProps(facebook::react::Props::Shared props){};
+  virtual void setProps(facebook::react::Props::Shared props) {};
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
-  virtual void setState(facebook::react::State::Shared state){};
+  virtual void setState(facebook::react::State::Shared state) {};
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
-  virtual void setLayout(facebook::react::LayoutMetrics layoutMetrics){};
+  virtual void setLayout(facebook::react::LayoutMetrics layoutMetrics) {};
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
   virtual void setEventEmitter(
-      facebook::react::SharedEventEmitter eventEmitter){};
+      facebook::react::SharedEventEmitter eventEmitter) {};
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
@@ -224,8 +223,10 @@ class ComponentInstance
     onNativeResponderBlockChange(m_nativeResponderBlockOrigins.size() > 0);
   }
 
-    virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() { return {}; }
-    
+  virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() {
+    return {};
+  }
+
   // TouchTarget implementation
   Tag getTouchTargetTag() const override {
     return getTag();

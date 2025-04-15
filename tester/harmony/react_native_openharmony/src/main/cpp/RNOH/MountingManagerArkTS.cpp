@@ -84,7 +84,7 @@ void MountingManagerArkTS::updateView(
 }
 
 void MountingManagerArkTS::clearPreallocatedViews(
-    facebook::react : ShadowViewMutationList mutations) {
+    facebook::react::ShadowViewMutationList mutations) {
   throw RNOHError("Preallocation is not implemented in ArkTS architecture.");
 }
 

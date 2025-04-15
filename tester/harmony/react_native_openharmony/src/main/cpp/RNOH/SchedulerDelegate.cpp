@@ -56,7 +56,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
         std::vector<facebook::react::ShadowViewMutationList> destVec;
         auto it = mutationVecs.begin();
         while (it != mutationVecs.end()) {
-          if (it->type == facebook::react : ShadowViewMutation::Create) {
+          if (it->type == facebook::react::ShadowViewMutation::Create) {
             mutationVec.push_back(*it);
           } else {
             otherMutation.push_back(*it);
