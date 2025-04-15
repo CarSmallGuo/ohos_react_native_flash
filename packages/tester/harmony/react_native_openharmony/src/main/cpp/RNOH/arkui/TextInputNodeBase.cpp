@@ -216,6 +216,12 @@ bool TextInputNodeBase::getTextFocusStatus() {
       ->value[0]
       .i32;
 }
+void TextInputNodeBase::setSelectAll(bool selectAll) {
+  ArkUI_NumberValue value = {.i32 = int32_t(selectAll)};
+  ArkUI_AttributeItem item = {&value, 1};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_SELECT_ALL, &item));
+}
 
 void TextInputNodeBase::setResponseRegion(
     facebook::react::Point const& position,
