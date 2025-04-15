@@ -117,6 +117,13 @@ class TextAreaNode : public TextInputNodeBase {
   void setAutoFill(bool autoFill);
 
   void setShowKeyboardOnFocus(bool enable);
+  /**
+   * @Deprecated: use setShowKeyboardOnFocus
+   * Deprecated when preparing 0.77 branch for release.
+   */
+  inline void setshowSoftInputOnFocus(bool enable) {
+    this->setShowKeyboardOnFocus(enable);
+  }
 
   void setInputFilter(std::string const& inputFilter);
 
