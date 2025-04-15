@@ -125,8 +125,7 @@ void TextInputComponentInstance::onTextSelectionChange(
 void TextInputComponentInstance::onContentSizeChange(
     float width,
     float height) {
-  bool isTextArea = dynamic_cast<TextAreaNodeDelegate*>(this) ==
-      static_cast<TextInputComponentInstance*>(this);
+  bool isTextArea = dynamic_cast<TextAreaNodeDelegate*>(this) != nullptr;
   if (isTextArea == m_multiline) {
     m_contentSizeWidth = width;
     m_contentSizeHeight = height;
