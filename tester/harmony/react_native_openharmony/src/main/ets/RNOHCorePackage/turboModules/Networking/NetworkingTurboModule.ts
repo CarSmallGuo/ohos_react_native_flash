@@ -213,7 +213,6 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   }
 
   private getEncodedURI(str: string): string {
-    str = "https://www.baidu.com/?q=哈哈哈&q1=123";
     if (this.isEncodedURI(str)) {
       return str;
     }
@@ -243,27 +242,22 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   private splitUrlParams(paramsStr: string): UrlParam[] {
     if (!paramsStr) return [];
 
-    const params: UrlParam[] = [];
-    let currentParam = '';
-    let inQuotes = false;
+    return paramsStr.split('&').map((pair: string) => {
+      if (!pair) return { name: '', value: '' };
+      
+      // find the first = position (make sure = in value could be kept)
+      const eqIndex = pair.indexOf('=');
 
-    // parse string, handle content in '' or ""
-    for (const char of paramsStr) {
-      if (char === '"') inQuotes = !inQuotes;
-
-      if (char === '&' && !inQuotes) {
-        // parse only when & is in '' or ""
-        this.processParam(currentParam, params);
-        currentParam = '';
+      if (eqIndex === -1) {
+        // when there's no value
+        return { name: pair, value: '' };
       } else {
-        currentParam += char;
+        // split name and value
+        const name = pair.substring(0, eqIndex);
+        const value = pair.substring(eqIndex + 1);
+        return { name, value };
       }
-    }
-
-    // handle last param
-    if (currentParam) this.processParam(currentParam, params);
-
-    return params;
+    });
   }
 
   private processParam(paramStr: string, params: UrlParam[]) {
