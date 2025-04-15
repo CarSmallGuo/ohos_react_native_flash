@@ -379,6 +379,11 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
   }
   if (!m_props ||
+      props->importantForAutofill != m_props->importantForAutofill) {
+    m_textAreaNode.setAutoFill(getAutoFill(props->importantForAutofill));
+    m_textInputNode.setAutoFill(getAutoFill(props->importantForAutofill));
+  }
+  if (!m_props ||
       *(props->underlineColorAndroid) != *(m_props->underlineColorAndroid)) {
     m_textInputNode.setUnderlineColor(props->underlineColorAndroid);
     m_textAreaNode.setUnderlineColor(props->underlineColorAndroid);
