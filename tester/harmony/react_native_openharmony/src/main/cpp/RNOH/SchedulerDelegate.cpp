@@ -31,76 +31,72 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
       [this](auto transaction, auto const& surfaceTelemetry) {
         performOnMainThread(
             [transaction](MountingManager::Shared const& mountingManager) {
-              mountingManager->doMount(transaction->getMutation());
+              mountingManager->doMount(transaction->getMutations());
             });
       },
-      [this](auto transaction, auto const& surfaceTelemetry)) {
-    int taskId = random();
-    std::string taskTrace =
-        "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
-    X_PARAI(no_part_mutation, 0) {
-      if (no_part_mutation) {
-        performOnMainThread(
-            [transaction,
-             this](MountingManager::Shared const& mountingManager) {
-              mountingManager->didMount(transaction->getMutations());
-            });
-        logTransactionTelemetryMarkers(*transaction);
-        return;
-      }
-      auto mutationVecs = transaction->getMutations();
-      facebook::react::ShadowViewMutationList mutationVec;
-
-      facebook::react::ShadowViewMutationList otherMutation;
-      size_t fragmentSize = 70;
-      std::vector<facebook::react::ShadowViewMutationList> destVec;
-      auto it = mutationVecs.begin();
-      while (it != mutationVecs.end()) {
-        if (it->type == facebook::react:ShadowViewMutation : Create) {
-          mutationVec.push_back(*it);
-        } else {
-          otherMutation.push_back(*it);
-        }
-        ++it;
-      }
-      size_t mutationsSize = mutationVec.size();
-      if (mutationSize > 0) {
-        destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
-        for (size_t i = 0; i < mutationSize; i += fragmentSize) {
-          destVec.emplace_back(
-              mutationVec.begin() + i,
-              mutationVec.begin() + i,
-              mutationVec.begin() + std::min(mutationSize, i + fragmentSize));
-        }
-        for (const auto& mutations : destVec) {
+      [this](auto transaction, auto const& surfaceTelemetry) {
+        int taskId = random();
+        std::string taskTrace =
+            "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
+        X_PARAI(no_part_mutation, 0)
+        if (no_part_mutation) {
           performOnMainThread(
-              [mutations,
-               TaskTrace](MountingManager::Shared const& mountingManager) {
-                facebook::react::SystraceSection s(taskTrace.c_str());
-                mountingManager->didMount(mutations);
-                mountingManager->clearPreallocatedViews(mutations);
+              [transaction,
+               this](MountingManager::Shared const& mountingManager) {
+                mountingManager->didMount(transaction->getMutations());
               });
+          logTransactionTelemetryMarkers(*transaction);
+          return;
         }
-      }
-      performOnMainThread(
-        [otherMutation,mutationVecs,taskTrace,this](
-          [otherMutation,mutationVecs,taskTrace,this](
-            MountingManager::Shared const& mountingManager){
-        facebook::react::SystraceSection s(taskTrace.c_str());
-        mountingManager->didMount(otherMutation);
-        mountingManager->finalizeMutationUpdates(mutationVecs);
-            });
+        auto mutationVecs = transaction->getMutations();
+        facebook::react::ShadowViewMutationList mutationVec;
+
+        facebook::react::ShadowViewMutationList otherMutation;
+        size_t fragmentSize = 70;
+        std::vector<facebook::react::ShadowViewMutationList> destVec;
+        auto it = mutationVecs.begin();
+        while (it != mutationVecs.end()) {
+          if (it->type == facebook::react : ShadowViewMutation::Create) {
+            mutationVec.push_back(*it);
+          } else {
+            otherMutation.push_back(*it);
+          }
+          ++it;
+        }
+        size_t mutationSize = mutationVec.size();
+        if (mutationSize > 0) {
+          destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
+          for (size_t i = 0; i < mutationSize; i += fragmentSize) {
+            destVec.emplace_back(
+                mutationVec.begin() + i,
+                mutationVec.begin() + std::min(mutationSize, i + fragmentSize));
+          }
+          for (const auto& mutations : destVec) {
             performOnMainThread(
-              [otherMutation,mutationVecs,this](
-                MountingManager::Shared const& mountingManager){
+                [mutations,
+                 taskTrace](MountingManager::Shared const& mountingManager) {
+                  facebook::react::SystraceSection s(taskTrace.c_str());
+                  mountingManager->didMount(mutations);
+                  mountingManager->clearPreallocatedViews(mutations);
                 });
-                logTransactionTelemetryMarkers(*transaction);
-                facebook::react::SystraceSection s(
-                  "#RNOH::TaskExecutor::runTask t",taskId);
-    });
-    if (auto mountingManager = m_mountingManager.lock()) {
-      mountingManager->clearPreallocationReQueue();
-    }
+          }
+        }
+        performOnMainThread(
+            [otherMutation, mutationVecs, taskTrace, this](
+                MountingManager::Shared const& mountingManager) {
+              facebook::react::SystraceSection s(taskTrace.c_str());
+              mountingManager->didMount(otherMutation);
+              mountingManager->finalizeMutationUpdates(mutationVecs);
+            });
+        performOnMainThread(
+            [otherMutation, mutationVecs, this](
+                MountingManager::Shared const& mountingManager) {});
+        logTransactionTelemetryMarkers(*transaction);
+        facebook::react::SystraceSection s(
+            "#RNOH::TaskExecutor::runTask t", taskId);
+      });
+  if (auto mountingManager = m_mountingManager.lock()) {
+    mountingManager->clearPreallocationRequestQueue();
   }
 }
 
