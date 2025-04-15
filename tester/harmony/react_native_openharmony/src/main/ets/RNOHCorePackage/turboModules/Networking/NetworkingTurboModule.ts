@@ -223,6 +223,10 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
         let urlWithoutParams = finalUrl.split('?')[0];
         let paramsStr = "";
         paramsStr = paramsStr + urlObject.params;
+        /**
+         * Directly using url.params.toString would decode
+         * + symbol as space in params.value, which may cause issues.
+         */
         let encodedParams = this.splitUrlParams(paramsStr);
         urlWithoutParams += '?';
         for (let param of encodedParams) {
@@ -244,7 +248,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
 
     return paramsStr.split('&').map((pair: string) => {
       if (!pair) return { name: '', value: '' };
-      
+
       // find the first = position (make sure = in value could be kept)
       const eqIndex = pair.indexOf('=');
 
@@ -254,22 +258,11 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
       } else {
         // split name and value
         const name = pair.substring(0, eqIndex);
-        const value = pair.substring(eqIndex + 1);
+        // + symbol cannot be encoded, replace it directly. 
+        const value = pair.substring(eqIndex + 1).replace(/\+/g, '%2B');
         return { name, value };
       }
     });
-  }
-
-  private processParam(paramStr: string, params: UrlParam[]) {
-    const eqIndex = paramStr.indexOf('=');
-    if (eqIndex === -1) {
-      params.push({ name: paramStr, value: '' });
-    } else {
-      params.push({
-        name: paramStr.substring(0, eqIndex),
-        value: paramStr.substring(eqIndex + 1)
-      });
-    }
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
