@@ -25,6 +25,11 @@ class TextInputNodeDelegate {
   virtual void onPasteOrCut(){};
   virtual void onContentScroll(){};
   virtual void onContentSizeChange(float width, float height){};
+  /**
+   * @Deprecated: use onContentSizeChange(float width, float height).
+   * Deprecated when preparing 0.77 for release.
+   */
+  virtual void onContentSizeChange(float width, float height, bool multiline){};
 
   virtual void onTextSelectionChange(int32_t location, int32_t length){};
 };
