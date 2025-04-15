@@ -76,6 +76,7 @@ class TextInputNodeBase : public ArkUINode {
   void setFocusable(bool const& focusable);
 
   void setAutoFocus(bool autoFocus);
+  bool getTextFocusStatus();
 
   void setResponseRegion(
       facebook::react::Point const& position,
