@@ -48,7 +48,7 @@ class ComponentInstanceProvider
 
   void initialize();
 
-  bool isContainComponentInstance(facebook::Tag tag)
+  bool isContainComponentInstance(facebook::react::Tag tag)
 
       ComponentInstance::Shared getComponentInstance(
           facebook::react::Tag tag,

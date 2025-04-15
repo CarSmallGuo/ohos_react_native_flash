@@ -22,6 +22,9 @@
 #include "RNOH/MountingManager.h"
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
+#include "RNOH/FeatureRegistry.h
+#include "ArkTSChannel.h"
+#include "RNOH/ArkTSChannel.h"
 
 namespace facebook {
 namespace react {

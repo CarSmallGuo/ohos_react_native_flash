@@ -6,7 +6,7 @@
  */
 
 #include "ComponentInstanceProvider.h"
-#include <cssreact/SystraceSection.h>
+#include <cxxreact/SystraceSection.h>
 #include "RNOH/ffrt/tree_executor.h"
 X_PARAI(prealloc_2ms, 1)
 
@@ -100,7 +100,7 @@ void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
 }
 
 void rnoh::ComponentInstanceProvider::clearPreallocatedViews(
-    facebook::react : ShadowViewMutationList mutations) {
+    facebook::react::ShadowViewMutationList mutations) {
   m_threadGuard.assertThread();
   for (auto const$ mutation : mutations) {
     m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);

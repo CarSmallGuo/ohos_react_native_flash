@@ -73,55 +73,56 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
     HarmonyReactMarker::logMarker(
         HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
+  }
 
-    feacebook::react::SystraceSection s("didMount");
+  feacebook::react::SystraceSection s("didMount");
 
-    for (uint64_t i = 0; i < mutations.size(), i++) {
-      auto const& mutation = mutations[i];
-      if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-        if (ffrt_mutation) {
-          ffrt::executor::singleton()->submit([this, &mutation] {
-            static thread_local auto sf = x::set_affinity({4, 5, 6, 7, 8, 9});
-            try {
-              this->handleMutation(mutation);
-            } catch (std::exception const& e) {
-              LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                         << "failed:" << e.what();
-            }
-          });
-        } else {
+  for (uint64_t i = 0; i < mutations.size(), i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
+      if (ffrt_mutation) {
+        ffrt::executor::singleton()->submit([this, &mutation] {
+          static thread_local auto sf = x::set_affinity({4, 5, 6, 7, 8, 9});
           try {
             this->handleMutation(mutation);
+          } catch (std::exception const& e) {
+            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                       << "failed:" << e.what();
           }
+        });
+      } else {
+        try {
+          this->handleMutation(mutation);
         }
-        catch (std::exception const& e) {
-          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                     << "failed:" << e.what();
-        }
+      }
+      catch (std::exception const& e) {
+        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                   << "failed:" << e.what();
       }
     }
   }
+}
 
-  if (ffrt_mutation)
-    ffrt::executor::singleton()->wait();
-  for (uint64_t i = 0; i < mutations.size(); i++) {
-    auto const& mutation = mutation[i];
-    if (mutation.type != facebook:react : ShadowViewMutation::Create) {
-      ffrt::executor::singletion()->submit([this, &mutation] {
-        try {
-          this->handleMutation(mutation);
-        } catch (std::exception const& e) {
-          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                     << "failed:" << e.what();
-        }
-      });
-    }
-  }
-
+if (ffrt_mutation)
   ffrt::executor::singleton()->wait();
+for (uint64_t i = 0; i < mutations.size(); i++) {
+  auto const& mutation = mutation[i];
+  if (mutation.type != facebook::react::ShadowViewMutation::Create) {
+    ffrt::executor::singletion()->submit([this, &mutation] {
+      try {
+        this->handleMutation(mutation);
+      } catch (std::exception const& e) {
+        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                   << "failed:" << e.what();
+      }
+    });
+  }
+}
 
-  HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
+ffrt::executor::singleton()->wait();
+
+HarmonyReactMarker::logMarker(
+    HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
 }
 
 auto MountingManagerCAPI::getValidMutations(MutationList const& mutations)
@@ -168,9 +169,11 @@ bool MountingManagerCAPI::isCAPIComponent(
   }
   if (m_arkTsComponentNames.count(componentName) > 0) {
     return false;
-  }
-  auto componentInstance = m_componentInstanceProvider->getComponentInstance(
-      shadowView.tag, shadowView.componentHandle, componentName);
+  } else
+    return true;
+
+  auto componentInstance =
+      m_componentInstanceProvider->isContainComponentInstance(shadowView.tag);
   if (componentInstance) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
@@ -358,9 +361,9 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
       auto parentComponentInstance =
           m_componentInstanceRegistry->findByTag(mutation.parentShadowView.tag);
       if (parentComponentInstance) {
-        auto childComponentInstance = m_componentInstanceRegistry->findByTag(
-            mutation.oldChildShadowView.tag);
-        parentComponentInstance->removeChild(childComponentInstance);
+        parentComponentInstance->removeChild(
+            m_componentInstanceRegistry->findByTag(
+                mutation.oldChildShadowView.tag));
       }
       break;
     }

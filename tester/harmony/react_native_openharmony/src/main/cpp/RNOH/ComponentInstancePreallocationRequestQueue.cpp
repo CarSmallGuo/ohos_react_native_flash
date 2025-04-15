@@ -21,12 +21,11 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
     if (!ffrt_prealloc)
       delegate->onPushPreallocationRequest();
     else
-      ffrt::job_queue : singleton()->submit<true>(
-                            [delegate, request = std::move(request)] {
-                              static thread_local autosf =
-                                  x::set_affinity{4, 5, 6, 7, 8, 9};
-                              delegate->processPreallocationRequest(request);
-                            });
+      ffrt::job_queue::singleton()->submit<true>(
+          [delegate, request = std::move(request)] {
+            static thread_local auto sf = x::set_affinity{4, 5, 6, 7, 8, 9};
+            delegate->processPreallocationRequest(request);
+          });
   }
 }
 
