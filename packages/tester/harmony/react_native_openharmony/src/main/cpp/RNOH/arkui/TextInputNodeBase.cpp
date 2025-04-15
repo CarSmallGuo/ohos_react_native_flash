@@ -280,7 +280,6 @@ void TextInputNodeBase::setCommonFontAttributes(
     ArkUI_AttributeItem item = {value.data(), value.size()};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
         m_nodeHandle, NODE_FONT_SIZE, &item));
-  }
 
   if (textAttributes.fontWeight.has_value()) {
     std::array<ArkUI_NumberValue, 1> value = {
