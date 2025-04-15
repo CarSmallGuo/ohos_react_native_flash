@@ -64,6 +64,12 @@ class TextInputNode : public TextInputNodeBase {
   void setInputType(
       facebook::react::KeyboardType keyboardType,
       bool securityEntry);
+  /**
+   * @Deprecated: use setInputType(facebook::react::KeyboardType keyboardType,
+   * bool securityEntry);
+   * Deprecated when preparing 0.77 for release.
+   */
+  void setInputType(ArkUI_TextInputType keyboardType);
 
   void setSelectedBackgroundColor(facebook::react::SharedColor const& color);
 

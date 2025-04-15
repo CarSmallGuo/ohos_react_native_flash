@@ -59,6 +59,11 @@ class TextAreaNode : public TextInputNodeBase {
   void setTextContent(std::string const& textContent);
 
   void setInputType(facebook::react::KeyboardType keyboardType);
+  /**
+   * Deprecated: use setInputType(facebook::react::KeyboardType keyboardType);
+   * Deprecated when preparing 0.77 for release.
+   */
+  void setInputType(ArkUI_TextAreaType keyboardType);
 
   void setFont(
       facebook::react::TextAttributes const& textAttributes,
