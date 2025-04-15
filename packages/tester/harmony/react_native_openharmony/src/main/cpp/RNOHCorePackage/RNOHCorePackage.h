@@ -15,6 +15,7 @@
 #include <react/renderer/components/text/TextComponentDescriptor.h>
 #include <react/renderer/components/textinput/TextInputComponentDescriptor.h>
 #include <react/renderer/components/view/ViewComponentDescriptor.h>
+#include <react/renderer/components/safeareaview/SafeAreaViewComponentDescriptor.h>
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/Package.h"
 #include "RNOHCorePackage/ComponentBinders/ActivityIndicatorComponentJSIBinder.h"
@@ -36,6 +37,7 @@
 #include "RNOHCorePackage/ComponentInstances/TextComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/TextInputComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/ViewComponentInstance.h"
+#include "RNOHCorePackage/ComponentInstances/SafeAreaViewComponentInstance.h"
 #include "RNOHCorePackage/GlobalBinders/BlobCollectorJSIBinder.h"
 #include "RNOHCorePackage/TurboModules/AccessibilityInfoTurboModule.h"
 #include "RNOHCorePackage/TurboModules/AlertManagerTurboModule.h"
@@ -155,6 +157,9 @@ class RNOHCorePackage : public Package {
     if (ctx.componentName == "View") {
       return std::make_shared<ViewComponentInstance>(std::move(ctx));
     }
+    if (ctx.componentName == "SafeAreaView") {
+      return std::make_shared<SafeAreaViewComponentInstance>(std::move(ctx));
+    }
     if (ctx.componentName == "Paragraph") {
       return std::make_shared<TextComponentInstance>(std::move(ctx));
     }
@@ -189,6 +194,8 @@ class RNOHCorePackage : public Package {
     return {
         facebook::react::concreteComponentDescriptorProvider<
             facebook::react::ViewComponentDescriptor>(),
+        facebook::react::concreteComponentDescriptorProvider<
+            facebook::react::SafeAreaViewComponentDescriptor>(),
         facebook::react::concreteComponentDescriptorProvider<
             facebook::react::ImageComponentDescriptor>(),
         facebook::react::concreteComponentDescriptorProvider<

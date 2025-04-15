@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Animated,
   SafeAreaView,
@@ -6,6 +6,11 @@ import {
   StatusBar,
   Text,
   View,
+  StyleSheet,
+  TouchableOpacity,
+  DimensionValue,
+  ViewProps,
+  Modal,
 } from 'react-native';
 import {Button} from '../components';
 
@@ -18,7 +23,7 @@ export function SafeAreaViewExample() {
       <SafeAreaView
         style={{
           paddingTop: 300,
-          backgroundColor: 'red',
+          backgroundColor: 'pink',
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
@@ -90,10 +95,7 @@ export const SafeAreaViewEdgeCases = () => {
   return (
     <View
       style={{
-        // marginTop: 40,
-        // backgroundColor: "pink",
         flex: 1,
-        // paddingBottom: 28, // manipulate this value to see the effect
       }}>
       <SafeAreaView
         id="TOP SAFE AREA - top and bottom padding"
@@ -151,7 +153,7 @@ export const SafeAreaViewEdgeCases = () => {
             testID="BOTTOM NESTED SAFE AREA"
             style={{backgroundColor: 'blue'}}>
             <View
-              style={{padding: 16, backgroundColor: 'lightgreen', height: 70}}>
+              style={{padding: 16, backgroundColor: 'lightgreen', height: 90}}>
               <Text>
                 This green area is wrapper with nested SafeAreaView (with blue
                 background). Notice there is no blue background nor extra
@@ -187,9 +189,9 @@ export const SafeAreaViewEdgeCases = () => {
                 padding: 16,
               }}>
               <Text>
-                This yellow area is Animated.View and SafeAreaView is placed
-                inside the animated content. You should see applied bottom
-                padding with red background.
+                This yellow area is Animated.View and SafeAreaView(with red
+                background) is placed inside the animated content. Notice there
+                is no red background nor extra padding.
               </Text>
             </View>
           </SafeAreaView>
@@ -199,26 +201,169 @@ export const SafeAreaViewEdgeCases = () => {
   );
 };
 
-// The following example demonstrates the use of SafeAreaView with explicit bottom``
-// padding of 0. This is useful when you want to remove the default bottom padding.
-// To best way to test these edge cases is to replace App.tsx content with this
-// but keep in my mind that the safe area insets are not applied on first render
-export const SafeAreaViewExplicitBottomInset = () => {
+interface ContainerProps extends ViewProps {
+  isScrollable: boolean;
+}
+
+const Container = ({isScrollable, children, style}: ContainerProps) => {
+  const Component = isScrollable ? ScrollView : View;
+  return <Component style={style}>{children}</Component>;
+};
+
+export const SafeAreaViewInModal = () => {
+  const ViewTops = [0, 5, 10, 100];
+  const PaddingTops = [0, 5, 10, 100];
+  const ViewHeights: DimensionValue[] = ['100%', 'auto', 400, 827, 1200];
+  const ViewBottoms = [0, 5, 10, 100];
+  const PaddingBottoms = [0, 5, 10, 100];
+  const [isStatusBarHidden, setIsStatusBarHidden] = useState(false);
+  const [topIdx, setTopIdx] = useState(0);
+  const [paddingTopIdx, setPaddingTopIdx] = useState(0);
+  const [heightIdx, setHeightIdx] = useState(0);
+  const [bottomIdx, setBottomIdx] = useState(0);
+  const [paddingBottomIdx, setPaddingBottomIdx] = useState(0);
+  const [isScrollable, setIsScrollable] = useState(false);
+  const [visible, setVisible] = useState(false);
+
   return (
-    <SafeAreaView
-      style={{
-        backgroundColor: 'black',
-        flex: 1,
-        paddingBottom: 0,
-      }}>
-      <View style={{flex: 1}}>
-        <View style={{flex: 1, backgroundColor: 'lightblue', padding: 16}}>
-          <Text>
-            This is a view with lightblue background and padding. The
-            SafeAreaView is not nested and has explicit bottom padding of 0.
+    <View style={{flex: 1}}>
+      <StatusBar hidden={isStatusBarHidden} barStyle="dark-content" />
+      <SafeAreaView>
+        <View>
+          <Text style={{color: 'white'}}>
+            To fully demonstrate SafeAreaView's functionality, I've implemented
+            the demo in a Modal. You can open the popup to see it in action.
+            {'\n'}
+            The SafeAreaView has a yellow background color, while its parent
+            component has a white background and sibling components have green
+            backgrounds. When there's no other content in the safe area (from
+            sibling components or parent's padding) or when other content isn't
+            tall enough to cover the safe area, the yellow background will fill
+            the visible safe area space. Since the content area has a defined
+            height, I recommend observing the safe area at the top of the mobile
+            screen.
           </Text>
         </View>
-      </View>
-    </SafeAreaView>
+        <Button label="Open Modal" onPress={() => setVisible(true)} />
+      </SafeAreaView>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        onRequestClose={() => setVisible(false)}>
+        <View style={{flex: 1, justifyContent: 'flex-start'}}>
+          <Container
+            isScrollable={isScrollable}
+            style={{
+              paddingTop: PaddingTops[paddingTopIdx % 4],
+              paddingBottom: PaddingBottoms[paddingBottomIdx % 4],
+            }}>
+            <View
+              style={{
+                width: '100%',
+                height: ViewTops[topIdx % 4],
+                backgroundColor: 'green',
+              }}
+            />
+            <SafeAreaView style={{backgroundColor: 'yellow'}}>
+              <View
+                style={{
+                  width: '100%',
+                  height: ViewHeights[heightIdx % 5],
+                  backgroundColor: 'pink',
+                  paddingTop: 10,
+                }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsStatusBarHidden(!isStatusBarHidden);
+                  }}>
+                  <Text style={styles.buttonText}>
+                    {isStatusBarHidden ? 'Show status bar' : 'Hide status bar'}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setPaddingTopIdx(paddingTopIdx + 1);
+                  }}>
+                  <Text
+                    style={
+                      styles.buttonText
+                    }>{`Toggle padding top height, current height is: ${PaddingTops[paddingTopIdx % 4]}`}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setTopIdx(topIdx + 1);
+                  }}>
+                  <Text
+                    style={
+                      styles.buttonText
+                    }>{`Toggle top height, current height is: ${ViewTops[topIdx % 4]}`}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setHeightIdx(heightIdx + 1);
+                  }}>
+                  <Text
+                    style={
+                      styles.buttonText
+                    }>{`Toggle content height, current height: ${ViewHeights[heightIdx % 5]}`}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setBottomIdx(bottomIdx + 1);
+                  }}>
+                  <Text
+                    style={
+                      styles.buttonText
+                    }>{`Toggle bottom height, current height: ${ViewBottoms[bottomIdx % 4]}`}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setPaddingBottomIdx(paddingBottomIdx + 1);
+                  }}>
+                  <Text
+                    style={
+                      styles.buttonText
+                    }>{`Toggle padding bottom height, current height: ${PaddingBottoms[paddingBottomIdx % 4]}`}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsScrollable(!isScrollable);
+                  }}>
+                  <Text style={styles.buttonText}>
+                    {isScrollable
+                      ? 'Toggle container → View'
+                      : 'Toggle container → ScrollView'}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setVisible(false);
+                  }}>
+                  <Text style={styles.buttonText}>{'Close Modal'}</Text>
+                </TouchableOpacity>
+              </View>
+            </SafeAreaView>
+            <View
+              style={{
+                width: '100%',
+                height: ViewBottoms[bottomIdx % 4],
+                backgroundColor: 'green',
+              }}
+            />
+          </Container>
+        </View>
+      </Modal>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  buttonText: {
+    width: '100%',
+    paddingHorizontal: 10,
+    paddingVertical: 16,
+    color: 'white',
+    backgroundColor: 'black',
+    marginBottom: 10,
+  },
+});

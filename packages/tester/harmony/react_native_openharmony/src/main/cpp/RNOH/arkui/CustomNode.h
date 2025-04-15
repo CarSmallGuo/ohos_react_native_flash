@@ -10,6 +10,12 @@
 #include "ArkUINode.h"
 
 namespace rnoh {
+struct ArkUIArea {
+  float width;
+  float height;
+  facebook::react::Point position;
+  facebook::react::Point globalPosition;
+};
 /**
  * @api
  */
@@ -19,6 +25,7 @@ class CustomNodeDelegate {
   virtual void onClick(){};
   virtual void onHoverIn(){};
   virtual void onHoverOut(){};
+  virtual void onAreaChange(ArkUIArea newArea){};
 };
 
 /**

@@ -33,6 +33,7 @@ export class SafeAreaTurboModule extends UITurboModule {
 
   private onSafeAreaChange(insets: SafeAreaInsets) {
     this.ctx.rnInstance.emitDeviceEvent("SAFE_AREA_INSETS_CHANGE", insets);
+    this.ctx.rnInstance.postMessageToCpp("SAFE_AREA_INSETS_CHANGE", insets);
   }
 
   public getInitialInsets(): SafeAreaInsets {

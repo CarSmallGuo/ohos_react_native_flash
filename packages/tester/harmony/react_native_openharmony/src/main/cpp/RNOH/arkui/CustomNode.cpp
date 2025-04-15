@@ -38,6 +38,7 @@ CustomNode::CustomNode()
       m_customNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
   registerNodeEvent(NODE_ON_HOVER);
+  registerNodeEvent(NODE_EVENT_ON_AREA_CHANGE);
   maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
       m_nodeHandle, receiveCustomEvent));
   maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
@@ -107,6 +108,16 @@ void CustomNode::onNodeEvent(
       }
     }
   }
+  if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_AREA_CHANGE) {
+    if (m_customNodeDelegate != nullptr) {
+      ArkUIArea newArea;
+      newArea.width = eventArgs[6].f32;
+      newArea.height = eventArgs[7].f32;
+      newArea.position = {eventArgs[8].f32, eventArgs[9].f32};
+      newArea.globalPosition = {eventArgs[10].f32, eventArgs[11].f32};
+      m_customNodeDelegate->onAreaChange(newArea);
+    }
+  }
 }
 
 void CustomNode::onClick() {
@@ -128,6 +139,7 @@ void CustomNode::onLayout() {}
 CustomNode::~CustomNode() {
   unregisterNodeEvent(NODE_ON_CLICK);
   unregisterNodeEvent(NODE_ON_HOVER);
+  unregisterNodeEvent(NODE_EVENT_ON_AREA_CHANGE);
   NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE);
   NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
