@@ -27,7 +27,7 @@ inline ArkUI_ScrollSnapAlign getArkUI_ScrollSnapAlign(
   }
 }
 /**
- * @api
+ * @internal
  */
 inline bool getAutoFill(std::string const& autoFill) {
   auto string = (std::string)autoFill;
