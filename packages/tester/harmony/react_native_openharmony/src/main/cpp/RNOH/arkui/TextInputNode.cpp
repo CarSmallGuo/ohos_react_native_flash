@@ -218,6 +218,12 @@ void TextInputNode::setEnterKeyType(
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_ENTER_KEY_TYPE, &item));
 }
+void TextInputNode::setEnterKeyType(ArkUI_EnterKeyType returnKeyType) {
+  ArkUI_NumberValue value = {.i32 = returnKeyType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_ENTER_KEY_TYPE, &item));
+}
 
 void TextInputNode::setCancelButtonMode(
     facebook::react::TextInputAccessoryVisibilityMode mode) {

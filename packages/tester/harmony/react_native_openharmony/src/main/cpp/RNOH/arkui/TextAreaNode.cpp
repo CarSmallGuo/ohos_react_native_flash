@@ -296,6 +296,12 @@ void TextAreaNode::setEnterKeyType(
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item));
 }
+void TextAreaNode::setEnterKeyType(ArkUI_EnterKeyType returnKeyType) {
+  ArkUI_NumberValue value = {.i32 = returnKeyType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item));
+}
 
 void TextAreaNode::defaultSetPadding() {
   ArkUI_NumberValue value = {.f32 = 0.f};
