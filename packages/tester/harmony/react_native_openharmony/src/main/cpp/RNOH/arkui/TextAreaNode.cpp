@@ -206,6 +206,13 @@ void TextAreaNode::setInputType(facebook::react::KeyboardType rawKeyboardType) {
       m_nodeHandle, NODE_TEXT_AREA_TYPE, &item));
 }
 
+void TextAreaNode::setInputType(ArkUI_TextAreaType keyboardType) {
+  ArkUI_NumberValue value = {.i32 = keyboardType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_TYPE, &item));
+}
+
 void TextAreaNode::setFont(
     facebook::react::TextAttributes const& textAttributes,
     float fontSizeScale) {
