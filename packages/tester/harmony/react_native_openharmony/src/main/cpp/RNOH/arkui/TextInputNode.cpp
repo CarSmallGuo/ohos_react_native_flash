@@ -84,8 +84,7 @@ void TextInputNode::onNodeEvent(
       float width = eventArgs[0].f32;
       float height = eventArgs[1].f32;
       m_textInputNodeDelegate->onContentSizeChange(width, height, true);
-      m_textInputNodeDelegate->onContentSizeChange(
-          this, width, height);
+      m_textInputNodeDelegate->onContentSizeChange(this, width, height);
     }
   }
 }
@@ -100,8 +99,7 @@ void TextInputNode::onNodeEvent(
         m_setTextContent = false;
       } else {
         m_textInputNodeDelegate->onChange(std::move(text));
-        m_textInputNodeDelegate->onChange(
-            this, std::move(text));
+        m_textInputNodeDelegate->onChange(this, std::move(text));
       }
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_PASTE) {

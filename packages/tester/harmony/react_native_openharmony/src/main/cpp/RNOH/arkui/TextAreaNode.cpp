@@ -129,8 +129,7 @@ void TextAreaNode::onNodeEvent(
     if (m_textAreaNodeDelegate != nullptr) {
       float width = eventArgs[0].f32;
       float height = eventArgs[1].f32;
-      m_textAreaNodeDelegate->onContentSizeChange(
-          this, width, height);
+      m_textAreaNodeDelegate->onContentSizeChange(this, width, height);
       m_textAreaNodeDelegate->onContentSizeChange(width, height, true);
     }
   }
@@ -145,8 +144,7 @@ void TextAreaNode::onNodeEvent(
       if (m_setTextContent && text == m_textContent) {
         m_setTextContent = false;
       } else {
-        m_textAreaNodeDelegate->onChange(
-            this, std::move(text));
+        m_textAreaNodeDelegate->onChange(this, std::move(text));
         m_textAreaNodeDelegate->onChange(std::move(text));
       }
     }

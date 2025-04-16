@@ -19,9 +19,7 @@ class TextInputNodeDelegate {
  public:
   virtual ~TextInputNodeDelegate() = default;
 
-  virtual void onChange(
-      ArkUINode* node,
-      const std::string& text) {}
+  virtual void onChange(ArkUINode* node, const std::string& text) {}
 
   virtual void onBlur(ArkUINode* node) {}
 
@@ -33,8 +31,8 @@ class TextInputNodeDelegate {
 
   virtual void onContentScroll(ArkUINode* node) {}
 
-  virtual void
-  onContentSizeChange(ArkUINode* node, float width, float height) {}
+  virtual void onContentSizeChange(ArkUINode* node, float width, float height) {
+  }
 
   virtual void
   onTextSelectionChange(ArkUINode* node, int32_t location, int32_t length) {}

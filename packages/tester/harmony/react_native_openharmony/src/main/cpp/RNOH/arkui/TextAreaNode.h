@@ -21,21 +21,15 @@ class TextAreaNodeDelegate {
  public:
   virtual ~TextAreaNodeDelegate() = default;
 
-  virtual void onChange(
-      ArkUINode* node,
-      const std::string& text) {}
+  virtual void onChange(ArkUINode* node, const std::string& text) {}
   virtual void onBlur(ArkUINode* node) {}
   virtual void onFocus(ArkUINode* node) {}
   virtual void onPasteOrCut(ArkUINode* node) {}
-  virtual void onTextSelectionChange(
-      ArkUINode* node,
-      int32_t location,
-      int32_t length) {}
+  virtual void
+  onTextSelectionChange(ArkUINode* node, int32_t location, int32_t length) {}
   virtual void onContentScroll(ArkUINode* node) {}
-  virtual void onContentSizeChange(
-      ArkUINode* node,
-      float width,
-      float height) {}
+  virtual void onContentSizeChange(ArkUINode* node, float width, float height) {
+  }
 
   /**
    * @Deprecated: use onChange(ArkUINode*, const std::string&).
