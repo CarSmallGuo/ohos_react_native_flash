@@ -45,7 +45,9 @@ FetchContent_Declare(
   GIT_REPOSITORY https://gitcode.com/gh_mirrors/li/libevent.git
   GIT_TAG 5df3037d10556bfcb675bc73e516978b75fc7bc7 # release-2.1.12-stable
   GIT_SHALLOW TRUE
-  OVERRIDE_FIND_PACKAGE)
+  OVERRIDE_FIND_PACKAGE
+  SOURCE_SUBDIR "__none__" # ignore LibEvent's CMakeLists.txt
+  )
 
 # HERMES
 FetchContent_Declare(
