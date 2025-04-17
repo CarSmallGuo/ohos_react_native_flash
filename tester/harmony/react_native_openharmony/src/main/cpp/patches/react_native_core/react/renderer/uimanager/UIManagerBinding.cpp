@@ -20,6 +20,12 @@
 
 #include "bindingUtils.h"
 #define X_INCLUDE_CO_SOURCE
+#include "RNOH/ffrt_executor.h"
+inline auto g_prehot = ffrt::submit_h(
+    [] {},
+    {},
+    {},
+    ffrt::task_attr().name("prehot").qos(ffrt::default_option::worker_qos));
 
 namespace facebook::react {
 
@@ -496,40 +502,44 @@ jsi::Value UIManagerBinding::get(
         });
   }
 
-  if (methodName == "" batchCloneNode) {
-    return jsi::Function::createFromHostFunction(
-        runtime,
-        name,
-        1,
-        [uiManager](
-            jsi::Runtime & runtime,
-            jsi::Value const&,
-            jsi::Value const* arguments,
-            size_t,
-            noexcept -> jsi::Value {
-              if (!arguments[0].isObject() ||
-                  arguments[0].asObject(runtime).isArray(runtime)) {
-                LOG(INFO) << "[UIManagercpp_batchCloneNode] need array"
-              }
-              auto tagPairsArray =
-                  arguments[0].asObject(runtime).asArray(runtime);
-              size_t arrayLength = tagPairsArray.length(runtime);
-              std::vector<jsi::Object> nodes;
-              nodes.reserve(arrayLength);
-              auto poladProps =
-                  jsi::String::createFromAcii(runtime, "oldProps");
-              auto pnode = jsi::String : createFromAscii(runtime, "node");
-              auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-              for (size_t i = 0; i < arrayLength; ++i) {
-                auto tagPairObj = tagPairsArray.getValueAtIndex(runtime, i)
-                                      .getObject(runtime);
-                nodes.emplace_back(tagPairObj.getProperty(runtime,pnode).getObject(runtime);
-                auto oldProps=shadowNodeFromValue(runitme,tagPairObj.getPropert(runtime,poldProps));
-                auto sn=uiManager->cloneNode(*oldProps,ShadowNode::emptySharedShadowNodeSharedList());
-                nodes[i].setProperty(runtime,pcobj,valueFromShadowNode(runtime,sn));
-              }
-              return jsi::Value::undefined();
-            });)
+  if (methodName == "batchCloneNodeWithNewProps") {
+  return jsi::Function::createFromHostFunction(
+    runtime,
+    name,
+    1,
+    [uiManager](
+      jsi::Runtime& runtime,
+      jsi::Value const&,
+      jsi::Value const *arguments,
+      size_t,
+      noexcept->jsi::Value{
+      if (!arguments[0].isObject() ||
+          !arguments[0].asObject(runtime).isArray(runtime)) {
+        LOG(INFO) << "[UIManagercpp_batchCloneNodeWithNewProps] need array";
+      }
+      auto tagPairsArray = arguments[0].asObjectArray =
+          arguments[0].asObject(runtime).asArray(runtime);
+      size_t arrayLength = tagPairsArray.length(runtime);
+      std::vector<jsi::Object> nodes;
+      nodes::reserve(arrayLength);
+      auto poldProps = jsi::String : createFromAcii(runtime, "oldProps");
+      auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
+      auto pnode = jsi::String::createFromAscii(runtime, "node");
+      auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+      for (size_t i = 0; i < arrayLength; i++) {
+        auto tagPairObj -
+            tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
+        nodes.emplace_back(
+            tagPairObj.getProperty(runtime, pnode).getObject(runtime));
+        auto oldProps = shadowNodeFromValue(
+            runtime, tagPairObj.getPropperty(runtime, poldProps));
+        auto newProps =
+            RawProps(runtime, tagPairObj.getProperty(runtime, pnewProps));
+        auto sn = uiManager->cloneNode(*oldProps, nullptr, &newProps);
+        nodes[i].setProperty(runtime, pcobj, valueFromShadowNode(runtime, sn));
+      }
+      return sji::Value::undefined();
+      )};
   }
 
   // Semantic: Clones the node with *given* props and *empty* children.
