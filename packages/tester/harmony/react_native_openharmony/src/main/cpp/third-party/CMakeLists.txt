@@ -43,41 +43,6 @@ target_sources(
 target_link_libraries(folly PUBLIC Boost::context Boost::algorithm
                                    Boost::intrusive fmt glog double-conversion fast_float)
 
-# LIBEVENT
-add_library(libevent)
-set(libevent_include_dirs
-    "${patches_dir}/libevent"
-    "${libevent_SOURCE_DIR}/include"
-    "${libevent_SOURCE_DIR}/compat"
-)
-target_include_directories(libevent PUBLIC
-    ${libevent_include_dirs}
-)
-target_sources(libevent PRIVATE
-    "${libevent_SOURCE_DIR}/event.c"
-    "${libevent_SOURCE_DIR}/buffer.c"
-    "${libevent_SOURCE_DIR}/bufferevent.c"
-    "${libevent_SOURCE_DIR}/bufferevent_filter.c"
-    "${libevent_SOURCE_DIR}/bufferevent_pair.c"
-    "${libevent_SOURCE_DIR}/bufferevent_ratelim.c"
-    "${libevent_SOURCE_DIR}/bufferevent_sock.c"
-    "${libevent_SOURCE_DIR}/epoll.c"
-    "${libevent_SOURCE_DIR}/evmap.c"
-    "${libevent_SOURCE_DIR}/evthread.c"
-    "${libevent_SOURCE_DIR}/evthread_pthread.c"
-    "${libevent_SOURCE_DIR}/evutil.c"
-    "${libevent_SOURCE_DIR}/evutil_rand.c"
-    "${libevent_SOURCE_DIR}/evutil_time.c"
-    "${libevent_SOURCE_DIR}/listener.c"
-    "${libevent_SOURCE_DIR}/log.c"
-    "${libevent_SOURCE_DIR}/poll.c"
-    "${libevent_SOURCE_DIR}/signal.c"
-    "${libevent_SOURCE_DIR}/strlcpy.c"
-    "${libevent_SOURCE_DIR}/select.c"
-)
-
-include("${patches_dir}/libevent/${OHOS_ARCH}/LibEventCompileDefinitions.cmake")
-
 # HERMES
 add_library(hermes-engine::libhermes SHARED IMPORTED)
 target_compile_definitions(hermes-engine::libhermes INTERFACE
