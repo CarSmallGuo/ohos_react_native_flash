@@ -6,24 +6,26 @@
  */
 
 #pragma once>
-#include <react/runtime/JSRuntimeFactory.h>
 #include <react/config/ReactNativeConfig.h>
+#include <react/runtime/JSRuntimeFactory.h>
 
 using namespace facebook::react;
 
 namespace rnoh {
 
 template <typename InstanceT>
-class JSEngineProvider: public JSRuntimeFactory {
+class JSEngineProvider : public JSRuntimeFactory {
  public:
-  JSEngineProvider(
-      std::shared_ptr<const facebook::react::ReactNativeConfig> reactNativeConfig)
+  JSEngineProvider(std::shared_ptr<const facebook::react::ReactNativeConfig>
+                       reactNativeConfig)
       : m_reactNativeConfig(std::move(reactNativeConfig)),
-        m_instance(std::make_unique<InstanceT>()) {};
+        m_instance(std::make_unique<InstanceT>()){};
 
   std::unique_ptr<facebook::react::JSRuntime> createJSRuntime(
-      std::shared_ptr<facebook::react::MessageQueueThread> msgQueueThread) noexcept override {
-    return m_instance->createJSRuntime(m_reactNativeConfig, nullptr, msgQueueThread, false);
+      std::shared_ptr<facebook::react::MessageQueueThread>
+          msgQueueThread) noexcept override {
+    return m_instance->createJSRuntime(
+        m_reactNativeConfig, nullptr, msgQueueThread, false);
   };
 
   ~JSEngineProvider(){};

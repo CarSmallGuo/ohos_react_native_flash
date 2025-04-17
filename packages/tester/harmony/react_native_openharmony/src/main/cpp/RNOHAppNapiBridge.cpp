@@ -18,6 +18,7 @@
 #include "RNOH/ArkJS.h"
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/Inspector.h"
+#include "RNOH/JSEngineProvider.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
 #include "RNOH/Performance/RNOHMarker.h"
@@ -28,7 +29,6 @@
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
 #include "RNOH/TaskExecutor/ThreadTaskRunner.h"
 #include "RNOH/UITicker.h"
-#include "RNOH/JSEngineProvider.h"
 
 #ifndef USE_HERMES
 #define USE_HERMES 1
@@ -63,14 +63,17 @@ auto extractOrDefault(Map& map, K&& key, V&& defaultValue)
 }
 
 std::shared_ptr<facebook::react::JSRuntimeFactory> createJSRuntimeFactory() {
-  auto reactConfig = std::make_shared<facebook::react::EmptyReactNativeConfig>();
-  #if USE_HERMES
-    DLOG(INFO) << "Using HermesInstance";
-    return std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>(std::move(reactConfig));
-  #else
-    DLOG(INFO) << "Using JSVMInstance";
-    return std::make_shared<JSEngineProvider<jsvm::JSVMInstance>>(std::move(reactConfig));
-  #endif
+  auto reactConfig =
+      std::make_shared<facebook::react::EmptyReactNativeConfig>();
+#if USE_HERMES
+  DLOG(INFO) << "Using HermesInstance";
+  return std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>(
+      std::move(reactConfig));
+#else
+  DLOG(INFO) << "Using JSVMInstance";
+  return std::make_shared<JSEngineProvider<jsvm::JSVMInstance>>(
+      std::move(reactConfig));
+#endif
 }
 
 std::mutex RN_INSTANCE_BY_ID_MTX;
