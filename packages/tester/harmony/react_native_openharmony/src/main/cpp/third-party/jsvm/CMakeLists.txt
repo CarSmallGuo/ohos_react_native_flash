@@ -25,3 +25,18 @@ target_link_libraries(bridgelessjsvm
         Boost::stacktrace_addr2line
         Boost::locale
 )
+
+add_library(jsvmtooling
+        SHARED
+        $<TARGET_OBJECTS:bridgelessjsvm>
+)
+target_link_libraries(jsvmtooling
+        PUBLIC
+        reactnative
+        jsi
+        libjsvm.so
+)
+target_include_directories(jsvmtooling
+        PUBLIC
+        $<TARGET_PROPERTY:bridgelessjsvm,INTERFACE_INCLUDE_DIRECTORIES>
+)
