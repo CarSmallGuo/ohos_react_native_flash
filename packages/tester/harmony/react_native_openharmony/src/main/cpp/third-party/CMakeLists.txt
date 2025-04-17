@@ -46,7 +46,7 @@ target_link_libraries(folly PUBLIC Boost::context Boost::algorithm
 # LIBEVENT
 add_library(libevent)
 set(libevent_include_dirs
-    "${patches_dir}/libevent/${OHOS_ARCH}"
+    "${patches_dir}/libevent"
     "${libevent_SOURCE_DIR}/include"
     "${libevent_SOURCE_DIR}/compat"
 )
@@ -75,6 +75,8 @@ target_sources(libevent PRIVATE
     "${libevent_SOURCE_DIR}/strlcpy.c"
     "${libevent_SOURCE_DIR}/select.c"
 )
+
+include("${patches_dir}/libevent/${OHOS_ARCH}/LibEventCompileDefinitions.cmake")
 
 # HERMES
 add_library(hermes-engine::libhermes SHARED IMPORTED)
