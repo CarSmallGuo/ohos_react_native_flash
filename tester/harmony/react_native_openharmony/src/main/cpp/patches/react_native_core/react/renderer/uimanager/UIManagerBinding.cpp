@@ -216,7 +216,7 @@ jsi::Value UIManagerBinding::get(
           jsi::Value const&,
           jsi::Value const* arguments,
           size_t noexcept -> jsi::Value {
-      SystraceSection("UIManager::batchCreateNode");
+      SystraceSection s("UIManager::batchCreateNode");
       if (!arguments[0].isObject() ||
           !arguments[0].asObject(runtime).isArray(runtime)) {
         // LOG(INFO) << "[UIManagercpp_batchCreateNode] need array";
@@ -252,14 +252,14 @@ jsi::Value UIManagerBinding::get(
           jsi::String::createFromAscii(runtime, "uiViewClassName");
       auto prenderLanes = jsi::String::createFromAscii(runtime, "renderLanes");
       auto pupdatePayload =
-          jsi : String::createFromAscii(runtime, "updatePayload");
+          jsi::String::createFromAscii(runtime, "updatePayload");
       auto pworkInProgress =
           jsi::String::createFromAscii(runtime, "workInProgress");
       auto pnode = jsi::String::createFromAscii(runtime, "node");
       auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
       X_PARAI(use_parallel, 1)
       constexpr bool test_flame = false;
-      auto agent == ffrt::job_agent2::thread_singleton();
+      auto agent = ffrt::job_agent2::thread_singleton();
       for (size_t ii = 0; ii < (test_flame ? 1000 : 1); ++ii) {
         ffrt::is_main() = true;
         constexpr uint64_t GROUP_NUM = 2;
@@ -269,7 +269,7 @@ jsi::Value UIManagerBinding::get(
         static thread_local auto stack = new co_stack[GROUP_NUM * GROUP_NUM2];
         uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
         {
-          SystraceSection("UIManager::batchCreateNode:", arrayLength);
+          SystraceSection s("UIManager::batchCreateNode:", arrayLength);
           size_t ijob = 0;
           for (size_t i = 0; i < arrayLength; ++i) {
             auto nodeParamObj =
@@ -302,7 +302,7 @@ jsi::Value UIManagerBinding::get(
                   runtime, pcobj, valueFromShadowNode(runtime, sn));
               continue;
             }
-            if ((i % group) == (gruop - 1) || i = (arrayLenght - 1)) {
+            if ((i % group) == (group - 1) || i = (arrayLenght - 1)) {
               agent->submit(
                   [&runtime,
                    &params,
@@ -312,7 +312,7 @@ jsi::Value UIManagerBinding::get(
                    i,
                    group,
                    &agent,
-                   stack_base = &stack[ijob * GOUP_NUM2]] {
+                   stack_base = &stack[ijob * GROUP_NUM2]] {
                     auto istart = i / group * group;
                     auto num = i - istart + 1;
                     uint64_t group2 = (num + GROUP_NUM2 - 1) / GROUP_NUM2;
@@ -345,7 +345,7 @@ jsi::Value UIManagerBinding::get(
                                     pcobj,
                                     valueFromShadowNode(runtime, sn));
                               } else
-                                ffrt::jbo_agent2::submit_to_master([&] {
+                                ffrt::job_agent2::submit_to_master([&] {
                                   node.setProperty(
                                       runtime,
                                       pcobj,
@@ -371,7 +371,7 @@ jsi::Value UIManagerBinding::get(
                       } else
                         ffrt::job_agent2::submit_to_master([&] {
                           node.setProperty(
-                              runtime, pcobj, valueFromShaowNode(runtime, sn));
+                              runtime, pcobj, valueFromShadowNode(runtime, sn));
                         });
                     }
                   },
@@ -385,7 +385,7 @@ jsi::Value UIManagerBinding::get(
           }
         }
       }
-      return jsiValue::undefine();
+      return jsiValue::undefined();
           });
   }
 
@@ -495,47 +495,6 @@ jsi::Value UIManagerBinding::get(
                   &rawProps));
         });
   }
-  == == == == == == == == == == == == == == == == == == == == == == == == == ==
-      == == == == == == == == == == == == == == == == == == == == == == == == ==
-      == if (methodName == "batchCloneNodeWithNewProps") {
-      return jsi::Function::createFromHostFunction(
-        runtime,
-        name,
-        1,
-        [uiManager](
-          jsi::Runtime& runtime,
-          jsi::Value const&,
-          jsi::Value const *arguments,
-          size_t,
-          noexcept->jsi::Value{
-      if (!arguments[0].isObject() ||
-          !arguments[0].asObject(runtime).isArray(runtime)) {
-        LOG(INFO) << "[UIManagercpp_batchCloneNodeWithNewProps] need array";
-      }
-      auto tagPairsArray = arguments[0].asObjectArray =
-          arguments[0].asObject(runtime).asArray(runtime);
-      size_t arrayLength = tagPairsArray.length(runtime);
-      std::vector<jsi::Object> nodes;
-      nodes::reserve(arrayLength);
-      auto poldProps = jsi::String : createFromAcii(runtime, "oldProps");
-      auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
-      auto pnode = jsi::String::createFromAscii(runtime, "node");
-      auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-      for (size_t i = 0; i < arrayLength; i++) {
-        auto tagPairObj -
-            tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
-        nodes.emplace_back(
-            tagPairObj.getProperty(runtime, pnode).getObject(runtime));
-        auto oldProps = shadowNodeFromValue(
-            runtime, tagPairObj.getPropperty(runtime, poldProps));
-        auto newProps =
-            RawProps(runtime, tagPairObj.getProperty(runtime, pnewProps));
-        auto sn = uiManager->cloneNode(*oldProps, nullptr, &newProps);
-        nodes[i].setProperty(runtime, pcobj, valueFromShadowNode(runtime, sn));
-      }
-      return sji::Value::undefined();
-          )};
-  }
 
   if (methodName == "" batchCloneNode) {
     return jsi::Function::createFromHostFunction(
@@ -610,543 +569,417 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  == == == == == == == == == == == == == == == == == == == == == == == == == ==
-      == == == == == == == == == == == == == == == == == == == == == ==
-      if (methodName == "batchAppendChild") {
+
+  if (methodName == "createChildSet") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        1,
+        [](jsi::Runtime& runtime,
+           jsi::Value const& /*thisValue*/,
+           jsi::Value const* /*arguments*/,
+           size_t /*count*/) noexcept -> jsi::Value {
+          auto shadowNodeList = std::make_shared<ShadowNode::ListOfShared>(
+              ShadowNode::ListOfShared({}));
+          return valueFromShadowNodeList(runtime, shadowNodeList);
+        });
+  }
+
+  if (methodName == "appendChildToSet") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [](jsi::Runtime& runtime,
+           jsi::Value const& /*thisValue*/,
+           jsi::Value const* arguments,
+           size_t /*count*/) noexcept -> jsi::Value {
+          auto shadowNodeList = shadowNodeListFromValue(runtime, arguments[0]);
+          auto shadowNode = shadowNodeFromValue(runtime, arguments[1]);
+          shadowNodeList->push_back(shadowNode);
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "completeRoot") {
+    std::weak_ptr<UIManager> weakUIManager = uiManager_;
+    // Enhanced version of the method that uses `backgroundExecutor` and
+    // captures a shared pointer to `UIManager`.
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [weakUIManager, uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto runtimeSchedulerBinding =
+              RuntimeSchedulerBinding::getBinding(runtime);
+          auto surfaceId = surfaceIdFromValue(runtime, arguments[0]);
+
+          if (!uiManager->backgroundExecutor_ ||
+              (runtimeSchedulerBinding &&
+               runtimeSchedulerBinding->getIsSynchronous())) {
+            auto weakShadowNodeList =
+                weakShadowNodeListFromValue(runtime, arguments[1]);
+            auto shadowNodeList =
+                shadowNodeListFromWeakList(weakShadowNodeList);
+            if (shadowNodeList) {
+              uiManager->completeSurface(
+                  surfaceId,
+                  shadowNodeList,
+                  {/* .enableStateReconciliation = */ true,
+                   /* .mountSynchronously = */ false});
+            }
+          } else {
+            auto weakShadowNodeList =
+                weakShadowNodeListFromValue(runtime, arguments[1]);
+            static std::atomic_uint_fast8_t completeRootEventCounter{0};
+            static std::atomic_uint_fast32_t mostRecentSurfaceId{0};
+            completeRootEventCounter += 1;
+            mostRecentSurfaceId = surfaceId;
+            uiManager->backgroundExecutor_(
+                [weakUIManager,
+                 weakShadowNodeList,
+                 surfaceId,
+                 eventCount = completeRootEventCounter.load()] {
+                  auto shouldYield = [=]() -> bool {
+                    // If `completeRootEventCounter` was incremented, another
+                    // `completeSurface` call has been scheduled and current
+                    // `completeSurface` should yield to it.
+                    return completeRootEventCounter > eventCount &&
+                        mostRecentSurfaceId == surfaceId;
+                  };
+                  auto shadowNodeList =
+                      shadowNodeListFromWeakList(weakShadowNodeList);
+                  auto strongUIManager = weakUIManager.lock();
+                  if (shadowNodeList && strongUIManager) {
+                    strongUIManager->completeSurface(
+                        surfaceId,
+                        shadowNodeList,
+                        {/* .enableStateReconciliation = */ true,
+                         /* .mountSynchronously = */ false,
+                         /* .shouldYield = */ shouldYield});
+                  }
+                });
+          }
+
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "registerEventHandler") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        1,
+        [this](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto eventHandler =
+              arguments[0].getObject(runtime).getFunction(runtime);
+          eventHandler_ =
+              std::make_unique<EventHandlerWrapper>(std::move(eventHandler));
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "getRelativeLayoutMetrics") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
+              *shadowNodeFromValue(runtime, arguments[0]),
+              shadowNodeFromValue(runtime, arguments[1]).get(),
+              {/* .includeTransform = */ true});
+          auto frame = layoutMetrics.frame;
+          auto result = jsi::Object(runtime);
+          result.setProperty(runtime, "left", frame.origin.x);
+          result.setProperty(runtime, "top", frame.origin.y);
+          result.setProperty(runtime, "width", frame.size.width);
+          result.setProperty(runtime, "height", frame.size.height);
+          return result;
+        });
+  }
+
+  if (methodName == "dispatchCommand") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        3,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto shadowNode = shadowNodeFromValue(runtime, arguments[0]);
+          if (shadowNode) {
+            uiManager->dispatchCommand(
+                shadowNode,
+                stringFromValue(runtime, arguments[1]),
+                commandArgsFromValue(runtime, arguments[2]));
+          }
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "setNativeProps") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [uiManager](
+            jsi::Runtime& runtime,
+            const jsi::Value&,
+            const jsi::Value* arguments,
+            size_t) -> jsi::Value {
+          uiManager->setNativeProps_DEPRECATED(
+              shadowNodeFromValue(runtime, arguments[0]),
+              RawProps(runtime, arguments[1]));
+
+          return jsi::Value::undefined();
+        });
+  }
+
+  // Legacy API
+  if (methodName == "measureLayout") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        4,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
+              *shadowNodeFromValue(runtime, arguments[0]),
+              shadowNodeFromValue(runtime, arguments[1]).get(),
+              {/* .includeTransform = */ false});
+
+          if (layoutMetrics == EmptyLayoutMetrics) {
+            auto onFailFunction =
+                arguments[2].getObject(runtime).getFunction(runtime);
+            onFailFunction.call(runtime);
+            return jsi::Value::undefined();
+          }
+
+          auto onSuccessFunction =
+              arguments[3].getObject(runtime).getFunction(runtime);
+          auto frame = layoutMetrics.frame;
+
+          onSuccessFunction.call(
+              runtime,
+              {jsi::Value{runtime, (double)frame.origin.x},
+               jsi::Value{runtime, (double)frame.origin.y},
+               jsi::Value{runtime, (double)frame.size.width},
+               jsi::Value{runtime, (double)frame.size.height}});
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "measure") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto shadowNode = shadowNodeFromValue(runtime, arguments[0]);
+          auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
+              *shadowNode, nullptr, {/* .includeTransform = */ true});
+          auto onSuccessFunction =
+              arguments[1].getObject(runtime).getFunction(runtime);
+
+          if (layoutMetrics == EmptyLayoutMetrics) {
+            onSuccessFunction.call(runtime, {0, 0, 0, 0, 0, 0});
+            return jsi::Value::undefined();
+          }
+          auto newestCloneOfShadowNode =
+              uiManager->getNewestCloneOfShadowNode(*shadowNode);
+
+          auto layoutableShadowNode = traitCast<LayoutableShadowNode const*>(
+              newestCloneOfShadowNode.get());
+          Point originRelativeToParent = layoutableShadowNode != nullptr
+              ? layoutableShadowNode->getLayoutMetrics().frame.origin
+              : Point();
+
+          auto frame = layoutMetrics.frame;
+          onSuccessFunction.call(
+              runtime,
+              {jsi::Value{runtime, (double)originRelativeToParent.x},
+               jsi::Value{runtime, (double)originRelativeToParent.y},
+               jsi::Value{runtime, (double)frame.size.width},
+               jsi::Value{runtime, (double)frame.size.height},
+               jsi::Value{runtime, (double)frame.origin.x},
+               jsi::Value{runtime, (double)frame.origin.y}});
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "measureInWindow") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
+              *shadowNodeFromValue(runtime, arguments[0]),
+              nullptr,
+              {/* .includeTransform = */ true,
+               /* .includeViewportOffset = */ true});
+
+          auto onSuccessFunction =
+              arguments[1].getObject(runtime).getFunction(runtime);
+
+          if (layoutMetrics == EmptyLayoutMetrics) {
+            onSuccessFunction.call(runtime, {0, 0, 0, 0});
+            return jsi::Value::undefined();
+          }
+
+          auto frame = layoutMetrics.frame;
+          onSuccessFunction.call(
+              runtime,
+              {jsi::Value{runtime, (double)frame.origin.x},
+               jsi::Value{runtime, (double)frame.origin.y},
+               jsi::Value{runtime, (double)frame.size.width},
+               jsi::Value{runtime, (double)frame.size.height}});
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "getBoundingClientRect") {
+    // This is similar to `measureInWindow`, except it's explicitly
+    // synchronous (returns the result instead of passing it to a callback).
+    // The behavior is similar to `Element.prototype.getBoundingClientRect`
+    // from Web.
     return jsi::Function::createFromHostFunction(
         runtime,
         name,
         1,
         [uiManager](
-            jsi::Runtime & runtime,
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
+              *shadowNodeFromValue(runtime, arguments[0]),
+              nullptr,
+              {/* .includeTransform = */ true,
+               /* .includeViewportOffset = */ true});
+
+          if (layoutMetrics == EmptyLayoutMetrics) {
+            return jsi::Value::undefined();
+          }
+
+          auto frame = layoutMetrics.frame;
+          return jsi::Array::createWithElements(
+              runtime,
+              jsi::Value{runtime, (double)frame.origin.x},
+              jsi::Value{runtime, (double)frame.origin.y},
+              jsi::Value{runtime, (double)frame.size.width},
+              jsi::Value{runtime, (double)frame.size.height});
+        });
+  }
+
+  if (methodName == "sendAccessibilityEvent") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        2,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          uiManager->sendAccessibilityEvent(
+              shadowNodeFromValue(runtime, arguments[0]),
+              stringFromValue(runtime, arguments[1]));
+
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "configureNextLayoutAnimation") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        3,
+        [uiManager](
+            jsi::Runtime& runtime,
+            jsi::Value const& /*thisValue*/,
+            jsi::Value const* arguments,
+            size_t /*count*/) noexcept -> jsi::Value {
+          uiManager->configureNextLayoutAnimation(
+              runtime,
+              // TODO: pass in JSI value instead of folly::dynamic to RawValue
+              RawValue(commandArgsFromValue(runtime, arguments[0])),
+              arguments[1],
+              arguments[2]);
+          return jsi::Value::undefined();
+        });
+  }
+
+  if (methodName == "unstable_getCurrentEventPriority") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        0,
+        [this](
+            jsi::Runtime&,
+            jsi::Value const&,
+            jsi::Value const*,
+            size_t) noexcept -> jsi::Value {
+          return {serialize(currentEventPriority_)};
+        });
+  }
+
+  if (methodName == "unstable_DefaultEventPriority") {
+    return {serialize(ReactEventPriority::Default)};
+  }
+
+  if (methodName == "unstable_DiscreteEventPriority") {
+    return {serialize(ReactEventPriority::Discrete)};
+  }
+
+  if (methodName == "findShadowNodeByTag_DEPRECATED") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        1,
+        [uiManager](
+            jsi::Runtime& runtime,
             jsi::Value const&,
             jsi::Value const* arguments,
-            size_t,
-            noexcept -> jsi::Value {
-              if (!arguments[0].isObject ||
-                  !arguments[0].asObject(runtime).isArray(runtime)) {
-                LOG(INFO)
-                    << "[UIManagercpp_batchCloneNodeWithNewProps] need array";
-              }
-              auto atgPairsArray =
-                  arguments[0].asObject(runtime).asArray(runtime);
-              size_t arrayLength = tagPairsArray.length(runtime);
-              std::vector<jsi::Object> nodes;
-              nodes.reserve(arrayLength);
-              auto poldProps =
-                  jsi::String::createFromAscii(runtime, "lodProps");
-              auto pnewProps = jsi::String::createFromAcii(runtime, "newProps");
-              auto pnode = jsi::String::createFromAscii(runtime, "node");
-              auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-              for (size_t i = 0; i < arrayLegth; ++i) {
-                auto tagPairObj = tagPairsArray.getValueAtIndex(runtime, i)
-                                      .getObject(runtime);
-                nodes.emplace_back(
-                    tagPairObj.getProperty(runtime, pnode).getObject(runtime));
-                auto oldProps = shadowNodeFromValue(
-                    runtime, tagPairObj.getProperty(runtime, poldProps));
-                auto newProps = RawProps(
-                    runtime, tagPairObj.getProperty(runtime, pnewProps));
-                auto sn = uiManager->cloneNode(*oldProps, nullptr, &newProps);
+            size_t) -> jsi::Value {
+          auto shadowNode = uiManager->findShadowNodeByTag_DEPRECATED(
+              tagFromValue(arguments[0]));
 
-                nodes[i].setProperty(
-                    runtime, pcobj, valueFromShadowNode(runtime, sn));
-              }
-              return jsi::Value::undefined();
-            });)
+          if (!shadowNode) {
+            return jsi::Value::null();
+          }
+
+          return valueFromShadowNode(runtime, shadowNode);
+        });
   }
 
-  if (methodName == "batchCloneNode") {
-    return jsi::Function::createFromHostFunction(
-        runtime,
-        name,
-        1,
-        [uiManager](
-            jsi::Runtime & runtime,
-            jsi::Value const&,
-            jsi::Value const* argument,
-            size_t,
-            noexcept -> jsi::Value {
-              if (!arguments[0].isObject() ||
-                  !arguments[0].asObject(runtime).isArray(runtime)) {
-                LOG(INFO) << "[UIManagercpp_batchCloneNode] need array";
-              }
-              auto tagPairsArray =
-                  arguments[0].asObject(runtime).asArray(runtime);
-              size_t arrayLength = tagPairsArray.length(runtime);
-              std::vector<jsi::Object> nodes;
-              nodes.reserve(arrayLength);
-              auto poldProps =
-                  jsi::String::createFromAscii(runtime, "oldProps");
-              auto pnode = jsi::String::createFromScii(runtime, "node");
-              auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-              for (size_t i = 0; i < arrayLength; i++) {
-                auto tagPairObj =
-                    tagPairsArray.getValueIndex(runtime, i).getObject(runtime);
-
-                nodes.emplace_back(
-                    tagPairsObj.getProperty(runtime, pnode).getObject(runtime));
-                auto oldProps = shadowNodeFromValue(
-                    runtime, tagPairObj.getProperty(runtime, poldProps));
-                auto sn = uiManager->cloneNode(*oldProps);
-                nodes[i].setProperty(
-                    runtime, pcobj, valueFromShadowNode(runtime, sn));
-              }
-              return jsi::Value::undefined();
-            });) if (methodName == "batchCloneNodeWithNewChildrenAndProps") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          1,
-          [uiManager](
-              jsi::Runtime & runtime,
-              sji::Value const&,
-              jsi::Value const* arguments,
-              size_t,
-              noexcept -> jsi::Value {
-        if (!arguments[0],
-            isObject() || !arguments[0].asObject(runtime).isArray(runtime)) {
-          LOG(INFO)
-              << "[UIManagercpp_batchCloneNodeWithNewChildrenAndProps] new array"
-        }
-        auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
-        size_t arrayLength = tagPairsArray.length(runtime);
-        std::vector<jsi::Object> nodes;
-        nodes.reserve(arrayLength);
-        auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
-        auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
-        auto pnode = jsi::String::createFromAscii(runtime, "node");
-        auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-        for (size_t i = 0; i < arrayLength; ++i) {
-          auto tagPairObj =
-              tagPairsArray.getValueAIndex(runtime, i).getObject(runtime);
-          nodes.emplace_back(
-              tagPairsObj.getProperty(runtime, pnode).getObject(runtime));
-          auto oldProps = shadowNodeFromValue(
-              runtime, tagPairObj.getProperty(runtime, poldProps));
-          auto newProps =
-              RawProps(runtime, tagPairObj.getProperty(runtime, pnewProps));
-          auto sn = uiManager->cloneNode(
-              *oldProps, ShadowNode::emptySharedShadowNodeSharedList());
-          nodes[i].setProperty(
-              runtime, pcobj, valueFromShadowNode(runtime, sn);)
-        }
-        return jsi::Value::undefined();
-              });
-    }
-
-    -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --if (
-        methodName == "createChildSet") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          1,
-          [](jsi::Runtime& runtime,
-             jsi::Value const& /*thisValue*/,
-             jsi::Value const* /*arguments*/,
-             size_t /*count*/) noexcept -> jsi::Value {
-            auto shadowNodeList = std::make_shared<ShadowNode::ListOfShared>(
-                ShadowNode::ListOfShared({}));
-            return valueFromShadowNodeList(runtime, shadowNodeList);
-          });
-    }
-
-    if (methodName == "appendChildToSet") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [](jsi::Runtime& runtime,
-             jsi::Value const& /*thisValue*/,
-             jsi::Value const* arguments,
-             size_t /*count*/) noexcept -> jsi::Value {
-            auto shadowNodeList =
-                shadowNodeListFromValue(runtime, arguments[0]);
-            auto shadowNode = shadowNodeFromValue(runtime, arguments[1]);
-            shadowNodeList->push_back(shadowNode);
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "completeRoot") {
-      std::weak_ptr<UIManager> weakUIManager = uiManager_;
-      // Enhanced version of the method that uses `backgroundExecutor` and
-      // captures a shared pointer to `UIManager`.
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [weakUIManager, uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto runtimeSchedulerBinding =
-                RuntimeSchedulerBinding::getBinding(runtime);
-            auto surfaceId = surfaceIdFromValue(runtime, arguments[0]);
-
-            if (!uiManager->backgroundExecutor_ ||
-                (runtimeSchedulerBinding &&
-                 runtimeSchedulerBinding->getIsSynchronous())) {
-              auto weakShadowNodeList =
-                  weakShadowNodeListFromValue(runtime, arguments[1]);
-              auto shadowNodeList =
-                  shadowNodeListFromWeakList(weakShadowNodeList);
-              if (shadowNodeList) {
-                uiManager->completeSurface(
-                    surfaceId,
-                    shadowNodeList,
-                    {/* .enableStateReconciliation = */ true,
-                     /* .mountSynchronously = */ false});
-              }
-            } else {
-              auto weakShadowNodeList =
-                  weakShadowNodeListFromValue(runtime, arguments[1]);
-              static std::atomic_uint_fast8_t completeRootEventCounter{0};
-              static std::atomic_uint_fast32_t mostRecentSurfaceId{0};
-              completeRootEventCounter += 1;
-              mostRecentSurfaceId = surfaceId;
-              uiManager->backgroundExecutor_(
-                  [weakUIManager,
-                   weakShadowNodeList,
-                   surfaceId,
-                   eventCount = completeRootEventCounter.load()] {
-                    auto shouldYield = [=]() -> bool {
-                      // If `completeRootEventCounter` was incremented, another
-                      // `completeSurface` call has been scheduled and current
-                      // `completeSurface` should yield to it.
-                      return completeRootEventCounter > eventCount &&
-                          mostRecentSurfaceId == surfaceId;
-                    };
-                    auto shadowNodeList =
-                        shadowNodeListFromWeakList(weakShadowNodeList);
-                    auto strongUIManager = weakUIManager.lock();
-                    if (shadowNodeList && strongUIManager) {
-                      strongUIManager->completeSurface(
-                          surfaceId,
-                          shadowNodeList,
-                          {/* .enableStateReconciliation = */ true,
-                           /* .mountSynchronously = */ false,
-                           /* .shouldYield = */ shouldYield});
-                    }
-                  });
-            }
-
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "registerEventHandler") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          1,
-          [this](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto eventHandler =
-                arguments[0].getObject(runtime).getFunction(runtime);
-            eventHandler_ =
-                std::make_unique<EventHandlerWrapper>(std::move(eventHandler));
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "getRelativeLayoutMetrics") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
-                *shadowNodeFromValue(runtime, arguments[0]),
-                shadowNodeFromValue(runtime, arguments[1]).get(),
-                {/* .includeTransform = */ true});
-            auto frame = layoutMetrics.frame;
-            auto result = jsi::Object(runtime);
-            result.setProperty(runtime, "left", frame.origin.x);
-            result.setProperty(runtime, "top", frame.origin.y);
-            result.setProperty(runtime, "width", frame.size.width);
-            result.setProperty(runtime, "height", frame.size.height);
-            return result;
-          });
-    }
-
-    if (methodName == "dispatchCommand") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          3,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto shadowNode = shadowNodeFromValue(runtime, arguments[0]);
-            if (shadowNode) {
-              uiManager->dispatchCommand(
-                  shadowNode,
-                  stringFromValue(runtime, arguments[1]),
-                  commandArgsFromValue(runtime, arguments[2]));
-            }
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "setNativeProps") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [uiManager](
-              jsi::Runtime& runtime,
-              const jsi::Value&,
-              const jsi::Value* arguments,
-              size_t) -> jsi::Value {
-            uiManager->setNativeProps_DEPRECATED(
-                shadowNodeFromValue(runtime, arguments[0]),
-                RawProps(runtime, arguments[1]));
-
-            return jsi::Value::undefined();
-          });
-    }
-
-    // Legacy API
-    if (methodName == "measureLayout") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          4,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
-                *shadowNodeFromValue(runtime, arguments[0]),
-                shadowNodeFromValue(runtime, arguments[1]).get(),
-                {/* .includeTransform = */ false});
-
-            if (layoutMetrics == EmptyLayoutMetrics) {
-              auto onFailFunction =
-                  arguments[2].getObject(runtime).getFunction(runtime);
-              onFailFunction.call(runtime);
-              return jsi::Value::undefined();
-            }
-
-            auto onSuccessFunction =
-                arguments[3].getObject(runtime).getFunction(runtime);
-            auto frame = layoutMetrics.frame;
-
-            onSuccessFunction.call(
-                runtime,
-                {jsi::Value{runtime, (double)frame.origin.x},
-                 jsi::Value{runtime, (double)frame.origin.y},
-                 jsi::Value{runtime, (double)frame.size.width},
-                 jsi::Value{runtime, (double)frame.size.height}});
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "measure") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto shadowNode = shadowNodeFromValue(runtime, arguments[0]);
-            auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
-                *shadowNode, nullptr, {/* .includeTransform = */ true});
-            auto onSuccessFunction =
-                arguments[1].getObject(runtime).getFunction(runtime);
-
-            if (layoutMetrics == EmptyLayoutMetrics) {
-              onSuccessFunction.call(runtime, {0, 0, 0, 0, 0, 0});
-              return jsi::Value::undefined();
-            }
-            auto newestCloneOfShadowNode =
-                uiManager->getNewestCloneOfShadowNode(*shadowNode);
-
-            auto layoutableShadowNode = traitCast<LayoutableShadowNode const*>(
-                newestCloneOfShadowNode.get());
-            Point originRelativeToParent = layoutableShadowNode != nullptr
-                ? layoutableShadowNode->getLayoutMetrics().frame.origin
-                : Point();
-
-            auto frame = layoutMetrics.frame;
-            onSuccessFunction.call(
-                runtime,
-                {jsi::Value{runtime, (double)originRelativeToParent.x},
-                 jsi::Value{runtime, (double)originRelativeToParent.y},
-                 jsi::Value{runtime, (double)frame.size.width},
-                 jsi::Value{runtime, (double)frame.size.height},
-                 jsi::Value{runtime, (double)frame.origin.x},
-                 jsi::Value{runtime, (double)frame.origin.y}});
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "measureInWindow") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
-                *shadowNodeFromValue(runtime, arguments[0]),
-                nullptr,
-                {/* .includeTransform = */ true,
-                 /* .includeViewportOffset = */ true});
-
-            auto onSuccessFunction =
-                arguments[1].getObject(runtime).getFunction(runtime);
-
-            if (layoutMetrics == EmptyLayoutMetrics) {
-              onSuccessFunction.call(runtime, {0, 0, 0, 0});
-              return jsi::Value::undefined();
-            }
-
-            auto frame = layoutMetrics.frame;
-            onSuccessFunction.call(
-                runtime,
-                {jsi::Value{runtime, (double)frame.origin.x},
-                 jsi::Value{runtime, (double)frame.origin.y},
-                 jsi::Value{runtime, (double)frame.size.width},
-                 jsi::Value{runtime, (double)frame.size.height}});
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "getBoundingClientRect") {
-      // This is similar to `measureInWindow`, except it's explicitly
-      // synchronous (returns the result instead of passing it to a callback).
-      // The behavior is similar to `Element.prototype.getBoundingClientRect`
-      // from Web.
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          1,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            auto layoutMetrics = uiManager->getRelativeLayoutMetrics(
-                *shadowNodeFromValue(runtime, arguments[0]),
-                nullptr,
-                {/* .includeTransform = */ true,
-                 /* .includeViewportOffset = */ true});
-
-            if (layoutMetrics == EmptyLayoutMetrics) {
-              return jsi::Value::undefined();
-            }
-
-            auto frame = layoutMetrics.frame;
-            return jsi::Array::createWithElements(
-                runtime,
-                jsi::Value{runtime, (double)frame.origin.x},
-                jsi::Value{runtime, (double)frame.origin.y},
-                jsi::Value{runtime, (double)frame.size.width},
-                jsi::Value{runtime, (double)frame.size.height});
-          });
-    }
-
-    if (methodName == "sendAccessibilityEvent") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          2,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            uiManager->sendAccessibilityEvent(
-                shadowNodeFromValue(runtime, arguments[0]),
-                stringFromValue(runtime, arguments[1]));
-
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "configureNextLayoutAnimation") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          3,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const& /*thisValue*/,
-              jsi::Value const* arguments,
-              size_t /*count*/) noexcept -> jsi::Value {
-            uiManager->configureNextLayoutAnimation(
-                runtime,
-                // TODO: pass in JSI value instead of folly::dynamic to RawValue
-                RawValue(commandArgsFromValue(runtime, arguments[0])),
-                arguments[1],
-                arguments[2]);
-            return jsi::Value::undefined();
-          });
-    }
-
-    if (methodName == "unstable_getCurrentEventPriority") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          0,
-          [this](
-              jsi::Runtime&,
-              jsi::Value const&,
-              jsi::Value const*,
-              size_t) noexcept -> jsi::Value {
-            return {serialize(currentEventPriority_)};
-          });
-    }
-
-    if (methodName == "unstable_DefaultEventPriority") {
-      return {serialize(ReactEventPriority::Default)};
-    }
-
-    if (methodName == "unstable_DiscreteEventPriority") {
-      return {serialize(ReactEventPriority::Discrete)};
-    }
-
-    if (methodName == "findShadowNodeByTag_DEPRECATED") {
-      return jsi::Function::createFromHostFunction(
-          runtime,
-          name,
-          1,
-          [uiManager](
-              jsi::Runtime& runtime,
-              jsi::Value const&,
-              jsi::Value const* arguments,
-              size_t) -> jsi::Value {
-            auto shadowNode = uiManager->findShadowNodeByTag_DEPRECATED(
-                tagFromValue(arguments[0]));
-
-            if (!shadowNode) {
-              return jsi::Value::null();
-            }
-
-            return valueFromShadowNode(runtime, shadowNode);
-          });
-    }
-
-    return jsi::Value::undefined();
-  }
+  return jsi::Value::undefined();
+}
 
 } // namespace facebook::react
