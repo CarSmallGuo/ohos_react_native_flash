@@ -264,7 +264,7 @@ jsi::Value UIManagerBinding::get(
         ffrt::is_main() = true;
         constexpr uint64_t GROUP_NUM = 2;
         constexpr uint64_t GROUP_NUM2 = 100;
-        using con_stack =
+        using co_stack =
             std::array<char, (sizeof(ffrt::job_agent2::job_t) + 7) / 8 * 8>;
         static thread_local auto stack = new co_stack[GROUP_NUM * GROUP_NUM2];
         uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
@@ -297,12 +297,12 @@ jsi::Value UIManagerBinding::get(
             }
             if (!use_parallel || arrayLength < GROUP_NUM * GROUP_NUM2) {
               auto sn = uiManager->createNode(
-                  p - tag, p->name, p->surfaceId, *p->rawProps, p->eventTarget);
+                  p->tag, p->name, p->surfaceId, *p->rawProps, p->eventTarget);
               nodes[i].setProperty(
                   runtime, pcobj, valueFromShadowNode(runtime, sn));
               continue;
             }
-            if ((i % group) == (group - 1) || i = (arrayLenght - 1)) {
+            if ((i % group) == (group - 1) || i == (arrayLenght - 1)) {
               agent->submit(
                   [&runtime,
                    &params,
@@ -385,7 +385,7 @@ jsi::Value UIManagerBinding::get(
           }
         }
       }
-      return jsiValue::undefined();
+      return jsi::Value::undefined();
           });
   }
 
@@ -568,6 +568,50 @@ jsi::Value UIManagerBinding::get(
               shadowNodeFromValue(runtime, arguments[1]));
           return jsi::Value::undefined();
         });
+  }
+
+  if (methodName == "batchAppendChild") {
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        1,
+        [uiManager](
+            jsi::Runtime & runtime,
+            jsi::Value const&,
+            jsi::Value const* arguments,
+            size_t,
+            noexcept -> jsi::Value {
+              if (!arguments[0].isObject ||
+                  !arguments[0].asObject(runtime).isArray(runtime)) {
+                LOG(INFO)
+                    << "[UIManagercpp_batchCloneNodeWithNewProps] need array";
+              }
+              auto atgPairsArray =
+                  arguments[0].asObject(runtime).asArray(runtime);
+              size_t arrayLength = tagPairsArray.length(runtime);
+              std::vector<jsi::Object> nodes;
+              nodes.reserve(arrayLength);
+              auto poldProps =
+                  jsi::String::createFromAscii(runtime, "lodProps");
+              auto pnewProps = jsi::String::createFromAcii(runtime, "newProps");
+              auto pnode = jsi::String::createFromAscii(runtime, "node");
+              auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+              for (size_t i = 0; i < arrayLegth; ++i) {
+                auto tagPairObj = tagPairsArray.getValueAtIndex(runtime, i)
+                                      .getObject(runtime);
+                nodes.emplace_back(
+                    tagPairObj.getProperty(runtime, pnode).getObject(runtime));
+                auto oldProps = shadowNodeFromValue(
+                    runtime, tagPairObj.getProperty(runtime, poldProps));
+                auto newProps = RawProps(
+                    runtime, tagPairObj.getProperty(runtime, pnewProps));
+                auto sn = uiManager->cloneNode(*oldProps, nullptr, &newProps);
+
+                nodes[i].setProperty(
+                    runtime, pcobj, valueFromShadowNode(runtime, sn));
+              }
+              return jsi::Value::undefined();
+            });)
   }
 
   if (methodName == "createChildSet") {
