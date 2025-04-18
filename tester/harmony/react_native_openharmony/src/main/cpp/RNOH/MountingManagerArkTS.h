@@ -73,8 +73,9 @@ class MountingManagerArkTS final : public MountingManager {
       folly::dynamic props,
       facebook::react::ComponentDescriptor const& componentDescriptor) override;
 
-    void clearPreallocatedViews();
-    void clearPreallocationRequestQueue();
+  void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations);
+  void clearPreallocationRequestQueue();
 
  private:
   ShadowViewRegistry::Shared shadowViewRegistry;

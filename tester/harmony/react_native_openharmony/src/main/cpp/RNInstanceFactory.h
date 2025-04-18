@@ -78,12 +78,11 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableDebugger,
     bool shouldEnableBackgroundExecutor,
     std::unordered_set<std::string> arkTsComponentNames,
-    std::unordered_map<std::string, std::string> fontPathByFontFamily
-    ) {  
+    std::unordered_map<std::string, std::string> fontPathByFontFamily) {
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
   auto shouldUseCAPIArchitecture =
-       featureFlagRegistry->getFeatureFlagStatus("C_API_ARCH");
+      featureFlagRegistry->getFeatureFlagStatus("C_API_ARCH");
   auto taskExecutor = std::make_shared<TaskExecutor>(
       env, std::move(workerTaskRunner), shouldEnableBackgroundExecutor);
   auto arkTSChannel = std::make_shared<ArkTSChannel>(
@@ -114,8 +113,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       HarmonyReactMarker::HarmonyReactMarkerId::PROCESS_PACKAGES_START);
   PackageProvider packageProvider;
   auto packages = packageProvider.getPackages({});
-  HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::
-                                    PROCESS_CORE_REACT_PACKAGE_START);
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::
+          PROCESS_CORE_REACT_PACKAGE_START);
   packages.insert(
       packages.begin(),
       std::make_shared<RNOHCorePackage>(
@@ -197,8 +197,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
   auto mountingManager = std::make_shared<MountingManagerArkTS>(
       shadowViewRegistry,
       [mutationsListener = std::move(mutationsListener),
-       mutationsToNapiConverter](
-          facebook::react::ShadowViewMutationList mutations) {
+       mutationsToNapiConverter](facebook::react::const& mutations) {
         mutationsListener(*mutationsToNapiConverter, mutations);
       },
       [weakExecutor = std::weak_ptr(taskExecutor),
@@ -236,12 +235,13 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         componentInstanceRegistry;
     auto componentInstancePreallocationRequestQueue =
         std::make_shared<ComponentInstancePreallocationRequestQueue>();
-    auto componentInstanceProvider = std::make_shared<ComponentInstanceProvider>(
-        componentInstancePreallocationRequestQueue,
-        componentInstanceFactory,
-        componentInstanceRegistry,
-        uiTicker,
-        taskExecutor);
+    auto componentInstanceProvider =
+        std::make_shared<ComponentInstanceProvider>(
+            componentInstancePreallocationRequestQueue,
+            componentInstanceFactory,
+            componentInstanceRegistry,
+            uiTicker,
+            taskExecutor);
     componentInstanceProvider->initialize();
     auto mountingManagerCAPI = std::make_shared<MountingManagerCAPI>(
         componentInstanceRegistry,
@@ -252,11 +252,12 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         featureFlagRegistry,
         arkTSChannel);
     SharedNativeResourceManager nativeResourceManager(
-      OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
-      OH_ResourceManager_ReleaseNativeResourceManager);
+        OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
+        OH_ResourceManager_ReleaseNativeResourceManager);
     for (auto& [fontFamilyName, fontPathRelativeToRawfileDir] :
-       fontPathByFontFamily) {
-      textMeasurer->registerFont(nativeResourceManager, fontFamilyName, fontPathRelativeToRawfileDir);
+         fontPathByFontFamily) {
+      textMeasurer->registerFont(
+          nativeResourceManager, fontFamilyName, fontPathRelativeToRawfileDir);
     }
     auto rnInstance = std::make_shared<RNInstanceCAPI>(
         id,

@@ -55,7 +55,8 @@ void MountingManagerArkTS::didMount(MutationList const& mutations) {
   this->triggerUICallback(mutations);
 }
 
-void MountingManagerArkTS::finalizeMutationUpdates(MutationList const& mutations) {}
+void MountingManagerArkTS::finalizeMutationUpdates(
+    MutationList const& mutations) {}
 
 void MountingManagerArkTS::dispatchCommand(
     const facebook::react::ShadowView& shadowView,
@@ -82,12 +83,12 @@ void MountingManagerArkTS::updateView(
   throw RNOHError("updateView is not implemented in ArkTS architecture.");
 }
 
-void MountingManagerArkTS::clearPreallocatedViews() {
+void MountingManagerArkTS::clearPreallocatedViews(
+    facebook::react::ShadowViewMutationList mutations) {
   throw RNOHError("Preallocation is not implemented in ArkTS architecture.");
 }
 
-void MountingManagerArkTS::clearPreallocationRequestQueue()
-{
-    throw RNOHError("Preallocation is not implemented in ArkTS architecture.");
+void MountingManagerArkTS::clearPreallocationRequestQueue() {
+  throw RNOHError("Preallocation is not implemented in ArkTS architecture.");
 }
 } // namespace rnoh

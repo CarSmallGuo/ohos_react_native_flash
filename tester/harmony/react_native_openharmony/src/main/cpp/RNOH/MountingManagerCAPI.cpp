@@ -8,6 +8,7 @@
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
+#include "ffrt/tree_executor.h"
 
 namespace rnoh {
 
@@ -49,31 +50,71 @@ std::optional<facebook::react::SurfaceId> findSurfaceIdForComponentInstance(
 }
 
 void MountingManagerCAPI::willMount(MutationList const& mutations) {
-  // Check the comment in SchedulerDelegate::schedulerDidFinishTransaction before editing here
+  // Check the comment in SchedulerDelegate::schedulerDidFinishTransaction
+  // before editing here
 }
 
 void MountingManagerCAPI::doMount(MutationList const& mutations) {
-    facebook::react::SystraceSection s("#RNOH::MountingManager::doMount");
-    m_arkTsMountingManager->doMount(mutations);
+  facebook::react::SystraceSection s("#RNOH::MountingManager::doMount");
+  m_arkTsMountingManager->doMount(mutations);
 }
 
-void MountingManagerCAPI::didMount(MutationList const& mutations) {
-    facebook::react::SystraceSection s(
-        "#RNOH::MountingManager::didMount ", mutations.size());
-    auto validMutations = getValidMutations(mutations);
-    m_arkTsMountingManager->didMount(validMutations);
- 
-  HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START); 
+X_PARAI(ffrt_mutation, 0)
 
-    for (auto const& mutation : mutations) {
-        try {
+void MountingManagerCAPI::didMount(MutationList const& mutations) {
+  {
+    facebook::react::SystraceSection s("arkdidMount");
+    auto validMutations = getValidMutations(mutations);
+    facebook::react::SystraceSection s1("arkdidMount", validMutations.size());
+    m_arkTsMountingManager->didMount(validMutations);
+  }
+  {
+    facebook::react::SystraceSection s("clearReq");
+
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
+  }
+
+  facebook::react::SystraceSection s("didMount");
+
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
+      if (ffrt_mutation) {
+        ffrt::executor::singleton()->submit([this, &mutation] {
+          static thread_local auto sf = x::set_affinity({4, 5, 6, 7, 8, 9});
+          try {
             this->handleMutation(mutation);
+          } catch (std::exception const& e) {
+            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                       << "failed:" << e.what();
+          }
+        });
+      } else {
+        try {
+          this->handleMutation(mutation);
         } catch (std::exception const& e) {
-            LOG(ERROR)  << "Mutation " << getMutationNameFromType(mutation.type)
-                        << " failed: " << e.what();
+          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                     << "failed:" << e.what();
         }
+      }
     }
+  }
+
+  if (ffrt_mutation)
+    ffrt::executor::singleton()->wait();
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
+      try {
+        this->handleMutation(mutation);
+      } catch (std::exception const& e) {
+        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                   << "failed:" << e.what();
+      }
+    }
+  }
+
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
 }
@@ -117,14 +158,13 @@ auto MountingManagerCAPI::getValidMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponent(
     facebook::react::ShadowView const& shadowView) {
   std::string componentName = shadowView.componentName;
-  if (m_cApiComponentNames.count(componentName) > 0) {
-    return true;
-  }
   if (m_arkTsComponentNames.count(componentName) > 0) {
     return false;
-  }
-  auto componentInstance = m_componentInstanceProvider->getComponentInstance(
-      shadowView.tag, shadowView.componentHandle, componentName);
+  } else
+    return true;
+
+  auto componentInstance =
+      m_componentInstanceProvider->isContainComponentInstance(shadowView.tag);
   if (componentInstance) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
@@ -137,11 +177,11 @@ void MountingManagerCAPI::dispatchCommand(
     const facebook::react::ShadowView& shadowView,
     const std::string& commandName,
     folly::dynamic const& args) {
-    facebook::react::SystraceSection s(
-        "#RNOH::MountingManager::dispatchCommand ",
-        shadowView.tag,
-        " ",
-        commandName);
+  facebook::react::SystraceSection s(
+      "#RNOH::MountingManager::dispatchCommand ",
+      shadowView.tag,
+      " ",
+      commandName);
   if (!isCAPIComponent(shadowView)) {
     m_arkTsMountingManager->dispatchCommand(shadowView, commandName, args);
   }
@@ -206,114 +246,128 @@ void MountingManagerCAPI::updateComponentWithShadowView(
     ComponentInstance::Shared const& componentInstance,
     facebook::react::ShadowView const& shadowView) {
   // NOTE: updating tag by id must happen before updating props
-     m_componentInstanceRegistry->updateTagById(
-        shadowView.tag, shadowView.props->nativeId, componentInstance->getId());
-    componentInstance->setShadowView(shadowView);
-    componentInstance->setLayout(shadowView.layoutMetrics);
-    componentInstance->setEventEmitter(shadowView.eventEmitter);
-    componentInstance->setState(shadowView.state);
-    componentInstance->setProps(shadowView.props);
+  m_componentInstanceRegistry->updateTagById(
+      shadowView.tag, shadowView.props->nativeId, componentInstance->getId());
+  componentInstance->setShadowView(shadowView);
+  componentInstance->setLayout(shadowView.layoutMetrics);
+  componentInstance->setEventEmitter(shadowView.eventEmitter);
+  componentInstance->setState(shadowView.state);
+  componentInstance->setProps(shadowView.props);
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
-    DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
-             << "; componentName: "
-             << (mutation.newChildShadowView.componentName != nullptr
-                     ? mutation.newChildShadowView.componentName
-                     : "null")
-             << "; newTag: " << mutation.newChildShadowView.tag
-             << "; index: " << mutation.index
-             << "; oldTag: " << mutation.oldChildShadowView.tag
-             << "; parentTag: " << mutation.parentShadowView.tag << ")";
-    switch (mutation.type) {
-      case facebook::react::ShadowViewMutation::Create: {
-        auto newChild = mutation.newChildShadowView;
-        auto componentInstance =
-              m_componentInstanceProvider->getComponentInstance(
-                  newChild.tag, newChild.componentHandle, newChild.componentName);
+  DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
+           << "; componentName: "
+           << (mutation.newChildShadowView.componentName != nullptr
+                   ? mutation.newChildShadowView.componentName
+                   : "null")
+           << "; newTag: " << mutation.newChildShadowView.tag
+           << "; index: " << mutation.index
+           << "; oldTag: " << mutation.oldChildShadowView.tag
+           << "; parentTag: " << mutation.parentShadowView.tag << ")";
+  switch (mutation.type) {
+    case facebook::react::ShadowViewMutation::Create: {
+      auto newChild = mutation.newChildShadowView;
+      auto componentInstance =
+          m_componentInstanceProvider->getComponentInstance(
+              newChild.tag, newChild.componentHandle, newChild.componentName);
 
       if (componentInstance == nullptr) {
         componentInstance = m_componentInstanceProvider->createArkTSComponent(
             newChild.tag, newChild.componentHandle, newChild.componentName);
       }
 
-        if (componentInstance == nullptr) {
-          LOG(ERROR) << "Couldn't create CppComponentInstance for: "
-                     << newChild.componentName;
-          return;
-        }
-        m_componentInstanceRegistry->insert(componentInstance);
-        updateComponentWithShadowView(componentInstance, newChild);
-        break;
+      if (componentInstance == nullptr) {
+        LOG(ERROR) << "Couldn't create CppComponentInstance for: "
+                   << newChild.componentName;
+        return;
       }
-      case facebook::react::ShadowViewMutation::Delete: {
-        auto oldChild = mutation.oldChildShadowView;
-        m_componentInstanceRegistry->deleteByTag(oldChild.tag);
-        break;
-      }
-      case facebook::react::ShadowViewMutation::Insert: {
-        auto parentComponentInstance = m_componentInstanceRegistry->findByTag(
-            mutation.parentShadowView.tag);
-        auto newChildComponentInstance = m_componentInstanceRegistry->findByTag(
-            mutation.newChildShadowView.tag);
+      m_componentInstanceRegistry->insert(componentInstance);
+      updateComponentWithShadowView(componentInstance, newChild);
+      break;
+    }
+    case facebook::react::ShadowViewMutation::Delete: {
+      auto oldChild = mutation.oldChildShadowView;
+      m_componentInstanceRegistry->deleteByTag(oldChild.tag);
+      break;
+    }
+    case facebook::react::ShadowViewMutation::Insert: {
+      auto parentComponentInstance =
+          m_componentInstanceRegistry->findByTag(mutation.parentShadowView.tag);
+      auto newChildComponentInstance = m_componentInstanceRegistry->findByTag(
+          mutation.newChildShadowView.tag);
 
-        if (parentComponentInstance != nullptr &&
-            newChildComponentInstance != nullptr) {
-          // text need change stackNode
-          if (parentComponentInstance->checkUpdateBaseNode()) {
-            if (parentComponentInstance->getParent().lock() != nullptr) {
-              facebook::react::Tag grandParentTag = parentComponentInstance->getParent().lock()->getTag();
-              std::size_t parentIndex = parentComponentInstance->getIndex();
-              //  mutation.newChildShadowView is old data
-              facebook::react::ShadowView parentShadowView = parentComponentInstance->getShadowView();
-              DLOG(INFO) << "need update text node, parent tag=" << parentComponentInstance->getTag()
-                << ", grandParentTag tag=" << grandParentTag << ", parent index=" << parentIndex
-                << ", child index=" << mutation.index;
-              auto grandParentComponentInstance = m_componentInstanceRegistry->findByTag(grandParentTag);
-              if (grandParentComponentInstance != nullptr) {
-                grandParentComponentInstance->removeChild(parentComponentInstance);
-                m_componentInstanceRegistry->deleteByTag(parentComponentInstance->getTag());
-                auto newParentComponentInstance = m_componentInstanceFactory->create(
-                  parentShadowView.tag, parentShadowView.componentHandle, parentShadowView.componentName);
-                if (newParentComponentInstance != nullptr) {
-                  updateComponentWithShadowView(newParentComponentInstance, parentShadowView);
-                  m_componentInstanceRegistry->insert(newParentComponentInstance);
-                  newParentComponentInstance->insertChild(newChildComponentInstance, mutation.index);
-                  grandParentComponentInstance->insertChild(newParentComponentInstance, parentIndex);
-                }
-              } else {
-                LOG(FATAL) << "Couldn't find grandParentComponentInstance by tag=" << grandParentTag;
+      if (parentComponentInstance != nullptr &&
+          newChildComponentInstance != nullptr) {
+        // text need change stackNode
+        if (parentComponentInstance->checkUpdateBaseNode()) {
+          if (parentComponentInstance->getParent().lock() != nullptr) {
+            facebook::react::Tag grandParentTag =
+                parentComponentInstance->getParent().lock()->getTag();
+            std::size_t parentIndex = parentComponentInstance->getIndex();
+            //  mutation.newChildShadowView is old data
+            facebook::react::ShadowView parentShadowView =
+                parentComponentInstance->getShadowView();
+            DLOG(INFO) << "need update text node, parent tag="
+                       << parentComponentInstance->getTag()
+                       << ", grandParentTag tag=" << grandParentTag
+                       << ", parent index=" << parentIndex
+                       << ", child index=" << mutation.index;
+            auto grandParentComponentInstance =
+                m_componentInstanceRegistry->findByTag(grandParentTag);
+            if (grandParentComponentInstance != nullptr) {
+              grandParentComponentInstance->removeChild(
+                  parentComponentInstance);
+              m_componentInstanceRegistry->deleteByTag(
+                  parentComponentInstance->getTag());
+              auto newParentComponentInstance =
+                  m_componentInstanceFactory->create(
+                      parentShadowView.tag,
+                      parentShadowView.componentHandle,
+                      parentShadowView.componentName);
+              if (newParentComponentInstance != nullptr) {
+                updateComponentWithShadowView(
+                    newParentComponentInstance, parentShadowView);
+                m_componentInstanceRegistry->insert(newParentComponentInstance);
+                newParentComponentInstance->insertChild(
+                    newChildComponentInstance, mutation.index);
+                grandParentComponentInstance->insertChild(
+                    newParentComponentInstance, parentIndex);
               }
             } else {
-              LOG(FATAL) << "Couldn't find grandParentComponentInstance";
+              LOG(FATAL) << "Couldn't find grandParentComponentInstance by tag="
+                         << grandParentTag;
             }
           } else {
-            parentComponentInstance->insertChild(
-                newChildComponentInstance, mutation.index);
+            LOG(FATAL) << "Couldn't find grandParentComponentInstance";
           }
-          
+        } else {
+          parentComponentInstance->insertChild(
+              newChildComponentInstance, mutation.index);
         }
-        break;
       }
-      case facebook::react::ShadowViewMutation::Remove: {
-        auto parentComponentInstance = m_componentInstanceRegistry->findByTag(
-            mutation.parentShadowView.tag);
-        if (parentComponentInstance) {
-            auto childComponentInstance = m_componentInstanceRegistry->findByTag(mutation.oldChildShadowView.tag);
-            parentComponentInstance->removeChild(childComponentInstance);
-        }
-        break;
-      }
-      case facebook::react::ShadowViewMutation::Update: {
-        auto componentInstance = m_componentInstanceRegistry->findByTag(
-            mutation.newChildShadowView.tag);
-        if (componentInstance != nullptr) {
-          updateComponentWithShadowView(
-              componentInstance, mutation.newChildShadowView);
-        }
-        break;
-      }
+      break;
     }
+    case facebook::react::ShadowViewMutation::Remove: {
+      auto parentComponentInstance =
+          m_componentInstanceRegistry->findByTag(mutation.parentShadowView.tag);
+      if (parentComponentInstance) {
+        parentComponentInstance->removeChild(
+            m_componentInstanceRegistry->findByTag(
+                mutation.oldChildShadowView.tag));
+      }
+      break;
+    }
+    case facebook::react::ShadowViewMutation::Update: {
+      auto componentInstance = m_componentInstanceRegistry->findByTag(
+          mutation.newChildShadowView.tag);
+      if (componentInstance != nullptr) {
+        updateComponentWithShadowView(
+            componentInstance, mutation.newChildShadowView);
+      }
+      break;
+    }
+  }
 }
 
 void MountingManagerCAPI::finalizeMutationUpdates(
@@ -357,24 +411,24 @@ void MountingManagerCAPI::finalizeMutationUpdates(
 }
 
 void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
-  const facebook::react::ShadowView& shadowView,
-  std::string const& eventType) {
-    facebook::react::SystraceSection s(
-        "#RNOH::MountingManager::schedulerDidSendAccessibilityEvent");
-    auto componentInstance =
+    const facebook::react::ShadowView& shadowView,
+    std::string const& eventType) {
+  facebook::react::SystraceSection s(
+      "#RNOH::MountingManager::schedulerDidSendAccessibilityEvent");
+  auto componentInstance =
       m_componentInstanceRegistry->findByTag(shadowView.tag);
-    folly::dynamic payload = folly::dynamic::object("type", eventType)(
+  folly::dynamic payload = folly::dynamic::object("type", eventType)(
       "targetId", componentInstance->getLocalRootArkUINode().getId());
-    m_arkTSChannel->postMessage(
+  m_arkTSChannel->postMessage(
       "RNOH::schedulerDidSendAccessibilityEvent", payload);
 };
 
-void MountingManagerCAPI::clearPreallocatedViews() {
-  m_componentInstanceProvider->clearPreallocatedViews();
+void MountingManagerCAPI::clearPreallocatedViews(
+    facebook::react::ShadowViewMutationList mutations) {
+  m_componentInstanceProvider->clearPreallocatedViews(mutations);
 }
 
-void MountingManagerCAPI::clearPreallocationRequestQueue()
-{
-    m_componentInstanceProvider->clearPreallocationRequestQueue();
+void MountingManagerCAPI::clearPreallocationRequestQueue() {
+  m_componentInstanceProvider->clearPreallocationRequestQueue();
 }
 } // namespace rnoh

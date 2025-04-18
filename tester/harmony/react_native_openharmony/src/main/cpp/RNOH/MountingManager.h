@@ -37,7 +37,7 @@ class MountingManager {
   virtual void didMount(MutationList const& mutations) = 0;
 
   virtual void finalizeMutationUpdates(MutationList const& mutations) = 0;
-    
+
   virtual void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,
@@ -48,7 +48,7 @@ class MountingManager {
       bool isJsResponder,
       bool blockNativeResponder) = 0;
 
-     virtual void schedulerDidSendAccessibilityEvent(
+  virtual void schedulerDidSendAccessibilityEvent(
       const facebook::react::ShadowView& shadowView,
       std::string const& eventType) {}
 
@@ -57,7 +57,8 @@ class MountingManager {
       folly::dynamic props,
       facebook::react::ComponentDescriptor const& componentDescriptor) = 0;
 
-  virtual void clearPreallocatedViews() = 0;
+  virtual void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations) = 0;
   virtual void clearPreallocationRequestQueue() = 0;
 };
 } // namespace rnoh
