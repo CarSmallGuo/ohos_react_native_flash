@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.13)
+set(CMAKE_VERBOSE_MAKEFILE on)
+
+add_compile_options(
+  -fexceptions
+  -frtti
+  -std=c++17
+  -Wall
+  -Wpedantic
+  -Wno-gnu-zero-variadic-macro-separate_arguments -DLOG_TAG=\"Fabric\")
+
+file(GLOB react_render_uimanager_SRC_CONFIGURE_DEPENDS*.cpp 
+$ {REACT_COMMON_DIR}/react/renderer/uimanager/*.cpp)
+
+list(REMOVE_ITEM react_render_uimanager_SRC_CONFIGURE_DEPENDS
+$ {REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
+
+add_library(react_render_uimanager SHARED $ {react_renderer_uimanager_SRC})
+
+target_include_directories(react_render_uimanager PUBLIC ${REACT_COMMON_DIR}/react/renderer/uimanager)
+
+target_link_libraries(react_render_uimanager
+glog
+folly_runtime
+jsi
+react_debug
+react_render_componentregistry
+react_render_core
+react_render_debug
+react_render_graphics
+react_render_liakchecker
+react_render_runtimescheduler
+react_render_render_mounting
+react_config
+rrc_root
+rrc_view
+runtimeexecutor
+libffrt.z.so
+libhilog_ndk.z.so)
