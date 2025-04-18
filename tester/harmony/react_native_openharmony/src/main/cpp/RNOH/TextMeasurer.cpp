@@ -517,7 +517,7 @@ void TextMeasurer::updateDefaultFont() {
   }
   path = path.append("/fonts/");
   for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-    auto entryPath = entry.path();
+    const auto& entryPath = entry.path();
     if (entry.is_regular_file() && entryPath.has_extension() && entryPath.extension() == ".ttf") {
       if (m_defaultFontFamilyName == entryPath.stem()) {
         return;
@@ -544,7 +544,7 @@ bool TextMeasurer::existDefaultFont(std::string path) {
   bool isFontDirExist = false;
   try {
     for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-      auto entryPath = entry.path();
+      const auto& entryPath = entry.path();
       isFlagFileExist = isFlagFileExist || (entry.is_regular_file() && entryPath.filename() == "flag");
       isFontDirExist = isFontDirExist || (entry.is_directory() && entryPath.filename() == "fonts");
       if (isFlagFileExist && isFontDirExist) {

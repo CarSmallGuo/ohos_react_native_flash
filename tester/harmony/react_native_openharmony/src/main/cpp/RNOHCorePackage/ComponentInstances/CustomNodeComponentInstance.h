@@ -22,8 +22,8 @@ class CustomNodeComponentInstance
 
   bool isViewClipped(
       const ComponentInstance::Shared& child,
-      facebook::react::Point currentOffset,
-      facebook::react::Rect parentBoundingBox);
+      const facebook::react::Point& currentOffset,
+      const facebook::react::Rect& parentBoundingBox);
  public:
   CustomNodeComponentInstance(Context context);
 

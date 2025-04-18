@@ -17,13 +17,13 @@ class ScrollViewComponentNapiBinder : public ViewComponentNapiBinder {
  public:
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
     if (auto props =
             std::dynamic_pointer_cast<const facebook::react::ScrollViewProps>(
                 shadowView.props)) {
-      auto rawProps = shadowView.props->rawProps;
+      const auto& rawProps = shadowView.props->rawProps;
 
       // default values for properties from rawProps which can be missing
       auto persistentScrollbar = false;
@@ -64,13 +64,13 @@ class ScrollViewComponentNapiBinder : public ViewComponentNapiBinder {
 
   napi_value createState(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     napi_value napiViewState =
         ViewComponentNapiBinder::createState(env, shadowView);
     if (auto state =
             std::dynamic_pointer_cast<const facebook::react::ConcreteState<
                 facebook::react::ScrollViewState>>(shadowView.state)) {
-      auto data = state->getData();
+      const auto& data = state->getData();
       ArkJS(env)
           .getObjectBuilder(napiViewState)
           .addProperty("contentOffsetX", data.contentOffset.x)

@@ -161,7 +161,7 @@ TextConversions::calcVerticalPadding(YGStyle::Edges const& yogaPadding) {
 TextPaddingInfo TextConversions::getArkUIPadding(
     std::shared_ptr<const facebook::react::ParagraphProps> props) {
   TextPaddingInfo info;
-  auto yogaPadding = props->yogaStyle.padding();
+  const auto& yogaPadding = props->yogaStyle.padding();
   bool isRTL = false; // 标识布局是否为从右到左，当前无法获取。
   if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeAll])
           .has_value()) {

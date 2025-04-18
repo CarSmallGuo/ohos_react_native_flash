@@ -46,7 +46,7 @@ void ScrollViewComponentInstance::onChildRemoved(
 }
 
 void ScrollViewComponentInstance::setLayout(
-    facebook::react::LayoutMetrics layoutMetrics) {
+    const facebook::react::LayoutMetrics& layoutMetrics) {
   getLocalRootArkUINode().setSize(layoutMetrics.frame.size);
   m_scrollNode.setSize(layoutMetrics.frame.size);
   m_layoutMetrics = layoutMetrics;
@@ -61,7 +61,7 @@ void ScrollViewComponentInstance::setLayout(
 }
 
 void rnoh::ScrollViewComponentInstance::updateOffsetAfterChildChange(
-    facebook::react::Point offset) {
+    const facebook::react::Point& offset) {
   if (m_scrollState != ScrollState::IDLE) {
     return;
   }
@@ -95,7 +95,7 @@ void rnoh::ScrollViewComponentInstance::updateOffsetAfterChildChange(
 void rnoh::ScrollViewComponentInstance::onStateChanged(
     SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
-  auto stateData = state->getData();
+  const auto& stateData = state->getData();
   if (m_contentSize != stateData.getContentSize()) {
     m_contentContainerNode.setSize(stateData.getContentSize());
     m_contentSize = stateData.getContentSize();
@@ -286,7 +286,7 @@ facebook::react::Point rnoh::ScrollViewComponentInstance::getCurrentOffset()
 }
 
 void rnoh::ScrollViewComponentInstance::updateStateWithContentOffset(
-    facebook::react::Point contentOffset) {
+    const facebook::react::Point& contentOffset) {
   if (!m_state) {
     return;
   }
@@ -513,7 +513,7 @@ void ScrollViewComponentInstance::setScrollSnap(
   }
 }
 bool ScrollViewComponentInstance::scrollMovedBySignificantOffset(
-    facebook::react::Point newOffset) {
+    const facebook::react::Point& newOffset) {
   return std::abs(newOffset.x - m_currentOffset.x) >= 0.01 ||
       std::abs(newOffset.y - m_currentOffset.y) >= 0.01;
 }
@@ -616,7 +616,7 @@ bool ScrollViewComponentInstance::isContentSmallerThanContainer() {
 }
 
 bool ScrollViewComponentInstance::isAtEnd(
-    facebook::react::Point currentOffset) {
+    const facebook::react::Point& currentOffset) {
   if (isHorizontal(m_props)) {
     return currentOffset.x <= 0.001 ||
         m_contentSize.width - m_containerSize.width - currentOffset.x < 0.001;
@@ -627,7 +627,7 @@ bool ScrollViewComponentInstance::isAtEnd(
 }
 
 bool ScrollViewComponentInstance::isCloseToTargetOffset(
-    facebook::react::Point currentOffset) {
+    const facebook::react::Point& currentOffset) {
   if (m_targetOffsetOfScrollToCommand.has_value()) {
     auto flag = std::abs(m_targetOffsetOfScrollToCommand->x - currentOffset.x) < 0.001 &&
       std::abs(m_targetOffsetOfScrollToCommand->y - currentOffset.y) < 0.001;
@@ -700,7 +700,7 @@ std::optional<float> ScrollViewComponentInstance::getNextSnapTarget() {
 }
 
 ScrollViewComponentInstance::ScrollViewRawProps
-ScrollViewComponentInstance::ScrollViewRawProps::getFromDynamic(folly::dynamic value) {
+ScrollViewComponentInstance::ScrollViewRawProps::getFromDynamic(const folly::dynamic& value) {
   auto overScrollMode = (value.count("overScrollMode") > 0)
       ? std::optional(value["overScrollMode"].asString())
       : std::nullopt;
@@ -736,7 +736,7 @@ void ScrollViewComponentInstance::adjustVisibleContentPosition(
     return;
   }
 
-  auto firstVisibleView = m_firstVisibleView.value();
+  const auto& firstVisibleView = m_firstVisibleView.value();
   ComponentInstance::Shared firstVisibleChild = nullptr;
   for (const auto& child : m_children[0]->getChildren()) {
     auto childComponentInstance =
@@ -749,7 +749,7 @@ void ScrollViewComponentInstance::adjustVisibleContentPosition(
   if (firstVisibleChild == nullptr) {
     return;
   }
-  auto newPosition = firstVisibleChild->getLayoutMetrics().frame.origin;
+  const auto& newPosition = firstVisibleChild->getLayoutMetrics().frame.origin;
 
   if (isHorizontal(m_props)) {
     auto deltaX = newPosition.x - firstVisibleView.offset;

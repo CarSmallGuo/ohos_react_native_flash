@@ -111,11 +111,11 @@ bool isParentHandlingTouches(
 }
 
 bool TouchEventDispatcher::canIgnoreMoveEvent(
-    facebook::react::TouchEvent currentEvent) {
+    const facebook::react::TouchEvent& currentEvent) {
   if (m_previousEvent.touches.empty()) {
     return false;
   }
-  for (auto touch : currentEvent.changedTouches) {
+  for (const auto& touch : currentEvent.changedTouches) {
     auto previousTouch = m_previousEvent.touches.find(touch);
     if (previousTouch != m_previousEvent.touches.end()) {
       auto dx = previousTouch->pagePoint.x - touch.pagePoint.x;
@@ -201,7 +201,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
   facebook::react::Touches changedTouches;
   facebook::react::Touches cancelTouches;
 
-  for (auto activeTouch : activeTouchPoints) {
+  for (const auto& activeTouch : activeTouchPoints) {
     if (action == UI_TOUCH_EVENT_ACTION_DOWN) {
       auto [touchTarget, touchPoint] = findTargetForTouchPoint(
           Point{
@@ -281,7 +281,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
   if (action == UI_TOUCH_EVENT_ACTION_MOVE) {
     touches = changedTouches;
   } else {
-    auto touch = *(changedTouches.begin());
+    const auto& touch = *(changedTouches.begin());
     if (action == UI_TOUCH_EVENT_ACTION_UP) {
       touches.erase(touch);
     } else {
@@ -296,7 +296,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
 }
 
 TouchTarget::Shared TouchEventDispatcher::registerTargetForTouch(
-    TouchPoint activeTouch,
+    TouchPoint const& activeTouch,
     TouchTarget::Shared const& touchTarget) {
   auto id = activeTouch.id;
   if (m_touchTargetByTouchId.find(id) != m_touchTargetByTouchId.end()) {
@@ -426,7 +426,7 @@ void TouchEventDispatcher::sendEvent(
 }
 
 void TouchEventDispatcher::cancelActiveTouches() {
-  for (auto touch : m_previousEvent.changedTouches) {
+  for (const auto& touch : m_previousEvent.changedTouches) {
     if (m_touchTargetByTouchId.find(touch.identifier) ==
         m_touchTargetByTouchId.end()) {
       continue;

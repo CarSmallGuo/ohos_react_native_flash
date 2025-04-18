@@ -48,9 +48,9 @@ class TouchEventDispatcher {
     
  private:
   TouchTarget::Shared registerTargetForTouch(
-      TouchPoint touchPoint,
+      TouchPoint const& touchPoint,
       TouchTarget::Shared const& rootTarget);
-  bool canIgnoreMoveEvent(facebook::react::TouchEvent currentEvent);
+  bool canIgnoreMoveEvent(const facebook::react::TouchEvent& currentEvent);
   bool maybeCancelPreviousTouchEvent(
       double timestampInMs,
       TouchTarget::Shared touchTarget,

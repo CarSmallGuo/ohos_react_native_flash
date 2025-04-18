@@ -22,7 +22,7 @@ class UIManagerModule : public TurboModule {
   UIManagerModule(
       TurboModule::Context context,
       std::string name,
-      const ComponentJSIBinderByString&& componentJSIBinderByName);
+      ComponentJSIBinderByString&& componentJSIBinderByName);
 
   std::vector<facebook::jsi::PropNameID> getPropertyNames(
       facebook::jsi::Runtime& rt) override;

@@ -68,8 +68,8 @@ void CustomNodeComponentInstance::onPropsChanged(SharedConcreteProps const& prop
 
 bool CustomNodeComponentInstance::isViewClipped(
     const ComponentInstance::Shared& child,
-    facebook::react::Point currentOffset,
-    facebook::react::Rect parentBoundingBox) {
+    const facebook::react::Point& currentOffset,
+    const facebook::react::Rect& parentBoundingBox) {
   auto scrollRectOrigin =
       facebook::react::Point{currentOffset.x, currentOffset.y};
   auto scrollRect =

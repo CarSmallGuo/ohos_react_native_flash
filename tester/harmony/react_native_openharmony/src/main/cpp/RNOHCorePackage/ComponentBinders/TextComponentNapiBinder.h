@@ -24,17 +24,17 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
 
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
     if (auto state =
             std::dynamic_pointer_cast<const facebook::react::ConcreteState<
                 facebook::react::ParagraphState>>(shadowView.state)) {
-      auto data = state->getData();
+      const auto& data = state->getData();
       ArkJS arkJs(env);
       auto propsObjBuilder = arkJs.getObjectBuilder(napiViewProps);
       auto fragmentsPayload = std::vector<napi_value>();
-      auto fragments = data.attributedString.getFragments();
+      const auto& fragments = data.attributedString.getFragments();
 
       if (auto props =
               std::dynamic_pointer_cast<const facebook::react::ParagraphProps>(
@@ -52,7 +52,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
                 "ellipsizeMode",
                 static_cast<int>(props->paragraphAttributes.ellipsizeMode));
 
-        auto rawProps = props->rawProps;
+        const auto& rawProps = props->rawProps;
         std::string textAlignVertical = "auto";
         if (rawProps.count("textAlignVertical") > 0) {
           textAlignVertical = rawProps["textAlignVertical"].asString();
@@ -70,7 +70,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
             .addProperty("disabled", disabled);
       }
 
-      for (auto fragment : fragments) {
+      for (const auto& fragment : fragments) {
         auto fragmentObjBuilder = arkJs.createObjectBuilder();
         auto textAttributes = fragment.textAttributes;
 
@@ -121,7 +121,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
               "textDecorationLine",
               static_cast<int>(textDecorationLine.value()));
         }
-        auto fragmentShadowView = fragment.parentShadowView;
+        const auto& fragmentShadowView = fragment.parentShadowView;
         auto shouldAddFragmentToShadowViewRegistry =
             fragmentShadowView.tag && fragmentShadowView.tag != shadowView.tag;
         if (fragment.isAttachment() || shouldAddFragmentToShadowViewRegistry) {
@@ -269,7 +269,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     left: number
   */
   folly::dynamic getParagraphPaddingProps(
-      facebook::react::ShadowView const shadowView) {
+      facebook::react::ShadowView const& shadowView) {
     float top = 0, right = 0, bottom = 0, left = 0;
     auto isRTL = bool{
         shadowView.layoutMetrics.layoutDirection ==
@@ -277,7 +277,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     if (auto props =
             std::dynamic_pointer_cast<const facebook::react::ParagraphProps>(
                 shadowView.props)) {
-      auto yogaPadding = props->yogaStyle.padding();
+      const auto& yogaPadding = props->yogaStyle.padding();
       if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeAll])
               .has_value()) {
         float padding =

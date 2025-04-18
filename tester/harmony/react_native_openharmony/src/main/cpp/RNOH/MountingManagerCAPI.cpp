@@ -227,7 +227,7 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
              << "; parentTag: " << mutation.parentShadowView.tag << ")";
     switch (mutation.type) {
       case facebook::react::ShadowViewMutation::Create: {
-        auto newChild = mutation.newChildShadowView;
+        const auto& newChild = mutation.newChildShadowView;
         auto componentInstance =
               m_componentInstanceProvider->getComponentInstance(
                   newChild.tag, newChild.componentHandle, newChild.componentName);
@@ -247,7 +247,7 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
         break;
       }
       case facebook::react::ShadowViewMutation::Delete: {
-        auto oldChild = mutation.oldChildShadowView;
+        const auto& oldChild = mutation.oldChildShadowView;
         m_componentInstanceRegistry->deleteByTag(oldChild.tag);
         break;
       }
@@ -265,7 +265,7 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
               facebook::react::Tag grandParentTag = parentComponentInstance->getParent().lock()->getTag();
               std::size_t parentIndex = parentComponentInstance->getIndex();
               //  mutation.newChildShadowView is old data
-              facebook::react::ShadowView parentShadowView = parentComponentInstance->getShadowView();
+              const facebook::react::ShadowView& parentShadowView = parentComponentInstance->getShadowView();
               DLOG(INFO) << "need update text node, parent tag=" << parentComponentInstance->getTag()
                 << ", grandParentTag tag=" << grandParentTag << ", parent index=" << parentIndex
                 << ", child index=" << mutation.index;

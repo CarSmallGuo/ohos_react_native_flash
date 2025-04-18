@@ -23,7 +23,7 @@ TurboModuleFactory::TurboModuleFactory(
     std::unordered_map<TaskThread, ArkTSTurboModuleEnvironment>
         arkTSTurboModuleEnvironmentByTaskThread,
     FeatureFlagRegistry::Shared featureFlagRegistry,
-    const ComponentJSIBinderByString&& componentBinderByString,
+    ComponentJSIBinderByString&& componentBinderByString,
     TaskExecutor::Shared taskExecutor,
     std::vector<std::shared_ptr<TurboModuleFactoryDelegate>> delegates,
     std::shared_ptr<ArkTSMessageHub> arkTSMessageHub)
@@ -65,7 +65,7 @@ TurboModuleFactory::SharedTurboModule TurboModuleFactory::create(
     HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::
                                       CREATE_UI_MANAGER_MODULE_START);
     auto uiManagerModule = std::make_shared<UIManagerModule>(
-        ctx, name, std::move(m_componentBinderByString));
+        ctx, name, std::move(const_cast<ComponentJSIBinderByString&>(m_componentBinderByString)));
     HarmonyReactMarker::logMarker(
         HarmonyReactMarker::HarmonyReactMarkerId::CREATE_UI_MANAGER_MODULE_END);
     return uiManagerModule;
@@ -174,7 +174,7 @@ TurboModuleFactory::getArkTSTurboModuleEnvironmentByTaskThread(
 
 TurboModuleFactory::SharedTurboModule
 TurboModuleFactory::delegateCreatingTurboModule(
-    Context ctx,
+    const Context& ctx,
     const std::string& name) const {
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::INITIALIZE_MODULE_START,
@@ -197,7 +197,7 @@ TurboModuleFactory::delegateCreatingTurboModule(
 napi_ref TurboModuleFactory::maybeGetArkTsTurboModuleInstanceRef(
     const std::string& name,
     TaskThread thread,
-    ArkTSTurboModuleEnvironment arkTSTurboModuleEnv) const {
+    const ArkTSTurboModuleEnvironment& arkTSTurboModuleEnv) const {
   VLOG(3) << "TurboModuleFactory::maybeGetArkTsTurboModuleInstanceRef: start";
   RNOH_ASSERT(arkTSTurboModuleEnv.arkTSTurboModuleProviderRef != nullptr);
   napi_ref result = nullptr;
@@ -224,7 +224,7 @@ napi_ref TurboModuleFactory::maybeGetArkTsTurboModuleInstanceRef(
 
 TurboModuleFactory::SharedTurboModule
 TurboModuleFactory::handleUnregisteredModuleRequest(
-    Context /*ctx*/,
+    const Context& /*ctx*/,
     const std::string& name) const {
   DLOG(WARNING) << "Turbo Module '" << name << "' not found.";
   return nullptr;

@@ -23,7 +23,7 @@ namespace rnoh {
  */
 BlobCollector::BlobCollector(
     std::weak_ptr<BlobTurboModule> weakBlobTurboModule,
-    const std::string& blobId)
+    std::string& blobId)
     : m_weakBlobTurboModule(std::move(weakBlobTurboModule)),
     m_blobId(std::move(blobId)){};
 

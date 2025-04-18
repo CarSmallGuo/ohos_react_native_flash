@@ -148,7 +148,7 @@ class CppComponentInstance : public ComponentInstance,
     m_eventEmitter = newEventEmitter;
   }
 
-  void setLayout(facebook::react::LayoutMetrics layoutMetrics) override {
+  void setLayout(const facebook::react::LayoutMetrics& layoutMetrics) override {
     this->onLayoutChanged(layoutMetrics);
 //     bool changeFlag =  (layoutMetrics != m_layoutMetrics);
     m_layoutMetrics = layoutMetrics;
@@ -602,7 +602,7 @@ class CppComponentInstance : public ComponentInstance,
 
     auto opacity = props->opacity;
     float validOpacity = std::max(0.0f, std::min((float)opacity, 1.0f));
-    facebook::react::Transform transform = props->transform;
+    const facebook::react::Transform& transform = props->transform;
     if (!isTransformManagedByAnimated &&
         props->backfaceVisibility ==
             facebook::react::BackfaceVisibility::Hidden) {
@@ -662,7 +662,7 @@ class CppComponentInstance : public ComponentInstance,
   struct ViewRawProps {
     bool needsOffscreenAlphaCompositing = false;
     std::optional<bool> shouldRasterizeIOS;
-    static ViewRawProps getFromDynamic(folly::dynamic value) {
+    static ViewRawProps getFromDynamic(const folly::dynamic& value) {
       auto needsOffscreenAlphaCompositing =
           (value.count("needsOffscreenAlphaCompositing") > 0)
           ? value["needsOffscreenAlphaCompositing"].asBool()

@@ -49,7 +49,7 @@ class ModalHostViewComponentInstance
     
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
-  void setLayout(facebook::react::LayoutMetrics layoutMetrics) override;
+  void setLayout(const facebook::react::LayoutMetrics& layoutMetrics) override;
 
   void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,

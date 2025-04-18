@@ -23,12 +23,12 @@ class ComponentNapiBinder {
 
   virtual napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) {
+      facebook::react::ShadowView const& shadowView) {
     return ArkJS(env).createObjectBuilder().build();
   };
   virtual napi_value createState(
       napi_env env,
-      facebook::react::ShadowView const shadowView) {
+      facebook::react::ShadowView const& shadowView) {
     return ArkJS(env).createObjectBuilder().build();
   };
   virtual void updateState(ComponentNapiBinder::StateUpdateContext const& ctx) {
@@ -59,7 +59,7 @@ class MutationsToNapiConverter {
  private:
   napi_value convertShadowView(
       napi_env env,
-      facebook::react::ShadowView const shadowView) const;
+      facebook::react::ShadowView const& shadowView) const;
 
   ComponentNapiBinderByString m_componentNapiBinderByName;
 };

@@ -42,7 +42,7 @@ class ModalHostTouchHandler : public UIInputEventHandler {
 void ModalHostViewComponentInstance::updateDisplaySize(
     DisplayMetrics const& displayMetrics,
     SharedConcreteState const& state) {
-  auto windowMetrics = displayMetrics.windowPhysicalPixels;
+  const auto& windowMetrics = displayMetrics.windowPhysicalPixels;
   auto screenOrientation = (displayMetrics.windowPhysicalPixels.height >=
                             displayMetrics.windowPhysicalPixels.width)
       ? ScreenOrientation::Portrait
@@ -68,7 +68,7 @@ void ModalHostViewComponentInstance::updateDisplaySize(
 void ModalHostViewComponentInstance::resetModalPosition(
     DisplayMetrics const& displayMetrics,
     SharedConcreteState const& state) {
-  auto windowMetrics = displayMetrics.windowPhysicalPixels;
+  const auto& windowMetrics = displayMetrics.windowPhysicalPixels;
   FoldStatus foldStatus  = static_cast<FoldStatus>(ArkTSBridge::getInstance()->getFoldStatus());
   auto isSplitScreenMode = ArkTSBridge::getInstance()->getIsSplitScreenMode();
   if ((foldStatus == FOLD_STATUS_EXPANDED || foldStatus == FOLD_STATUS_HALF_FOLDED) && isSplitScreenMode) {
@@ -81,7 +81,7 @@ void ModalHostViewComponentInstance::resetModalPosition(
 
 void ModalHostViewComponentInstance::updateSlideTransition(
     DisplayMetrics const& displayMetrics) {
-  auto screenSize = displayMetrics.windowPhysicalPixels;
+  const auto& screenSize = displayMetrics.windowPhysicalPixels;
   m_rootStackNode.setTranslateTransition(
       0, float(screenSize.height / screenSize.scale), ANIMATION_DURATION);
 }
@@ -102,7 +102,7 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
     }
 }
 
-void ModalHostViewComponentInstance::setLayout(facebook::react::LayoutMetrics layoutMetrics) {
+void ModalHostViewComponentInstance::setLayout(const facebook::react::LayoutMetrics& layoutMetrics) {
   CppComponentInstance::setLayout(layoutMetrics);
   int32_t width = static_cast<int32_t>(layoutMetrics.frame.size.width * layoutMetrics.pointScaleFactor + 0.5);
   int32_t height = static_cast<int32_t>(layoutMetrics.frame.size.height * layoutMetrics.pointScaleFactor + 0.5);
