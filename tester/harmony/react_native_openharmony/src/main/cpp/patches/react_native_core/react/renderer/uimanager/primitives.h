@@ -65,7 +65,7 @@ inline static ShadowNode::Shared shadowNodeFromValue(
     if (obj.isHostObject<ShadowNodeWrapper>(runtime)) {
       return obj.getHostObject<ShadowNodeWrapper>(runtime)->shadowNode;
     } else {
-      obj.getProperty(runtime, "cobj")
+      return obj.getProperty(runtime, "cobj")
           .getObject(rumtime)
           .getHostObject<ShadowNodeWrapper>(runtime)
           ->shadowNode;

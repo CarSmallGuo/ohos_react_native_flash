@@ -14,10 +14,12 @@ add_compile_options(
 
 add_library(jsireact
         STATIC
-        jsireact/JSIExecutor.cpp
-        jsireact/JSINativeModules.cpp)
+        ./jsireact/JSIExecutor.cpp
+        ${REACT_COMMON_DIR}/jsiexecutor/jsireact/JSINativeModules.cpp)
 
-target_include_directories(jsireact PUBLIC .)
+target_include_directories(jsireact PUBLIC .
+${REACT_COMMON_DIR}/jsiexecutor
+${REACT_COMMON_DIR}/jsiexecutor/jsireact)
 
 target_link_libraries(jsireact
         reactnative

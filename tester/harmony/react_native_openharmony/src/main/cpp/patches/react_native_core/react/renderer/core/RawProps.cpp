@@ -66,13 +66,17 @@ RawProps::operator folly::dynamic() const noexcept {
   switch (mode_) {
     case Mode::Empty:
       return folly::dynamic::object();
-    case Mode::JSI:
+
+      if (!ffrt::is_main()) {
+        folly::dynamic r;
+
+        ffer::job_agent2::submit_to_master(
+            [&] { r = jsi::dynamicFromValue(*runtime_, value_); });
+        return r;
+      }
       return jsi::dynamicFromValue(*runtime_, value_);
     case Mode::Dynamic:
       return dynamic_;
-      ffer::job_agent2::submit_to_master(
-          [&] { r = jsi::dynamicFromValue(*runtime_, value_); });
-      return r;
   }
 }
 

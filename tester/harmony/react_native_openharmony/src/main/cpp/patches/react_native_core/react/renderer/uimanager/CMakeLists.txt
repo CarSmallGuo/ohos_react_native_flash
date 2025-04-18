@@ -7,12 +7,13 @@ add_compile_options(
   -std=c++17
   -Wall
   -Wpedantic
-  -Wno-gnu-zero-variadic-macro-separate_arguments -DLOG_TAG=\"Fabric\")
+  -Wno-gnu-zero-variadic-macro-arguments
+  -DLOG_TAG=\"Fabric\")
 
 file(GLOB react_render_uimanager_SRC_CONFIGURE_DEPENDS*.cpp 
 $ {REACT_COMMON_DIR}/react/renderer/uimanager/*.cpp)
 
-list(REMOVE_ITEM react_render_uimanager_SRC_CONFIGURE_DEPENDS
+list(REMOVE_ITEM react_render_uimanager_SRC
 $ {REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
 
 add_library(react_render_uimanager SHARED $ {react_renderer_uimanager_SRC})
@@ -28,9 +29,9 @@ react_render_componentregistry
 react_render_core
 react_render_debug
 react_render_graphics
-react_render_liakchecker
+react_render_leakchecker
 react_render_runtimescheduler
-react_render_render_mounting
+react_render_mounting
 react_config
 rrc_root
 rrc_view
