@@ -383,8 +383,8 @@ void TextInputComponentInstance::onPropsChanged(
   }
   if (!m_props ||
       props->importantForAutofill != m_props->importantForAutofill) {
-    m_textAreaNode.setAutoFill(getAutoFill(props->importantForAutofill));
-    m_textInputNode.setAutoFill(getAutoFill(props->importantForAutofill));
+    m_textAreaNode.setAutoFill(props->importantForAutofill);
+    m_textInputNode.setAutoFill(props->importantForAutofill);
   }
   if (!m_props ||
       *(props->underlineColorAndroid) != *(m_props->underlineColorAndroid)) {
