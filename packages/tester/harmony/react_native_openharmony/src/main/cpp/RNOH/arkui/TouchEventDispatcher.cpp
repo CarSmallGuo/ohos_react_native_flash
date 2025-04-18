@@ -165,7 +165,7 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
       m_touchTargetByTouchId.insert_or_assign(activeTouch.id, touchTarget);
     } else {
       TouchTarget::Shared touchTarget = nullptr;
-      if (action == UI_TOUCH_EVENT_ACTION_UP) {
+      if (touchEvent.action == UI_TOUCH_EVENT_ACTION_UP) {
         auto [newTouchTarget, touchPoint] = findTargetForTouchPoint(
             Point{
                 .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
