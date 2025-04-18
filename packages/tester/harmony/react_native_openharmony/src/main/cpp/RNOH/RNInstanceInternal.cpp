@@ -278,7 +278,11 @@ void RNInstanceInternal::loadScriptFromRawFile(
       rawFileUrl, m_nativeResourceManager.get());
   uint64_t extractedMagic{};
   if (jsBundle->size() >= sizeof(uint64_t)) {
-    memcpy(&extractedMagic, jsBundle->c_str(), sizeof(uint64_t));
+    const char* source = jsBundle->c_str();
+    std::copy(
+        source,
+        source + sizeof(uint64_t),
+        reinterpret_cast<uint8_t*>(&extractedMagic));
   }
   if (jsBundle) {
     DLOG(INFO) << "Loaded bundle from rawfile resource";
@@ -420,8 +424,12 @@ void RNInstanceInternal::onAnimationStarted() {
   m_unsubscribeUITickListener =
       m_uiTicker->subscribe([this](auto recentVSyncTimestamp) {
         m_taskExecutor->runTask(
-            TaskThread::MAIN, [this, recentVSyncTimestamp]() {
-              this->onUITick(recentVSyncTimestamp);
+            TaskThread::MAIN,
+            [weakSelf = weak_from_this(), recentVSyncTimestamp]() {
+              if (auto self = std::dynamic_pointer_cast<RNInstanceInternal>(
+                      weakSelf.lock())) {
+                self->onUITick(recentVSyncTimestamp);
+              }
             });
       });
 }
