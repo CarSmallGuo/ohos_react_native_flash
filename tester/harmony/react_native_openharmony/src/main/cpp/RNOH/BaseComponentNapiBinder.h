@@ -15,7 +15,7 @@ class BaseComponentNapiBinder : public ComponentNapiBinder {
  public:
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     auto propsBuilder = ArkJS(env).createObjectBuilder();
     if (auto props =
             std::dynamic_pointer_cast<const facebook::react::ViewProps>(

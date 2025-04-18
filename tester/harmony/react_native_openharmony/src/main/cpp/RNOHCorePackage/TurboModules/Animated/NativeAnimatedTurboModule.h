@@ -119,7 +119,7 @@ class NativeAnimatedTurboModule
   void handleComponentEvent(
       facebook::react::Tag tag,
       std::string const& eventName,
-      folly::dynamic payload);
+      folly::dynamic const& payload);
 
  private:
   std::unique_lock<std::mutex> acquireLock() {

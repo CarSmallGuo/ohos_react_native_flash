@@ -185,7 +185,7 @@ class RNInstanceInternal : public RNInstance,
         std::function<void(const std::string)> onFinish);
     void loadScript(
         std::unique_ptr<facebook::react::JSBigString const>,
-        std::string const sourceURL,
+        std::string sourceURL,
         std::function<void(const std::string)> onFinish);
     NativeResourceManager const *getNativeResourceManager() const;
     

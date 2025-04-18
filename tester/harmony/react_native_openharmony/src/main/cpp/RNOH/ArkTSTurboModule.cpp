@@ -30,9 +30,9 @@ const std::vector<facebook::jsi::Value> convertDynamicsToJSIValues(
     const std::vector<folly::dynamic>& dynamics);
 facebook::jsi::Value preparePromiseResolverResult(
     facebook::jsi::Runtime& rt,
-    const std::vector<folly::dynamic> args);
+    const std::vector<folly::dynamic>& args);
 std::string preparePromiseRejectionResult(
-    const std::vector<folly::dynamic> args);
+    const std::vector<folly::dynamic>& args);
 
 TurboModule::~TurboModule() {};
 
@@ -73,7 +73,7 @@ folly::dynamic ArkTSTurboModule::callSync(
   }
   folly::dynamic result;
   m_ctx.taskExecutor->runSyncTask(
-      m_ctx.turboModuleThread, [ctx = m_ctx, &methodName, &args, &result]() {
+      m_ctx.turboModuleThread, [&ctx = m_ctx, &methodName, &args, &result]() {
         ArkJS arkJS(ctx.env);
         auto napiArgs =
             arkJS.convertIntermediaryValuesToNapiValues(std::move(args));
@@ -113,7 +113,7 @@ void rnoh::ArkTSTurboModule::scheduleCall(
       runtime, m_ctx.jsInvoker, jsiArgs, argsCount);
   m_ctx.taskExecutor->runTask(
       m_ctx.turboModuleThread,
-      [ctx = m_ctx,
+      [&ctx = m_ctx,
        name = name_,
        methodName,
        args = std::move(args),
@@ -236,7 +236,7 @@ ArkTSTurboModule::convertJSIValuesToIntermediaryValues(
       if (obj.isFunction(runtime)) {
         args[argIdx] = createIntermediaryCallback(
             react::CallbackWrapper::createWeak(
-                std::move(obj.getFunction(runtime)), runtime, jsInvoker),
+                obj.getFunction(runtime), runtime, jsInvoker),
             jsInvoker);
         continue;
       }
@@ -276,7 +276,7 @@ const std::vector<jsi::Value> convertDynamicsToJSIValues(
     jsi::Runtime& rt,
     const std::vector<folly::dynamic>& dynamics) {
   std::vector<jsi::Value> values;
-  for (auto dynamic : dynamics) {
+  for (const auto& dynamic : dynamics) {
     values.push_back(jsi::valueFromDynamic(rt, dynamic));
   }
   return values;
@@ -284,7 +284,7 @@ const std::vector<jsi::Value> convertDynamicsToJSIValues(
 
 jsi::Value preparePromiseResolverResult(
     jsi::Runtime& rt,
-    const std::vector<folly::dynamic> args) {
+    const std::vector<folly::dynamic>& args) {
   if (args.size() == 0) {
     return jsi::Value::undefined();
   }
@@ -295,7 +295,7 @@ jsi::Value preparePromiseResolverResult(
 }
 
 std::string preparePromiseRejectionResult(
-    const std::vector<folly::dynamic> args) {
+    const std::vector<folly::dynamic>& args) {
   if (args.size() == 0) {
     return "";
   }
@@ -303,7 +303,7 @@ std::string preparePromiseRejectionResult(
     throw std::invalid_argument("`reject` accepts only one argument");
   }
 
-  auto error = args[0];
+  const auto& error = args[0];
   if (error.isObject()) {
     auto message = error["message"];
     if (message.isString()) {

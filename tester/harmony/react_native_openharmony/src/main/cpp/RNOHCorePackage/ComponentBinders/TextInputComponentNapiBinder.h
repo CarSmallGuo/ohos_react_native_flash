@@ -18,7 +18,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
  public:
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
     if (auto props =

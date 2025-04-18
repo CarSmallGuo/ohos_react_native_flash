@@ -90,7 +90,7 @@ void SchedulerDelegate::logTransactionTelemetryMarkers(
     MountingTransaction const& transaction) {
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_FINISH_TRANSACTION_END);
-  auto telemetry = transaction.getTelemetry();
+  const auto& telemetry = transaction.getTelemetry();
   auto commitStartTime =
       telemetryTimePointToMilliseconds(telemetry.getCommitStartTime());
   auto commitEndTime =

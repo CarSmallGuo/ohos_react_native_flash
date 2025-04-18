@@ -15,7 +15,7 @@ class SwitchComponentNapiBinder : public ViewComponentNapiBinder {
  public:
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     ArkJS arkJs(env);
     auto switchProps =
         std::dynamic_pointer_cast<const facebook::react::SwitchProps>(

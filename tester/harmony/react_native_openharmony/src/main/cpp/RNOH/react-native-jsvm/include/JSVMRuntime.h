@@ -273,7 +273,7 @@ class JSVMPreparedJavaScript final : public PreparedJavaScript {
   const std::shared_ptr<const Buffer> buf_;
 
  public:
-  explicit JSVMPreparedJavaScript(const uint8_t* codeCachePtr, size_t codeCacheLength, const std::shared_ptr<const Buffer> buf)
+  explicit JSVMPreparedJavaScript(const uint8_t* codeCachePtr, size_t codeCacheLength, std::shared_ptr<const Buffer> buf)
       : codeCachePtr_(codeCachePtr), codeCacheLength_(codeCacheLength), buf_(std::move(buf)) {}
 
   ~JSVMPreparedJavaScript() {

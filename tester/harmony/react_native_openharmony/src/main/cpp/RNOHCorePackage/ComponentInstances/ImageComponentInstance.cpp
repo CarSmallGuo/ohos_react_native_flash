@@ -254,7 +254,7 @@ void ImageComponentInstance::onLoadStart() {
 }
 
 ImageComponentInstance::ImageRawProps
-ImageComponentInstance::ImageRawProps::getFromDynamic(folly::dynamic value) {
+ImageComponentInstance::ImageRawProps::getFromDynamic(const folly::dynamic& value) {
   auto resizeMethod = (value.count("resizeMethod") > 0)
       ? std::optional(value["resizeMethod"].asString())
       : std::nullopt;

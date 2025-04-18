@@ -16,7 +16,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
  public:
   napi_value createProps(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     ArkJS arkJs(env);
     auto modalProps =
         std::dynamic_pointer_cast<const facebook::react::ModalHostViewProps>(
@@ -40,7 +40,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
 
   napi_value createState(
       napi_env env,
-      facebook::react::ShadowView const shadowView) override {
+      facebook::react::ShadowView const& shadowView) override {
     ArkJS arkJs(env);
     auto modalState =
         std::dynamic_pointer_cast<const facebook::react::ConcreteState<
@@ -51,7 +51,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
       return arkJs.getUndefined();
     }
 
-    auto data = modalState->getData();
+    const auto& data = modalState->getData();
 
     napi_value napiBaseState =
         ViewComponentNapiBinder::createState(env, shadowView);
@@ -65,7 +65,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
   }
 
   void updateState(StateUpdateContext const& ctx) override {
-    auto [env, state, newState] = ctx;
+    const auto& [env, state, newState] = ctx;
     ArkJS arkJs(env);
     auto modalState = std::dynamic_pointer_cast<facebook::react::ConcreteState<
         facebook::react::ModalHostViewState> const>(state);
