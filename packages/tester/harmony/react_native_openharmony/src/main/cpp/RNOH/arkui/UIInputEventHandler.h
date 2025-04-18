@@ -31,10 +31,6 @@ class UIInputEventHandler {
   UIInputEventHandler(ArkUINode& node);
   virtual ~UIInputEventHandler() noexcept;
   virtual void onTouchEvent(ArkUI_UIInputEvent* event) = 0;
-  /**
-   * @deprecated 2025-04-10
-   */
-  virtual void cancelTouchTargetEvent(TouchTarget::Weak weakTouchTarget) {}
 
  private:
   ArkUINode& m_node;
