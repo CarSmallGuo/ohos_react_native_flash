@@ -121,11 +121,7 @@ class TextInputNode : public TextInputNodeBase {
   void setInputType(
       facebook::react::KeyboardType keyboardType,
       bool securityEntry);
-  /**
-   * @Deprecated: use setInputType(facebook::react::KeyboardType keyboardType,
-   * bool securityEntry);
-   * Deprecated when preparing 0.77 for release.
-   */
+
   void setInputType(ArkUI_TextInputType keyboardType);
 
   void setSelectedBackgroundColor(facebook::react::SharedColor const& color);
@@ -135,11 +131,7 @@ class TextInputNode : public TextInputNodeBase {
   void setEnterKeyType(
       facebook::react::ReturnKeyType returnKeyType,
       std::string returnKeyLabel);
-  /**
-   * @Deprecated: use setEnterKeyType(facebook::react::ReturnKeyType
-   * returnKeyType, std::string returnKeyLabel)
-   * Deprecated when preparing 0.77 for release.
-   */
+
   void setEnterKeyType(ArkUI_EnterKeyType returnKeyType);
 
   void setCancelButtonMode(
@@ -174,6 +166,9 @@ class TextInputNode : public TextInputNodeBase {
   void setLineHeight(float lineHeight);
 
   void setAutoFill(bool autoFill);
+
+  void setAutoFill(std::string const& autoFill);
+
   /**
    * @Deprecated: use setShowKeyboardOnFocus
    * Deprecated when preparing 0.77 branch for release.

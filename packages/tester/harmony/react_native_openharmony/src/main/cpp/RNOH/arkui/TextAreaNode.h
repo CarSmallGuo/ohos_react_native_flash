@@ -98,10 +98,7 @@ class TextAreaNode : public TextInputNodeBase {
   void setTextContent(std::string const& textContent);
 
   void setInputType(facebook::react::KeyboardType keyboardType);
-  /**
-   * Deprecated: use setInputType(facebook::react::KeyboardType keyboardType);
-   * Deprecated when preparing 0.77 for release.
-   */
+
   void setInputType(ArkUI_TextAreaType keyboardType);
 
   void setFont(facebook::react::TextAttributes const& textAttributes) override;
@@ -134,11 +131,7 @@ class TextAreaNode : public TextInputNodeBase {
   void setEnterKeyType(
       facebook::react::ReturnKeyType returnKeyType,
       std::string returnKeyLabel);
-  /**
-   * @Deprecated: use setEnterKeyType(facebook::react::ReturnKeyType
-   * returnKeyType, std::string returnKeyLabel)
-   * Deprecated when preparing 0.77 for release.
-   */
+
   void setEnterKeyType(ArkUI_EnterKeyType returnKeyType);
 
   void setUnderlineColor(facebook::react::SharedColor const& underlineColor);
@@ -152,6 +145,8 @@ class TextAreaNode : public TextInputNodeBase {
   };
 
   void setAutoFill(bool autoFill);
+
+  void setAutoFill(std::string const& autoFill);
 
   void setShowKeyboardOnFocus(bool enable);
   /**
