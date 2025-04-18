@@ -28,7 +28,7 @@ bool TelemetryController::pullTransaction(
   auto transaction =
       std::make_shared<Mounting Transaction>(std::move(*optional));
   auto& telemetry = transaction->getTelemetry();
-  auto numberOfMutations = static_cast<int>(transaction->getMutation().size());
+  auto numberOfMutations = static_cast<int>(transaction->getMutations().size());
 
   mutex_.lock();
   auto compoundTelemetry = compoundTelemetry_;

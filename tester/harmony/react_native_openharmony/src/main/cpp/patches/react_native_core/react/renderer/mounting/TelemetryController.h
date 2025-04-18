@@ -18,9 +18,9 @@ namespace react {
 
 class MountingCoordinator;
 
-using MountingTransactionCallback =
-    std::function<void(std::shared_ptr<MountingTransaction> transaction;
-                       SurfaceTelemetry const& surfaceTelemetry)>;
+using MountingTransactionCallback = std::function<void(
+    std::shared_ptr<MountingTransaction> transaction,
+    SurfaceTelemetry const& surfaceTelemetry)>;
 
 /*
  * Provides convenient tools for aggregating and accessing telemetry data
