@@ -388,6 +388,20 @@ void TextInputNode::setAutoFill(bool autoFill) {
       m_nodeHandle, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &item));
 }
 
+void TextInputNode::setAutoFill(std::string const& autoFill) {
+  bool enableAutoFill = true;
+  if (autoFill == "no" || autoFill == "noExcludeDescendants" ||
+      autoFill == "auto") {
+    enableAutoFill = false;
+  } else if (autoFill == "yes" || autoFill == "yesExcludeDescendants") {
+    enableAutoFill = true;
+  } else {
+    LOG(WARNING) << "Invalid ImportantForAutofill";
+    enableAutoFill = true;
+  }
+  this->setAutoFill(enableAutoFill);
+}
+
 void TextInputNode::setBlurOnSubmit(bool blurOnSubmit) {
   ArkUI_NumberValue value = {.i32 = int32_t(blurOnSubmit)};
   ArkUI_AttributeItem item = {&value, 1};

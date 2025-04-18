@@ -386,7 +386,21 @@ void TextAreaNode::setAutoFill(bool autoFill) {
   ArkUI_NumberValue value = {.u32 = isAutoFill};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &item));
+      m_nodeHandle, NODE_TEXT_AREA_ENABLE_AUTO_FILL, &item));
+}
+
+void TextAreaNode::setAutoFill(std::string const& autoFill) {
+  bool enableAutoFill = true;
+  if (autoFill == "no" || autoFill == "noExcludeDescendants" ||
+      autoFill == "auto") {
+    enableAutoFill = false;
+  } else if (autoFill == "yes" || autoFill == "yesExcludeDescendants") {
+    enableAutoFill = true;
+  } else {
+    LOG(WARNING) << "Invalid ImportantForAutofill";
+    enableAutoFill = true;
+  }
+  this->setAutoFill(enableAutoFill);
 }
 
 void TextAreaNode::setShowKeyboardOnFocus(bool enable) {
