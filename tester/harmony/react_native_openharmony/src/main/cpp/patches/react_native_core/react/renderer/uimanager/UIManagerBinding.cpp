@@ -317,7 +317,7 @@ jsi::Value UIManagerBinding::get(
                       runtime, pcobj, valueFromShadowNode(runtime, sn));
                   continue;
                 }
-                if ((i % group) == (group - 1) || i == (arrayLenght - 1)) {
+                if ((i % group) == (group - 1) || i == (arrayLength - 1)) {
                   agent->submit(
                       [&runtime,
                        &params,
@@ -576,14 +576,14 @@ jsi::Value UIManagerBinding::get(
           auto pnode = jsi::String::createFromAscii(runtime, "node");
           auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
           for (size_t i = 0; i < arrayLength; ++i) {
-            auto tagPairObj ==
+            auto tagPairObj =
                 tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
             nodes.emplace_back(
                 tagPairObj.getProperty(runtime, pnode).getObject(runtime));
             auto oldProps = shadowNodeFromValue(
                 runtime, tagPairObj.getProperty(runtime, poldProps));
             auto sn = uiManager->cloneNode(*oldProps);
-            nodes[i].setPropserty(
+            nodes[i].setProperty(
                 runtime, pcobj, valueFromShadowNode(runtime, sn));
           }
           return jsi::Value::undefined();
@@ -615,9 +615,9 @@ jsi::Value UIManagerBinding::get(
           auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
           for (size_t i = 0; i < arrayLength; ++i) {
             auto tagPairObj =
-                tagPairsArray.getValueAIndex(runtime, i).getObject(runtime);
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
             nodes.emplace_back(
-                tagPairsObj.getProperty(runtime, pnode).getObject(runtime));
+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
             auto oldProps = shadowNodeFromValue(
                 runtime, tagPairObj.getProperty(runtime, poldProps));
             auto newProps =
@@ -656,12 +656,12 @@ jsi::Value UIManagerBinding::get(
           auto pnode = jsi::String::createFromAscii(runtime, "node");
           auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
           for (size_t i = 0; i < arrayLength; ++i) {
-            auto tagPairsObj =
-                tagPairsArray.getValueIndex(runtime, i).getObject(runtime);
+            auto tagPairObj =
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
             nodes.emplace_back(
                 tagPairObj.getProperty(runtime, pnode).getObject(runtime));
             auto oldProps = shadowNodeFromValue(
-                runtime, tagPairsObj.getProperty(runtime, poldProps));
+                runtime, tagPairObj.getProperty(runtime, poldProps));
             auto sn = uiManager->cloneNode(
                 *oldProps, ShadowNode::emptySharedShadowNodeSharedList());
             nodes[i].setproperty(
@@ -728,8 +728,9 @@ jsi::Value UIManagerBinding::get(
           size_t arrayLength = tagPairsArray.length(runtime);
           SystraceSection s("UIManager::batchAppendChild");
           auto pparentTag = jsi::String::createFromAscii(runtime, "parentTag");
-          auto pcurrentTag::jsi::String::createFromAscii(runtime, "currentTag");
-          for (size_t i = 0; arrayLength; ++i) {
+          auto pcurrentTag =
+              jsi::String::createFromAscii(runtime, "currentTag");
+          for (size_t i = 0; i < arrayLength; ++i) {
             auto tagPairObj =
                 tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
             auto parent = shadowNodeFromValue(

@@ -25,7 +25,7 @@ add_library(react_render_mounting SHARED $
 {react_render_mounting_SRC})
 
 target_include_directories(react_render_mounting PRIVATE.)
-target_include_directories(react_render_mounting PUBLIC ${REACT_C0MMON_DIR}/react/renderer/mounting)
+target_include_directories(react_render_mounting PUBLIC ${REACT_COMMON_DIR}/react/renderer/mounting)
 
 target_link_libraries(react_render_mounting
 butter

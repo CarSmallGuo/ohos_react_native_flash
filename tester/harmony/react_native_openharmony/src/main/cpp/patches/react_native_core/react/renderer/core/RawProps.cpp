@@ -70,7 +70,7 @@ RawProps::operator folly::dynamic() const noexcept {
       if (!ffrt::is_main()) {
         folly::dynamic r;
 
-        ffer::job_agent2::submit_to_master(
+        ffrt::job_agent2::submit_to_master(
             [&] { r = jsi::dynamicFromValue(*runtime_, value_); });
         return r;
       }

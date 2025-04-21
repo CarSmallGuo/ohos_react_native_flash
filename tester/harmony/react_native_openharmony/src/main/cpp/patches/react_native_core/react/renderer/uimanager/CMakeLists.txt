@@ -18,7 +18,8 @@ $ {REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
 
 add_library(react_render_uimanager SHARED $ {react_renderer_uimanager_SRC})
 
-target_include_directories(react_render_uimanager PUBLIC ${REACT_COMMON_DIR}/react/renderer/uimanager)
+target_include_directories(react_render_uimanager PUBLIC.
+${REACT_COMMON_DIR}/react/renderer/uimanager)
 
 target_link_libraries(react_render_uimanager
 glog
