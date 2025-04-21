@@ -16,7 +16,7 @@ $ {REACT_COMMON_DIR}/react/renderer/uimanager/*.cpp)
 list(REMOVE_ITEM react_render_uimanager_SRC
 $ {REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
 
-add_library(react_render_uimanager SHARED $ {react_renderer_uimanager_SRC})
+add_library(react_render_uimanager SHARED $ {react_render_uimanager_SRC})
 
 target_include_directories(react_render_uimanager PUBLIC.
 ${REACT_COMMON_DIR}/react/renderer/uimanager)

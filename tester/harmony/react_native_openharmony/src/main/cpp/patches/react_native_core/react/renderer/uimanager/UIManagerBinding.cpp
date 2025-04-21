@@ -650,7 +650,7 @@ jsi::Value UIManagerBinding::get(
           }
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
-          std::vector<jsi : Object> nodes;
+          std::vector<jsi::Object> nodes;
           nodes.reserve(arrayLength);
           auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
           auto pnode = jsi::String::createFromAscii(runtime, "node");
