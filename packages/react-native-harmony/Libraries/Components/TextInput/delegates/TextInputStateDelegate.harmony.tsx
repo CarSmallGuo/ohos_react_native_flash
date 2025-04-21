@@ -17,4 +17,16 @@ export default class TextInputDelegate extends BaseTextInputStateDelegate {
   focus(ref: React.ComponentRef<any>): void {
     Commands.focus(ref);
   }
+
+  setTextAndSelection(
+    ref: React.ComponentRef<any>,
+    mostRecentEventCount: number,
+    text: string,
+    selection: {
+      start: number;
+      end: number;
+    },
+  ): void {
+    Commands.setTextAndSelection(ref, mostRecentEventCount, text, selection);
+  }
 }
