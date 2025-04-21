@@ -17,10 +17,10 @@
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/ComponentInstanceFactory.h"
 #include "RNOH/ComponentInstanceProvider.h"
-#include "RNOH/ComponentInstanceReqistry.h"
+#include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/FeatureFlagRegistry.h"
 #include "RNOH/MountingManager.h"
-#include "RNOH/ShadoViewRegistry.h"
+#include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 
 namespace facebook {

@@ -66,7 +66,7 @@ RawProps::operator folly::dynamic() const noexcept {
   switch (mode_) {
     case Mode::Empty:
       return folly::dynamic::object();
-
+    case Mode::JSI:
       if (!ffrt::is_main()) {
         folly::dynamic r;
 
