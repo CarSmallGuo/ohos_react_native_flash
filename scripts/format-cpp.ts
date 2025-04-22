@@ -89,6 +89,11 @@ export async function findChangedFiles(): Promise<Set<string>> {
       execGitDiffCommand(diffUnstagedCmd),
       execGitDiffCommand(diffStagedCmd),
     ]);
+    console.log("asdfasdfasdf")
+    console.log(result.flat());
+    console.log("currentBranch", currentBranch);
+    console.log("revList", revList);
+    console.log("diffFromBranchCmd", diffFromBranchCmd);
     return new Set(result.flat());
   } catch (error) {
     console.error(error);
