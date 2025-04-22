@@ -58,6 +58,7 @@ typedef enum {
 } TextInput_TextContentType;
 
 namespace rnoh {
+constexpr static float DEFAULT_FONT_SIZE_TEXT_INPUT = 16.0f;
 
 /**
  * @api
