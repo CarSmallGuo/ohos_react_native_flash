@@ -218,7 +218,7 @@ void TextAreaNode::setFont(
     fontStyle = ARKUI_FONT_STYLE_ITALIC;
   }
 
-    float fontSize = DEFAULT_FONT_SIZE_TEXT_INPUT;
+    float fontSize = defaultFontSize;
     if (!std::isnan(textAttributes.fontSize)) {
         fontSize = static_cast<float>(textAttributes.fontSize);
     }

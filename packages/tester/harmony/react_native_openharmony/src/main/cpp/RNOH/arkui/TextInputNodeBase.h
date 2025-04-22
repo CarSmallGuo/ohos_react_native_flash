@@ -58,7 +58,6 @@ typedef enum {
 } TextInput_TextContentType;
 
 namespace rnoh {
-constexpr static float DEFAULT_FONT_SIZE_TEXT_INPUT = 16.0f;
 
 /**
  * @api
@@ -69,6 +68,7 @@ class TextInputNodeBase : public ArkUINode {
   void setCommonFontAttributes(
       facebook::react::TextAttributes const& textAttributes,
       float fontSizeScale);
+    const float defaultFontSize = 16.0;
     
  public:
   void setPadding(
