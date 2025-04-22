@@ -89,7 +89,7 @@ void TextInputNode::onNodeEvent(
       m_textInputNodeDelegate->onContentSizeChange(this, width, height);
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_APPEAR) {
-    if (m_autoFocus == true){
+    if (m_autoFocus == true) {
       ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(1)};
       ArkUI_AttributeItem item = {&value, 1};
       maybeThrow(NativeNodeApi::getInstance()->setAttribute(
@@ -425,11 +425,11 @@ void TextInputNode::setPasswordRules(const std::string rules) {
       m_nodeHandle, NODE_TEXT_INPUT_PASSWORD_RULES, &item));
 }
 
-void TextInputNode::setAutoFocus(bool const &autoFocus){
+void TextInputNode::setAutoFocus(bool const &autoFocus) {
   m_autoFocus = autoFocus;
 }
 
-bool TextInputNode::getTextFocusStatus(){
+bool TextInputNode::getTextFocusStatus() {
   return NativeNodeApi::getInstance()->getAttribute(
     m_nodeHandle, NODE_FOCUS_STATUS)->value[0].i32;
 }
