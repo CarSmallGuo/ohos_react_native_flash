@@ -298,6 +298,15 @@ TextNode& TextNode::setWordBreak(ArkUI_WordBreak wordBreak) {
   return *this;
 }
 
+TextNode& TextNode::setWritingDirection(int32_t direction) {
+  ArkUI_NumberValue value[] = {{.i32 = direction}};
+  ArkUI_AttributeItem item = {
+      .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_DIRECTION, &item));
+  return *this;
+}
+
 TextNode& TextNode::setSelectedBackgroundColor(uint32_t color) {
   ArkUI_NumberValue value = {.u32 = color};
   ArkUI_AttributeItem item = {&value, 1};

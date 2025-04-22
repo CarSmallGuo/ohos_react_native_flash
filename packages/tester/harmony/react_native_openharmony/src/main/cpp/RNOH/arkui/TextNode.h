@@ -86,6 +86,7 @@ class TextNode : public ArkUINode {
   TextNode& setTextEnable(bool enableFlag);
   TextNode& setPadding(float top, float right, float bottom, float left);
   TextNode& setWordBreak(ArkUI_WordBreak wordBreak);
+  TextNode& setWritingDirection(int32_t direction);
   TextNode& setSelectedBackgroundColor(uint32_t color);
   TextNode& setTextContentWithStyledString(ArkUI_StyledString* styledString);
   TextNode& resetTextContentWithStyledString();
