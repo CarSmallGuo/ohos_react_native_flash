@@ -16,7 +16,7 @@ file(GLOB react_render_uimanager_SRC
   ${REACT_COMMON_DIR}/react/renderer/uimanager/*.cpp)
 
 list(REMOVE_ITEM react_render_uimanager_SRC
-$ {REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
+  ${REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp)
 
 add_library(react_render_uimanager SHARED 
   ${react_render_uimanager_SRC})

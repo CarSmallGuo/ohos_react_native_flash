@@ -198,7 +198,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       shadowViewRegistry,
       [mutationsListener = std::move(mutationsListener),
        mutationsToNapiConverter](
-          facebook::react::ShadowViewMutation const& mutations) {
+          facebook::react::ShadowViewMutationList const& mutations) {
         mutationsListener(*mutationsToNapiConverter, mutations);
       },
       [weakExecutor = std::weak_ptr(taskExecutor),
