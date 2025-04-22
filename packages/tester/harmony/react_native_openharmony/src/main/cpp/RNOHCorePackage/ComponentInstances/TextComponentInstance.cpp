@@ -99,7 +99,7 @@ void TextComponentInstance::onPropsChanged(
     auto oldAlignment =
         TextConversions::getAlignment(alignHorizonOld, alignVerticalOld);
 
-    if (alignment != oldAlignment) {
+    if (alignment != oldAlignment){
       VLOG(3) << "[text-debug] alignment=" << alignment
               << ", oldAlignment=" << oldAlignment;
       m_textNode.setAlignment(alignment);
@@ -146,6 +146,7 @@ void TextComponentInstance::onPropsChanged(
 }
 
 void TextComponentInstance::onFinalizeUpdates() {
+  CppComponentInstance::onFinalizeUpdates();
   auto parent = m_parent.lock();
   if (m_props->importantForAccessibility ==
           facebook::react::ImportantForAccessibility::Auto &&
