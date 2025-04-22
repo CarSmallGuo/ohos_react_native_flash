@@ -8,37 +8,35 @@ add_compile_options(
   -Wall
   -Wpedantic
   -Wno-gnu-zero-variadic-macro-arguments
-  -DLOG_TAG=\"Fabric\"
-)
+  -DLOG_TAG=\"Fabric\")
 
-file(GLOB
-react_render_mounting_SRCCONFIGURE_DEPENDS
-*.cpp
-$
-{REACT_COMMON_DIR}/react/renderer/mounting/*.cpp)
+file(GLOB 
+  react_render_mounting_SRC CONFIGURE_DEPENDS
+  *.cpp
+  ${REACT_COMMON_DIR}/react/renderer/mounting/*.cpp)
 
 list(REMOVE_ITEM
-react_render_mounting_SRC
-${REACT_COMMON_DIR}/react/renderer/mounting/TelemetryController.cpp)
+  react_render_mounting_SRC
+  ${REACT_COMMON_DIR}/react/renderer/mounting/TelemetryController.cpp)
 
-add_library(react_render_mounting SHARED $
-{react_render_mounting_SRC})
+add_library(react_render_mounting SHARED 
+  ${react_render_mounting_SRC})
 
-target_include_directories(react_render_mounting PRIVATE.)
+target_include_directories(react_render_mounting PRIVATE  .)
 target_include_directories(react_render_mounting PUBLIC ${REACT_COMMON_DIR}/react/renderer/mounting)
 
 target_link_libraries(react_render_mounting
-butter
-folly_runtime
-glog
-glog_init
-jsi
-react_debug
-react_render_core
-react_render_debug
-react_render_graphics
-react_render_telemetry
-react_utils
-rrc_root
-rrc_view
-yoga)
+  butter
+  folly_runtime
+  glog
+  glog_init
+  jsi
+  react_debug
+  react_render_core
+  react_render_debug
+  react_render_graphics
+  react_render_telemetry
+  react_utils
+  rrc_root
+  rrc_view
+  yoga)

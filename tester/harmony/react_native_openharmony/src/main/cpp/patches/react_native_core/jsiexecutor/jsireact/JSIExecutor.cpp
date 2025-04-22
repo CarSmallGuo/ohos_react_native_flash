@@ -231,7 +231,6 @@ static void performMicrotaskCheckpoint(jsi::Runtime& runtime) {
 }
 
 ffrt::vote_manager g_main_affinity_vote{
-    [] { x::set_affinity_({4, 5, 6, 7, 8, 9}, getpid()); },
     [] { x::set_affinity({4, 5, 6, 7, 8, 9}, getpid()); },
     [] { x::set_affinity({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, getpid()); }};
 
@@ -476,7 +475,7 @@ void JSIExecutor::flush() {
   if (not_use_big_on_main)
     g_main_affinity_vote.devote();
   if (use_big_on_js)
-    x::set_affinity({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11})
+    x::set_affinity({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11});
 }
 
 Value JSIExecutor::nativeRequire(const Value* args, size_t count) {

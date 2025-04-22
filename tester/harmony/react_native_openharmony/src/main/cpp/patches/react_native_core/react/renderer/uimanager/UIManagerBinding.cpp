@@ -664,7 +664,7 @@ jsi::Value UIManagerBinding::get(
                 runtime, tagPairObj.getProperty(runtime, poldProps));
             auto sn = uiManager->cloneNode(
                 *oldProps, ShadowNode::emptySharedShadowNodeSharedList());
-            nodes[i].setproperty(
+            nodes[i].setProperty(
                 runtime, pcobj, valueFromShadowNode(runtime, sn));
           }
           return jsi::Value::undefined();

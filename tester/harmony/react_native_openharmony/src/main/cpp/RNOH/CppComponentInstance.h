@@ -22,7 +22,6 @@
 #include <map>
 #include <vector>
 #include "RNOH/ComponentInstance.h"
-
 namespace rnoh {
 using BorderCurve = facebook::react::BorderCurve;
 using BorderStyle = facebook::react::BorderStyle;

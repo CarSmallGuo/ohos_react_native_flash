@@ -7,29 +7,29 @@ add_compile_options(
   -Wall
   -Wpedantic
   -Wno-gnu-zero-variadic-macro-arguments
-  -DLOG_TAG=\"Fabric\"
-)
-file(GLOB react_render_core_SRCCONFIGURE_DEPENDS
-*.cpp
-${REACT_COMMON_DIR}/react/renderer/core/*.cpp)
+  -DLOG_TAG=\"Fabric\")
+
+file(GLOB react_render_core_SRC CONFIGURE_DEPENDS
+  *.cpp
+  ${REACT_COMMON_DIR}/react/renderer/core/*.cpp)
 
 list(REMOVE_ITEM react_render_core_SRC
-${REACT_COMMON_DIR}/react/renderer/core/RawProps.cpp
-${REACT_COMMON_DIR}/react/renderer/core/RawPropsParser.cpp)
+  ${REACT_COMMON_DIR}/react/renderer/core/RawProps.cpp
+  ${REACT_COMMON_DIR}/react/renderer/core/RawPropsParser.cpp)
 
 add_library(react_render_core SHARED
-${react_render_core_SRC})
+  ${react_render_core_SRC})
 
 target_include_directories(react_render_core
-PUBLIC .
-${REACT_COMMON_DIR}/react/renderer/core)
+  PUBLIC .
+  ${REACT_COMMON_DIR}/react/renderer/core)
 
 target_link_libraries(react_render_core
-folly_runtime
-glog
-jsi
-react_debug
-react_render_debug
-react_render_graphics
-react_render_mapbuffer
-react_utils)
+  folly_runtime
+  glog
+  jsi
+  react_debug
+  react_render_debug
+  react_render_graphics
+  react_render_mapbuffer
+  react_utils)
