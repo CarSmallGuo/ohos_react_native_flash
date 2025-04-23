@@ -18,6 +18,7 @@ class TextInputNodeBase : public ArkUINode {
   TextInputNodeBase(ArkUI_NodeType nodeType);
   void setCommonFontAttributes(
       facebook::react::TextAttributes const& textAttributes);
+    const float defaultFontSize = 16.0;
 
  public:
   void setPadding(
@@ -56,6 +57,8 @@ class TextInputNodeBase : public ArkUINode {
   std::string virtual getTextContent() = 0;
   
   virtual facebook::react::Rect getTextContentRect() const = 0;
+
+  void resetMaxLength();
 };
 
 } // namespace rnoh

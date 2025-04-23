@@ -2,7 +2,7 @@
 这是创建自定义Fabric组件（包括CAPI组件和ArkTS组件）的demo工程。
 
 
-# 目录结构
+## 目录结构
 
 ```md
 FabricComponentSample
@@ -15,13 +15,24 @@ FabricComponentSample
 ```
 
 
-# 环境搭建
-1. 将 `rnoh-react-native-harmony-xx.tgz` 放到 `react-native-harmony` 文件夹下，然后修改 `ReactProject/package.json` 的 `react-native-harmony` 依赖路径；
-2. 将 `rnoh-react-native-harmony-cli-xx.tgz` 放到 `react-native-harmony-cli` 文件夹下；
-3. 在 `fabric-component-sample-package` 中运行 **npm pack** 生成tgz文件；
-4. 将 `react_native_openharmony-xxx.har` 放到 `NativeProject/libs` 文件夹下，并修改 `NativeProject/oh-package.json5` 和 `NativeProject/entry/oh-package.json5` 的依赖路径；
-5. 用 DevEco Studio 打开 `NativeProject`，执行 **Sync and Refresh Project**；
-6. 在 `ReactProject` 中运行 **npm i** 安装依赖，运行 **npm run dev** 生成bundle文件，运行 **npm start** 启动metro服务；
-7. 回到 DevEco Studio，点击右上角的 **run** 启动项目；
+## 环境搭建
+1. 在 `fabric-component-sample-package` 中运行 **npm pack** 生成tgz文件；
+2. 在 `ReactProject` 目录下执行 **npm i @react-native-oh/react-native-harmony@x.x.x**或**yarn add @react-native-oh/react-native-harmony@x.x.x** 安装依赖;
+3. 在 `entry` 目录下执行 **ohpm i @rnoh/react-native-openharmony@x.x.x** 安装依赖；
+4. 回到 `ReactProject` 目录执行 **npm run dev** 生成 bundle，运行 **npm start** 启动metro服务；
+5. 检查 `NativeProject`、`entry` 目录下是否生成 `oh-modules` 文件夹；
+6. 用 DevEco Studio 打开 `NativeProject`，执行 **Sync and Refresh Project**；
+7. 点击右上角的 **run** 启动项目；
 8. 如果启动的是metro服务，还需要运行 `hdc rport tcp:8081 tcp:8081` 来转发8081端口，然后再在手机上重新打开应用。
 
+## 效果预览
+启动后页面效果如下：
+
+![FabricComponentSample运行界面](./screenshots/Screenshot.jpeg)
+
+1. 点击【点我滚到顶】按钮，弹窗会滚到顶部；
+1. 弹窗会滚到顶部后向下拉，会根据滚动位置决定最终停留在中间还是回到顶部；
+1. 点击【选项1/2/3】，选项右侧会显示选中状态；
+1. 点击【确定】按钮，会在VSCode控制台打印对应选项的value，如：`{"target": 14, "value": [1]}`；
+1. 点击【现在是单选】按钮，按钮文案会改成【现在是多选】，继续点击【选项1/2/3】，可以让多个选项切换到选中状态；
+1. 点击【确定】按钮，会在VSCode控制台打印对应选项的value，如：`{"target": 14, "value": [1,2]}`；

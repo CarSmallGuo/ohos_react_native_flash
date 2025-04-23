@@ -36,22 +36,9 @@ TextMeasurement TextMeasurer::measure(
   auto isNDKTextMeasuringEnabled =
       this->m_featureFlagRegistry->getFeatureFlagStatus(
           "ENABLE_NDK_TEXT_MEASURING");
+  // first deal textCase
+  dealTextCase(attributedString, paragraphAttributes);
   if (canUseOHOSTextMeasurer || isNDKTextMeasuringEnabled) {
-    // first deal textCase
-    float fontMultiplier = 1.0;
-    if (paragraphAttributes.allowFontScaling) {
-      fontMultiplier = m_fontScale;
-      if (!isnan(paragraphAttributes.maxFontSizeMultiplier) && paragraphAttributes.maxFontSizeMultiplier >= 1) {
-        fontMultiplier = std::min(m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
-      }
-    }
-    for (auto& fragment : attributedString.getFragments()) {
-      if (fragment.textAttributes.textTransform.has_value()) {
-        textCaseTransform(
-            fragment.string, fragment.textAttributes.textTransform.value());
-      }
-      fragment.textAttributes.fontSize *= fontMultiplier;
-    }
     // calc typograph
     facebook::react::TextMeasureCacheKey cacheKey{attributedString, paragraphAttributes, layoutConstraints};
     std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey, m_scale);
@@ -62,11 +49,11 @@ TextMeasurement TextMeasurer::measure(
           std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
         TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, measureInfo.value(), cacheKey);
       }
-      const auto& typography = measureInfo.value()->typography;
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      auto attachments = typography.getAttachments();
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
+        const auto& typography = measureInfo.value()->typography;
+        auto height = typography.getHeight();
+        auto longestLineWidth = typography.getLongestLineWidth();
+        auto attachments = typography.getAttachments();
+        return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     }
     if (paragraphAttributes.adjustsFontSizeToFit) {
       int maxFontSize = 0;
@@ -226,6 +213,33 @@ TextMeasurement TextMeasurer::measure(
   }
 }
 
+void TextMeasurer::dealTextCase(
+    facebook::react::AttributedString& attributedString,
+    facebook::react::ParagraphAttributes const& paragraphAttributes) {
+    auto const& fragments = attributedString.getFragments();
+    auto canUseOHOSTextMeasurer = fragments.size() == 1 &&
+        !fragments[0].isAttachment() &&
+        isnan(fragments[0].textAttributes.letterSpacing) &&
+        isnan(fragments[0].textAttributes.lineHeight);
+    auto isNDKTextMeasuringEnabled =
+        this->m_featureFlagRegistry->getFeatureFlagStatus("ENABLE_NDK_TEXT_MEASURING");
+    if (canUseOHOSTextMeasurer || isNDKTextMeasuringEnabled) {
+        float fontMultiplier = 1.0;
+        if (paragraphAttributes.allowFontScaling) {
+            fontMultiplier = m_fontScale;
+            if (!isnan(paragraphAttributes.maxFontSizeMultiplier) && paragraphAttributes.maxFontSizeMultiplier >= 1) {
+                fontMultiplier = std::min(m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
+            }
+        }
+        for (auto& fragment : attributedString.getFragments()) {
+            if (fragment.textAttributes.textTransform.has_value()) {
+                textCaseTransform(fragment.string, fragment.textAttributes.textTransform.value());
+            }
+            fragment.textAttributes.fontSize *= fontMultiplier;
+        }
+    }
+}
+
 ArkUITypographyBuilder TextMeasurer::measureTypography(
     AttributedString const& attributedString,
     ParagraphAttributes const& paragraphAttributes,
@@ -273,8 +287,8 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
   for (auto const& fragment : attributedString.getFragments()) {
     typographyBuilder.addFragment(fragment);
   }
-  typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
-  return typographyBuilder;
+    typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
+    return typographyBuilder;
 }
 
 int32_t TextMeasurer::getOHDrawingTextAlign(

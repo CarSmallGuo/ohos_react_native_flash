@@ -16,10 +16,10 @@ import {
   CustomRNComponentFrameNodeFactory,
   buildRNComponentForTag,
 } from '@rnoh/react-native-openharmony';
-import { createRNPackages } from './RNPackagesFactory'
+import { createRNPackages } from './RNPackagesFactory';
 
-import { RNCViewPager, PAGER_VIEW_TYPE } from '@react-native-oh-tpl/react-native-pager-view'
-import { MarqueeView } from '../customView/MarqueeView'
+import { RNCViewPager, PAGER_VIEW_TYPE } from '@react-native-oh-tpl/react-native-pager-view';
+import { MarqueeView } from '../customView/MarqueeView';
 import { ENABLE_CAPI_ARCHITECTURE } from './config';
 
 export const arkTsComponentNames = [MarqueeView.NAME];
@@ -33,8 +33,7 @@ export function buildCustomComponent(ctx: ComponentBuilderContext) {
         tag: ctx.tag,
         buildCustomComponent: buildCustomComponent
       })
-    }
-    else if (ctx.componentName === MarqueeView.NAME) {
+    } else if (ctx.componentName === MarqueeView.NAME) {
       MarqueeView({
         ctx: ctx.rnComponentContext,
         tag: ctx.tag
@@ -47,21 +46,24 @@ export function buildCustomComponent(ctx: ComponentBuilderContext) {
 export class LoadManager {
   // 记录已加载的bundle
   private static loadedBundle: Set<string> = new Set();
-  public static metroInstance: RNInstance
-  public static cpInstance: RNInstance
-  public static bpInstance: RNInstance
-  private static shouldResetMetroInstance: Boolean = true
+  public static metroInstance: RNInstance;
+  public static cpInstance: RNInstance;
+  public static bpInstance: RNInstance;
+  private static shouldResetMetroInstance: Boolean = true;
   static ctx: RNComponentContext;
 
   public static loadBundle(instance: RNInstance, bundlePath: string, useBundleCache: boolean = true): Promise<void> {
-    if (LoadManager.loadedBundle.has(bundlePath) && useBundleCache) return Promise.resolve();
-    if (useBundleCache) LoadManager.loadedBundle.add(bundlePath);
-
+    if (LoadManager.loadedBundle.has(bundlePath) && useBundleCache) {
+      return Promise.resolve();
+    }
+    if (useBundleCache) {
+      LoadManager.loadedBundle.add(bundlePath);
+    }
     return instance.runJSBundle(new ResourceJSBundleProvider(getContext().resourceManager, bundlePath));
   }
 
   public static async loadMetroBundle(uiContext: UIContext): Promise<boolean> {
-    const rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext')
+    const rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext');
     if (LoadManager.shouldResetMetroInstance && rnohCoreContext) {
       LoadManager.metroInstance = await rnohCoreContext.createAndRegisterRNInstance({
         createRNPackages: createRNPackages,
@@ -77,24 +79,25 @@ export class LoadManager {
         new Map()
       );
 
-      const provider = new MetroJSBundleProvider()
-      await LoadManager.metroInstance.runJSBundle(provider)
+      const provider = new MetroJSBundleProvider();
+      await LoadManager.metroInstance.runJSBundle(provider);
 
-      const jsBundleExecutionStatus: string = LoadManager.metroInstance.getBundleExecutionStatus(provider.getURL()) as string
+      const jsBundleExecutionStatus: string =
+        LoadManager.metroInstance.getBundleExecutionStatus(provider.getURL()) as string;
       console.log("SampleApp --- getBundleExecutionStatus", jsBundleExecutionStatus);
-      LoadManager.shouldResetMetroInstance = false
+      LoadManager.shouldResetMetroInstance = false;
       if (jsBundleExecutionStatus === "DONE") {
-        return true
+        return true;
       } else {
-        return false
+        return false;
       }
     }
-    return true
+    return true;
   }
 
   public static resetLoadedData() {
-    LoadManager.loadedBundle.clear()
-    LoadManager.shouldResetMetroInstance = true
-    const rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext')
+    LoadManager.loadedBundle.clear();
+    LoadManager.shouldResetMetroInstance = true;
+    const rnohCoreContext: RNOHCoreContext | undefined = AppStorage.get('RNOHCoreContext');
   }
 }
