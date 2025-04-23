@@ -40,16 +40,16 @@ export default class AlertDelegate extends BaseAlertDelegate {
     ).slice(0, 3);
     const secondaryButton = validButtons.pop();
     const primaryButton = validButtons.pop();
-    const thirdaryButton = validButtons.pop();
+    const tertiaryButton = validButtons.pop();
     if (primaryButton) {
       alertOptions.primaryButton = primaryButton.text || '';
     }
     if (secondaryButton) {
       alertOptions.secondaryButton = secondaryButton.text || '';
     }
-    if (thirdaryButton) {
+    if (tertiaryButton) {
       console.log("zicion: thirdary button!");
-      alertOptions.thirdaryButton = thirdaryButton.text || '';
+      alertOptions.tertiaryButton = tertiaryButton.text || '';
     }
     const onAction = (
       action: 'buttonClicked' | 'dismissed',
@@ -64,7 +64,7 @@ export default class AlertDelegate extends BaseAlertDelegate {
       } else if (action === constants.dismissed) {
         options && options.onDismiss && options.onDismiss();
       } else if (buttonKey === constants.thirdaryButton) {
-        thirdaryButton?.onPress && thirdaryButton.onPress();
+        tertiaryButton?.onPress && tertiaryButton.onPress();
       }
     };
     const onError = (errorMessage: string) => console.warn(errorMessage);

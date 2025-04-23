@@ -21,7 +21,7 @@ export type AlertOptions = {
   message?: string;
   primaryButton?: string;
   secondaryButton?: string;
-  thirdaryButton?: string;
+  tertiaryButton?: string;
   items?: Array<string>;
   cancelable?: boolean;
 };
@@ -32,7 +32,7 @@ export interface Spec extends TurboModule {
     dismissed: AlertAction;
     primaryButton: AlertButtonKey;
     secondaryButton: AlertButtonKey;
-    thirdaryButton: AlertButtonKey;
+    tertiaryButton: AlertButtonKey;
   };
   alert: (
     options: AlertOptions,

@@ -14,7 +14,7 @@ type AlertOptions = {
   message?: string
   primaryButton?: string
   secondaryButton?: string
-  thirdaryButtons?: string
+  tertiaryButtons?: string
   cancelable: boolean
 }
 
@@ -31,7 +31,7 @@ export class AlertManagerTurboModule extends TurboModule {
     dismissed: 'dismissed',
     primaryButton: 1,
     secondaryButton: 2,
-    thirdaryButton: 3,
+    tertiaryButton: 3,
   }
 
   private parseButton(button?: string, buttonKey?: number, onAction?: (action: string, buttonKey?: number) => void) {
@@ -58,8 +58,8 @@ export class AlertManagerTurboModule extends TurboModule {
 
         const primaryButton = this.parseButton(options.primaryButton, this.constants.primaryButton, onAction);
         const secondaryButton = this.parseButton(options.secondaryButton, this.constants.secondaryButton, onAction);
-        const thirdaryButton = this.parseButton(options.thirdaryButtons, this.constants.thirdaryButton, onAction);
-        const buttons = [primaryButton, secondaryButton, thirdaryButton];
+        const tertiaryButton = this.parseButton(options.tertiaryButtons, this.constants.tertiaryButton, onAction);
+        const buttons = [primaryButton, secondaryButton, tertiaryButton];
         
         const alertParams = {
           title: options.title,
