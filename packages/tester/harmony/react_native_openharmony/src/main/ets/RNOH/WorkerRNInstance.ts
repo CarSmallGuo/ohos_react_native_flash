@@ -22,7 +22,7 @@ export class WorkerRNInstance implements AnyThreadRNInstance {
     functionName: string;
     args: unknown[];
   }[] = [];
-  private initialBundleUrl: string | undefined = undefined;
+  protected initialBundleUrl: string | undefined = undefined;
 
   constructor(
     protected id: number,
@@ -84,8 +84,11 @@ export class WorkerRNInstance implements AnyThreadRNInstance {
 
   /**
    * @internal
+   * @deprecated: This method was added and deprecated when preparing 0.77 version.
+   * Instead of using this method, you should use the `setBundleUrl` method in the
+   * `WorkerRNInstanceInternal` class.
    */
-  setBundleUrl(bundleURL: string) {
+  setBunleUrl(bundleURL: string) {
     this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
   }
 }
@@ -100,5 +103,9 @@ export class WorkerRNInstanceInternal extends WorkerRNInstance {
     });
     this.rnFunctionCallsQueue = [];
     this.canCallRNFunction = true;
+  }
+
+  setBundleUrl(bundleURL: string) {
+    this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
   }
 }
