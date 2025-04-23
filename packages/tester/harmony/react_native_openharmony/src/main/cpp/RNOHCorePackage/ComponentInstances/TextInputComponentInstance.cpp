@@ -298,13 +298,14 @@ void TextInputComponentInstance::onPropsChanged(
   m_textAreaNode.setId(getIdFromProps(props));
   m_textInputNode.setId(getIdFromProps(props));
 
-  if (!m_props || props->autoFocus != m_props->autoFocus){
-    if (m_multiline == true){
-        m_textAreaNode.setAutoFocus(props->autoFocus);
+  if (!m_props || props->autoFocus != m_props->autoFocus) {
+    if (m_multiline == true) {
+      m_textAreaNode.setAutoFocus(props->autoFocus);
     } else if (m_multiline == false) {
-        m_textInputNode.setAutoFocus(props->autoFocus);
+      m_textInputNode.setAutoFocus(props->autoFocus);
     }
   }
+
   if (*(props->selectionColor) != *(m_props->selectionColor)) {
     if (props->selectionColor) {
       m_textInputNode.setSelectedBackgroundColor(props->selectionColor);
@@ -461,10 +462,10 @@ void TextInputComponentInstance::onCommandReceived(
     }
 
   } else if (commandName == "blur") {
-    if (m_multiline == true){
-      if(m_textAreaNode.getTextFocusStatus() == true) {
+    if (m_multiline == true) {
+      if (m_textAreaNode.getTextFocusStatus() == true) {
         blur();
-      } 
+      }
     } else {
       if (m_textInputNode.getTextFocusStatus() == true) {
         blur();

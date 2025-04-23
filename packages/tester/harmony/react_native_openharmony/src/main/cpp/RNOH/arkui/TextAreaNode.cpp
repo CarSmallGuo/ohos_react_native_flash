@@ -139,14 +139,14 @@ void TextAreaNode::onNodeEvent(
       ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(1)};
       ArkUI_AttributeItem item = {&value, 1};
       maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_FOCUS_STATUS, &item));
+          m_nodeHandle, NODE_FOCUS_STATUS, &item));
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_DISAPPEAR) {
     ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(0)};
     ArkUI_AttributeItem item = {&value, 1};
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_FOCUS_STATUS, &item));
-  }
+        m_nodeHandle, NODE_FOCUS_STATUS, &item));
+  } 
 }
 
 void TextAreaNode::onNodeEvent(
@@ -399,13 +399,15 @@ void TextAreaNode::setInputFilter(const std::string& inputFilter) {
       m_nodeHandle, NODE_TEXT_AREA_INPUT_FILTER, &item));
 }
 
-void TextAreaNode::setAutoFocus(bool const &autoFocus) {
+void TextAreaNode::setAutoFocus(bool const& autoFocus) {
   m_autoFocus = autoFocus;
 }
 
 bool TextAreaNode::getTextFocusStatus() {
-  return NativeNodeApi::getInstance()->getAttribute(
-    m_nodeHandle, NODE_FOCUS_STATUS)->value[0].i32;
+  return NativeNodeApi::getInstance()
+      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
+      ->value[0]
+      .i32;
 }
 
 } // namespace rnoh
