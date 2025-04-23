@@ -412,17 +412,14 @@ void TextInputComponentInstance::onPropsChanged(
 void TextInputComponentInstance::onLayoutChanged(
     facebook::react::LayoutMetrics const& layoutMetrics) {
   CppComponentInstance::onLayoutChanged(layoutMetrics);
-  if (m_textAreaNode.getArkUINodeHandle() != nullptr) {
-    m_textAreaNode.setLayoutRect(
+  m_textAreaNode.setLayoutRect(
       layoutMetrics.frame.origin,
       layoutMetrics.frame.size,
       layoutMetrics.pointScaleFactor);
-  } else {
-    m_textInputNode.setLayoutRect(
+  m_textInputNode.setLayoutRect(
       layoutMetrics.frame.origin,
       layoutMetrics.frame.size,
       layoutMetrics.pointScaleFactor);
-  }
 }
 
 void TextInputComponentInstance::setTextContentAndSelection(
