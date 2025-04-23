@@ -357,6 +357,35 @@ export const SafeAreaViewInModal = () => {
   );
 };
 
+/**
+ * This demo tests if multiple nested SafeAreaViews in a ScrollView cause frame drops.
+ * Currently, there is no way to determine whether the top or bottom of a SafeAreaView
+ * is actually displayed within the safe area. According to the current logic,
+ * when the ScrollView scrolls to the top or bottom,
+ * it triggers changes in the paddingTop of the first SafeAreaView or the paddingBottom of the last one.
+ * This causes the content height of the ScrollView to change dynamically.
+ */
+export const MultiSafeAreaViewInScrollView = () => {
+  const [time, setTime] = useState(0);
+
+  return (
+    <ScrollView
+      onContentSizeChange={() => {
+        setTime(time + 1);
+      }}>
+      {new Array(50).fill(1).map((_, index) => (
+        <SafeAreaView
+          key={index}
+          style={{backgroundColor: 'pink', marginBottom: 10}}>
+          <View style={{height: 50, backgroundColor: 'yellow'}}>
+            <Text>{time}</Text>
+          </View>
+        </SafeAreaView>
+      ))}
+    </ScrollView>
+  );
+};
+
 const styles = StyleSheet.create({
   buttonText: {
     width: '100%',

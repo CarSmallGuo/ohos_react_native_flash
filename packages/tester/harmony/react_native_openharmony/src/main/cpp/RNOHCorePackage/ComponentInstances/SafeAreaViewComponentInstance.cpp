@@ -51,11 +51,14 @@ void SafeAreaViewComponentInstance::onAreaChange(ArkUIArea newArea) {
   auto oldPadding = m_state->getData().padding;
   /**
    * SafeAreaView's paddingTop behavior:
-   * - Gradually reduces as SafeAreaView moves downward from screen top
-   * - Drops to 0 once SafeAreaView exits top safe area completely
+   * - Gradually reduces as SafeAreaView moves downward from screen top.
+   * - Drops to 0 once SafeAreaView exits top safe area completely.
+   * - Explicitly set to 0 when positionY >= m_safeAreaInsets.top.
    */
-  auto maybeTop = m_safeAreaInsets.top - pageY;
-  auto maybeLeft = m_safeAreaInsets.left - pageX;
+  auto maybeTop =
+      positionY < m_safeAreaInsets.top ? m_safeAreaInsets.top - pageY : 0;
+  auto maybeLeft =
+      positionX < m_safeAreaInsets.left ? m_safeAreaInsets.left - pageX : 0;
   padding.top = maybeTop > m_safeAreaInsets.top ? m_safeAreaInsets.top
       : maybeTop > 0                            ? maybeTop
                                                 : 0;
