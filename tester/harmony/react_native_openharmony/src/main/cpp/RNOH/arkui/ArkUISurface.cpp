@@ -265,6 +265,4 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
   m_threadGuard.assertThread();
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
-
-std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() { return m_touchEventHandler; };
 } // namespace rnoh
