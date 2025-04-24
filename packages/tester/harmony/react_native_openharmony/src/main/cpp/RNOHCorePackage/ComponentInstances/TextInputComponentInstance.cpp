@@ -253,6 +253,29 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setTextAlign(props->textAttributes.alignment);
     }
   }
+  if (!m_props ||
+      props->textAttributes.textAlignVertical !=
+          m_props->textAttributes.textAlignVertical) {
+    ArkUI_Alignment alignmentVertical;
+    if (props->textAttributes.textAlignVertical ==
+        facebook::react::TextAlignmentVertical::Top) {
+      alignmentVertical = ARKUI_ALIGNMENT_TOP;
+    } else if (
+        props->textAttributes.textAlignVertical ==
+        facebook::react::TextAlignmentVertical::Center) {
+      alignmentVertical = ARKUI_ALIGNMENT_CENTER;
+    } else if (
+        props->textAttributes.textAlignVertical ==
+        facebook::react::TextAlignmentVertical::Bottom) {
+      alignmentVertical = ARKUI_ALIGNMENT_BOTTOM;
+    } else if (
+        props->textAttributes.textAlignVertical ==
+        facebook::react::TextAlignmentVertical::Auto) {
+      alignmentVertical = ARKUI_ALIGNMENT_CENTER;
+    }
+    m_textInputNode.setAlignment(alignmentVertical);
+    m_textAreaNode.setAlignment(alignmentVertical);
+  }
   if (*(props->cursorColor) != *(m_props->cursorColor)) {
     if (props->cursorColor) {
       m_textAreaNode.setCaretColor(props->cursorColor);
