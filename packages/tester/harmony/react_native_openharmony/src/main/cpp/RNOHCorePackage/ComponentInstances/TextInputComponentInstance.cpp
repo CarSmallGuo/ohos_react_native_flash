@@ -301,10 +301,10 @@ void TextInputComponentInstance::onPropsChanged(
   m_textAreaNode.setId(getIdFromProps(props));
   m_textInputNode.setId(getIdFromProps(props));
 
-  if (!m_props || props->autoFocus != m_props->autoFocus) {
-    if (m_multiline == true) {
+  if (props->autoFocus != m_props->autoFocus) {
+    if (m_multiline) {
       m_textAreaNode.setAutoFocus(props->autoFocus);
-    } else if (m_multiline == false) {
+    } else {
       m_textInputNode.setAutoFocus(props->autoFocus);
     }
   }

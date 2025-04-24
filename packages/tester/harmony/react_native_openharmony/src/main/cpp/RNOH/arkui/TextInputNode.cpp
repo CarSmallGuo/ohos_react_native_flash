@@ -89,7 +89,7 @@ void TextInputNode::onNodeEvent(
       m_textInputNodeDelegate->onContentSizeChange(this, width, height);
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_APPEAR) {
-    if (m_autoFocus == true) {
+    if (m_autoFocus) {
       ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(1)};
       ArkUI_AttributeItem item = {&value, 1};
       maybeThrow(NativeNodeApi::getInstance()->setAttribute(
@@ -476,4 +476,10 @@ bool TextInputNode::getTextFocusStatus() {
       .i32;
 }
 
+bool TextInputNode::isFocus() {
+  return NativeNodeApi::getInstance()
+      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
+      ->value[0]
+      .i32;
+}
 } // namespace rnoh

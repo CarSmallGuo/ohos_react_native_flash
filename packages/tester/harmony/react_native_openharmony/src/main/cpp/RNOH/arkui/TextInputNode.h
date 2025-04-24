@@ -195,8 +195,14 @@ class TextInputNode : public TextInputNodeBase {
   void setPasswordRules(const std::string rules);
 
   void setAutoFocus(bool const &autoFocus);
-
+  /**
+   * @Deprecated: use isFocused.
+   * Deprecated since the name is not matching behavior.
+   * Status should normally be enum instead of bool. 
+   */
   bool getTextFocusStatus();
+
+  bool isFocused();
 
   std::string getTextContent() override;
 
