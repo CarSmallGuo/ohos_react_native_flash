@@ -14,7 +14,7 @@ type AlertOptions = {
   message?: string
   primaryButton?: string
   secondaryButton?: string
-  tertiaryButtons?: string
+  tertiaryButton?: string
   cancelable: boolean
 }
 
