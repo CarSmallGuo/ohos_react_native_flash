@@ -20,6 +20,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
     using AttributedString = facebook::react::AttributedString;
     using ParagraphAttributes = facebook::react::ParagraphAttributes;
     using LayoutConstraints = facebook::react::LayoutConstraints;
+    using LinesMeasurements = facebook::react::LinesMeasurements;
 
    public:
     StyledStringWrapper styledString;
@@ -27,6 +28,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
     AttributedString attributedString;
     ParagraphAttributes paragraphAttributes;
     LayoutConstraints layoutConstraints;
+    LinesMeasurements linesMeasurements;
   };
 
   TextMeasurer(
@@ -64,6 +66,13 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   StyledStringWrapper createStyledString(
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes) const;
+
+  facebook::react::LinesMeasurements getLinesMeasurements(
+      ArkUITypography const& arkUITypography,
+      std::string const& textContent) const;
+
+  std::string getTextContent(
+      facebook::react::AttributedString const& attributedString) const;
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
