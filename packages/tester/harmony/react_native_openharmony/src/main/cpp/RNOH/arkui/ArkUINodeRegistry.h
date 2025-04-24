@@ -17,6 +17,10 @@ class ArkUINode;
 
 using EventArgs = ArkUI_NumberValue[MAX_COMPONENT_EVENT_ARG_NUM];
 
+/**
+ * @deprecated Do not use it.
+ * Use UIInputEventHandler instead.
+ */
 class TouchEventHandler {
  public:
   virtual void onTouchEvent(ArkUI_UIInputEvent* event) = 0;
@@ -26,7 +30,7 @@ class TouchEventHandler {
 /**
  * @deprecated Do not use it.
  * For NODE_TOUCH_EVENT, please use UIInputEventHandler.
- * For other, implement the corresponding logic in onNodeEvent.
+ * For other, implement the corresponding logic in ArkUINode::onNodeEvent.
  */
 class ArkUINodeRegistry {
   static std::unique_ptr<ArkUINodeRegistry> instance;
