@@ -255,23 +255,8 @@ void TextInputComponentInstance::onPropsChanged(
   }
   if (props->textAttributes.textAlignVertical !=
       m_props->textAttributes.textAlignVertical) {
-    ArkUI_Alignment alignmentVertical;
-    if (props->textAttributes.textAlignVertical ==
-        facebook::react::TextAlignmentVertical::Top) {
-      alignmentVertical = ARKUI_ALIGNMENT_TOP;
-    } else if (
-        props->textAttributes.textAlignVertical ==
-        facebook::react::TextAlignmentVertical::Center) {
-      alignmentVertical = ARKUI_ALIGNMENT_CENTER;
-    } else if (
-        props->textAttributes.textAlignVertical ==
-        facebook::react::TextAlignmentVertical::Bottom) {
-      alignmentVertical = ARKUI_ALIGNMENT_BOTTOM;
-    } else if (
-        props->textAttributes.textAlignVertical ==
-        facebook::react::TextAlignmentVertical::Auto) {
-      alignmentVertical = ARKUI_ALIGNMENT_CENTER;
-    }
+    ArkUI_Alignment alignmentVertical = AlignmentMapping[static_cast<int>(
+        props->textAttributes.textAlignVertical.value())];
     m_textInputNode.setAlignment(alignmentVertical);
     m_textAreaNode.setAlignment(alignmentVertical);
   }
