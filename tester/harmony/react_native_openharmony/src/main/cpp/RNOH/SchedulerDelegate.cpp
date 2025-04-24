@@ -8,6 +8,11 @@
 #include "SchedulerDelegate.h"
 #include <react/renderer/debug/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
+#include <react/renderer/components/text/BaseTextShadowNode.cpp>
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/RawTextShadowNode.h>
+#include <react/renderer/components/text/TextShadowNode.h>
+#include <react/renderer/core/TraitCast.h>
 
 
 namespace rnoh {
@@ -131,10 +136,23 @@ void SchedulerDelegate::logTransactionTelemetryMarkers(
 }
 
 void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
-    SurfaceId /*surfaceId*/,
+    SurfaceId surfaceId,
     const ShadowNode& shadowNode) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
+  if (std::string(shadowNode.getComponentName()) == ParagraphComponentName) {
+    auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&shadowNode);
+    performOnMainThread([
+        weakTextMeasurer = m_weakTextMeasurer,
+        surfaceId = surfaceId,
+        tag = shadowNode.getTag(),
+        concreteProps = paragraphShadowNode->getConcreteProps()]
+          (MountingManager::Shared const& mountingManager) {
+      if (auto textMeasurer = weakTextMeasurer.lock()) {
+        textMeasurer->createParagraphContentPreliminarily(surfaceId, tag, concreteProps);
+      }
+    });
+  }
   auto preallocationRequestQueue = m_weakPreallocationRequestQueue.lock();
   if (preallocationRequestQueue == nullptr) {
     return;
@@ -144,6 +162,35 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
           shadowNode.getTag(),
           shadowNode.getComponentHandle(),
           shadowNode.getComponentName()});
+}
+
+void SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode) {
+  facebook::react::SystraceSection s(
+      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending");
+
+  if (std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
+    auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&parentShadowNode);
+    // BaseTextShadowNode::buildAttributedString
+
+    // RawShadowNode
+    if (std::string(childShadowNode.getComponentName()) == RawTextComponentName) {
+      auto rawTextShadowNode =
+        traitCast<RawTextShadowNode const *>(&childShadowNode);
+      performOnMainThread([
+          weakTextMeasurer = m_weakTextMeasurer,
+          surfaceId = parentShadowNode.getSurfaceId(),
+          parentTag = parentShadowNode.getTag(),
+          paragraphShadowView = shadowViewFromShadowNode(*paragraphShadowNode),
+          rawTextProps = rawTextShadowNode->getConcreteProps()]
+            (MountingManager::Shared const& mountingManager) {
+        if (auto textMeasurer = weakTextMeasurer.lock()) {
+          textMeasurer->appendFragmentPreliminarily(surfaceId, parentTag, paragraphShadowView, rawTextProps);
+        }
+      });
+    }
+  }
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(

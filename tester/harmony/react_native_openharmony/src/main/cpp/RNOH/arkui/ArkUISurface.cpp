@@ -270,5 +270,10 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
 }
 
+Surface::LayoutConstraints ArkUISurface::getLayoutConstraints() {
+  m_threadGuard.assertThread();
+  return Surface::LayoutConstraints::from(m_surfaceHandler.getLayoutConstraints());
+}
+
 std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() { return m_touchEventHandler; };
 } // namespace rnoh

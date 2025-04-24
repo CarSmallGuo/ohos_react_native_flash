@@ -91,6 +91,9 @@ class Scheduler final : public UIManagerDelegate {
       MountingCoordinator::Shared mountingCoordinator,
       bool mountSynchronously) override;
   void uiManagerDidCreateShadowNode(const ShadowNode &shadowNode) override;
+  void uiManagerDidAppendChildNode(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode) override;
   void uiManagerDidDispatchCommand(
       const ShadowNode::Shared &shadowNode,
       std::string const &commandName,

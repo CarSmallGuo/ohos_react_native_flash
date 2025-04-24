@@ -10,6 +10,7 @@
 #include <react/renderer/scheduler/SchedulerDelegate.h>
 #include <react/utils/Telemetry.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
+#include "RNOH/TextMeasurer.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 
@@ -34,14 +35,23 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       MountingManager::Shared mountingManager,
       TaskExecutor::Shared taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak
-          weakPreallocationRequestQueue)
+          weakPreallocationRequestQueue,
+      TextMeasurer::Weak
+          weakTextMeasurer
+    )
       : m_mountingManager(mountingManager), m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
-            std::move(weakPreallocationRequestQueue)){};
+            std::move(weakPreallocationRequestQueue)),
+        m_weakTextMeasurer(
+            std::move(weakTextMeasurer)) {};
     
   void schedulerDidRequestPreliminaryViewAllocation(
       SurfaceId /*surfaceId*/,
       const ShadowNode& shadowView) override;
+
+  void schedulerDidRequestPreliminaryFragmentAppending(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode) override;
 
   void schedulerDidFinishTransaction(
       MountingCoordinator::Shared mountingCoordinator) override;
@@ -80,6 +90,8 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
+  TextMeasurer::Weak
+      m_weakTextMeasurer;
 };
 
 }; // namespace rnoh

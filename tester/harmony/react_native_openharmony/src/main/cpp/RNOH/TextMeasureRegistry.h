@@ -15,10 +15,12 @@
 #define HARMONY_TEXTMEASUREREGISTRY_H
 
 #include <map>
+#include "ArkUITypography.h"
 #include "RNOH/ArkUITypography.h"
 #include <react/renderer/textlayoutmanager/TextMeasureCache.h>
 #include <arkui/styled_string.h>
 #include <mutex>
+#include <react/renderer/components/text/BaseTextShadowNode.h>
 
 struct TextMeasureInfo {
   TextMeasureInfo();
@@ -32,6 +34,15 @@ struct TextMeasureInfo {
 
 class TextMeasureRegistry {
 public:
+  class PreliminaryState final {
+   public:
+    facebook::react::AttributedString attributedString;
+    facebook::react::ParagraphAttributes paragraphAttributes;
+    facebook::react::BaseTextShadowNode::Attachment attachments;
+    facebook::react::TextAttributes textAttributes;
+    rnoh::UniqueTypographyStyle typographyStyle;
+    std::optional<rnoh::ArkUITypographyBuilder> maybeBuilder;
+  };
   static TextMeasureRegistry& getTextMeasureRegistry();
   void setTextMeasureInfo(const std::string& key, std::shared_ptr<TextMeasureInfo> textMeasureInfo, facebook::react::TextMeasureCacheKey& cacheKey);
   ArkUI_StyledString* getTextStyledString(const std::string& key);
@@ -40,7 +51,12 @@ public:
   std::optional<std::shared_ptr<TextMeasureInfo>> getTextMeasureInfo(
     const facebook::react::TextMeasureCacheKey& cacheKey, float scale);
 
+  void setPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag, PreliminaryState&& state);
+  std::optional<PreliminaryState> extractPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag);
  private:
+  using Key = std::string;
+  
+  inline Key toKey(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag);
 
   std::unordered_map<std::string, facebook::react::TextMeasureCacheKey> m_keyToCacheKey; // saved which cacheKey using by key
 
@@ -49,6 +65,8 @@ public:
   mutable folly::EvictingCacheMap<facebook::react::TextMeasureCacheKey, std::shared_ptr<TextMeasureInfo>>
     m_textMeasureInfoCache{facebook::react::kSimpleThreadSafeCacheSizeCap}; // cached all measure result
   std::mutex m_mutex;
+
+  std::unordered_map<Key, PreliminaryState> m_preliminaryStates; // saved which measureInfo using by key
 };
 
 

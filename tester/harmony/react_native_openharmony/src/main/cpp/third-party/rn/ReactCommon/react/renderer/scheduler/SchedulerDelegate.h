@@ -35,6 +35,13 @@ class SchedulerDelegate {
       SurfaceId surfaceId,
       const ShadowNode &shadowView) = 0;
 
+  /*
+   * Called right after a new child ShadowNode was appended.
+   */
+  virtual void schedulerDidRequestPreliminaryFragmentAppending(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode) = 0;
+
   virtual void schedulerDidDispatchCommand(
       const ShadowView &shadowView,
       std::string const &commandName,

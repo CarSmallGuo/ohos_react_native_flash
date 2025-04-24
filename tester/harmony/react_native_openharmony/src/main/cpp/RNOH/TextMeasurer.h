@@ -8,12 +8,15 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <react/renderer/components/text/ParagraphProps.h>
+#include <react/renderer/components/text/RawTextProps.h>
 #include <native_drawing/drawing_font_collection.h>
 #include <native_drawing/drawing_text_typography.h>
 #include <string>
 #include "ArkUITypography.h"
 #include <rawfile/raw_file_manager.h>
 #include "RNOH/FeatureFlagRegistry.h"
+#include "RNOH/RNInstance.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "napi/native_api.h"
 #include "TextMeasureRegistry.h"
@@ -22,6 +25,7 @@ namespace rnoh {
 
 class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
  public:
+  using Weak = std::weak_ptr<TextMeasurer>;
   TextMeasurer(
       napi_env env,
       napi_ref measureTextFnRef,
@@ -66,12 +70,24 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
   SharedFontCollection getFontCollection();
   std::string getDefaultFontFamilyName();
 
+  void setDelegate(RNInstance::Weak weakInstance);
+
+  void createParagraphContentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const facebook::react::ParagraphProps &);
+  void appendFragmentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const facebook::react::ShadowView &, const facebook::react::RawTextProps &);
+
  private:
   
   std::pair<ArkUITypographyBuilder, ArkUITypography> findFitFontSize(int maxFontSize,
     facebook::react::AttributedString& attributedString,
     facebook::react::ParagraphAttributes& paragraphAttributes,
     facebook::react::LayoutConstraints& layoutConstraints);
+  
+  UniqueTypographyStyle buildTypographyStyle(
+      facebook::react::ParagraphAttributes const& paragraphAttributes);
+  
+  void updateTypographyStyle(
+      UniqueTypographyStyle const& typographyStyle,
+      facebook::react::TextAttributes const& textAttributes);
   
   std::string stringCapitalize(const std::string& strInput);
   void textCaseTransform(std::string& textContent, facebook::react::TextTransform type);
@@ -80,6 +96,7 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
   
   napi_env m_env;
   napi_ref m_measureTextFnRef;
+  RNInstance::Weak m_weakInstance;
   std::shared_ptr<TaskExecutor> m_taskExecutor;
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   int32_t getOHDrawingTextAlign(

@@ -16,6 +16,8 @@
 #include "RNOH/ArkUITypography.h"
 #include "RNOHCorePackage/ComponentInstances/TextConversions.h"
 #include "RNOHCorePackage/TurboModules/DeviceInfoTurboModule.h"
+#include <react/renderer/components/text/BaseTextShadowNode.h>
+#include <react/renderer/debug/SystraceSection.h>
 
 namespace rnoh {
 
@@ -23,6 +25,11 @@ using TextMeasurement = facebook::react::TextMeasurement;
 using AttributedString = facebook::react::AttributedString;
 using ParagraphAttributes = facebook::react::ParagraphAttributes;
 using LayoutConstraints = facebook::react::LayoutConstraints;
+using TextAttributes = facebook::react::TextAttributes;
+using LayoutDirection = facebook::react::LayoutDirection;
+using SurfaceId = facebook::react::SurfaceId;
+using Tag = facebook::react::Tag;
+using Attachments = facebook::react::BaseTextShadowNode::Attachment;
 
 TextMeasurement TextMeasurer::measure(
     AttributedString attributedString,
@@ -79,13 +86,6 @@ TextMeasurement TextMeasurer::measure(
       auto typography = typographyBuilder.build();
       auto height = typography.getHeight();
       auto longestLineWidth = typography.getLongestLineWidth();
-      if (longestLineWidth < layoutConstraints.maximumSize.width) {
-          layoutConstraints.maximumSize.width = longestLineWidth;
-          typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-          typography = typographyBuilder.build();
-          height = typography.getHeight();
-          longestLineWidth = typography.getLongestLineWidth();
-      }
       auto attachments = typography.getAttachments();
       if (!attributedString.getFragments().empty()) {
         std::string key = std::to_string(m_rnInstanceId) + "_" + 
@@ -240,10 +240,8 @@ void TextMeasurer::dealTextCase(
     }
 }
 
-ArkUITypographyBuilder TextMeasurer::measureTypography(
-    AttributedString const& attributedString,
-    ParagraphAttributes const& paragraphAttributes,
-    LayoutConstraints const& layoutConstraints) {
+UniqueTypographyStyle TextMeasurer::buildTypographyStyle(
+    facebook::react::ParagraphAttributes const& paragraphAttributes) {
   UniqueTypographyStyle typographyStyle(
       OH_Drawing_CreateTypographyStyle(), OH_Drawing_DestroyTypographyStyle);
 
@@ -273,14 +271,38 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
   } else if (paragraphAttributes.writingDirection == facebook::react::WritingDirection::RightToLeft) {
     OH_Drawing_SetTypographyTextDirection(typographyStyle.get(), TEXT_DIRECTION_RTL);
   }
-  
-  if (!attributedString.getFragments().empty()) {
-    auto textAlign =
-        attributedString.getFragments()[0].textAttributes.alignment;
-    if (textAlign.has_value()) {
-      OH_Drawing_SetTypographyTextAlign(
-          typographyStyle.get(), getOHDrawingTextAlign(textAlign.value()));
+  return typographyStyle;
+}
+
+void TextMeasurer::updateTypographyStyle(
+      UniqueTypographyStyle const& typographyStyle,
+      TextAttributes const& textAttributes) {
+  auto textAlign =
+      textAttributes.alignment;
+  if (textAlign.has_value()) {
+    OH_Drawing_SetTypographyTextAlign(
+        typographyStyle.get(), getOHDrawingTextAlign(textAlign.value()));
+  }
+}
+
+ArkUITypographyBuilder TextMeasurer::measureTypography(
+    AttributedString const& attributedString,
+    ParagraphAttributes const& paragraphAttributes,
+    LayoutConstraints const& layoutConstraints) {
+  auto maybeState = TextMeasureRegistry::getTextMeasureRegistry().extractPreliminaryState(
+    m_rnInstanceId,
+    attributedString.getFragments()[0].parentShadowView.surfaceId,
+    attributedString.getFragments()[0].parentShadowView.tag);
+  if (maybeState.has_value()) {
+    auto state = std::move(maybeState.value());
+    if (state.maybeBuilder.has_value()) {
+      state.maybeBuilder.value().setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
+      return std::move(state.maybeBuilder.value());
     }
+  }
+  auto typographyStyle = buildTypographyStyle(paragraphAttributes);
+  if (!attributedString.getFragments().empty()) {
+    updateTypographyStyle(typographyStyle, attributedString.getFragments()[0].textAttributes);
   }
   ArkUITypographyBuilder typographyBuilder(
       typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
@@ -580,6 +602,79 @@ SharedFontCollection TextMeasurer::getFontCollection() {
 std::string TextMeasurer::getDefaultFontFamilyName() {
   auto lock = std::lock_guard(m_defaultFontFamilyNameMtx);
   return m_defaultFontFamilyName;
+}
+
+void TextMeasurer::setDelegate(RNInstance::Weak weakInstance) {
+  m_weakInstance = weakInstance;
+}
+
+void TextMeasurer::createParagraphContentPreliminarily(SurfaceId surfaceId, Tag tag, const facebook::react::ParagraphProps & paragraphProps) {
+  ArkUISurface::LayoutContext layoutContext;
+  ArkUISurface::LayoutConstraints layoutConstraints;
+  if (auto instance = m_weakInstance.lock()) {
+    auto maybeSurface = instance->getSurfaceByRootTag(surfaceId);
+    if (maybeSurface.has_value()) {
+      if (auto surface = maybeSurface.value().lock()) {
+        layoutContext = surface->getLayoutContext();
+        layoutConstraints = surface->getLayoutConstraints();
+      }
+    }
+  }
+
+  //ParagraphShadowNode::getContent
+  auto textAttributes = TextAttributes::defaultTextAttributes();
+  textAttributes.fontSizeMultiplier = layoutContext.fontSizeMultiplier;
+  textAttributes.apply(paragraphProps.textAttributes);
+  textAttributes.layoutDirection =
+      layoutConstraints.layoutDirection == LayoutDirection::RightToLeft // Can't read YGNode, use surface direction instead
+      ? LayoutDirection::RightToLeft
+      : LayoutDirection::LeftToRight;
+  auto attributedString = AttributedString{};
+  auto attachments = Attachments{};
+  auto paragraphAttributes = paragraphProps.paragraphAttributes;
+  auto typographyStyle = buildTypographyStyle(paragraphAttributes);
+  TextMeasureRegistry::getTextMeasureRegistry().setPreliminaryState(
+    m_rnInstanceId,
+    surfaceId,
+    tag,
+    {attributedString, paragraphAttributes, attachments, textAttributes, std::move(typographyStyle), std::nullopt});
+}
+
+void TextMeasurer::appendFragmentPreliminarily(SurfaceId surfaceId, Tag parentTag, const facebook::react::ShadowView & paragraphShadowView, const facebook::react::RawTextProps & rawTextProps) {
+  auto maybeState = TextMeasureRegistry::getTextMeasureRegistry().extractPreliminaryState(
+    m_rnInstanceId,
+    surfaceId,
+    parentTag);
+
+  if (maybeState.has_value()) {
+    auto state = std::move(maybeState.value());
+
+    // finish paragraphAttributes mesure before first fragment
+    if (!state.maybeBuilder.has_value()) {
+      updateTypographyStyle(state.typographyStyle, state.textAttributes);
+      state.maybeBuilder = ArkUITypographyBuilder(
+          state.typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
+    }
+
+    auto fragment = AttributedString::Fragment{};
+    fragment.string = rawTextProps.text;
+    fragment.textAttributes = state.textAttributes;
+
+    // Storing a retaining pointer to `ParagraphShadowNode` inside
+    // `attributedString` causes a retain cycle (besides that fact that we
+    // don't need it at all). Storing a `ShadowView` instance instead of
+    // `ShadowNode` should properly fix this problem.
+    fragment.parentShadowView = paragraphShadowView;
+    state.attributedString.appendFragment(fragment);
+
+    state.maybeBuilder.value().addFragment(fragment);
+
+    TextMeasureRegistry::getTextMeasureRegistry().setPreliminaryState(
+      m_rnInstanceId,
+      surfaceId,
+      parentTag,
+      std::move(state));
+  }
 }
 
 } // namespace rnoh

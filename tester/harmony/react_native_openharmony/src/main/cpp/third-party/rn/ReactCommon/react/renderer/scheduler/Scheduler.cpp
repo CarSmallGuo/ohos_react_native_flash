@@ -341,6 +341,14 @@ void Scheduler::uiManagerDidCreateShadowNode(const ShadowNode &shadowNode) {
   }
 }
 
+void Scheduler::uiManagerDidAppendChildNode(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode) {
+  if (delegate_ != nullptr) {
+    delegate_->schedulerDidRequestPreliminaryFragmentAppending(parentShadowNode, childShadowNode);
+  }
+}
+
 void Scheduler::uiManagerDidDispatchCommand(
     const ShadowNode::Shared &shadowNode,
     std::string const &commandName,

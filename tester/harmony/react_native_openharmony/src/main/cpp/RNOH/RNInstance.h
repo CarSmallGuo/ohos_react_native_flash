@@ -45,15 +45,43 @@ class Surface {
      * @internal
      */
     static LayoutContext from(facebook::react::LayoutContext layoutContext) {
-      return {.viewportOffset = layoutContext.viewportOffset};
+      return {
+                .viewportOffset = layoutContext.viewportOffset,
+                .fontSizeMultiplier = layoutContext.fontSizeMultiplier,
+      };
     }
 
     facebook::react::Point viewportOffset{};
+    facebook::react::Float fontSizeMultiplier{1.0};
+  };
+
+  /**
+   * @api
+   */
+  struct LayoutConstraints {
+    /**
+     * @internal
+     */
+    static LayoutConstraints from(facebook::react::LayoutConstraints layoutConstraints) {
+      return {
+                .minimumSize = layoutConstraints.minimumSize,
+                .maximumSize = layoutConstraints.maximumSize,
+                .layoutDirection = layoutConstraints.layoutDirection,
+      };
+    }
+
+    facebook::react::Size minimumSize{0, 0};
+    facebook::react::Size maximumSize{
+        std::numeric_limits<facebook::react::Float>::infinity(),
+        std::numeric_limits<facebook::react::Float>::infinity()};
+    facebook::react::LayoutDirection layoutDirection{facebook::react::LayoutDirection::Undefined};
   };
 
   using Weak = std::weak_ptr<Surface>;
 
   virtual LayoutContext getLayoutContext() = 0;
+
+  virtual LayoutConstraints getLayoutConstraints() = 0;
   
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() = 0;
 };

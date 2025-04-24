@@ -44,6 +44,7 @@
 #include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/arkui/ArkUISurface.h"
 #include "RNOH/arkui/NodeContentHandle.h"
+#include "TextMeasurer.h"
 
 namespace rnoh {
 using MutationsListener = std::function<void(
@@ -99,6 +100,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
         m_arkTSMessageHandlers(std::move(arkTSMessageHandlers)),
         m_componentInstancePreallocationRequestQueue(
             std::move(componentInstancePreallocationRequestQueue)) {
+        m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
+              "textLayoutManagerDelegate")->setDelegate(weak_from_this());
         }
 
  ~RNInstanceCAPI() noexcept override;

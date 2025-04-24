@@ -68,3 +68,21 @@ void TextMeasureRegistry::eraseTextMeasureInfo(const std::string& key) {
     m_keyToCacheKey.erase(key);
   }
 }
+
+inline TextMeasureRegistry::Key TextMeasureRegistry::toKey(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag) {
+  return std::to_string(instanceId) + "_" + 
+         std::to_string(tag) + "_" + 
+         std::to_string(surfaceId);
+}
+
+void TextMeasureRegistry::setPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag, PreliminaryState&& state) {
+  m_preliminaryStates.insert_or_assign(toKey(instanceId, surfaceId, tag), std::forward<PreliminaryState>(state));
+}
+
+std::optional<TextMeasureRegistry::PreliminaryState> TextMeasureRegistry::extractPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag) {
+  auto node = m_preliminaryStates.extract(toKey(instanceId, surfaceId, tag));
+  if (node.empty()) {
+    return std::nullopt;
+  }
+  return std::move(node.mapped());
+}
