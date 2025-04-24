@@ -111,8 +111,15 @@ export class ResourceJSBundleProvider extends JSBundleProvider {
   async getBundle(
     onProgress?: (progress: number) => void, 
     onProviderSwitch?: (currentProvider: JSBundleProvider) => void
-  ): Promise<RawFileJSBundle> {
+  ): Promise<RawFileJSBundle|ArrayBuffer> {
     try {
+      const rnohCoreContext: RNOHCoreContext = AppStorage.get("RNOHCoreContext");
+      const rnResourceManager = rnohCoreContext.uiAbilityContext.resourceManager;
+      if (this.resourceManager != rnResourceManager) {
+        const bundleFileContent = await this.resourceManager.getRawFileContent(this.path);
+        const bundle = bundleFileContent.buffer;
+        return bundle;
+      } else {
         // We check for the file descriptor here because there isn't a dedicated
         // way to check if a rawfile exists apart from opening it or getting its
         // descriptor
@@ -125,6 +132,7 @@ export class ResourceJSBundleProvider extends JSBundleProvider {
         else {
             throw new Error("The rawfile descriptor can't be opened.");
         }
+      }
     } catch (err) {
         throw new JSBundleProviderError({
             whatHappened : `Couldn't access JSBundle in ${this.path}`,
