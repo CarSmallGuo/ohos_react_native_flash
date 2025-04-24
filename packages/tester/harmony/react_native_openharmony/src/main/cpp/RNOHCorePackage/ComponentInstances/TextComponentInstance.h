@@ -25,7 +25,7 @@ class TextComponentInstance
   bool m_touchTargetChildrenNeedUpdate = false;
   std::optional<TextMeasurer::TextStorage> m_textStorage = std::nullopt;
   std::string m_textContent = "";
-  facebook::react::LinesMeasurements m_linesMeasurements;  
+  facebook::react::LinesMeasurements m_linesMeasurements;
 
  public:
   TextComponentInstance(Context context);
