@@ -25,8 +25,10 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
       ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {}
 
-void TextInputComponentInstance::onChange(std::string text) {
-  m_content = std::move(text);
+void TextInputComponentInstance::onChange(
+    ArkUINode* node,
+    const std::string& text) {
+  m_content = text;
   m_nativeEventCount++;
   if (m_eventEmitter) {
     m_eventEmitter->onChange(getTextInputMetrics());
@@ -35,13 +37,13 @@ void TextInputComponentInstance::onChange(std::string text) {
   m_valueChanged = content != m_content;
 }
 
-void TextInputComponentInstance::onSubmit() {
+void TextInputComponentInstance::onSubmit(ArkUINode* node) {
   if (m_eventEmitter) {
     m_eventEmitter->onSubmitEditing(getTextInputMetrics());
   }
 }
 
-void TextInputComponentInstance::onBlur() {
+void TextInputComponentInstance::onBlur(ArkUINode* node) {
   this->m_focused = false;
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
@@ -59,7 +61,7 @@ void TextInputComponentInstance::onBlur() {
   }
 }
 
-void TextInputComponentInstance::onFocus() {
+void TextInputComponentInstance::onFocus(ArkUINode* node) {
   this->m_focused = true;
   if (this->m_clearTextOnFocus) {
     m_textAreaNode.setTextContent("");
@@ -83,11 +85,12 @@ void TextInputComponentInstance::onFocus() {
   }
 }
 
-void TextInputComponentInstance::onPasteOrCut() {
+void TextInputComponentInstance::onPasteOrCut(ArkUINode* node) {
   m_textWasPastedOrCut = true;
 }
 
 void TextInputComponentInstance::onTextSelectionChange(
+    ArkUINode* node,
     int32_t location,
     int32_t length) {
   if (m_textWasPastedOrCut) {
@@ -123,16 +126,20 @@ void TextInputComponentInstance::onTextSelectionChange(
 }
 
 void TextInputComponentInstance::onContentSizeChange(
+    ArkUINode* node,
     float width,
     float height) {
-  m_contentSizeWidth = width;
-  m_contentSizeHeight = height;
-  if (m_eventEmitter) {
-    m_eventEmitter->onContentSizeChange(getTextInputMetrics());
+  bool calledByTextArea = (dynamic_cast<TextAreaNode*>(node) != nullptr);
+  if (calledByTextArea == m_multiline) {
+    m_contentSizeWidth = width;
+    m_contentSizeHeight = height;
+    if (m_eventEmitter) {
+      m_eventEmitter->onContentSizeChange(getTextInputMetrics());
+    }
   }
 }
 
-void TextInputComponentInstance::onContentScroll() {
+void TextInputComponentInstance::onContentScroll(ArkUINode* node) {
   if (m_eventEmitter) {
     m_eventEmitter->onScroll(getTextInputMetrics());
   }
@@ -215,8 +222,8 @@ void TextInputComponentInstance::onPropsChanged(
     auto fontSizeScale =
         this->m_deps->displayMetricsManager->getDisplayMetrics()
             .windowPhysicalPixels.fontScale;
-    m_textAreaNode.setFont(props->textAttributes, fontSizeScale);
-    m_textInputNode.setFont(props->textAttributes, fontSizeScale);
+    m_textAreaNode.setFont(props->getEffectiveTextAttributes(fontSizeScale));
+    m_textInputNode.setFont(props->getEffectiveTextAttributes(fontSizeScale));
   }
   if (!m_props ||
       props->textAttributes.lineHeight != m_props->textAttributes.lineHeight) {
@@ -225,9 +232,9 @@ void TextInputComponentInstance::onPropsChanged(
           this->m_deps->displayMetricsManager->getDisplayMetrics()
               .windowPhysicalPixels.fontScale;
       m_textAreaNode.setTextInputLineHeight(
-          props->textAttributes, fontSizeScale);
+          props->getEffectiveTextAttributes(fontSizeScale));
       m_textInputNode.setTextInputLineHeight(
-          props->textAttributes, fontSizeScale);
+          props->getEffectiveTextAttributes(fontSizeScale));
     }
   }
   if (*(props->backgroundColor) != *(m_props->backgroundColor)) {
@@ -264,8 +271,11 @@ void TextInputComponentInstance::onPropsChanged(
       ;
     }
   }
-  if (props->maxLength != 0) {
-    if (props->maxLength != m_props->maxLength) {
+  if (!m_props || props->maxLength != m_props->maxLength) {
+    if (!props->maxLength) {
+      m_textAreaNode.resetMaxLength();
+      m_textInputNode.resetMaxLength();
+    } else {
       m_textAreaNode.setMaxLength(props->maxLength);
       m_textInputNode.setMaxLength(props->maxLength);
     }
@@ -372,6 +382,11 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
   }
   if (!m_props ||
+      props->importantForAutofill != m_props->importantForAutofill) {
+    m_textAreaNode.setAutoFill(props->importantForAutofill);
+    m_textInputNode.setAutoFill(props->importantForAutofill);
+  }
+  if (!m_props ||
       *(props->underlineColorAndroid) != *(m_props->underlineColorAndroid)) {
     m_textInputNode.setUnderlineColor(props->underlineColorAndroid);
     m_textAreaNode.setUnderlineColor(props->underlineColorAndroid);
@@ -400,22 +415,24 @@ void TextInputComponentInstance::onPropsChanged(
     m_textAreaNode.setEnabled(props->traits.editable);
     m_textInputNode.setEnabled(props->traits.editable);
   }
+  if (!m_props ||
+      props->traits.selectTextOnFocus != m_props->traits.selectTextOnFocus) {
+    m_textInputNode.setSelectAll(props->traits.selectTextOnFocus);
+    m_textAreaNode.setSelectAll(props->traits.selectTextOnFocus);
+  }
 }
 
 void TextInputComponentInstance::onLayoutChanged(
     facebook::react::LayoutMetrics const& layoutMetrics) {
   CppComponentInstance::onLayoutChanged(layoutMetrics);
-  if (m_multiline) {
-    m_textAreaNode.setLayoutRect(
-        layoutMetrics.frame.origin,
-        layoutMetrics.frame.size,
-        layoutMetrics.pointScaleFactor);
-  } else {
-    m_textInputNode.setLayoutRect(
-        layoutMetrics.frame.origin,
-        layoutMetrics.frame.size,
-        layoutMetrics.pointScaleFactor);
-  }
+  m_textAreaNode.setLayoutRect(
+      layoutMetrics.frame.origin,
+      layoutMetrics.frame.size,
+      layoutMetrics.pointScaleFactor);
+  m_textInputNode.setLayoutRect(
+      layoutMetrics.frame.origin,
+      layoutMetrics.frame.size,
+      layoutMetrics.pointScaleFactor);
 }
 
 void TextInputComponentInstance::setTextContentAndSelection(
