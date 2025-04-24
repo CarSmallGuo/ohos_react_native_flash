@@ -2,48 +2,48 @@
 
 The Ecosystem Tester verifies that the provided RNOH version does not introduce compile-time errors in projects that use common RNOH libraries. Based on the results of testing, RNOH maintainers can evaluate impact of removing deprecated software elements belonging to the native API.
 
-https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88		
+https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88
 
 NOTE: If you are a library maintainer and the status of your library in the table below is outdated, please create a MR.
 
 | Library name                                                 | Status |
 | ------------------------------------------------------------ | ------ |
-| @react-native-oh-tpl/async-storage                           | ✅      |
+| @react-native-oh-tpl/async-storage                           | ✅     |
 | @react-native-oh-tpl/camera-roll                             |        |
-| @react-native-oh-tpl/clipboard                               | ✅      |
-| @react-native-oh-tpl/blurReleases                            | ✅      |
-| @react-native-oh-tpl/react-native-checkbox                   | ✅      |
-| @react-native-oh-tpl/datetimepicker                          | ✅      |
-| @react-native-oh-tpl/geolocation                             | ✅      |
-| @react-native-oh-tpl/netinfo                                 | ✅      |
+| @react-native-oh-tpl/clipboard                               | ✅     |
+| @react-native-oh-tpl/blurReleases                            | ✅     |
+| @react-native-oh-tpl/react-native-checkbox                   | ✅     |
+| @react-native-oh-tpl/datetimepicker                          | ✅     |
+| @react-native-oh-tpl/geolocation                             | ✅     |
+| @react-native-oh-tpl/netinfo                                 | ✅     |
 | @react-native-oh-tpl/progress-bar-android                    |        |
 | @react-native-oh-tpl/progress-view                           |        |
 | @react-native-oh-tpl/push-notification-ios                   |        |
 | @react-native-oh-tpl/slider                                  |        |
-| @react-native-oh-tpl/toolbar-android                         | ✅      |
-| @react-native-oh-tpl/cookies                                 | ✅      |
-| @react-native-oh-tpl/masked-view                             | ✅      |
+| @react-native-oh-tpl/toolbar-android                         | ✅     |
+| @react-native-oh-tpl/cookies                                 | ✅     |
+| @react-native-oh-tpl/masked-view                             | ✅     |
 | @react-native-oh-tpl/picker                                  |        |
 | @react-native-oh-tpl/segmented-control                       |        |
-| @react-native-oh-tpl/elements                                | ✅      |
-| @react-native-oh-tpl/flash-list                              | ✅      |
-| @react-native-oh-tpl/lottie-react-native                     | ✅      |
+| @react-native-oh-tpl/elements                                | ✅     |
+| @react-native-oh-tpl/flash-list                              | ✅     |
+| @react-native-oh-tpl/lottie-react-native                     | ✅     |
 | @react-native-oh-tpl/react-native-autoheight-webview         |        |
 | @react-native-oh-tpl/react-native-blob-util                  |        |
 | @react-native-oh-tpl/react-native-drag-sort                  |        |
-| @react-native-oh-tpl/react-native-exception-handler          | ✅      |
+| @react-native-oh-tpl/react-native-exception-handler          | ✅     |
 | @react-native-oh-tpl/react-native-fast-image                 |        |
 | @react-native-oh-tpl/react-native-fit-Image                  |        |
 | @react-native-oh-tpl/react-native-fs                         |        |
 | @react-native-oh-tpl/react-native-gesture-handler            |        |
 | @react-native-oh-tpl/react-native-image-editor               |        |
-| @react-native-oh-tpl/react-native-image-picker               | ✅      |
-| react-native-image-viewer                                    | ✅      |
+| @react-native-oh-tpl/react-native-image-picker               | ✅     |
+| react-native-image-viewer                                    | ✅     |
 | @react-native-oh-tpl/react-native-image-viewing              |        |
 | @react-native-oh-tpl/react-native-image-pan-zoom             |        |
 | @react-native-oh-tpl/react-native-intersection-observer      |        |
-| @react-native-oh-tpl/react-native-keyboard-aware-scroll-view | ✅      |
-| @react-native-oh-tpl/react-native-linear-gradient            | ✅      |
+| @react-native-oh-tpl/react-native-keyboard-aware-scroll-view | ✅     |
+| @react-native-oh-tpl/react-native-linear-gradient            | ✅     |
 | @react-native-oh-tpl/react-native-maps                       |        |
 | @react-native-oh-tpl/react-native-markdown-display           |        |
 | @react-native-oh-tpl/react-native-marquee                    |        |
@@ -61,7 +61,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-snap-carousel              |        |
 | @react-native-oh-tpl/react-native-sound                      |        |
 | @react-native-oh-tpl/react-native-stickyheader               |        |
-| @react-native-oh-tpl/react-native-svg                        | ❌      |
+| @react-native-oh-tpl/react-native-svg                        | ❌     |
 | @react-native-oh-tpl/react-native-tab-view                   |        |
 | @react-native-oh-tpl/react-native-text-size                  |        |
 | @react-native-oh-tpl/react-native-transitiongroup            |        |
@@ -148,7 +148,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-iphone-screen-helper       |        |
 | @react-native-oh-tpl/react-native-randombytes                |        |
 | @react-native-oh-tpl/react-native-view-overflow              |        |
-| @react-native-oh-tpl/react-native-image-zoom-viewer          | ✅      |
+| @react-native-oh-tpl/react-native-image-zoom-viewer          | ✅     |
 | @react-native-oh-tpl/audio-toolkit                           |        |
 | @react-native-oh-tpl/react-native-svg-charts                 |        |
 | @react-native-oh-tpl/react-native-file-viewer                |        |
@@ -161,7 +161,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-network-info               |        |
 | @react-native-oh-tpl/react-native-mlkit-ocr                  |        |
 | @react-native-oh-tpl/op-sqlite                               |        |
-| @react-native-oh-library/react-native-keys                   |        |
+| @react-native-oh-library/react-native-keys                   | ❌     |
 | @react-native-oh-tpl/react-native-barcode-builder            |        |
 | @react-native-oh-tpl/react-native-neomorph-shadows           |        |
 | @react-native-oh-tpl/react-native-drax                       |        |
