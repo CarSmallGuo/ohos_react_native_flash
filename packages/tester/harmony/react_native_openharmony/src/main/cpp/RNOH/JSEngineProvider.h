@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#pragma once>
+#pragma once
 #include <react/config/ReactNativeConfig.h>
 #include <react/runtime/JSRuntimeFactory.h>
 
