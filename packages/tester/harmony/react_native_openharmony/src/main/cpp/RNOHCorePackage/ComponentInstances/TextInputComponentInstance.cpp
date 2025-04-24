@@ -253,9 +253,8 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setTextAlign(props->textAttributes.alignment);
     }
   }
-  if (!m_props ||
-      props->textAttributes.textAlignVertical !=
-          m_props->textAttributes.textAlignVertical) {
+  if (props->textAttributes.textAlignVertical !=
+      m_props->textAttributes.textAlignVertical) {
     ArkUI_Alignment alignmentVertical;
     if (props->textAttributes.textAlignVertical ==
         facebook::react::TextAlignmentVertical::Top) {
