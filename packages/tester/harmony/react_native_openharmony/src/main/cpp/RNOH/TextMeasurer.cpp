@@ -106,12 +106,15 @@ TextMeasurer::TextStorage TextMeasurer::createTextStorage(
       styledString.m_fragmentLengths,
       layoutConstraints,
       m_scale);
+  auto textContent = getTextContent(attributedString);
+  auto linesMeasurements = getLinesMeasurements(typography, textContent);
   return TextStorage{
       styledString,
       std::move(typography),
       attributedString,
       paragraphAttributes,
-      layoutConstraints};
+      layoutConstraints,
+      linesMeasurements};
 }
 
 StyledStringWrapper TextMeasurer::createStyledString(
@@ -184,6 +187,40 @@ StyledStringWrapper TextMeasurer::createStyledString(
   return styledStringWrapper;
 }
 
+std::string TextMeasurer::getTextContent(
+    facebook::react::AttributedString const& attributedString) const {
+  std::stringstream ss;
+  for (auto const& fragment : attributedString.getFragments()) {
+    ss << fragment.string;
+  }
+  return ss.str();
+}
+
+facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
+    ArkUITypography const& arkUITypography,
+    std::string const& textContent) const {
+  auto metrics =
+      OH_Drawing_TypographyGetLineMetrics(arkUITypography.m_typography.get());
+  auto size = OH_Drawing_LineMetricsGetSize(metrics);
+  facebook::react::LinesMeasurements lineMetrics;
+  lineMetrics.reserve(size);
+  for (int i = 0; i < size; i++) {
+    OH_Drawing_TypographyGetLineMetricsAt(
+        arkUITypography.m_typography.get(), i, metrics);
+    facebook::react::LineMeasurement measurement(
+        textContent.substr(
+            metrics->startIndex, metrics->endIndex - metrics->startIndex),
+        {{metrics->x, metrics->y}, {metrics->width, metrics->height}},
+        metrics->descender,
+        metrics->capHeight,
+        metrics->ascender,
+        metrics->xHeight);
+    lineMetrics.push_back(std::move(measurement));
+  }
+  OH_Drawing_DestroyLineMetrics(metrics);
+  return lineMetrics;
+}
+
 auto TextMeasurer::findFitFontSize(
     int maxFontSize,
     facebook::react::AttributedString const& attributedString,
@@ -199,6 +236,8 @@ auto TextMeasurer::findFitFontSize(
       finalStyledString.m_fragmentLengths,
       layoutConstraints,
       m_scale);
+  auto textContent = getTextContent(attributedString);
+  auto linesMeasurements = getLinesMeasurements(finalTypography, textContent);
 
   if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
       (paragraphAttributes.maximumNumberOfLines == 0 ||
@@ -208,7 +247,8 @@ auto TextMeasurer::findFitFontSize(
         std::move(finalTypography),
         attributedString,
         paragraphAttributes,
-        layoutConstraints};
+        layoutConstraints,
+        linesMeasurements};
   }
 
   auto fittedAttributedString = attributedString;
@@ -250,12 +290,15 @@ auto TextMeasurer::findFitFontSize(
       maxFontSize = curFontSize - 1;
     }
   }
+  linesMeasurements = getLinesMeasurements(finalTypography, textContent);
   return {
       finalStyledString,
       std::move(finalTypography),
       attributedString,
       paragraphAttributes,
-      layoutConstraints};
+      layoutConstraints,
+      linesMeasurements,
+  };
 }
 
 void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
