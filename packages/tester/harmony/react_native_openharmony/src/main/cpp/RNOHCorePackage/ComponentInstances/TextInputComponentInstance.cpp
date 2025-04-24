@@ -239,21 +239,29 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setBackgroundColor(facebook::react::clearColor());
     }
   }
-  if (props->rawProps.count("textAlignVertical") != 0){
-    std::string rawAlignment = props->rawProps["textAlignVertical"].asString();
-    ArkUI_Alignment aligment;
-    if (rawAlignment == "top"){
-      aligment = ARKUI_ALIGNMENT_TOP;
-    } else if(rawAlignment == "center"){
-      aligment = ARKUI_ALIGNMENT_CENTER;
-    } else if(rawAlignment == "bottom"){
-      aligment = ARKUI_ALIGNMENT_BOTTOM;
-    } else if(rawAlignment == "auto"){
-      aligment = ARKUI_ALIGNMENT_CENTER;
-    }
-    m_textInputNode.setAlignment(aligment);
-    m_textAreaNode.setAlignment(aligment);
+  if (!m_props ||
+    props->textAttributes.textAlignVertical !=
+        m_props->textAttributes.textAlignVertical) {
+  ArkUI_Alignment alignmentVertical;
+  if (props->textAttributes.textAlignVertical ==
+      facebook::react::TextAlignmentVertical::Top) {
+    alignmentVertical = ARKUI_ALIGNMENT_TOP;
+  } else if (
+      props->textAttributes.textAlignVertical ==
+      facebook::react::TextAlignmentVertical::Center) {
+    alignmentVertical = ARKUI_ALIGNMENT_CENTER;
+  } else if (
+      props->textAttributes.textAlignVertical ==
+      facebook::react::TextAlignmentVertical::Bottom) {
+    alignmentVertical = ARKUI_ALIGNMENT_BOTTOM;
+  } else if (
+      props->textAttributes.textAlignVertical ==
+      facebook::react::TextAlignmentVertical::Auto) {
+    alignmentVertical = ARKUI_ALIGNMENT_CENTER;
   }
+  m_textInputNode.setAlignment(alignmentVertical);
+  m_textAreaNode.setAlignment(alignmentVertical);
+}
   if (props->textAttributes.alignment) {
     if (*(props->textAttributes.alignment) !=
         *(m_props->textAttributes.alignment)) {

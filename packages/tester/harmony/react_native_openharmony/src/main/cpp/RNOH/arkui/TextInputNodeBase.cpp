@@ -325,4 +325,13 @@ void TextInputNodeBase::setTextSelection(int32_t start, int32_t end) {
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_TEXT_SELECTION, &item));
 }
+
+void TextInputNodeBase::setAlignment(ArkUI_Alignment const& alignmentVertical) {
+  ArkUI_NumberValue alignmentValue[] = {
+      {.i32 = static_cast<int32_t>(alignmentVertical)}};
+  ArkUI_AttributeItem alignmentItem = {
+      alignmentValue, sizeof(alignmentValue) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_ALIGNMENT, &alignmentItem));
+}
 } // namespace rnoh

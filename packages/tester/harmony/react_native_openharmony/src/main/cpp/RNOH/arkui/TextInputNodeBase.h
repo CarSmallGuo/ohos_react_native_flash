@@ -107,6 +107,8 @@ class TextInputNodeBase : public ArkUINode {
   void setTextAlign(
       std::optional<facebook::react::TextAlignment> const& textAlign);
 
+  void setAlignment(ArkUI_Alignment const& alignmentVertical);
+
   std::string virtual getTextContent() = 0;
 
   virtual facebook::react::Rect getTextContentRect() const = 0;
