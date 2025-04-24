@@ -168,10 +168,10 @@ TextInputComponentInstance::getTextInputMetrics() {
   textInputMetrics.selectionRange.length = this->m_selectionLength;
   textInputMetrics.contentSize.width = this->m_contentSizeWidth;
   textInputMetrics.contentSize.height = this->m_contentSizeHeight;
+  textInputMetrics.zoomScale = 1;
   textInputMetrics.text = m_multiline
       ? m_textAreaNode.getTextContent()
       : m_textInputNode.getTextContent();
-  textInputMetrics.text = this->m_content;
   return textInputMetrics;
 }
 
