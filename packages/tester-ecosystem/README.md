@@ -153,7 +153,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-svg-charts                 |        |
 | @react-native-oh-tpl/react-native-file-viewer                |        |
 | @react-native-oh-tpl/react-native-image-colors               |        |
-| @react-native-oh-tpl/react-content-loader                    |        |
 | @react-native-oh-tpl/react-native-audio-recorder-player      |        |
 | @react-native-oh-tpl/react-native-tts                        | ✅     |
 | @react-native-oh-tpl/react-native-incall-manager             | ✅     |
