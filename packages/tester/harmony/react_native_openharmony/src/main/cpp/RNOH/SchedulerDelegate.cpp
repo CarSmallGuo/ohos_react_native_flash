@@ -115,6 +115,9 @@ void SchedulerDelegate::performTransaction(
             });
       },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
+        int taskId = random();
+        std::string taskTrace =
+            "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
         auto allMutations = transaction.getMutations();
         facebook::react::ShadowViewMutationList sliceableMutations;
         facebook::react::ShadowViewMutationList otherMutations;
@@ -147,6 +150,7 @@ void SchedulerDelegate::performTransaction(
                 "#RNOH::SchedulerDelegate::slice");
             performOnMainThread(
                 [mutations](MountingManager::Shared const& mountingManager) {
+                  facebook::react::SystraceSection s(taskTrace.c_str());
                   mountingManager->didMount(mutations);
                 });
           }
@@ -160,6 +164,8 @@ void SchedulerDelegate::performTransaction(
               mountingManager->clearPreallocatedViews();
             });
         logTransactionTelemetryMarkers(transaction);
+        facebook::react::SystraceSection s(
+            "#RNOH::TaskExecutor::runTask t", taskId);
       });
 }
 
