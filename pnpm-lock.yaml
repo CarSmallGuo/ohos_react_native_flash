@@ -571,6 +571,9 @@ importers:
       '@react-native-oh-tpl/netinfo':
         specifier: ^11.1.0-0.0.8
         version: 11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-blurhash':
+        specifier: 2.0.3-0.0.7
+        version: 2.0.3-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-charts-wrapper':
         specifier: 0.6.0-0.0.7
         version: 0.6.0-0.0.7
@@ -2054,6 +2057,12 @@ packages:
     resolution: {integrity: sha512-IKlob5NGERCbxkPwCTD+ODgUuu0Xj/DkwHK3LsBTzrXf5pMDwe26n5MonepF1R96Ke735sVrtAv0IVhFsBZ4eg==}
     peerDependencies:
       react-native: '>=0.59'
+
+  '@react-native-oh-tpl/react-native-blurhash@2.0.3-0.0.7':
+    resolution: {integrity: sha512-djwKVzmWMejBP7CD7GF/2e+VjquwX7J0koQTCWf2CVJXmpnEH7uP5M237hwM5dfeGykSy/1XQAUb+t8qOs0mbw==}
+    peerDependencies:
+      react: '>=16.8.1'
+      react-native: '>=0.60.0-rc.0 <1.0.x'
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
     resolution: {integrity: sha512-gaoZRWDLbBUqZsiDRzOWIDMvWACeaAsPvKDFEXUyxUYbMZJhSkudQcncF0epHVQI7liUl6Sz+6k5DSTxvfbNyQ==}
@@ -9216,6 +9225,11 @@ snapshots:
   '@react-native-oh-tpl/netinfo@11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
       '@react-native-community/netinfo': 11.1.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-blurhash@2.0.3-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
