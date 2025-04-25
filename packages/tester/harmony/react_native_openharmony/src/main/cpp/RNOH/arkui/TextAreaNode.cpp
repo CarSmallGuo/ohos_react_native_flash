@@ -246,6 +246,8 @@ void TextAreaNode::setFont(
   }
   if (!allowFontScaling) {
     fontSize /= fontSizeScale;
+    maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
+        m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
   } else {
     float clampedFontSizeScale = fontSizeScale;
     if (textAttributes.maxFontSizeMultiplier) { // if it's 0, we should ignore
