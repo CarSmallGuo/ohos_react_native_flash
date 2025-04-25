@@ -157,7 +157,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-audio-recorder-player      |        |
 | @react-native-oh-tpl/react-native-tts                        |        |
 | @react-native-oh-tpl/react-native-incall-manager             |        |
-| @react-native-oh-library/react-native-securerandom           |        |
+| @react-native-oh-library/react-native-securerandom           | ❌     |
 | @react-native-oh-tpl/react-native-network-info               | ✅     |
 | @react-native-oh-tpl/react-native-mlkit-ocr                  | ✅     |
 | @react-native-oh-tpl/op-sqlite                               | ❌     |
