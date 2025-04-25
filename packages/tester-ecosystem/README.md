@@ -164,7 +164,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-library/react-native-keys                   | ❌     |
 | @react-native-oh-tpl/react-native-barcode-builder            |        |
 | @react-native-oh-tpl/react-native-neomorph-shadows           |        |
-| @react-native-oh-tpl/react-native-drax                       |        |
 | @react-native-oh-library/react-native-video-cache            |        |
 | @react-native-oh-tpl/react-native-qrcode                     |        |
 | @react-native-oh-tpl/react-native-tab-navigator              |        |
