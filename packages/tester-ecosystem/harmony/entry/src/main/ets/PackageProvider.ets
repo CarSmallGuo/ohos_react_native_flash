@@ -10,6 +10,8 @@ import { ToolbarAndroidPackage } from '@react-native-ohos/toolbar-android/src/ma
 import { RNMlkitOcrPackage } from '@react-native-oh-tpl/react-native-mlkit-ocr/ts';
 import { RNNetworkInfoPackage } from '@react-native-oh-tpl/react-native-network-info/ts';
 import { AutoFillPackage } from '@react-native-ohos-community/auto-fill/ts'
+import { RNInCallManagerPackage } from '@react-native-oh-tpl/react-native-incall-manager/ts';
+
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -29,5 +31,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNMlkitOcrPackage(ctx),
     new RNNetworkInfoPackage(ctx),
     new AutoFillPackage(ctx),
+    new RNInCallManagerPackage(ctx),
   ]
 }
