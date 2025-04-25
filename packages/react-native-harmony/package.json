@@ -16,7 +16,7 @@
     "react-native": "0.77.1",
     "@react-native-oh/react-native-core": "*"
   },
-  "types": "types",
+  "types": "types/index.harmony.d.ts",
   "devDependencies": {
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
     "@react-native-community/cli-types": "^11.2.0",
@@ -39,6 +39,7 @@
   },
   "files": [
     "./Libraries/**/*",
+    "./src/**/*",
     "./types/**/*",
     "./*.js",
     "./*.json",

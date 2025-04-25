@@ -3,5 +3,12 @@
 react-native
 out
 harmony/*
+
 Libraries/*
 !Libraries/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
+
+types/*
+!types/**/*.harmony.d.ts
+
+src/*
+!src/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
