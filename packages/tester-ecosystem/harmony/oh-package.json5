@@ -26,6 +26,7 @@
     "@react-native-oh-tpl/react-native-network-info": "file:../../../node_modules/@react-native-oh-tpl/react-native-network-info/harmony/rn_network_info.har",
     "@react-native-oh-tpl/react-native-incall-manager": "file:../../../node_modules/@react-native-oh-tpl/react-native-incall-manager/harmony/in_call_manager.har",
     "@react-native-oh-tpl/react-native-tts": "file:../../../node_modules/@react-native-oh-tpl/react-native-tts/harmony/rn_tts.har",
+    "@react-native-oh-tpl/react-native-image-colors": "file:../../../node_modules/@react-native-oh-tpl/react-native-image-colors/harmony/image_colors.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
