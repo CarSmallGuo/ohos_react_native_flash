@@ -18,6 +18,7 @@ import { RNTextinputMaxlengthFixedPackage } from "@react-native-oh-tpl/react-nat
 import { RNEmailLinkPackage } from '@react-native-oh-tpl/react-native-email-link/ts';
 import { RandomBytesPackage } from '@react-native-oh-tpl/react-native-randombytes/ts';
 import { PDFViewPackage } from '@react-native-oh-tpl/react-native-view-pdf/ts'
+import { ChartsWrapperPackage } from '@react-native-oh-tpl/react-native-charts-wrapper/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -44,6 +45,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNTextinputMaxlengthFixedPackage(ctx),
     new RNEmailLinkPackage(ctx),
     new RandomBytesPackage(ctx),
-    new PDFViewPackage(ctx)
+    new PDFViewPackage(ctx),
+    new ChartsWrapperPackage(ctx)
   ]
 }

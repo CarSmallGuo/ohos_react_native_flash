@@ -32,6 +32,7 @@
     "@react-native-oh-tpl/react-native-email-link": "file:../../../node_modules/@react-native-oh-tpl/react-native-email-link/harmony/email_link.har",
     "@react-native-oh-tpl/react-native-randombytes": "file:../../../node_modules/@react-native-oh-tpl/react-native-randombytes/harmony/random_bytes.har",
     "@react-native-oh-tpl/react-native-view-pdf": "file:../../../node_modules/@react-native-oh-tpl/react-native-view-pdf/harmony/pdf_view.har",
+    "@react-native-oh-tpl/react-native-charts-wrapper": "file:../../../node_modules/@react-native-oh-tpl/react-native-charts-wrapper/harmony/charts_wrapper.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
