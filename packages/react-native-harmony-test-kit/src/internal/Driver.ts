@@ -147,6 +147,15 @@ export class Driver {
     return keyEventChain;
   }
 
+  async text(text: string): Promise<void> {
+    await this.hdcClient.uiTest().uiInput().text(text);
+  }
+
+  async inputText(ref: React.RefObject<React.Component<any>>, text: string) {
+    const {x, y} = await this.getAbsolutePosition(ref);
+    await this.hdcClient.uiTest().uiInput().inputText(x, y, text);
+  }
+
   async beginTracing() {
     await this.hdcClient.hitrace().begin('app');
     return new Tracing(this.hdcClient);
