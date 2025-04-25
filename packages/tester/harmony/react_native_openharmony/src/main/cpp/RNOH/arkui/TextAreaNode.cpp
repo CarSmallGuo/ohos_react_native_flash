@@ -99,10 +99,12 @@ void TextAreaNode::onNodeEvent(
   ArkUINode::onNodeEvent(eventType, eventArgs);
   if (eventType == ArkUI_NodeEventType::NODE_ON_FOCUS) {
     if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onFocus(this);
       m_textAreaNodeDelegate->onFocus();
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_ON_BLUR) {
     if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onBlur(this);
       m_textAreaNodeDelegate->onBlur();
     }
   } else if (
@@ -112,11 +114,14 @@ void TextAreaNode::onNodeEvent(
       int32_t selectionLocation = eventArgs[0].i32;
       int32_t selectionLength = eventArgs[1].i32 - eventArgs[0].i32;
       m_textAreaNodeDelegate->onTextSelectionChange(
+          this, selectionLocation, selectionLength);
+      m_textAreaNodeDelegate->onTextSelectionChange(
           selectionLocation, selectionLength);
     }
   } else if (
       eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_CONTENT_SCROLL) {
     if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onContentScroll(this);
       m_textAreaNodeDelegate->onContentScroll();
     }
   } else if (
@@ -124,7 +129,8 @@ void TextAreaNode::onNodeEvent(
     if (m_textAreaNodeDelegate != nullptr) {
       float width = eventArgs[0].f32;
       float height = eventArgs[1].f32;
-      m_textAreaNodeDelegate->onContentSizeChange(width, height);
+      m_textAreaNodeDelegate->onContentSizeChange(this, width, height);
+      m_textAreaNodeDelegate->onContentSizeChange(width, height, true);
     }
   }
 }
@@ -138,15 +144,18 @@ void TextAreaNode::onNodeEvent(
       if (m_setTextContent && text == m_textContent) {
         m_setTextContent = false;
       } else {
+        m_textAreaNodeDelegate->onChange(this, std::move(text));
         m_textAreaNodeDelegate->onChange(std::move(text));
       }
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_PASTE) {
     if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onPasteOrCut(this);
       m_textAreaNodeDelegate->onPasteOrCut();
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_CUT) {
     if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onPasteOrCut(this);
       m_textAreaNodeDelegate->onPasteOrCut();
     }
   }
@@ -197,10 +206,16 @@ void TextAreaNode::setInputType(facebook::react::KeyboardType rawKeyboardType) {
       m_nodeHandle, NODE_TEXT_AREA_TYPE, &item));
 }
 
+void TextAreaNode::setInputType(ArkUI_TextAreaType keyboardType) {
+  ArkUI_NumberValue value = {.i32 = keyboardType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_TYPE, &item));
+}
+
 void TextAreaNode::setFont(
-    facebook::react::TextAttributes const& textAttributes,
-    float fontSizeScale) {
-  TextInputNodeBase::setCommonFontAttributes(textAttributes, fontSizeScale);
+    facebook::react::TextAttributes const& textAttributes) {
+  TextInputNodeBase::setCommonFontAttributes(textAttributes);
 
   std::string fontFamily = "HarmonyOS Sans";
   if (!textAttributes.fontFamily.empty()) {
@@ -222,6 +237,8 @@ void TextAreaNode::setFont(
   if (!std::isnan(textAttributes.fontSize)) {
     fontSize = static_cast<float>(textAttributes.fontSize);
   }
+  float fontSizeScale =
+      static_cast<float>(textAttributes.maxFontSizeMultiplier);
 
   bool allowFontScaling = true;
   if (textAttributes.allowFontScaling.has_value()) {
@@ -229,6 +246,15 @@ void TextAreaNode::setFont(
   }
   if (!allowFontScaling) {
     fontSize /= fontSizeScale;
+  } else {
+    float clampedFontSizeScale = fontSizeScale;
+    if (textAttributes.maxFontSizeMultiplier) { // if it's 0, we should ignore
+      clampedFontSizeScale =
+          fminf(fontSizeScale, textAttributes.maxFontSizeMultiplier);
+    }
+    fontSize = fontSize / fontSizeScale *
+        clampedFontSizeScale; // ArkUI will scale the font, we divide it by
+                              // the scale to cancel that out
   }
 
   std::array<ArkUI_NumberValue, 3> value = {
@@ -289,6 +315,12 @@ void TextAreaNode::setEnterKeyType(
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item));
 }
+void TextAreaNode::setEnterKeyType(ArkUI_EnterKeyType returnKeyType) {
+  ArkUI_NumberValue value = {.i32 = returnKeyType};
+  ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item));
+}
 
 void TextAreaNode::defaultSetPadding() {
   ArkUI_NumberValue value = {.f32 = 0.f};
@@ -322,7 +354,11 @@ void TextAreaNode::setTextContentType(std::string const& textContentType) {
   ArkUI_NumberValue type =
       TextInputNodeBase::convertContentType(textContentType);
   if (type.i32 == -1) {
-    return;
+    this->setAutoFill(false); // The purpose is to fix the issue where an
+                              // autofill bubble still pops up when
+                              // textContentType is dynamically changed to none.
+  } else {
+    this->setAutoFill(true);
   }
   std::array<ArkUI_NumberValue, 1> value = {type};
   ArkUI_AttributeItem item = {value.data(), value.size()};
@@ -360,7 +396,21 @@ void TextAreaNode::setAutoFill(bool autoFill) {
   ArkUI_NumberValue value = {.u32 = isAutoFill};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &item));
+      m_nodeHandle, NODE_TEXT_AREA_ENABLE_AUTO_FILL, &item));
+}
+
+void TextAreaNode::setAutoFill(std::string const& autoFill) {
+  bool enableAutoFill = true;
+  if (autoFill == "no" || autoFill == "noExcludeDescendants" ||
+      autoFill == "auto") {
+    enableAutoFill = false;
+  } else if (autoFill == "yes" || autoFill == "yesExcludeDescendants") {
+    enableAutoFill = true;
+  } else {
+    LOG(WARNING) << "Invalid ImportantForAutofill";
+    enableAutoFill = true;
+  }
+  this->setAutoFill(enableAutoFill);
 }
 
 void TextAreaNode::setShowKeyboardOnFocus(bool enable) {

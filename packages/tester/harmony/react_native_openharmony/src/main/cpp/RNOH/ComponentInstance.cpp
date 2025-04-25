@@ -27,8 +27,9 @@ void ComponentInstance::insertChild(
     std::size_t index) {
   facebook::react::SystraceSection s("#RNOH::ComponentInstance::insertChild");
   auto it = m_children.begin() + index;
-  onChildInserted(childComponentInstance, index);
   childComponentInstance->setParent(shared_from_this());
+  onChildInserted(childComponentInstance, index);
+  childComponentInstance->setIndex(index);
   m_children.insert(it, std::move(childComponentInstance));
 }
 
@@ -38,25 +39,6 @@ void ComponentInstance::removeChild(
 
   auto it =
       std::find(m_children.begin(), m_children.end(), childComponentInstance);
-  if (it != m_children.end()) {
-    auto childComponentInstance = std::move(*it);
-    auto currentAncestor = this->shared_from_this();
-    while (currentAncestor != nullptr) {
-      auto ancestorUIInputEventHandler =
-          currentAncestor->getUIInputEventHandler().lock();
-      if (ancestorUIInputEventHandler != nullptr) {
-        /**
-         * TouchDown events can arrive just before component removal, causing
-         * the Gesture Responder System on the JS side to enter an unexpected
-         * state. This code cancels such events to prevent this issue.
-         */
-        ancestorUIInputEventHandler->cancelTouchTargetEvent(
-            childComponentInstance);
-        break;
-      }
-      currentAncestor = currentAncestor->getParent().lock();
-    }
-  }
   m_children.erase(it);
   onChildRemoved(childComponentInstance);
 }
