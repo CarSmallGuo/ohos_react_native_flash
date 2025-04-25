@@ -164,7 +164,7 @@ class TextAreaNode : public TextInputNodeBase {
   /**
    * @Deprecated: use isFocused.
    * Deprecated since the name is not matching behavior.
-   * Status should normally be enum instead of bool. 
+   * Status should normally be enum instead of bool.
    */
   bool getTextFocusStatus();
 

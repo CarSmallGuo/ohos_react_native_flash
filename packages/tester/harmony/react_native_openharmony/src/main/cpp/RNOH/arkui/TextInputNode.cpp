@@ -476,7 +476,7 @@ bool TextInputNode::getTextFocusStatus() {
       .i32;
 }
 
-bool TextInputNode::isFocus() {
+bool TextInputNode::isFocused() {
   return NativeNodeApi::getInstance()
       ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
       ->value[0]
