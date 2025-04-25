@@ -145,7 +145,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-picker-select              |        |
 | @react-native-oh-tpl/react-native-charts-wrapper             |        |
 | @react-native-oh-tpl/react-native-context-menu-view          |        |
-| @react-native-oh-tpl/react-native-material-textfield         |        |
 | @react-native-oh-tpl/react-native-randombytes                | ✅     |
 | @react-native-oh-tpl/audio-toolkit                           |        |
 | @react-native-oh-tpl/react-native-svg-charts                 |        |
