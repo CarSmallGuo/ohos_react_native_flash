@@ -610,6 +610,9 @@ importers:
       '@react-native-oh-tpl/react-native-tts':
         specifier: 4.1.1-0.0.3
         version: 4.1.1-0.0.3
+      '@react-native-oh-tpl/react-native-view-pdf':
+        specifier: 0.14.0-0.0.2
+        version: 0.14.0-0.0.2(react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh/react-native-core':
         specifier: workspace:@rnoh/react-native-core@*
         version: link:../react-native-core/packages/react-native
@@ -2133,6 +2136,13 @@ packages:
 
   '@react-native-oh-tpl/react-native-tts@4.1.1-0.0.3':
     resolution: {integrity: sha512-WWPxZnCPiUShDmvbJ8WLY6hAtMGML4ytKkCRmqx+qrbucS1LA8D9RBF+7/urH83QqTVY9quNbH1TOrseghQ2GA==}
+
+  '@react-native-oh-tpl/react-native-view-pdf@0.14.0-0.0.2':
+    resolution: {integrity: sha512-SvpOjEe8rQAt84MxFeRGqCba0ZA+tVTDbXTeyMfur8scdS41+LlULGl7S2l8q23XAgN3J2kYvNKlGGE9X6i+Wg==}
+    peerDependencies:
+      react: '>=16.8.6'
+      react-native: '>=0.60'
+      react-native-view-pdf: 0.14.0
 
   '@react-native-ohos-community/auto-fill@1.0.1':
     resolution: {integrity: sha512-Rc5lHsgOQsrnQzyG9lzmSqRqD5zZntGYIWXuJf02VSYLsiag3OKfLMcdtdPzNE6nHXgPF6QWofcO+sy3vz7RgA==}
@@ -6038,6 +6048,12 @@ packages:
   react-native-tts@4.1.1:
     resolution: {integrity: sha512-VL0TgCwkUWggbbFGIXAPKC3rM1baluAYtgOdgnaTm7UYsWf/y8n5VgmVB0J2Wa8qt1dldZ1cSsdQY9iz3evcAg==}
 
+  react-native-view-pdf@0.14.0:
+    resolution: {integrity: sha512-tW5zamLE0vYIgoEjASLOOCPmW3x1MfJM13GgKar5nPjltU6gWzgpviILmiqeuJB+H7aTCh/UrT81GoYlO0Oedg==}
+    peerDependencies:
+      react: '>=16.8.6'
+      react-native: '>=0.60'
+
   react-native@0.77.0:
     resolution: {integrity: sha512-oCgHLGHFIp6F5UbyHSedyUXrZg6/GPe727freGFvlT7BjPJ3K6yvvdlsp7OEXSAHz6Fe7BI2n5cpUyqmP9Zn+Q==}
     engines: {node: '>=18'}
@@ -9271,6 +9287,12 @@ snapshots:
   '@react-native-oh-tpl/react-native-tts@4.1.1-0.0.3':
     dependencies:
       react-native-tts: 4.1.1
+
+  '@react-native-oh-tpl/react-native-view-pdf@0.14.0-0.0.2(react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+      react-native-view-pdf: 0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
 
   '@react-native-ohos-community/auto-fill@1.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
@@ -14318,6 +14340,11 @@ snapshots:
       warn-once: 0.1.1
 
   react-native-tts@4.1.1: {}
+
+  react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   react-native@0.77.0(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1):
     dependencies:

@@ -36,6 +36,7 @@
     "@react-native-oh-tpl/react-native-randombytes": "3.6.1-0.0.4",
     "@react-native-oh-tpl/react-native-textinput-maxlength-fixed": "0.1.2-0.0.1",
     "@react-native-oh-tpl/react-native-tts": "4.1.1-0.0.3",
+    "@react-native-oh-tpl/react-native-view-pdf": "0.14.0-0.0.2",
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
     "@react-native-ohos-community/auto-fill": "^1.0.1",
     "@react-native-ohos/checkbox": "^0.5.17-rc.1",
