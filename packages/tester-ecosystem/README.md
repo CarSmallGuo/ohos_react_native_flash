@@ -148,7 +148,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-iphone-screen-helper       |        |
 | @react-native-oh-tpl/react-native-randombytes                |        |
 | @react-native-oh-tpl/react-native-view-overflow              |        |
-| @react-native-oh-tpl/react-native-image-zoom-viewer          | ✅     |
 | @react-native-oh-tpl/audio-toolkit                           |        |
 | @react-native-oh-tpl/react-native-svg-charts                 |        |
 | @react-native-oh-tpl/react-native-file-viewer                | ✅     |
