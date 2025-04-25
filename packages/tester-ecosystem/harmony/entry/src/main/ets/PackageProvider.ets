@@ -8,6 +8,7 @@ import { ExceptionHandlerPackage } from '@react-native-oh-tpl/react-native-excep
 import { ImagePickerViewPackage } from '@react-native-oh-tpl/react-native-image-picker';
 import {ToolbarAndroidPackage} from '@react-native-ohos/toolbar-android/src/main/ets/ToolbarAndroidPackage';
 import { RNMlkitOcrPackage } from '@react-native-oh-tpl/react-native-mlkit-ocr/ts';
+import { RNNetworkInfoPackage } from '@react-native-oh-tpl/react-native-network-info/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -25,5 +26,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ImagePickerViewPackage(ctx),
     new ToolbarAndroidPackage(ctx),
     new RNMlkitOcrPackage(ctx),
+    new RNNetworkInfoPackage(ctx)
   ]
 }
