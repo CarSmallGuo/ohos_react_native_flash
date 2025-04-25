@@ -202,9 +202,6 @@ importers:
       '@react-native-community/cli-types':
         specifier: ^11.2.0
         version: 11.4.1
-      '@react-native-oh/react-native-core':
-        specifier: workspace:@rnoh/react-native-core@*
-        version: link:../react-native-core/packages/react-native
       '@react-native/metro-config':
         specifier: 0.77.1
         version: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))
@@ -378,15 +375,6 @@ importers:
       '@react-native-oh-tpl/react-native-safe-area-context':
         specifier: 4.7.4-0.2.0
         version: 4.7.4-0.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh/react-native-core':
-        specifier: workspace:@rnoh/react-native-core@*
-        version: link:../react-native-core/packages/react-native
-      '@react-native-oh/react-native-harmony':
-        specifier: workspace:*
-        version: link:../react-native-harmony
-      '@react-native-oh/react-native-harmony-cli':
-        specifier: file:../react-native-harmony-cli
-        version: file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)
       '@rnoh/hdc-server':
         specifier: workspace:*
         version: link:../hdc-server
@@ -411,6 +399,9 @@ importers:
       react-native-flipper-performance-plugin:
         specifier: ^0.4.0
         version: 0.4.0
+      react-native-harmony:
+        specifier: file:../react-native-harmony
+        version: link:../react-native-harmony
       react-native-harmony-sample-package:
         specifier: file:../react-native-harmony-sample-package
         version: file:packages/react-native-harmony-sample-package(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -628,51 +619,6 @@ importers:
       '@react-native-oh-tpl/react-native-keyboard-aware-scroll-view':
         specifier: latest
         version: 0.9.5-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
-      '@react-native-oh-tpl/react-native-mlkit-ocr':
-        specifier: latest
-        version: 0.3.0-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-network-info':
-        specifier: latest
-        version: 5.2.1-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
-      '@react-native-oh-tpl/react-native-nfc-manager':
-        specifier: latest
-        version: 3.15.0-0.0.4
-      '@react-native-oh-tpl/react-native-orientation-locker':
-        specifier: latest
-        version: 1.7.0-0.0.6(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-print':
-        specifier: latest
-        version: 0.11.0-0.0.3(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
-      '@react-native-oh-tpl/react-native-randombytes':
-        specifier: latest
-        version: 3.6.1-0.0.4
-      '@react-native-oh-tpl/react-native-restart':
-        specifier: latest
-        version: 0.0.27-0.0.3(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-shake':
-        specifier: latest
-        version: 5.6.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-system-setting':
-        specifier: latest
-        version: 1.7.6-0.0.1
-      '@react-native-oh-tpl/react-native-textinput-maxlength-fixed':
-        specifier: latest
-        version: 0.1.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-track-player':
-        specifier: latest
-        version: 4.1.1-0.0.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-tts':
-        specifier: latest
-        version: 4.1.1-0.0.3
-      '@react-native-oh-tpl/react-native-ui-lib':
-        specifier: latest
-        version: 7.29.1-0.0.4(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native-reanimated@3.17.5(@babel/core@7.26.7)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh-tpl/react-native-view-pdf':
-        specifier: latest
-        version: 0.14.0-0.0.2(react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
-      '@react-native-oh/react-native-core':
-        specifier: workspace:@rnoh/react-native-core@*
-        version: link:../react-native-core/packages/react-native
       '@react-native-ohos/checkbox':
         specifier: ^0.5.17-rc.1
         version: 0.5.17-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -699,7 +645,7 @@ importers:
         version: 0.2.2-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@rnoh/react-native-harmony-gesture-handler':
         specifier: ^2.20.1
-        version: 2.20.1(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+        version: 2.20.1(@rnoh/react-native-harmony@file:packages/react-native-harmony(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)))(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       chai:
         specifier: 4.3.7
         version: 4.3.7
@@ -712,6 +658,9 @@ importers:
       react-native-flipper-performance-plugin:
         specifier: ^0.4.0
         version: 0.4.0
+      react-native-harmony:
+        specifier: file:../react-native-harmony
+        version: link:../react-native-harmony
     devDependencies:
       '@babel/core':
         specifier: ^7.25.2
@@ -2690,6 +2639,12 @@ packages:
       react-native: '*'
       react-native-gesture-handler: 2.20.2
       react-native-harmony: npm:@rnoh/react-native-harmony@>=0.72.39
+
+  '@rnoh/react-native-harmony@file:packages/react-native-harmony':
+    resolution: {directory: packages/react-native-harmony, type: directory}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react-native: 0.77.1
 
   '@rnoh/testerino@0.0.10':
     resolution: {integrity: sha1-qhRcp3RWqVhYXYH5YZbi8Z7k4Uc=, tarball: https://gl.swmansion.com/api/v4/projects/458/packages/npm/@rnoh/testerino/-/@rnoh/testerino-0.0.10.tgz}
@@ -10855,11 +10810,42 @@ snapshots:
       react-native-screens: 4.6.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       warn-once: 0.1.1
 
-  '@rnoh/react-native-harmony-gesture-handler@2.20.1(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+  '@rnoh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(metro@0.81.1)':
+    dependencies:
+      '@react-native-community/cli-tools': 13.6.9(encoding@0.1.13)
+      '@react-native/codegen': 0.77.1(@babel/preset-env@7.26.7(@babel/core@7.26.7))
+      '@tsconfig/recommended': 1.0.8
+      case: 1.6.3
+      chalk: 4.1.2
+      fs-extra: 11.3.0
+      json5: 2.2.3
+      memfs: 4.17.0
+      metro: 0.81.1
+      mustache: 4.2.0
+      tar: 6.2.1
+      tmp: 0.2.3
+    transitivePeerDependencies:
+      - '@babel/preset-env'
+      - encoding
+      - supports-color
+
+  '@rnoh/react-native-harmony-gesture-handler@2.20.1(@rnoh/react-native-harmony@file:packages/react-native-harmony(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)))(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-gesture-handler: 2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      react-native-harmony: '@rnoh/react-native-harmony@file:packages/react-native-harmony(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))'
+
+  '@rnoh/react-native-harmony@file:packages/react-native-harmony(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      colors: 1.4.0
+      fs-extra: 11.3.0
+      invariant: 2.2.4
+      metro-runtime: 0.80.12
+      metro-source-map: 0.80.12
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+    transitivePeerDependencies:
+      - supports-color
 
   '@rnoh/testerino@0.0.10(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
