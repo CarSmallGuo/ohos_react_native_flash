@@ -24,6 +24,7 @@ function syncJS(pathRelativeToRNRoot: string) {
   console.log(`synced "${pathRelativeToRNRoot}"`);
 }
 
+syncJS('delegates');
 syncJS('Libraries');
 syncJS('src');
 syncJS('types');

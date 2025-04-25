@@ -10,7 +10,7 @@ import {
   StatusBarAnimation,
   StatusBarStyle,
 } from '@react-native-oh/react-native-core/Libraries/Components/StatusBar/delegates/BaseStatusBarDelegate';
-import NativeStatusBarManagerHarmony from './NativeStatusBarManagerHarmony';
+import NativeStatusBarManagerHarmony from './NativeStatusBarManagerHarmony.harmony';
 import invariant from 'invariant';
 // @ts-ignore
 import processColor from '@react-native-oh/react-native-core/Libraries/StyleSheet/processColor';

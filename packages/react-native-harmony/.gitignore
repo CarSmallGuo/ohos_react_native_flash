@@ -12,3 +12,6 @@ types/*
 
 src/*
 !src/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
+
+delegates/*
+!delegates/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
