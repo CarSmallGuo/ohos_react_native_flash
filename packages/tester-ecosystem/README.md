@@ -162,7 +162,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-mlkit-ocr                  | ✅     |
 | @react-native-oh-tpl/op-sqlite                               | ❌     |
 | @react-native-oh-library/react-native-keys                   | ❌     |
-| @react-native-oh-tpl/react-native-neomorph-shadows           |        |
 | @react-native-oh-library/react-native-video-cache            |        |
 | @react-native-oh-tpl/react-native-qrcode                     |        |
 | @react-native-oh-tpl/react-native-tab-navigator              |        |
