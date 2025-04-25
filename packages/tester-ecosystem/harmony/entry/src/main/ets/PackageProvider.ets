@@ -13,6 +13,7 @@ import { AutoFillPackage } from '@react-native-ohos-community/auto-fill/ts'
 import { RNInCallManagerPackage } from '@react-native-oh-tpl/react-native-incall-manager/ts';
 import { RNTTSPackage } from '@react-native-oh-tpl/react-native-tts/ts';
 import { RNImageColorsPackage } from "@react-native-oh-tpl/react-native-image-colors/ts";
+import { RNFileViewerPackage } from '@react-native-oh-tpl/react-native-file-viewer/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -34,6 +35,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new AutoFillPackage(ctx),
     new RNInCallManagerPackage(ctx),
     new RNTTSPackage(ctx),
-    new RNImageColorsPackage(ctx)
+    new RNImageColorsPackage(ctx),
+    new RNFileViewerPackage(ctx)
   ]
 }

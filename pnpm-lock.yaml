@@ -574,6 +574,9 @@ importers:
       '@react-native-oh-tpl/react-native-exception-handler':
         specifier: ^2.10.10-0.1.7
         version: 2.10.10-0.1.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/react-native-file-viewer':
+        specifier: 2.1.5-0.0.1
+        version: 2.1.5-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-image-colors':
         specifier: 2.4.0-0.0.7
         version: 2.4.0-0.0.7(expo@52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2042,6 +2045,11 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-oh-tpl/react-native-file-viewer@2.1.5-0.0.1':
+    resolution: {integrity: sha512-Zk4MIHZ8ohqUuHG7LlVfsczySf9H0BsuyLRtTq1SEcE1AEtE+DIZBqqQhcZH43xE18zoV61SbHIV06A4T9pBaQ==}
+    peerDependencies:
+      react-native: '>=0.47'
 
   '@react-native-oh-tpl/react-native-fs@2.20.0-0.1.14':
     resolution: {integrity: sha512-0f3m8C0gYsQ3UgjDO/4YCDQuBLm6oX7qkFVzUzRf6w9qJP6X9CJFs1CjSxurd1kmQWKC8zfiIO3RPlK2g0ibOw==}
@@ -9149,6 +9157,10 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-exception-handler: 2.10.10(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-file-viewer@2.1.5-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh-tpl/react-native-fs@2.20.0-0.1.14(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
