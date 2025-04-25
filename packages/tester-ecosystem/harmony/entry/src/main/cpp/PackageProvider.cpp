@@ -18,6 +18,7 @@
 #include "RNCNetInfoPackage.h"
 #include "ToolbarAndroidPackage.h"
 #include "RNMlkitOcrPackage.h"
+#include "AutoFillPackage.h"
 
 using namespace rnoh;
 
@@ -41,6 +42,7 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<RNCNetInfoPackage>(ctx));
   packages.push_back(std::make_shared<ToolbarAndroidPackage>(ctx));
   packages.push_back(std::make_shared<RNMlkitOcrPackage>(ctx));
+  packages.push_back(std::make_shared<AutoFillPackage>(ctx));
   // manual linking: END
   return packages;
 }

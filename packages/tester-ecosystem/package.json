@@ -30,6 +30,7 @@
     "@react-native-oh-tpl/react-native-mlkit-ocr": "0.3.0-0.0.1",
     "@react-native-oh-tpl/react-native-network-info": "5.2.1-0.0.1",
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
+    "@react-native-ohos-community/auto-fill": "^1.0.1",
     "@react-native-ohos/checkbox": "^0.5.17-rc.1",
     "@react-native-ohos/react-native-linear-gradient": "^3.0.1-rc.1",
     "@react-native-ohos/toolbar-android": "0.2.2-rc.1",

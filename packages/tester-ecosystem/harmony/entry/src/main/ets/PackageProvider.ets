@@ -6,9 +6,10 @@ import { LottieAnimationViewPackage } from '@react-native-oh-tpl/lottie-react-na
 import { NetInfoPackage } from '@react-native-oh-tpl/netinfo/ts';
 import { ExceptionHandlerPackage } from '@react-native-oh-tpl/react-native-exception-handler';
 import { ImagePickerViewPackage } from '@react-native-oh-tpl/react-native-image-picker';
-import {ToolbarAndroidPackage} from '@react-native-ohos/toolbar-android/src/main/ets/ToolbarAndroidPackage';
+import { ToolbarAndroidPackage } from '@react-native-ohos/toolbar-android/src/main/ets/ToolbarAndroidPackage';
 import { RNMlkitOcrPackage } from '@react-native-oh-tpl/react-native-mlkit-ocr/ts';
 import { RNNetworkInfoPackage } from '@react-native-oh-tpl/react-native-network-info/ts';
+import { AutoFillPackage } from '@react-native-ohos-community/auto-fill/ts'
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -26,6 +27,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ImagePickerViewPackage(ctx),
     new ToolbarAndroidPackage(ctx),
     new RNMlkitOcrPackage(ctx),
-    new RNNetworkInfoPackage(ctx)
+    new RNNetworkInfoPackage(ctx),
+    new AutoFillPackage(ctx),
   ]
 }
