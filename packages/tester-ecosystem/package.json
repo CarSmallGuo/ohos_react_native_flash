@@ -32,6 +32,7 @@
     "@react-native-oh-tpl/react-native-keyboard-aware-scroll-view": "^0.9.5-0.0.4",
     "@react-native-oh-tpl/react-native-mlkit-ocr": "0.3.0-0.0.1",
     "@react-native-oh-tpl/react-native-network-info": "5.2.1-0.0.1",
+    "@react-native-oh-tpl/react-native-textinput-maxlength-fixed": "0.1.2-0.0.1",
     "@react-native-oh-tpl/react-native-tts": "4.1.1-0.0.3",
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
     "@react-native-ohos-community/auto-fill": "^1.0.1",

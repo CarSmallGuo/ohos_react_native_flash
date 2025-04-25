@@ -598,6 +598,9 @@ importers:
       '@react-native-oh-tpl/react-native-network-info':
         specifier: 5.2.1-0.0.1
         version: 5.2.1-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-textinput-maxlength-fixed':
+        specifier: 0.1.2-0.0.1
+        version: 0.1.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-tts':
         specifier: 4.1.1-0.0.3
         version: 4.1.1-0.0.3
@@ -2102,6 +2105,13 @@ packages:
 
   '@react-native-oh-tpl/react-native-safe-area-context@4.7.4-0.2.0':
     resolution: {integrity: sha512-7wKwcmcvtTlvBYbFuX1NcXz8ftd619X9pfIW7OVSgLxcHfwrJfiwHgi+u58xylDb6WSW1q4vpWEXbsgZMpGhcA==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
+  '@react-native-oh-tpl/react-native-textinput-maxlength-fixed@0.1.2-0.0.1':
+    resolution: {integrity: sha512-r0gk4+dYRG8m8WAIW/28rJbbvG3YpxCGYHx2ya31k1VFbp/rZ04DgJl46mASta7Ovq9ezrPRMozDnZqyeqrXVw==}
+    engines: {node: '>= 16.0.0'}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -9217,6 +9227,11 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-safe-area-context: 4.7.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-textinput-maxlength-fixed@0.1.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh-tpl/react-native-tts@4.1.1-0.0.3':
     dependencies:
