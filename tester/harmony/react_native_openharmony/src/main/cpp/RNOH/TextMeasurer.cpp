@@ -16,6 +16,7 @@
 #include "RNOH/ArkUITypography.h"
 #include "RNOHCorePackage/ComponentInstances/TextConversions.h"
 #include "RNOHCorePackage/TurboModules/DeviceInfoTurboModule.h"
+#include "SchedulerDelegate.h"
 #include <react/renderer/components/text/BaseTextShadowNode.h>
 #include <react/renderer/debug/SystraceSection.h>
 
@@ -289,6 +290,7 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
     AttributedString const& attributedString,
     ParagraphAttributes const& paragraphAttributes,
     LayoutConstraints const& layoutConstraints) {
+  if (rnoh::SchedulerDelegate::enablePreliminaryMeasurement) {
   auto maybeState = TextMeasureRegistry::getTextMeasureRegistry().extractPreliminaryState(
     m_rnInstanceId,
     attributedString.getFragments()[0].parentShadowView.surfaceId,
@@ -299,6 +301,7 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
       state.maybeBuilder.value().setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
       return std::move(state.maybeBuilder.value());
     }
+  }
   }
   auto typographyStyle = buildTypographyStyle(paragraphAttributes);
   if (!attributedString.getFragments().empty()) {

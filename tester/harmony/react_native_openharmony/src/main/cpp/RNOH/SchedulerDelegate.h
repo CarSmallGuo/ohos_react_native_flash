@@ -31,6 +31,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   using PreallocationRequest = ComponentInstancePreallocationRequestQueue::Request;
 
  public:
+  static const bool enablePreliminaryMeasurement{false};
   SchedulerDelegate(
       MountingManager::Shared mountingManager,
       TaskExecutor::Shared taskExecutor,

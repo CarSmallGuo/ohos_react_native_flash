@@ -140,7 +140,7 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
     const ShadowNode& shadowNode) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
-  if (std::string(shadowNode.getComponentName()) == ParagraphComponentName) {
+  if (enablePreliminaryMeasurement && std::string(shadowNode.getComponentName()) == ParagraphComponentName) {
     auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&shadowNode);
     performOnMainThread([
         weakTextMeasurer = m_weakTextMeasurer,
@@ -170,7 +170,7 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending(
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending");
 
-  if (std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
+  if (enablePreliminaryMeasurement && std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
     auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&parentShadowNode);
     // BaseTextShadowNode::buildAttributedString
 
