@@ -473,11 +473,11 @@ void TextInputComponentInstance::onCommandReceived(
 
   } else if (commandName == "blur") {
     if (m_multiline == true) {
-      if (m_textAreaNode.getTextFocusStatus() == true) {
+      if (m_textAreaNode.isFocused()) {
         blur();
       }
     } else {
-      if (m_textInputNode.getTextFocusStatus() == true) {
+      if (m_textInputNode.isFocused()) {
         blur();
       }
     }
