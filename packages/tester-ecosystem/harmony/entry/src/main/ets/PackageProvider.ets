@@ -16,6 +16,7 @@ import { RNImageColorsPackage } from "@react-native-oh-tpl/react-native-image-co
 import { RNFileViewerPackage } from '@react-native-oh-tpl/react-native-file-viewer/ts';
 import { RNTextinputMaxlengthFixedPackage } from "@react-native-oh-tpl/react-native-textinput-maxlength-fixed/ts";
 import { RNEmailLinkPackage } from '@react-native-oh-tpl/react-native-email-link/ts';
+import { RandomBytesPackage } from '@react-native-oh-tpl/react-native-randombytes/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -40,6 +41,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNImageColorsPackage(ctx),
     new RNFileViewerPackage(ctx),
     new RNTextinputMaxlengthFixedPackage(ctx),
-    new RNEmailLinkPackage(ctx)
+    new RNEmailLinkPackage(ctx),
+    new RandomBytesPackage(ctx)
   ]
 }
