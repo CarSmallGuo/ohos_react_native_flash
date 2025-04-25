@@ -571,6 +571,9 @@ importers:
       '@react-native-oh-tpl/netinfo':
         specifier: ^11.1.0-0.0.8
         version: 11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-email-link':
+        specifier: 1.15.0-0.0.2
+        version: 1.15.0-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-exception-handler':
         specifier: ^2.10.10-0.1.7
         version: 2.10.10-0.1.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2042,6 +2045,12 @@ packages:
     resolution: {integrity: sha512-IKlob5NGERCbxkPwCTD+ODgUuu0Xj/DkwHK3LsBTzrXf5pMDwe26n5MonepF1R96Ke735sVrtAv0IVhFsBZ4eg==}
     peerDependencies:
       react-native: '>=0.59'
+
+  '@react-native-oh-tpl/react-native-email-link@1.15.0-0.0.2':
+    resolution: {integrity: sha512-8x16rky4EoSTFpigI6fT9BwZfc7eAnjJLy2QBUDnrP04GST/Tp9DO9BeINSQyYJcPbhn1P+E8qjXmqqTWzl9ng==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-native: '>=0.40.0'
 
   '@react-native-oh-tpl/react-native-exception-handler@2.10.10-0.1.7':
     resolution: {integrity: sha512-WZMdvQ2/654ewv2veiLDH2ElwsSiOP1MkGtK8mmHnvNtvcqSVgIl/Oy8r3QV92zRaWdPB3g7C/eGyQqeuxSHIA==}
@@ -9160,6 +9169,11 @@ snapshots:
   '@react-native-oh-tpl/netinfo@11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
       '@react-native-community/netinfo': 11.1.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-email-link@1.15.0-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh-tpl/react-native-exception-handler@2.10.10-0.1.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
