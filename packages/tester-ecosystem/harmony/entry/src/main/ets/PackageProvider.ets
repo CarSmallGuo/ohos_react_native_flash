@@ -22,6 +22,7 @@ import { ChartsWrapperPackage } from '@react-native-oh-tpl/react-native-charts-w
 import { BlurhashPackage } from '@react-native-oh-tpl/react-native-blurhash/ts';
 import { RNNfcManagerPackage } from '@react-native-oh-tpl/react-native-nfc-manager/ts';
 import { RTNCameraKitPackage } from "@react-native-oh-tpl/react-native-camera-kit/ts";
+import { RNAppleAuthPackage } from '@react-native-oh-tpl/react-native-apple-authentication';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -53,5 +54,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new BlurhashPackage(ctx),
     new RNNfcManagerPackage(ctx),
     new RTNCameraKitPackage(ctx),
+    new RNAppleAuthPackage(ctx)
   ]
 }

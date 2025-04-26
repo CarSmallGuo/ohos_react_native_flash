@@ -571,6 +571,9 @@ importers:
       '@react-native-oh-tpl/netinfo':
         specifier: ^11.1.0-0.0.8
         version: 11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-apple-authentication':
+        specifier: 2.3.0-0.0.1
+        version: 2.3.0-0.0.1
       '@react-native-oh-tpl/react-native-blurhash':
         specifier: 2.0.3-0.0.7
         version: 2.0.3-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2079,6 +2082,10 @@ packages:
     resolution: {integrity: sha512-IKlob5NGERCbxkPwCTD+ODgUuu0Xj/DkwHK3LsBTzrXf5pMDwe26n5MonepF1R96Ke735sVrtAv0IVhFsBZ4eg==}
     peerDependencies:
       react-native: '>=0.59'
+
+  '@react-native-oh-tpl/react-native-apple-authentication@2.3.0-0.0.1':
+    resolution: {integrity: sha512-2y0MEZbk4B6Sh+70YuW6PTDU23cYskO7XyTw0SLEFll7+rPU9IUF3CZAl2MmC98oGvAMd343D4/Gt3cXyuN6QQ==}
+    engines: {node: '>=14'}
 
   '@react-native-oh-tpl/react-native-blurhash@2.0.3-0.0.7':
     resolution: {integrity: sha512-djwKVzmWMejBP7CD7GF/2e+VjquwX7J0koQTCWf2CVJXmpnEH7uP5M237hwM5dfeGykSy/1XQAUb+t8qOs0mbw==}
@@ -9312,6 +9319,8 @@ snapshots:
     dependencies:
       '@react-native-community/netinfo': 11.1.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-apple-authentication@2.3.0-0.0.1': {}
 
   '@react-native-oh-tpl/react-native-blurhash@2.0.3-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:

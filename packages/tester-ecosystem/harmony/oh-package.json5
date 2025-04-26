@@ -36,6 +36,7 @@
     "@react-native-oh-tpl/react-native-blurhash": "file:../../../node_modules/@react-native-oh-tpl/react-native-blurhash/harmony/blurhash.har",
     "@react-native-oh-tpl/react-native-nfc-manager": "file:../../../node_modules/@react-native-oh-tpl/react-native-nfc-manager/harmony/nfc_manager.har",
     "@react-native-oh-tpl/react-native-camera-kit": "file:../../../node_modules/@react-native-oh-tpl/react-native-camera-kit/harmony/camera_kit.har",
+    "@react-native-oh-tpl/react-native-apple-authentication": "file:../../../node_modules/@react-native-oh-tpl/react-native-apple-authentication/harmony/react-native-apple-authentication.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
