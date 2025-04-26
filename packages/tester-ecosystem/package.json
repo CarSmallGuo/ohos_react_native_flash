@@ -24,6 +24,7 @@
     "@react-native-oh-tpl/masked-view": "^0.2.9-0.2.2",
     "@react-native-oh-tpl/netinfo": "^11.1.0-0.0.8",
     "@react-native-oh-tpl/react-native-blurhash": "2.0.3-0.0.7",
+    "@react-native-oh-tpl/react-native-camera-kit": "14.0.0-beta15-0.0.7",
     "@react-native-oh-tpl/react-native-charts-wrapper": "0.6.0-0.0.7",
     "@react-native-oh-tpl/react-native-email-link": "1.15.0-0.0.2",
     "@react-native-oh-tpl/react-native-exception-handler": "^2.10.10-0.1.7",

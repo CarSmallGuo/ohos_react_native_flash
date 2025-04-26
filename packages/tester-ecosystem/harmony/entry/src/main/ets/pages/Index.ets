@@ -23,6 +23,7 @@ import {
   CandleStickCharts,
   CombinedCharts
 } from "@react-native-oh-tpl/react-native-charts-wrapper"
+import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
@@ -96,6 +97,11 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
       ctx: ctx.rnComponentContext,
       tag: ctx.tag
     });
+  } else if (ctx.componentName === RTNCameraKitView.NAME) {
+    RTNCameraKitView({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag,
+    })
   }
 }
 
