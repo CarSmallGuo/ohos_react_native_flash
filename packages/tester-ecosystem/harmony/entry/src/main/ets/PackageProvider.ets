@@ -19,7 +19,8 @@ import { RNEmailLinkPackage } from '@react-native-oh-tpl/react-native-email-link
 import { RandomBytesPackage } from '@react-native-oh-tpl/react-native-randombytes/ts';
 import { PDFViewPackage } from '@react-native-oh-tpl/react-native-view-pdf/ts'
 import { ChartsWrapperPackage } from '@react-native-oh-tpl/react-native-charts-wrapper/ts';
-import {BlurhashPackage} from '@react-native-oh-tpl/react-native-blurhash/ts';
+import { BlurhashPackage } from '@react-native-oh-tpl/react-native-blurhash/ts';
+import { RNNfcManagerPackage } from '@react-native-oh-tpl/react-native-nfc-manager/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -49,5 +50,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new PDFViewPackage(ctx),
     new ChartsWrapperPackage(ctx),
     new BlurhashPackage(ctx),
+    new RNNfcManagerPackage(ctx),
   ]
 }

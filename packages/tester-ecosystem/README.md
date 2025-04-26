@@ -52,6 +52,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-markdown-display           |        |
 | @react-native-oh-tpl/react-native-marquee                    |        |
 | @react-native-oh-tpl/react-native-mjrefresh                  |        |
+| @react-native-oh-tpl/react-native-nfc-manager                | ✅     |
 | @react-native-oh-tpl/react-native-pager-view                 |        |
 | @react-native-oh-tpl/react-native-pdf                        |        |
 | @react-native-oh-tpl/react-native-permissions                |        |
