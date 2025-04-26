@@ -24,6 +24,7 @@ import { RNNfcManagerPackage } from '@react-native-oh-tpl/react-native-nfc-manag
 import { RTNCameraKitPackage } from "@react-native-oh-tpl/react-native-camera-kit/ts";
 import { RNAppleAuthPackage } from '@react-native-oh-tpl/react-native-apple-authentication';
 import { RNTrackPlayerPackage } from "@react-native-oh-tpl/react-native-track-player/ts";
+import { RNInAppBrowserPackage } from '@react-native-oh-tpl/react-native-inappbrowser-reborn/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -56,7 +57,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNNfcManagerPackage(ctx),
     new RTNCameraKitPackage(ctx),
     new RNAppleAuthPackage(ctx),
-    new RNTrackPlayerPackage(ctx)
-
+    new RNTrackPlayerPackage(ctx),
+    new RNInAppBrowserPackage(ctx),
   ]
 }

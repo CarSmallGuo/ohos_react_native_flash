@@ -149,7 +149,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-picker                     |        |
 | @react-native-oh-library/bottom-sheet                        |        |
 | @react-native-oh-tpl/react-native-skia                       |        |
-| @react-native-oh-tpl/react-native-inappbrowser-reborn        |        |
+| @react-native-oh-tpl/react-native-inappbrowser-reborn        | ✅     |
 | @react-native-oh-tpl/react-native-picker-select              |        |
 | @react-native-oh-tpl/react-native-charts-wrapper             | ✅     |
 | @react-native-oh-tpl/react-native-context-menu-view          | ❌     |
