@@ -59,6 +59,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-pdf                        |        |
 | @react-native-oh-tpl/react-native-permissions                |        |
 | @react-native-oh-tpl/react-native-popover-view               |        |
+| @react-native-oh-tpl/react-native-print                      | ✅     |
 | @react-native-oh-tpl/react-native-progress                   |        |
 | @react-native-oh-tpl/react-native-pull                       |        |
 | @react-native-oh-tpl/react-native-reanimated                 |        |
