@@ -29,7 +29,7 @@ TextMeasurement TextMeasurer::measure(
     ParagraphAttributes paragraphAttributes,
     LayoutConstraints layoutConstraints) {
   auto const& fragments = attributedString.getFragments();
-  auto canUseOHOSTextMeasurer = fragments.size() == 1 &&
+  auto canUseOHOSTextMeasurer = fragments.size() == 1 &&F
       !fragments[0].isAttachment() &&
       isnan(fragments[0].textAttributes.letterSpacing) &&
       isnan(fragments[0].textAttributes.lineHeight);
