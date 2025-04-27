@@ -148,7 +148,7 @@ void TextAreaNode::onNodeEvent(
       maybeThrow(NativeNodeApi::getInstance()->setAttribute(
           m_nodeHandle, NODE_FOCUS_STATUS, &item));
     }
-  } 
+  }
 }
 
 void TextAreaNode::onNodeEvent(
