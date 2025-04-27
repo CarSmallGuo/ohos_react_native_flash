@@ -82,6 +82,14 @@ LinesMeasurements TextLayoutManager::measureLines(
         std::u16string u16LineText;
         auto pos = lineMetrics[i].startIndex;
         auto len = lineMetrics[i].endIndex- lineMetrics[i].startIndex;
+        if (pos > u16Text.length()) {  
+            VLOG(3) << "TextLayoutManager pos is out of range, text length = " << u16Text.length() << ", pos = " << pos;
+            return ret;
+        }
+        if (len != std::string::npos && pos + len > u16Text.length()) {  
+            VLOG(3) << "TextLayoutManager pos + len is out of range, text length = " << u16Text.length() << ", pos = " << pos << ", len = " << len;
+            return ret;
+        }
         u16LineText = u16Text.substr(pos, len);
         if (hasAttachmentCharacter) {
             // NOTE: Use std::remove and erase to remove the placeholder character `\uFFFC`
