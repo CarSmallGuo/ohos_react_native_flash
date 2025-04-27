@@ -203,14 +203,7 @@ void TextInputNodeBase::setFocusable(bool const& focusable) {
       m_nodeHandle, NODE_FOCUSABLE, &item));
 }
 
-bool TextInputNodeBase::getTextFocusStatus() {
-  return NativeNodeApi::getInstance()
-      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
-      ->value[0]
-      .i32;
-}
-
-bool TextInputNode::isFocused() {
+bool TextInputNodeBase::isFocused() {
   return NativeNodeApi::getInstance()
       ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
       ->value[0]

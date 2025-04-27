@@ -96,10 +96,12 @@ void TextInputNode::onNodeEvent(
           m_nodeHandle, NODE_FOCUS_STATUS, &item));
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_DISAPPEAR) {
-    ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(0)};
-    ArkUI_AttributeItem item = {&value, 1};
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_FOCUS_STATUS, &item));
+    if (isFocused()) {
+      ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(0)};
+      ArkUI_AttributeItem item = {&value, 1};
+      maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+          m_nodeHandle, NODE_FOCUS_STATUS, &item));
+    }
   }
 }
 
@@ -467,19 +469,5 @@ void TextInputNode::setPasswordRules(const std::string rules) {
 
 void TextInputNode::setAutoFocus(bool const& autoFocus) {
   m_autoFocus = autoFocus;
-}
-
-bool TextInputNode::getTextFocusStatus() {
-  return NativeNodeApi::getInstance()
-      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
-      ->value[0]
-      .i32;
-}
-
-bool TextInputNode::isFocused() {
-  return NativeNodeApi::getInstance()
-      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
-      ->value[0]
-      .i32;
 }
 } // namespace rnoh

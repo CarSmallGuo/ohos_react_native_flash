@@ -78,7 +78,9 @@ class TextInputNodeBase : public ArkUINode {
    * Deprecated since the name is not matching behavior.
    * Status should normally be enum instead of bool.
    */
-  bool getTextFocusStatus();
+  inline bool getTextFocusStatus() {
+    return this->isFocused();
+  };
 
   bool isFocused();
   
