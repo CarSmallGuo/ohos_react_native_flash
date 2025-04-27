@@ -15,13 +15,7 @@
 #include "react/renderer/components/textinput/TextInputShadowNode.h"
 
 namespace rnoh {
-const ArkUI_Alignment AlignmentMapping[] = {
-    ARKUI_ALIGNMENT_CENTER, // Auto
-    ARKUI_ALIGNMENT_TOP, // Top
-    ARKUI_ALIGNMENT_BOTTOM, // Bottom
-    ARKUI_ALIGNMENT_CENTER, // Center
-};
-
+    
 class TextInputComponentInstance
     : public CppComponentInstance<facebook::react::TextInputShadowNode>,
       public TextInputNodeDelegate,
