@@ -147,8 +147,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-unistyles                  |        |
 | @react-native-oh-tpl/react-native-signature-capture          |        |
 | @react-native-oh-library/react-native-vector-drawable        |        |
-| @react-native-oh-tpl/react-native-material-buttons           |        |
-| @react-native-oh-tpl/react-native-create-thumbnail           |        |
+| @react-native-oh-tpl/react-native-create-thumbnail           | ❌     |
 | @react-native-oh-tpl/react-native-picker                     |        |
 | @react-native-oh-library/bottom-sheet                        |        |
 | @react-native-oh-tpl/react-native-skia                       |        |
