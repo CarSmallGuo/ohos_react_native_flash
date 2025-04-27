@@ -21,6 +21,7 @@
 #include "AutoFillPackage.h" 
 #include "RNInCallManagerPackage.h"
 #include "BlurhashPackage.h"
+#include "UiLibPackage.h"
 
 using namespace rnoh;
 
@@ -47,7 +48,7 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<AutoFillPackage>(ctx));
   packages.push_back(std::make_shared<RNInCallManagerPackage>(ctx));
   packages.push_back(std::make_shared<BlurhashPackage>(ctx));
-
+  packages.push_back(std::make_shared<UiLibPackage>(ctx));
   // manual linking: END
   return packages;
 }

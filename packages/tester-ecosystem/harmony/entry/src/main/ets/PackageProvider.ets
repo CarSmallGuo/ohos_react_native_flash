@@ -26,6 +26,7 @@ import { RNAppleAuthPackage } from '@react-native-oh-tpl/react-native-apple-auth
 import { RNTrackPlayerPackage } from "@react-native-oh-tpl/react-native-track-player/ts";
 import { RNInAppBrowserPackage } from '@react-native-oh-tpl/react-native-inappbrowser-reborn/ts';
 import { RNPrintPackage } from '@react-native-oh-tpl/react-native-print/ts';
+import { UiLibPackage } from '@react-native-oh-tpl/react-native-ui-lib/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -60,6 +61,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNAppleAuthPackage(ctx),
     new RNTrackPlayerPackage(ctx),
     new RNInAppBrowserPackage(ctx),
-    new RNPrintPackage(ctx)
+    new RNPrintPackage(ctx),
+    new UiLibPackage(ctx),
   ]
 }

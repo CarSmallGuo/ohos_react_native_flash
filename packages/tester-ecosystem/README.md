@@ -75,6 +75,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-track-player               | ✅     |
 | @react-native-oh-tpl/react-native-transitiongroup            |        |
 | @react-native-oh-tpl/react-native-translucent-modal          |        |
+| @react-native-oh-tpl/react-native-ui-lib                     | ✅     |
 | @react-native-oh-tpl/react-native-video                      |        |
 | @react-native-oh-tpl/react-native-view-shot                  |        |
 | @react-native-oh-tpl/react-native-view-pdf                   | ✅     |

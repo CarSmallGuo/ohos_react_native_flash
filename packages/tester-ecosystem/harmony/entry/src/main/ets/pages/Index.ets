@@ -24,6 +24,7 @@ import {
   CombinedCharts
 } from "@react-native-oh-tpl/react-native-charts-wrapper"
 import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
+import { HighlighterView } from "@react-native-oh-tpl/react-native-ui-lib";
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
@@ -101,6 +102,11 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
     RTNCameraKitView({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
+    })
+  } else if (ctx.componentName === HighlighterView.NAME) {
+    HighlighterView({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag
     })
   }
 }
