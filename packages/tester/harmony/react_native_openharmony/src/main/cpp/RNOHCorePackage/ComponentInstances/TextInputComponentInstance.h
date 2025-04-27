@@ -15,7 +15,6 @@
 #include "react/renderer/components/textinput/TextInputShadowNode.h"
 
 namespace rnoh {
-    
 class TextInputComponentInstance
     : public CppComponentInstance<facebook::react::TextInputShadowNode>,
       public TextInputNodeDelegate,
