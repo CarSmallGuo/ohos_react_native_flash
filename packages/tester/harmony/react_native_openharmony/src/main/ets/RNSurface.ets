@@ -11,6 +11,7 @@ import {
   Descriptor,
   DisplayMode,
   RNComponentContext,
+  RNInstance,
   RNInstanceImpl,
   RNOHContext,
   RNOHError,
@@ -90,6 +91,12 @@ export struct RNSurface {
 
   @Require public surfaceConfig!: SurfaceConfig;
   /**
+   * Not Required,
+   * Used to return the corresponding RNInstance and root tag for this 
+   * specific RNSurface. 
+   */
+  public updateViewRootTag: ((rnInstance:RNInstance, rootViewTag: number) => void) | undefined;
+  /**
    * If provided, those constraints will be used instead of those provided by ArkUI. Useful, if maxWidth or maxHeight
    * must be different than the default values with .width(...) and .height(...).
    *
@@ -148,6 +155,8 @@ export struct RNSurface {
       this.shouldStartSurface = true;
       this.shouldStopSurface = true;
     }
+    const tag = this.surfaceHandle.getTag();
+    this.updateViewRootTag && this.updateViewRootTag(this.ctx.rnInstance, tag);
     this.cleanUpCallbacks.push(this.ctx.rnInstance.cppEventEmitter.subscribe("RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED",
       (payload: RootComponentDimensionsChangedPayload) => {
         if (payload.surfaceId === this.surfaceHandle.getTag()) {
