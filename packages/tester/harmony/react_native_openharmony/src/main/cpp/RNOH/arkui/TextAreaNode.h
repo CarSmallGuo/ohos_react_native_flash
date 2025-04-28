@@ -160,8 +160,8 @@ class TextAreaNode : public TextInputNodeBase {
 
   void setInputFilter(std::string const& inputFilter);
 
-  void setAutoFocus(bool const& autoFocus);
-  
+  void setAutoFocus(bool autoFocus);
+
   std::string getTextContent() override;
 
   static ArkUI_EnterKeyType convertTextAreaEnterKeyType(

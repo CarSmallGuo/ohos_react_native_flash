@@ -467,7 +467,7 @@ void TextInputNode::setPasswordRules(const std::string rules) {
       m_nodeHandle, NODE_TEXT_INPUT_PASSWORD_RULES, &item));
 }
 
-void TextInputNode::setAutoFocus(bool const& autoFocus) {
+void TextInputNode::setAutoFocus(bool autoFocus) {
   m_autoFocus = autoFocus;
 }
 } // namespace rnoh

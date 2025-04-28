@@ -194,7 +194,7 @@ class TextInputNode : public TextInputNodeBase {
 
   void setPasswordRules(const std::string rules);
 
-  void setAutoFocus(bool const& autoFocus);
+  void setAutoFocus(bool autoFocus);
 
   std::string getTextContent() override;
 

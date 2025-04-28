@@ -442,7 +442,7 @@ void TextAreaNode::setInputFilter(const std::string& inputFilter) {
       m_nodeHandle, NODE_TEXT_AREA_INPUT_FILTER, &item));
 }
 
-void TextAreaNode::setAutoFocus(bool const& autoFocus) {
+void TextAreaNode::setAutoFocus(bool autoFocus) {
   m_autoFocus = autoFocus;
 }
 } // namespace rnoh

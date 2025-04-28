@@ -83,7 +83,7 @@ class TextInputNodeBase : public ArkUINode {
   };
 
   bool isFocused();
-  
+
   void setSelectAll(bool selectAll);
 
   void setResponseRegion(
