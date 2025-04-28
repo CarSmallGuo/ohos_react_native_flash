@@ -586,6 +586,9 @@ importers:
       '@react-native-oh-tpl/react-native-charts-wrapper':
         specifier: 0.6.0-0.0.7
         version: 0.6.0-0.0.7
+      '@react-native-oh-tpl/react-native-default-preference':
+        specifier: 1.4.4-0.0.1
+        version: 1.4.4-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-email-link':
         specifier: 1.15.0-0.0.2
         version: 1.15.0-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2182,6 +2185,11 @@ packages:
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
     resolution: {integrity: sha512-gaoZRWDLbBUqZsiDRzOWIDMvWACeaAsPvKDFEXUyxUYbMZJhSkudQcncF0epHVQI7liUl6Sz+6k5DSTxvfbNyQ==}
+
+  '@react-native-oh-tpl/react-native-default-preference@1.4.4-0.0.1':
+    resolution: {integrity: sha512-DFOfbhIG64ePmzvyzkol1ZZOuuK3DdWjjK3evgZWCciQof2+Sznt9pEn6Jgq84zt9VMLNhLQcNIWRNcR+X54ow==}
+    peerDependencies:
+      react-native: '>=0.47.0'
 
   '@react-native-oh-tpl/react-native-email-link@1.15.0-0.0.2':
     resolution: {integrity: sha512-8x16rky4EoSTFpigI6fT9BwZfc7eAnjJLy2QBUDnrP04GST/Tp9DO9BeINSQyYJcPbhn1P+E8qjXmqqTWzl9ng==}
@@ -10035,6 +10043,10 @@ snapshots:
       deprecated-react-native-prop-types: 2.3.0
       prop-types: 15.8.1
       react: 16.13.1
+
+  '@react-native-oh-tpl/react-native-default-preference@1.4.4-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh-tpl/react-native-email-link@1.15.0-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:

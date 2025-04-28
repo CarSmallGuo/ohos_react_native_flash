@@ -47,6 +47,7 @@
     "@react-native-oh-tpl/react-native-get-random-values": "file:../../../node_modules/@react-native-oh-tpl/react-native-get-random-values/harmony/get_random_values.har",
     "@react-native-oh-tpl/react-native-fingerprint-scanner": "file:../../../node_modules/@react-native-oh-tpl/react-native-fingerprint-scanner/harmony/fingerprint_scanner.har",
     "@react-native-oh-tpl/react-native-shake": "file:../../../node_modules/@react-native-oh-tpl/react-native-shake/harmony/shake_package.har",
+    "@react-native-oh-tpl/react-native-default-preference": "file:../../../node_modules/@react-native-oh-tpl/react-native-default-preference/harmony/react_native_default_preference.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
