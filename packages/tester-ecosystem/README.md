@@ -131,7 +131,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-navigation                        |        |
 | @react-native-oh-tpl/react-native-default-preference         |        |
 | @react-native-oh-tpl/react-native-ble-manager                |        |
-| @react-native-oh-tpl/react-native-sensitive-info             |        |
+| @react-native-oh-tpl/react-native-sensitive-info             | ❌     |
 | @react-native-oh-tpl/react-native-orientation                |        |
 | @react-native-oh-tpl/react-native-performance                |        |
 | @react-native-oh-tpl/react-native-shake                      | ✅     |
