@@ -133,7 +133,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-ble-manager                |        |
 | @react-native-oh-tpl/react-native-sensitive-info             |        |
 | @react-native-oh-tpl/react-native-orientation                |        |
-| @react-native-oh-tpl/rn-tourguide                            |        |
 | @react-native-oh-tpl/react-native-performance                |        |
 | @react-native-oh-tpl/react-native-shake                      | ✅     |
 | @react-native-oh-tpl/react-native-document-picker            |        |
