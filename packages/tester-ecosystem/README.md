@@ -32,6 +32,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-autoheight-webview         |        |
 | @react-native-oh-tpl/react-native-blob-util                  |        |
 | @react-native-oh-tpl/react-native-blurhash                   | ✅     |
+| @react-native-oh-tpl/react-native-bootsplash                 | ✅     |
 | @react-native-oh-tpl/react-native-camera-kit                 | ✅     |
 | @react-native-oh-tpl/react-native-drag-sort                  |        |
 | @react-native-oh-tpl/react-native-exception-handler          | ✅     |

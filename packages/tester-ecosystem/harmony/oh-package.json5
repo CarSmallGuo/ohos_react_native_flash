@@ -42,6 +42,7 @@
     "@react-native-oh-tpl/react-native-print": "file:../../../node_modules/@react-native-oh-tpl/react-native-print/harmony/print.har",
     "@react-native-oh-tpl/react-native-ui-lib": "file:../../../node_modules/@react-native-oh-tpl/react-native-ui-lib/harmony/ui_lib.har",
     "@react-native-oh-tpl/react-native-haptic-feedback": "file:../../../node_modules/@react-native-oh-tpl/react-native-haptic-feedback/harmony/haptic_feedback.har",
+    "@react-native-oh-tpl/react-native-bootsplash": "file:../../../node_modules/@react-native-oh-tpl/react-native-bootsplash/harmony/boot_splash.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
