@@ -32,7 +32,7 @@ import { RNBootSplashPackage } from '@react-native-oh-tpl/react-native-bootsplas
 import { RNOrientationLockerPackage } from '@react-native-oh-tpl/react-native-orientation-locker/ts';
 import { RNGetRandomValuesPackage } from "@react-native-oh-tpl/react-native-get-random-values/ts";
 import { RNFingerprintScannerPackage } from '@react-native-oh-tpl/react-native-fingerprint-scanner/ts';
-
+import { ShakePackage } from "@react-native-oh-tpl/react-native-shake/ts";
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -74,5 +74,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNOrientationLockerPackage(ctx),
     new RNGetRandomValuesPackage(ctx),
     new RNFingerprintScannerPackage(ctx),
+    new ShakePackage(ctx),
   ]
 }

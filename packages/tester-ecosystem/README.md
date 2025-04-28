@@ -136,7 +136,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-orientation                |        |
 | @react-native-oh-tpl/rn-tourguide                            |        |
 | @react-native-oh-tpl/react-native-performance                |        |
-| @react-native-oh-tpl/react-native-shake                      |        |
+| @react-native-oh-tpl/react-native-shake                      | ✅     |
 | @react-native-oh-tpl/react-native-document-picker            |        |
 | @react-native-oh-tpl/react-native-fingerprint-scanner        | ✅     |
 | @react-native-oh-tpl/react-native-get-random-values          | ✅     |
