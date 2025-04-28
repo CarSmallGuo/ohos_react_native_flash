@@ -210,11 +210,12 @@ facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
     facebook::react::LineMeasurement measurement(
         textContent.substr(
             metrics->startIndex, metrics->endIndex - metrics->startIndex),
-        {{metrics->x, metrics->y}, {metrics->width, metrics->height}},
-        metrics->descender,
-        metrics->capHeight,
-        metrics->ascender,
-        metrics->xHeight);
+        {{metrics->x / m_scale, metrics->y / m_scale},
+         {metrics->width / m_scale, metrics->height / m_scale}},
+        metrics->descender / m_scale,
+        metrics->capHeight / m_scale,
+        metrics->ascender / m_scale,
+        metrics->xHeight / m_scale);
     lineMetrics.push_back(std::move(measurement));
   }
   OH_Drawing_DestroyLineMetrics(metrics);
