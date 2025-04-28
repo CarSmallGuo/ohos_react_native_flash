@@ -31,10 +31,13 @@ export interface DevMenu {
   show(): void
 }
 
+/**
+ * @internal
+ */
 export interface SettingDialog {
   visible: boolean
   createDevSettingDialog(uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger): void
-  open(): void
+  open(onClose?: () => void): void
   close(): void
 }
 
@@ -115,7 +118,9 @@ export class InternalDevMenu implements DevMenu {
     this.devMenuButtons.push({
       value: "Settings",
       action: () => {
-        this.settingDialog.open();
+        this.settingDialog.open(() => {
+          this.show();
+        });
         this.hideDevMenuDialog();
       }
     });

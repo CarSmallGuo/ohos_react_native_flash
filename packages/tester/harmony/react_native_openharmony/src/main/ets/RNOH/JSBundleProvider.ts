@@ -132,30 +132,26 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       appKeys)
   }
 
-  private uiAbilityContext: common.UIAbilityContext
-  private bundleUrl: string
-
   constructor(
-    private defaultBundleUrl: string = "http://localhost:8081/index.bundle?platform=harmony&dev=true&minify=false",
+    private bundleUrl: string = '',
     private appKeys: string[] = []) {
-    super()
-    this.setUIAbilityContext()
-  }
-
-  public setUIAbilityContext() {
-    const rnohCoreContext: RNOHCoreContext = AppStorage.get("RNOHCoreContext")
-    this.uiAbilityContext = rnohCoreContext.uiAbilityContext
-    this.setBundleUrl()
+    super();
+    const defaultBundleUrl: string = "http://localhost:8081/index.bundle?platform=harmony&dev=true&minify=false";
+    if (!bundleUrl) {
+      const rnohCoreContext: RNOHCoreContext = AppStorage.get('RNOHCoreContext');
+      if (rnohCoreContext?.isDebugModeEnabled) {
+        const dataPreferences: preferences.Preferences = preferences.getPreferencesSync(rnohCoreContext.uiAbilityContext, { name: 'devSettings' });
+        const address: preferences.ValueType = dataPreferences.getSync('devHostAndPortAddress', '');
+        this.bundleUrl = address.toString() ? `http://${address.toString()}/index.bundle?platform=harmony&dev=true&minify=false` : defaultBundleUrl;
+      } else {
+        console.warn('rnohCoreContext is unavailable or the app is not running in Debug mode; unable to connect to the Metro server specified in Settings.');
+        this.bundleUrl = defaultBundleUrl;
+      }
+    }
   }
 
   getAppKeys() {
     return this.appKeys
-  }
-
-  setBundleUrl() {
-    const dataPreferences: preferences.Preferences = preferences.getPreferencesSync(this.uiAbilityContext, { name: 'devSettings' });
-    const address: preferences.ValueType = dataPreferences.getSync('devHostAndPortAddress', '');
-    this.bundleUrl = address.toString() ? `http://${address.toString()}/index.bundle?platform=harmony&dev=true&minify=false` : this.defaultBundleUrl;
   }
 
   getURL() {
@@ -237,6 +233,16 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       howCanItBeFixed: []
     })
   }
+
+  /**
+   * @deprecated: do not use it.
+   */
+  setUIAbilityContext() {}
+
+  /**
+   * @deprecated: do not use it.
+   */
+  setBundleUrl() {}
 }
 
 export class AnyJSBundleProvider extends JSBundleProvider {

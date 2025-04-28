@@ -14,12 +14,17 @@ import { ComponentContent, PromptAction, window } from '@kit.ArkUI';
 class SettingsPageParams {
   public uiAbilityContext: common.UIAbilityContext;
   public offsetY: number;
+  public onClose: () => void;
 
-  constructor(uiAbilityContext: common.UIAbilityContext, offsetY: number) {
-    this.uiAbilityContext = uiAbilityContext
-    this.offsetY = offsetY
+  constructor(uiAbilityContext: common.UIAbilityContext, offsetY: number, onClose: () => void) {
+    this.uiAbilityContext = uiAbilityContext;
+    this.offsetY = offsetY;
+    this.onClose = onClose;
   }
 }
+
+const GUTTER = 16
+const PreferencesKey = 'devHostAndPortAddress'
 
 @Component
 @CustomDialog
@@ -28,50 +33,77 @@ struct DevSetHostAndPortContent {
   uiAbilityContext: common.UIAbilityContext | null = null
   settingsPreferences: preferences.Preferences | null = null
   controller?: CustomDialogController
-  cancel: () => void = () => {
+
+  private cancel() {
     this.controller?.close()
   }
-  confirm: () => void = () => {
-    if (this.settingsPreferences !== null) {
-      const putPromise = this.settingsPreferences.put('devHostAndPortAddress', this.address)
-      putPromise.then(() => {
-        this.settingsPreferences?.flush((err: BusinessError) => {
-          if (err) {
-            return;
-          }
-        })
-      }).catch((err: BusinessError) => {
-        console.error("Failed to put value of 'devHostAndPortAddress'. code =" + err.code + ", message =" + err.message);
-      }).finally(() => {
-        this.cancel()
-      })
-    }
+
+  private confirm() {
+    this.settingsPreferences?.put(PreferencesKey, this.address).then(() => {
+      this.settingsPreferences?.flush()
+    }).catch((err: BusinessError) => {
+      console.error(`Failed to put value of '${PreferencesKey}'. code = ${err.code}, message = ${err.message}`);
+    }).finally(() => {
+      this.cancel()
+    })
   }
+
+  private reset() {
+    this.settingsPreferences?.deleteSync(PreferencesKey)
+    this.settingsPreferences?.flush()
+    this.address = ''
+  }
+
   aboutToAppear() {
-    this.settingsPreferences?.get('devHostAndPortAddress', '', (err: BusinessError, val: preferences.ValueType) => {
+    this.settingsPreferences?.get(PreferencesKey, '', (err: BusinessError, val: preferences.ValueType) => {
       if (!err) {
         this.address = val.toString()
       }
     })
   }
+
   build() {
     Column() {
-      Text('Debug Server host & port for device')
-        .width('100%').fontSize(20).fontWeight(FontWeight.Bold).margin({ top: 10, bottom: 10 })
-      TextInput({ text: this.address })
-        .showUnderline(true).margin({ bottom: 20 })
-        .onChange((value: string) => {
-          this.address = value
-        })
-      Flex({ justifyContent: FlexAlign.End }) {
-        Text('Cancel')
-          .fontWeight(FontWeight.Bold)
-          .onClick(this.cancel)
-        Text('Confirm')
-          .fontWeight(FontWeight.Bold).margin({ left: 16 })
-          .onClick(this.confirm)
-      }.margin({ top: 10, bottom: 10 })
-    }.width('94%').backgroundColor(Color.White).borderRadius(4).padding(10).margin({ bottom: -16 })
+      Text('Metro Server Address (LAN)')
+        .width('100%')
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .padding({ top: 10, bottom: 20 })
+      Row() {
+        TextInput({ text: this.address, placeholder: 'IP:Port' })
+          .placeholderColor('#888')
+          .borderRadius(4)
+          .onChange((value: string) => {
+            this.address = value
+          })
+      }
+      Row() {
+        Button('Confirm')
+          .buttonStyle(ButtonStyleMode.TEXTUAL)
+          .onClick(() => {
+            this.confirm()
+          })
+        Divider().vertical(true).height(22).color('#888').margin({ left: 8, right: 8 })
+        Button('Reset')
+          .buttonStyle(ButtonStyleMode.TEXTUAL)
+          .onClick(() => {
+            this.reset()
+          })
+        Divider().vertical(true).height(22).color('#888').margin({ left: 8, right: 8 })
+        Button('Cancel')
+          .buttonStyle(ButtonStyleMode.TEXTUAL)
+          .onClick(() => {
+            this.cancel()
+          })
+      }
+      .width("100%")
+      .height(64)
+      .justifyContent(FlexAlign.SpaceAround)
+    }
+    .width('94%')
+    .backgroundColor(Color.White)
+    .borderRadius(4)
+    .padding(10)
   }
 }
 
@@ -91,11 +123,21 @@ struct SettingsClickItem {
     Flex({ direction: FlexDirection.Column }) {
       Column() {
         Text(this.title)
-          .width('100%').fontWeight(FontWeight.Bold).textAlign(TextAlign.Start).fontSize(20).margin({ bottom: 5 })
+          .width('100%')
+          .fontWeight(FontWeight.Bold)
+          .textAlign(TextAlign.Start)
         Text(this.description)
-          .width('100%').textAlign(TextAlign.Start).fontColor(Color.Grey).margin({ bottom: 10 })
+          .width('100%')
+          .textAlign(TextAlign.Start)
+          .fontColor('#888')
+          .fontSize(12)
+          .margin({
+            top: GUTTER / 2
+          })
       }
-      .backgroundColor(this.clickBackgroundColor).padding(12).borderWidth({ left: 0, right: 0, top: 0, bottom: 1 }).borderColor(Color.Gray)
+      .backgroundColor(this.clickBackgroundColor)
+      .padding(GUTTER)
+      .borderColor(Color.Gray)
       .stateStyles({
         normal: this.normalStyle,
         pressed: this.pressedStyle,
@@ -103,6 +145,7 @@ struct SettingsClickItem {
       .onClick(() => {
         this.click()
       })
+      Divider().width('100%').color('#888')
     }
   }
 }
@@ -110,8 +153,9 @@ struct SettingsClickItem {
 @Component
 struct SettingsPageDialog {
   uiAbilityContext: common.UIAbilityContext | null = null
-  settingsPreferences : preferences.Preferences | null = null
   offsetY: number = 0
+  onClose: () => void = () => {}
+  settingsPreferences : preferences.Preferences | null = null
   setHostAndPortDialogController: CustomDialogController | null = new CustomDialogController({
     builder: DevSetHostAndPortContent({ uiAbilityContext: this.uiAbilityContext, settingsPreferences: this.settingsPreferences }),
     cancel: ()=> {},
@@ -122,21 +166,38 @@ struct SettingsPageDialog {
   aboutToAppear() {
     preferences.getPreferences(this.uiAbilityContext, "devSettings", (err: BusinessError, val: preferences.Preferences) => {
       if (!err) {
-        this.settingsPreferences = val
+        this.settingsPreferences = val;
       }
     })
   }
+
   aboutToDisappear() {
     this.setHostAndPortDialogController = null
   }
+
   build() {
     Column() {
       Column() {
-        Text('Debugging')
-          .width('100%').fontWeight(FontWeight.Bold).textAlign(TextAlign.Start).fontColor(0X32cd32).fontSize(18).padding(12)
+        Stack() {
+          Text('Settings')
+            .width('100%')
+            .textAlign(TextAlign.Center)
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+          Button('Close')
+            .buttonStyle(ButtonStyleMode.TEXTUAL)
+            .stateEffect(true)
+            .fontColor('#888')
+            .position({
+              right: 0
+            })
+            .onClick(() => {
+              this.onClose();
+            })
+        }
         SettingsClickItem({
-          title: 'Debug Server host & port for device',
-          description: 'Debug server host & port for downloading JS bundle or communicating with JS debugger. With this setting empty launcher should work fine when running on emulator (or genymotion) and connection to debug server running on emulator\'s host.',
+          title: 'Connect to Metro Server on Local Network',
+          description: 'If you\'re loading the bundle via \`new MetroJSBundleProvider()\`, you can click here to set the Metro server address within your local network. After that, terminate the app and relaunch it to connect to the server.',
           click:() => {
             if (this.setHostAndPortDialogController != null) {
               this.setHostAndPortDialogController.open()
@@ -150,19 +211,20 @@ struct SettingsPageDialog {
 
 @Builder
 function SettingsPageDialogBuilder(Params: SettingsPageParams) {
-  SettingsPageDialog({ uiAbilityContext: Params.uiAbilityContext, offsetY: Params.offsetY })
+  SettingsPageDialog({ uiAbilityContext: Params.uiAbilityContext, offsetY: Params.offsetY, onClose: Params.onClose });
 }
 
 export class RNSettingDialog {
   private contentNode: ComponentContent<Object> | undefined = undefined;
   private promptAction: PromptAction | undefined = undefined;
   private offsetY: number = 0;
+  private onClose?: () => void;
   public visible: boolean = false;
 
   constructor() {}
 
   public createDevSettingDialog(uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger) {
-    const _logger = logger.clone("Debug Server host & port for device dialog");
+    const _logger = logger.clone("RNSettingDialog");
     window.getLastWindow(uiAbilityContext).then((value) => {
       const uiContext = value.getUIContext()
       const avoidAreaType = window.AvoidAreaType.TYPE_SYSTEM;
@@ -170,24 +232,30 @@ export class RNSettingDialog {
       const avoidAreaHeight = avoidArea.topRect.height;
       this.offsetY = uiContext.px2vp(avoidAreaHeight)
       this.promptAction = uiContext.getPromptAction();
-      this.contentNode = new ComponentContent(uiContext, wrapBuilder(SettingsPageDialogBuilder), new SettingsPageParams(uiAbilityContext, this.offsetY));
+      this.contentNode = new ComponentContent(uiContext, wrapBuilder(SettingsPageDialogBuilder), new SettingsPageParams(uiAbilityContext, this.offsetY, () => {
+        this.close()
+      }));
     }).catch(() => {
-      _logger.error("Debug Server host & port for device dialog couldn't be displayed.");
+      _logger.error("RNSettingDialog couldn't be displayed.");
     })
   }
 
-  public open() {
+  public open(onClose?: () => void) {
     this.promptAction?.openCustomDialog(this.contentNode, {
       isModal: true,
-      onWillDismiss: this.close.bind(this),
+      onWillDismiss: () => {
+        this.close()
+      },
       autoCancel: false,
       keyboardAvoidMode: KeyboardAvoidMode.NONE,
     });
     this.visible = true
+    this.onClose = onClose
   }
 
   public close() {
     this.promptAction?.closeCustomDialog(this.contentNode);
-    this.visible = false
+    this.visible = false;
+    this.onClose?.();
   }
 }
