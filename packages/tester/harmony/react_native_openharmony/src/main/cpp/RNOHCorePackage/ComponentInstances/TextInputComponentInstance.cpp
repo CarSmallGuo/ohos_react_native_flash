@@ -19,6 +19,15 @@
 #include "conversions.h"
 #include "react/renderer/components/textinput/primitives.h"
 
+using RNTextVerticalAlignment = facebook::react::TextAlignmentVertical;
+
+std::unordered_map<RNTextVerticalAlignment, ArkUI_Alignment>
+    ARKUI_TEXT_ALIGNMENT_BY_RN_VERTICAL_TEXT_ALIGNMENT = {
+        {RNTextVerticalAlignment::Auto, ARKUI_ALIGNMENT_CENTER},
+        {RNTextVerticalAlignment::Top, ARKUI_ALIGNMENT_TOP},
+        {RNTextVerticalAlignment::Bottom, ARKUI_ALIGNMENT_BOTTOM},
+        {RNTextVerticalAlignment::Center, ARKUI_ALIGNMENT_CENTER}};
+
 namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
@@ -176,7 +185,8 @@ TextInputComponentInstance::getTextInputMetrics() {
   textInputMetrics.contentSize.width = this->m_contentSizeWidth;
   textInputMetrics.contentSize.height = this->m_contentSizeHeight;
   textInputMetrics.zoomScale = 1;
-  textInputMetrics.text = this->m_content;
+  textInputMetrics.text = m_multiline ? m_textAreaNode.getTextContent()
+                                      : m_textInputNode.getTextContent();
   return textInputMetrics;
 }
 
@@ -222,8 +232,8 @@ void TextInputComponentInstance::onPropsChanged(
     auto fontSizeScale =
         this->m_deps->displayMetricsManager->getDisplayMetrics()
             .windowPhysicalPixels.fontScale;
-    m_textAreaNode.setFont(props->textAttributes, fontSizeScale);
-    m_textInputNode.setFont(props->textAttributes, fontSizeScale);
+    m_textAreaNode.setFont(props->getEffectiveTextAttributes(fontSizeScale));
+    m_textInputNode.setFont(props->getEffectiveTextAttributes(fontSizeScale));
   }
   if (!m_props ||
       props->textAttributes.lineHeight != m_props->textAttributes.lineHeight) {
@@ -232,9 +242,9 @@ void TextInputComponentInstance::onPropsChanged(
           this->m_deps->displayMetricsManager->getDisplayMetrics()
               .windowPhysicalPixels.fontScale;
       m_textAreaNode.setTextInputLineHeight(
-          props->textAttributes, fontSizeScale);
+          props->getEffectiveTextAttributes(fontSizeScale));
       m_textInputNode.setTextInputLineHeight(
-          props->textAttributes, fontSizeScale);
+          props->getEffectiveTextAttributes(fontSizeScale));
     }
   }
   if (*(props->backgroundColor) != *(m_props->backgroundColor)) {
@@ -252,6 +262,14 @@ void TextInputComponentInstance::onPropsChanged(
       m_textAreaNode.setTextAlign(props->textAttributes.alignment);
       m_textInputNode.setTextAlign(props->textAttributes.alignment);
     }
+  }
+  if (props->textAttributes.textAlignVertical !=
+      m_props->textAttributes.textAlignVertical) {
+    ArkUI_Alignment alignmentVertical =
+        ARKUI_TEXT_ALIGNMENT_BY_RN_VERTICAL_TEXT_ALIGNMENT
+            [props->textAttributes.textAlignVertical.value()];
+    m_textInputNode.setAlignment(alignmentVertical);
+    m_textAreaNode.setAlignment(alignmentVertical);
   }
   if (*(props->cursorColor) != *(m_props->cursorColor)) {
     if (props->cursorColor) {
@@ -271,8 +289,11 @@ void TextInputComponentInstance::onPropsChanged(
       ;
     }
   }
-  if (props->maxLength != 0) {
-    if (props->maxLength != m_props->maxLength) {
+  if (!m_props || props->maxLength != m_props->maxLength) {
+    if (!props->maxLength) {
+      m_textAreaNode.resetMaxLength();
+      m_textInputNode.resetMaxLength();
+    } else {
       m_textAreaNode.setMaxLength(props->maxLength);
       m_textInputNode.setMaxLength(props->maxLength);
     }
@@ -379,6 +400,11 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setShowKeyboardOnFocus(props->traits.showSoftInputOnFocus);
   }
   if (!m_props ||
+      props->importantForAutofill != m_props->importantForAutofill) {
+    m_textAreaNode.setAutoFill(props->importantForAutofill);
+    m_textInputNode.setAutoFill(props->importantForAutofill);
+  }
+  if (!m_props ||
       *(props->underlineColorAndroid) != *(m_props->underlineColorAndroid)) {
     m_textInputNode.setUnderlineColor(props->underlineColorAndroid);
     m_textAreaNode.setUnderlineColor(props->underlineColorAndroid);
@@ -407,22 +433,24 @@ void TextInputComponentInstance::onPropsChanged(
     m_textAreaNode.setEnabled(props->traits.editable);
     m_textInputNode.setEnabled(props->traits.editable);
   }
+  if (!m_props ||
+      props->traits.selectTextOnFocus != m_props->traits.selectTextOnFocus) {
+    m_textInputNode.setSelectAll(props->traits.selectTextOnFocus);
+    m_textAreaNode.setSelectAll(props->traits.selectTextOnFocus);
+  }
 }
 
 void TextInputComponentInstance::onLayoutChanged(
     facebook::react::LayoutMetrics const& layoutMetrics) {
   CppComponentInstance::onLayoutChanged(layoutMetrics);
-  if (m_multiline) {
-    m_textAreaNode.setLayoutRect(
-        layoutMetrics.frame.origin,
-        layoutMetrics.frame.size,
-        layoutMetrics.pointScaleFactor);
-  } else {
-    m_textInputNode.setLayoutRect(
-        layoutMetrics.frame.origin,
-        layoutMetrics.frame.size,
-        layoutMetrics.pointScaleFactor);
-  }
+  m_textAreaNode.setLayoutRect(
+      layoutMetrics.frame.origin,
+      layoutMetrics.frame.size,
+      layoutMetrics.pointScaleFactor);
+  m_textInputNode.setLayoutRect(
+      layoutMetrics.frame.origin,
+      layoutMetrics.frame.size,
+      layoutMetrics.pointScaleFactor);
 }
 
 void TextInputComponentInstance::setTextContentAndSelection(

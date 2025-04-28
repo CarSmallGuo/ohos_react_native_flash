@@ -210,6 +210,19 @@ void TextInputNodeBase::setAutoFocus(bool autoFocus) {
       m_nodeHandle, NODE_DEFAULT_FOCUS, &item));
 }
 
+bool TextInputNodeBase::getTextFocusStatus() {
+  return NativeNodeApi::getInstance()
+      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
+      ->value[0]
+      .i32;
+}
+void TextInputNodeBase::setSelectAll(bool selectAll) {
+  ArkUI_NumberValue value = {.i32 = int32_t(selectAll)};
+  ArkUI_AttributeItem item = {&value, 1};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_SELECT_ALL, &item));
+}
+
 void TextInputNodeBase::setResponseRegion(
     facebook::react::Point const& position,
     facebook::react::Size const& size) {
@@ -232,18 +245,27 @@ void TextInputNodeBase::setFontColor(
 }
 
 void TextInputNodeBase::setTextInputLineHeight(
-    facebook::react::TextAttributes const& textAttributes,
-    float fontSizeScale) {
+    facebook::react::TextAttributes const& textAttributes) {
   bool allowFontScaling = true;
   if (textAttributes.allowFontScaling.has_value()) {
     allowFontScaling = textAttributes.allowFontScaling.value();
   }
   float lineHeight = static_cast<float>(textAttributes.lineHeight);
+  float fontSizeScale = static_cast<float>(textAttributes.fontSizeMultiplier);
   if (isnan(lineHeight)) {
     lineHeight = 0;
   }
   if (!allowFontScaling) {
     lineHeight /= fontSizeScale;
+  } else {
+    float clampedFontSizeScale = fontSizeScale;
+    if (textAttributes.maxFontSizeMultiplier) { // if it's 0, we should ignore
+      clampedFontSizeScale =
+          fminf(fontSizeScale, textAttributes.maxFontSizeMultiplier);
+    }
+    lineHeight = lineHeight / fontSizeScale *
+        clampedFontSizeScale; // ArkUI will scale the font, we divide it by
+                              // the scale to cancel that out
   }
   ArkUI_NumberValue value[] = {{.f32 = lineHeight}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
@@ -252,8 +274,7 @@ void TextInputNodeBase::setTextInputLineHeight(
 }
 
 void TextInputNodeBase::setCommonFontAttributes(
-    facebook::react::TextAttributes const& textAttributes,
-    float fontSizeScale) {
+    facebook::react::TextAttributes const& textAttributes) {
   if (textAttributes.fontFamily.empty()) {
     maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
         m_nodeHandle, NODE_FONT_FAMILY));
@@ -271,10 +292,19 @@ void TextInputNodeBase::setCommonFontAttributes(
     if (textAttributes.allowFontScaling.has_value()) {
       allowFontScaling = textAttributes.allowFontScaling.value();
     }
-
+    float fontSizeScale = static_cast<float>(textAttributes.fontSizeMultiplier);
     float fontSize = static_cast<float>(textAttributes.fontSize);
     if (!allowFontScaling) {
       fontSize /= fontSizeScale;
+    } else {
+      float clampedFontSizeScale = fontSizeScale;
+      if (textAttributes.maxFontSizeMultiplier) { // if it's 0, we should ignore
+        clampedFontSizeScale =
+            fminf(fontSizeScale, textAttributes.maxFontSizeMultiplier);
+      }
+      fontSize = fontSize / fontSizeScale *
+          clampedFontSizeScale; // ArkUI will scale the font, we divide it by
+                                // the scale to cancel that out
     }
     std::array<ArkUI_NumberValue, 1> value = {{{.f32 = fontSize}}};
     ArkUI_AttributeItem item = {value.data(), value.size()};
@@ -334,5 +364,19 @@ void TextInputNodeBase::setTextSelection(int32_t start, int32_t end) {
     maybeThrow(NativeNodeApi::getInstance()->setAttribute(
         m_nodeHandle, NODE_TEXT_INPUT_TEXT_SELECTION, &item));
   }
+}
+
+void TextInputNodeBase::resetMaxLength() {
+  maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_MAX_LENGTH));
+}
+
+void TextInputNodeBase::setAlignment(ArkUI_Alignment const& textAlignment) {
+  ArkUI_NumberValue alignmentValue[] = {
+      {.i32 = static_cast<int32_t>(textAlignment)}};
+  ArkUI_AttributeItem alignmentItem = {
+      alignmentValue, sizeof(alignmentValue) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_ALIGNMENT, &alignmentItem));
 }
 } // namespace rnoh
