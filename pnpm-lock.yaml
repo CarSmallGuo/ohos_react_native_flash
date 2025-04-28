@@ -595,6 +595,9 @@ importers:
       '@react-native-oh-tpl/react-native-file-viewer':
         specifier: 2.1.5-0.0.1
         version: 2.1.5-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-fingerprint-scanner':
+        specifier: 6.0.0-0.0.4
+        version: 6.0.0-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-get-random-values':
         specifier: 1.11.0-0.0.1
         version: 1.11.0-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
@@ -2193,6 +2196,11 @@ packages:
     resolution: {integrity: sha512-Zk4MIHZ8ohqUuHG7LlVfsczySf9H0BsuyLRtTq1SEcE1AEtE+DIZBqqQhcZH43xE18zoV61SbHIV06A4T9pBaQ==}
     peerDependencies:
       react-native: '>=0.47'
+
+  '@react-native-oh-tpl/react-native-fingerprint-scanner@6.0.0-0.0.4':
+    resolution: {integrity: sha512-v7OcIjsT4IeL+KVdemjFmIqjE0aBLl84SqqlYB7tcvA48Tbb9nGyMAEwSmHCQ6mTKtpdl/jUzkNa4Ez87askUQ==}
+    peerDependencies:
+      react-native: '>=0.60 <1.0.0'
 
   '@react-native-oh-tpl/react-native-fs@2.20.0-0.1.14':
     resolution: {integrity: sha512-0f3m8C0gYsQ3UgjDO/4YCDQuBLm6oX7qkFVzUzRf6w9qJP6X9CJFs1CjSxurd1kmQWKC8zfiIO3RPlK2g0ibOw==}
@@ -6440,6 +6448,11 @@ packages:
       react: '*'
       react-native: '*'
 
+  react-native-fingerprint-scanner@6.0.0:
+    resolution: {integrity: sha512-8VoKSA0Z0kWnIni96yABZfUUzfmWFXQEXcELwWr1CNLloPt3WoPptYb/6pGsBcH0YxSsW3X4+C8tl0clgyBsvA==}
+    peerDependencies:
+      react-native: '>=0.60 <1.0.0'
+
   react-native-flipper-performance-plugin@0.4.0:
     resolution: {integrity: sha512-D9Z5VrktJjUenYB4X9qfKcqg9YSyQWOD7fKoxkzXoKxbyalGoWib79iD3OBHOBZEsk5RbQ006zYL7VQwA3D4Wg==}
 
@@ -10022,6 +10035,11 @@ snapshots:
   '@react-native-oh-tpl/react-native-file-viewer@2.1.5-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-fingerprint-scanner@6.0.0-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+      react-native-fingerprint-scanner: 6.0.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
 
   '@react-native-oh-tpl/react-native-fs@2.20.0-0.1.14(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
@@ -15594,6 +15612,10 @@ snapshots:
   react-native-exception-handler@2.10.10(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
     dependencies:
       react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  react-native-fingerprint-scanner@6.0.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)):
+    dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   react-native-flipper-performance-plugin@0.4.0: {}

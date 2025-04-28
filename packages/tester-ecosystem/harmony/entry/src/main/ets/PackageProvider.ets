@@ -31,6 +31,8 @@ import { RNHapticFeedbackPackage } from '@react-native-oh-tpl/react-native-hapti
 import { RNBootSplashPackage } from '@react-native-oh-tpl/react-native-bootsplash/ts';
 import { RNOrientationLockerPackage } from '@react-native-oh-tpl/react-native-orientation-locker/ts';
 import { RNGetRandomValuesPackage } from "@react-native-oh-tpl/react-native-get-random-values/ts";
+import { RNFingerprintScannerPackage } from '@react-native-oh-tpl/react-native-fingerprint-scanner/ts';
+
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -71,5 +73,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNBootSplashPackage(ctx),
     new RNOrientationLockerPackage(ctx),
     new RNGetRandomValuesPackage(ctx),
+    new RNFingerprintScannerPackage(ctx),
   ]
 }
