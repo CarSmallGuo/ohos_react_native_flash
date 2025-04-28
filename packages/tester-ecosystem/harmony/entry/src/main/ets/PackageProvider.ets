@@ -30,6 +30,7 @@ import { UiLibPackage } from '@react-native-oh-tpl/react-native-ui-lib/ts';
 import { RNHapticFeedbackPackage } from '@react-native-oh-tpl/react-native-haptic-feedback/ts'
 import { RNBootSplashPackage } from '@react-native-oh-tpl/react-native-bootsplash/ts';
 import { RNOrientationLockerPackage } from '@react-native-oh-tpl/react-native-orientation-locker/ts';
+import { RNGetRandomValuesPackage } from "@react-native-oh-tpl/react-native-get-random-values/ts";
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -69,5 +70,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNHapticFeedbackPackage(ctx),
     new RNBootSplashPackage(ctx),
     new RNOrientationLockerPackage(ctx),
+    new RNGetRandomValuesPackage(ctx),
   ]
 }

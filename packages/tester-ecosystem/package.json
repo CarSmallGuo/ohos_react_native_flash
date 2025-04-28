@@ -31,6 +31,7 @@
     "@react-native-oh-tpl/react-native-email-link": "1.15.0-0.0.2",
     "@react-native-oh-tpl/react-native-exception-handler": "^2.10.10-0.1.7",
     "@react-native-oh-tpl/react-native-file-viewer": "2.1.5-0.0.1",
+    "@react-native-oh-tpl/react-native-get-random-values": "1.11.0-0.0.1",
     "@react-native-oh-tpl/react-native-haptic-feedback": "2.2.0-0.0.1",
     "@react-native-oh-tpl/react-native-image-colors": "2.4.0-0.0.7",
     "@react-native-oh-tpl/react-native-image-picker": "^7.0.3-0.1.6",
