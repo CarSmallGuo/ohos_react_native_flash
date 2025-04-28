@@ -29,6 +29,7 @@ import { RNPrintPackage } from '@react-native-oh-tpl/react-native-print/ts';
 import { UiLibPackage } from '@react-native-oh-tpl/react-native-ui-lib/ts';
 import { RNHapticFeedbackPackage } from '@react-native-oh-tpl/react-native-haptic-feedback/ts'
 import { RNBootSplashPackage } from '@react-native-oh-tpl/react-native-bootsplash/ts';
+import { RNOrientationLockerPackage } from '@react-native-oh-tpl/react-native-orientation-locker/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -67,5 +68,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new UiLibPackage(ctx),
     new RNHapticFeedbackPackage(ctx),
     new RNBootSplashPackage(ctx),
+    new RNOrientationLockerPackage(ctx),
   ]
 }

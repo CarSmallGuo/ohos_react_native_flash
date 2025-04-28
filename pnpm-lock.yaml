@@ -625,6 +625,9 @@ importers:
       '@react-native-oh-tpl/react-native-nfc-manager':
         specifier: 3.15.0-0.0.4
         version: 3.15.0-0.0.4
+      '@react-native-oh-tpl/react-native-orientation-locker':
+        specifier: 1.7.0-0.0.6
+        version: 1.7.0-0.0.6(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-print':
         specifier: 0.11.0-0.0.3
         version: 0.11.0-0.0.3(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
@@ -2249,6 +2252,16 @@ packages:
 
   '@react-native-oh-tpl/react-native-nfc-manager@3.15.0-0.0.4':
     resolution: {integrity: sha512-sut/Ot7ULewvYHHGVKDeDHkSX2VLqxeGA0muWWVCcR1j/KGP+yU0CduDbUBlw/ib2yls95GuPdljiFmHtYn1rA==}
+
+  '@react-native-oh-tpl/react-native-orientation-locker@1.7.0-0.0.6':
+    resolution: {integrity: sha512-9RQ3uhgXlPBFIHvGEUYORDYX+Qk8nxu8/HfC/cVq5ZQTTX520Fbxz8Mdleenr+U3aFFTrQtaiE+kvPxHimxFgA==}
+    peerDependencies:
+      react: '>=16.13.1'
+      react-native: '>=0.63.2'
+      react-native-windows: '>=0.63.3'
+    peerDependenciesMeta:
+      react-native-windows:
+        optional: true
 
   '@react-native-oh-tpl/react-native-print@0.11.0-0.0.3':
     resolution: {integrity: sha512-yU99L25AkqVaTSVIgKIpNIrtr24eKqdofmZeTbnYVb8OihSbwg5n3GKZGvkVw8RMRXMG4YDo+kfaFHavsaSxtA==}
@@ -10069,6 +10082,13 @@ snapshots:
       react-native-nfc-manager: 3.15.0
     transitivePeerDependencies:
       - supports-color
+
+  '@react-native-oh-tpl/react-native-orientation-locker@1.7.0-0.0.6(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+    optionalDependencies:
+      react-native-windows: 0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4)
 
   '@react-native-oh-tpl/react-native-print@0.11.0-0.0.3(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:

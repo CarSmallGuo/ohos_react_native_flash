@@ -141,7 +141,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-fingerprint-scanner        |        |
 | @react-native-oh-tpl/react-native-get-random-values          |        |
 | @react-native-oh-tpl/native-base                             |        |
-| @react-native-oh-library/react-native-orientation-locker     |        |
+| @react-native-oh-library/react-native-orientation-locker     | ✅     |
 | @react-native-oh-tpl/nativewind                              |        |
 | @react-native-oh-tpl/react-native-haptic-feedback            | ✅     |
 | @react-native-oh-tpl/react-native-credit-card-input          |        |
