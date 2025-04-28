@@ -49,6 +49,6 @@ class TextComponentInstance
   void updateFragmentTouchTargets(
       facebook::react::ParagraphState const& newState);
   void disposeTextStorage();
-  void onTextLayout();
+  void dispatchTextLayoutEvent();
 };
 } // namespace rnoh

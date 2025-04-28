@@ -195,7 +195,7 @@ void TextComponentInstance::onStateChanged(
   m_textContent = ss.str();
   m_textNode.setTextContent(m_textContent);
   this->setTextAttributes(fragments[0].textAttributes);
-  this->onTextLayout();
+  this->dispatchTextLayoutEvent();
 }
 
 void TextComponentInstance::setTextAttributes(
@@ -386,7 +386,7 @@ void TextComponentInstance::updateFragmentTouchTargets(
   m_fragmentTouchTargetByTag = std::move(touchTargetByTag);
 }
 
-void TextComponentInstance::onTextLayout() {
+void TextComponentInstance::dispatchTextLayoutEvent() {
   if (!m_textStorage.has_value()) {
     return;
   }
