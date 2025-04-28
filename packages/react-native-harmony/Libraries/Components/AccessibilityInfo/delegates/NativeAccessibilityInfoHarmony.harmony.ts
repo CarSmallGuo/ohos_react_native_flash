@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import * as TurboModuleRegistry from '../../../../Libraries/TurboModule/TurboModuleRegistry';
+import * as TurboModuleRegistry from '../../../TurboModule/TurboModuleRegistry';
 import type { TurboModule } from '../../../TurboModule/RCTExport';
 
 export interface Spec extends TurboModule {
