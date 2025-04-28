@@ -27,8 +27,9 @@ function info(msg) {
 function createHarmonyMetroConfig(options) {
   const reactNativeHarmonyName =
     options?.reactNativeHarmonyPackageName ?? 'react-native-harmony';
-  const reactNativeCorePattern = 
-    options?.reactNativeCorePattern ?? `${pathUtils.sep}@react-native-oh${pathUtils.sep}react-native-core${pathUtils.sep}`
+  const reactNativeCorePattern =
+    options?.reactNativeCorePattern ??
+    `${pathUtils.sep}react-native-harmony${pathUtils.sep}`;
   return {
     transformer: {
       assetRegistryPath: 'react-native/Libraries/Image/AssetRegistry',
@@ -59,58 +60,51 @@ function createHarmonyMetroConfig(options) {
           if (moduleName === 'react-native') {
             return ctx.resolveRequest(ctx, reactNativeHarmonyName, platform);
           } else if (moduleName.startsWith('react-native/')) {
-            return ctx.resolveRequest(
-              ctx,
-              moduleName.replace(
-                'react-native/',
-                '@react-native-oh/react-native-core/'
-              ),
-              'ios'
-            );
+            try {
+              return ctx.resolveRequest(
+                ctx,
+                moduleName.replace(
+                  'react-native/',
+                  `${reactNativeHarmonyName}/`
+                ),
+                'harmony'
+              );
+            } catch (err) {
+              return ctx.resolveRequest(
+                ctx,
+                moduleName.replace(
+                  'react-native/',
+                  `${reactNativeHarmonyName}/`
+                ),
+                'ios'
+              );
+            }
           } else if (
-            moduleName.startsWith('@react-native-oh/react-native-core/')
-          ) {
-            return ctx.resolveRequest(ctx, moduleName, 'ios');
-          } else if (
-            isInternalReactNativeRelativeImport(ctx.originModulePath, reactNativeCorePattern)
+            isInternalRNOHRelativeImport(
+              ctx.originModulePath,
+              reactNativeCorePattern
+            )
           ) {
             if (moduleName.startsWith('.')) {
-              const moduleAbsPath = pathUtils.resolve(
-                pathUtils.dirname(ctx.originModulePath),
-                moduleName
-              );
-
-              /**
-               * @type string | undefined
-               */
-              let modulePathRelativeToReactNative;
-              {
-                const originPackagePathAndRelativeModulePath =
-                  moduleAbsPath.split(
-                    reactNativeCorePattern
-                  );
-                if (originPackagePathAndRelativeModulePath.length > 1) {
-                  modulePathRelativeToReactNative =
-                    originPackagePathAndRelativeModulePath[1];
-                }
-              }
-
-              if (modulePathRelativeToReactNative === undefined) {
-                throw new Error(
-                  'modulePathRelativeToReactNative is undefined. This should never happen. ' +
-                    moduleAbsPath
-                );
-              }
               try {
-                const result = ctx.resolveRequest(
-                  ctx,
-                  `${reactNativeHarmonyName}${pathUtils.sep}${modulePathRelativeToReactNative}`,
-                  'harmony'
-                );
+                const result = ctx.resolveRequest(ctx, moduleName, 'harmony');
+                console.log({
+                  branch: 'harmony',
+                  originModulePath: ctx.originModulePath,
+                  moduleName,
+                  platform,
+                });
                 return result;
               } catch (err) {}
             }
-            return ctx.resolveRequest(ctx, moduleName, 'ios');
+            const result = ctx.resolveRequest(ctx, moduleName, 'ios');
+            console.log({
+              branch: 'ios',
+              originModulePath: ctx.originModulePath,
+              moduleName,
+              platform,
+            });
+            return result;
           } else if (
             isHarmonyPackageInternalImport(
               nodeModulesPaths,
@@ -289,14 +283,15 @@ function isHarmonyPackageInternalImport(
 }
 
 /**
- * @param originModulePath {string} 
+ * @param originModulePath {string}
  * @param reactNativeCorePattern {string}
  * @returns {boolean}
  */
-function isInternalReactNativeRelativeImport(originModulePath, reactNativeCorePattern) {
-  return originModulePath.includes(
-    reactNativeCorePattern
-  );
+function isInternalRNOHRelativeImport(
+  originModulePath,
+  reactNativeCorePattern
+) {
+  return originModulePath.includes(reactNativeCorePattern);
 }
 
 /**
