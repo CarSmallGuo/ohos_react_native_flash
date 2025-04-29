@@ -56,6 +56,7 @@
     "@react-native-oh-tpl/react-native-amap-geolocation": "file:../../../node_modules/@react-native-oh-tpl/react-native-amap-geolocation/harmony/amap_geolocation.har",
     "@react-native-oh-tpl/react-native-toast": "file:../../../node_modules/@react-native-oh-tpl/react-native-toast/harmony/rn_toast.har",
     "@react-native-oh-tpl/react-native-color-matrix-image-filters": "file:../../../node_modules/@react-native-oh-tpl/react-native-color-matrix-image-filters/harmony/color_matrix_image_filters.har",
+    "@react-native-oh-tpl/react-native-cardview": "file:../../../node_modules/@react-native-oh-tpl/react-native-cardview/harmony/card_view.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos-community/auto-fill": "file:../../../node_modules/@react-native-ohos-community/auto-fill/harmony/auto_fill.har",
