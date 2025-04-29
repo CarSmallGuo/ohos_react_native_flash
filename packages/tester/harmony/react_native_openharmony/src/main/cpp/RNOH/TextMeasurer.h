@@ -8,6 +8,7 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <codecvt>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -16,6 +17,11 @@
 namespace rnoh {
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
  public:
+  struct U16TextContent {
+    std::u16string text;
+    bool hasAttachmentCharacter;
+  };
+
   class TextStorage {
     using AttributedString = facebook::react::AttributedString;
     using ParagraphAttributes = facebook::react::ParagraphAttributes;
@@ -69,9 +75,9 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
 
   facebook::react::LinesMeasurements getLinesMeasurements(
       ArkUITypography const& arkUITypography,
-      std::string const& textContent) const;
+      U16TextContent const& textContent) const;
 
-  std::string getTextContent(
+  U16TextContent getTextContent(
       facebook::react::AttributedString const& attributedString) const;
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
