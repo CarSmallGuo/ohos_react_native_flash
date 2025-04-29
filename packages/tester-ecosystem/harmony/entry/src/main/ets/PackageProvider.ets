@@ -35,6 +35,7 @@ import { RNFingerprintScannerPackage } from '@react-native-oh-tpl/react-native-f
 import { ShakePackage } from "@react-native-oh-tpl/react-native-shake/ts";
 import { RNDefaultPreferencePackage } from '@react-native-oh-tpl/react-native-default-preference/ts';
 import { RNKeepAwakePackage } from "@react-native-oh-tpl/react-native-keep-awake/ts";
+import { RNSystemSettingPackage } from '@react-native-oh-tpl/react-native-system-setting/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -79,5 +80,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ShakePackage(ctx),
     new RNDefaultPreferencePackage(ctx),
     new RNKeepAwakePackage(ctx),
+    new RNSystemSettingPackage(ctx),
   ]
 }
