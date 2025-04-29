@@ -114,7 +114,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-color-matrix-image-filters |        |
 | @react-native-oh-tpl/react-native-toast                      |        |
 | @react-native-oh-tpl/react-native-syan-image-picker          |        |
-| @react-native-oh-tpl/react-native-amap-geolocation           |        |
+| @react-native-oh-tpl/react-native-amap-geolocation           | ✅     |
 | @react-native-oh-tpl/react-native-splash-screen              |        |
 | @react-native-oh-tpl/react-native-baidu-map                  | ❌     |
 | @react-native-oh-tpl/react-native-ble-plx                    |        |

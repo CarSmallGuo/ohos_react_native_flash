@@ -23,6 +23,7 @@
     "@react-native-oh-tpl/lottie-react-native": "latest",
     "@react-native-oh-tpl/masked-view": "latest",
     "@react-native-oh-tpl/netinfo": "latest",
+    "@react-native-oh-tpl/react-native-amap-geolocation": "1.2.3-0.0.5",
     "@react-native-oh-tpl/react-native-apple-authentication": "latest",
     "@react-native-oh-tpl/react-native-blurhash": "latest",
     "@react-native-oh-tpl/react-native-bootsplash": "latest",
