@@ -607,6 +607,9 @@ importers:
       '@react-native-oh-tpl/react-native-haptic-feedback':
         specifier: latest
         version: 2.2.0-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-http-bridge':
+        specifier: 0.6.1-0.0.4
+        version: 0.6.1-0.0.4
       '@react-native-oh-tpl/react-native-image-colors':
         specifier: latest
         version: 2.4.0-0.0.7(expo@52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2240,6 +2243,9 @@ packages:
     resolution: {integrity: sha512-huwsGbX3EqqXShZYICROwMnPWB74aFzSCMxKDOnc6RAi1R0ACqk8uHoMO81XNuBg5Ly5b3jhTcXe1JgJ1zc/DQ==}
     peerDependencies:
       react-native: '>=0.60.0'
+
+  '@react-native-oh-tpl/react-native-http-bridge@0.6.1-0.0.4':
+    resolution: {integrity: sha512-Lhd2yvhUGcy4vMUmCZXEwdHim4D7HjevbyKm1VaqW4e8h6nKN5KXSd0sa6dJ4+hfaiwlDkJITaJH/QWnQOWOBg==}
 
   '@react-native-oh-tpl/react-native-image-colors@2.4.0-0.0.7':
     resolution: {integrity: sha512-Yl6rJ7SOCidxaeLfQ2BfjG0+cKT2chKL8wXVZcXwT43ZHV4CmEPKfAyCnbX4JO10aaTKW7KfrWDF/4WeFrN6KQ==}
@@ -6511,6 +6517,9 @@ packages:
       react: '*'
       react-native: '*'
 
+  react-native-http-bridge@0.6.1:
+    resolution: {integrity: sha512-XnPVdaYkKIC8bRGmADVLhgDO0Evnya3rOExVEzxk6pBJjNUewWljkGHt//OTpb4t7Te6oDqQAwa+gfVtzhRU1A==}
+
   react-native-image-pan-zoom@2.1.12:
     resolution: {integrity: sha512-BF66XeP6dzuANsPmmFsJshM2Jyh/Mo1t8FsGc1L9Q9/sVP8MJULDabB1hms+eAoqgtyhMr5BuXV3E1hJ5U5H6Q==}
     peerDependencies:
@@ -10106,6 +10115,10 @@ snapshots:
     dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-haptic-feedback: 2.3.3(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+
+  '@react-native-oh-tpl/react-native-http-bridge@0.6.1-0.0.4':
+    dependencies:
+      react-native-http-bridge: 0.6.1
 
   '@react-native-oh-tpl/react-native-image-colors@2.4.0-0.0.7(expo@52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
@@ -15699,6 +15712,8 @@ snapshots:
     dependencies:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  react-native-http-bridge@0.6.1: {}
 
   react-native-image-pan-zoom@2.1.12(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
     dependencies:
