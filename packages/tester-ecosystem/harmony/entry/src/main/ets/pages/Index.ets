@@ -25,6 +25,8 @@ import {
 } from "@react-native-oh-tpl/react-native-charts-wrapper"
 import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
 import { HighlighterView } from "@react-native-oh-tpl/react-native-ui-lib";
+import { RNCProgressView, PROGRESS_VIEW_TYPE } from "@react-native-oh-tpl/progress-view"
+import { RNCSlider, SLIDER_TYPE } from "@react-native-oh-tpl/slider"
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
@@ -105,6 +107,16 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
     })
   } else if (ctx.componentName === HighlighterView.NAME) {
     HighlighterView({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag
+    })
+  } else if (ctx.componentName == PROGRESS_VIEW_TYPE) {
+    RNCProgressView({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag
+    })
+  } else if (ctx.componentName == SLIDER_TYPE) {
+    RNCSlider({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag
     })
