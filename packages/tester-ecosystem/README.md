@@ -122,7 +122,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-amap3d                     |        |
 | @react-native-oh-tpl/react-native-background-timer           |        |
 | @react-native-oh-tpl/react-native-http-bridge                |        |
-| @react-native-oh-tpl/react-native-qr-decode-image-camera     |        |
+| @react-native-oh-tpl/react-native-qr-decode-image-camera     | ❌     |
 | @react-native-oh-tpl/react-native-touch-id                   |        |
 | @react-native-oh-tpl/react-native-modal                      |        |
 | @react-native-oh-tpl/react-native-restart                    |        |
