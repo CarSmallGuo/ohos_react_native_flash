@@ -622,6 +622,9 @@ importers:
       '@react-native-oh-tpl/react-native-incall-manager':
         specifier: 4.2.0-0.0.4
         version: 4.2.0-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+      '@react-native-oh-tpl/react-native-keep-awake':
+        specifier: 4.0.0-0.0.1
+        version: 4.0.0-0.0.1
       '@react-native-oh-tpl/react-native-keyboard-aware-scroll-view':
         specifier: ^0.9.5-0.0.4
         version: 0.9.5-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
@@ -2260,6 +2263,9 @@ packages:
     resolution: {integrity: sha512-xsrRN6+XX74U00KqWYjbqfr1Tox0S/VSeUkp34Hmqgyh7W90psKMQXj8coLymZrDKePPFmglFjU0Dx7m9QIzBQ==}
     peerDependencies:
       react-native: '>=0.40.0'
+
+  '@react-native-oh-tpl/react-native-keep-awake@4.0.0-0.0.1':
+    resolution: {integrity: sha512-yrRHjSkFUPxF8gAunUx33bhQhzQOeJq2k+YG+2OJWN5sHsELoLgI3WNe7HiJhtJ1AMvs34ySFytw+6l4QGcjEQ==}
 
   '@react-native-oh-tpl/react-native-keyboard-aware-scroll-view@0.9.5-0.0.4':
     resolution: {integrity: sha512-qu44GZ5huSKxuYwrx6FXi8sTS/urjJkxzTt1Mi0n6PpOlfphaVI+wMzTm91EVLfdfJZcdNomYozv821CjXorEg==}
@@ -10119,6 +10125,8 @@ snapshots:
     dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-incall-manager: 4.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+
+  '@react-native-oh-tpl/react-native-keep-awake@4.0.0-0.0.1': {}
 
   '@react-native-oh-tpl/react-native-keyboard-aware-scroll-view@0.9.5-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
