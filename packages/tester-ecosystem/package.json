@@ -32,6 +32,7 @@
     "@react-native-oh-tpl/react-native-exception-handler": "^2.10.10-0.1.7",
     "@react-native-oh-tpl/react-native-file-viewer": "2.1.5-0.0.1",
     "@react-native-oh-tpl/react-native-haptic-feedback": "2.2.0-0.0.1",
+    "@react-native-oh-tpl/react-native-http-bridge": "0.6.1-0.0.4",
     "@react-native-oh-tpl/react-native-image-colors": "2.4.0-0.0.7",
     "@react-native-oh-tpl/react-native-image-picker": "^7.0.3-0.1.6",
     "@react-native-oh-tpl/react-native-image-zoom-viewer": "^3.0.1-0.0.1",

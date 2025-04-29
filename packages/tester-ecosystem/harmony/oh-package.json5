@@ -43,10 +43,11 @@
     "@react-native-oh-tpl/react-native-ui-lib": "file:../../../node_modules/@react-native-oh-tpl/react-native-ui-lib/harmony/ui_lib.har",
     "@react-native-oh-tpl/react-native-haptic-feedback": "file:../../../node_modules/@react-native-oh-tpl/react-native-haptic-feedback/harmony/haptic_feedback.har",
     "@react-native-oh-tpl/react-native-bootsplash": "file:../../../node_modules/@react-native-oh-tpl/react-native-bootsplash/harmony/boot_splash.har",
+    "@react-native-oh-tpl/react-native-http-bridge": "file:../../../node_modules/@react-native-oh-tpl/react-native-http-bridge/harmony/http_bridge.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
-    "@react-native-ohos/toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
     "@react-native-ohos-community/auto-fill": "file:../../../node_modules/@react-native-ohos-community/auto-fill/harmony/auto_fill.har",
+    "rnoh-toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
     "@rnoh/react-native-openharmony-gesture-handler": "file:../../../node_modules/@rnoh/react-native-harmony-gesture-handler/harmony/gesture_handler.har",
   },
   overrides: {
