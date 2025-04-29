@@ -60,11 +60,12 @@
     "@react-native-oh-tpl/react-native-tts": "latest",
     "@react-native-oh-tpl/react-native-ui-lib": "latest",
     "@react-native-oh-tpl/react-native-view-pdf": "latest",
+    "@react-native-oh-tpl/react-native-http-bridge": "latest",
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-linear-gradient": "latest",
     "@react-native-ohos/toolbar-android": "latest",
-    "@rnoh/react-native-harmony-gesture-handler": "^2.20.1",
+    "@rnoh/react-native-harmony-gesture-handler": "latest",
     "chai": "4.3.7",
     "react": "18.3.1",
     "react-native-flipper-performance-plugin": "^0.4.0"
