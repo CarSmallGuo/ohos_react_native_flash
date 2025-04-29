@@ -17,6 +17,13 @@ try {
  */
 const config = {
   commands: harmony?.config?.commands ?? [],
+  platforms: {
+    harmony: {
+      npmPackageName: 'react-native-harmony',
+      projectConfig: () => ({}),
+      dependencyConfig: () => ({}),
+    },
+  },
 };
 
 module.exports = config;
