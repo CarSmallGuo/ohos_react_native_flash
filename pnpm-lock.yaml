@@ -580,6 +580,9 @@ importers:
       '@react-native-oh-tpl/react-native-camera-kit':
         specifier: latest
         version: 14.0.0-beta15-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/react-native-cardview':
+        specifier: 2.0.3-0.0.2
+        version: 2.0.3-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-charts-wrapper':
         specifier: latest
         version: 0.6.0-0.0.7
@@ -2265,6 +2268,12 @@ packages:
 
   '@react-native-oh-tpl/react-native-camera-kit@14.0.0-beta15-0.0.7':
     resolution: {integrity: sha512-yYUAHqQluCPP9694O7pub3Vs66X65VC5IT8DOjZ1m8vq40+4BXtnC2TP9QJBHJg2F2TPdysJIbbbel34AwTX+A==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
+  '@react-native-oh-tpl/react-native-cardview@2.0.3-0.0.2':
+    resolution: {integrity: sha512-OwkEmtbdWZl9E9NjbcO0viFBVrUa6EozxAT2a1M93BitCZ/Zn0kLOqLHHBOn+6o9/F2/RvzM5z3zmWvChKBHSQ==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -6668,6 +6677,11 @@ packages:
       react: '>=18.1.0'
       react-native: '>=0.70.0'
 
+  react-native-cardview@2.0.5:
+    resolution: {integrity: sha512-hjWwVakzg9XMZlfrHyUGuqTgyg600fdnKdJN1arbj4BXWFVoeDmlBy+sZPXTSMJTrWO0x3bSUsDhFXPzb9Q4Sg==}
+    peerDependencies:
+      react-native: ^0.56.0
+
   react-native-color-matrix-image-filters@6.0.9:
     resolution: {integrity: sha512-XI/XNGRKWMDoVHRYspr9bepX7mH+0OJKmQ0zbaPTRkVQaS9AiKlb9o0nopwMkB+QPg4kiYqSs16BwKmLo8qhlg==}
     peerDependencies:
@@ -10419,6 +10433,13 @@ snapshots:
     dependencies:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-cardview@2.0.3-0.0.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      prop-types: 15.8.1
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+      react-native-cardview: 2.0.5(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
     dependencies:
@@ -16122,6 +16143,11 @@ snapshots:
     transitivePeerDependencies:
       - bare-buffer
       - supports-color
+
+  react-native-cardview@2.0.5(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)):
+    dependencies:
+      prop-types: 15.8.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   react-native-color-matrix-image-filters@6.0.9(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
     dependencies:
