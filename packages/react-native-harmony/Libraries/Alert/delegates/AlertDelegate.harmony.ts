@@ -48,7 +48,6 @@ export default class AlertDelegate extends BaseAlertDelegate {
       alertOptions.secondaryButton = secondaryButton.text || '';
     }
     if (tertiaryButton) {
-      console.log("zicion: thirdary button!");
       alertOptions.tertiaryButton = tertiaryButton.text || '';
     }
     const onAction = (
