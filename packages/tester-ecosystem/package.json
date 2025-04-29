@@ -66,6 +66,7 @@
     "@react-native-ohos/react-native-linear-gradient": "latest",
     "@react-native-ohos/toolbar-android": "latest",
     "@rnoh/react-native-harmony-gesture-handler": "latest",
+    "@react-native-oh-tpl/react-native-syan-image-picker": "latest",
     "chai": "4.3.7",
     "react": "18.3.1",
     "react-native-flipper-performance-plugin": "^0.4.0"
