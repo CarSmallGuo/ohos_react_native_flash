@@ -255,26 +255,14 @@ async function copyAssets(
   }
   const fileDestBySrc: Record<Path, Path> = {};
   for (const asset of assetsData) {
-    const idx = getHighestQualityFileIdx(asset);
-    fileDestBySrc[asset.files[idx]] = pathUtils.join(
+    asset.scales.forEach((scale, idx) => {
+      fileDestBySrc[asset.files[idx]] = pathUtils.join(
       assetsDest,
-      getAssetDestRelativePath(asset)
-    );
+      getAssetDestRelativePath(asset, scale)
+      );
+    });
   }
   return copyFiles(logger, fileDestBySrc);
-}
-
-function getHighestQualityFileIdx(assetData: AssetData): number {
-  let result = 0;
-  let maxScale = -1;
-  for (let idx = 0; idx < assetData.scales.length; idx++) {
-    const scale = assetData.scales[idx];
-    if (scale > maxScale) {
-      maxScale = scale;
-      result = idx;
-    }
-  }
-  return result;
 }
 
 function copyFiles(logger: Logger, fileDestBySrc: Record<Path, Path>) {
