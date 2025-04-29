@@ -328,13 +328,13 @@ importers:
         version: '@esm2cjs/execa@6.1.1-cjs.1'
       jest:
         specifier: ^29.5.0
-        version: 29.7.0(@types/node@22.13.1)(ts-node@10.9.2(@swc/core@1.11.10)(@types/node@22.13.1)(typescript@5.5.4))
+        version: 29.7.0(@types/node@18.19.75)(ts-node@10.9.2(@swc/core@1.11.10)(@types/node@18.19.75)(typescript@5.5.4))
       react-native:
         specifier: ^0.77.1
         version: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       ts-jest:
         specifier: ^29.1.0
-        version: 29.2.5(@babel/core@7.26.7)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.26.7))(jest@29.7.0(@types/node@22.13.1)(ts-node@10.9.2(@swc/core@1.11.10)(@types/node@22.13.1)(typescript@5.5.4)))(typescript@5.5.4)
+        version: 29.2.5(@babel/core@7.26.7)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.26.7))(jest@29.7.0(@types/node@18.19.75)(ts-node@10.9.2(@swc/core@1.11.10)(@types/node@18.19.75)(typescript@5.5.4)))(typescript@5.5.4)
       typescript:
         specifier: ^5.0.4
         version: 5.5.4
@@ -608,7 +608,7 @@ importers:
         specifier: latest
         version: 2.2.0-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-http-bridge':
-        specifier: 0.6.1-0.0.4
+        specifier: latest
         version: 0.6.1-0.0.4
       '@react-native-oh-tpl/react-native-image-colors':
         specifier: latest
@@ -692,7 +692,7 @@ importers:
         specifier: file:../react-native-harmony-cli
         version: link:../react-native-harmony-cli
       '@rnoh/react-native-harmony-gesture-handler':
-        specifier: ^2.20.1
+        specifier: latest
         version: 2.20.1(@rnoh/react-native-harmony@file:packages/react-native-harmony(@react-native-oh/react-native-core@packages+react-native-core+packages+react-native)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)))(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       chai:
         specifier: 4.3.7
