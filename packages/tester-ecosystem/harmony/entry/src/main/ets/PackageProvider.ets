@@ -38,6 +38,7 @@ import { RNKeepAwakePackage } from "@react-native-oh-tpl/react-native-keep-awake
 import { RNSystemSettingPackage } from '@react-native-oh-tpl/react-native-system-setting/ts';
 import { RNRestartPackage } from '@react-native-oh-tpl/react-native-restart/ts';
 import { RNHttpBridgePackage } from "@react-native-oh-tpl/react-native-http-bridge/ts";
+import { AMapGeolocationPackage } from '@react-native-oh-tpl/react-native-amap-geolocation/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -85,5 +86,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNSystemSettingPackage(ctx),
     new RNRestartPackage(ctx),
     new RNHttpBridgePackage(ctx),
+    new AMapGeolocationPackage(ctx)
   ]
 }
