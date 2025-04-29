@@ -95,7 +95,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-vision-camera              |        |
 | @react-native-oh-tpl/react-native-zip-archive                |        |
 | @react-native-oh-tpl/react-native-audio                      |        |
-| @react-native-oh-tpl/react-native-simple-toast               |        |
 | @react-native-oh-tpl/react-native-localize                   |        |
 | @react-native-oh-tpl/react-native-image-resizer              |        |
 | @react-native-oh-tpl/react-native-calendar-events            |        |
