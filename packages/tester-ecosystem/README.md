@@ -125,7 +125,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-qr-decode-image-camera     |        |
 | @react-native-oh-tpl/react-native-touch-id                   |        |
 | @react-native-oh-tpl/react-native-modal                      |        |
-| @react-native-oh-tpl/react-native-restart                    |        |
+| @react-native-oh-tpl/react-native-restart                    | ✅     |
 | @react-native-oh-tpl/react-native-system-setting             | ✅     |
 | @react-native-oh-tpl/react-native-keep-awake                 | ✅     |
 | @react-native-oh-tpl/react-native-default-preference         | ✅     |
