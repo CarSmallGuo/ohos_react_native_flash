@@ -52,11 +52,35 @@ function createHarmonyMetroConfig(options) {
         ];
         if (platform === HARMONY_PLATFORM_NAME) {
           if (
+            moduleName === 'react-native' ||
+            moduleName.startsWith(`react-native/`)
+          ) {
+            /**
+             * Importing from `react-native` when preparing offline bundle.
+             */
+            const newModuleName = moduleName.replace(
+              'react-native',
+              reactNativeHarmonyPackageName
+            );
+            try {
+              return ctx.resolveRequest(
+                ctx,
+                newModuleName,
+                HARMONY_PLATFORM_NAME
+              );
+            } catch {
+              return ctx.resolveRequest(
+                ctx,
+                newModuleName,
+                RNOH_FALLBACK_PLATFORM_NAME
+              );
+            }
+          } else if (
             moduleName === reactNativeHarmonyPackageName ||
             moduleName.startsWith(`${reactNativeHarmonyPackageName}/`)
           ) {
             /**
-             * Importing from `react-native`
+             * Importing from `react-native` when bundle is provided from Metro server.
              *
              * `moduleName` is equal here to the value provided in
              * react-native-harmony/react-native.config.js::config::platforms::harmony::npmPackageName
