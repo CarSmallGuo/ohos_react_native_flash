@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { Command as CLICommand } from '@react-native-community/cli-types';
 
 // RNOH patch: The parse function in the Command.options type is missing an extra argument in @react-native-community/cli-types.

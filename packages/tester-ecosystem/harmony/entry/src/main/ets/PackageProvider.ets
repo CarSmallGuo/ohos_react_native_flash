@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import { AsyncStoragePackage } from '@react-native-oh-tpl/async-storage';
 import { ClipboardPackage } from '@react-native-oh-tpl/clipboard';
 import { CookiesPackage } from '@react-native-oh-tpl/cookies';
