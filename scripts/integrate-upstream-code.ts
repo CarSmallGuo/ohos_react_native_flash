@@ -17,19 +17,40 @@ const reactNativePkgRootPath = pathUtils.join(
   'react-native'
 );
 
+const reactCommonSrcPath = pathUtils.join(
+  reactNativePkgRootPath,
+  'ReactCommon'
+);
+
+const reactCommonDestPath = pathUtils.join(
+  repoRootPath,
+  'packages',
+  'tester',
+  'harmony',
+  'react_native_openharmony',
+  'src',
+  'main',
+  'cpp',
+  'third-party',
+  'rn',
+  'ReactCommon'
+);
+
 syncJS('delegates');
 syncJS('Libraries');
 syncJS('src');
 syncJS('types');
+syncCpp();
 
 function syncJS(pathRelativeToRNRoot: string) {
-  removeUntrackedFiles(pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot));
+  const destPath = pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot);
+  removeUntrackedFiles(destPath);
   fs.cpSync(
     pathUtils.join(reactNativePkgRootPath, pathRelativeToRNRoot),
-    pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot),
+    destPath,
     { recursive: true }
   );
-  console.log(`synced "${pathRelativeToRNRoot}"`);
+  console.log(`Synced "${destPath}"`);
 }
 
 function removeUntrackedFiles(dirPath: string): void {
@@ -47,4 +68,13 @@ function removeUntrackedFiles(dirPath: string): void {
   } catch (error) {
     console.error('Error removing untracked files:', error);
   }
+}
+
+function syncCpp() {
+  if (!fs.existsSync(reactCommonDestPath)) {
+    fs.mkdirSync(reactCommonDestPath);
+  }
+  removeUntrackedFiles(reactCommonDestPath);
+  fs.cpSync(reactCommonSrcPath, reactCommonDestPath, { recursive: true });
+  console.log(`Synced "${reactCommonDestPath}"`);
 }
