@@ -128,6 +128,10 @@ export class Driver {
         keyEventInstance.power();
         return keyEventChain;
       },
+      keyId: (keyId: number) => {
+        keyEventInstance.keyId(keyId);
+        return keyEventChain;
+      },
       send: async () => {
         await keyEventInstance.send();
       },
