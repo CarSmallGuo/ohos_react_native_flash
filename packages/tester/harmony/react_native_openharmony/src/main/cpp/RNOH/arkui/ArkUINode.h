@@ -2,7 +2,7 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * LICENSE-MIT file in the root directory of this source tree.
  */
 
 /**
@@ -19,31 +19,33 @@
 #include <react/renderer/graphics/Float.h>
 #include <react/renderer/graphics/Rect.h>
 #include <react/renderer/graphics/Transform.h>
-#include <initializer_list>
 #include <stdexcept>
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
 
 namespace rnoh {
 
+namespace {
+enum class ArkuiHitTestMode : int32_t {
+  DEFAULT,
+  BLOCK,
+  TRANSPARENT,
+  NONE,
+};
+} // namespace
+
 class ArkUINode;
 
-/**
- * @api
- */
 class ArkUINodeDelegate {
  public:
   virtual ~ArkUINodeDelegate() = default;
   virtual void onArkUINodeDestroy(ArkUINode* /*node*/){};
   virtual void onArkUINodeAccessibilityAction(
-      ArkUINode* /*node*/,
-      const std::string& /*actionName*/){};
+      ArkUINode* node,
+      const std::string& actionName){};
   virtual void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event){};
 };
 
-/**
- * @api
- */
 class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
 
@@ -51,61 +53,48 @@ class ArkUINode {
   ArkUINode(const ArkUINode& other) = delete;
   ArkUINode& operator=(const ArkUINode& other) = delete;
 
-  ArkUINode& operator=(ArkUINode&& other) = delete;
-  ArkUINode(ArkUINode&& other) = delete;
+  ArkUINode& operator=(ArkUINode&& other) noexcept;
+  ArkUINode(ArkUINode&& other) noexcept;
 
   using EventArgs = ArkUI_NumberValue[MAX_COMPONENT_EVENT_ARG_NUM];
 
  public:
   enum {
-    UI_INPUT_EVENT_SOURCE_TYPE_UNKNOWN = 0,
-    UI_INPUT_EVENT_SOURCE_TYPE_MOUSE = 1,
-    UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN = 2,
-    UI_INPUT_EVENT_SOURCE_TYPE_KEY = 4
+      UI_INPUT_EVENT_SOURCE_TYPE_UNKNOWN = 0,
+      UI_INPUT_EVENT_SOURCE_TYPE_MOUSE = 1,
+      UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN = 2,
+      UI_INPUT_EVENT_SOURCE_TYPE_KEY = 4
   };
   using Alignment = ArkUI_Alignment;
-
+  
+  /**
+   * Gets a pointer to the underlying ArkUI_Node that this rnoh::ArkUINode holds.
+   */
   ArkUI_NodeHandle getArkUINodeHandle();
   ArkUINode(ArkUI_NodeHandle nodeHandle);
 
   void setArkUINodeDelegate(ArkUINodeDelegate* arkUiNodeDelegate);
-
+    
+  /**
+   * Marks this ArkUINode dirty so it would go thru Layout, Measure and Render during the next ArkUi vsync
+   */
   void markDirty();
-
+  void saveSize(int32_t width, int32_t height);
+  int32_t getSavedWidth();
+  int32_t getSavedHeight();
+    
+  /**
+   * Sets the role an ArkUINode takes in accessibility mode, like button, searchbox etc. See NODE_TYPE_BY_ROLE_NAME for 
+   *   all available roles. Passing in "none" would clear the accessibility role.
+   * 
+   * @param role see keys in NODE_TYPE_BY_ROLE_NAME
+   */
   virtual ArkUINode& setAccessibilityRole(std::string const& role);
   virtual ArkUINode& setPosition(facebook::react::Point const& position);
   virtual ArkUINode& setSize(facebook::react::Size const& size);
-
-  /**
-   * @deprecated Do not use it. This is a method specific to CustomNode and
-   * CustomNode already has an equivalent method called updateMeasuredSize.
-   * Deprecated when preparing RNOH 0.77 for release.
-   */
-  void saveSize(int32_t width, int32_t height);
-  /**
-   * @deprecated Do not use it. This is a method specific to CustomNode and
-   * CustomNode already has an equivalent method called getMeasuredWidth.
-   * This method shouldn't be public. Deprecated when preparing RNOH 0.77 for
-   * release.
-   */
-  int32_t getSavedWidth();
-  /**
-   * @deprecated Do not use it. This is a method specific to CustomNode and
-   * CustomNode already has an equivalent method called getMeasuredHeight.
-   * This method shouldn't be public. Deprecated when preparing RNOH 0.77 for
-   * release.
-   */
-  int32_t getSavedHeight();
-
   virtual ArkUINode& setLayoutRect(
-      facebook::react::Point const& position,
-      facebook::react::Size const& size,
-      facebook::react::Float pointScaleFactor);
-  virtual ArkUINode& setHitTestMode(ArkUI_HitTestMode hitTestMode);
-  virtual ArkUINode& setHitTestMode(
-      facebook::react::PointerEventsMode const& pointerEvents);
-  virtual ArkUINode& setLayoutRect(
-      facebook::react::LayoutMetrics const& layoutMetrics);
+    facebook::react::Point const& position, facebook::react::Size const& size,
+    facebook::react::Float pointScaleFactor);
   virtual ArkUINode& setHeight(float height);
   virtual ArkUINode& setWidth(float width);
   virtual ArkUINode& setBorderWidth(
@@ -118,7 +107,6 @@ class ArkUINode {
       facebook::react::BorderStyles const& borderStyles);
   virtual ArkUINode& setBackgroundColor(
       facebook::react::SharedColor const& color);
-  virtual ArkUINode& setBackgroundColor(uint32_t color);
   virtual ArkUINode& setTransform(
       facebook::react::Transform const& transform,
       facebook::react::Float pointScaleFactor);
@@ -129,34 +117,48 @@ class ArkUINode {
       float const shadowOpacity,
       float const shadowRadius,
       facebook::react::Float pointScaleFactor);
+  virtual ArkUINode& setHitTestMode(
+      facebook::react::PointerEventsMode const& pointerEvents);
   virtual ArkUINode& setAccessibilityActions(
       const std::vector<facebook::react::AccessibilityAction>& rnActions);
   virtual ArkUINode& setAccessibilityDescription(
       std::string const& accessibilityDescription);
-  /**
-   * @deprecated: Use setAccessibilityState(const
-   * std::optional<facebook::react::AccessibilityState>& state) instead.
-   * (latestRNOHVersion 0.72.40)
-   */
   virtual ArkUINode& setAccessibilityState(
       const facebook::react::AccessibilityState& state);
-  virtual ArkUINode& setAccessibilityState(
-      const std::optional<facebook::react::AccessibilityState>& state);
-  /**
-   * @deprecated Use setAccessibilityMode instead (latestRNOHVersion: 0.75.1)
-   */
   virtual ArkUINode& setAccessibilityLevel(
       facebook::react::ImportantForAccessibility importance);
   virtual ArkUINode& setAccessibilityMode(
       facebook::react::ImportantForAccessibility importance);
   virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
+  /**
+   * Nodes that doesn't include any text would be skipped by the screen reader. Setting accessibility text helps inform
+   * users what node is selected.
+   *  
+   * @param accessibilityLabel
+   */
   virtual ArkUINode& setAccessibilityText(
       std::string const& accessibilityLabel);
   virtual ArkUINode& setAccessibilityGroup(bool accessible);
   virtual ArkUINode& setId(std::string const& id);
   virtual std::string getId() const;
+  /**
+   * Set the opacity of a node, 0 means fully transparent, 1 means fully opaque
+   * 
+   * @param opacity
+   * @return
+   */
   virtual ArkUINode& setOpacity(facebook::react::Float opacity);
+  /**
+   * Whether the node should be clipped based on parent componenet bounds
+   * 
+   * @param clip
+   */
   virtual ArkUINode& setClip(bool clip);
+  /**
+   * Sets the alignment mode of this node. See ArkUI_Alignment for all supported alignment modes
+   * 
+   * @param alignment
+   */
   virtual ArkUINode& setAlignment(Alignment alignment);
   virtual ArkUINode& setTranslateTransition(
       float translateX,
@@ -166,17 +168,38 @@ class ArkUINode {
   virtual ArkUINode& setOpacityTransition(int32_t animationDurationMillis);
   virtual ArkUINode& resetOpacityTransition();
   virtual ArkUINode& setOffset(float x, float y);
+  /**
+   * Sets if the node can be interacted with
+   * 
+   * @param enabled
+   * @return
+   */
   virtual ArkUINode& setEnabled(bool enabled);
   virtual ArkUINode& setFocusStatus(int32_t focus);
   virtual ArkUINode&
   setMargin(float left, float top, float right, float bottom);
   virtual ArkUINode&
   setPadding(float left, float top, float right, float bottom);
+  /**
+   * Sets if the node should be visible or even be skipped in the layout process
+   * 
+   * @param visibility
+   */
   virtual ArkUINode& setVisibility(ArkUI_Visibility visibility);
-  virtual ArkUINode& setZIndex(float index);
-  virtual ArkUINode& setRenderGroup(bool renderOffscreen);
+  virtual ArkUINode& setRenderGroup(bool flag);
+  /**
+   * Sets if the node should use left to right, right to left or the default direction
+   * 
+   * @param direction
+   */
   virtual ArkUINode& setDirection(ArkUI_Direction direction);
-
+  /**
+   * Set the stacking order of a node, larger zIndex puts the node to the front
+   * 
+   * @param index
+   * @return
+   */
+  virtual ArkUINode& setZIndex(float index);
   virtual ArkUINode& resetAccessibilityText();
 
   virtual ArkUI_IntOffset getLayoutPosition();
@@ -193,7 +216,7 @@ class ArkUINode {
   virtual ~ArkUINode() noexcept;
 
  protected:
-  void maybeThrow(int32_t status) const {
+  void maybeThrow(int32_t status) {
     // TODO: map status to error message, maybe add a new error type
     static const auto ARKUI_ERROR_CODE_NOT_SUPPORTED_FOR_ARKTS_NODE = 106103;
     if (status == ARKUI_ERROR_CODE_NOT_SUPPORTED_FOR_ARKTS_NODE) {
@@ -209,10 +232,9 @@ class ArkUINode {
       throw std::runtime_error(std::move(message));
     }
   }
-
+    
   void registerNodeEvent(ArkUI_NodeEventType eventType);
-  void unregisterNodeEvent(ArkUI_NodeEventType eventType);
-
+  void unregisterNodeEvent(ArkUI_NodeEventType eventType);  
   const ArkUI_AttributeItem& getAttribute(
       ArkUI_NodeAttributeType attribute) const;
 
@@ -235,7 +257,7 @@ class ArkUINode {
   ArkUI_NodeHandle m_nodeHandle;
 
  private:
-  int32_t m_measuredWidth = 0;
-  int32_t m_measuredHeight = 0;
+  int32_t m_width = 0;
+  int32_t m_height = 0;
 };
 } // namespace rnoh
