@@ -8,8 +8,8 @@
 import type { TurboModule } from '../../TurboModule/RCTExport';
 import * as TurboModuleRegistry from '../../TurboModule/TurboModuleRegistry';
 import { ViewProps } from '../View/ViewPropTypes';
-import { Dimensions } from '../../Utilities/Dimensions';
-import { View } from '../View/View';
+import Dimensions from '../../Utilities/Dimensions';
+import View from '../View/View';
 import { useEffect, useState } from 'react';
 import React from 'react';
 
