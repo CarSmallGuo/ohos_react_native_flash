@@ -66,17 +66,29 @@ class ArkUINode {
       UI_INPUT_EVENT_SOURCE_TYPE_KEY = 4
   };
   using Alignment = ArkUI_Alignment;
-
+  
+  /**
+   * Gets a pointer to the underlying ArkUI_Node that this rnoh::ArkUINode holds.
+   */
   ArkUI_NodeHandle getArkUINodeHandle();
   ArkUINode(ArkUI_NodeHandle nodeHandle);
 
   void setArkUINodeDelegate(ArkUINodeDelegate* arkUiNodeDelegate);
-
+    
+  /**
+   * Marks this ArkUINode dirty so it would go thru Layout, Measure and Render during the next ArkUi vsync
+   */
   void markDirty();
   void saveSize(int32_t width, int32_t height);
   int32_t getSavedWidth();
   int32_t getSavedHeight();
-
+    
+  /**
+   * Sets the role an ArkUINode takes in accessibility mode, like button, searchbox etc. See NODE_TYPE_BY_ROLE_NAME for 
+   *   all available roles. Passing in "none" would clear the accessibility role.
+   * 
+   * @param role see keys in NODE_TYPE_BY_ROLE_NAME
+   */
   virtual ArkUINode& setAccessibilityRole(std::string const& role);
   virtual ArkUINode& setPosition(facebook::react::Point const& position);
   virtual ArkUINode& setSize(facebook::react::Size const& size);
@@ -118,13 +130,35 @@ class ArkUINode {
   virtual ArkUINode& setAccessibilityMode(
       facebook::react::ImportantForAccessibility importance);
   virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
+  /**
+   * Nodes that doesn't include any text would be skipped by the screen reader. Setting accessibility text helps inform
+   * users what node is selected.
+   *  
+   * @param accessibilityLabel
+   */
   virtual ArkUINode& setAccessibilityText(
       std::string const& accessibilityLabel);
   virtual ArkUINode& setAccessibilityGroup(bool accessible);
   virtual ArkUINode& setId(std::string const& id);
-  virtual std::string getId() const;  
+  virtual std::string getId() const;
+  /**
+   * Set the opacity of a node, 0 means fully transparent, 1 means fully opaque
+   * 
+   * @param opacity
+   * @return
+   */
   virtual ArkUINode& setOpacity(facebook::react::Float opacity);
+  /**
+   * Whether the node should be clipped based on parent componenet bounds
+   * 
+   * @param clip
+   */
   virtual ArkUINode& setClip(bool clip);
+  /**
+   * Sets the alignment mode of this node. See ArkUI_Alignment for all supported alignment modes
+   * 
+   * @param alignment
+   */
   virtual ArkUINode& setAlignment(Alignment alignment);
   virtual ArkUINode& setTranslateTransition(
       float translateX,
@@ -134,17 +168,38 @@ class ArkUINode {
   virtual ArkUINode& setOpacityTransition(int32_t animationDurationMillis);
   virtual ArkUINode& resetOpacityTransition();
   virtual ArkUINode& setOffset(float x, float y);
+  /**
+   * Sets if the node can be interacted with
+   * 
+   * @param enabled
+   * @return
+   */
   virtual ArkUINode& setEnabled(bool enabled);
   virtual ArkUINode& setFocusStatus(int32_t focus);
   virtual ArkUINode&
   setMargin(float left, float top, float right, float bottom);
   virtual ArkUINode&
   setPadding(float left, float top, float right, float bottom);
+  /**
+   * Sets if the node should be visible or even be skipped in the layout process
+   * 
+   * @param visibility
+   */
   virtual ArkUINode& setVisibility(ArkUI_Visibility visibility);
   virtual ArkUINode& setRenderGroup(bool flag);
+  /**
+   * Sets if the node should use left to right, right to left or the default direction
+   * 
+   * @param direction
+   */
   virtual ArkUINode& setDirection(ArkUI_Direction direction);
+  /**
+   * Set the stacking order of a node, larger zIndex puts the node to the front
+   * 
+   * @param index
+   * @return
+   */
   virtual ArkUINode& setZIndex(float index);
-
   virtual ArkUINode& resetAccessibilityText();
 
   virtual ArkUI_IntOffset getLayoutPosition();
