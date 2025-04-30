@@ -22,6 +22,11 @@ function info(msg) {
 }
 
 /**
+ * @type {string | null}
+ */
+let REQUEST_RESOLUTION_LATEST_PLATFORM = null;
+
+/**
  * @param options {import("./metro.config").HarmonyMetroConfigOptions}
  * @returns {import("metro-config").InputConfigT}
  */
@@ -43,9 +48,18 @@ function createHarmonyMetroConfig(options) {
         },
       }),
     },
+    serializer: {
+      getModulesRunBeforeMainModule: () => {
+        if (REQUEST_RESOLUTION_LATEST_PLATFORM !== 'harmony') {
+          return [];
+        }
+        return [require.resolve('./Libraries/Core/InitializeCore')];
+      },
+    },
     resolver: {
       blockList: [/\.cxx/],
       resolveRequest: (ctx, moduleName, platform) => {
+        REQUEST_RESOLUTION_LATEST_PLATFORM = platform;
         const nodeModulesPaths = [
           pathUtils.resolve('node_modules'),
           ...(ctx.nodeModulesPaths ?? []),
