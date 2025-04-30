@@ -39,7 +39,7 @@ ReactNativeFeatureFlags.shouldEmitW3CPointerEvents = () => true;
 ReactNativeFeatureFlags.shouldPressibilityUseW3CPointerEventsForHover = () =>
   true;
 
-AppRegistry.registerComponent(appName, () => App);
+AppRegistry.registerComponent('app_name', () => App);
 
 AppRegistry.registerComponent('tester', () => TesterExample);
 AppRegistry.registerComponent('animations', () => AnimationsExample);
