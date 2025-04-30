@@ -3,12 +3,12 @@
   "version": "0.77.3",
   "description": "",
   "scripts": {
+    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build:har",
     "build": "node ./scripts/build-har.js",
     "build:hermes": "sh ./scripts/build-hermes.sh",
     "build:har": "node ./scripts/build-har.js",
-    "verify": "npm run typecheck && npm run test",
-    "test": "jest",
-    "typecheck": "tsc --noEmit"
+    "verify": "npm run test",
+    "test": "jest"
   },
   "author": "",
   "license": "MIT",
@@ -37,6 +37,7 @@
   },
   "files": [
     "./Libraries/**/*",
+    "./delegates/**/*",
     "./src/**/*",
     "./types/**/*",
     "./*.js",

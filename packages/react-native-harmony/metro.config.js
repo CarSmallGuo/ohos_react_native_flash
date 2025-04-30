@@ -22,6 +22,11 @@ function info(msg) {
 }
 
 /**
+ * @type {string | null}
+ */
+let REQUEST_RESOLUTION_LATEST_PLATFORM = null;
+
+/**
  * @param options {import("./metro.config").HarmonyMetroConfigOptions}
  * @returns {import("metro-config").InputConfigT}
  */
@@ -43,20 +48,53 @@ function createHarmonyMetroConfig(options) {
         },
       }),
     },
+    serializer: {
+      getModulesRunBeforeMainModule: () => {
+        if (REQUEST_RESOLUTION_LATEST_PLATFORM !== 'harmony') {
+          return [];
+        }
+        return [require.resolve('./Libraries/Core/InitializeCore')];
+      },
+    },
     resolver: {
       blockList: [/\.cxx/],
       resolveRequest: (ctx, moduleName, platform) => {
+        REQUEST_RESOLUTION_LATEST_PLATFORM = platform;
         const nodeModulesPaths = [
           pathUtils.resolve('node_modules'),
           ...(ctx.nodeModulesPaths ?? []),
         ];
         if (platform === HARMONY_PLATFORM_NAME) {
           if (
+            moduleName === 'react-native' ||
+            moduleName.startsWith(`react-native/`)
+          ) {
+            /**
+             * Importing from `react-native` when preparing offline bundle.
+             */
+            const newModuleName = moduleName.replace(
+              'react-native',
+              reactNativeHarmonyPackageName
+            );
+            try {
+              return ctx.resolveRequest(
+                ctx,
+                newModuleName,
+                HARMONY_PLATFORM_NAME
+              );
+            } catch {
+              return ctx.resolveRequest(
+                ctx,
+                newModuleName,
+                RNOH_FALLBACK_PLATFORM_NAME
+              );
+            }
+          } else if (
             moduleName === reactNativeHarmonyPackageName ||
             moduleName.startsWith(`${reactNativeHarmonyPackageName}/`)
           ) {
             /**
-             * Importing from `react-native`
+             * Importing from `react-native` when bundle is provided from Metro server.
              *
              * `moduleName` is equal here to the value provided in
              * react-native-harmony/react-native.config.js::config::platforms::harmony::npmPackageName
@@ -211,7 +249,7 @@ function resolveRequestOnlyForHarmony(ctx, moduleName) {
       if (result.type === 'sourceFile') {
         const lastDotIndex = result.filePath.lastIndexOf('.');
         const beforeLastDot = result.filePath.substring(0, lastDotIndex);
-        if (beforeLastDot.endsWith(HARMONY_PLATFORM_NAME)) {
+        if (beforeLastDot.endsWith('.' + HARMONY_PLATFORM_NAME)) {
           return result;
         }
       }

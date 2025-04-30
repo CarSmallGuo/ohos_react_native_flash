@@ -17,34 +17,65 @@ const reactNativePkgRootPath = pathUtils.join(
   'react-native'
 );
 
+const reactCommonSrcPath = pathUtils.join(
+  reactNativePkgRootPath,
+  'ReactCommon'
+);
+
+const reactCommonDestPath = pathUtils.join(
+  repoRootPath,
+  'packages',
+  'tester',
+  'harmony',
+  'react_native_openharmony',
+  'src',
+  'main',
+  'cpp',
+  'third-party',
+  'rn',
+  'ReactCommon'
+);
+
 syncJS('delegates');
 syncJS('Libraries');
 syncJS('src');
 syncJS('types');
+syncCpp();
 
 function syncJS(pathRelativeToRNRoot: string) {
-  removeUntrackedFiles(pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot));
+  const destPath = pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot);
+  if (!fs.existsSync(destPath)) {
+    fs.mkdirSync(destPath);
+  }
+  removeUntrackedFiles(destPath);
   fs.cpSync(
     pathUtils.join(reactNativePkgRootPath, pathRelativeToRNRoot),
-    pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot),
+    destPath,
     { recursive: true }
   );
-  console.log(`synced "${pathRelativeToRNRoot}"`);
+  console.log(`synchronized: ${pathUtils.relative(process.cwd(), destPath)}`);
 }
 
 function removeUntrackedFiles(dirPath: string): void {
-  try {
-    const stdout = execSync('git ls-files --others', {
-      cwd: dirPath,
-      encoding: 'utf-8',
-    });
-    const files = stdout.split('\n').filter((file) => file);
+  const stdout = execSync('git ls-files --others', {
+    cwd: dirPath,
+    encoding: 'utf-8',
+  });
+  const files = stdout.split('\n').filter((file) => file);
 
-    files.forEach((file) => {
-      const fullPath = pathUtils.resolve(dirPath, file);
-      unlinkSync(fullPath);
-    });
-  } catch (error) {
-    console.error('Error removing untracked files:', error);
+  files.forEach((file) => {
+    const fullPath = pathUtils.resolve(dirPath, file);
+    unlinkSync(fullPath);
+  });
+}
+
+function syncCpp() {
+  if (!fs.existsSync(reactCommonDestPath)) {
+    fs.mkdirSync(reactCommonDestPath);
   }
+  removeUntrackedFiles(reactCommonDestPath);
+  fs.cpSync(reactCommonSrcPath, reactCommonDestPath, { recursive: true });
+  console.log(
+    `synchronized: ${pathUtils.relative(process.cwd(), reactCommonDestPath)}`
+  );
 }
