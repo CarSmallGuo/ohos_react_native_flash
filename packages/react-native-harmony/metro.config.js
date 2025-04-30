@@ -10,7 +10,8 @@ const pathUtils = require('path');
 const fs = require('fs');
 const colors = require('colors/safe');
 
-let shouldPrintInfoAboutRNRedirection = true;
+const HARMONY_PLATFORM_NAME = 'harmony';
+const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
 
 /**
  * @param msg {string}
@@ -25,11 +26,13 @@ function info(msg) {
  * @returns {import("metro-config").InputConfigT}
  */
 function createHarmonyMetroConfig(options) {
-  const reactNativeHarmonyName =
+  const reactNativeHarmonyPackageName =
     options?.reactNativeHarmonyPackageName ?? 'react-native-harmony';
-  const reactNativeCorePattern =
-    options?.reactNativeCorePattern ??
-    `${pathUtils.sep}react-native-harmony${pathUtils.sep}`;
+  const reactNativeHarmonyPattern =
+    pathUtils.sep +
+    reactNativeHarmonyPackageName.replace('/', pathUtils.sep) +
+    pathUtils.sep;
+
   return {
     transformer: {
       assetRegistryPath: 'react-native/Libraries/Image/AssetRegistry',
@@ -48,139 +51,38 @@ function createHarmonyMetroConfig(options) {
           ...(ctx.nodeModulesPaths ?? []),
         ];
 
-        const log = (sink) => {
-          if (!moduleName.includes('shouldUse')) {
-            return;
-          }
-          console.log({
-            sink,
-            moduleName,
-            originModulePath: ctx.originModulePath,
-          });
-        };
-
-        log('0');
-
-        if (platform === 'harmony') {
-          if (shouldPrintInfoAboutRNRedirection) {
-            info(
-              `Redirected imports from ${colors.bold(
-                colors.gray('react-native')
-              )} to ${colors.bold(reactNativeHarmonyName)}`
-            );
-            shouldPrintInfoAboutRNRedirection = false;
-          }
-
+        if (platform === HARMONY_PLATFORM_NAME) {
           if (
-            moduleName === 'react-native-harmony' ||
-            moduleName.startsWith('react-native-harmony/')
+            moduleName === reactNativeHarmonyPackageName ||
+            moduleName.startsWith(`${reactNativeHarmonyPackageName}/`)
           ) {
+            /**
+             * `moduleName` is equal here to the RNOH package name when importing from `react-native` because metro has already replaced that name
+             * with the name provided in the platform configuration in `react-native-harmony/react-native.config.js`.
+             */
             try {
-              log('A1');
-              return ctx.resolveRequest(ctx, moduleName, platform);
-            } catch (err) {
-              log('A2');
-              const result = ctx.resolveRequest(ctx, moduleName, 'ios');
-              return result;
+              /**
+               * Metro knows how to resolve this request for RNOH, because of the platform configuration
+               * in react-native-harmony/react-native.config.js
+               */
+              return ctx.resolveRequest(ctx, moduleName, HARMONY_PLATFORM_NAME);
+            } catch {
+              return ctx.resolveRequest(
+                ctx,
+                moduleName,
+                RNOH_FALLBACK_PLATFORM_NAME
+              );
             }
-          } else if (
-            ctx.originModulePath.includes(
-              `react-native-harmony${pathUtils.sep}`
-            )
-          ) {
-            try {
-              log({ sourceExts: ctx.sourceExts });
-              for (const sourceExt of ctx.sourceExts) {
-                const newCtx = { ...ctx };
-                newCtx.sourceExts = [sourceExt];
-                try {
-                  const result = ctx.resolveRequest(
-                    newCtx,
-                    moduleName,
-                    platform
-                  );
-                  if (result.type === 'sourceFile') {
-                    const lastDotIndex = result.filePath.lastIndexOf('.');
-                    const beforeLastDot = result.filePath.substring(
-                      0,
-                      lastDotIndex
-                    );
-                    log({ resultB1a: result, platform });
-                    if (beforeLastDot.endsWith('harmony')) {
-                      log('B1a');
-                      return result;
-                    }
-                  }
-                } catch {}
-              }
-              log('B1b');
-              const result = ctx.resolveRequest(ctx, moduleName, 'ios');
-              log(result);
-              return result;
-            } catch (err) {
-              log('B2');
-              const result = ctx.resolveRequest(ctx, moduleName, 'ios');
-              return result;
+          } else if (ctx.originModulePath.includes(reactNativeHarmonyPattern)) {
+            const maybeResult = resolveRequestOnlyForHarmony(ctx, moduleName);
+            if (maybeResult) {
+              return maybeResult;
             }
-
-            //   return ctx.resolveRequest(ctx, reactNativeHarmonyName, 'harmony');
-            // } else if (
-            //   ctx.originModulePath.includes('node_modules/react-native-harmony')
-            // ) {
-            //   console.log(ctx.originModulePath);
-            //   try {
-            //     return ctx.resolveRequest(ctx, reactNativeHarmonyName, platform);
-            //   } catch {
-            //     return ctx.resolveRequest(ctx, reactNativeHarmonyName, 'ios');
-            //   }
-
-            //   return ctx.resolveRequest(ctx, reactNativeHarmonyName, platform);
-            // } else if (moduleName.startsWith('react-native/')) {
-            //   try {
-            //     return ctx.resolveRequest(
-            //       ctx,
-            //       moduleName.replace(
-            //         'react-native/',
-            //         `${reactNativeHarmonyName}/`
-            //       ),
-            //       'harmony'
-            //     );
-            //   } catch (err) {
-            //     return ctx.resolveRequest(
-            //       ctx,
-            //       moduleName.replace(
-            //         'react-native/',
-            //         `${reactNativeHarmonyName}/`
-            //       ),
-            //       'ios'
-            //     );
-            //   }
-            // } else if (
-            //   isInternalRNOHRelativeImport(
-            //     ctx.originModulePath,
-            //     reactNativeCorePattern
-            //   )
-            // ) {
-            //   if (moduleName.startsWith('.')) {
-            //     try {
-            //       const result = ctx.resolveRequest(ctx, moduleName, 'harmony');
-            //       console.log({
-            //         branch: 'harmony',
-            //         originModulePath: ctx.originModulePath,
-            //         moduleName,
-            //         platform,
-            //       });
-            //       return result;
-            //     } catch (err) {}
-            //   }
-            //   const result = ctx.resolveRequest(ctx, moduleName, 'ios');
-            //   console.log({
-            //     branch: 'ios',
-            //     originModulePath: ctx.originModulePath,
-            //     moduleName,
-            //     platform,
-            //   });
-            //   return result;
+            return ctx.resolveRequest(
+              ctx,
+              moduleName,
+              RNOH_FALLBACK_PLATFORM_NAME
+            );
           } else if (
             isHarmonyPackageInternalImport(
               nodeModulesPaths,
@@ -237,7 +139,11 @@ function createHarmonyMetroConfig(options) {
                   '/'
                 )}`;
                 try {
-                  return ctx.resolveRequest(ctx, newModuleName, 'harmony');
+                  return ctx.resolveRequest(
+                    ctx,
+                    newModuleName,
+                    HARMONY_PLATFORM_NAME
+                  );
                 } catch (err) {}
               } else {
               }
@@ -281,6 +187,39 @@ function createHarmonyMetroConfig(options) {
 module.exports = {
   createHarmonyMetroConfig,
 };
+
+/**
+ * Let's say we have following files:
+ * foo.js
+ * foo.harmony.tsx
+ *
+ * By default, in that situation foo.js will be resolved. This function however chooses foo.harmony.tsx.
+ * In the past, RNOH redirected imports back to the RN package, and RNOH used different extensions than original files.
+ *
+ * @param ctx {Parameters<NonNullable<import("metro-config").ResolverConfigT["resolveRequest"]>>[0]}
+ * @param moduleName {string}
+ */
+function resolveRequestOnlyForHarmony(ctx, moduleName) {
+  for (const sourceExt of ctx.sourceExts) {
+    const newCtx = { ...ctx };
+    newCtx.sourceExts = [sourceExt];
+    try {
+      const result = ctx.resolveRequest(
+        newCtx,
+        moduleName,
+        HARMONY_PLATFORM_NAME
+      );
+      if (result.type === 'sourceFile') {
+        const lastDotIndex = result.filePath.lastIndexOf('.');
+        const beforeLastDot = result.filePath.substring(0, lastDotIndex);
+        if (beforeLastDot.endsWith(HARMONY_PLATFORM_NAME)) {
+          return result;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
 
 /**
  * @param moduleName {string}
@@ -356,18 +295,6 @@ function isHarmonyPackageInternalImport(
   }
 
   return false;
-}
-
-/**
- * @param originModulePath {string}
- * @param reactNativeCorePattern {string}
- * @returns {boolean}
- */
-function isInternalRNOHRelativeImport(
-  originModulePath,
-  reactNativeCorePattern
-) {
-  return originModulePath.includes(reactNativeCorePattern);
 }
 
 /**
