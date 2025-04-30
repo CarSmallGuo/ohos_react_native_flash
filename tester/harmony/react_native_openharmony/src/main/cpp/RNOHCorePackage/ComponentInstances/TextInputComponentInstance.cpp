@@ -52,6 +52,8 @@ void TextInputComponentInstance::onChange(std::string text) {
   m_content = std::move(text);
   m_eventEmitter->onChange(getOnChangeMetrics());
   m_valueChanged = true;
+    m_valueChanged = true;
+  m_valueChanged = true;
 }
 
 void TextInputComponentInstance::onSubmit() {
