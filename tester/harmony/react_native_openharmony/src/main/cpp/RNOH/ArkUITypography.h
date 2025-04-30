@@ -121,6 +121,7 @@ class ArkUITypography final {
         m_fragmentLengths(std::move(fragmentLengths)),
         m_scale(scale) {
             OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
+            OH_Drawing_TypographyLayout(m_typography.get(), OH_Drawing_TypographyGetLongestLine(m_typography.get()));
         }
 
   std::shared_ptr<OH_Drawing_Typography>
