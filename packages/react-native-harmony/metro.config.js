@@ -50,21 +50,19 @@ function createHarmonyMetroConfig(options) {
           pathUtils.resolve('node_modules'),
           ...(ctx.nodeModulesPaths ?? []),
         ];
-
         if (platform === HARMONY_PLATFORM_NAME) {
           if (
             moduleName === reactNativeHarmonyPackageName ||
             moduleName.startsWith(`${reactNativeHarmonyPackageName}/`)
           ) {
             /**
-             * `moduleName` is equal here to the RNOH package name when importing from `react-native` because metro has already replaced that name
-             * with the name provided in the platform configuration in `react-native-harmony/react-native.config.js`.
+             * Importing from `react-native`
+             *
+             * `moduleName` is equal here to the value provided in
+             * react-native-harmony/react-native.config.js::config::platforms::harmony::npmPackageName
+             * when importing from `react-native`.
              */
             try {
-              /**
-               * Metro knows how to resolve this request for RNOH, because of the platform configuration
-               * in react-native-harmony/react-native.config.js
-               */
               return ctx.resolveRequest(ctx, moduleName, HARMONY_PLATFORM_NAME);
             } catch {
               return ctx.resolveRequest(
@@ -74,6 +72,7 @@ function createHarmonyMetroConfig(options) {
               );
             }
           } else if (ctx.originModulePath.includes(reactNativeHarmonyPattern)) {
+            // Internal RN imports
             const maybeResult = resolveRequestOnlyForHarmony(ctx, moduleName);
             if (maybeResult) {
               return maybeResult;

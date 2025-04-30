@@ -1,3 +1,5 @@
+const pathUtils = require('node:path');
+
 let harmony;
 try {
   // TODO: Replace with @react-native-oh/react-native-harmony-cli after moving this code to Gitee
@@ -12,6 +14,9 @@ try {
   throw err;
 }
 
+const rnohNpmPackageName =
+  deriveFullNpmPackageNameFromDirName(__dirname) ?? 'react-native-harmony';
+
 /**
  * @type {import("@react-native-community/cli-types").Config}
  */
@@ -19,7 +24,7 @@ const config = {
   commands: harmony?.config?.commands ?? [],
   platforms: {
     harmony: {
-      npmPackageName: 'react-native-harmony',
+      npmPackageName: rnohNpmPackageName,
       projectConfig: () => ({}),
       dependencyConfig: () => ({}),
     },
@@ -27,3 +32,21 @@ const config = {
 };
 
 module.exports = config;
+
+/**
+ * @param {string} dirname
+ * @return {string | null}
+ */
+function deriveFullNpmPackageNameFromDirName(dirname) {
+  const pathSegments = dirname.split(pathUtils.sep);
+  if (pathSegments.includes('node_modules')) {
+    const nodeModulesIndex = pathSegments.indexOf('node_modules');
+    const organizationNameAndPackageName = pathSegments.slice(nodeModulesIndex);
+    if (organizationNameAndPackageName.length !== 2) {
+      return null;
+    }
+    return organizationNameAndPackageName.join('/');
+  } else {
+    return pathUtils.basename(dirname);
+  }
+}
