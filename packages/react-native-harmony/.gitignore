@@ -4,14 +4,8 @@ react-native
 out
 harmony/*
 
+# To add a new file to one of those directories, use `git add -f`
 Libraries/*
-!Libraries/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
-
 types/*
-!types/**/*.harmony.d.ts
-
 src/*
-!src/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
-
 delegates/*
-!delegates/**/*.{harmony.js,harmony.jsx,harmony.ts,harmony.tsx}
