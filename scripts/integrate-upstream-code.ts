@@ -57,20 +57,16 @@ function syncJS(pathRelativeToRNRoot: string) {
 }
 
 function removeUntrackedFiles(dirPath: string): void {
-  try {
-    const stdout = execSync('git ls-files --others', {
-      cwd: dirPath,
-      encoding: 'utf-8',
-    });
-    const files = stdout.split('\n').filter((file) => file);
+  const stdout = execSync('git ls-files --others', {
+    cwd: dirPath,
+    encoding: 'utf-8',
+  });
+  const files = stdout.split('\n').filter((file) => file);
 
-    files.forEach((file) => {
-      const fullPath = pathUtils.resolve(dirPath, file);
-      unlinkSync(fullPath);
-    });
-  } catch (error) {
-    console.error('Error removing untracked files:', error);
-  }
+  files.forEach((file) => {
+    const fullPath = pathUtils.resolve(dirPath, file);
+    unlinkSync(fullPath);
+  });
 }
 
 function syncCpp() {
