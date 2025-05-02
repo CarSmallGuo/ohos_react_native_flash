@@ -44,13 +44,16 @@ syncCpp();
 
 function syncJS(pathRelativeToRNRoot: string) {
   const destPath = pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot);
+  if (!fs.existsSync(destPath)) {
+    fs.mkdirSync(destPath);
+  }
   removeUntrackedFiles(destPath);
   fs.cpSync(
     pathUtils.join(reactNativePkgRootPath, pathRelativeToRNRoot),
     destPath,
     { recursive: true }
   );
-  console.log(`Synced "${destPath}"`);
+  console.log(`synchronized: ${pathUtils.relative(process.cwd(), destPath)}`);
 }
 
 function removeUntrackedFiles(dirPath: string): void {
@@ -76,5 +79,7 @@ function syncCpp() {
   }
   removeUntrackedFiles(reactCommonDestPath);
   fs.cpSync(reactCommonSrcPath, reactCommonDestPath, { recursive: true });
-  console.log(`Synced "${reactCommonDestPath}"`);
+  console.log(
+    `synchronized: ${pathUtils.relative(process.cwd(), reactCommonDestPath)}`
+  );
 }
