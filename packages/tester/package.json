@@ -36,7 +36,7 @@
     "@react-native-oh-tpl/react-native-safe-area-context": "4.7.4-0.2.0",
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
     "@react-native-oh/react-native-harmony": "workspace:*",
-    "@react-native-oh/react-native-harmony-cli": "workspace:*",
+    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@rnoh/react-native-harmony-test-kit": "workspace:*",
     "@rnoh/hdc-server": "workspace:*",
     "buffer": "^6.0.3",

@@ -341,9 +341,9 @@ importers:
 
   packages/react-native-harmony-sample-package:
     devDependencies:
-      '@rnoh/react-native-harmony-cli':
+      '@react-native-oh/react-native-harmony-cli':
         specifier: file:../react-native-harmony-cli
-        version: '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(metro@0.81.1)'
+        version: file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)
       '@types/react':
         specifier: ^18.2.47
         version: 18.3.18
@@ -385,8 +385,8 @@ importers:
         specifier: workspace:*
         version: link:../react-native-harmony
       '@react-native-oh/react-native-harmony-cli':
-        specifier: workspace:*
-        version: link:../react-native-harmony-cli
+        specifier: file:../react-native-harmony-cli
+        version: file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)
       '@rnoh/hdc-server':
         specifier: workspace:*
         version: link:../hdc-server
@@ -677,7 +677,7 @@ importers:
         specifier: workspace:*
         version: link:../react-native-harmony
       '@react-native-oh/react-native-harmony-cli':
-        specifier: workspace:*
+        specifier: file:../react-native-harmony-cli
         version: link:../react-native-harmony-cli
       '@react-native-ohos-community/auto-fill':
         specifier: latest
@@ -10202,7 +10202,7 @@ snapshots:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-view-pdf: 0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
 
-  '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(metro@0.81.1)':
+  '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)':
     dependencies:
       '@react-native-community/cli-tools': 13.6.9(encoding@0.1.13)
       '@react-native/codegen': 0.77.1(@babel/preset-env@7.26.7(@babel/core@7.26.7))

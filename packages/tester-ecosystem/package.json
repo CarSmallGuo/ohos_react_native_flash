@@ -14,7 +14,7 @@
     "react-native": "0.77.1",
     "@react-native-oh/react-native-core": "workspace:@rnoh/react-native-core@*",
     "@react-native-oh/react-native-harmony": "workspace:*",
-    "@react-native-oh/react-native-harmony-cli": "workspace:*",
+    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@gorhom/portal": "^1.0.14",
     "@react-native-oh-tpl/async-storage": "latest",
     "@react-native-oh-tpl/blur": "latest",
