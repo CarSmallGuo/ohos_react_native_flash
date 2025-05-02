@@ -1,6 +1,6 @@
 {
   "name": "@react-native-oh/react-native-harmony",
-  "version": "0.0.0",
+  "version": "0.77.3",
   "description": "",
   "scripts": {
     "build": "node ./scripts/build-har.js",
