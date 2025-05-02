@@ -249,7 +249,7 @@ function resolveRequestOnlyForHarmony(ctx, moduleName) {
       if (result.type === 'sourceFile') {
         const lastDotIndex = result.filePath.lastIndexOf('.');
         const beforeLastDot = result.filePath.substring(0, lastDotIndex);
-        if (beforeLastDot.endsWith(HARMONY_PLATFORM_NAME)) {
+        if (beforeLastDot.endsWith('.' + HARMONY_PLATFORM_NAME)) {
           return result;
         }
       }
