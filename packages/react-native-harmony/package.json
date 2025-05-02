@@ -3,6 +3,7 @@
   "version": "0.77.3",
   "description": "",
   "scripts": {
+    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build:har",
     "build": "node ./scripts/build-har.js",
     "build:hermes": "sh ./scripts/build-hermes.sh",
     "build:har": "node ./scripts/build-har.js",
