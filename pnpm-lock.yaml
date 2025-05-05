@@ -572,7 +572,7 @@ importers:
         specifier: latest
         version: 11.1.0-0.0.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-amap-geolocation':
-        specifier: 1.2.3-0.0.5
+        specifier: latest
         version: 1.2.3-0.0.5
       '@react-native-oh-tpl/react-native-apple-authentication':
         specifier: latest
@@ -698,7 +698,7 @@ importers:
         specifier: latest
         version: 0.2.2-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@rnoh/react-native-harmony-gesture-handler':
-        specifier: ^2.20.1
+        specifier: latest
         version: 2.20.1(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       chai:
         specifier: 4.3.7
