@@ -42,8 +42,9 @@ import { RNRestartPackage } from '@react-native-oh-tpl/react-native-restart/ts';
 import { RNHttpBridgePackage } from "@react-native-oh-tpl/react-native-http-bridge/ts";
 import { AMapGeolocationPackage } from '@react-native-oh-tpl/react-native-amap-geolocation/ts';
 import { ZipArchivePackage } from '@react-native-oh-tpl/react-native-zip-archive/ts';
+import { RNCImageCapInsetsPackage } from '@react-native-oh-tpl/react-native-image-capinsets-next/ts';
 
-import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
+import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
 
 export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
@@ -93,5 +94,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new AMapGeolocationPackage(ctx),
     new ToastPackage(ctx),
     new ZipArchivePackage(ctx),
+    new RNCImageCapInsetsPackage(ctx),
   ]
 }

@@ -25,6 +25,7 @@ import {
 } from "@react-native-oh-tpl/react-native-charts-wrapper"
 import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
 import { HighlighterView } from "@react-native-oh-tpl/react-native-ui-lib";
+import { IMAGE_CAP_INSETS, RNCImageCapInsets } from '@react-native-oh-tpl/react-native-image-capinsets-next';
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
@@ -107,6 +108,11 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
     HighlighterView({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag
+    })
+  } else if (ctx.componentName === RNCImageCapInsets.NAME) {
+    RNCImageCapInsets({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag,
     })
   }
 }
