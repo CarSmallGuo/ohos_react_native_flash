@@ -36,6 +36,7 @@ add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-incall-man
 add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-blurhash/src/main/cpp" ./blurhash)
 add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-ui-lib/src/main/cpp" ./ui-lib)
 add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-zip-archive/src/main/cpp" ./zipArchive-package)
+add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-clippathview/src/main/cpp" ./clippath)
 # RNOH_END: manual_package_linking_1
 
 file(GLOB GENERATED_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp") # this line is needed by codegen v1
@@ -70,4 +71,5 @@ target_link_libraries(rnoh_app PUBLIC rnoh_in_call_manager)
 target_link_libraries(rnoh_app PUBLIC rnoh_blurhash)
 target_link_libraries(rnoh_app PUBLIC rnoh_ui_lib)
 target_link_libraries(rnoh_app PUBLIC nativi_minizip)
+target_link_libraries(rnoh_app PUBLIC rnoh_clip_path )
 # RNOH_END: manual_package_linking_2
