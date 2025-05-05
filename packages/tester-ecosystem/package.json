@@ -68,6 +68,7 @@
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-image-sequence-2": "0.9.2-rc.1",
     "@react-native-ohos/react-native-linear-gradient": "latest",
+    "@react-native-ohos/react-native-sensors": "7.2.2-rc.2",
     "@react-native-ohos/toolbar-android": "latest",
     "@rnoh/react-native-harmony-gesture-handler": "latest",
     "chai": "4.3.7",

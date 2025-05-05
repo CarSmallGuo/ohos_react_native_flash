@@ -697,6 +697,9 @@ importers:
       '@react-native-ohos/react-native-linear-gradient':
         specifier: latest
         version: 3.0.1-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-ohos/react-native-sensors':
+        specifier: 7.2.2-rc.2
+        version: 7.2.2-rc.2
       '@react-native-ohos/toolbar-android':
         specifier: latest
         version: 0.2.2-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2431,6 +2434,9 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-ohos/react-native-sensors@7.2.2-rc.2':
+    resolution: {integrity: sha512-HWIY94lht1GPeSwJ2nAM0p6jobuADJBewC2DgVSJrvYXw+eNRN6YuyjnZCa8NGtWJQCJaz3XoPsDsqJXPJw+Nw==}
 
   '@react-native-ohos/toolbar-android@0.2.2-rc.1':
     resolution: {integrity: sha512-cqPdxsLPizxnaUIapilYjPsE9FQRq4a/sPSCcUT2leL0LNyIekmVALU8XVYH4MT4PZIh5NCB17pQobNL/fmN6Q==}
@@ -10326,6 +10332,10 @@ snapshots:
     dependencies:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-ohos/react-native-sensors@7.2.2-rc.2':
+    dependencies:
+      rxjs: 7.8.1
 
   '@react-native-ohos/toolbar-android@0.2.2-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
