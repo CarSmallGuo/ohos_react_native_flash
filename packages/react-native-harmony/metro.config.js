@@ -31,12 +31,16 @@ let REQUEST_RESOLUTION_LATEST_PLATFORM = null;
  * @returns {import("metro-config").InputConfigT}
  */
 function createHarmonyMetroConfig(options) {
+  /**
+   * The default value needs to be changed to @react-native-oh/react-native-harmony but this is a breaking change.
+   */
   const reactNativeHarmonyPackageName =
     options?.reactNativeHarmonyPackageName ?? 'react-native-harmony';
   const reactNativeHarmonyPattern =
+    options?.__reactNativeHarmonyPattern ??
     pathUtils.sep +
-    reactNativeHarmonyPackageName.replace('/', pathUtils.sep) +
-    pathUtils.sep;
+      reactNativeHarmonyPackageName.replace('/', pathUtils.sep) +
+      pathUtils.sep;
 
   return {
     transformer: {
