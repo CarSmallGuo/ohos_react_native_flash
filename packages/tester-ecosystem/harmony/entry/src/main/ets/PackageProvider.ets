@@ -47,6 +47,7 @@ import { ClipPathPackage } from '@react-native-oh-tpl/react-native-clippathview/
 import { ImageSequencePackage } from "@react-native-ohos/react-native-image-sequence-2/ts";
 import { SensorsPackage } from '@react-native-ohos/react-native-sensors/ts';
 import { WorkletsPackage } from "@react-native-oh-tpl/react-native-worklets-core/ts";
+import { RNTextSizePackage } from '@react-native-oh-tpl/react-native-text-size/ts';
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -103,5 +104,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ImageSequencePackage(ctx),
     new SensorsPackage(ctx),
     new WorkletsPackage(ctx),
+    new RNTextSizePackage(ctx),
   ]
 }
