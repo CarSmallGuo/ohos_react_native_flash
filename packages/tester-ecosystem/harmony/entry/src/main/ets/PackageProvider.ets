@@ -42,6 +42,7 @@ import { AMapGeolocationPackage } from '@react-native-oh-tpl/react-native-amap-g
 import { ZipArchivePackage } from '@react-native-oh-tpl/react-native-zip-archive/ts';
 import { RNCImageCapInsetsPackage } from '@react-native-oh-tpl/react-native-image-capinsets-next/ts';
 import { ClipPathPackage } from '@react-native-oh-tpl/react-native-clippathview/ts';
+import { ImageSequencePackage } from "@react-native-ohos/react-native-image-sequence-2/ts";
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -92,6 +93,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ZipArchivePackage(ctx),
     new RNCImageCapInsetsPackage(ctx),
     new ClipPathPackage(ctx),
+    new ImageSequencePackage(ctx),
     new AMapGeolocationPackage(ctx)
   ]
 }

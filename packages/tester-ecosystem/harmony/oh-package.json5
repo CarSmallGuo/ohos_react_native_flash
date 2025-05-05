@@ -56,6 +56,7 @@
     "@react-native-oh-tpl/react-native-zip-archive": "file:../../../node_modules/@react-native-oh-tpl/react-native-zip-archive/harmony/zipArchive_package.har",
     "@react-native-oh-tpl/react-native-image-capinsets-next": "file:../../../node_modules/@react-native-oh-tpl/react-native-image-capinsets-next/harmony/rn_image_capinsets.har",
     "@react-native-oh-tpl/react-native-clippathview": "file:../../../node_modules/@react-native-oh-tpl/react-native-clippathview/harmony/clipPath.har",
+    "@react-native-ohos/react-native-image-sequence-2": "file:../../../node_modules/@react-native-ohos/react-native-image-sequence-2/harmony/image_sequence.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos-community/auto-fill": "file:../../../node_modules/@react-native-ohos-community/auto-fill/harmony/auto_fill.har",

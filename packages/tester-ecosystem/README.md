@@ -85,7 +85,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-sensors                    |        |
 | @react-native-oh-tpl/react-native-shared-element             | ❌     |
 | @react-native-oh-tpl/react-native-sortable-list              |        |
-| @react-native-oh-tpl/react-native-image-sequence-2           |        |
+| @react-native-oh-tpl/react-native-image-sequence-2           | ✅     |
 | @react-native-oh-tpl/react-native-clippath                   | ✅     |
 | @react-native-oh-tpl/react-native-image-crop-picker          |        |
 | @react-native-oh-tpl/react-native-image-capinsets-next       | ✅     |
