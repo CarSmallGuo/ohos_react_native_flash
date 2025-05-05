@@ -39,6 +39,7 @@
     "@react-native-oh-tpl/react-native-fingerprint-scanner": "latest",
     "@react-native-oh-tpl/react-native-get-random-values": "latest",
     "@react-native-oh-tpl/react-native-haptic-feedback": "latest",
+    "@react-native-oh-tpl/react-native-image-capinsets-next": "0.6.1-0.0.4",
     "@react-native-oh-tpl/react-native-image-colors": "latest",
     "@react-native-oh-tpl/react-native-image-picker": "latest",
     "@react-native-oh-tpl/react-native-image-zoom-viewer": "latest",
@@ -69,6 +70,7 @@
     "@rnoh/react-native-harmony-gesture-handler": "latest",
     "chai": "4.3.7",
     "react": "18.3.1",
+    "react-native": "0.77.1",
     "react-native-flipper-performance-plugin": "^0.4.0"
   },
   "devDependencies": {

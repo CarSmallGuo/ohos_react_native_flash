@@ -90,7 +90,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-clippath                   |        |
 | @react-native-oh-tpl/react-native-image-gallery              |        |
 | @react-native-oh-tpl/react-native-image-crop-picker          |        |
-| @react-native-oh-tpl/react-native-image-capinsets-next       |        |
+| @react-native-oh-tpl/react-native-image-capinsets-next       | ✅     |
 | @react-native-oh-tpl/react-native-vision-camera              |        |
 | @react-native-oh-tpl/react-native-zip-archive                | ✅     |
 | @react-native-oh-tpl/react-native-audio                      |        |

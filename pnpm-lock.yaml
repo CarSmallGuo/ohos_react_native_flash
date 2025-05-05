@@ -607,6 +607,9 @@ importers:
       '@react-native-oh-tpl/react-native-http-bridge':
         specifier: latest
         version: 0.6.1-0.0.4
+      '@react-native-oh-tpl/react-native-image-capinsets-next':
+        specifier: 0.6.1-0.0.4
+        version: 0.6.1-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-image-colors':
         specifier: latest
         version: 2.4.0-0.0.7(expo@52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2247,6 +2250,12 @@ packages:
   '@react-native-oh-tpl/react-native-http-bridge@0.6.1-0.0.4':
     resolution: {integrity: sha512-Lhd2yvhUGcy4vMUmCZXEwdHim4D7HjevbyKm1VaqW4e8h6nKN5KXSd0sa6dJ4+hfaiwlDkJITaJH/QWnQOWOBg==}
 
+  '@react-native-oh-tpl/react-native-image-capinsets-next@0.6.1-0.0.4':
+    resolution: {integrity: sha512-uPaorU1HQwSkOOTTiQ6kqoSte2MxpvBfgbgewA8oTSdwdRz6zao6OWCDVXEnqZmtMex49S/BPODYWfxkfHlpGw==}
+    peerDependencies:
+      react: 18.2.0
+      react-native: 0.72.5
+
   '@react-native-oh-tpl/react-native-image-colors@2.4.0-0.0.7':
     resolution: {integrity: sha512-Yl6rJ7SOCidxaeLfQ2BfjG0+cKT2chKL8wXVZcXwT43ZHV4CmEPKfAyCnbX4JO10aaTKW7KfrWDF/4WeFrN6KQ==}
     peerDependencies:
@@ -2374,6 +2383,12 @@ packages:
       react: '>=16.8.6'
       react-native: '>=0.60'
       react-native-view-pdf: 0.14.0
+
+  '@react-native-oh-tpl/react-native-zip-archive@6.1.1-0.1.0-rc.1':
+    resolution: {integrity: sha512-rD54NcBAjuCtjID1Je0KL2B6PP64TgzO993B2nFYr+yfpICstic3lGgGluZ51Ii0Qi0291xoaUXV1jHbTFGO5g==}
+    peerDependencies:
+      react: '>=16.8.6'
+      react-native: '>=0.60.0'
 
   '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli':
     resolution: {directory: packages/react-native-harmony-cli, type: directory}
@@ -6512,6 +6527,9 @@ packages:
   react-native-http-bridge@0.6.1:
     resolution: {integrity: sha512-XnPVdaYkKIC8bRGmADVLhgDO0Evnya3rOExVEzxk6pBJjNUewWljkGHt//OTpb4t7Te6oDqQAwa+gfVtzhRU1A==}
 
+  react-native-image-capinsets-next@0.6.1:
+    resolution: {integrity: sha512-4QwzwqvOjumaBD5or+fbyYheBI0SLiuKto3SXpoP+m2PFAxEvhrE9lI4xd4ajcuNnj4TQPwp9XUs+HOpPtJR1w==}
+
   react-native-image-pan-zoom@2.1.12:
     resolution: {integrity: sha512-BF66XeP6dzuANsPmmFsJshM2Jyh/Mo1t8FsGc1L9Q9/sVP8MJULDabB1hms+eAoqgtyhMr5BuXV3E1hJ5U5H6Q==}
     peerDependencies:
@@ -10078,6 +10096,12 @@ snapshots:
     dependencies:
       react-native-http-bridge: 0.6.1
 
+  '@react-native-oh-tpl/react-native-image-capinsets-next@0.6.1-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+      react-native-image-capinsets-next: 0.6.1
+
   '@react-native-oh-tpl/react-native-image-colors@2.4.0-0.0.7(expo@52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
       expo: 52.0.46(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -10221,6 +10245,11 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-view-pdf: 0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-zip-archive@6.1.1-0.1.0-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)':
     dependencies:
@@ -15549,6 +15578,8 @@ snapshots:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   react-native-http-bridge@0.6.1: {}
+
+  react-native-image-capinsets-next@0.6.1: {}
 
   react-native-image-pan-zoom@2.1.12(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
     dependencies:
