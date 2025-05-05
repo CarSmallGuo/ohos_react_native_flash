@@ -61,6 +61,7 @@
     "@react-native-oh-tpl/react-native-ui-lib": "latest",
     "@react-native-oh-tpl/react-native-view-pdf": "latest",
     "@react-native-oh-tpl/react-native-http-bridge": "latest",
+    "@react-native-oh-tpl/react-native-zip-archive": "6.1.1-0.1.0-rc.1",
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-linear-gradient": "latest",
