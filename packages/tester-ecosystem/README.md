@@ -69,7 +69,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-SmartRefreshLayout         |        |
 | @react-native-oh-tpl/react-native-snap-carousel              |        |
 | @react-native-oh-tpl/react-native-sound                      |        |
-| @react-native-oh-tpl/react-native-stickyheader               |        |
 | @react-native-oh-tpl/react-native-svg                        | ❌     |
 | @react-native-oh-tpl/react-native-text-size                  | ✅     |
 | @react-native-oh-tpl/react-native-track-player               | ✅     |
