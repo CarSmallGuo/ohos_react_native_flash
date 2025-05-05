@@ -670,6 +670,9 @@ importers:
       '@react-native-oh-tpl/react-native-view-pdf':
         specifier: latest
         version: 0.14.0-0.0.2(react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/react-native-zip-archive':
+        specifier: 6.1.1-0.1.0-rc.1
+        version: 6.1.1-0.1.0-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh/react-native-harmony':
         specifier: workspace:*
         version: link:../react-native-harmony
