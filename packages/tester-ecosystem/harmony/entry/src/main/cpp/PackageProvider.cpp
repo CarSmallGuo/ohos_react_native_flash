@@ -25,6 +25,7 @@
 #include "ClipPathViewPackage.h"
 #include "ImageSequence2Package.h"
 #include "SensorsPackage.h"
+#include "WorkletsPackage.h"
 
 using namespace rnoh;
 
@@ -55,6 +56,7 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<ClipPathViewPackage>(ctx));
   packages.push_back(std::make_shared<ImageSequence2Package>(ctx));
   packages.push_back(std::make_shared<SensorsPackage>(ctx));
+  packages.push_back(std::make_shared<WorkletsPackage>(ctx));
   // manual linking: END
   return packages;
 }

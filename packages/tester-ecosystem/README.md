@@ -81,7 +81,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-view-shot                  |        |
 | @react-native-oh-tpl/react-native-view-pdf                   | ✅     |
 | @react-native-oh-tpl/react-native-webview                    |        |
-| @react-native-oh-tpl/react-native-worklets-core              |        |
+| @react-native-oh-tpl/react-native-worklets-core              | ✅     |
 | @react-native-oh-tpl/react-native-sensors                    | ✅     |
 | @react-native-oh-tpl/react-native-shared-element             | ❌     |
 | @react-native-oh-tpl/react-native-sortable-list              |        |
