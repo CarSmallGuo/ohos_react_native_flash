@@ -97,7 +97,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-localize                   |        |
 | @react-native-oh-tpl/react-native-image-resizer              |        |
 | @react-native-oh-tpl/react-native-calendar-events            |        |
-| @react-native-oh-tpl/react-native-fileupload                 |        |
+| @react-native-oh-tpl/react-native-fileupload                 | ❌     |
 | @react-native-oh-tpl/react-native-code-push                  | ❌     |
 | @react-native-oh-tpl/react-native-sqlite-storage             |        |
 | @react-native-oh-tpl/react-native-text-gradient              | ❌     |
