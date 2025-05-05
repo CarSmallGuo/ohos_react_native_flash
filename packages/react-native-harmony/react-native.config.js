@@ -16,7 +16,8 @@ try {
  * Package name shouldn't be hardcoded because this package can be installed under an alias.
  */
 const rnohNpmPackageName =
-  deriveFullNpmPackageNameFromDirname(__dirname) ?? 'react-native-harmony';
+  deriveFullNpmPackageNameFromDirname(__dirname) ??
+  '@react-native-oh/react-native-harmony';
 
 /**
  * @type {import("@react-native-community/cli-types").Config}
@@ -41,6 +42,9 @@ module.exports = config;
 function deriveFullNpmPackageNameFromDirname(dirname) {
   const pathSegments = dirname.split(pathUtils.sep);
   if (pathSegments.includes('node_modules')) {
+    /**
+     * Production environment
+     */
     const nodeModulesIndex = pathSegments.indexOf('node_modules');
     const organizationNameAndPackageName = pathSegments.slice(
       nodeModulesIndex + 1
@@ -50,6 +54,9 @@ function deriveFullNpmPackageNameFromDirname(dirname) {
     }
     return organizationNameAndPackageName.join('/');
   } else {
-    return pathUtils.basename(dirname);
+    /**
+     * RNOH development environment
+     */
+    return null;
   }
 }

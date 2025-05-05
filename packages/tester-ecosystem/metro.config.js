@@ -12,6 +12,8 @@ module.exports = mergeConfig(
   getDefaultConfig(__dirname),
   createHarmonyMetroConfig({
     reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony',
+    // internal
+    __reactNativeHarmonyPattern: 'react-native-harmony',
   }),
   {
     transformer: {
