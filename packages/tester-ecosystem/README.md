@@ -66,7 +66,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-reanimated                 |        |
 | @react-native-oh-tpl/react-native-safe-area-context          |        |
 | @react-native-oh-tpl/react-native-scrollable-tab-view        |        |
-| @react-native-oh-tpl/react-native-SmartRefreshLayout         |        |
+| @react-native-oh-tpl/react-native-SmartRefreshLayout         | ❌     |
 | @react-native-oh-tpl/react-native-snap-carousel              |        |
 | @react-native-oh-tpl/react-native-sound                      |        |
 | @react-native-oh-tpl/react-native-svg                        | ❌     |
