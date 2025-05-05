@@ -13,7 +13,8 @@ module.exports = mergeConfig(
   createHarmonyMetroConfig({
     reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony',
     // internal
-    __reactNativeHarmonyPattern: 'react-native-harmony',
+    __reactNativeHarmonyPattern:
+      pathUtils.sep + 'react-native-harmony' + pathUtils.sep,
   }),
   {
     transformer: {

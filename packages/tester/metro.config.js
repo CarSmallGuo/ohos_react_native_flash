@@ -15,7 +15,8 @@ module.exports = mergeConfig(
     /**
      * This property is internal. We do it because RNOH isn't in node_modules (it's symlinked).
      */
-    __reactNativeHarmonyPattern: 'react-native-harmony',
+    __reactNativeHarmonyPattern:
+      pathUtils.sep + 'react-native-harmony' + pathUtils.sep,
   }),
   {
     transformer: {
