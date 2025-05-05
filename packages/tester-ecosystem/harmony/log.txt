@@ -39,3 +39,59 @@
 13:43:48:814 log before pop task size: 1
 13:43:48:814 log after task size: 0
 13:43:49:315 log timer task size: 1
+13:51:52:870 log task queue not empty
+13:51:52:871 log task size: 1
+13:51:52:871 log before pop task size: 1
+13:51:52:871 log after task size: 0
+13:51:53:375 log timer task size: 1
+13:52:26:750 log task queue not empty
+13:52:26:750 log task size: 1
+13:52:26:750 log before pop task size: 1
+13:52:26:751 log after task size: 0
+13:52:27:252 log timer task size: 1
+13:52:33:402 log task queue not empty
+13:52:33:402 log task size: 1
+13:52:33:402 log before pop task size: 1
+13:52:33:402 log after task size: 0
+13:52:33:904 log timer task size: 1
+13:53:37:199 log timer task size: 1
+13:53:43:713 log task queue not empty
+13:53:43:713 log task size: 1
+13:53:43:713 log before pop task size: 1
+13:53:43:713 log after task size: 0
+13:53:44:214 log timer task size: 1
+13:54:04:329 log task queue not empty
+13:54:04:329 log task size: 1
+13:54:04:330 log before pop task size: 1
+13:54:04:330 log after task size: 0
+13:54:04:833 log timer task size: 1
+13:54:11:812 log task queue not empty
+13:54:11:818 log task size: 1
+13:54:11:818 log before pop task size: 1
+13:54:11:818 log after task size: 0
+13:54:12:321 log timer task size: 1
+13:57:08:255 log task queue not empty
+13:57:08:256 log task size: 1
+13:57:08:256 log before pop task size: 1
+13:57:08:256 log after task size: 0
+13:57:08:759 log timer task size: 1
+13:58:41:932 log task queue not empty
+13:58:41:933 log task size: 1
+13:58:41:933 log before pop task size: 1
+13:58:41:933 log after task size: 0
+13:58:42:435 log timer task size: 1
+13:58:50:978 log task queue not empty
+13:58:50:978 log task size: 1
+13:58:50:978 log before pop task size: 1
+13:58:50:978 log after task size: 0
+13:58:51:483 log timer task size: 1
+13:59:31:612 log task queue not empty
+13:59:31:613 log task size: 1
+13:59:31:613 log before pop task size: 1
+13:59:31:613 log after task size: 0
+13:59:32:118 log timer task size: 1
+14:00:28:309 log task queue not empty
+14:00:28:310 log task size: 1
+14:00:28:310 log before pop task size: 1
+14:00:28:310 log after task size: 0
+14:00:28:815 log timer task size: 1

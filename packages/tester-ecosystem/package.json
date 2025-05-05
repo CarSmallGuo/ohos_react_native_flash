@@ -57,6 +57,7 @@
     "@react-native-oh-tpl/react-native-restart": "latest",
     "@react-native-oh-tpl/react-native-shake": "latest",
     "@react-native-oh-tpl/react-native-system-setting": "latest",
+    "@react-native-oh-tpl/react-native-text-size": "latest",
     "@react-native-oh-tpl/react-native-textinput-maxlength-fixed": "latest",
     "@react-native-oh-tpl/react-native-track-player": "latest",
     "@react-native-oh-tpl/react-native-tts": "latest",
