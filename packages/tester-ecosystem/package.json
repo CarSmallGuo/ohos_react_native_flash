@@ -70,6 +70,7 @@
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-image-sequence-2": "latest",
+    "@react-native-ohos/image-editor": "latest",
     "@react-native-ohos/react-native-linear-gradient": "latest",
     "@react-native-ohos/react-native-sensors": "latest",
     "@react-native-ohos/toolbar-android": "latest",

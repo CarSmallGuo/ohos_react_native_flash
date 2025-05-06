@@ -66,6 +66,7 @@
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/react-native-sensors": "file:../../../node_modules/@react-native-ohos/react-native-sensors/harmony/sensors.har",
+    "@react-native-ohos/image-editor": "file:../../../node_modules/@react-native-ohos/image-editor/harmony/image_editor.har",
     "@react-native-ohos-community/auto-fill": "file:../../../node_modules/@react-native-ohos-community/auto-fill/harmony/auto_fill.har",
     "rnoh-toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
   },
