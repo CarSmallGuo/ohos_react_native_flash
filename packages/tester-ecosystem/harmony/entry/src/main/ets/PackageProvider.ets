@@ -42,6 +42,7 @@ import { AMapGeolocationPackage } from '@react-native-oh-tpl/react-native-amap-g
 import { ImageEditorPackage } from '@react-native-ohos/image-editor/ts';
 import { RNUserAgentPackage } from '@react-native-oh-tpl/react-native-user-agent/ts';
 import { RNImageRotatePackage } from '@react-native-oh-tpl/react-native-image-rotate/ts';
+import { DocViewPackage } from "@react-native-oh-tpl/react-native-doc-viewer/ts"
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -93,5 +94,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new ImageEditorPackage(ctx),
     new RNUserAgentPackage(ctx),
     new RNImageRotatePackage(ctx),
+    new DocViewPackage(ctx),
   ]
 }
