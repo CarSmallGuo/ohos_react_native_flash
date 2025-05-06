@@ -596,7 +596,7 @@ importers:
         specifier: latest
         version: 1.4.4-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-doc-viewer':
-        specifier: 2.7.8-0.0.2
+        specifier: latest
         version: 2.7.8-0.0.2(4dd7a335cc30e3e639864a817ed4338b)
       '@react-native-oh-tpl/react-native-email-link':
         specifier: latest
@@ -685,6 +685,9 @@ importers:
       '@react-native-oh-tpl/react-native-textinput-maxlength-fixed':
         specifier: latest
         version: 0.1.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/react-native-thumbnail':
+        specifier: 1.1.3-0.0.1
+        version: 1.1.3-0.0.1
       '@react-native-oh-tpl/react-native-toast':
         specifier: latest
         version: 1.0.7-0.0.3(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@types/react@18.3.18)(encoding@0.1.13)(react@18.3.1)
@@ -2509,6 +2512,9 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-oh-tpl/react-native-thumbnail@1.1.3-0.0.1':
+    resolution: {integrity: sha512-U6a3Csqbj4CkWud6cDByHKLhseV5OfuRuFbe3iWJcgBhob2V5Mv95ByQUM3dE7yhVhVqsSD8o+T7VbSqdiTAwQ==}
 
   '@react-native-oh-tpl/react-native-toast@1.0.7-0.0.3':
     resolution: {integrity: sha512-dqGoLYK7W59s7C6z3TPpNZ0TU9PhvbPlOOmuqhSh7FGBNav5geFs+GENPTJZfYI821wYSCyLja3dprEs4D7jeg==}
@@ -10766,6 +10772,8 @@ snapshots:
     dependencies:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-thumbnail@1.1.3-0.0.1': {}
 
   '@react-native-oh-tpl/react-native-toast@1.0.7-0.0.3(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@types/react@18.3.18)(encoding@0.1.13)(react@18.3.1)':
     dependencies:
