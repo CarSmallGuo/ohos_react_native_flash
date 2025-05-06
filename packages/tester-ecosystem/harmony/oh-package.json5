@@ -67,6 +67,7 @@
     "@react-native-oh-tpl/react-native-image-rotate": "file:../../../node_modules/@react-native-oh-tpl/react-native-image-rotate/harmony/imageRotate.har",
     "@react-native-oh-tpl/react-native-doc-viewer": "file:../../../node_modules/@react-native-oh-tpl/react-native-doc-viewer/harmony/doc_viewer.har",
     "@react-native-oh-tpl/react-native-thumbnail": "file:../../../node_modules/@react-native-oh-tpl/react-native-thumbnail/harmony/thumbnail.har",
+    "@react-native-oh-tpl/react-native-custom-keyboard": "file:../../../node_modules/@react-native-oh-tpl/react-native-custom-keyboard/harmony/custom_keyboard.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/react-native-sensors": "file:../../../node_modules/@react-native-ohos/react-native-sensors/harmony/sensors.har",
