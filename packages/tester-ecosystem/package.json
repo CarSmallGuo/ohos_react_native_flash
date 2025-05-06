@@ -64,6 +64,7 @@
     "@react-native-oh-tpl/react-native-ui-lib": "latest",
     "@react-native-oh-tpl/react-native-user-agent": "latest",
     "@react-native-oh-tpl/react-native-view-pdf": "latest",
+    "@react-native-oh-tpl/rn-bugly": "latest",
     "@react-native-oh/react-native-harmony": "workspace:*",
     "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@react-native-ohos-community/auto-fill": "latest",

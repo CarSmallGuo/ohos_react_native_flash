@@ -584,7 +584,7 @@ importers:
         specifier: latest
         version: 0.6.0-0.0.7
       '@react-native-oh-tpl/react-native-custom-keyboard':
-        specifier: 1.0.3-0.0.2
+        specifier: latest
         version: 1.0.3-0.0.2
       '@react-native-oh-tpl/react-native-default-preference':
         specifier: latest
@@ -688,6 +688,9 @@ importers:
       '@react-native-oh-tpl/react-native-view-pdf':
         specifier: latest
         version: 0.14.0-0.0.2(react-native-view-pdf@0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/rn-bugly':
+        specifier: 1.3.0-beta.3-0.0.1
+        version: 1.3.0-beta.3-0.0.1
       '@react-native-oh/react-native-harmony':
         specifier: workspace:*
         version: link:../react-native-harmony
@@ -2425,6 +2428,9 @@ packages:
       react: '>=16.8.6'
       react-native: '>=0.60'
       react-native-view-pdf: 0.14.0
+
+  '@react-native-oh-tpl/rn-bugly@1.3.0-beta.3-0.0.1':
+    resolution: {integrity: sha512-RonSICJ/yv7jeIgc/QjNHJMc1trd/yBXVEBEBnbjAkxNNyc67kiSI5HXWXe4eKdgyNVpQvgEhNHlAYA+bvEGOw==}
 
   '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli':
     resolution: {directory: packages/react-native-harmony-cli, type: directory}
@@ -10321,6 +10327,8 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-view-pdf: 0.14.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+
+  '@react-native-oh-tpl/rn-bugly@1.3.0-beta.3-0.0.1': {}
 
   '@react-native-oh/react-native-harmony-cli@file:packages/react-native-harmony-cli(@babel/preset-env@7.26.7(@babel/core@7.26.7))(encoding@0.1.13)(metro@0.81.1)':
     dependencies:
