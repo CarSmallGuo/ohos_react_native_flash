@@ -30,6 +30,7 @@
     "@react-native-oh-tpl/react-native-bootsplash": "latest",
     "@react-native-oh-tpl/react-native-camera-kit": "latest",
     "@react-native-oh-tpl/react-native-charts-wrapper": "latest",
+    "@react-native-oh-tpl/react-native-config": "1.5.3-0.0.4-rc.2",
     "@react-native-oh-tpl/react-native-custom-keyboard": "latest",
     "@react-native-oh-tpl/react-native-default-preference": "latest",
     "@react-native-oh-tpl/react-native-doc-viewer": "latest",

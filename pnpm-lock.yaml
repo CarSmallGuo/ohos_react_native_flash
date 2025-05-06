@@ -586,6 +586,9 @@ importers:
       '@react-native-oh-tpl/react-native-charts-wrapper':
         specifier: latest
         version: 0.6.0-0.0.7
+      '@react-native-oh-tpl/react-native-config':
+        specifier: 1.5.3-0.0.4-rc.2
+        version: 1.5.3-0.0.4-rc.2(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))
       '@react-native-oh-tpl/react-native-custom-keyboard':
         specifier: latest
         version: 1.0.3-0.0.2
@@ -2240,6 +2243,14 @@ packages:
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
     resolution: {integrity: sha512-gaoZRWDLbBUqZsiDRzOWIDMvWACeaAsPvKDFEXUyxUYbMZJhSkudQcncF0epHVQI7liUl6Sz+6k5DSTxvfbNyQ==}
+
+  '@react-native-oh-tpl/react-native-config@1.5.3-0.0.4-rc.2':
+    resolution: {integrity: sha512-OmixTyJxD3LXPzIEL97lmDdb5oNiW88yK8XrEMduFD8Ei999ysOT5Yk+K2oyeZ/NkxHNb0F2fqxaahGXf+hkYg==}
+    peerDependencies:
+      react-native-windows: '>=0.61'
+    peerDependenciesMeta:
+      react-native-windows:
+        optional: true
 
   '@react-native-oh-tpl/react-native-custom-keyboard@1.0.3-0.0.2':
     resolution: {integrity: sha512-9q2Cnkd21DUFV+lWP74gEf+yNhozpIB84QLd4Ucjvd0ddKEyzia5rSl2h4iOPP6S+ees36fydxweozr+/UIz5A==}
@@ -10187,6 +10198,10 @@ snapshots:
       deprecated-react-native-prop-types: 2.3.0
       prop-types: 15.8.1
       react: 16.13.1
+
+  '@react-native-oh-tpl/react-native-config@1.5.3-0.0.4-rc.2(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))':
+    optionalDependencies:
+      react-native-windows: 0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4)
 
   '@react-native-oh-tpl/react-native-custom-keyboard@1.0.3-0.0.2': {}
 

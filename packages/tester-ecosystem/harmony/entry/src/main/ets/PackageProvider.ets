@@ -49,6 +49,7 @@ import { RNBuglyPackage } from '@react-native-oh-tpl/rn-bugly/ts';
 import { RNReactLocalizationPackage } from '@react-native-oh-tpl/react-native-localization';
 import { RNJPushPackage } from "@react-native-oh-tpl/jpush-react-native/ts";
 import { RNTextInputMaskPackage } from '@react-native-oh-tpl/react-native-text-input-mask/ts'
+import { RNConfigPackage } from '@react-native-oh-tpl/react-native-config/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -107,5 +108,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNReactLocalizationPackage(ctx),
     new RNJPushPackage(ctx),
     new RNTextInputMaskPackage(ctx),
+    new RNConfigPackage(ctx),
   ]
 }
