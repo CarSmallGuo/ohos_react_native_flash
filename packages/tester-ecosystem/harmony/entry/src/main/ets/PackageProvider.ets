@@ -54,6 +54,8 @@ import { RNImageRotatePackage } from '@react-native-oh-tpl/react-native-image-ro
 import { DocViewPackage } from "@react-native-oh-tpl/react-native-doc-viewer/ts";
 import { RNThumbnailPackage } from '@react-native-oh-tpl/react-native-thumbnail/ts';
 import {RNCustomKeyboardPackage}  from '@react-native-oh-tpl/react-native-custom-keyboard/ts';
+import {RNBuglyPackage} from '@react-native-oh-tpl/rn-bugly/ts';
+
 
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
@@ -118,5 +120,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new DocViewPackage(ctx),
     new RNThumbnailPackage(ctx),
     new RNCustomKeyboardPackage(ctx),
+    new RNBuglyPackage(ctx),
   ]
 }
