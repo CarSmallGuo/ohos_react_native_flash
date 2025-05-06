@@ -65,7 +65,6 @@
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-linear-gradient": "latest",
     "@react-native-ohos/toolbar-android": "latest",
-    "@rnoh/react-native-harmony-gesture-handler": "latest",
     "@react-native-oh-tpl/react-native-cardview": "latest",
     "@react-native-oh-tpl/react-native-color-matrix-image-filters": "latest",
     "@react-native-oh-tpl/react-native-syan-image-picker": "latest",
