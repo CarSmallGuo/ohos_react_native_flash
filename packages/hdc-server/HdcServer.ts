@@ -1,5 +1,12 @@
 #!/usr/bin/env -S npx tsx
 
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import WebSocket from 'ws';
 import {HdcRunner} from './HdcRunner';
 import {Command} from 'commander';
