@@ -19,6 +19,15 @@
 #include "conversions.h"
 #include "react/renderer/components/textinput/primitives.h"
 
+using RNTextVerticalAlignment = facebook::react::TextAlignmentVertical;
+
+std::unordered_map<RNTextVerticalAlignment, ArkUI_Alignment>
+    ARKUI_TEXT_ALIGNMENT_BY_RN_VERTICAL_TEXT_ALIGNMENT = {
+        {RNTextVerticalAlignment::Auto, ARKUI_ALIGNMENT_CENTER},
+        {RNTextVerticalAlignment::Top, ARKUI_ALIGNMENT_TOP},
+        {RNTextVerticalAlignment::Bottom, ARKUI_ALIGNMENT_BOTTOM},
+        {RNTextVerticalAlignment::Center, ARKUI_ALIGNMENT_CENTER}};
+
 namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
@@ -176,7 +185,8 @@ TextInputComponentInstance::getTextInputMetrics() {
   textInputMetrics.contentSize.width = this->m_contentSizeWidth;
   textInputMetrics.contentSize.height = this->m_contentSizeHeight;
   textInputMetrics.zoomScale = 1;
-  textInputMetrics.text = this->m_content;
+  textInputMetrics.text = m_multiline ? m_textAreaNode.getTextContent()
+                                      : m_textInputNode.getTextContent();
   return textInputMetrics;
 }
 
@@ -253,6 +263,14 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setTextAlign(props->textAttributes.alignment);
     }
   }
+  if (props->textAttributes.textAlignVertical !=
+      m_props->textAttributes.textAlignVertical) {
+    ArkUI_Alignment alignmentVertical =
+        ARKUI_TEXT_ALIGNMENT_BY_RN_VERTICAL_TEXT_ALIGNMENT
+            [props->textAttributes.textAlignVertical.value()];
+    m_textInputNode.setAlignment(alignmentVertical);
+    m_textAreaNode.setAlignment(alignmentVertical);
+  }
   if (*(props->cursorColor) != *(m_props->cursorColor)) {
     if (props->cursorColor) {
       m_textAreaNode.setCaretColor(props->cursorColor);
@@ -302,9 +320,13 @@ void TextInputComponentInstance::onPropsChanged(
   m_textInputNode.setId(getIdFromProps(props));
 
   if (props->autoFocus != m_props->autoFocus) {
-    m_textAreaNode.setAutoFocus(props->autoFocus);
-    m_textInputNode.setAutoFocus(props->autoFocus);
+    if (m_multiline) {
+      m_textAreaNode.setAutoFocus(props->autoFocus);
+    } else {
+      m_textInputNode.setAutoFocus(props->autoFocus);
+    }
   }
+
   if (*(props->selectionColor) != *(m_props->selectionColor)) {
     if (props->selectionColor) {
       m_textInputNode.setSelectedBackgroundColor(props->selectionColor);
@@ -462,13 +484,16 @@ void TextInputComponentInstance::onCommandReceived(
     folly::dynamic const& args) {
   if (commandName == "focus") {
     focus();
-    if (m_selectionStart >= 0 && m_selectionEnd >= 0) {
-      m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
-      m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
-    }
-
   } else if (commandName == "blur") {
-    blur();
+    if (m_multiline) {
+      if (m_textAreaNode.isFocused()) {
+        blur();
+      }
+    } else {
+      if (m_textInputNode.isFocused()) {
+        blur();
+      }
+    }
   } else if (
       commandName == "setTextAndSelection" && args.isArray() &&
       args.size() == 4 && args[0].asInt() >= m_nativeEventCount) {

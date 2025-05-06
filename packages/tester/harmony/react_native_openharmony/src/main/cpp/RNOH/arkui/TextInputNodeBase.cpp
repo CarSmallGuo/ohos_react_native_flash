@@ -203,19 +203,13 @@ void TextInputNodeBase::setFocusable(bool const& focusable) {
       m_nodeHandle, NODE_FOCUSABLE, &item));
 }
 
-void TextInputNodeBase::setAutoFocus(bool autoFocus) {
-  ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(autoFocus)};
-  ArkUI_AttributeItem item = {&value, 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_DEFAULT_FOCUS, &item));
-}
-
-bool TextInputNodeBase::getTextFocusStatus() {
+bool TextInputNodeBase::isFocused() {
   return NativeNodeApi::getInstance()
       ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
       ->value[0]
       .i32;
 }
+
 void TextInputNodeBase::setSelectAll(bool selectAll) {
   ArkUI_NumberValue value = {.i32 = int32_t(selectAll)};
   ArkUI_AttributeItem item = {&value, 1};
@@ -369,5 +363,14 @@ void TextInputNodeBase::setTextSelection(int32_t start, int32_t end) {
 void TextInputNodeBase::resetMaxLength() {
   maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_MAX_LENGTH));
+}
+
+void TextInputNodeBase::setAlignment(ArkUI_Alignment const& textAlignment) {
+  ArkUI_NumberValue alignmentValue[] = {
+      {.i32 = static_cast<int32_t>(textAlignment)}};
+  ArkUI_AttributeItem alignmentItem = {
+      alignmentValue, sizeof(alignmentValue) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_ALIGNMENT, &alignmentItem));
 }
 } // namespace rnoh
