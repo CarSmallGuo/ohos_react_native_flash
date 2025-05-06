@@ -47,6 +47,7 @@
     "@react-native-oh-tpl/react-native-incall-manager": "latest",
     "@react-native-oh-tpl/react-native-keep-awake": "latest",
     "@react-native-oh-tpl/react-native-keyboard-aware-scroll-view": "latest",
+    "@react-native-oh-tpl/react-native-localization": "latest",
     "@react-native-oh-tpl/react-native-mjrefresh": "latest",
     "@react-native-oh-tpl/react-native-mlkit-ocr": "latest",
     "@react-native-oh-tpl/react-native-network-info": "latest",

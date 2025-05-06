@@ -60,6 +60,7 @@
     "@react-native-oh-tpl/react-native-thumbnail": "file:../../../node_modules/@react-native-oh-tpl/react-native-thumbnail/harmony/thumbnail.har",
     "@react-native-oh-tpl/react-native-custom-keyboard": "file:../../../node_modules/@react-native-oh-tpl/react-native-custom-keyboard/harmony/custom_keyboard.har",
     "@react-native-oh-tpl/rn-bugly": "file:../../../node_modules/@react-native-oh-tpl/rn-bugly/harmony/bugly.har",
+    "@react-native-oh-tpl/react-native-localization": "file:../../../node_modules/@react-native-oh-tpl/react-native-localization/harmony/react_localization.har",
     "@react-native-ohos/checkbox": "file:../../../node_modules/@react-native-ohos/checkbox/harmony/checkbox.har",
     "@react-native-ohos/react-native-linear-gradient": "file:../../../node_modules/@react-native-ohos/react-native-linear-gradient/harmony/linear_gradient.har",
     "@react-native-ohos/image-editor": "file:../../../node_modules/@react-native-ohos/image-editor/harmony/image_editor.har",
