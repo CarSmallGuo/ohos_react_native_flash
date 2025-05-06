@@ -583,6 +583,9 @@ importers:
       '@react-native-oh-tpl/react-native-charts-wrapper':
         specifier: latest
         version: 0.6.0-0.0.7
+      '@react-native-oh-tpl/react-native-custom-keyboard':
+        specifier: 1.0.3-0.0.2
+        version: 1.0.3-0.0.2
       '@react-native-oh-tpl/react-native-default-preference':
         specifier: latest
         version: 1.4.4-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
@@ -668,7 +671,7 @@ importers:
         specifier: latest
         version: 0.1.2-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-thumbnail':
-        specifier: 1.1.3-0.0.1
+        specifier: latest
         version: 1.1.3-0.0.1
       '@react-native-oh-tpl/react-native-track-player':
         specifier: latest
@@ -2220,6 +2223,9 @@ packages:
 
   '@react-native-oh-tpl/react-native-charts-wrapper@0.6.0-0.0.7':
     resolution: {integrity: sha512-gaoZRWDLbBUqZsiDRzOWIDMvWACeaAsPvKDFEXUyxUYbMZJhSkudQcncF0epHVQI7liUl6Sz+6k5DSTxvfbNyQ==}
+
+  '@react-native-oh-tpl/react-native-custom-keyboard@1.0.3-0.0.2':
+    resolution: {integrity: sha512-9q2Cnkd21DUFV+lWP74gEf+yNhozpIB84QLd4Ucjvd0ddKEyzia5rSl2h4iOPP6S+ees36fydxweozr+/UIz5A==}
 
   '@react-native-oh-tpl/react-native-default-preference@1.4.4-0.0.1':
     resolution: {integrity: sha512-DFOfbhIG64ePmzvyzkol1ZZOuuK3DdWjjK3evgZWCciQof2+Sznt9pEn6Jgq84zt9VMLNhLQcNIWRNcR+X54ow==}
@@ -10104,6 +10110,8 @@ snapshots:
       deprecated-react-native-prop-types: 2.3.0
       prop-types: 15.8.1
       react: 16.13.1
+
+  '@react-native-oh-tpl/react-native-custom-keyboard@1.0.3-0.0.2': {}
 
   '@react-native-oh-tpl/react-native-default-preference@1.4.4-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:

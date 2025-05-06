@@ -37,6 +37,7 @@ add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-blurhash/s
 add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-ui-lib/src/main/cpp" ./ui-lib)
 add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-mjrefresh/src/main/cpp" ./mjrefresh)
 add_subdirectory("${OH_MODULES_DIR}/@react-native-ohos/image-editor/src/main/cpp" ./image-editor)
+add_subdirectory("${OH_MODULES_DIR}/@react-native-oh-tpl/react-native-custom-keyboard/src/main/cpp" ./custom-keyboard)
 # RNOH_END: manual_package_linking_1
 
 file(GLOB GENERATED_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp") # this line is needed by codegen v1
@@ -72,4 +73,5 @@ target_link_libraries(rnoh_app PUBLIC rnoh_blurhash)
 target_link_libraries(rnoh_app PUBLIC rnoh_ui_lib)
 target_link_libraries(rnoh_app PUBLIC rnoh_mjrefresh)
 target_link_libraries(rnoh_app PUBLIC rnoh_image_editor)
+target_link_libraries(rnoh_app PUBLIC rnoh_custom_keyboard_package)
 # RNOH_END: manual_package_linking_2

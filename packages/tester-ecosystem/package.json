@@ -29,6 +29,7 @@
     "@react-native-oh-tpl/react-native-bootsplash": "latest",
     "@react-native-oh-tpl/react-native-camera-kit": "latest",
     "@react-native-oh-tpl/react-native-charts-wrapper": "latest",
+    "@react-native-oh-tpl/react-native-custom-keyboard": "latest",
     "@react-native-oh-tpl/react-native-default-preference": "latest",
     "@react-native-oh-tpl/react-native-doc-viewer": "latest",
     "@react-native-oh-tpl/react-native-email-link": "latest",

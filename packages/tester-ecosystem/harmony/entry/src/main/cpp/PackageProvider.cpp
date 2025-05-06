@@ -24,6 +24,7 @@
 #include "UiLibPackage.h"
 #include "MJRefreshPackage.h"
 #include "ReactNativeOhosReactNativeImageEditorPackage.h"
+#include "CustomKeyboardPackage.h"
 
 using namespace rnoh;
 
@@ -53,6 +54,7 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<UiLibPackage>(ctx));
   packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
   packages.push_back(std::make_shared<ImageEditorPackage>(ctx));
+  packages.push_back(std::make_shared<CustomKeyboardPackage>(ctx));
   // manual linking: END
   return packages;
 }
