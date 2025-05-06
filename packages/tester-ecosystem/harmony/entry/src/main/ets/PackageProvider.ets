@@ -56,6 +56,7 @@ import { RNThumbnailPackage } from '@react-native-oh-tpl/react-native-thumbnail/
 import { RNCustomKeyboardPackage } from '@react-native-oh-tpl/react-native-custom-keyboard/ts';
 import { RNBuglyPackage } from '@react-native-oh-tpl/rn-bugly/ts';
 import { RNReactLocalizationPackage } from '@react-native-oh-tpl/react-native-localization';
+import { RNJPushPackage } from "@react-native-oh-tpl/jpush-react-native/ts";
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -121,5 +122,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNCustomKeyboardPackage(ctx),
     new RNBuglyPackage(ctx),
     new RNReactLocalizationPackage(ctx),
+    new RNJPushPackage(ctx),
   ]
 }

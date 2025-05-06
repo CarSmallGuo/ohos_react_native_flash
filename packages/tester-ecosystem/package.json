@@ -20,6 +20,7 @@
     "@react-native-oh-tpl/elements": "latest",
     "@react-native-oh-tpl/flash-list": "latest",
     "@react-native-oh-tpl/geolocation": "latest",
+    "@react-native-oh-tpl/jpush-react-native": "latest",
     "@react-native-oh-tpl/lottie-react-native": "latest",
     "@react-native-oh-tpl/masked-view": "latest",
     "@react-native-oh-tpl/netinfo": "latest",
