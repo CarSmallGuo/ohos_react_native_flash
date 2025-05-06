@@ -30,6 +30,7 @@ function App() {
         <SafeAreaView style={{paddingBottom: 0}}>
           <NavigationContainer>
             <PortalProvider>
+              
               <View id="__harmony::ready" />
               <Page name="CONCURRENT TESTER">
                 <TesterExample
