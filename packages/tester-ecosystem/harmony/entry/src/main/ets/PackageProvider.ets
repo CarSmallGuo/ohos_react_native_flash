@@ -89,7 +89,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNSystemSettingPackage(ctx),
     new RNRestartPackage(ctx),
     new RNHttpBridgePackage(ctx),
-    new AMapGeolocationPackage(ctx)
-    new ToastPackage(ctx)
+    new AMapGeolocationPackage(ctx),
+    new ToastPackage(ctx),
   ]
 }

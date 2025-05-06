@@ -103,7 +103,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-sqlite-storage             |        |
 | @react-native-oh-tpl/react-native-text-gradient              | ❌     |
 | @react-native-oh-tpl/react-native-bindingx                   |        |
-| @react-native-oh-tpl/react-native-cardview                   | ✅     |
+| @react-native-oh-tpl/react-native-cardview                   | ❌     |
 | @react-native-oh-tpl/react-native-largelist                  |        |
 | @react-native-oh-tpl/react-native-spring-scrollview          |        |
 | @react-native-oh-tpl/react-native-color-matrix-image-filters | ✅     |
