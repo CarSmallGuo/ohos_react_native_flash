@@ -33,6 +33,7 @@ function App() {
               <View id="__harmony::ready" />
               <Page name="CONCURRENT TESTER">
                 <TesterExample
+                
                   filter={({tags}) => {
                     return !tags.includes('sequential');
                   }}
