@@ -5,6 +5,7 @@ add_subdirectory("${third_party_dir}/fmt")
 add_subdirectory("${third_party_dir}/double-conversion")
 
 # Glog
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 add_subdirectory("${third_party_dir}/glog")
 
 # Fast Float
