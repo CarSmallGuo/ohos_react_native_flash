@@ -19,6 +19,8 @@ const {TesterExample, SequentialTester, ...remainingExampleByName} =
   exampleByName;
 
 function App() {
+  let a = 0;
+  console.log(a);
   useLayoutEffect(() => {
     LogBox.ignoreLogs(['Maximum update depth exceeded']);
   }, []);
@@ -33,7 +35,6 @@ function App() {
               <View id="__harmony::ready" />
               <Page name="CONCURRENT TESTER">
                 <TesterExample
-                
                   filter={({tags}) => {
                     return !tags.includes('sequential');
                   }}
