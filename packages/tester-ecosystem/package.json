@@ -61,6 +61,7 @@
     "@react-native-oh-tpl/react-native-track-player": "latest",
     "@react-native-oh-tpl/react-native-tts": "latest",
     "@react-native-oh-tpl/react-native-ui-lib": "latest",
+    "@react-native-oh-tpl/react-native-user-agent": "latest",
     "@react-native-oh-tpl/react-native-view-pdf": "latest",
     "@react-native-oh-tpl/react-native-worklets-core": "latest",
     "@react-native-oh-tpl/react-native-zip-archive": "latest",

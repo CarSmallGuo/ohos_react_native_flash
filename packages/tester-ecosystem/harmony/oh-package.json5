@@ -55,6 +55,7 @@
     "@react-native-oh-tpl/react-native-http-bridge": "file:../../../node_modules/@react-native-oh-tpl/react-native-http-bridge/harmony/http_bridge.har",
     "@react-native-oh-tpl/react-native-amap-geolocation": "file:../../../node_modules/@react-native-oh-tpl/react-native-amap-geolocation/harmony/amap_geolocation.har",
     "@react-native-oh-tpl/react-native-mjrefresh": "file:../../../node_modules/@react-native-oh-tpl/react-native-mjrefresh/harmony/mjrefresh.har",
+    "@react-native-oh-tpl/react-native-user-agent": "file:../../../node_modules/@react-native-oh-tpl/react-native-user-agent/harmony/user_agent.har",
     "@react-native-oh-tpl/react-native-toast": "file:../../../node_modules/@react-native-oh-tpl/react-native-toast/harmony/rn_toast.har",
     "@react-native-oh-tpl/react-native-color-matrix-image-filters": "file:../../../node_modules/@react-native-oh-tpl/react-native-color-matrix-image-filters/harmony/color_matrix_image_filters.har",
     "@react-native-oh-tpl/react-native-zip-archive": "file:../../../node_modules/@react-native-oh-tpl/react-native-zip-archive/harmony/zipArchive_package.har",
