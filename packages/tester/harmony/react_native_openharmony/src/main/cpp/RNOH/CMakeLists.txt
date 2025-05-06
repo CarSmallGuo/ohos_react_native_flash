@@ -35,11 +35,13 @@ if(DEFINED LOG_VERBOSITY_LEVEL)
 endif()
 
 if(USE_HERMES)
+  add_subdirectory("${RNOH_CPP_DIR}/RNOH/JSEngine/hermes")
   target_link_libraries(rnoh_core
                         PUBLIC hermestooling)
   target_compile_definitions(rnoh_core
                              PUBLIC USE_HERMES=1)
 else()
+  add_subdirectory("${RNOH_CPP_DIR}/RNOH/JSEngine/jsvm")
   target_link_libraries(rnoh_core PUBLIC jsvmtooling)
   target_compile_definitions(rnoh_core
                              PUBLIC USE_HERMES=0)
