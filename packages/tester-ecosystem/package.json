@@ -59,6 +59,7 @@
     "@react-native-oh-tpl/react-native-restart": "latest",
     "@react-native-oh-tpl/react-native-shake": "latest",
     "@react-native-oh-tpl/react-native-system-setting": "latest",
+    "@react-native-oh-tpl/react-native-text-input-mask": "3.1.5-0.0.6",
     "@react-native-oh-tpl/react-native-textinput-maxlength-fixed": "latest",
     "@react-native-oh-tpl/react-native-thumbnail": "latest",
     "@react-native-oh-tpl/react-native-track-player": "latest",
