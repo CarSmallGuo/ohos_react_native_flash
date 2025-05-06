@@ -1,5 +1,8 @@
 file(GLOB_RECURSE RNOH_SRC_FILES "*.cpp")
 
+# code under JSEngine are to be conditionally added based on USE_HERMES
+list(FILTER RNOH_SRC_FILES EXCLUDE REGEX "JSEngine/.*$")
+
 add_library(
   rnoh_core SHARED
   ${RNOH_SRC_FILES})

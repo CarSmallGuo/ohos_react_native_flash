@@ -23,3 +23,6 @@ branch = react-native-core/v0.77.1
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fast_float"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fast_float
 	url = https://github.com/fastfloat/fast_float.git
+[submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes"]
+	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes
+	url = https://github.com/facebook/hermes.git
