@@ -557,7 +557,7 @@ importers:
         specifier: latest
         version: 3.1.0-0.0.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/jpush-react-native':
-        specifier: 3.1.1-0.0.5
+        specifier: latest
         version: 3.1.1-0.0.5(jcore-react-native@2.2.8(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/lottie-react-native':
         specifier: latest
@@ -688,6 +688,9 @@ importers:
       '@react-native-oh-tpl/react-native-system-setting':
         specifier: latest
         version: 1.7.6-0.0.1
+      '@react-native-oh-tpl/react-native-text-input-mask':
+        specifier: 3.1.5-0.0.6
+        version: 3.1.5-0.0.6(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-text-size':
         specifier: latest
         version: 4.0.0-0.0.11(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2529,6 +2532,11 @@ packages:
 
   '@react-native-oh-tpl/react-native-system-setting@1.7.6-0.0.1':
     resolution: {integrity: sha512-tZxvFmv+p5pmuUUrDTNYmhbjIJnUjnINLIb0cvMVUfMMrz8JUK9vHRQhBihsDp0sIyuBN5PDYLs7V6o0IPaltg==}
+
+  '@react-native-oh-tpl/react-native-text-input-mask@3.1.5-0.0.6':
+    resolution: {integrity: sha512-dCXfbmx4SVr6ICyUH3EFcJefg2hud5FKiZEHOvWUdHJGskgzu2eKZF/ZFCWv6FZSm84NUM9WYYUPZ47mGPrHLQ==}
+    peerDependencies:
+      react-native: '>=0.69.0'
 
   '@react-native-oh-tpl/react-native-text-size@4.0.0-0.0.11':
     resolution: {integrity: sha512-YQYSKwjen4DTyham9G2vuYg+6/zofoY2NIb+PAFySzJsvVtzskPdz/MNSYcLF6Y3ILwcG0487eX0O9ZNjWoqow==}
@@ -6985,6 +6993,11 @@ packages:
       react: '*'
       react-native: '*'
 
+  react-native-text-input-mask@3.2.0:
+    resolution: {integrity: sha512-YAV1MeZr5ME/GOUBSPCjAVCcDMPNcyoXw5FOdPkA8GK9Q+t1TcvD2QOGWglVxc9vAKMddub7EZ2wQhk2ph+ElQ==}
+    peerDependencies:
+      react-native: '>=0.69.0'
+
   react-native-syan-image-picker@0.5.3:
     resolution: {integrity: sha512-jDHKiv6jPrC3Dslhq2tDjqYC27HE0sNRzpthOY1//THgQpJ0Ht7B6EHvllWVaMw0V41kFVMixLxVQTMu/V7RSw==}
 
@@ -10842,6 +10855,11 @@ snapshots:
       react-native-syan-image-picker: 0.5.3
 
   '@react-native-oh-tpl/react-native-system-setting@1.7.6-0.0.1': {}
+
+  '@react-native-oh-tpl/react-native-text-input-mask@3.1.5-0.0.6(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+      react-native-text-input-mask: 3.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
 
   '@react-native-oh-tpl/react-native-text-size@4.0.0-0.0.11(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
@@ -16599,6 +16617,10 @@ snapshots:
   react-native-shake@5.6.2(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1):
     dependencies:
       react: 18.3.1
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
+  react-native-text-input-mask@3.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)):
+    dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   react-native-syan-image-picker@0.5.3: {}
