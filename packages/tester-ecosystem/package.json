@@ -11,9 +11,6 @@
     "verify": "echo \"verify not supported\""
   },
   "dependencies": {
-    "react-native": "0.77.1",
-    "@react-native-oh/react-native-harmony": "workspace:*",
-    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@gorhom/portal": "^1.0.14",
     "@react-native-oh-tpl/async-storage": "latest",
     "@react-native-oh-tpl/blur": "latest",
@@ -41,6 +38,7 @@
     "@react-native-oh-tpl/react-native-get-random-values": "latest",
     "@react-native-oh-tpl/react-native-haptic-feedback": "latest",
     "@react-native-oh-tpl/react-native-image-capinsets-next": "latest",
+    "@react-native-oh-tpl/react-native-http-bridge": "latest",
     "@react-native-oh-tpl/react-native-image-colors": "latest",
     "@react-native-oh-tpl/react-native-image-picker": "latest",
     "@react-native-oh-tpl/react-native-image-zoom-viewer": "latest",
@@ -48,6 +46,7 @@
     "@react-native-oh-tpl/react-native-incall-manager": "latest",
     "@react-native-oh-tpl/react-native-keep-awake": "latest",
     "@react-native-oh-tpl/react-native-keyboard-aware-scroll-view": "latest",
+    "@react-native-oh-tpl/react-native-mjrefresh": "latest",
     "@react-native-oh-tpl/react-native-mlkit-ocr": "latest",
     "@react-native-oh-tpl/react-native-network-info": "latest",
     "@react-native-oh-tpl/react-native-nfc-manager": "latest",
@@ -66,6 +65,8 @@
     "@react-native-oh-tpl/react-native-worklets-core": "latest",
     "@react-native-oh-tpl/react-native-zip-archive": "latest",
     "@react-native-oh-tpl/react-native-http-bridge": "latest",
+    "@react-native-oh/react-native-harmony": "workspace:*",
+    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-image-sequence-2": "latest",
@@ -78,6 +79,7 @@
     "@react-native-oh-tpl/react-native-toast": "latest",
     "chai": "4.3.7",
     "react": "18.3.1",
+    "react-native": "0.77.1",
     "react-native-flipper-performance-plugin": "^0.4.0"
   },
   "devDependencies": {

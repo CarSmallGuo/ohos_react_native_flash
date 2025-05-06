@@ -28,6 +28,7 @@
 #include "SensorsPackage.h"
 #include "WorkletsPackage.h"
 #include "RNTextSizePackage.h"
+#include "MJRefreshPackage.h"
 
 using namespace rnoh;
 
@@ -61,6 +62,7 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<SensorsPackage>(ctx));
   packages.push_back(std::make_shared<WorkletsPackage>(ctx));
   packages.push_back(std::make_shared<RNTextSizePackage>(ctx));
+  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
   // manual linking: END
   return packages;
 }
