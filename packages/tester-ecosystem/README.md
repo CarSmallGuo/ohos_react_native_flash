@@ -35,6 +35,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-bootsplash                 | ✅     |
 | @react-native-oh-tpl/react-native-custom-keyboard            | ✅     |
 | @react-native-oh-tpl/react-native-camera-kit                 | ✅     |
+| @react-native-oh-tpl/react-native-config                     | ✅     |
 | @react-native-oh-tpl/react-native-exception-handler          | ✅     |
 | @react-native-oh-tpl/react-native-email-link                 | ✅     |
 | @react-native-oh-tpl/react-native-fast-image                 |        |
@@ -156,7 +157,6 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-doc-viewer                 | ✅     |
 | @react-native-ohos-community/auto-fill                       | ✅     |
 | @react-native-oh-tpl/react-native-textinput-maxlength-fixed  | ✅     |
-| @react-native-oh-library/react-native-config                 |        |
 | @react-native-oh-tpl/realm-js                                |        |
 | @react-native-oh-tpl/react-native-ssl-pinning                | ❌     |
 | @react-native-oh-tpl/rn-bugly                                | ✅     |

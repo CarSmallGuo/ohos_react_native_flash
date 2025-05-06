@@ -11,6 +11,9 @@
     "verify": "echo \"verify not supported\""
   },
   "dependencies": {
+    "react-native": "0.77.1",
+    "@react-native-oh/react-native-harmony": "workspace:*",
+    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@gorhom/portal": "^1.0.14",
     "@react-native-oh-tpl/async-storage": "latest",
     "@react-native-oh-tpl/blur": "latest",
@@ -31,6 +34,7 @@
     "@react-native-oh-tpl/react-native-camera-kit": "latest",
     "@react-native-oh-tpl/react-native-charts-wrapper": "latest",
     "@react-native-oh-tpl/react-native-clippathview": "latest",
+    "@react-native-oh-tpl/react-native-config": "1.5.3-0.0.4-rc.2",
     "@react-native-oh-tpl/react-native-custom-keyboard": "latest",
     "@react-native-oh-tpl/react-native-default-preference": "latest",
     "@react-native-oh-tpl/react-native-doc-viewer": "latest",
@@ -74,8 +78,6 @@
     "@react-native-oh-tpl/react-native-zip-archive": "latest",
     "@react-native-oh-tpl/react-native-http-bridge": "latest",
     "@react-native-oh-tpl/rn-bugly": "latest",
-    "@react-native-oh/react-native-harmony": "workspace:*",
-    "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
     "@react-native-ohos/react-native-image-sequence-2": "latest",
@@ -89,7 +91,6 @@
     "@react-native-oh-tpl/react-native-toast": "latest",
     "chai": "4.3.7",
     "react": "18.3.1",
-    "react-native": "0.77.1",
     "react-native-flipper-performance-plugin": "^0.4.0"
   },
   "devDependencies": {
