@@ -625,6 +625,9 @@ importers:
       '@react-native-oh-tpl/react-native-image-picker':
         specifier: latest
         version: 7.0.3-0.1.7(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-oh-tpl/react-native-image-rotate':
+        specifier: 2.1.0-0.0.3
+        version: 2.1.0-0.0.3
       '@react-native-oh-tpl/react-native-image-zoom-viewer':
         specifier: latest
         version: 3.0.1-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -692,7 +695,7 @@ importers:
         specifier: latest
         version: 7.29.1-0.0.4(react-native-gesture-handler@2.23.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native-reanimated@3.17.5(@babel/core@7.26.7)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
       '@react-native-oh-tpl/react-native-user-agent':
-        specifier: 2.3.1-0.0.1
+        specifier: latest
         version: 2.3.1-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-view-pdf':
         specifier: latest
@@ -2395,6 +2398,9 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-oh-tpl/react-native-image-rotate@2.1.0-0.0.3':
+    resolution: {integrity: sha512-cd9x+bLMmj/OA7tT9ljWJsGuBK4fUFMClQx2AMU2cmwWD+zaQuwda34iCyMmszaXg3KGYkfU7DVYzptMEzYplg==}
 
   '@react-native-oh-tpl/react-native-image-zoom-viewer@3.0.1-0.0.1':
     resolution: {integrity: sha512-w+p3WVfjLYEU7nBJg9wIzC+auWe1ROnpL6oEFa5NvD12810Gh0P4L8Lir1CDZa74ycldEkGGKqlWiBTJRhf8vA==}
@@ -10621,6 +10627,8 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
       react-native-image-picker: 7.0.3(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+
+  '@react-native-oh-tpl/react-native-image-rotate@2.1.0-0.0.3': {}
 
   '@react-native-oh-tpl/react-native-image-zoom-viewer@3.0.1-0.0.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:
