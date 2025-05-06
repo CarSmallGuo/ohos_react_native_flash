@@ -629,7 +629,7 @@ importers:
         specifier: latest
         version: 0.9.5-0.0.4(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-oh-tpl/react-native-mjrefresh':
-        specifier: 0.7.0-0.1.2
+        specifier: latest
         version: 0.7.0-0.1.2
       '@react-native-oh-tpl/react-native-mlkit-ocr':
         specifier: latest
@@ -685,6 +685,9 @@ importers:
       '@react-native-ohos/checkbox':
         specifier: latest
         version: 0.5.17-rc.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
+      '@react-native-ohos/image-editor':
+        specifier: 3.2.1-rc.1
+        version: 3.2.1-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
       '@react-native-ohos/react-native-linear-gradient':
         specifier: latest
         version: 3.0.1-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)
@@ -2078,6 +2081,14 @@ packages:
       react: '*'
       react-native: '*'
 
+  '@react-native-community/image-editor@3.2.0':
+    resolution: {integrity: sha512-MGao9CZbYRzx9w8AD+he1WznUn810936D9Q5gSYc01QbuS7dtU+6tN0pI6CZCq8CqlvnDEDNSbJsASSwDBCsDQ==}
+    peerDependencies:
+      react-native: '>=0.57.0'
+    peerDependenciesMeta:
+      react-native:
+        optional: true
+
   '@react-native-community/netinfo@11.1.0':
     resolution: {integrity: sha512-pIbCuqgrY7SkngAcjUs9fMzNh1h4soQMVw1IeGp1HN5//wox3fUVOuvyIubTscUbdLFKiltJAiuQek7Nhx1bqA==}
     peerDependencies:
@@ -2395,6 +2406,14 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-ohos/image-editor@3.2.1-rc.1':
+    resolution: {integrity: sha512-HHOLAX3EipFQOPON3KdV8NGGD7L+vautDSbwXAKW8bwx8CtKso12fqHiUUXHdGcUFqvm/E/HonNLd+lfUf12lA==}
+    peerDependencies:
+      react-native: '>=0.57.0'
+    peerDependenciesMeta:
+      react-native:
+        optional: true
 
   '@react-native-ohos/react-native-linear-gradient@3.0.1-rc.1':
     resolution: {integrity: sha512-If06HxRBdyK3S4RNihAIl6rBeTaSTH1Moq0DluiW2xT+xiMktKJaaNr3qNaMW81L2r+of2NeyNGeAkbUl55sMA==}
@@ -9911,6 +9930,10 @@ snapshots:
       react: 18.3.1
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
+  '@react-native-community/image-editor@3.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    optionalDependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
+
   '@react-native-community/netinfo@11.1.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
     dependencies:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
@@ -10260,6 +10283,12 @@ snapshots:
       react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
     transitivePeerDependencies:
       - react-native-windows
+
+  '@react-native-ohos/image-editor@3.2.1-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))':
+    dependencies:
+      '@react-native-community/image-editor': 3.2.0(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))
+    optionalDependencies:
+      react-native: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1)
 
   '@react-native-ohos/react-native-linear-gradient@3.0.1-rc.1(react-native@0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@18.3.18)(react@18.3.1))(react@18.3.1)':
     dependencies:

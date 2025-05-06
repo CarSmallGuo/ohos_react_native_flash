@@ -63,6 +63,7 @@
     "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@react-native-ohos-community/auto-fill": "latest",
     "@react-native-ohos/checkbox": "latest",
+    "@react-native-ohos/image-editor": "latest",
     "@react-native-ohos/react-native-linear-gradient": "latest",
     "@react-native-ohos/toolbar-android": "latest",
     "@rnoh/react-native-harmony-gesture-handler": "latest",

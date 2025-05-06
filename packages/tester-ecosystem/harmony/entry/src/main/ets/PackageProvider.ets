@@ -39,6 +39,7 @@ import { RNSystemSettingPackage } from '@react-native-oh-tpl/react-native-system
 import { RNRestartPackage } from '@react-native-oh-tpl/react-native-restart/ts';
 import { RNHttpBridgePackage } from "@react-native-oh-tpl/react-native-http-bridge/ts";
 import { AMapGeolocationPackage } from '@react-native-oh-tpl/react-native-amap-geolocation/ts';
+import { ImageEditorPackage } from '@react-native-ohos/image-editor/ts';
 
 import type { RNPackageContext, RNOHPackage, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -86,6 +87,7 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNSystemSettingPackage(ctx),
     new RNRestartPackage(ctx),
     new RNHttpBridgePackage(ctx),
-    new AMapGeolocationPackage(ctx)
+    new AMapGeolocationPackage(ctx),
+    new ImageEditorPackage(ctx),
   ]
 }
