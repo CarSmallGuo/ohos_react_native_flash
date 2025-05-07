@@ -160,7 +160,6 @@ async function loadMetroConfig(options: {
   if (!options.config) {
     delete options.config;
   }
-  console.log(options);
   return await Metro.loadConfig(options);
 }
 
