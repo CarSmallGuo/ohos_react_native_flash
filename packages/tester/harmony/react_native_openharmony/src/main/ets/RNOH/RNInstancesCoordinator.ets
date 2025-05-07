@@ -154,6 +154,7 @@ export class RNInstancesCoordinator {
       dependencies.logger,
       displayMetricsManager,
       envInfo.isDebugModeEnabled,
+      envInfo.jsEngine,
       envInfo.envId,
       dependencies.uiAbilityContext,
       devToolsController,
@@ -173,6 +174,7 @@ export class RNInstancesCoordinator {
   private napiBridge: NapiBridge;
   private displayMetricsManager: DisplayMetricsManager;
   private isDebugModeEnabled: boolean
+  private jsEngine: string
   private uiAbilityContext: common.UIAbilityContext
   private devToolsController: DevToolsController
   private devMenu: DevMenu
@@ -189,6 +191,7 @@ export class RNInstancesCoordinator {
     logger: RNOHLogger,
     displayMetricsManager: DisplayMetricsManager,
     isDebugModeEnabled: boolean,
+    jsEngine: string,
     envId: number,
     uiAbilityContext: common.UIAbilityContext,
     devToolsController: DevToolsController,
@@ -205,6 +208,7 @@ export class RNInstancesCoordinator {
     this.napiBridge = napiBridge
     this.displayMetricsManager = displayMetricsManager;
     this.isDebugModeEnabled = isDebugModeEnabled;
+    this.jsEngine = jsEngine;
     this.uiAbilityContext = uiAbilityContext;
     this.devToolsController = devToolsController;
     this.devMenu = devMenu;
@@ -242,6 +246,7 @@ export class RNInstancesCoordinator {
       logger: this.rawLogger,
       uiAbilityContext: this.uiAbilityContext,
       isDebugModeEnabled: this.isDebugModeEnabled,
+      jsEngine: this.jsEngine,
       rnInstanceRegistry: this.rnInstanceRegistry,
       displayMetricsProvider: () => this.displayMetricsManager.getDisplayMetrics(),
       uiAbilityStateProvider: () => this.appState,

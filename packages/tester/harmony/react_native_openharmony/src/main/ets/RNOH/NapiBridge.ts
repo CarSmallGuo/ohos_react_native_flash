@@ -88,6 +88,7 @@ export class NapiBridge {
     }
     return this.unwrapResult<{
       isDebugModeEnabled: boolean,
+      jsEngine: string,
       envId: number
     }>(this.libRNOHApp?.onInit(shouldCleanUpRNInstances, {
       handleError: (err: RawRNOHError) => {
