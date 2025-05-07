@@ -59,13 +59,13 @@ export const commandBundleHarmony: Command = {
     },
     {
       name: '--bundle-output <path>',
-      description: `File name where to store the resulting bundle`,
+      description: `File path where to store the resulting bundle (default: "${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony.js")`,
       parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--js-engine <string>',
       description:
-        'JavaScript engine to use. Supported engines: "any" (default), "hermes"',
+        'JavaScript engine used to run the bundle. Supported engines: "hermes" and "any" (default: "any"). Setting this option to "hermes" will generate a HBC bundle instead of a JS bundle.',
       default: 'any',
       parse: (val: string) => {
         if (val !== 'any' && val !== 'hermes') {
@@ -111,10 +111,10 @@ export const commandBundleHarmony: Command = {
   func: async (argv, config, args: any) => {
     const logger = new Logger();
     try {
-      const bundleExt = args.jsEngine === 'hermes' ? '.hbc' : '.js';
+      const bundleName = args.jsEngine === 'hermes' ? 'hermes_bundle.hbc' : 'bundle.harmony.js';
       const bundleOutput: string =
         args.bundleOutput ??
-        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony${bundleExt}`;
+        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}${bundleName}`;
       const shouldGenerateHbcBundle = bundleOutput
         .toLowerCase()
         .endsWith('hbc');
