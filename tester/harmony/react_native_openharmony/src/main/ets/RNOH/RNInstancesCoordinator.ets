@@ -135,7 +135,7 @@ export class RNInstancesCoordinator {
           getFoldStatus: () => displayMetricsManager.getFoldStatus(),
           getIsSplitScreenMode: () => displayMetricsManager.getIsSplitScreenMode(),
           getMetadata,
-          getSDKApiVersoin: () => deviceInfo.sdkApiVersion,
+          getSDKApiVersion: () => deviceInfo.sdkApiVersion,
         });
 
     let devMenu: DevMenu = new NoopDevMenu()
@@ -170,7 +170,7 @@ export class RNInstancesCoordinator {
       getIsSplitScreenMode: () => displayMetricsManager.getIsSplitScreenMode(),
       getFontSizeScale: () => displayMetricsManager.getFontSizeScale(),
       getMetadata,
-      getSDKApiVersoin: () => deviceInfo.sdkApiVersion
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion
     });
     return new RNInstancesCoordinator(napiBridge,
       dependencies.logger,

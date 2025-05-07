@@ -61,7 +61,7 @@ export interface ArkTSBridgeHandler {
   getIsSplitScreenMode: () => boolean
   getFontSizeScale: () => number
   getMetadata: (name: string) => string
-  getSDKApiVersoin: () => number,
+  getSDKApiVersion: () => number,
 }
 
 export class NapiBridge {
@@ -117,7 +117,7 @@ export class NapiBridge {
       getIsSplitScreenMode: () => arkTSBridgeHandler.getIsSplitScreenMode(),
       getFontSizeScale: () => arkTSBridgeHandler.getFontSizeScale(),
       getMetadata: (name: string) => arkTSBridgeHandler.getMetadata(name),
-      getSDKApiVersoin: () => deviceInfo.sdkApiVersion,
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion,
     } satisfies ArkTSBridgeHandler)
   }
 
@@ -374,7 +374,7 @@ export class NapiBridge {
       getIsSplitScreenMode: () => handler.getIsSplitScreenMode(),
       getFontSizeScale: () => handler.getFontSizeScale(),
       getMetadata: (name: string) => handler.getMetadata(name),
-      getSDKApiVersoin: () => deviceInfo.sdkApiVersion,
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion,
     });
   }
 

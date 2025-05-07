@@ -51,7 +51,7 @@ class ArkTSBridge final {
   bool getIsSplitScreenMode();
   float getFontSizeScale();  
   std::string getMetadata(std::string const& name);
-  float getSDKApiVersoin();  
+  float GetSDKApiVersion();
 
  protected:
   ArkJS m_arkJs;
