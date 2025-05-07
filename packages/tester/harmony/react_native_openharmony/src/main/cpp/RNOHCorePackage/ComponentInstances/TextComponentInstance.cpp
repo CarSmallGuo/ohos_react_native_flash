@@ -140,6 +140,14 @@ void TextComponentInstance::onPropsChanged(
         }
       }
     }
+    //textDecorationStyle
+    if (textProps->textAttributes.textDecorationStyle.has_value()) {
+      auto textDecorationStyle =
+        (int32_t)fragment.textAttributes.textDecorationStyle.value();
+      if (textDecorationStyle == TEXT_DECORATION_STYLE_DOUBLE) {
+        m_textNode.setClip(false);
+      }      
+    }
   }
 
   VLOG(3) << "[text-debug] setProps end";
