@@ -59,7 +59,7 @@ export const commandBundleHarmony: Command = {
     },
     {
       name: '--bundle-output <path>',
-      description: `File name where to store the resulting bundle (default: "${HARMONY_RESOURCE_PATH}/hermes_bundle.hbc" if generating HBC bundle, otherwise "${HARMONY_RESOURCE_PATH}/bundle.harmony.js").`,
+      description: `File name where to store the resulting bundle (default: "${HARMONY_RESOURCE_PATH}/bundle.harmony.js"). Providing the path with the ".hbc" extension will generate a HBC bundle instead of a JS bundle.`,
       parse: (val: string) => pathUtils.normalize(val),
     },
     {
@@ -99,9 +99,7 @@ export const commandBundleHarmony: Command = {
     try {
       const bundleOutput: string =
         args.bundleOutput ??
-        (!args.dev
-          ? `${HARMONY_RESOURCE_PATH}${pathUtils.sep}hermes_bundle.hbc`
-          : `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony.js`);
+        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony.js`;
       const shouldGenerateHbcBundle = bundleOutput
         .toLowerCase()
         .endsWith('hbc');
