@@ -10,6 +10,7 @@ import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
 import { RNOHError } from "./RNOHError"
+import { deviceInfo } from '@kit.BasicServicesKit';
 import UIContext from '@ohos.arkui.UIContext';
 
 const defaultDisplayMetrics: DisplayMetrics = {
@@ -81,6 +82,10 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      let customDensity = displayInstance.densityPixels;
+      if (deviceInfo.sdkApiVersion >= 15) {
+        customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
+      }
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
@@ -92,7 +97,7 @@ export class DisplayMetricsManager {
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: this.mainWindow.getWindowDensityInfo().customDensity,
+          scale: customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
