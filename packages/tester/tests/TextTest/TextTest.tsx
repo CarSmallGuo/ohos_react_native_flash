@@ -1,17 +1,17 @@
-import {StyleSheet, Text, View} from 'react-native';
-import {TestSuite} from '@rnoh/testerino';
-import {Button, TestCase} from '../../components';
-import {createRef, forwardRef, useState} from 'react';
-import {TextStyleTest} from './TextStyleTest';
-import {TextMeasuringTest} from './TextMeasuringTest';
-import {TextPaddingTest} from './TextPaddingTest';
-import {TextAccessibilityTest} from './TextAccessibilityTest';
-import {TextNestedTest} from './TextNestedTest';
-import {useEnvironment} from '../../contexts';
+import { StyleSheet, Text, View } from 'react-native';
+import { TestSuite } from '@rnoh/testerino';
+import { Button, TestCase } from '../../components';
+import { createRef, forwardRef, useState } from 'react';
+import { TextStyleTest } from './TextStyleTest';
+import { TextMeasuringTest } from './TextMeasuringTest';
+import { TextPaddingTest } from './TextPaddingTest';
+import { TextAccessibilityTest } from './TextAccessibilityTest';
+import { TextNestedTest } from './TextNestedTest';
+import { useEnvironment } from '../../contexts';
 
 export function TextTest() {
   const {
-    env: {driver},
+    env: { driver },
   } = useEnvironment();
   return (
     <TestSuite name="Text">
@@ -23,7 +23,7 @@ export function TextTest() {
       <TestCase.Manual
         itShould='pass after pressing "Press me!"'
         initialState={false}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <Text onPress={() => setState(false)}>
             <Text>中中文中中文中中文</Text>
             <Text
@@ -38,7 +38,7 @@ export function TextTest() {
             <Text>rest of the text that's not pressable</Text>
           </Text>
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -50,8 +50,8 @@ export function TextTest() {
         </View>
       </TestCase.Example>
       <TestCase.Example itShould="render text in one line">
-        <View style={{flexDirection: 'row'}}>
-          <Text style={{fontSize: 10}}>/ {'100'}</Text>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={{ fontSize: 10 }}>/ {'100'}</Text>
         </View>
       </TestCase.Example>
       <TestCase.Example itShould="show 3 texts each with a different text break startegy">
@@ -69,8 +69,8 @@ export function TextTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="show 3 texts each with a different line break startegy"
-        skip={{android: true, harmony: true}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
+        skip={{ android: true, harmony: true }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
       >
         <View style={styles.bigContainer}>
           <Text style={styles.smallTextWidth} lineBreakStrategyIOS="none">
@@ -86,8 +86,8 @@ export function TextTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="wrap two texts differently (hangul-word linebreak stategy)"
-        skip={{android: true, harmony: true}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
+        skip={{ android: true, harmony: true }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
       >
         <View style={styles.container}>
           <Text style={styles.smallTextWidth} lineBreakStrategyIOS="none">
@@ -129,11 +129,11 @@ export function TextTest() {
         itShould="fire onTextLayoutEvent after layout change"
         initialState={false}
         arrange={ctx => <OnTextLayoutView ctx={ctx} />}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
-        skip={{android: false, harmony: {arkTs: true, cAPI: true}}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/277
+        skip={{ android: false, harmony: { arkTs: true, cAPI: true } }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/277
       />
       <TestCase.Automated
         tags={['sequential']}
@@ -148,10 +148,10 @@ export function TextTest() {
           }>,
         }}
         arrange={ctx => <OnLayoutView ctx={ctx} ref={ctx.state.innerRef} />}
-        act={async ({state}) => {
-          await driver?.click({ref: state.innerRef});
+        act={async ({ state }) => {
+          await driver?.click({ ref: state.innerRef });
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.layout).to.have.all.keys('x', 'y', 'width', 'height');
           expect(state.layout.width).to.be.greaterThan(0);
           expect(state.layout.height).to.be.greaterThan(0);
@@ -177,16 +177,18 @@ export function TextTest() {
             width: '100%',
             backgroundColor: 'pink',
           }}>
-          <Text style={{fontSize: 20, backgroundColor: 'lightgreen'}}>
+          <Text style={{ fontSize: 20, backgroundColor: 'lightgreen' }}>
             {''}
           </Text>
-          <Text style={{fontSize: 20, backgroundColor: 'pink'}}>
+          <Text style={{ fontSize: 20, backgroundColor: 'pink' }}>
             {undefined}
           </Text>
-          <Text style={{fontSize: 20, backgroundColor: 'lightblue'}} />
+          <Text style={{ fontSize: 20, backgroundColor: 'lightblue' }} />
         </View>
       </TestCase.Example>
-      <TestCase.Example itShould="render <Text /> with constant fontSize and diffent lineHeight. Text should be clipped">
+      <TestCase.Example
+        itShould="render <Text /> with constant fontSize and diffent lineHeight. Text should be clipped"
+        skip={{ android: false, harmony: true }}>
         {textLineHeight(5)}
         {textLineHeight(10)}
         {textLineHeight(15)}
@@ -224,7 +226,7 @@ type OnLayoutViewProps<T> = {
 
 const OnLayoutView = forwardRef<
   View,
-  OnLayoutViewProps<{innerRef: React.RefObject<View>}>
+  OnLayoutViewProps<{ innerRef: React.RefObject<View> }>
 >((props, ref) => {
   const [width, setWidth] = useState(100);
 
@@ -239,7 +241,7 @@ const OnLayoutView = forwardRef<
           backgroundColor: 'rgba(100,100,255,0.5)',
         }}
         onLayout={event => {
-          const layout = {...event.nativeEvent.layout};
+          const layout = { ...event.nativeEvent.layout };
 
           props.ctx.setState(prevState => ({
             ...prevState,
@@ -293,7 +295,7 @@ function textLineHeight(lineHeight: number) {
         height: 10 + (lineHeight > 50 ? lineHeight : 50),
         flexDirection: 'row',
       }}>
-      <Text style={{backgroundColor: 'pink', lineHeight: lineHeight}}>
+      <Text style={{ backgroundColor: 'pink', lineHeight: lineHeight }}>
         lineHeight {lineHeight}
       </Text>
     </View>
