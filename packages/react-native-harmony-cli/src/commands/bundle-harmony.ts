@@ -59,8 +59,22 @@ export const commandBundleHarmony: Command = {
     },
     {
       name: '--bundle-output <path>',
-      description: `File name where to store the resulting bundle (default: "${HARMONY_RESOURCE_PATH}/bundle.harmony.js"). Providing the path with the ".hbc" extension will generate a HBC bundle instead of a JS bundle.`,
+      description: `File name where to store the resulting bundle`,
       parse: (val: string) => pathUtils.normalize(val),
+    },
+    {
+      name: '--js-engine <string>',
+      description:
+        'JavaScript engine to use. Supported engines: "any" (default), "hermes"',
+      default: 'any',
+      parse: (val: string) => {
+        if (val !== 'any' && val !== 'hermes') {
+          throw new Error(
+            `Only "any" and "hermes" are supported as JavaScript engines, but "${val}" was provided`
+          );
+        }
+        return val;
+      }
     },
     {
       name: '--assets-dest <path>',
@@ -83,23 +97,24 @@ export const commandBundleHarmony: Command = {
     {
       name: '--hermesc-dir <path>',
       description:
-        'Path to hermesc directory. hermesc is used only when generating a HBC bundle.',
+        'Path to hermesc directory. hermesc is used only when generating a bundle with --js-engine set to "hermes".',
       default: HERMESC_PATH_PREFIX,
       parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--hermesc-options <string...>',
       description:
-        'Used only when generating a HBC bundle. Additional options to pass to hermesc when generating HBC bundle. Example: --hermesc-options O g reuse-prop-cache.',
+        'Used only when generating a bundle with --js-engine set to "hermes". Additional options to pass to hermesc when generating HBC bundle. Example: --hermesc-options O g reuse-prop-cache.',
       parse: (val, prev) => (prev ? [...prev, val] : [val]),
     },
   ],
   func: async (argv, config, args: any) => {
     const logger = new Logger();
     try {
+      const bundleExt = args.jsEngine === 'hermes' ? '.hbc' : '.js';
       const bundleOutput: string =
         args.bundleOutput ??
-        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony.js`;
+        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}bundle.harmony${bundleExt}`;
       const shouldGenerateHbcBundle = bundleOutput
         .toLowerCase()
         .endsWith('hbc');

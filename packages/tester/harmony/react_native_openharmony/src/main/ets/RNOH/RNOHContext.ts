@@ -37,6 +37,7 @@ type RNOHCoreContextDependencies = {
   logger: RNOHLogger;
   uiAbilityContext: common.UIAbilityContext;
   isDebugModeEnabled: boolean;
+  jsEngine: string;
   defaultBackPressHandler: () => void;
   devToolsController: DevToolsController;
   devMenu: DevMenu;
@@ -134,6 +135,10 @@ export class RNOHCoreContext {
 
   get isDebugModeEnabled(): boolean {
     return this._rnohCoreContextDeps.isDebugModeEnabled;
+  }
+
+  get jsEngine(): string {
+    return this._rnohCoreContextDeps.jsEngine;
   }
 
   get launchUri(): string | undefined {
