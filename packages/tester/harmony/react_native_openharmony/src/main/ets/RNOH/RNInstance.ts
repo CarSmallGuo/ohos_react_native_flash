@@ -31,7 +31,7 @@ import resourceManager from '@ohos.resourceManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
-import { JSEngineName } from './ts'
+import { JSEngineName } from './types'
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
 
