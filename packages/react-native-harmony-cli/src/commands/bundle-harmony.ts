@@ -111,10 +111,10 @@ export const commandBundleHarmony: Command = {
   func: async (argv, config, args: any) => {
     const logger = new Logger();
     try {
-      const bundleName = args.jsEngine === 'hermes' ? 'hermes_bundle.hbc' : 'bundle.harmony.js';
+      const defaultBundleName = args.jsEngine === 'hermes' ? 'hermes_bundle.hbc' : 'bundle.harmony.js';
       const bundleOutput: string =
         args.bundleOutput ??
-        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}${bundleName}`;
+        `${HARMONY_RESOURCE_PATH}${pathUtils.sep}${defaultBundleName}`;
       const shouldGenerateHbcBundle = bundleOutput
         .toLowerCase()
         .endsWith('hbc');
