@@ -8,7 +8,6 @@
 #include "JSVMRuntime.h"
 #include <glog/logging.h>
 #include "JSVMConverter.h"
-// #include "mutex.h"
 #include <filesystem>
 #include <fstream>
 #include "JSVMUtil.h"
