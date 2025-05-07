@@ -92,7 +92,7 @@ export class DisplayMetricsManager {
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: displayInstance.densityPixels,
+          scale: this.mainWindow.getWindowDensityInfo().customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }

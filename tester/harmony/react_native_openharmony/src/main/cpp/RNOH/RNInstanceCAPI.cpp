@@ -83,7 +83,7 @@ void RNInstanceCAPI::start() {
           m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
               "textLayoutManagerDelegate");
     RNOH_ASSERT(textMeasurer != nullptr);
-    auto displayMetrics = ArkTSBridge::getInstance()->getDisplayMetrics().screenPhysicalPixels;
+    auto displayMetrics = ArkTSBridge::getInstance()->getDisplayMetrics().windowPhysicalPixels;
 
     float fontScale = displayMetrics.fontScale;
     float scale = displayMetrics.scale;
