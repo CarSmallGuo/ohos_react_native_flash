@@ -29,6 +29,9 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   using ShadowView = facebook::react::ShadowView;
   using SurfaceId = facebook::react::SurfaceId;
   using PreallocationRequest = ComponentInstancePreallocationRequestQueue::Request;
+  using TextAttributes = facebook::react::TextAttributes;
+  using AttributedString = facebook::react::AttributedString;
+  using Attachments = facebook::react::BaseTextShadowNode::Attachments;
 
  public:
   static const bool enablePreliminaryMeasurement{false};
@@ -86,6 +89,11 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   }
   static void logTransactionTelemetryMarkers(
       facebook::react::MountingTransaction const& transaction);
+
+  void buildAttributedStringPreliminarily(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode,
+    const TextAttributes &mask = {});
 
   MountingManager::Weak m_mountingManager;
   TaskExecutor::Shared m_taskExecutor;

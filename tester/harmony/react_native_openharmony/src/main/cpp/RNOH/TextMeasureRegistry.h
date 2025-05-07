@@ -38,7 +38,7 @@ public:
    public:
     facebook::react::AttributedString attributedString;
     facebook::react::ParagraphAttributes paragraphAttributes;
-    facebook::react::BaseTextShadowNode::Attachment attachments;
+    facebook::react::BaseTextShadowNode::Attachments attachments;
     facebook::react::TextAttributes textAttributes;
     rnoh::UniqueTypographyStyle typographyStyle;
     std::optional<rnoh::ArkUITypographyBuilder> maybeBuilder;

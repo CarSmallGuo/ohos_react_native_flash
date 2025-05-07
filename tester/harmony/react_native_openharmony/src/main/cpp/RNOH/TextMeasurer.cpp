@@ -30,7 +30,9 @@ using TextAttributes = facebook::react::TextAttributes;
 using LayoutDirection = facebook::react::LayoutDirection;
 using SurfaceId = facebook::react::SurfaceId;
 using Tag = facebook::react::Tag;
-using Attachments = facebook::react::BaseTextShadowNode::Attachment;
+using Attachment = facebook::react::BaseTextShadowNode::Attachment;
+using Attachments = facebook::react::BaseTextShadowNode::Attachments;
+using ShadowView = facebook::react::ShadowView;
 
 TextMeasurement TextMeasurer::measure(
     AttributedString attributedString,
@@ -643,7 +645,7 @@ void TextMeasurer::createParagraphContentPreliminarily(SurfaceId surfaceId, Tag 
     {attributedString, paragraphAttributes, attachments, textAttributes, std::move(typographyStyle), std::nullopt});
 }
 
-void TextMeasurer::appendFragmentPreliminarily(SurfaceId surfaceId, Tag parentTag, const facebook::react::ShadowView & paragraphShadowView, const facebook::react::RawTextProps & rawTextProps) {
+void TextMeasurer::appendFragmentPreliminarily(SurfaceId surfaceId, Tag parentTag, const std::string & text, const ShadowView & parentShadowView, const facebook::react::TextAttributes & mask) {
   auto maybeState = TextMeasureRegistry::getTextMeasureRegistry().extractPreliminaryState(
     m_rnInstanceId,
     surfaceId,
@@ -659,15 +661,13 @@ void TextMeasurer::appendFragmentPreliminarily(SurfaceId surfaceId, Tag parentTa
           state.typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
     }
 
-    auto fragment = AttributedString::Fragment{};
-    fragment.string = rawTextProps.text;
-    fragment.textAttributes = state.textAttributes;
+    auto localTextAttributes = state.textAttributes;
+    localTextAttributes.apply(mask);
 
-    // Storing a retaining pointer to `ParagraphShadowNode` inside
-    // `attributedString` causes a retain cycle (besides that fact that we
-    // don't need it at all). Storing a `ShadowView` instance instead of
-    // `ShadowNode` should properly fix this problem.
-    fragment.parentShadowView = paragraphShadowView;
+    auto fragment = AttributedString::Fragment{};
+    fragment.string = text;
+    fragment.textAttributes = localTextAttributes;
+    fragment.parentShadowView = parentShadowView;
     state.attributedString.appendFragment(fragment);
 
     state.maybeBuilder.value().addFragment(fragment);

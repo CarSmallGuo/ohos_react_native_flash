@@ -171,25 +171,7 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending");
 
   if (enablePreliminaryMeasurement && std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
-    auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&parentShadowNode);
-    // BaseTextShadowNode::buildAttributedString
-
-    // RawShadowNode
-    if (std::string(childShadowNode.getComponentName()) == RawTextComponentName) {
-      auto rawTextShadowNode =
-        traitCast<RawTextShadowNode const *>(&childShadowNode);
-      performOnMainThread([
-          weakTextMeasurer = m_weakTextMeasurer,
-          surfaceId = parentShadowNode.getSurfaceId(),
-          parentTag = parentShadowNode.getTag(),
-          paragraphShadowView = shadowViewFromShadowNode(*paragraphShadowNode),
-          rawTextProps = rawTextShadowNode->getConcreteProps()]
-            (MountingManager::Shared const& mountingManager) {
-        if (auto textMeasurer = weakTextMeasurer.lock()) {
-          textMeasurer->appendFragmentPreliminarily(surfaceId, parentTag, paragraphShadowView, rawTextProps);
-        }
-      });
-    }
+      buildAttributedStringPreliminarily(parentShadowNode, childShadowNode);
   }
 }
 
@@ -221,6 +203,58 @@ void SchedulerDelegate::schedulerDidSetIsJSResponder(
     mountingManager->setIsJsResponder(
         shadowView, isJSResponder, blockNativeResponder);
   });
+}
+
+void SchedulerDelegate::buildAttributedStringPreliminarily(
+    const ShadowNode &parentShadowNode,
+    const ShadowNode &childShadowNode,
+    const TextAttributes &mask) {
+    auto paragraphShadowNode = traitCast<ParagraphShadowNode const *>(&parentShadowNode);
+    // BaseTextShadowNode::buildAttributedString
+
+    // RawShadowNode
+    if (std::string(childShadowNode.getComponentName()) == RawTextComponentName) {
+      auto rawTextShadowNode =
+        traitCast<RawTextShadowNode const *>(&childShadowNode);
+      performOnMainThread([
+          weakTextMeasurer = m_weakTextMeasurer,
+          surfaceId = parentShadowNode.getSurfaceId(),
+          parentTag = parentShadowNode.getTag(),
+          paragraphShadowView = shadowViewFromShadowNode(*paragraphShadowNode),
+          text = rawTextShadowNode->getConcreteProps().text,
+          mask = mask]
+            (MountingManager::Shared const& mountingManager) {
+        if (auto textMeasurer = weakTextMeasurer.lock()) {
+          textMeasurer->appendFragmentPreliminarily(surfaceId, parentTag, text, paragraphShadowView, mask);
+        }
+      });
+      return;
+    }
+
+    // TextShadowNode
+    if (std::string(childShadowNode.getComponentName()) == TextComponentName) {
+      auto textShadowNode =
+        traitCast<TextShadowNode const *>(&childShadowNode);
+      const auto &mask = textShadowNode->getConcreteProps().textAttributes;
+      for (auto const &childNode : textShadowNode->getChildren()) {
+        buildAttributedStringPreliminarily(parentShadowNode, *childNode, mask);
+      }
+      return;
+    }
+
+    // Any *other* kind of ShadowNode
+    performOnMainThread([
+        weakTextMeasurer = m_weakTextMeasurer,
+        surfaceId = parentShadowNode.getSurfaceId(),
+        parentTag = parentShadowNode.getTag(),
+        shadowView = shadowViewFromShadowNode(childShadowNode),
+        text = AttributedString::Fragment::AttachmentCharacter(),
+        mask = mask]
+          (MountingManager::Shared const& mountingManager) {
+      if (auto textMeasurer = weakTextMeasurer.lock()) {
+        textMeasurer->appendFragmentPreliminarily(surfaceId, parentTag, text, shadowView, mask);
+      }
+    });
 }
 
 } // namespace rnoh

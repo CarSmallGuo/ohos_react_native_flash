@@ -73,7 +73,7 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
   void setDelegate(RNInstance::Weak weakInstance);
 
   void createParagraphContentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const facebook::react::ParagraphProps &);
-  void appendFragmentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const facebook::react::ShadowView &, const facebook::react::RawTextProps &);
+  void appendFragmentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const std::string &, const facebook::react::ShadowView &, const facebook::react::TextAttributes & = {});
 
  private:
   
