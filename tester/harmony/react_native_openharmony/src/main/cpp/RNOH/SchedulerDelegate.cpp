@@ -173,6 +173,17 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending(
   if (enablePreliminaryMeasurement && std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
     buildAttributedStringPreliminarily(parentShadowNode, childShadowNode);
   }
+  if (enablePreliminaryMeasurement && std::string(childShadowNode.getComponentName()) == ParagraphComponentName) {
+    performOnMainThread([
+        weakTextMeasurer = m_weakTextMeasurer,
+        surfaceId = childShadowNode.getSurfaceId(),
+        tag = childShadowNode.getTag()]
+          (MountingManager::Shared const& mountingManager) {
+      if (auto textMeasurer = weakTextMeasurer.lock()) {
+        textMeasurer->layoutTypographyPreliminarily(surfaceId, tag);
+      }
+    });
+  }
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(

@@ -46,7 +46,7 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::AttributedString& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes);
 
-  ArkUITypographyBuilder measureTypography(
+  TextMeasureInfo measureTypography(
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes,
       facebook::react::LayoutConstraints const& layoutConstraints);
@@ -74,6 +74,7 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
 
   void createParagraphContentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const facebook::react::ParagraphProps &);
   void appendFragmentPreliminarily(facebook::react::SurfaceId, facebook::react::Tag, const std::string &, const facebook::react::ShadowView &, const facebook::react::TextAttributes & = {});
+  void layoutTypographyPreliminarily(facebook::react::SurfaceId, facebook::react::Tag);
 
  private:
   

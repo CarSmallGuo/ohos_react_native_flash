@@ -65,6 +65,10 @@ class ArkUITypography final {
     return OH_Drawing_TypographyDidExceedMaxLines(m_typography.get());
   }
 
+  void layout(double maxWidth) const {
+    OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
+  }
+
   using Rects = std::vector<facebook::react::Rect>;
 
   std::vector<Rects> getRectsForFragments(facebook::react::Point origin) const {

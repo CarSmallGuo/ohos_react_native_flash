@@ -42,6 +42,7 @@ public:
     facebook::react::TextAttributes textAttributes;
     rnoh::UniqueTypographyStyle typographyStyle;
     std::optional<rnoh::ArkUITypographyBuilder> maybeBuilder;
+    std::optional<rnoh::ArkUITypography> maybeTypography;
   };
   static TextMeasureRegistry& getTextMeasureRegistry();
   void setTextMeasureInfo(const std::string& key, std::shared_ptr<TextMeasureInfo> textMeasureInfo, facebook::react::TextMeasureCacheKey& cacheKey);
@@ -53,7 +54,7 @@ public:
 
   void setPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag, PreliminaryState&& state);
   std::optional<PreliminaryState> extractPreliminaryState(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag);
- private:
+ private:  
   using Key = std::string;
   
   inline Key toKey(size_t instanceId, facebook::react::SurfaceId surfaceId, facebook::react::Tag tag);

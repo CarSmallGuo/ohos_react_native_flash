@@ -85,8 +85,9 @@ TextMeasurement TextMeasurer::measure(
       }
       return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     } else {
-      auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-      auto typography = typographyBuilder.build();
+      auto info = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
+      auto typographyBuilder = std::move(info.builder);
+      auto typography = std::move(info.typography);
       auto height = typography.getHeight();
       auto longestLineWidth = typography.getLongestLineWidth();
       auto attachments = typography.getAttachments();
@@ -288,7 +289,7 @@ void TextMeasurer::updateTypographyStyle(
   }
 }
 
-ArkUITypographyBuilder TextMeasurer::measureTypography(
+TextMeasureInfo TextMeasurer::measureTypography(
     AttributedString const& attributedString,
     ParagraphAttributes const& paragraphAttributes,
     LayoutConstraints const& layoutConstraints) {
@@ -300,8 +301,16 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
   if (maybeState.has_value()) {
     auto state = std::move(maybeState.value());
     if (state.maybeBuilder.has_value()) {
-      state.maybeBuilder.value().setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
-      return std::move(state.maybeBuilder.value());
+      auto builder = std::move(state.maybeBuilder.value());
+      if (state.maybeTypography.has_value()) {
+        auto typography = std::move(state.maybeTypography.value());
+        if (typography.getLongestLineWidth() > layoutConstraints.maximumSize.width) {
+          typography.layout(layoutConstraints.maximumSize.width * m_scale);
+        }
+        return {std::move(builder), std::move(typography)};
+      }
+      builder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
+      return {std::move(builder), std::move(builder.build())};
     }
   }
   }
@@ -315,7 +324,7 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
     typographyBuilder.addFragment(fragment);
   }
     typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
-    return typographyBuilder;
+    return {std::move(typographyBuilder), std::move(typographyBuilder.build())};
 }
 
 int32_t TextMeasurer::getOHDrawingTextAlign(
@@ -355,8 +364,9 @@ std::vector<OH_Drawing_LineMetrics> TextMeasurer::getLineMetrics(
       measureInfo.value()->typography.getLineMetrics(data);
     }
   } else {
-    auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    auto typography = typographyBuilder.build();
+    auto info = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
+    auto typographyBuilder = std::move(info.builder);
+    auto typography = std::move(info.typography);
     typography.getLineMetrics(data);
   }
   for (int i = 0; i < data.size(); i++) {
@@ -379,8 +389,9 @@ std::pair<ArkUITypographyBuilder, ArkUITypography> TextMeasurer::findFitFontSize
   int initFontSize = maxFontSize;
   auto backupAttributedString = attributedString;
   // check if already fit
-  auto finalTypographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-  auto finalTypography = finalTypographyBuilder.build();
+  auto info = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
+  auto finalTypographyBuilder = std::move(info.builder);
+  auto finalTypography = std::move(info.typography);
   if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
      (paragraphAttributes.maximumNumberOfLines == 0 || !finalTypography.getExceedMaxLines())) {
     return std::make_pair(std::move(finalTypographyBuilder), std::move(finalTypography));
@@ -393,8 +404,9 @@ std::pair<ArkUITypographyBuilder, ArkUITypography> TextMeasurer::findFitFontSize
       int newFontSize = ceil(backupAttributedString.getFragments()[i].textAttributes.fontSize * ratio);
       attributedString.getFragments()[i].textAttributes.fontSize = newFontSize;
     }
-    auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    auto typography = typographyBuilder.build();
+    auto info = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
+    auto typographyBuilder = std::move(info.builder);
+    auto typography = std::move(info.typography);
     if (typography.getHeight() <= layoutConstraints.maximumSize.height &&
       (paragraphAttributes.maximumNumberOfLines == 0 || !typography.getExceedMaxLines())) {
       finalFontSize = curFontSize;
@@ -680,4 +692,25 @@ void TextMeasurer::appendFragmentPreliminarily(SurfaceId surfaceId, Tag parentTa
   }
 }
 
+void TextMeasurer::layoutTypographyPreliminarily(SurfaceId surfaceId, Tag tag) {
+  auto maybeState = TextMeasureRegistry::getTextMeasureRegistry().extractPreliminaryState(
+    m_rnInstanceId,
+    surfaceId,
+    tag);
+
+  if (maybeState.has_value()) {
+    auto state = std::move(maybeState.value());
+
+    if (state.maybeBuilder.has_value()) {
+      state.maybeBuilder.value().setMaximumWidth(std::numeric_limits<facebook::react::Float>::max());
+      state.maybeTypography = state.maybeBuilder.value().build();
+
+      TextMeasureRegistry::getTextMeasureRegistry().setPreliminaryState(
+        m_rnInstanceId,
+        surfaceId,
+        tag,
+        std::move(state));
+    }
+  }
+}
 } // namespace rnoh

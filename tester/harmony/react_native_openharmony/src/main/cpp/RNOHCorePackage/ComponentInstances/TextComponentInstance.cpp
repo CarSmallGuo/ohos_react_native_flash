@@ -390,7 +390,7 @@ void TextComponentInstance::updateFragmentTouchTargets(
   auto typography = textMeasurer->measureTypography(
       attributedString,
       paragraphAttributes,
-      {size, size}).build();
+      {size, size}).typography;
   auto rects = typography.getRectsForFragments({left, top});
 
   FragmentTouchTargetByTag touchTargetByTag;
