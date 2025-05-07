@@ -176,9 +176,6 @@ export struct RNApp {
         }))
 
         await this.onSetUp(this.rnInstance)
-        if (this.rnohCoreContext!.jsEngine === "hermes" && !this.jsBundleProvider?.getURL().endsWith("hbc")) {
-          this.logger.warn("It's recommended to use the Hermes Bytecode Compiler (HBC) bundle format when using the Hermes engine. This will improve your app's startup speed on the device.")
-        }
         const jsBundleExecutionStatus = this.rnInstance.getBundleExecutionStatus(this.jsBundleProvider?.getURL())
         if (this.jsBundleProvider && jsBundleExecutionStatus === undefined) {
           await this.rnInstance.runJSBundle(this.jsBundleProvider)

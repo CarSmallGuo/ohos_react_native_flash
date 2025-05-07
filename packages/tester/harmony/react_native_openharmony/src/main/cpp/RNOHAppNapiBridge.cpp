@@ -147,9 +147,9 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
 #ifdef REACT_NATIVE_DEBUG
     isDebugModeEnabled = true;
 #endif
-    auto jsEngine = "any";
+    auto jsEngineName = "jsvm";
 #ifdef USE_HERMES
-    jsEngine = "hermes";
+    jsEngineName = "hermes";
 #endif
     auto arkTSBridgeHandler = arkJS.createNapiRef(args[1]);
     ARK_TS_BRIDGE_BY_ENV_ID.emplace(
@@ -157,7 +157,7 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
         std::make_shared<ArkTSBridge>(env, std::move(arkTSBridgeHandler)));
     return arkJS.createObjectBuilder()
         .addProperty("isDebugModeEnabled", isDebugModeEnabled)
-        .addProperty("jsEngine", jsEngine)
+        .addProperty("jsEngineName", jsEngineName)
         .addProperty("envId", nextEnvId)
         .build();
   });

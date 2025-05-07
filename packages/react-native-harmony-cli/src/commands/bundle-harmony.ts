@@ -74,7 +74,7 @@ export const commandBundleHarmony: Command = {
           );
         }
         return val;
-      }
+      },
     },
     {
       name: '--assets-dest <path>',
@@ -97,21 +97,22 @@ export const commandBundleHarmony: Command = {
     {
       name: '--hermesc-dir <path>',
       description:
-        'Path to hermesc directory. hermesc is used only when generating a bundle with --js-engine set to "hermes".',
+        'Path to hermesc directory. Relevant when --js-engine set to "hermes".',
       default: HERMESC_PATH_PREFIX,
       parse: (val: string) => pathUtils.normalize(val),
     },
     {
       name: '--hermesc-options <string...>',
       description:
-        'Used only when generating a bundle with --js-engine set to "hermes". Additional options to pass to hermesc when generating HBC bundle. Example: --hermesc-options O g reuse-prop-cache.',
+        'Additional options to pass to hermesc when generating HBC bundle. Example: --hermesc-options O g reuse-prop-cache. Relevant when --js-engine set to "hermes".',
       parse: (val, prev) => (prev ? [...prev, val] : [val]),
     },
   ],
   func: async (argv, config, args: any) => {
     const logger = new Logger();
     try {
-      const defaultBundleName = args.jsEngine === 'hermes' ? 'hermes_bundle.hbc' : 'bundle.harmony.js';
+      const defaultBundleName =
+        args.jsEngine === 'hermes' ? 'hermes_bundle.hbc' : 'bundle.harmony.js';
       const bundleOutput: string =
         args.bundleOutput ??
         `${HARMONY_RESOURCE_PATH}${pathUtils.sep}${defaultBundleName}`;
