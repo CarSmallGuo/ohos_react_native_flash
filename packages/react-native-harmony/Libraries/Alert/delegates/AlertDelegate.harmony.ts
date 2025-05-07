@@ -38,9 +38,9 @@ export default class AlertDelegate extends BaseAlertDelegate {
     const validButtons: AlertDelegateButton[] = (
       buttons ?? [{ text: 'OK' }]
     ).slice(0, 3);
+    const tertiaryButton = validButtons.pop();
     const secondaryButton = validButtons.pop();
     const primaryButton = validButtons.pop();
-    const tertiaryButton = validButtons.pop();
     if (primaryButton) {
       alertOptions.primaryButton = primaryButton.text || '';
     }
