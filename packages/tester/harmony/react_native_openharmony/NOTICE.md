@@ -36,7 +36,7 @@ THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL
    - **License Path 3**: `src/main/cpp/third-party/fast_float/LICENSE-BOOST`
 6. **{fmt}**
    - **Path**: `src/main/cpp/third-party/fmt`
-   - **License**: MIT License with optional exception
+   - **License**: MIT License with fmt exception
    - **License Path**: `src/main/cpp/third-party/fmt/LICENSE`
 7. **folly**
    - **Path**: `src/main/cpp/third-party/folly`
