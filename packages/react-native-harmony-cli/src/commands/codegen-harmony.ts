@@ -242,6 +242,15 @@ function saveCodegenResult(
     prepareDirectory(path.getDirectoryPath(), enableSafetyCheck);
   });
   fileContentByPath.forEach((fileContent, path) => {
+    // skip "touching" files if the content is the same
+    // this is to avoid unnecessary subsequent cpp build
+    try {
+      if (fs.existsSync(path) && fs.readTextSync(path) === fileContent) {
+        return;
+      }
+    } catch (e) {
+      console.warn(`Error checking file content ${path}:`, e);
+    }
     fs.writeTextSync(path, fileContent);
   });
 }
