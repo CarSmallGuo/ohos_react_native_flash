@@ -45,7 +45,7 @@ Each file should have a documentation comment that specifies the copyright holde
    - **License Path 3**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/fast_float/LICENSE-BOOST`
 6. **{fmt}**
    - **Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/fmt`
-   - **License**: MIT License with optional exception
+   - **License**: MIT License with fmt exception
    - **License Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/fmt/LICENSE`
 7. **folly**
    - **Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/folly`
