@@ -171,7 +171,7 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryFragmentAppending");
 
   if (enablePreliminaryMeasurement && std::string(parentShadowNode.getComponentName()) == ParagraphComponentName) {
-      buildAttributedStringPreliminarily(parentShadowNode, childShadowNode);
+    buildAttributedStringPreliminarily(parentShadowNode, childShadowNode);
   }
 }
 
@@ -235,9 +235,10 @@ void SchedulerDelegate::buildAttributedStringPreliminarily(
     if (std::string(childShadowNode.getComponentName()) == TextComponentName) {
       auto textShadowNode =
         traitCast<TextShadowNode const *>(&childShadowNode);
-      const auto &mask = textShadowNode->getConcreteProps().textAttributes;
+      auto localMask = mask;
+      localMask.apply(textShadowNode->getConcreteProps().textAttributes);
       for (auto const &childNode : textShadowNode->getChildren()) {
-        buildAttributedStringPreliminarily(parentShadowNode, *childNode, mask);
+        buildAttributedStringPreliminarily(parentShadowNode, *childNode, localMask);
       }
       return;
     }
