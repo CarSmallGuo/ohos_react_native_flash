@@ -14,6 +14,8 @@ option(USE_HERMES "Enabled or Disable the Hermes JS Engine" ON)
 
 add_compile_options("-Wno-error=unused-command-line-argument")
 
+add_compile_definitions(RN_OPEN_HARMONY_OS_VERSION_MIN_REQUIRED=1200)
+
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include)
 
