@@ -6,7 +6,7 @@
     "postinstall": "node ./scripts/create-build-profile",
     "dev": "react-native start --port 8084",
     "build": "node ./scripts/build.js",
-    "test": "cd ../react-native-harmony && pnpm build:har && cd ../tester-ecosystem && pnpm build",
+    "test": "pnpm build",
     "harmony": "react-native run-harmony",
     "verify": "echo \"verify not supported\""
   },
