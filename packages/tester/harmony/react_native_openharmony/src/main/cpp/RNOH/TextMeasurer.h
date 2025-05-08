@@ -8,6 +8,8 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <map>
+#include <mutex>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -54,6 +56,17 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
 
   void setTextMeasureParams(float m_fontScale, float m_scale);
 
+  std::string getCacheKey(
+      int rnInstanceId,
+      facebook::react::AttributedString const& attributedString);
+
+  void setTextStorage(
+      const std::string& key,
+      const std::shared_ptr<TextStorage> textStorage);
+
+  std::shared_ptr<TextMeasurer::TextStorage> getTextStorage(
+      const std::string& key);
+
  private:
   TextStorage findFitFontSize(
       int maxFontSize,
@@ -67,6 +80,9 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
+  mutable folly::EvictingCacheMap<std::string, std::shared_ptr<TextStorage>>
+      m_textStorageCache{2048};
+  std::mutex m_mutex;
 
   float m_fontScale = 1.0f;
   float m_scale = 1.0f;
