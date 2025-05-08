@@ -8,6 +8,8 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <map>
+#include <mutex>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -16,6 +18,9 @@
 namespace rnoh {
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
  public:
+  /**
+   * @threadSafe
+   */
   class TextStorage {
     using AttributedString = facebook::react::AttributedString;
     using ParagraphAttributes = facebook::react::ParagraphAttributes;
@@ -54,6 +59,19 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
 
   void setTextMeasureParams(float m_fontScale, float m_scale);
 
+  /**
+   * @threadSafe
+   */
+  std::string createCacheKey(
+      int rnInstanceId,
+      facebook::react::AttributedString const& attributedString) const;
+
+  /**
+   * @threadSafe
+   */
+  std::shared_ptr<TextMeasurer::TextStorage> getTextStorage(
+      const std::string& key);
+
  private:
   TextStorage findFitFontSize(
       int maxFontSize,
@@ -65,8 +83,18 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes) const;
 
+  /**
+   * @threadSafe
+   */
+  void setTextStorage(
+      const std::string& key,
+      const std::shared_ptr<TextStorage> textStorage);
+
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
+  mutable folly::EvictingCacheMap<std::string, std::shared_ptr<TextStorage>>
+      m_textStorageCache{2048};
+  std::mutex m_mutex;
 
   float m_fontScale = 1.0f;
   float m_scale = 1.0f;
