@@ -79,11 +79,14 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::TextLayoutContext& layoutContext,
     facebook::react::LayoutConstraints layoutConstraints) {
   facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
-  return createTextStorage(
-             std::move(attributedStringBox.getValue()),
-             std::move(paragraphAttributes),
-             std::move(layoutConstraints))
-      .arkUITypography.getMeasurement();
+  auto textStorage = createTextStorage(
+      std::move(attributedStringBox.getValue()),
+      std::move(paragraphAttributes),
+      std::move(layoutConstraints));
+  auto cacheKey =
+      getCacheKey(m_rnInstanceId, std::move(attributedStringBox.getValue()));
+  setTextStorage(cacheKey, std::make_shared<TextStorage>(textStorage));
+  return textStorage.arkUITypography.getMeasurement();
 }
 TextMeasurer::TextStorage TextMeasurer::createTextStorage(
     facebook::react::AttributedString attributedString,
@@ -262,6 +265,37 @@ void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
   m_fontScale = fontScale;
   m_scale = scale;
   m_fontRegistry->updateThemeFont();
+}
+
+std::string TextMeasurer::createCacheKey(
+    int rnInstanceId,
+    facebook::react::AttributedString const& attributedString) const {
+  if (attributedString.getFragments().empty()) {
+    LOG(ERROR) << "TextMeasurer::createCacheKey param error.";
+    return "";
+  }
+  return std::to_string(rnInstanceId) + "_" +
+      std::to_string(attributedString.getFragments()[0].parentShadowView.tag);
+}
+
+void TextMeasurer::setTextStorage(
+    const std::string& key,
+    const std::shared_ptr<TextStorage> textStorage) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  if (key.empty() || key.length() == 0) {
+    return;
+  }
+  m_textStorageCache.set(key, textStorage);
+}
+
+std::shared_ptr<TextMeasurer::TextStorage> TextMeasurer::getTextStorage(
+    const std::string& key) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  auto it = m_textStorageCache.find(key);
+  if (it != m_textStorageCache.end()) {
+    return it->second;
+  }
+  return nullptr;
 }
 
 } // namespace rnoh
