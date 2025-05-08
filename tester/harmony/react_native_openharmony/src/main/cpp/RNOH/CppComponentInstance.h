@@ -130,7 +130,7 @@ class CppComponentInstance : public ComponentInstance,
 
   void setState(facebook::react::State::Shared state) final {
     auto newState = std::dynamic_pointer_cast<const ConcreteState>(state);
-    if (!newState) {
+    if (!newState || m_state == newState) {
       return;
     }
 
