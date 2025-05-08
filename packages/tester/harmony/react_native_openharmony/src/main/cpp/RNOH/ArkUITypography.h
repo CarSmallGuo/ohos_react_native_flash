@@ -133,6 +133,9 @@ class ArkUITypography final {
       scaledWidth = std::numeric_limits<decltype(scaledWidth)>::max();
     }
     OH_Drawing_TypographyLayout(m_typography.get(), scaledWidth);
+    OH_Drawing_TypographyLayout(
+        m_typography.get(),
+        OH_Drawing_TypographyGetLongestLine(m_typography.get()));
   }
 
   std::shared_ptr<OH_Drawing_Typography> m_typography;
