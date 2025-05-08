@@ -82,8 +82,10 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      // The minimum supported SDK API version for getWindowDensityInfo is 15
+      const miniSdkApiVersion = 15;
       let customDensity = displayInstance.densityPixels;
-      if (deviceInfo.sdkApiVersion >= 15) {
+      if (deviceInfo.sdkApiVersion >= miniSdkApiVersion) {
         customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
       }
       this.displayMetrics = {
