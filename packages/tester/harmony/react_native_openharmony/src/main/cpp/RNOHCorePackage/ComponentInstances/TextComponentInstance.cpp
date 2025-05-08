@@ -176,14 +176,18 @@ void TextComponentInstance::onStateChanged(
   RNOH_ASSERT(textMeasurer);
 
   this->disposeTextStorage();
-  /**
-   * TODO: reuse measurer's TextStorage
-   * https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1482
-   */
-  m_textStorage = textMeasurer->createTextStorage(
-      stateData.attributedString,
-      stateData.paragraphAttributes,
-      layoutConstraints);
+
+  auto cacheKey =
+      textMeasurer->getCacheKey(m_rnInstanceId, stateData.attributedString);
+  auto text = textMeasurer->getTextStorage(cacheKey);
+  if (text != nullptr) {
+    m_textStorage = *text;
+  } else {
+    m_textStorage = TextMeasurer->createTextStorage(
+        stateData.attributedString,
+        stateData.paragraphAttributes,
+        layoutConstraints);
+  }
 
   RNOH_ASSERT(m_textStorage.has_value());
   m_textNode.setTextContentWithStyledString(
@@ -296,7 +300,7 @@ class TextFragmentTouchTarget : public TouchTarget {
     return false;
   }
 
-  void markBoundingBoxAsDirty() override{};
+  void markBoundingBoxAsDirty() override {};
 
  private:
   facebook::react::Tag m_tag;
