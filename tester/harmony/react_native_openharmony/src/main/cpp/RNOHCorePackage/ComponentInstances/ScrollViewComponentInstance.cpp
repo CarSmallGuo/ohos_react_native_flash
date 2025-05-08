@@ -99,6 +99,9 @@ void rnoh::ScrollViewComponentInstance::onStateChanged(
   if (m_contentSize != stateData.getContentSize()) {
     m_contentContainerNode.setSize(stateData.getContentSize());
     m_contentSize = stateData.getContentSize();
+    if (m_rawProps.overScrollMode.has_value()) {
+      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value(), isContentSmallerThanContainer());
+    }
   }
 }
 
@@ -157,7 +160,9 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   if (rawProps.overScrollMode.has_value()) {
     if (m_rawProps.overScrollMode != rawProps.overScrollMode) {
       m_rawProps.overScrollMode = rawProps.overScrollMode;
-      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value());
+      auto isContentSmallerThanContainer = isHorizontal(props) ? m_contentSize.width <= m_containerSize.width
+                               : m_contentSize.height <= m_containerSize.height;
+      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value(), isContentSmallerThanContainer);
     }
   } else {
     if (!m_props || props->bounces != m_props->bounces ||
