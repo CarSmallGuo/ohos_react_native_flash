@@ -5,7 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { DisplayMetrics } from './types';
+import { DisplayMetrics, OH_API_LEVEL } from './types';
 import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
@@ -81,6 +81,10 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      let customDensity = displayInstance.densityPixels;
+      if (deviceInfo.sdkApiVersion >= OH_API_LEVEL) {
+        customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
+      }
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
@@ -92,7 +96,7 @@ export class DisplayMetricsManager {
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: (this.mainWindow as any)?.getWindowDensityInfo().customDensity || displayInstance.densityPixels,
+          scale: customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: displayInstance.densityDPI,
         }
