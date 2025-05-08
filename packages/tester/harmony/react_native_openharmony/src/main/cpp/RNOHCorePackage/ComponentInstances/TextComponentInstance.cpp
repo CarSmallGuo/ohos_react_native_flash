@@ -171,19 +171,23 @@ void TextComponentInstance::onStateChanged(
   facebook::react::LayoutConstraints layoutConstraints = {
       m_layoutMetrics.frame.size, m_layoutMetrics.frame.size};
 
-  auto textMeasurer = static_cast<const TextMeasurer*>(
+  auto textMeasurer = static_cast<TextMeasurer*>(
       paragraphLayoutManager->getNativeTextLayoutManager());
   RNOH_ASSERT(textMeasurer);
 
   this->disposeTextStorage();
-  /**
-   * TODO: reuse measurer's TextStorage
-   * https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1482
-   */
-  m_textStorage = textMeasurer->createTextStorage(
-      stateData.attributedString,
-      stateData.paragraphAttributes,
-      layoutConstraints);
+
+  auto cacheKey =
+      textMeasurer->createCacheKey(m_rnInstanceId, stateData.attributedString);
+  auto text = textMeasurer->getTextStorage(cacheKey);
+  if (text != nullptr) {
+    m_textStorage = *text;
+  } else {
+    m_textStorage = textMeasurer->createTextStorage(
+        stateData.attributedString,
+        stateData.paragraphAttributes,
+        layoutConstraints);
+  }
 
   RNOH_ASSERT(m_textStorage.has_value());
   m_textNode.setTextContentWithStyledString(
