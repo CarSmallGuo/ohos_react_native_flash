@@ -44,11 +44,14 @@ export class ImageLoaderTurboModule extends UITurboModule {
     return {}
   }
 
-  public async getSize(uri: string): Promise<number[]> {
+  public async getSize(uri: string): Promise<{
+    width: number,
+    height: number
+  }> {
     if (uri && uri.length > 0) {
       const imageSource = await this.imageLoader.getImageSource(uri)
       const imageInfo = await imageSource.getImageSource().getImageInfo()
-      return [imageInfo.size.width, imageInfo.size.height ]
+      return { width: imageInfo.size.width, height: imageInfo.size.height }
     } else {
       throw 'Cannot get the size of an image for an empty URI'
     }
