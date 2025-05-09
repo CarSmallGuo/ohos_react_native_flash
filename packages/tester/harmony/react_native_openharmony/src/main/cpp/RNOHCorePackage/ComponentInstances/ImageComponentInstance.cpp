@@ -34,6 +34,10 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImageResizeMode::Stretch);
 }
 
+void ImageComponentInstance::printVector() {
+    int a = 10;
+}
+		
 void ImageComponentInstance::setSources(
     facebook::react::ImageSources const& sources) {
   // Defined layoutMetrics are necessary for determining the best source

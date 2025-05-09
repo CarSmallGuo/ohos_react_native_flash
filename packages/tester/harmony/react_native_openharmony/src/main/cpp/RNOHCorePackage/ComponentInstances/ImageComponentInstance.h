@@ -58,6 +58,7 @@ class ImageComponentInstance
   void dispatchEvent(EventType eventType, const ValueFactory& payloadFactory);
 
  public:
+ void printVector();
   ImageComponentInstance(Context context);
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
