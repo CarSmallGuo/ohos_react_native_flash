@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 
-void greet(const std::string& name)
+void Greet(const std::string& name)
 {
     if (!name.empty())
     {
@@ -18,7 +18,7 @@ int main()
     std::string name;
     std::cout << "Enter your name: ";
     std::getline(std::cin, name);
-    greet(name);
+    Greet(name);
 
     return 0;
 }
