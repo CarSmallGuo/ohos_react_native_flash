@@ -1,6 +1,8 @@
 # Changelog
 
 ## 6.0.0.202
+- chore: update to version 6.0.0.202(0.72.69),([e8f4cf86](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e8f4cf86e0472de72e3f258b6a9b3080d1047ee1))
+- fix: missing re-layout typography with 0 offset when adjustsFontSizeToFit is on,([875855a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/875855a4a3bacc8be9448969102f5c52d96010ee))
 - fix：Fix triggering clicks when performing gestures in a ScrollView,([67cda84a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67cda84a6322fb09fdca52360683d2953d353ba8))
 - fix: Initialize m_content to accurately calculate the cursor position.,([afb02e06](https://gitcode.com/openharmony-sig/ohos_react_native/commit/afb02e0657841431874dab14eda32823fd561e54))
 - fix: compile fail due to Metro refactor out bundleType from BundleOptions,([7635292e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7635292e7455e71550bce8567c84ddd13fbff852))
