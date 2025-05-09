@@ -1,24 +1,18 @@
 #include <iostream>
-#include <string>
+#include <vector>
 
-void Greet(const std::string& name)
+void printVector(const std::vector<int>& vec)
 {
-    if (!name.empty())
+    for (int num : vec)
     {
-        std::cout << "Hello, " << name << "!" << std::endl;
+        std::cout << num << " ";
     }
-    else
-    {
-        std::cout << "Hello, World!" << std::endl;
-    }
+    std::cout << std::endl;
 }
 
 int main()
 {
-    std::string name;
-    std::cout << "Enter your name: ";
-    std::getline(std::cin, name);
-    Greet(name);
-
+    std::vector<int> numbers = {1, 2, 3, 4, 5};
+    printVector(numbers);
     return 0;
 }
