@@ -25,6 +25,28 @@
 
 namespace rnoh {
 
+const std::unordered_map<facebook::react::Role, std::string> ROLE_BY_ROLE_TYPE =
+    {
+        {facebook::react::Role::Button, "button"},
+        {facebook::react::Role::Cell, "cell"},
+        {facebook::react::Role::Checkbox, "checkbox"},
+        {facebook::react::Role::Grid, "grid"},
+        {facebook::react::Role::Img, "img"},
+        {facebook::react::Role::List, "list"},
+        {facebook::react::Role::Listitem, "listItem"},
+        {facebook::react::Role::Marquee, "marquee"},
+        {facebook::react::Role::Meter, "meter"},
+        {facebook::react::Role::Option, "option"},
+        {facebook::react::Role::Progressbar, "progressBar"},
+        {facebook::react::Role::Radio, "radio"},
+        {facebook::react::Role::Row, "row"},
+        {facebook::react::Role::Scrollbar, "scrollbar"},
+        {facebook::react::Role::Searchbox, "searchBox"},
+        {facebook::react::Role::Slider, "slider"},
+        {facebook::react::Role::Switch, "switch"},
+        {facebook::react::Role::Table, "table"},
+};
+
 inline facebook::react::Rect transformRectAroundPoint(
     const facebook::react::Rect& rect,
     const facebook::react::Point& point,
@@ -348,7 +370,7 @@ class CppComponentInstance : public ComponentInstance,
     }
 
     if (props->role != old->role) {
-      localRoot.setAccessibilityRole(this->roleToString(props->role));
+      localRoot.setAccessibilityRole(this->roleTypeToRoleName(props->role));
     }
 
     if (props->accessibilityHint != old->accessibilityHint) {
@@ -388,47 +410,12 @@ class CppComponentInstance : public ComponentInstance,
     localRoot.setId(getIdFromProps(props));
   };
 
-  std::string roleToString(facebook::react::Role role) {
-    switch (role) {
-      case facebook::react::Role::Button:
-        return "button";
-      case facebook::react::Role::Cell:
-        return "cell";
-      case facebook::react::Role::Checkbox:
-        return "checkbox";
-      case facebook::react::Role::Grid:
-        return "grid";
-      case facebook::react::Role::Img:
-        return "img";
-      case facebook::react::Role::List:
-        return "list";
-      case facebook::react::Role::Listitem:
-        return "listItem";
-      case facebook::react::Role::Marquee:
-        return "marquee";
-      case facebook::react::Role::Meter:
-        return "meter";
-      case facebook::react::Role::Option:
-        return "option";
-      case facebook::react::Role::Progressbar:
-        return "progressBar";
-      case facebook::react::Role::Radio:
-        return "radio";
-      case facebook::react::Role::Row:
-        return "row";
-      case facebook::react::Role::Scrollbar:
-        return "scrollbar";
-      case facebook::react::Role::Searchbox:
-        return "searchBox";
-      case facebook::react::Role::Slider:
-        return "slider";
-      case facebook::react::Role::Switch:
-        return "switch";
-      case facebook::react::Role::Table:
-        return "table";
-      default:
-        return "Unknown";
+  std::string roleTypeToRoleName(facebook::react::Role role) {
+    auto it = ROLE_BY_ROLE_TYPE.find(role);
+    if (it != ROLE_BY_ROLE_TYPE.end()) {
+      return it->second;
     }
+    return "";
   }
 
   virtual void onStateChanged(SharedConcreteState const& /*state*/) {
