@@ -46,8 +46,7 @@ export function NavigationContainer({
             if (previousName && previousName !== newName) {
               const index = updated.indexOf(previousName);
               if (index !== -1) {
-                updated.splice(index, 1); // 移除旧的
-                updated.splice(index, 0, newName); // 在原位插入新的
+                updated.splice(index, 1, newName);
                 return updated;
               }
             }
@@ -84,7 +83,7 @@ export function Page({name, children}: {name: string; children: any}) {
   const {currentPageName, navigateTo, registerPageName, unregisterPageName} =
     useNavigation();
 
-  const prevNameRef = React.useRef(name); // 保存初始的 name
+  const prevNameRef = React.useRef<string | undefined>(undefined); // 保存初始的 name
 
   useEffect(() => {
     if (name !== 'INDEX') {
