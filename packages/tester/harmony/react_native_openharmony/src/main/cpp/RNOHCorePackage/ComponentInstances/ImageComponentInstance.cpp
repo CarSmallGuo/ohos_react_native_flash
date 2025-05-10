@@ -84,7 +84,7 @@ void ImageComponentInstance::test_001() {
 }
 
 // 测试缩进
-void ImageComponentInstance::test_002() {
+void ImageComponentInstance::test_002(int value1, int value2) {
   int a = 2;
   int b = 0;
 
@@ -106,6 +106,9 @@ void ImageComponentInstance::test_002() {
   // }
   
   LOG(INFO) << "123" << "abc" << "888";
+  int result = value1 + value2
+               + 3;
+
   std::cout << "hello, test_002()" << endl;
 }
 

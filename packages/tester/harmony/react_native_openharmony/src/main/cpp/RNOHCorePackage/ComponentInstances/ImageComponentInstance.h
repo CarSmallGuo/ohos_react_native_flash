@@ -62,7 +62,7 @@ class ImageComponentInstance
   // 测试
   ImageComponentInstance(Context context);
   void test_001();
-  void test_002();
+  void test_002(int value1, int value2);
   void bar();
   void foo2()
   
