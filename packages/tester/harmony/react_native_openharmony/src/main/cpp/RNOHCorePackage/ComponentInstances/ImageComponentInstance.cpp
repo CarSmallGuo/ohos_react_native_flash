@@ -93,6 +93,10 @@ void ImageComponentInstance::foo()
     cout << "Hello from foo()" << endl;
 }
 
+void ImageComponentInstance::foo2() { // 大括号不在新一行
+    cout << "Hello from foo()" << endl;
+}
+
 void ImageComponentInstance::bar() { cout << "Hello from bar()" << endl; } // 大括号同行
 
 void ImageComponentInstance::dispatchOrScheduleEvent(

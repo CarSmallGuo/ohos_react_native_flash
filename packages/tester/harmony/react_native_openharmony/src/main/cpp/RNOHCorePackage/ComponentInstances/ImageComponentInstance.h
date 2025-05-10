@@ -65,6 +65,7 @@ class ImageComponentInstance
   void test_002();
   void foo();
   void bar();
+  void foo2()
   
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
