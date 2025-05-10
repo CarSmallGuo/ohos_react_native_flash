@@ -86,12 +86,33 @@ void ImageComponentInstance::test_001() {
 // 测试缩进
 void ImageComponentInstance::test_002() {
   int a = 2;
+  int b = 0;
+
+  switch (a) {
+    case 0:
+      b = 0;
+      break;
+    case 1:
+      b = 11;
+      break;
+    case 2:
+      b = 22;
+      break;
+    case 3:
+      b = 33;
+      break;
+    default:
+      b = 100;
+  }
+  
+  std::cout << "hello, test_002()" << endl;
+
 }
 
-void ImageComponentInstance::foo() 
-{ // 大括号在新一行
-    cout << "Hello from foo()" << endl;
-}
+//void ImageComponentInstance::foo() 
+//{ // 大括号在新一行（我们不使用）
+//    cout << "Hello from foo()" << endl;
+//}
 
 void ImageComponentInstance::foo2() { // 大括号不在新一行
     cout << "Hello from foo()" << endl;
