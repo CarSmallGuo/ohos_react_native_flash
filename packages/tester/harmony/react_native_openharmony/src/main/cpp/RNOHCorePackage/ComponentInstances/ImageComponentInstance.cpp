@@ -105,6 +105,8 @@ void ImageComponentInstance::test_002(int value1, int value2) {
   //     b = 100;
   // }
   
+
+  // 测试：操作符在行首
   LOG(INFO) << "123" << "abc" << "888";
   int result = value1 + value2
                + 3;
@@ -113,7 +115,7 @@ void ImageComponentInstance::test_002(int value1, int value2) {
 }
 
 void ImageComponentInstance::foo2() { // 大括号不在新一行
-    cout << "Hello from foo()" << endl;
+  cout << "Hello from foo()" << endl;
 }
 
 void ImageComponentInstance::bar() { cout << "Hello from bar()" << endl; } // 大括号同行
