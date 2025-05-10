@@ -76,6 +76,15 @@ void ImageComponentInstance::onEventEmitterChanged(
   m_scheduledEvents.clear();
 }
 
+void ImageComponentInstance::test_001() {
+  // 测试test_001
+  int a = 1;
+}
+
+void ImageComponentInstance::test_002() {
+  int a = 2;
+}
+
 void ImageComponentInstance::dispatchOrScheduleEvent(
     EventType eventType,
     const ValueFactory& payloadFactory) {
