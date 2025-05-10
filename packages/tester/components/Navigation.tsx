@@ -15,7 +15,7 @@ const NavigationContext = React.createContext<
   | {
       currentPageName: string;
       navigateTo: (pageName: string) => void;
-      registerPageName: (pageName: string, previousName: string) => void;
+      registerPageName: (pageName: string, previousName?: string) => void;
       unregisterPageName: (pageName: string) => void;
       registeredPageNames: string[];
     }
