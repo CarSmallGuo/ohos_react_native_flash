@@ -91,7 +91,7 @@ export function Page({name, children}: {name: string; children: any}) {
       prevNameRef.current = name;
       registerPageName(name, previousName);
 
-      if (previousName !== name) {
+      if (previousName && previousName !== name) {
         unregisterPageName?.(previousName);
       }
     }
