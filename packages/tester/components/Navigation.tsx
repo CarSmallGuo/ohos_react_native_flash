@@ -83,7 +83,7 @@ export function Page({name, children}: {name: string; children: any}) {
   const {currentPageName, navigateTo, registerPageName, unregisterPageName} =
     useNavigation();
 
-  const prevNameRef = React.useRef<string | undefined>(undefined); // 保存初始的 name
+  const prevNameRef = React.useRef<string | undefined>(undefined); // 保存初始的name
 
   useEffect(() => {
     if (name !== 'INDEX') {
