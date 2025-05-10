@@ -33,10 +33,6 @@ ImageComponentInstance::ImageComponentInstance(Context context)
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
 }
-
-void ImageComponentInstance::printVector() {
-    int a = 10;
-}
 		
 void ImageComponentInstance::setSources(
     facebook::react::ImageSources const& sources) {
@@ -76,14 +72,28 @@ void ImageComponentInstance::onEventEmitterChanged(
   m_scheduledEvents.clear();
 }
 
+// 测试命名风格
+void ImageComponentInstance::printVector() {
+    int a = 10;
+}
+
+// 测试缩进
 void ImageComponentInstance::test_001() {
   // 测试test_001
   int a = 1;
 }
 
+// 测试缩进
 void ImageComponentInstance::test_002() {
   int a = 2;
 }
+
+void ImageComponentInstance::foo() 
+{ // 大括号在新一行
+    cout << "Hello from foo()" << endl;
+}
+
+void ImageComponentInstance::bar() { cout << "Hello from bar()" << endl; } // 大括号同行
 
 void ImageComponentInstance::dispatchOrScheduleEvent(
     EventType eventType,

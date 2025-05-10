@@ -59,9 +59,13 @@ class ImageComponentInstance
 
  public:
   void printVector();
+  // 测试
   ImageComponentInstance(Context context);
   void test_001();
   void test_002();
+  void foo();
+  void bar();
+  
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
   void onEventEmitterChanged(
