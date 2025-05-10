@@ -63,7 +63,6 @@ class ImageComponentInstance
   ImageComponentInstance(Context context);
   void test_001();
   void test_002();
-  //void foo();
   void bar();
   void foo2()
   
