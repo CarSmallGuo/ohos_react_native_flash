@@ -49,10 +49,10 @@ function deriveFullNpmPackageNameFromDirname(dirname) {
     const organizationNameMaybeAndPackageName = pathSegments.slice(
       nodeModulesIndex + 1
     );
-    if (organizationNameMaybeAndPackageName.length == 1) {
+    if (organizationNameMaybeAndPackageName.length === 1) {
       return organizationNameMaybeAndPackageName[0]; // packageName
     }
-    if (organizationNameMaybeAndPackageName.length == 2) {
+    if (organizationNameMaybeAndPackageName.length === 2) {
       return organizationNameMaybeAndPackageName.join('/');
     }
     return null;
