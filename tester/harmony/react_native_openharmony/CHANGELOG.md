@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.72.69
+## v0.72.70
 - chore: update to version 5.1.0.404(0.72.67),([5eab013d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5eab013da208461d9c1dff51a7bf7f90d8d7f0a9))
 
 ## v0.72.67
