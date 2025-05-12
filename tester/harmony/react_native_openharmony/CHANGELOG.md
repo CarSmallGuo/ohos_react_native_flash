@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.72.70
+- fix: When using the JSVM engine, exclude Hermes-related shared object files (.so).,([3ec2ca4c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3ec2ca4cf684c8b9406047583d2092d1b2d9c068))
+- chore: update to version 5.1.0.404(0.72.67),([5eab013d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5eab013da208461d9c1dff51a7bf7f90d8d7f0a9))
+
 ## v0.72.67
 - fix:crash when string pos out of range,([ebe50d68](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ebe50d68274f03f018c6fc080bc040db1253a7d9))
 - chore: update to version 5.1.0.403(0.72.66),([9ad2ac5a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9ad2ac5a26b9d34f0740be7283c977ab4cf02b98))
