@@ -7,7 +7,7 @@ export class ProjectDependency {
     private fs: FS,
     private packageRootPath: AbsolutePath,
     private projectRootPath: AbsolutePath
-  ) {}
+  ) { }
 
   getRootPath() {
     return this.packageRootPath;
@@ -17,7 +17,7 @@ export class ProjectDependency {
     return this.readPackageJSON().getCodegenConfigs();
   }
 
-  getHarFilePath(): AbsolutePath | null {
+  getHarFilePaths(): AbsolutePath[] | null {
     const packageHarmonyPath =
       this.packageRootPath.copyWithNewSegment('harmony');
     if (!this.fs.existsSync(packageHarmonyPath)) {
@@ -28,10 +28,10 @@ export class ProjectDependency {
       packageHarmonyPath,
       ['har']
     );
-    if (harFilePaths.length !== 1) {
+    if (harFilePaths.length === 0) {
       return null;
     }
-    return harFilePaths[0];
+    return harFilePaths;
   }
 
   readPackageJSON() {
@@ -44,7 +44,7 @@ export class ProjectDependency {
 }
 
 export class ProjectDependenciesManager {
-  constructor(private fs: FS, private projectRootPath: AbsolutePath) {}
+  constructor(private fs: FS, private projectRootPath: AbsolutePath) { }
 
   async forEachAsync(
     cb: (dependency: ProjectDependency) => Promise<void> | void
