@@ -43,6 +43,11 @@ class ArkUINodeDelegate {
 
 /**
  * @api
+ *
+ * rnoh::ArkUINode is the adaption layer between rnoh::ComponentInstance and
+ * the ArkUI_Node that ArkUI system component provides. This class exposes
+ * basic settings an ArkUI_Node supports, eg. setting orientation, alignment,
+ * opacity etc.
  */
 class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
@@ -65,15 +70,48 @@ class ArkUINode {
   };
   using Alignment = ArkUI_Alignment;
 
+  /**
+   * @brief Gets a pointer to the underlying ArkUI_Node that this
+   * rnoh::ArkUINode holds.
+   *
+   * @return ArkUI_NodeHandle
+   */
   ArkUI_NodeHandle getArkUINodeHandle();
   ArkUINode(ArkUI_NodeHandle nodeHandle);
 
   void setArkUINodeDelegate(ArkUINodeDelegate* arkUiNodeDelegate);
 
+  /**
+   * @brief Marks this ArkUINode dirty so it would go thru Layout, Measure and
+   * Render during the next ArkUi vsync
+   */
   void markDirty();
 
+  /**
+   * @brief Sets the role an ArkUINode takes in accessibility mode, like button,
+   * searchbox etc. See keys in NODE_TYPE_BY_ROLE_NAME for supported role names
+   *
+   * @param The accessibility role an ArkUINode should take
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setAccessibilityRole(std::string const& role);
+
+  /**
+   * @brief Set the AkrUINode's upperleft corner position relative to the parent
+   * node
+   *
+   * @param position This node's upperleft corner position relative to it's
+   * parent node
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setPosition(facebook::react::Point const& position);
+
+  /**
+   * @brief Sets the width and height of this ArkUINode
+   *
+   * @param size width and height
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setSize(facebook::react::Size const& size);
 
   /**
@@ -82,6 +120,7 @@ class ArkUINode {
    * Deprecated when preparing RNOH 0.77 for release.
    */
   void saveSize(int32_t width, int32_t height);
+
   /**
    * @deprecated Do not use it. This is a method specific to CustomNode and
    * CustomNode already has an equivalent method called getMeasuredWidth.
@@ -89,6 +128,7 @@ class ArkUINode {
    * release.
    */
   int32_t getSavedWidth();
+
   /**
    * @deprecated Do not use it. This is a method specific to CustomNode and
    * CustomNode already has an equivalent method called getMeasuredHeight.
@@ -97,27 +137,92 @@ class ArkUINode {
    */
   int32_t getSavedHeight();
 
+  /**
+   * @brief Set the layout rectangle of a an ArkUINode
+   *
+   * @param position relative to the outer border of its parent
+   * @param size includes border, padding and content
+   * @param pointScaleFactor Pixel density. Number of device pixels per
+   * density-independent pixel
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setLayoutRect(
       facebook::react::Point const& position,
       facebook::react::Size const& size,
       facebook::react::Float pointScaleFactor);
+
+  /**
+   * @brief Set the layout rectangle of a an ArkUINode
+   *
+   * @param layoutMetrics
+   * @return ArkUINode&
+   */
+  virtual ArkUINode& setLayoutRect(
+      facebook::react::LayoutMetrics const& layoutMetrics);
   virtual ArkUINode& setHitTestMode(ArkUI_HitTestMode hitTestMode);
   virtual ArkUINode& setHitTestMode(
       facebook::react::PointerEventsMode const& pointerEvents);
-  virtual ArkUINode& setLayoutRect(
-      facebook::react::LayoutMetrics const& layoutMetrics);
+
+  /**
+   * @brief Set the height of this node
+   *
+   * @param height
+   * @return * ArkUINode&
+   */
   virtual ArkUINode& setHeight(float height);
+
+  /**
+   * @brief Set the width of this node
+   *
+   * @param width
+   * @return * ArkUINode&
+   */
   virtual ArkUINode& setWidth(float width);
+
+  /**
+   * @brief Set the width of four borders of this node
+   *
+   * @param borderWidths
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setBorderWidth(
       facebook::react::BorderWidths const& borderWidths);
+
+  /**
+   * @brief Set the color of four borders of this node
+   *
+   * @param borderColors
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setBorderColor(
       facebook::react::BorderColors const& borderColors);
+
+  /**
+   * @brief Set the radius of four corners of this node
+   *
+   * @param borderRadius
+   * @return * ArkUINode&
+   */
   virtual ArkUINode& setBorderRadius(
       facebook::react::BorderRadii const& borderRadius);
   virtual ArkUINode& setBorderStyle(
       facebook::react::BorderStyles const& borderStyles);
+
+  /**
+   * @brief Set the background color of this node
+   *
+   * @param color
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setBackgroundColor(
       facebook::react::SharedColor const& color);
+
+  /**
+   * @brief Set the background color of this node
+   *
+   * @param color
+   * @return * ArkUINode&
+   */
   virtual ArkUINode& setBackgroundColor(uint32_t color);
   virtual ArkUINode& setTransform(
       facebook::react::Transform const& transform,
@@ -150,13 +255,47 @@ class ArkUINode {
   virtual ArkUINode& setAccessibilityMode(
       facebook::react::ImportantForAccessibility importance);
   virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
+
+  /**
+   * @brief odes that doesn't contain any text would be skipped by the screen
+   * reader. In this case the accessibility text would be read, helping
+   * inform the user what's being selected on the screen. For node that
+   * contains text, this property takes precedence.
+   *
+   * @param accessibilityLabel The text that would be read when this node is
+   * selected under accessibility mode.
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setAccessibilityText(
       std::string const& accessibilityLabel);
   virtual ArkUINode& setAccessibilityGroup(bool accessible);
   virtual ArkUINode& setId(std::string const& id);
   virtual std::string getId() const;
+
+  /**
+   * @brief Set the opacity of a node, 0 means fully transparent, 1 means fully
+   * opaque
+   *
+   * @param opacity
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setOpacity(facebook::react::Float opacity);
+
+  /**
+   * @brief Whether the node should be clipped based on parent componenet bounds
+   *
+   * @param clip
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setClip(bool clip);
+
+  /**
+   * @brief Sets the alignment mode of this node. See ArkUI_Alignment for all
+   * supported alignment modes
+   *
+   * @param alignment
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setAlignment(Alignment alignment);
   virtual ArkUINode& setTranslateTransition(
       float translateX,
@@ -166,28 +305,79 @@ class ArkUINode {
   virtual ArkUINode& setOpacityTransition(int32_t animationDurationMillis);
   virtual ArkUINode& resetOpacityTransition();
   virtual ArkUINode& setOffset(float x, float y);
+
+  /**
+   * @brief Sets if the node can be interacted with by the user
+   *
+   * @param enabled
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setEnabled(bool enabled);
   virtual ArkUINode& setFocusStatus(int32_t focus);
   virtual ArkUINode&
   setMargin(float left, float top, float right, float bottom);
   virtual ArkUINode&
   setPadding(float left, float top, float right, float bottom);
+  /**
+   * @brief Sets if the node should be visible or if the node should be skipped
+   * in the layout process
+   *
+   * @param visibility
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setVisibility(ArkUI_Visibility visibility);
+
+  /**
+   * @brief Set the stacking order of a node, larger zIndex puts the node to the
+   * front
+   *
+   * @param index largest is at the front
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setZIndex(float index);
   virtual ArkUINode& setRenderGroup(bool renderOffscreen);
+  /**
+   * @brief Sets if the node should use left to right, right to left or use the
+   * default direction on the main axis
+   *
+   * @param direction ArkUI_Direction
+   * @return ArkUINode&
+   */
   virtual ArkUINode& setDirection(ArkUI_Direction direction);
 
   virtual ArkUINode& resetAccessibilityText();
 
   virtual ArkUI_IntOffset getLayoutPosition();
 
-  // method for handling node events with ArkUI_NodeComponentEvent payload
-  // type
+  /**
+   * @brief Method for processing node events with ArkUI_NodeComponentEvent
+   * type
+   *
+   * @param eventType Type of the event, all events that are marked
+   * ArkUI_NodeComponentEvent in ArkUI_NodeEventType will be processed by this
+   * method
+   * @param eventArgs
+   */
   virtual void onNodeEvent(ArkUI_NodeEventType eventType, EventArgs& eventArgs);
-  // method for handling node events with ArkUI_StringAsyncEvent payload type
+
+  /**
+   * @brief Method for processing node events with ArkUI_StringAsyncEvent type
+   *
+   * @param eventType Type of the event, all events that are marked
+   * ArkUI_StringAsyncEvent in ArkUI_NodeEventType will be processed by this
+   * method
+   * @param eventString
+   */
   virtual void onNodeEvent(
       ArkUI_NodeEventType eventType,
       std::string_view eventString);
+
+  /**
+   * @brief Sends touch event conditionally to the underlying ArkUI_Node based
+   * on whether this node or it's subtree can handle touch event
+   *
+   * @param event
+   */
   virtual void onTouchIntercept(const ArkUI_UIInputEvent* event);
 
   virtual ~ArkUINode() noexcept;
