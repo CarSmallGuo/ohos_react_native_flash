@@ -1,6 +1,7 @@
 # Changelog
 
 ## 5.1.0.404SP1
+- chore: update to version 5.1.0.404SP1(0.72.70),([5e99c5ee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5e99c5ee95cdef678d9c27f3b4201c2a149b2f01))
 - fix: When using the JSVM engine, exclude Hermes-related shared object files (.so).,([3ec2ca4c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3ec2ca4cf684c8b9406047583d2092d1b2d9c068))
 - chore: update to version 5.1.0.404(0.72.67),([5eab013d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5eab013da208461d9c1dff51a7bf7f90d8d7f0a9))
 
