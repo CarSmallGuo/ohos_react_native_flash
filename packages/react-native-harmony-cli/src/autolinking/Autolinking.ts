@@ -149,7 +149,7 @@ export class Autolinking {
     await new ProjectDependenciesManager(this.fs, projectRootPath).forEachAsync(
       (dependency) => {
         const harFilePaths = dependency.getHarFilePaths();
-        if (!harFilePaths) {
+        if (harFilePaths.length === 0) {
           return;
         }
         nodeModuleHarPaths.push(...harFilePaths);

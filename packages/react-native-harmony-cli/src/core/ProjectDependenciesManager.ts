@@ -17,20 +17,17 @@ export class ProjectDependency {
     return this.readPackageJSON().getCodegenConfigs();
   }
 
-  getHarFilePaths(): AbsolutePath[] | null {
+  getHarFilePaths(): AbsolutePath[] {
     const packageHarmonyPath =
       this.packageRootPath.copyWithNewSegment('harmony');
     if (!this.fs.existsSync(packageHarmonyPath)) {
-      return null;
+      return [];
     }
 
     const harFilePaths = this.fs.findFilePathsWithExtensions(
       packageHarmonyPath,
       ['har']
     );
-    if (harFilePaths.length === 0) {
-      return null;
-    }
     return harFilePaths;
   }
 
