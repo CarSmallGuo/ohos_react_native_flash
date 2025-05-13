@@ -515,6 +515,5 @@ it('not delete packages with two hars', async () => {
   const output = await runAutolinking();
 
   const ohPackageContent = memFS.readTextSync(output.ohPackagePath);
-  console.log(ohPackageContent);
   expect(ohPackageContent).toContain('@rnoh/multiple-har');
 });
