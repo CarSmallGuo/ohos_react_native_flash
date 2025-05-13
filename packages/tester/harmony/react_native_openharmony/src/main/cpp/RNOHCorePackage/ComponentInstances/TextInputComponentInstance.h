@@ -30,6 +30,7 @@ class TextInputComponentInstance
 
   static std::string getTextContentFromState(SharedConcreteState const& state);
   facebook::react::TextInputEventEmitter::Metrics getTextInputMetrics();
+  facebook::react::TextInputEventEmitter::OnChangeMetrics getOnChangeMetrics();
   facebook::react::Size getOnContentSizeChangeMetrics();
 
   bool m_secureInput{false};

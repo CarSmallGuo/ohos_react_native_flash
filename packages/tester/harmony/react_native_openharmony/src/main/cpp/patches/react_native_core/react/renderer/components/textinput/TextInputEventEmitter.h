@@ -33,10 +33,15 @@ class TextInputEventEmitter : public ViewEventEmitter {
     std::string text;
     int eventCount;
   };
+  
+  struct OnChangeMetrics {
+    std::string text;
+    int eventCount;
+  }; 
 
   void onFocus(const Metrics& textInputMetrics) const;
   void onBlur(const Metrics& textInputMetrics) const;
-  void onChange(const Metrics& textInputMetrics) const;
+  void onChange(const OnChangeMetrics& onChangeMetrics) const;
   void onContentSizeChange(const Metrics& textInputMetrics) const;
   void onSelectionChange(const Metrics& textInputMetrics) const;
   void onEndEditing(const Metrics& textInputMetrics) const;
