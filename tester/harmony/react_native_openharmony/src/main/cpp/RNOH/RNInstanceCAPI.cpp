@@ -533,19 +533,19 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload){
   if(payload.isNull()){
     return;
   }
-  folly::dynamic screenPhysicalPixels = payload["screenPhysicalPixels"];
-  if(screenPhysicalPixels.isNull() || !screenPhysicalPixels["densityDpi"].isDouble()){
+  folly::dynamic windowPhysicalPixels = payload["windowPhysicalPixels"];
+  if(windowPhysicalPixels.isNull() || !windowPhysicalPixels["densityDpi"].isDouble()){
     return;
   }
-  float densityDpi = screenPhysicalPixels["densityDpi"].asDouble();
+  float densityDpi = windowPhysicalPixels["densityDpi"].asDouble();
   if(densityDpi == m_densityDpi){
     return;
   }
   m_densityDpi = densityDpi;
-  if(screenPhysicalPixels["scale"].isDouble() &&
-    screenPhysicalPixels["fontScale"].isDouble()){
-    float scale = screenPhysicalPixels["scale"].asDouble();
-    float fontScale = screenPhysicalPixels["fontScale"].asDouble();
+  if(windowPhysicalPixels["scale"].isDouble() &&
+    windowPhysicalPixels["fontScale"].isDouble()){
+    float scale = windowPhysicalPixels["scale"].asDouble();
+    float fontScale = windowPhysicalPixels["fontScale"].asDouble();
     auto halfLeading = ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
     auto textMeasurer = m_contextContainer->
        at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate");
