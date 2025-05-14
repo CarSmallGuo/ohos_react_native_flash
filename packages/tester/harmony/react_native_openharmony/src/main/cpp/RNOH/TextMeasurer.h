@@ -9,6 +9,7 @@
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 #include <mutex>
+#include <codecvt>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -129,6 +130,11 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::TextLayoutContext& layoutContext,
       facebook::react::LayoutConstraints layoutConstraints) override;
 
+  facebook::react::LinesMeasurements measureLines(
+      const facebook::react::AttributedStringBox& attributedStringBox,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::Size& size) override;
+      
   TextStorage::Shared createTextStorage(
       facebook::react::AttributedString attributedString,
       facebook::react::ParagraphAttributes paragraphAttributes,
