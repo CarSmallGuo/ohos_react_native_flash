@@ -140,7 +140,7 @@ class ComponentInstance
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
-  virtual void setLayout(facebook::react::LayoutMetrics layoutMetrics){};
+  virtual void setLayout(const facebook::react::LayoutMetrics& layoutMetrics){};
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)

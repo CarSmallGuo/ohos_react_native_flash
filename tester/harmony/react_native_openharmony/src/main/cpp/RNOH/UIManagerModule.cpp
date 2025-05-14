@@ -14,9 +14,9 @@ using namespace facebook;
 UIManagerModule::UIManagerModule(
     TurboModule::Context context,
     std::string name,
-    const ComponentJSIBinderByString&& componentJSIBinderByName)
+    ComponentJSIBinderByString&& componentJSIBinderByName)
     : TurboModule(context, name),
-      m_componentJSIBinderByName(componentJSIBinderByName) {
+      m_componentJSIBinderByName(std::move(componentJSIBinderByName)) {
   MethodMetadata getConstantsMetadata = {
       .argCount = 0, .invoker = getConstants};
 

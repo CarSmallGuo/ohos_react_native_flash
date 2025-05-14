@@ -24,7 +24,7 @@ AttributedStringBox TextInputShadowNode::attributedStringBoxToMeasure(
       getState() && getState()->getRevision() != State::initialRevisionValue;
 
   if (hasMeaningfulState) {
-    auto attributedStringBox = getStateData().attributedStringBox;
+    const auto& attributedStringBox = getStateData().attributedStringBox;
     if (attributedStringBox.getMode() ==
             AttributedStringBox::Mode::OpaquePointer ||
         !attributedStringBox.getValue().isEmpty()) {

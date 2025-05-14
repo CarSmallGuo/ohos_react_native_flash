@@ -52,7 +52,7 @@ class ScrollViewComponentInstance
     std::optional<std::string> overScrollMode;
     std::optional<bool> nestedScrollEnabled;
     std::optional<uint32_t> endFillColor;
-    static ScrollViewRawProps getFromDynamic(folly::dynamic value);
+    static ScrollViewRawProps getFromDynamic(const folly::dynamic& value);
   };
   ScrollViewRawProps m_rawProps;
 
@@ -72,7 +72,7 @@ class ScrollViewComponentInstance
       const std::vector<facebook::react::Float>& snapToOffsets,
       facebook::react::Float snapToInterval,
       facebook::react::ScrollViewSnapToAlignment snapToAlignment);
-  bool scrollMovedBySignificantOffset(facebook::react::Point newOffset);
+  bool scrollMovedBySignificantOffset(const facebook::react::Point& newOffset);
   folly::dynamic getScrollEventPayload(
       facebook::react::ScrollViewMetrics const& scrollViewMetrics);
 
@@ -100,7 +100,7 @@ class ScrollViewComponentInstance
   void onChildRemoved(
       ComponentInstance::Shared const& childComponentInstance) override;
 
-  void setLayout(facebook::react::LayoutMetrics layoutMetrics) override;
+  void setLayout(const facebook::react::LayoutMetrics& layoutMetrics) override;
 
   void onStateChanged(SharedConcreteState const& state) override;
   void onPropsChanged(SharedConcreteProps const& props) override;
@@ -132,10 +132,10 @@ class ScrollViewComponentInstance
   void onNativeResponderBlockChange(bool isBlocked) override;
 
  private:
-  void updateStateWithContentOffset(facebook::react::Point contentOffset);
-  void updateOffsetAfterChildChange(facebook::react::Point offset);
+  void updateStateWithContentOffset(const facebook::react::Point& contentOffset);
+  void updateOffsetAfterChildChange(const facebook::react::Point& offset);
   bool isContentSmallerThanContainer();
-  bool isAtEnd(facebook::react::Point currentOffset);
+  bool isAtEnd(const facebook::react::Point& currentOffset);
   /**
    * When the `onEndReachedThreshold` of VirtualizedList is set to 0,
    * due to the rebound effect of the Scroll component, 
@@ -143,7 +143,7 @@ class ScrollViewComponentInstance
    * causing `onEndReached` to not be triggered.
    * So when `isCloseToTargetOffset` returns true, you need to actively emit the `onScroll` event.
    */
-  bool isCloseToTargetOffset(facebook::react::Point currentOffset);
+  bool isCloseToTargetOffset(const facebook::react::Point& currentOffset);
   void onContentSizeChanged();
   facebook::react::Float adjustOffsetToRTL(facebook::react::Float x) const;
   facebook::react::Point getScrollOffset() const;

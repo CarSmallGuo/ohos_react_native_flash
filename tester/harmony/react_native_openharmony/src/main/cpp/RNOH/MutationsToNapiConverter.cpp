@@ -73,7 +73,7 @@ void rnoh::MutationsToNapiConverter::updateState(
 
 napi_value MutationsToNapiConverter::convertShadowView(
     napi_env env,
-    react::ShadowView const shadowView) const {
+    react::ShadowView const& shadowView) const {
   ArkJS arkJs(env);
   auto descriptorBuilder = arkJs.createObjectBuilder();
   if (m_componentNapiBinderByName.count(shadowView.componentName) > 0) {

@@ -166,7 +166,7 @@ void RNInstanceArkTS::startSurface(
     float pixelRatio,
     bool isRTL,
     folly::dynamic&& initialProps) {
-  taskExecutor->runTask(TaskThread::JS, [=] {
+  taskExecutor->runTask(TaskThread::JS, [=, initialProps = std::move(initialProps)] {
     try {
       auto it = surfaceHandlers.find(surfaceId);
       if (it == surfaceHandlers.end()) {
@@ -199,7 +199,7 @@ void RNInstanceArkTS::startSurface(
 void rnoh::RNInstanceArkTS::setSurfaceProps(
     facebook::react::Tag surfaceId,
     folly::dynamic&& props) {
-  taskExecutor->runTask(TaskThread::JS, [=] {
+  taskExecutor->runTask(TaskThread::JS, [=, props = std::move(props)] {
     auto it = surfaceHandlers.find(surfaceId);
     if (it == surfaceHandlers.end()) {
       LOG(ERROR) << "setSurfaceProps: No surface with id " << surfaceId;

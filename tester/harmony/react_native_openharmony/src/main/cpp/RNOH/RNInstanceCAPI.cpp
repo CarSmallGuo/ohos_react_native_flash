@@ -533,7 +533,7 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload){
   if(payload.isNull()){
     return;
   }
-  folly::dynamic screenPhysicalPixels = payload["screenPhysicalPixels"];
+  const folly::dynamic& screenPhysicalPixels = payload["screenPhysicalPixels"];
   if(screenPhysicalPixels.isNull() || !screenPhysicalPixels["densityDpi"].isDouble()){
     return;
   }

@@ -126,7 +126,7 @@ jsi::Value startAnimatingNode(
     return facebook::jsi::Value::undefined();
   }
   auto callback = std::make_shared<jsi::Function>(
-      std::move(args[3].getObject(rt).getFunction(rt)));
+      args[3].getObject(rt).getFunction(rt));
   auto endCallback = [&rt, callback = std::move(callback)](bool finished) {
     auto result = jsi::Object(rt);
     result.setProperty(rt, "finished", jsi::Value(finished));
@@ -561,7 +561,7 @@ void NativeAnimatedTurboModule::initializeEventListener() {
 void NativeAnimatedTurboModule::handleComponentEvent(
     facebook::react::Tag tag,
     std::string const& eventName,
-    folly::dynamic payload) {
+    folly::dynamic const& payload) {
   auto lock = acquireLock();
   auto propUpdates =
       m_animatedNodesManager.handleEvent(tag, eventName, payload);

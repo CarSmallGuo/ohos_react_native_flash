@@ -82,7 +82,7 @@ void RNInstanceInternal::loadScriptFromRawFile(std::string const rawFileUrl,
 
 void RNInstanceInternal::loadScript(
     std::unique_ptr<react::JSBigString const> jsBundle,
-    std::string const sourceURL,
+    std::string sourceURL,
     std::function<void(const std::string)> onFinish)
 {
     if (m_bundlePath.empty()) {

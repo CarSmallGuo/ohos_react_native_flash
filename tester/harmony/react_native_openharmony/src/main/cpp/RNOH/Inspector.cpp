@@ -118,7 +118,7 @@ static napi_value getPages(napi_env env, napi_callback_info info) {
   auto pages = ::facebook::react::getInspectorInstance().getPages();
   std::vector<napi_value> pageObjects(pages.size());
   for (size_t i = 0; i < pages.size(); i++) {
-    auto page = pages[i];
+    const auto& page = pages[i];
     auto pageObject = arkJs.createObjectBuilder()
                           .addProperty("id", arkJs.createDouble(page.id))
                           .addProperty("title", arkJs.createString(page.title))

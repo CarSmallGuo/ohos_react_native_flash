@@ -25,7 +25,7 @@ class Result {
   friend Result<T> Err(const std::exception_ptr& ex);
 
   Result(std::optional<TOK> okValue, std::exception_ptr error)
-      : m_ok(std::move(okValue)), m_error(std::move(error)) {}
+      : m_ok(std::move(okValue)), m_error(error) {}
 
  public:
   TOK unwrap() const {

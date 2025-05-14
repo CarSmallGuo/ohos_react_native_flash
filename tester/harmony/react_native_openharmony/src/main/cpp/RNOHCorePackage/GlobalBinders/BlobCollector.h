@@ -17,7 +17,7 @@ class BlobCollector : public facebook::jsi::HostObject {
  public:
   BlobCollector(
     std::weak_ptr<BlobTurboModule> weakBlobTurboModule,
-    const std::string& blobId);
+    std::string& blobId);
   ~BlobCollector();
 
   static void install(

@@ -54,7 +54,7 @@ void TurboModuleProvider::installJSBindings(
         return turboModule;
       };
   runtimeExecutor([turboModuleProvider = std::move(turboModuleProvider)](
-                      facebook::jsi::Runtime& runtime) {
+                      facebook::jsi::Runtime& runtime) mutable {
     react::TurboModuleBinding::install(
         runtime,
         react::TurboModuleBindingMode::HostObject,

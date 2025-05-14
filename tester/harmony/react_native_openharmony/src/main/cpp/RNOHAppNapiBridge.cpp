@@ -219,7 +219,7 @@ static napi_value onCreateRNInstance(
     auto shouldEnableDebugger = arkJs.getBoolean(args[6]);
     auto shouldEnableBackgroundExecutor = arkJs.getBoolean(args[7]);
     auto featureFlagRegistry = std::make_shared<FeatureFlagRegistry>();
-    for (auto featureFlagNameAndStatus : arkJs.getObjectProperties(args[8])) {
+    for (const auto& featureFlagNameAndStatus : arkJs.getObjectProperties(args[8])) {
       featureFlagRegistry->setFeatureFlagStatus(
           arkJs.getString(featureFlagNameAndStatus.first),
           arkJs.getBoolean(featureFlagNameAndStatus.second));
@@ -608,7 +608,7 @@ static napi_value onMemoryLevel(napi_env env, napi_callback_info info) {
     auto args = arkJs.getCallbackArgs(info, 1);
     auto memoryLevel = arkJs.getDouble(args[0]);
     auto lock = std::unique_lock<std::mutex>(RN_INSTANCE_BY_ID_MTX);
-    auto instances = RN_INSTANCE_BY_ID;
+    const auto& instances = RN_INSTANCE_BY_ID;
     lock.unlock();
     for (auto& [id, instance] : instances) {
       if (instance != nullptr) {
@@ -664,7 +664,7 @@ static napi_value onArkTSMessage(napi_env env, napi_callback_info info) {
     auto messageName = arkJs.getString(args[0]);
     auto wrappedPayload = arkJs.getDynamic(args[1]);
     auto rnInstanceId = wrappedPayload["rnInstanceId"].getDouble();
-    auto messagePayload = wrappedPayload["payload"];
+    const auto& messagePayload = wrappedPayload["payload"];
     auto rnInstance = maybeGetInstanceById(rnInstanceId);
     if (!rnInstance) {
       return arkJs.getUndefined();

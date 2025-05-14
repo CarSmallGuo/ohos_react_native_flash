@@ -41,7 +41,7 @@ class TurboModuleFactory {
       std::unordered_map<TaskThread, ArkTSTurboModuleEnvironment>
           arkTSTurboModuleEnvironmentByTaskThread,
       FeatureFlagRegistry::Shared featureFlagRegistry,
-      const ComponentJSIBinderByString&&,
+      ComponentJSIBinderByString&&,
       TaskExecutor::Shared,
       std::vector<std::shared_ptr<TurboModuleFactoryDelegate>>,
       std::shared_ptr<ArkTSMessageHub> arkTSMessageHub);
@@ -65,22 +65,22 @@ class TurboModuleFactory {
       napi_ref turboModuleProviderRef) const;
 
   SharedTurboModule delegateCreatingTurboModule(
-      Context ctx,
+      const Context& ctx,
       const std::string& name) const;
 
   napi_ref maybeGetArkTsTurboModuleInstanceRef(
       const std::string& name,
       TaskThread thread,
-      ArkTSTurboModuleEnvironment arkTSTurboModuleEnv) const;
+      const ArkTSTurboModuleEnvironment& arkTSTurboModuleEnv) const;
 
   ArkTSTurboModuleEnvironment getArkTSTurboModuleEnvironmentByTaskThread(
       TaskThread taskThread) const;
 
   virtual SharedTurboModule handleUnregisteredModuleRequest(
-      Context ctx,
+      const Context& ctx,
       const std::string& name) const;
 
-  const ComponentJSIBinderByString m_componentBinderByString;
+  ComponentJSIBinderByString m_componentBinderByString;
   std::unordered_map<TaskThread, ArkTSTurboModuleEnvironment>
       m_arkTSTurboModuleEnvironmentByTaskThread;
   TaskExecutor::Shared m_taskExecutor;
