@@ -1,5 +1,42 @@
 # Changelog
 
+## 6.0.0.202
+- chore: update to version 6.0.0.202(0.72.69),([e8f4cf86](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e8f4cf86e0472de72e3f258b6a9b3080d1047ee1))
+- fix: missing re-layout typography with 0 offset when adjustsFontSizeToFit is on,([875855a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/875855a4a3bacc8be9448969102f5c52d96010ee))
+- fix：Fix triggering clicks when performing gestures in a ScrollView,([67cda84a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67cda84a6322fb09fdca52360683d2953d353ba8))
+- fix: Initialize m_content to accurately calculate the cursor position.,([afb02e06](https://gitcode.com/openharmony-sig/ohos_react_native/commit/afb02e0657841431874dab14eda32823fd561e54))
+- fix: compile fail due to Metro refactor out bundleType from BundleOptions,([7635292e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7635292e7455e71550bce8567c84ddd13fbff852))
+- chore: Update the version introduction in the README,([8b2d3d4b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8b2d3d4bdd4efe44cace46242d0ad530f983f527))
+- chore: update to version 6.0.0.201(0.72.68),([a6d2927b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a6d2927b980862d6c67db8d355ca098caf3572e6))
+- Co-authored-by: zheng-jun-feng<949815885@qq.com>,([cede69d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cede69d3c143690c650396f3b7da7cdada270274))
+- feat: supports adjusting the spacing between characters of TextInput by letterspacing,([37796d18](https://gitcode.com/openharmony-sig/ohos_react_native/commit/37796d182fc549e033d0748017e152cd01c1cc92))
+- chore: update to version 5.1.0.404(0.72.67),([5eab013d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5eab013da208461d9c1dff51a7bf7f90d8d7f0a9))
+
+## 5.1.0.404
+- fix:crash when string pos out of range,([ebe50d68](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ebe50d68274f03f018c6fc080bc040db1253a7d9))
+- Add instructions for version 5.1.0.404 of React native Harmony,([3c91537b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3c91537bfbfe7655c7364cd9182442ea477fefac))
+- chore: update to version 5.1.0.403(0.72.66),([9ad2ac5a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9ad2ac5a26b9d34f0740be7283c977ab4cf02b98))
+
+## 5.1.0.403
+- fix: crash when loading the bundle located under the HSP,([de132df4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/de132df4a94f3761bd025e0d6aa7556e54ff26c7))
+- Codegen:Codegen自动生成的胶水代码会覆盖本地实现的胶水代码,([0020ef1e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0020ef1e20b30e7ee6c82e69bd6bba3dd05225f7))
+- chore: update to version 5.1.0.403(0.72.66),([51d64922](https://gitcode.com/openharmony-sig/ohos_react_native/commit/51d64922b658f9353457f73bc476de6a85e38568))
+- Add instructions for version 5.1.0.403 of React native Harmony,([3c04ad3c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3c04ad3c5f98e4712aa7246cd4d02349785584bf))
+- chore: update to version 5.1.0.403(0.72.66),([f39abb8e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f39abb8eb903fe1d33506cc6858194d4a65a698a))
+- fix: incorrect press recognition && TextInput gains focus when it should not,([aad479f3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aad479f39f920142f2e40cd536c76926dcc2c934))
+- Modify the parameters of calling RN side methods on native components,([e3973354](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e39733544e7bdb0f3149bb51e4f06e0cc2c50478))
+- chore: update to version 5.1.0.402(0.72.65),([ee3e03eb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ee3e03eb5e25c6bf590983e2656854fe2b4a5a10))
+
+## 5.1.0.402
+- fix: When shadowOpacity is greater than 1, the shadow effect is not rendered.,([64abbcc7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64abbcc76c446cd7d73c62a320246be4c83468ad))
+- fix:Allow RNSurface to adapt to content or parent,([b970eb1a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b970eb1ad4828bb1855ae84266cad77f6f996502))
+- Add instructions for version 5.1.0.402 of React native Harmony,([d2a4a0b5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d2a4a0b584f8be52dd0f9d3f071955f3c7c98dbc))
+- Add instructions for version 5.1.0.307 of React native Harmony,([1284ee94](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1284ee943f8b245fc7020ac49296998ea74d817a))
+- revert url encode,([6efd70cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6efd70cff8379a1ceecbfc26c6e696f03f2ea861))
+- docx: 在FAQ里补充原生滚动阻止透传至RN组件点击事件的相关内容,([539fa3e3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539fa3e3c0b751a9990bcf534758244f3f0f5b57))
+- Synchronize the Chinese and English readme content in the RN root directory,([63275293](https://gitcode.com/openharmony-sig/ohos_react_native/commit/63275293664fa9df7f098b3e2997df2bd77e3896))
+- chore: update to version 5.1.0.401(0.72.64),([aa734606](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aa734606c837ca55e5be03a479faf0200081e4f8))
+
 ## 5.1.0.401
 - fix: url encode check cannot cover encodeURIComponent type,([4276dacd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4276dacd892830a2706e9b54e6e75bc262b0bd5b))
 - Add instructions for version 5.1.0.401 of React native Harmony,([1667dc10](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1667dc107ad79eabc544b2e5aa5e552a3030fdcd))

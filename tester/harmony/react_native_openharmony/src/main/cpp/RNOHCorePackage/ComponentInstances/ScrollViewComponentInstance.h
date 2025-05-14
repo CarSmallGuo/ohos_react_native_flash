@@ -134,7 +134,7 @@ class ScrollViewComponentInstance
  private:
   void updateStateWithContentOffset(const facebook::react::Point& contentOffset);
   void updateOffsetAfterChildChange(const facebook::react::Point& offset);
-  bool isContentSmallerThanContainer();
+  bool isContentSmallerThanContainer(const SharedConcreteProps& props);
   bool isAtEnd(const facebook::react::Point& currentOffset);
   /**
    * When the `onEndReachedThreshold` of VirtualizedList is set to 0,
