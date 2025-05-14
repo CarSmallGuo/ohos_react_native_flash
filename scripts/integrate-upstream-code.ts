@@ -4,15 +4,28 @@ import { execSync } from 'child_process';
 import { unlinkSync } from 'fs';
 
 const repoRootPath = pathUtils.resolve(__dirname, '..');
+
 const rnohPkgRootPath = pathUtils.join(
   repoRootPath,
   'packages',
   'react-native-harmony'
 );
-const reactNativePkgRootPath = pathUtils.join(
+
+const reactNativeCorePath = pathUtils.join(
   repoRootPath,
   'packages',
-  'react-native-core',
+  'react-native-core'
+)
+
+const reactNativeCorePathPath = pathUtils.join(
+  repoRootPath,
+  'packages',
+  'patch',
+  'rnc.patch'
+)
+
+const reactNativePkgRootPath = pathUtils.join(
+  reactNativeCorePath,
   'packages',
   'react-native'
 );
@@ -36,11 +49,27 @@ const reactCommonDestPath = pathUtils.join(
   'ReactCommon'
 );
 
+applyPatch(reactNativeCorePath, reactNativeCorePathPath);
+process.exit(0);
 syncJS('delegates');
 syncJS('Libraries');
 syncJS('src');
 syncJS('types');
 syncCpp();
+
+function applyPatch(submoduleAbsolutePath: string, patchFilePath: string) {
+  console.log(submoduleAbsolutePath);
+  // Reset and clean the working directory
+  execSync("git reset --hard HEAD && git clean -dfx", {
+    cwd: submoduleAbsolutePath,
+  });
+  
+  // Apply the patch
+  execSync(`git apply "${patchFilePath}"`, {
+    cwd: submoduleAbsolutePath,
+  });
+  console.log(`Applied patch: ${patchFilePath}`);
+}
 
 function syncJS(pathRelativeToRNRoot: string) {
   const destPath = pathUtils.join(rnohPkgRootPath, pathRelativeToRNRoot);
