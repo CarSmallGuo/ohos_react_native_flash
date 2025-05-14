@@ -14,7 +14,7 @@
     "_recreate-hvigor-plugin": "cd ../react-native-harmony-hvigor-plugin && npm i && npm run deploy && cd ../tester",
     "bundle:dev": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev --minify=false --hermesc-dir ../../node_modules/react-native/sdks/hermesc",
     "bundle:hermes": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../node_modules/react-native/sdks/hermesc",
-    "bundle:any": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev=false --minify=true",
+    "bundle": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev=false --minify=true",
     "format:js": "prettier App.tsx ./benchmarks ./components ./examples ./tests -w",
     "test:e2e": "clear && kill-port 8082 && hdc rport tcp:8082 tcp:8082 && npm start -- --port 8082 > /dev/null & npm run harmony && npm run _build:test-e2e && npm run _install:test-e2e && npm run _open:test-e2e && kill-port 8082 && echo \"\\033[1;42mE2E: PASS\\033[0m\" || (kill-port 8082 && echo \"\\033[1;41mE2E: FAIL\\033[0m\" && exit 1)",
     "_build:test-e2e": "cd ./harmony && $DEVECO_SDK_HOME/../tools/node/bin/node $DEVECO_SDK_HOME/../tools/hvigor/bin/hvigorw.js --mode module -p module=entry@ohosTest -p isOhosTest=true -p buildMode=test assembleHap --analyze=normal --parallel --incremental --daemon && cd ..",
