@@ -51,7 +51,7 @@ TextMeasurement TextMeasurer::measure(
       }
         const auto& typography = measureInfo.value()->typography;
         auto height = typography.getHeight();
-        auto longestLineWidth = typography.getLongestLineWidth();
+        auto longestLineWidth = typography.getMaxWidth();
         auto attachments = typography.getAttachments();
         return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     }
@@ -64,7 +64,7 @@ TextMeasurement TextMeasurer::measure(
       auto typographyBuilder = std::move(measureRes.first);
       auto typography = std::move(measureRes.second);
       auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
+      auto longestLineWidth = typography.getMaxWidth();
       auto attachments = typography.getAttachments();
       if (!attributedString.getFragments().empty()) {
         std::string key = std::to_string(m_rnInstanceId) + "_" + 
@@ -78,7 +78,7 @@ TextMeasurement TextMeasurer::measure(
       auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
       auto typography = typographyBuilder.build();
       auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
+      auto longestLineWidth = typography.getMaxWidth();
       auto attachments = typography.getAttachments();
       if (!attributedString.getFragments().empty()) {
         std::string key = std::to_string(m_rnInstanceId) + "_" + 
