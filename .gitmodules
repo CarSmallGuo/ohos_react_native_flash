@@ -1,7 +1,6 @@
 [submodule "packages/react-native-core"]
-path = packages/react-native-core
-url = https://gl.swmansion.com/rnoh/react-native-core.git
-branch = react-native-core/v0.77.1
+	path = packages/react-native-core
+	url = https://github.com/facebook/react-native.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/boost"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/boost
 	url = https://github.com/boostorg/boost.git
