@@ -8,6 +8,7 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <codecvt>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -46,6 +47,11 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
       facebook::react::LayoutConstraints layoutConstraints) override;
+
+  facebook::react::LinesMeasurements measureLines(
+      const facebook::react::AttributedStringBox& attributedStringBox,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::Size& size) override;
 
   TextStorage createTextStorage(
       facebook::react::AttributedString attributedString,
