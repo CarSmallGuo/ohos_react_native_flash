@@ -2,18 +2,18 @@ const {
   setRuntimeConfigProvider,
 } = require('../NativeComponent/NativeComponentRegistry');
 
-setRuntimeConfigProvider((viewConfigName) => {
+setRuntimeConfigProvider((_viewConfigName) => {
   return {
     /**
      * A ViewConfig describe what a component can send "to" and "from" the native side.
      * On iOS/Android ViewConfigs for core components are configured in JS.
      *
-     * In RNOH, ViewConfigs for core components are defined on the native in ComponentJSIBinders.
-     * Native ViewConfigs for RNOH:
-     * 1) reduce patches on RN side
-     * 2) improve consistency by using the same approach that is used by third party components
+     * In RNOH, ViewConfigs for core components are defined on the native side in ComponentJSIBinders.
+     * Native ViewConfigs are prefered for RNOH because they:
+     * 1) don't require patching RN
+     * 2) improve code consistency by using the same approach that is used by third party components
      *
-     * After updating RNOH to 0.77 and enabling bridgless, RNOH needs to inform RN explicitely to continue using native ViewConfigs.
+     * After upgrading RNOH to 0.77 and enabling bridgless, RNOH needs to inform RN explicitly to continue using native ViewConfigs.
      *
      * ReactNativeFeatureFlags.js::useNativeViewConfigsInBridgelessMode can't be used here, because this code is executed before TurboModules can be used.
      */
