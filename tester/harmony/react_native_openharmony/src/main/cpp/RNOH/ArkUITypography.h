@@ -58,7 +58,7 @@ class ArkUITypography final {
   }
 
   facebook::react::Float getLongestLineWidth() const {
-    return OH_Drawing_TypographyGetLongestLine(m_typography.get()) / m_scale;
+    return m_width / m_scale;
   }
 
   bool getExceedMaxLines() const {
@@ -124,13 +124,19 @@ class ArkUITypography final {
             // TextComponentInstance implements left margin by layoutConstraints
             // typography doesn't need to, also shouldn't, have left margin
             // do re-layout here using the longest line width as max width to eliminate the left margin
-            OH_Drawing_TypographyLayout(m_typography.get(), OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+            if (OH_Drawing_TypographyGetLineCount(m_typography.get()) > 1) {
+              m_width = maxWidth;
+            } else {
+              m_width = OH_Drawing_TypographyGetLongestLine(m_typography.get());
+              OH_Drawing_TypographyLayout(m_typography.get(), m_width);
+            }
         }
 
   std::shared_ptr<OH_Drawing_Typography>
           m_typography;
   size_t m_attachmentCount;
   std::vector<size_t> m_fragmentLengths;
+  facebook::react::Float m_width;
 
   float m_scale = 1.0;
   friend class ArkUITypographyBuilder;
