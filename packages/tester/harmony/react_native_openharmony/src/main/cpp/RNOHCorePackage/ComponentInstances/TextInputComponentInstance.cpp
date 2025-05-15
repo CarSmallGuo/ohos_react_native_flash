@@ -462,6 +462,23 @@ void TextInputComponentInstance::onLayoutChanged(
       layoutMetrics.pointScaleFactor);
 }
 
+int32_t TextInputComponentInstance::getTextSize(const std::string &content){
+  int32_t length = 0;
+  for (int i=0; i<content.size();){//Calculate the number of utf-8 characters in a string
+    if ((content[i] >> 7) == 0){  //0XXX XXXX,1 BYTE
+      i++;
+    } else if ((content[i] >> 5) == 6) { //110X XXXX,2 BYTE
+      i=i+2;
+    } else if ((content[i] >> 4) == 14) { //1110 XXXX,3 BYTE
+      i=i+3;
+    } else if ((content[i] >> 3) == 30) { //1111 0XXX,4 BYTE
+      i=i+4;
+    }
+    length++;
+  }
+  return length;
+}
+
 void TextInputComponentInstance::setTextContentAndSelection(
     std::string const& content,
     size_t selectionStart,
@@ -479,8 +496,8 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // NOTE: if selection isn't set explicitly by JS side, we want it to stay
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
-  auto selectionFromEnd = m_content.size() - m_selectionLocation;
-  auto selectionStart = content.size() - selectionFromEnd;
+  auto selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
+  auto selectionStart = getTextSize(content) - selectionFromEnd;
   auto selectionEnd = selectionStart + m_selectionLength;
   setTextContentAndSelection(content, selectionStart, selectionEnd);
 }
