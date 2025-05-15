@@ -157,7 +157,7 @@ void TextAreaNode::onNodeEvent(
   if (eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_CHANGE) {
     if (m_textAreaNodeDelegate != nullptr) {
       std::string text(eventString);
-      if (m_setTextContent && text == m_textContent) {
+      if (m_setTextContent && text == m_textContent && text != "") {
         m_setTextContent = false;
       } else {
         m_textAreaNodeDelegate->onChange(this, std::move(text));
