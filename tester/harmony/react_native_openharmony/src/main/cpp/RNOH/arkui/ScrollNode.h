@@ -11,6 +11,8 @@
 #include "NativeNodeApi.h"
 
 namespace rnoh {
+constexpr static float FADING_EDGE_API_LEVEL = 14.0f;
+
 class ScrollNodeDelegate {
  public:
   virtual ~ScrollNodeDelegate() = default;
