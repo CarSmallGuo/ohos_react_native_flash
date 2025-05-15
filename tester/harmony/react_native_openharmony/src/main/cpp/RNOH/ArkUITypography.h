@@ -58,6 +58,9 @@ class ArkUITypography final {
   }
 
   facebook::react::Float getLongestLineWidth() const {
+    if (m_useMaxWidth) {
+      return OH_Drawing_TypographyGetMaxWidth(m_typography.get()) / m_scale;
+    }
     return OH_Drawing_TypographyGetLongestLine(m_typography.get()) / m_scale;
   }
 
@@ -113,7 +116,8 @@ class ArkUITypography final {
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
        facebook::react::Float maxWidth,
-      float scale)
+      float scale,
+      bool justifyAligned)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(typographyHandler),
             OH_Drawing_DestroyTypography),
@@ -121,6 +125,10 @@ class ArkUITypography final {
         m_fragmentLengths(std::move(fragmentLengths)),
         m_scale(scale) {
             OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
+            m_useMaxWidth = justifyAligned && OH_Drawing_TypographyGetLineCount(m_typography.get()) > 1;
+            if (m_useMaxWidth) {
+              return;
+            }
             // TextComponentInstance implements left margin by layoutConstraints
             // typography doesn't need to, also shouldn't, have left margin
             // do re-layout here using the longest line width as max width to eliminate the left margin
@@ -134,6 +142,7 @@ class ArkUITypography final {
 
   float m_scale = 1.0;
   friend class ArkUITypographyBuilder;
+  bool m_useMaxWidth;
 };
 
 class ArkUITypographyBuilder final {
@@ -173,7 +182,8 @@ class ArkUITypographyBuilder final {
         m_attachmentCount,
         m_fragmentLengths,
          m_maximumWidth,
-        m_scale);
+        m_scale,
+        m_justifyAligned);
   }
 
   ArkUI_StyledString* getTextStyleString() {
@@ -307,6 +317,10 @@ class ArkUITypographyBuilder final {
     OH_ArkUI_StyledString_AddText(
         m_styledString.get(), fragment.string.c_str());
     m_fragmentLengths.emplace_back(utf8Length(fragment.string));
+    if (fragment.textAttributes.alignment.has_value()) {
+      m_justifyAligned = m_justifyAligned ||
+            (fragment.textAttributes.alignment.value() == facebook::react::TextAlignment::Justified);
+    }
   }
 
   void addAttachment(
@@ -381,6 +395,7 @@ std::map<std::string, int> mapValueToFontVariant(int value) {
   facebook::react::Float m_maximumWidth =
       std::numeric_limits<facebook::react::Float>::max();
   SharedFontCollection m_fontCollection;
+  bool m_justifyAligned;
 };
 
 } // namespace rnoh
