@@ -247,6 +247,7 @@ export const ImageTest = () => {
       </TestCase.Example>
       <TestCase.Automated
         itShould="display an image even if prefetch fails"
+        skip={noInternetSkipMsg}
         initialState={{
           uri: `${REMOTE_IMAGE_URL}&t=${new Date().getTime()}`,
           wasOnErrorCalled: false,
