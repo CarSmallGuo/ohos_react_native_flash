@@ -391,7 +391,9 @@ void TextInputComponentInstance::onPropsChanged(
     }
   }
 
-  if (!(props->yogaStyle == m_props->yogaStyle)) {
+  bool m_hasSetPadding = false;
+  if (!m_hasSetPadding || !(props->yogaStyle == m_props->yogaStyle)) {
+    m_hasSetPadding = true;
     m_textInputNode.setPadding(resolveEdges(
         [&props](auto edge) { return props->yogaStyle.padding(edge); }));
     m_textAreaNode.setPadding(resolveEdges(
