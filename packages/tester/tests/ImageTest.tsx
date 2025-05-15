@@ -246,13 +246,30 @@ export const ImageTest = () => {
         />
       </TestCase.Example>
       <TestCase.Automated
-        itShould="image can display normally even if prefetch fails."
-        initialState={'Loading...'}
+        itShould="display an image even if prefetch fails"
+        initialState={{
+          uri: `${REMOTE_IMAGE_URL}&t=${new Date().getTime()}`,
+          wasOnErrorCalled: false,
+          wasOnLoadEndCalled: false,
+        }}
         arrange={({state, setState, done}) => {
-          const uri = `${REMOTE_IMAGE_URL}&t=${new Date().getTime()}`;
-          let isError = false;
-          Image.prefetch(
-            uri,
+          return (
+            <Image
+              source={{uri: state.uri}}
+              style={{width: 100, height: 100}}
+              onError={() => {
+                setState(prev => ({...prev, wasOnErrorCalled: true}));
+              }}
+              onLoadEnd={() => {
+                setState(prev => ({...prev, wasOnLoadEndCalled: true}));
+                done();
+              }}
+            />
+          );
+        }}
+        act={async ({state}) => {
+          await Image.prefetch(
+            state.uri,
             // @ts-ignore
             (requestId: number) => {
               setTimeout(() => {
@@ -260,30 +277,9 @@ export const ImageTest = () => {
               }, 10);
             },
           );
-          return (
-            <View>
-              <Text>{JSON.stringify(state)}</Text>
-              <Image
-                source={{uri}}
-                style={{width: 100, height: 100}}
-                onError={() => {
-                  setState('Error occurred');
-                  isError = true;
-                  done();
-                }}
-                onLoadEnd={() => {
-                  if (!isError) {
-                    setState('loaded');
-                    done();
-                  }
-                }}
-              />
-            </View>
-          );
         }}
-        act={() => {}}
         assert={({expect, state}) => {
-          expect(state).to.be.eq('loaded');
+          expect(state.wasOnErrorCalled).to.be.eq(false);
         }}
       />
       <TestCase.Automated
