@@ -462,7 +462,7 @@ void TextInputComponentInstance::onLayoutChanged(
       layoutMetrics.pointScaleFactor);
 }
 
-int32_t TextInputComponentInstance::getTextSize(const std::string& content) {
+int32_t TextInputComponentInstance::countUtf8Characters(const std::string& content) {
   /**
    * For TextInput component, when value is set and user tries to enter Chinese
    * characters, the caret would not be kept at the end of TextInput value. The
@@ -535,8 +535,8 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // NOTE: if selection isn't set explicitly by JS side, we want it to stay
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
-  auto selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
-  auto selectionStart = getTextSize(content) - selectionFromEnd;
+  auto selectionFromEnd = countUtf8Characters(m_content) - m_selectionLocation;
+  auto selectionStart = countUtf8Characters(content) - selectionFromEnd;
   auto selectionEnd = selectionStart + m_selectionLength;
   setTextContentAndSelection(content, selectionStart, selectionEnd);
 }

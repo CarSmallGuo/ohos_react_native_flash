@@ -62,7 +62,7 @@ class TextInputComponentInstance
       size_t selectionStart,
       size_t selectionEnd);
   void setTextContent(std::string const& content);
-  int32_t getTextSize(const std::string& content);
+  int32_t countUtf8Characters(const std::string& content);
 
  public:
   TextInputComponentInstance(Context context);
