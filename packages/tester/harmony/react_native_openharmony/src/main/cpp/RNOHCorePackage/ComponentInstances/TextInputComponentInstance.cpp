@@ -33,6 +33,12 @@ namespace rnoh {
 TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
       ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {
+  if (m_props) {
+    m_textInputNode.setPadding(resolveEdges(
+        [this](auto edge) { return m_props->yogaStyle.padding(edge); }));
+    m_textAreaNode.setPadding(resolveEdges(
+        [this](auto edge) { return m_props->yogaStyle.padding(edge); }));
+  }
   m_textAreaNode.setBackgroundColor(facebook::react::clearColor());
   m_textInputNode.setBackgroundColor(facebook::react::clearColor());
 }
@@ -391,7 +397,7 @@ void TextInputComponentInstance::onPropsChanged(
     }
   }
 
-  if (!(props->yogaStyle == m_props->yogaStyle)) {
+  if (!m_hasSetPadding || !(props->yogaStyle == m_props->yogaStyle)) {
     m_textInputNode.setPadding(resolveEdges(
         [&props](auto edge) { return props->yogaStyle.padding(edge); }));
     m_textAreaNode.setPadding(resolveEdges(
