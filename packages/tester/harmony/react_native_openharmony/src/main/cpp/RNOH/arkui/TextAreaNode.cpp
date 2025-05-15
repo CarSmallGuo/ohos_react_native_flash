@@ -161,7 +161,7 @@ void TextAreaNode::onNodeEvent(
         m_hasRNSetTextContext = false;
       } else {
         m_hasRNSetTextContext = false;
-        m_textAreaNodeDelegate->onChange(this, std::move(text));
+        m_textAreaNodeDelegate->onChange(this, text);
         m_textAreaNodeDelegate->onChange(std::move(text));
       }
     }
