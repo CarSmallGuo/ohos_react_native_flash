@@ -1,0 +1,10 @@
+**/.vscode/
+**/node_modules/
+*.code-workspace
+.DS_Store
+*.drawio.*
+package-lock.json
+.hvigor/
+build
+.yarn
+.husky
