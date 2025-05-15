@@ -390,8 +390,9 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setCancelButtonMode(props->traits.clearButtonMode);
     }
   }
+bool m_hasSetPadding = false;
 
-  if (!(props->yogaStyle == m_props->yogaStyle)) {
+  if (!m_hasSetPadding || !(props->yogaStyle == m_props->yogaStyle)) {
     m_textInputNode.setPadding(resolveEdges(
         [&props](auto edge) { return props->yogaStyle.padding(edge); }));
     m_textAreaNode.setPadding(resolveEdges(
