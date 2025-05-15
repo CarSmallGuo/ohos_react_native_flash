@@ -246,6 +246,47 @@ export const ImageTest = () => {
         />
       </TestCase.Example>
       <TestCase.Automated
+        itShould="image can display normally even if prefetch fails."
+        initialState={'Loading...'}
+        arrange={({state, setState, done}) => {
+          const uri = `${REMOTE_IMAGE_URL}&t=${new Date().getTime()}`;
+          let isError = false;
+          Image.prefetch(
+            uri,
+            // @ts-ignore
+            (requestId: number) => {
+              setTimeout(() => {
+                Image.abortPrefetch?.(requestId);
+              }, 10);
+            },
+          );
+          return (
+            <View>
+              <Text>{JSON.stringify(state)}</Text>
+              <Image
+                source={{uri}}
+                style={{width: 100, height: 100}}
+                onError={() => {
+                  setState('Error occurred');
+                  isError = true;
+                  done();
+                }}
+                onLoadEnd={() => {
+                  if (!isError) {
+                    setState('loaded');
+                    done();
+                  }
+                }}
+              />
+            </View>
+          );
+        }}
+        act={() => {}}
+        assert={({expect, state}) => {
+          expect(state).to.be.eq('loaded');
+        }}
+      />
+      <TestCase.Automated
         itShould="call onLoadStart"
         initialState={'not called'}
         arrange={({state, setState, done}) => {
