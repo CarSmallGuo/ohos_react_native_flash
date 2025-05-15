@@ -464,19 +464,43 @@ void TextInputComponentInstance::onLayoutChanged(
 
 int32_t TextInputComponentInstance::getTextSize(const std::string& content) {
   int32_t length = 0;
-  // Calculate the number of utf-8 characters in a string
-  for (int i = 0; i < content.size();) {
-    if ((content[i] >> 7) == 0) { // 0XXX XXXX,1 BYTE
-      i++;
-    } else if ((content[i] >> 5) == 6) { // 110X XXXX,2 BYTE
-      i = i + 2;
-    } else if ((content[i] >> 4) == 14) { // 1110 XXXX,3 BYTE
-      i = i + 3;
-    } else if ((content[i] >> 3) == 30) { // 1111 0XXX,4 BYTE
-      i = i + 4;
+
+  // UTF-8 encoding constants
+  constexpr uint8_t ONE_BYTE_MASK = 0x80; // 10000000
+  constexpr uint8_t ONE_BYTE_FLAG = 0; // 0xxxxxxx
+  constexpr uint8_t TWO_BYTE_MASK = 0xE0; // 11100000
+  constexpr uint8_t TWO_BYTE_FLAG = 0xC0; // 110xxxxx
+  constexpr uint8_t THREE_BYTE_MASK = 0xF0; // 11110000
+  constexpr uint8_t THREE_BYTE_FLAG = 0xE0; // 110xxxxx
+  constexpr uint8_t FOUR_BYTE_MASK = 0xF8; // 11111000
+  constexpr uint8_t FOUR_BYTE_FLAG = 0xF0; // 11110xxx
+
+  for (size_t i = 0; i < content.size();) {
+    const uint8_t leadByte = static_cast<uint8_t>(content[i]);
+    size_t charBytes = 1;
+
+    if ((leadByte & ONE_BYTE_MASK) == ONE_BYTE_FLAG) {
+      charBytes = 1;
+    } else if ((leadByte & TWO_BYTE_MASK) == TWO_BYTE_FLAG) {
+      charBytes = 2;
+    } else if ((leadByte & THREE_BYTE_MASK) == THREE_BYTE_FLAG) {
+      charBytes = 3;
+    } else if ((leadByte & FOUR_BYTE_MASK) == FOUR_BYTE_FLAG) {
+      charBytes = 4;
+    } else {
+      ++length;
+      continue;
     }
-    length++;
+
+    // Verify we have enough bytes remaining
+    if (i + charBytes > content.size()) {
+      charBytes = content.size() - i;
+    }
+
+    i += charBytes;
+    ++length;
   }
+
   return length;
 }
 
