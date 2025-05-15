@@ -11,6 +11,8 @@
 #include "NativeNodeApi.h"
 
 namespace rnoh {
+constexpr static float OH_SDK_API_LEVEL_14 = 14.0f;
+
 class ScrollNodeDelegate {
  public:
   virtual ~ScrollNodeDelegate() = default;
