@@ -34,6 +34,9 @@
                     name="packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/RNTypes.ts"
                     desc="Upstream code using the original license header" />
                 <filteritem type="filepath"
+                    name="packages/react-native-harmony/Libraries/Vibration/Vibration.harmony.js"
+                    desc="Upstream code using the original license header" />    
+                <filteritem type="filepath"
                     name="packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/rn/.*"
                     desc="Upstream code using the original license header" />
                 <filteritem type="filepath"
