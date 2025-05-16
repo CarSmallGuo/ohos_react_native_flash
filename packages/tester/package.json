@@ -12,7 +12,7 @@
     "harmony": "react-native run-harmony",
     "clean": "react-native clean-harmony",
     "_recreate-hvigor-plugin": "cd ../react-native-harmony-hvigor-plugin && npm i && npm run deploy && cd ../tester",
-    "bundle:dev": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev --minify=false --hermesc-dir ../../node_modules/react-native/sdks/hermesc",
+    "bundle:hermes-dev": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev --minify=false",
     "bundle:hermes": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../node_modules/react-native/sdks/hermesc",
     "bundle": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev=false --minify=true",
     "format:js": "prettier App.tsx ./benchmarks ./components ./examples ./tests -w",
