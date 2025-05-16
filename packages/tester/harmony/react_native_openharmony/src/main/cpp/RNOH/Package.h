@@ -48,6 +48,7 @@ class Package {
    */
   Context m_ctx;
 
+ public:
   /**
    * @api: RN_LIBRARY_DEVELOPER
    * RNOH libraries should preserve this constructor interface to make a
