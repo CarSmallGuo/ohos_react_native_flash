@@ -76,6 +76,11 @@ export class InternalDevMenu implements DevMenu {
     }
   }
 
+  /**
+   * Adds a button in the dev menu
+   *
+   * @param title Title for the button
+   */
   addMenuItem(title: string): void {
     this.devMenuButtons.push({
       value: title,
