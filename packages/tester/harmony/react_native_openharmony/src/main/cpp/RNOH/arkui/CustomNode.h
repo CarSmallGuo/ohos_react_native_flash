@@ -16,9 +16,9 @@ namespace rnoh {
 class CustomNodeDelegate {
  public:
   virtual ~CustomNodeDelegate() = default;
-  virtual void onClick(){};
-  virtual void onHoverIn(){};
-  virtual void onHoverOut(){};
+  virtual void onClick() {};
+  virtual void onHoverIn() {};
+  virtual void onHoverOut() {};
 };
 
 /**
