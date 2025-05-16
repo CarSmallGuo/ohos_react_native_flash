@@ -32,14 +32,36 @@ class NapiRef;
 
 /**
  * @api
+ * ArkJS provides utility functions for interacting with ArkTS objects
+ * and functions in a Node.js environment through NAPI. It supports creating
+ * ArkTS values, calling ArkTS functions, and handling exceptions.
  */
 class ArkJS {
  public:
   using IntermediaryCallback = std::function<void(std::vector<folly::dynamic>)>;
   using IntermediaryArg = std::variant<folly::dynamic, IntermediaryCallback>;
 
+  /**
+   * @brief Constructs an ArkJS instance.
+   *
+   * Initializes the ArkJS class with the given NAPI environment. This object
+   * provides methods to work with ArkTS objects and functions.
+   *
+   * @param env The NAPI environment used for ArkTS interactions.
+   */
   ArkJS(napi_env env);
 
+  /**
+   * @brief Calls a ArkTS function with the specified arguments.
+   *
+   * This template function allows calling a ArkTS function with a fixed
+   * number of arguments. The arguments are passed as a `std::array`.
+   *
+   * @param callback The ArkTS function to call.
+   * @param args The arguments to pass to the ArkTS function.
+   * @param thisObject Optional, the `this` object for the function call.
+   * @return The result from calling the ArkTS function.
+   */
   template <size_t args_count>
   napi_value call(
       napi_value callback,
@@ -48,11 +70,33 @@ class ArkJS {
     return call(callback, args.data(), args.size(), thisObject);
   }
 
+  /**
+   * @brief Calls a ArkTS function with a vector of arguments.
+   *
+   * This overload allows passing arguments as a vector of NAPI values.
+   *
+   * @param callback The ArkTS function to call.
+   * @param args The arguments to pass to the ArkTS function.
+   * @param thisObject Optional, the `this` object for the function call.
+   * @return The result from calling the ArkTS function.
+   */
   napi_value call(
       napi_value callback,
       std::vector<napi_value> args,
       napi_value thisObject = nullptr);
 
+  /**
+   * @brief Calls a ArkTS function with an array of arguments.
+   *
+   * This overload calls a function with arguments provided as a pointer to an
+   * array and the number of arguments.
+   *
+   * @param callback The ArkTS function to call.
+   * @param args The arguments to pass to the ArkTS function.
+   * @param argsCount The number of arguments to pass.
+   * @param thisObject Optional, the `this` object for the function call.
+   * @return The result from calling the ArkTS function.
+   */
   napi_value call(
       napi_value callback,
       const napi_value* args,
@@ -71,12 +115,35 @@ class ArkJS {
 
   napi_ref createReference(napi_value value);
 
+  /**
+   * @brief Deletes a reference to a ArkTS value.
+   *
+   * This method deletes a previously created reference to a NAPI value.
+   *
+   * @param reference The reference to delete.
+   */
   void deleteReference(napi_ref reference);
 
+  /**
+   * @brief Creates a custom reference wrapper for NAPI values.
+   *
+   * This method wraps a NAPI value into a custom reference for easier
+   * management.
+   *
+   * @param value The NAPI value to wrap.
+   * @return The wrapped NAPI reference.
+   */
   NapiRef createNapiRef(napi_value value);
 
-  /*
+  /**
    * @deprecated
+   * @brief Creates a single-use callback function.
+   *
+   * This deprecated method creates a callback that can only be invoked once.
+   * Once invoked, the callback is nullified to prevent further calls.
+   *
+   * @param callback The callback to invoke once.
+   * @return The created callback function.
    */
   napi_value createSingleUseCallback(
       std::function<void(std::vector<folly::dynamic>)>&& callback) {
@@ -144,10 +211,34 @@ class ArkJS {
 
   napi_value createResult(rnoh::Result<napi_value> const&);
 
+  /**
+   * @brief Creates an object builder for constructing ArkTS objects.
+   *
+   * This method returns an object builder that allows adding properties to a
+   * ArkTS object and then building it.
+   *
+   * @return An object builder.
+   */
   RNOHNapiObjectBuilder createObjectBuilder();
 
+  /**
+   * @brief Checks if the given value is a ArkTS promise.
+   *
+   * This method checks whether the given value is a ArkTS promise.
+   *
+   * @param value The value to check.
+   * @return `true` if the value is a promise, otherwise `false`.
+   */
   bool isPromise(napi_value);
 
+  /**
+   * @brief Retrieves an object builder from a ArkTS object.
+   *
+   * This method allows building a ArkTS object from an existing object.
+   *
+   * @param object The ArkTS object.
+   * @return The object builder for the given object.
+   */
   RNOHNapiObjectBuilder getObjectBuilder(napi_value object);
 
   napi_value getUndefined();
@@ -200,26 +291,59 @@ class ArkJS {
   std::vector<folly::dynamic> getDynamics(std::vector<napi_value> values);
 
   napi_env getEnv();
-
   napi_valuetype getType(napi_value value);
 
+  /**
+   * @brief Converts intermediary arguments to NAPI values.
+   *
+   * Converts intermediary arguments, such as `folly::dynamic` or callback
+   * functions, to their corresponding NAPI values.
+   *
+   * @param arg The intermediary argument.
+   * @return The corresponding NAPI value.
+   */
   napi_value convertIntermediaryValueToNapiValue(IntermediaryArg arg);
 
+  /**
+   * @brief Converts multiple intermediary arguments to NAPI values.
+   *
+   * Converts a collection of intermediary arguments to their corresponding NAPI
+   * values.
+   *
+   * @param args The intermediary arguments.
+   * @return The corresponding NAPI values.
+   */
   std::vector<napi_value> convertIntermediaryValuesToNapiValues(
       std::vector<IntermediaryArg> args);
 
  private:
   napi_env m_env;
 
+  /**
+   * @brief Throws an exception if the NAPI status indicates an error.
+   *
+   * This method checks if the status of a NAPI operation indicates an error
+   * and throws an appropriate exception if so.
+   *
+   * @param status The NAPI status to check.
+   * @param message The error message to include if the operation failed.
+   */
   void maybeThrowFromStatus(napi_status status, const char* message);
 
+  /**
+   * @brief Rethrows a NAPI error as a C++ exception.
+   *
+   * This method rethrows a NAPI error status as a C++ exception, which can be
+   * caught and handled by the calling code.
+   *
+   * @param status The NAPI status to check.
+   */
   void maybeRethrowAsCpp(napi_status status);
 };
 
 class RNOHNapiObject {
  public:
   RNOHNapiObject(ArkJS arkJS, napi_value object);
-
   template <size_t args_count>
   napi_value call(
       std::string const& key,
@@ -240,6 +364,12 @@ class RNOHNapiObject {
 
   napi_value getProperty(napi_value key);
 
+  /**
+   * @brief Retrieves all key-value pairs of properties from the ArkTS
+   * object.
+   *
+   * @return A vector of pairs representing the key-value pairs of properties.
+   */
   std::vector<std::pair<napi_value, napi_value>> getKeyValuePairs();
 
  private:
