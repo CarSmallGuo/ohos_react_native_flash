@@ -81,13 +81,13 @@ class TurboModule : public facebook::react::TurboModule {
    * @param value The value to set for the property.
    */
   void set(
-    facebook::jsi::Runtime& rt,
-    const facebook::jsi::PropNameID& name,
-    const facebook::jsi::Value& value) override {
-  LOG(INFO) << "Turbo Module: " << name_ << "::"
-            << "set("
-            << "_, \"" << name.utf8(rt) << "\", \""
-            << value.toString(rt).utf8(rt) << "\")";
+      facebook::jsi::Runtime& rt,
+      const facebook::jsi::PropNameID& name,
+      const facebook::jsi::Value& value) override {
+    LOG(INFO) << "Turbo Module: " << name_ << "::"
+              << "set("
+              << "_, \"" << name.utf8(rt) << "\", \""
+              << value.toString(rt).utf8(rt) << "\")";
   }
 };
 
