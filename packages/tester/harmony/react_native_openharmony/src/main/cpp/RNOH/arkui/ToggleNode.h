@@ -136,4 +136,3 @@ class ToggleNode : public ArkUINode {
 };
 
 } // namespace rnoh
-
