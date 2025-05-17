@@ -17,9 +17,6 @@
  */
 class RefreshNodeDelegate {
  public:
-  /**
-   * @brief Destroy the Refresh Node Delegate object.
-   */
   virtual ~RefreshNodeDelegate() = default;
 
   /**
@@ -31,11 +28,7 @@ class RefreshNodeDelegate {
 
   /**
    * @brief Refresh status enumeration.
-   * 0 Initial state, no pull-down action
-   * 1 Drag state, the user is pulling down
-   * 2 Exceeding the trigger threshold but not yet released
-   * 3 Refreshing state, the refresh animation is in progress
-   * 4 Done state, the refresh animation is completed
+   * Search for RefreshStatus on the official website of HarmonyOS.
    */
   enum class RefreshStatus {
     REFRESH_STATUS_INACTIVE = 0,
@@ -47,8 +40,7 @@ class RefreshNodeDelegate {
 
   /**
    * @brief Refresh status change callback, called when the refresh status
-   * changes, such as from inactive to dragging, dragging to overdrag,
-   * overdrag to refreshing, and refreshing to done.
+   * changes.
    *
    * @param state current state
    */
@@ -66,10 +58,6 @@ namespace rnoh {
  */
 class RefreshNodeDelegate {
  public:
-  /**
-   * @brief Destroy the Refresh Node Delegate object.
-   *
-   */
   virtual ~RefreshNodeDelegate() = default;
 
   /**
@@ -81,11 +69,7 @@ class RefreshNodeDelegate {
 
   /**
    * @brief Refresh status enumeration.
-   * 0 Initial state, no pull-down action
-   * 1 Drag state, the user is pulling down
-   * 2 Exceeding the trigger threshold but not yet released
-   * 3 Refreshing state, the refresh animation is in progress
-   * 4 Done state, the refresh animation is completed
+   * Search for RefreshStatus on the official website of HarmonyOS.
    */
   enum class RefreshStatus {
     REFRESH_STATUS_INACTIVE = 0,
@@ -97,8 +81,7 @@ class RefreshNodeDelegate {
 
   /**
    * @brief Refresh status change callback, called when the refresh status
-   * changes, such as from inactive to dragging, dragging to overdrag,
-   * overdrag to refreshing, and refreshing to done.
+   * changes.
    *
    * @param state current state
    */
@@ -115,14 +98,8 @@ class RefreshNode : public ArkUINode {
   static constexpr float REFRESH_NODE_SIZE = 29;
 
  public:
-  /**
-   * @brief Create an ArkUI dropdown refresh node and register related events.
-   */
   RefreshNode();
 
-  /**
-   * @brief Log out of event monitoring and remove all child nodes.
-   */
   ~RefreshNode();
 
   /**
@@ -136,7 +113,7 @@ class RefreshNode : public ArkUINode {
   /**
    * @brief Remove child nodes
    *
-   * @param child Sub components to be removed
+   * @param child the child node
    */
   void removeChild(ArkUINode& child);
 
