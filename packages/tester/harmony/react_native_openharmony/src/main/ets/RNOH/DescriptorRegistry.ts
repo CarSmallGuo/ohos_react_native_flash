@@ -71,49 +71,15 @@ export type DescriptorMutationListener = (args: DescriptorMutation) => void
  * notification.
  */
 export class DescriptorRegistry {
-  /**
-   * @brief Define the properties that implement animations: animations
-   * properties implemented using arkui's transform
-   */
   static readonly ANIMATED_NON_RAW_PROP_KEYS = ['transform'];
-  /**
-   * @brief Description of tags: for example: props, state, etc...
-   */
   private descriptorByTag: Map<Tag, Descriptor> = new Map();
-  /**
-   * @brief This essence is descriptorByTag, which is used for handling
-   * animations.
-   */
   private descriptorWrapperByTag: Map<Tag, DescriptorWrapper> = new Map();
-  /**
-   * @brief Maps "id' to 'tag'.
-   */
   private descriptorTagById: Map<NativeId, Tag> = new Map();
-  /**
-   * @brief The tag listens to changes in its descriptor
-   */
   private descriptorListenersSetByTag: Map<Tag, Set<DescriptorChangeListener>> = new Map();
-  /**
-   * @brief The tag listens to changes in its Mutation
-   */
   private descriptorMutationListenersByTag: Map<Tag, Set<DescriptorMutationListener>> = new Map()
-  /**
-   * @brief The map object corresponding to the tag's SubtreeListener
-   */
   private subtreeListenersSetByTag: Map<Tag, Set<SubtreeListener>> = new Map();
-  /**
-   * @brief Handle the props of the animation tag
-   */
   private animatedRawPropsByTag: Map<Tag, Set<string>> = new Map();
-  /**
-   * It is used to store the tag that didn't receive a notification when the
-   * app switched to the background, and it will be updated when the app
-   * switches to the foreground
-   */
   private updatedUnnotifiedTags = new Set<Tag>()
-  /**
-   * @brief Cleanup callback function when RNInstance is destroyed
-   */
   private cleanUpCallbacks: (() => void)[] = []
   private logger: RNOHLogger
 
@@ -137,12 +103,6 @@ export class DescriptorRegistry {
     stopTracing()
   }
 
-  /**
-   * @brief Used to set descriptorByTag, descriptorWrapperByTag, and
-   * descriptorTagById
-   * @param descriptor It includes type, parentTag, props, state, and so
-   * on, which are all related to tags.
-   */
   private saveDescriptor(descriptor: Descriptor) {
     const previousRenderKey = this.descriptorByTag.get(descriptor.tag)?.renderKey;
     descriptor.renderKey = previousRenderKey !== undefined ? (previousRenderKey + 1) : 0;
@@ -159,11 +119,7 @@ export class DescriptorRegistry {
       this.logger.clone(`id:${id}`).debug(JSON.stringify(descriptor, null, 2))
     }
   }
-  /**
-   * @brief Used to delete descriptorByTag, descriptorWrapperByTag, and
-   * descriptorTagById
-   * @param tag
-   */
+
   private deleteDescriptor(tag: Tag) {
     const descriptorWrapper = this.descriptorWrapperByTag.get(tag)
     if (descriptorWrapper) {
@@ -233,11 +189,6 @@ export class DescriptorRegistry {
     return results.reverse();
   }
 
-  /**
-   * @brief Handle the value of the transform property of the animation
-   * @param animatedProps The props passed by NativeAnimatedTurboModule
-   * @return [props, rawProps]
-   */
   private splitAnimatedProps(animatedProps: Object): [Object, Object] {
     const props = {};
     const rawProps = {};
@@ -324,11 +275,6 @@ export class DescriptorRegistry {
     this.callListeners(updatedDescriptorTags)
   }
 
-  /**
-   * @brief Call the callback function
-   * @param tags Tags that have already been updated.
-   * @internal
-   */
   private callListeners(tags: Set<Tag>): void {
     tags.forEach(tag => {
       const updatedDescriptor = this.getDescriptor(tag);
@@ -340,11 +286,6 @@ export class DescriptorRegistry {
     this.callSubtreeListeners(tags);
   }
 
-  /**
-   * @brief Call the callback function on the subtree
-   * @param updatedDescriptorTags Tags that have already been updated
-   * @internal
-   */
   private callSubtreeListeners(updatedDescriptorTags: Set<Tag>) {
     const setOfSubtreeListenersToCall = new Set<SubtreeListener>();
     for (const tag of updatedDescriptorTags) {
@@ -406,11 +347,6 @@ export class DescriptorRegistry {
     };
   }
 
-  /**
-   * @brief Remove the listener function for changes in the Descriptor
-   * @param tag
-   * @param listener listener function for changes in the Descriptor
-   */
   private removeDescriptorChangesListener(
     tag: Tag,
     listener: DescriptorChangeListener,
@@ -445,11 +381,6 @@ export class DescriptorRegistry {
     };
   }
 
-  /**
-   * @brief Apply mutation
-   * @param mutation Instructions for node changes
-   * @return tags
-   */
   private applyMutation(mutation: Mutation): Tag[] {
     if (mutation.type === MutationType.CREATE) {
       this.saveDescriptor(this.maybeOverwriteProps(mutation.descriptor))
@@ -537,9 +468,6 @@ export class DescriptorRegistry {
     return [];
   }
 
-  /**
-   * @deprecated: It was deprecated when preparing 0.77 branch for release.
-   */
   private maybeOverwriteProps(descriptor: Descriptor) {
     const props = descriptor.isDynamicBinder ? descriptor.rawProps : descriptor.props
     return { ...descriptor, props }
