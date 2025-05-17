@@ -20,8 +20,16 @@ export type SupportedTaskParams = ISendable | undefined
 
 /**
  * @api
+ * @template TContext - Context type
+ * @template TParams - parameter type
+ * @template TResult - result type
  */
 export interface TaskRunnable<TContext, TParams extends SupportedTaskParams = undefined, TResult extends ISendable | void = ISendable | void> extends ISendable {
+  /**
+   * @param context - context
+   * @param params - user-defined params
+   * @returns user-defined result
+   */
   run(context: TContext, params: TParams): TResult;
 }
 

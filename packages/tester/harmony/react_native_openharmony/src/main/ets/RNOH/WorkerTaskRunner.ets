@@ -20,8 +20,15 @@ interface WorkerScheduleTaskResultPayload {
 
 /**
  * @api
+ * @template TParams - parameter type
+ * @template TResult - result type
  */
 export interface WorkerTaskRunnable<TParams extends SupportedTaskParams = undefined, TResult extends ISendable | void = ISendable | void> extends TaskRunnable<AnyThreadRNInstance, TParams, TResult> {
+  /**
+   * @param turboModuleContext - turboModuleContext
+   * @param params - user-defined params
+   * @returns user-defined result
+   */
   run(turboModuleContext: AnyThreadRNInstance, params: TParams): TResult;
 }
 
