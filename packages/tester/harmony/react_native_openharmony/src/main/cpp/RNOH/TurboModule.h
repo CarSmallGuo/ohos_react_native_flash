@@ -18,13 +18,13 @@ class RNInstance;
 
 /**
  * @api
- * Extend this class if your TurboModule is intended to be a C++ only 
+ * Extend this class if your TurboModule is intended to be a C++ only
  * TurboModule.
  */
 class TurboModule : public facebook::react::TurboModule {
  public:
   /**
-   * @brief Context struct holds context information required by the 
+   * @brief Context struct holds context information required by the
    * TurboModule.
    */
   struct Context {
@@ -58,7 +58,7 @@ class TurboModule : public facebook::react::TurboModule {
   /**
    * @brief Constructs a new TurboModule object.
    * 
-   * @param ctx Context information for the TurboModule, including JSInvoker, 
+   * @param ctx Context information for the TurboModule, including JSInvoker,
    * RNInstance, and ArkTSMessageHub.
    * @param name The name of the TurboModule.
    */
@@ -73,7 +73,7 @@ class TurboModule : public facebook::react::TurboModule {
   /**
    * @brief Sets a property on the TurboModule.
    * 
-   * When JS wants to set a property with a given name on the HostObject, 
+   * When JS wants to set a property with a given name on the HostObject,
    * it will call this method.
    * 
    * @param rt The JSI runtime.
