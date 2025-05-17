@@ -873,6 +873,7 @@ ArkUINode& ArkUINode::setVisibility(ArkUI_Visibility visibility) {
 }
 
 ArkUINode& ArkUINode::setZIndex(float index) {
+  // TODO: the index is supposed to be int32
   std::array<ArkUI_NumberValue, 1> values = {{{.f32 = index}}};
   ArkUI_AttributeItem item = {values.data(), values.size()};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
