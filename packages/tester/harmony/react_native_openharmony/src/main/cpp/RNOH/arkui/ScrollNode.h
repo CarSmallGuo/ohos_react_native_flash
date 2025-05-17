@@ -252,9 +252,8 @@ class ScrollNode : public ArkUINode {
    * @param x The x-coordinate of the position to scroll to. Unit is VP
    * @param y The y-coordinate of the position to scroll to. Unit is VP
    * @param animated Boolean indicating if the scroll should be animated.
-   * @param scrollToOverflowEnabled Optional value, sets whether scrolling 
+   * @param scrollToOverflowEnabled Optional value, sets whether scrolling
    * can cross the boundary.
-   * is enabled.
    */
   void scrollTo(
       float x,
