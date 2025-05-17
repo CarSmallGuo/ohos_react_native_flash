@@ -40,7 +40,18 @@ interface UnmanagedRNInstanceConfig {
 type ManagedRNInstanceConfig = RNInstanceOptions
 
 /**
- * @api: RN_APP_DEVELOPER
+ * @api RN_APP_DEVELOPER
+ *
+ * Represents the configuration for a React Native instance.
+ * This type is a union of two modes:
+ *
+ * - `UnmanagedRNInstanceConfig`: The RN_APP_DEVELOPER is responsible for creating
+ *   and deleting the RNInstance. This provides more control over the instance lifecycle.
+ *
+ * - `ManagedRNInstanceConfig`: The RNInstance is managed by RNOH, which handles the
+ *   creation and deletion internally. This simplifies usage for most scenarios.
+ *
+ * Use this type when you need to configure how the RNInstance is initialized and managed.
  */
 export type RNInstanceConfig = UnmanagedRNInstanceConfig | ManagedRNInstanceConfig
 
