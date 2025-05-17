@@ -15,12 +15,22 @@ export interface RNOHMarkerEventPayload {
  * @api
  */
 export interface RNOHMarkerListener {
+  /**
+   * This callback is triggered when a RNOH marker is logged
+   *
+   * @param markerId See RNOHMarkerId
+   * @param tag The tag provided to logMarker
+   * @param timestamp Performant time, only diffrerence between two timestamps
+   * is meaningful. Unit is ms
+   */
   logMarker(markerId: RNOHMarkerId, tag: string, timestamp: number): void;
 }
 
 /**
  * @api
- * Keep this enum in sync with the one defined in RNOHMarker.h
+ * Key events happening thruought an RN app's lifecycle
+ * @note to framework developers. Keep this enum in sync with the one defined
+ * in RNOHMarker.h
  */
 export enum RNOHMarkerId {
   UNKNOWN_REACT_MARKER,
