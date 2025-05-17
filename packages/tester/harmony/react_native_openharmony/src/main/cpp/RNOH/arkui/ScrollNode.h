@@ -52,10 +52,8 @@ class ScrollNodeDelegate {
    * 3. Out of bounds rebound does not trigger.
    *
    * @param offset The current scroll offset, Unit is VP
-   * @param scrollState The current scroll state. Contains three states:
-   * 1. ARKUI_SCROLL_STATE_IDLE: The scroll is not in progress.
-   * 2. ARKUI_SCROLL_STATE_SCROLL: The scroll is in progress.
-   * 3. ARKUI_SCROLL_STATE_FLING: The scroll is in the fling state.
+   * @param scrollState The current scroll state. Search on the official website
+   * for NODE_SCROLL_EVENT_ON_SCROLL_FRAME_BEGIN.
    * @return float The new scroll offset.
    */
   virtual float onScrollFrameBegin(float offset, int32_t scrollState) {
@@ -72,9 +70,8 @@ class ScrollNodeDelegate {
 /**
  * @api
  *
- * @brief ScrollNode class responsible for handling scroll-related
- * properties and events. Inherits from ArkUINode and implements some
- * scroll-related functionalities.
+ * @brief ScrollNode class provides more convenient to use interface to be used
+ * from ComponentInstances.
  */
 class ScrollNode : public ArkUINode {
  protected:
@@ -84,14 +81,8 @@ class ScrollNode : public ArkUINode {
   ScrollNodeDelegate* m_scrollNodeDelegate;
 
  public:
-  /**
-   * @brief Constructor for creating a new ScrollNode object.
-   */
   ScrollNode();
 
-  /**
-   * @brief Destructor for destroying the ScrollNode object.
-   */
   ~ScrollNode() override;
 
   /**
@@ -170,7 +161,6 @@ class ScrollNode : public ArkUINode {
   ScrollNode& setEdgeEffect(bool bounces, bool alwaysBounces);
 
   /**
-   * @brief Set edge sliding effect.
    * @Deprecated: this method is no longer part of the native API. Use
    * setEdgeEffect. Deprecated when preparing the 0.77 branch for release.
    *
@@ -182,10 +172,8 @@ class ScrollNode : public ArkUINode {
    * @brief Set scrollbar status. Do not display, display on demand, display
    * continuously
    *
-   * @param scrollBarDisplayMode Scroll bar display mode.
-   * 1. ARKUI_SCROLL_BAR_DISPLAY_MODE_OFF: Do not display.
-   * 2. ARKUI_SCROLL_BAR_DISPLAY_MODE_AUTO: Display on demand.
-   * 3. ARKUI_SCROLL_BAR_DISPLAY_MODE_ON: display continuously.
+   * @param scrollBarDisplayMode Scroll bar display mode.Search the official
+   * website for NODE_SCROLL_BAR_DISPLAY_MODE.
    * @return ScrollNode& Reference to the ScrollNode object.
    */
   ScrollNode& setScrollBarDisplayMode(
@@ -252,9 +240,8 @@ class ScrollNode : public ArkUINode {
    * @param x The x-coordinate of the position to scroll to. Unit is VP
    * @param y The y-coordinate of the position to scroll to. Unit is VP
    * @param animated Boolean indicating if the scroll should be animated.
-   * @param scrollToOverflowEnabled Optional value, sets whether scrolling 
+   * @param scrollToOverflowEnabled Optional value, sets whether scrolling
    * can cross the boundary.
-   * is enabled.
    */
   void scrollTo(
       float x,
@@ -265,13 +252,8 @@ class ScrollNode : public ArkUINode {
   /**
    * @brief Scroll nested scrolling options
    *
-   * @param scrollNestedMode Nested scroll mode.
-   * 1. ARKUI_SCROLL_NESTED_MODE_SELF_ONLY: Only scroll on its own
-   * 2. ARKUI_SCROLL_NESTED_MODE_SELF_FIRST: Scroll on your own first
-   * 3. ARKUI_SCROLL_NESTED_MODE_PARENT_FIRST: The parent component scrolls
-   * first
-   * 4. ARKUI_SCROLL_NESTED_MODE_PARALLEL: Rolling both self and
-   * parent components simultaneously
+   * @param scrollNestedMode Nested scroll mode. Search the official website for
+   * NODE_SCROLL_NESTED_SCROLL.
    */
   void setNestedScroll(ArkUI_ScrollNestedMode scrollNestedMode);
 
