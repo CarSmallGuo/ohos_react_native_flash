@@ -23,6 +23,7 @@ async function checkClangFormat(): Promise<void> {
   if (changedFiles.size === 0) {
     return;
   }
+  console.log(changedFiles);
   const command = `"${clangFormatPath}" --dry-run --Werror --style=file:.clang-format ${stringifyFilePaths(changedFiles)}`;
 
   execSync(command, { stdio: 'inherit' });
