@@ -40,9 +40,8 @@ export class UITaskRunner extends TaskRunner<UITurboModuleContext, UITask> {
 
 /**
  * @api
- * Adds the `runOnWorkerThread` method to `EtsUITurboModuleContext` and
- * `RNComponentContext` to allow scheduling tasks on the WorkerTurboModule
- * thread from UITMs and ArkTS components. 
+ * @template TParams The type of the parameters to pass to the task.
+ * @template TResult The type of the result of the task.
  */
 export interface UITaskRunnable<TParams extends SupportedTaskParams = undefined, TResult extends ISendable | void = ISendable | void> extends TaskRunnable<UITurboModuleContext, TParams, TResult> {
   
