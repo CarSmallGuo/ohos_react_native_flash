@@ -71,7 +71,9 @@ class TurboModulesFactoryFromPackageAdapter<
 
 /**
  * @api
- * This context provides a way to inject dependencies in the future without in non-breaking changes manner.
+ * 
+ * @brief This context provides a way to inject dependencies in the future
+ * without in non-breaking changes manner.
  */
 export type RNPackageContext = {};
 
