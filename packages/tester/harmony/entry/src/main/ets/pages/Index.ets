@@ -34,6 +34,7 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent)
 @Entry
 @Component
 struct Index {
+  console.log("here");
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined
   @State shouldShow: boolean = false
   private logger!: RNOHLogger
