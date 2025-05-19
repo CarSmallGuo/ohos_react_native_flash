@@ -25,6 +25,11 @@ maybeThrowFromStatus(napi_env env, napi_status status, const char* message) {
   }
 }
 
+/**
+ * test
+ *
+ * @param status
+ */
 void ArkJS::maybeRethrowAsCpp(napi_status status) {
   if (status == napi_ok) {
     return;
