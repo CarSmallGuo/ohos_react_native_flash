@@ -726,7 +726,7 @@
 |passwordRules | |✅|❌|✅|
 |style | |✅|✅|✅|
 |textBreakStrategy | |✅|✅|❌|
-|underlineColorAndroid | |❌|✅|❌|
+|underlineColorAndroid | |✅|✅|❌|
 |value | |✅|✅|✅|
 |lineBreakStrategyIOS | |❌|❌|✅|
 |focus() | |✅|✅|✅|
