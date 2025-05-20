@@ -42,9 +42,9 @@ class Alert {
 
     // At most three buttons. Ignore rest.
     const validButtons: Buttons = (buttons ?? [{text: "OK"}]).slice(0, 3)
-    const primaryButton = validButtons.pop();
-    const secondaryButton = validButtons.pop();
     const thirdaryButton = validButtons.pop();
+    const secondaryButton = validButtons.pop();
+    const primaryButton = validButtons.pop();
 
     if (primaryButton) {
       alertOptions.primaryButton = primaryButton.text || "";
