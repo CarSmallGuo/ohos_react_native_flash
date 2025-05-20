@@ -27,6 +27,10 @@ TextComponentInstance::TextComponentInstance(Context context)
 
 TextComponentInstance::~TextComponentInstance() {
   this->disposeTextStorage();
+  if (m_key != "") {
+    m_textNode.resetTextContentWithStyledString();
+    TextMeasureRegistry::getInstance().eraseTextMeasureInfo(m_key);
+  }
 }
 
 void TextComponentInstance::onChildInserted(
@@ -162,32 +166,41 @@ void TextComponentInstance::onStateChanged(
   m_touchTargetChildrenNeedUpdate = true;
   auto const& stateData = textState->getData();
   auto const& fragments = stateData.attributedString.getFragments();
+
   if (fragments.empty()) {
+    if (m_key != "") {
+      TextMeasureRegistry::getInstance().eraseTextStorage(m_key);
+    }
+    m_key = "";
     m_textNode.resetTextContentWithStyledString();
     this->disposeTextStorage();
     return;
   }
   auto const& paragraphLayoutManager = stateData.layoutManager.lock();
   facebook::react::LayoutConstraints layoutConstraints = {
-      m_layoutMetrics.frame.size, m_layoutMetrics.frame.size};
+      m_layoutMetrics.getContentFrame().size,
+      m_layoutMetrics.getContentFrame().size};
 
-  auto textMeasurer = static_cast<const TextMeasurer*>(
+  auto textMeasurer = static_cast<TextMeasurer*>(
       paragraphLayoutManager->getNativeTextLayoutManager());
   RNOH_ASSERT(textMeasurer);
 
   this->disposeTextStorage();
-  /**
-   * TODO: reuse measurer's TextStorage
-   * https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/1482
-   */
-  m_textStorage = textMeasurer->createTextStorage(
-      stateData.attributedString,
-      stateData.paragraphAttributes,
-      layoutConstraints);
+  m_key = TextMeasureRegistry::getInstance().createCacheKey(
+      m_rnInstanceId, stateData.attributedString);
+  auto text = TextMeasureRegistry::getInstance().getTextStorage(m_key);
+  if (text != nullptr) {
+    m_textStorage = text;
+  } else {
+    m_textStorage = std::make_shared<TextMeasurer::TextStorage>(
+        textMeasurer->createTextStorage(
+            stateData.attributedString,
+            stateData.paragraphAttributes,
+            layoutConstraints));
+  }
 
-  RNOH_ASSERT(m_textStorage.has_value());
-  m_textNode.setTextContentWithStyledString(
-      m_textStorage.value().styledString.get());
+  RNOH_ASSERT(m_textStorage);
+  m_textNode.setTextContentWithStyledString(m_textStorage->styledString.get());
   std::stringstream ss;
   for (auto const& fragment : fragments) {
     ss << fragment.string;
@@ -334,7 +347,7 @@ TextComponentInstance::getTouchTargetChildren() {
 void TextComponentInstance::updateFragmentTouchTargets(
     facebook::react::ParagraphState const& newState) {
   auto const& fragments = newState.attributedString.getFragments();
-  if (!m_textStorage.has_value() || fragments.empty()) {
+  if (!m_textStorage || fragments.empty()) {
     m_fragmentTouchTargetByTag.clear();
     return;
   }
@@ -413,6 +426,6 @@ void TextComponentInstance::disposeTextStorage() {
          */
       },
       1000);
-  m_textStorage = std::nullopt;
+  m_textStorage = nullptr;
 }
 } // namespace rnoh
