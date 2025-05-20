@@ -16,12 +16,17 @@
 namespace rnoh {
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
  public:
+  /**
+   * @threadSafe
+   */
   class TextStorage {
     using AttributedString = facebook::react::AttributedString;
     using ParagraphAttributes = facebook::react::ParagraphAttributes;
     using LayoutConstraints = facebook::react::LayoutConstraints;
 
    public:
+    using Shared = std::shared_ptr<TextStorage>;
+
     StyledStringWrapper styledString;
     ArkUITypography arkUITypography;
     AttributedString attributedString;

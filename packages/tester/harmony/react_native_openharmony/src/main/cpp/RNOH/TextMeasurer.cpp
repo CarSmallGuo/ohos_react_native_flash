@@ -12,6 +12,7 @@
 #include "RNOH/ArkUITypography.h"
 #include "RNOH/StyledStringWrapper.h"
 #include "RNOH/TextConversions.h"
+#include "RNOH/TextMeasureRegistry.h"
 
 namespace rnoh {
 
@@ -79,12 +80,17 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::TextLayoutContext& layoutContext,
     facebook::react::LayoutConstraints layoutConstraints) {
   facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
-  return createTextStorage(
-             std::move(attributedStringBox.getValue()),
-             std::move(paragraphAttributes),
-             std::move(layoutConstraints))
-      .arkUITypography.getMeasurement();
+  auto textStorage = createTextStorage(
+      std::move(attributedStringBox.getValue()),
+      std::move(paragraphAttributes),
+      std::move(layoutConstraints));
+  auto cacheKey = TextMeasureRegistry::getInstance().createCacheKey(
+      m_rnInstanceId, std::move(attributedStringBox.getValue()));
+  TextMeasureRegistry::getInstance().cacheTextStorage(
+      cacheKey, std::make_shared<TextStorage>(textStorage));
+  return textStorage.arkUITypography.getMeasurement();
 }
+
 TextMeasurer::TextStorage TextMeasurer::createTextStorage(
     facebook::react::AttributedString attributedString,
     facebook::react::ParagraphAttributes paragraphAttributes,
