@@ -168,8 +168,6 @@ void TextComponentInstance::onStateChanged(
     return;
   }
   auto const& paragraphLayoutManager = stateData.layoutManager.lock();
-  facebook::react::LayoutConstraints layoutConstraints = {
-      m_layoutMetrics.frame.size, m_layoutMetrics.frame.size};
 
   auto textMeasurer = static_cast<TextMeasurer*>(
       paragraphLayoutManager->getNativeTextLayoutManager());
@@ -177,17 +175,21 @@ void TextComponentInstance::onStateChanged(
 
   this->disposeTextStorage();
 
-  auto cacheKey =
-      textMeasurer->createCacheKey(m_rnInstanceId, stateData.attributedString);
-  auto text = textMeasurer->getTextStorage(cacheKey);
-  if (text != nullptr) {
-    m_textStorage = text;
-  } else {
+  m_textStorage = textMeasurer->getTextStorage(
+      {stateData.attributedString,
+       stateData.paragraphAttributes,
+       {m_layoutMetrics.pointScaleFactor},
+       static_cast<int>(ceil(
+           m_layoutMetrics.getContentFrame().size.width *
+           m_layoutMetrics.pointScaleFactor))});
+  if (m_textStorage == nullptr) {
     m_textStorage = std::make_shared<TextMeasurer::TextStorage>(
         textMeasurer->createTextStorage(
             stateData.attributedString,
             stateData.paragraphAttributes,
-            layoutConstraints));
+            {m_layoutMetrics.pointScaleFactor},
+            {m_layoutMetrics.getContentFrame().size,
+             m_layoutMetrics.getContentFrame().size}));
   }
 
   RNOH_ASSERT(m_textStorage);

@@ -8,6 +8,7 @@
 #include "TextMeasurer.h"
 #include <cxxreact/SystraceSection.h>
 #include <native_drawing/drawing_register_font.h>
+#include <react/renderer/graphics/rounding.h>
 #include <memory>
 #include "RNOH/ArkUITypography.h"
 #include "RNOH/StyledStringWrapper.h"
@@ -82,15 +83,15 @@ facebook::react::TextMeasurement TextMeasurer::measure(
   auto textStorage = createTextStorage(
       std::move(attributedStringBox.getValue()),
       std::move(paragraphAttributes),
+      std::move(layoutContext),
       std::move(layoutConstraints));
-  auto cacheKey =
-      createCacheKey(m_rnInstanceId, std::move(attributedStringBox.getValue()));
-  setTextStorage(cacheKey, std::make_shared<TextStorage>(textStorage));
+  setTextStorage(std::make_shared<TextStorage>(textStorage));
   return textStorage.arkUITypography.getMeasurement();
 }
 TextMeasurer::TextStorage TextMeasurer::createTextStorage(
     facebook::react::AttributedString attributedString,
     facebook::react::ParagraphAttributes paragraphAttributes,
+    facebook::react::TextLayoutContext layoutContext,
     facebook::react::LayoutConstraints layoutConstraints) const {
   if (paragraphAttributes.adjustsFontSizeToFit) {
     int maxFontSize = 0;
@@ -99,7 +100,11 @@ TextMeasurer::TextStorage TextMeasurer::createTextStorage(
           std::max(maxFontSize, (int)fragment.textAttributes.fontSize);
     }
     return findFitFontSize(
-        maxFontSize, attributedString, paragraphAttributes, layoutConstraints);
+        maxFontSize,
+        attributedString,
+        paragraphAttributes,
+        layoutContext,
+        layoutConstraints);
   }
 
   auto styledString = createStyledString(attributedString, paragraphAttributes);
@@ -114,6 +119,7 @@ TextMeasurer::TextStorage TextMeasurer::createTextStorage(
       std::move(typography),
       attributedString,
       paragraphAttributes,
+      layoutContext,
       layoutConstraints};
 }
 
@@ -192,6 +198,7 @@ auto TextMeasurer::findFitFontSize(
     int maxFontSize,
     facebook::react::AttributedString const& attributedString,
     facebook::react::ParagraphAttributes const& paragraphAttributes,
+    facebook::react::TextLayoutContext const& layoutContext,
     facebook::react::LayoutConstraints const& layoutConstraints) const
     -> TextStorage {
   // check if already fit
@@ -212,6 +219,7 @@ auto TextMeasurer::findFitFontSize(
         std::move(finalTypography),
         attributedString,
         paragraphAttributes,
+        layoutContext,
         layoutConstraints};
   }
 
@@ -259,6 +267,7 @@ auto TextMeasurer::findFitFontSize(
       std::move(finalTypography),
       attributedString,
       paragraphAttributes,
+      layoutContext,
       layoutConstraints};
 }
 
@@ -268,33 +277,32 @@ void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
   m_fontRegistry->updateThemeFont();
 }
 
-std::string TextMeasurer::createCacheKey(
-    int rnInstanceId,
-    facebook::react::AttributedString const& attributedString) const {
-  if (attributedString.getFragments().empty()) {
-    LOG(ERROR) << "TextMeasurer::createCacheKey param error.";
-    return "";
-  }
-  return std::to_string(rnInstanceId) + "_" +
-      std::to_string(attributedString.getFragments()[0].parentShadowView.tag);
+void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_textStorageCache.set(
+      {textStorage->attributedString,
+       textStorage->paragraphAttributes,
+       textStorage->layoutContext,
+       static_cast<int>(ceil(
+           textStorage->arkUITypography.getMeasurement().size.width *
+           textStorage->layoutContext.pointScaleFactor))},
+      textStorage);
 }
 
-void TextMeasurer::setTextStorage(
-    const std::string& key,
-    const std::shared_ptr<TextStorage> textStorage) {
+TextMeasurer::TextStorage::Shared TextMeasurer::getTextStorage(
+    const CacheKey& key) {
   std::lock_guard<std::mutex> lock(m_mutex);
-  if (key.empty() || key.length() == 0) {
-    return;
-  }
-  m_textStorageCache.set(key, textStorage);
-}
-
-std::shared_ptr<TextMeasurer::TextStorage> TextMeasurer::getTextStorage(
-    const std::string& key) {
-  std::lock_guard<std::mutex> lock(m_mutex);
-  auto it = m_textStorageCache.find(key);
-  if (it != m_textStorageCache.end()) {
-    return it->second;
+  // right/left may be ceil/floor to integer, make width = right - left have
+  // error of 2 at most
+  for (auto i = 0; i < 3; i++) {
+    auto it = m_textStorageCache.find(
+        {key.attributedString,
+         key.paragraphAttributes,
+         key.layoutContext,
+         key.ceilToPixelScaledWidth - i});
+    if (it != m_textStorageCache.end()) {
+      return it->second;
+    }
   }
   return nullptr;
 }
