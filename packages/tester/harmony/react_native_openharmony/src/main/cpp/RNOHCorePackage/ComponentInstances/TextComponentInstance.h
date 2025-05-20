@@ -12,6 +12,7 @@
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/TextMeasurer.h"
 #include "RNOH/arkui/TextNode.h"
+#include "RNOH/TextMeasureRegistry.h"
 
 namespace rnoh {
 class TextComponentInstance
@@ -23,8 +24,9 @@ class TextComponentInstance
   TextNode m_textNode{};
   FragmentTouchTargetByTag m_fragmentTouchTargetByTag{};
   bool m_touchTargetChildrenNeedUpdate = false;
-  std::optional<TextMeasurer::TextStorage> m_textStorage = std::nullopt;
+  TextMeasurer::TextStorage::Shared m_textStorage = nullptr;
   std::string m_textContent = "";
+  TextMeasureRegistry::CacheKey m_key = "";
 
  public:
   TextComponentInstance(Context context);
