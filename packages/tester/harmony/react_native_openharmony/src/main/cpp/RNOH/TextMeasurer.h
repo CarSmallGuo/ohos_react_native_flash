@@ -24,6 +24,30 @@ constexpr auto textStorageThreadSafeCacheSizeCap = size_t{2048};
 
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
  public:
+  class CacheKey final {
+   public:
+    facebook::react::AttributedString attributedString{};
+    facebook::react::ParagraphAttributes paragraphAttributes{};
+    facebook::react::TextLayoutContext layoutContext;
+    int ceilToPixelScaledWidth;
+
+    bool operator==(const CacheKey& rhs) const {
+      return attributedString == rhs.attributedString &&
+          paragraphAttributes == rhs.paragraphAttributes &&
+          layoutContext.pointScaleFactor ==
+          rhs.layoutContext.pointScaleFactor &&
+          ceilToPixelScaledWidth == rhs.ceilToPixelScaledWidth;
+    }
+    struct Hasher {
+      size_t operator()(const CacheKey& key) const {
+        return facebook::react::hash_combine(
+            key.attributedString,
+            key.paragraphAttributes,
+            key.layoutContext.pointScaleFactor,
+            key.ceilToPixelScaledWidth);
+      }
+    };
+  };
   /**
    * @threadSafe
    */
@@ -31,12 +55,16 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
     using AttributedString = facebook::react::AttributedString;
     using ParagraphAttributes = facebook::react::ParagraphAttributes;
     using LayoutConstraints = facebook::react::LayoutConstraints;
+    using LayoutContext = facebook::react::TextLayoutContext;
 
    public:
+    using Shared = std::shared_ptr<TextStorage>;
+
     StyledStringWrapper styledString;
     ArkUITypography arkUITypography;
     AttributedString attributedString;
     ParagraphAttributes paragraphAttributes;
+    LayoutContext layoutContext;
     LayoutConstraints layoutConstraints;
   };
 
@@ -61,6 +89,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   TextStorage createTextStorage(
       facebook::react::AttributedString attributedString,
       facebook::react::ParagraphAttributes paragraphAttributes,
+      facebook::react::TextLayoutContext layoutContext,
       facebook::react::LayoutConstraints layoutConstraints) const;
 
   void setTextMeasureParams(float m_fontScale, float m_scale);
@@ -68,21 +97,14 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   /**
    * @threadSafe
    */
-  std::string createCacheKey(
-      int rnInstanceId,
-      facebook::react::AttributedString const& attributedString) const;
-
-  /**
-   * @threadSafe
-   */
-  std::shared_ptr<TextMeasurer::TextStorage> getTextStorage(
-      const std::string& key);
+  TextStorage::Shared getTextStorage(const CacheKey& key);
 
  private:
   TextStorage findFitFontSize(
       int maxFontSize,
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes,
+      facebook::react::TextLayoutContext const& layoutContext,
       facebook::react::LayoutConstraints const& layoutConstraints) const;
 
   StyledStringWrapper createStyledString(
@@ -92,14 +114,13 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   /**
    * @threadSafe
    */
-  void setTextStorage(
-      const std::string& key,
-      const std::shared_ptr<TextStorage> textStorage);
+  void setTextStorage(const TextStorage::Shared textStorage);
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
-  mutable folly::EvictingCacheMap<std::string, std::shared_ptr<TextStorage>>
-      m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
+  mutable folly::
+      EvictingCacheMap<CacheKey, TextStorage::Shared, CacheKey::Hasher>
+          m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
   std::mutex m_mutex;
 
   float m_fontScale = 1.0f;
