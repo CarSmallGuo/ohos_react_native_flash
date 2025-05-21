@@ -122,9 +122,10 @@ void TextInputComponentInstance::onTextSelectionChange(
         (noPreviousSelection || !cursorDidNotMove)) {
       auto utfContent = boost::locale::conv::utf_to_utf<char16_t>(m_content);
       if (location > 0 && location <= utfContent.size()) {
-        int length = std::max(location - m_selectionLocation, 1);
-        length = std::min(length, location);
-        key = utfContent.substr(location - length, length);
+        int selectedContentLength = std::max(location - m_selectionLocation, 1);
+        selectedContentLength = std::min(selectedContentLength, location);
+        key = utfContent.substr(
+            location - selectedContentLength, selectedContentLength);
       }
     }
     auto keyPressMetrics =
