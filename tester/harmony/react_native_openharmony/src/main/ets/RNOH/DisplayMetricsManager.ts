@@ -83,8 +83,15 @@ export class DisplayMetricsManager {
         displayInstance = display.getDefaultDisplaySync();
       }
       let customDensity = displayInstance.densityPixels;
+      let customDensityDpi = displayInstance.densityDPI;
       if (deviceInfo.sdkApiVersion >= OH_API_LEVEL) {
         customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
+        customDensityDpi = customDensity * (displayInstance.densityDPI /
+           displayInstance.densityPixels);
+      } else {
+        this.logger.warn(`Current device API version
+          (${deviceInfo.sdkApiVersion}) is too low to use getWindowDensityInfo
+           interface`);
       }
       this.displayMetrics = {
         screenPhysicalPixels: {
