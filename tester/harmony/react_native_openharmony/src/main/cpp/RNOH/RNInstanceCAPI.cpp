@@ -530,20 +530,21 @@ std::optional<std::string> RNInstanceCAPI::getNativeNodeIdByTag(
 }
 
 void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload){
-  if(payload.isNull()){
+  if (payload.isNull()) {
     return;
   }
   folly::dynamic windowPhysicalPixels = payload["windowPhysicalPixels"];
-  if(windowPhysicalPixels.isNull() || !windowPhysicalPixels["densityDpi"].isDouble()){
+  if (windowPhysicalPixels.isNull() ||
+    !windowPhysicalPixels["densityDpi"].isDouble()) {
     return;
   }
   float densityDpi = windowPhysicalPixels["densityDpi"].asDouble();
-  if(densityDpi == m_densityDpi){
+  if (densityDpi == m_densityDpi) {
     return;
   }
   m_densityDpi = densityDpi;
-  if(windowPhysicalPixels["scale"].isDouble() &&
-    windowPhysicalPixels["fontScale"].isDouble()){
+  if (windowPhysicalPixels["scale"].isDouble() &&
+    windowPhysicalPixels["fontScale"].isDouble()) {
     float scale = windowPhysicalPixels["scale"].asDouble();
     float fontScale = windowPhysicalPixels["fontScale"].asDouble();
     auto halfLeading = ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
