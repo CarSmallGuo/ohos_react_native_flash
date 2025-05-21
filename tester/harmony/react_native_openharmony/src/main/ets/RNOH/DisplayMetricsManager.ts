@@ -106,7 +106,7 @@ export class DisplayMetricsManager {
           height: this.displayMetrics.windowPhysicalPixels.height,
           scale: customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
-          densityDpi: displayInstance.densityDPI,
+          densityDpi: customDensityDpi,
         }
       };
     }
