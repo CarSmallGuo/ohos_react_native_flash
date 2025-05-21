@@ -73,7 +73,7 @@ export class AlertManagerTurboModule extends TurboModule {
           title: options.title,
           message: options.message,
           autoCancel: options.cancelable,
-          buttons: buttons,
+          buttons: buttons.filter((button) => button !== undefined),
           cancel: () => {
             onAction?.(this.constants.dismissed);
             onAction = undefined;
