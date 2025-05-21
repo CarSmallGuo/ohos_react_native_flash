@@ -86,14 +86,15 @@ class TextAreaNode : public TextInputNodeBase {
     
   /**
    * @brief Obtains the offset of TextArea.
-   * @return {facebook::react::Point}
+   * @return the offset of TextArea.
    */
   facebook::react::Point getTextAreaOffset() const;
 
   /**
    * @brief Obtains the position of the edited text area relative to the
    * component and its size.
-   * @return {facebook::react::Rect}
+   * @return the position of the edited text area relative to the component 
+   * and its size.
    */
   facebook::react::Rect getTextContentRect() const override;
 
@@ -128,8 +129,7 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Set the text area type.
-   * @param {facebook::react::KeyboardType} keyboardType Determines which
-   * keyboard to open.
+   * @param keyboardType Determines which keyboard to open.
    */
   void setInputType(facebook::react::KeyboardType keyboardType);
 
@@ -244,14 +244,16 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Sets whether to enable autofill.
-   * @param {bool} autoFill
+   * @param autoFill whether to enable autofill.
    */
   void setAutoFill(bool autoFill);
 
   /**
    * @brief Sets whether to enable autofill.
-   * @param {string} autoFill importantForAutofill @see
-   * https://reactnative.dev/docs/0.77/textinput#importantforautofill-android
+   * @param autoFill tells the operating system whether the individual fields 
+   * in your app should be included in a view structure for autofill purposes.
+   * Possible values are auto, no, noExcludeDescendants, yes, 
+   * and yesExcludeDescendants. The default value is auto.
    */
   void setAutoFill(std::string const& autoFill);
 
@@ -273,14 +275,14 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Sets the regular expression for input filtering.
-   * @param {string} inputFilter the regular expression.
+   * @param inputFilter the regular expression.
    */
   void setInputFilter(std::string const& inputFilter);
 
   /**
    * @brief Set whether the input box automatically gets focus.
-   * @param {bool} autoFocus when autoFocus is true, the input box 
-   * automatically gets focus.
+   * @param autoFocus when autoFocus is true, the input box automatically
+   * gets focus.
    */
   void setAutoFocus(bool autoFocus);
 
