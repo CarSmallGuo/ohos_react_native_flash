@@ -98,7 +98,7 @@ class TextInputNodeBase : public ArkUINode {
    * @return Focus status: true-focused, false-unfocused.
    */
   bool isFocused();
-  
+
   /**
    * @brief Set the selection to all text in the TextInput.
    * @param selectAll SelectAll flag.
@@ -116,7 +116,7 @@ class TextInputNodeBase : public ArkUINode {
 
   /**
    * @brief Set the content for text input.
-   * @param textContent Text content. 
+   * @param textContent Text content.
    */
   void setTextContent(std::string const& textContent);
 
@@ -152,7 +152,7 @@ class TextInputNodeBase : public ArkUINode {
    */
   virtual void setMaxLength(int32_t maxLength) = 0;
 
-  /** 
+  /**
    * @brief Set the string that will be rendered before text input has
    * been entered.
    * @param placeholder The placeholder string.
@@ -196,7 +196,7 @@ class TextInputNodeBase : public ArkUINode {
   /**
    * @brief Get the position of the edited text input relative to the
    * component and its size.
-   * @return The position of the edited text input relative to the 
+   * @return The position of the edited text input relative to the
    * component and its size.
    */
   virtual facebook::react::Rect getTextContentRect() const = 0;

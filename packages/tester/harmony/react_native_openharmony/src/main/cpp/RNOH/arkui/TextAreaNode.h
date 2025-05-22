@@ -63,7 +63,7 @@ class TextAreaNodeDelegate {
    * @param node The text area's node.
    */
   virtual void onContentScroll(ArkUINode* node) {}
-  
+
   /**
    * @brief Callback that is called when the text area's content size changes.
    * @param node The text area's node.
