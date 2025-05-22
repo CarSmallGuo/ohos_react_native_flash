@@ -113,7 +113,7 @@ void TextInputComponentInstance::onTextSelectionChange(
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
-    std::u16string keyUtf16;
+    std::u16string newCharUtf16;
     bool noPreviousSelection = m_selectionLength == 0;
     int32_t newCursorPosition = location;
     int32_t previousCursorPosition = m_selectionLocation;
@@ -147,13 +147,13 @@ void TextInputComponentInstance::onTextSelectionChange(
         // Extract the newly entered characters:
         // Takes substring from [location - length] to [location]
         // represents the most recently typed characters
-        keyUtf16 = utfContent.substr(
+        newCharUtf16 = utfContent.substr(
             newCursorPosition - onlyNewContentLength, onlyNewContentLength);
       }
     }
     auto keyPressMetrics =
         facebook::react::TextInputEventEmitter::KeyPressMetrics();
-    keyPressMetrics.text = boost::locale::conv::utf_to_utf<char>(keyUtf16);
+    keyPressMetrics.text = boost::locale::conv::utf_to_utf<char>(newCharUtf16);
     keyPressMetrics.eventCount = m_nativeEventCount;
     if (m_eventEmitter) {
       m_eventEmitter->onKeyPress(keyPressMetrics);
