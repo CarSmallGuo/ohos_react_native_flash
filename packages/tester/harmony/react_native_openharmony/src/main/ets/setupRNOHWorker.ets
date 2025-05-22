@@ -6,26 +6,6 @@
  */
 
 import { lang, worker, MessageEvents } from '@kit.ArkTS';
-/**
- * Configuration for a worker RN instance.
- * @api
- */
-export interface WorkerRNInstanceConfig {
-  /** For creating RN packages to load in the worker */
-  thirdPartyPackagesFactory: (ctx: RNPackageContext) => RNPackage[]
-  /** Optional HTTP client */
-  httpClient?: HttpClient
-}
-
-/**
- * Config for RNOH worker setup.
- * @api: RN_APP_DEVELOPER
- */
-interface RNOHWorkerConfig {
-  /** Creates config for RN worker instances */
-  createWorkerRNInstanceConfig: ((rnInstanceName: string) => WorkerRNInstanceConfig)
-}
-
 import { HttpClient, DefaultHttpClient } from "./HttpClient/HttpClient"
 import {
   RNPackage,
@@ -50,15 +30,16 @@ import common from '@ohos.app.ability.common'
 
 /**
  * @api
+ * Config for a worker RN instance.
  */
 export interface WorkerRNInstanceConfig {
   thirdPartyPackagesFactory: (ctx: RNPackageContext) => RNPackage[]
   httpClient?: HttpClient
-
 }
 
 /**
  * @api: RN_APP_DEVELOPER
+ * Config for a RNOH worker.
  */
 interface RNOHWorkerConfig {
   createWorkerRNInstanceConfig: ((rnInstanceName: string) => WorkerRNInstanceConfig)
