@@ -141,6 +141,7 @@ ShadowNode::Shared UIManager::cloneNode(
           /* .children = */ children,
       });
 
+  SystraceSection t(clonedShadowNode->getDebugDescription().c_str());
   return clonedShadowNode;
 }
 
@@ -151,6 +152,8 @@ void UIManager::appendChild(
 
   auto &componentDescriptor = parentShadowNode->getComponentDescriptor();
   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
+  SystraceSection t(parentShadowNode->getDebugDescription().c_str());
+  SystraceSection u(childShadowNode->getDebugDescription().c_str());
 }
 
 void UIManager::completeSurface(
