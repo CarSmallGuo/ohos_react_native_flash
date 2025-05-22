@@ -87,7 +87,6 @@ class ComponentInstance
     /**
      * @brief find a component instance by its id.
      * This method is used for accessibility.
-     * 
      * @param id 
      * @return shared_ptr to the component instance
      */
@@ -124,7 +123,6 @@ class ComponentInstance
     
     /**
      * @brief Shared pointer to the ArkTSMessageHub.
-     * 
      * This is used to communicate with the ArkTS side.
      */
     ArkTSMessageHub::Shared arkTSMessageHub;
@@ -162,7 +160,7 @@ class ComponentInstance
   struct Context {
 
     /**
-     * @brief Reat tag
+     * @brief React tag
      */
     Tag tag;
 
@@ -186,7 +184,7 @@ class ComponentInstance
    * @api
    * Some components (such as SVG elements in RNSVG) don't represent native
    * nodes, but the `ComponentInstance` interface requires an `ArkUINode` to
-   * be returned from `getLocalRootArkUINode`. This PR introduces a
+   * be returned from `getLocalRootArkUINode`. This introduces a
    * `NullArkUINode` class for representing these non-existent nodes.
    */
   class NoArkUINodeError final : public RNOHError {
@@ -194,7 +192,6 @@ class ComponentInstance
     
     /**
      * @brief Construct a new NoArkUINodeError object
-     * 
      * @param whatHappened 
      * @param howCanItBeFixed 
      */
@@ -206,14 +203,12 @@ class ComponentInstance
 
   /**
    * @brief Get the Local Root ArkUI Node object
-   * 
    * @return ArkUINode& 
    */
   virtual ArkUINode& getLocalRootArkUINode() = 0;
 
   /**
    * @brief Construct a new Component Instance object
-   * 
    * @param ctx context of the component instance
    */
   ComponentInstance(Context ctx);
@@ -228,7 +223,6 @@ class ComponentInstance
 
   /**
    * @brief Get the  React Tag of the component instance.
-   * 
    * @return Tag 
    */
   Tag getTag() const {
@@ -254,7 +248,6 @@ class ComponentInstance
 
   /**
    * @brief Get the Component Name
-   * 
    * @return const std::string 
    */
   const std::string getComponentName() const {
@@ -263,7 +256,6 @@ class ComponentInstance
 
   /**
    * @brief Get the React Component Handle
-   * 
    * @return ComponentHandle
    */
   ComponentHandle getComponentHandle() const {
@@ -293,14 +285,12 @@ class ComponentInstance
 
   /**
    * @brief Get the Props of the component instance.
-   * 
    * @return facebook::react::Props::Shared 
    */
   virtual facebook::react::Props::Shared getProps() const = 0;
 
   /**
    * @brief Get the Accessibility Group of the component instance.
-   * 
    * @return bool 
    */
   virtual bool getAccessibilityGroup() const = 0;
@@ -380,7 +370,6 @@ class ComponentInstance
 
   /**
    * @brief Get the Children
-   * 
    * @return std::vector<ComponentInstance::Shared> const& 
    */
   virtual std::vector<ComponentInstance::Shared> const& getChildren() const {
@@ -389,7 +378,6 @@ class ComponentInstance
 
   /**
    * @brief Get the Parent
-   * 
    * @return ComponentInstance::Weak const 
    */
   virtual ComponentInstance::Weak const getParent() const {
@@ -523,8 +511,7 @@ class ComponentInstance
       ComponentInstance::Shared const& childComponentInstance) {}
 
   /**
-   * @brief Called when the component instance is created.
-   * 
+   * @brief Called when the component instance is finished updating its props.
    */
   virtual void onFinalizeUpdates() {}
 
@@ -554,6 +541,7 @@ class ComponentInstance
   bool m_isRadiusSetValid = 0;
   /**
    * @api
+   * React Tag of the component instance.
    */
   Tag m_tag;
   /**
@@ -589,7 +577,7 @@ class ComponentInstance
   std::unordered_set<std::string> m_ignoredPropKeys;
   /**
    * @api
-   * 
+   * RNInstance ID
    */
   int m_rnInstanceId = -1;
   /**
