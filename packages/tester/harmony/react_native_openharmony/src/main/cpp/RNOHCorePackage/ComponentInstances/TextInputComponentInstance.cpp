@@ -119,7 +119,6 @@ void TextInputComponentInstance::onTextSelectionChange(
     bool cursorMovedBackwardsOrAtBeginningOfInput =
         (location < m_selectionLocation) || location <= 0;
     /**
-     * RNOH Patch
      * Following part is to Check if cursor moved forward (not backward) and is
      * not at the start of input AND one of the following is true:
      * 1. There was no previous text selection (new input)
