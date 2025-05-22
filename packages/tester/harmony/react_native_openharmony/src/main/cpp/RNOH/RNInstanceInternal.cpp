@@ -119,7 +119,7 @@ void RNInstanceInternal::start() {
 bool RNInstanceInternal::s_hasInitializedFeatureFlags = false;
 
 /**
- * @brief Initialize the RN runtime.
+ * @brief Initialize runtime.
  */
 void RNInstanceInternal::initialize() {
   DLOG(INFO) << "RNInstanceInternal::initialize";
