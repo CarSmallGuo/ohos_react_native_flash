@@ -17,6 +17,22 @@
 #include "RNImagePickerPackage.h"
 #include "RNCNetInfoPackage.h"
 #include "ToolbarAndroidPackage.h"
+#include "RNMlkitOcrPackage.h"
+#include "AutoFillPackage.h" 
+#include "RNInCallManagerPackage.h"
+#include "BlurhashPackage.h"
+#include "UiLibPackage.h"
+#include "ColorMatrixImageFiltersPackage.h"
+#include "ClipPathViewPackage.h"
+#include "ImageSequence2Package.h"
+#include "SensorsPackage.h"
+#include "WorkletsPackage.h"
+#include "RNTextSizePackage.h"
+#include "MJRefreshPackage.h"
+#include "ReactNativeOhosReactNativeImageEditorPackage.h"
+#include "CustomKeyboardPackage.h"
+#include "RNBuglyPackage.h"
+#include "RNTextInputMaskPackage.h"
 
 using namespace rnoh;
 
@@ -39,6 +55,22 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<RNImagePickerPackage>(ctx));
   packages.push_back(std::make_shared<RNCNetInfoPackage>(ctx));
   packages.push_back(std::make_shared<ToolbarAndroidPackage>(ctx));
+  packages.push_back(std::make_shared<RNMlkitOcrPackage>(ctx));
+  packages.push_back(std::make_shared<AutoFillPackage>(ctx));
+  packages.push_back(std::make_shared<RNInCallManagerPackage>(ctx));
+  packages.push_back(std::make_shared<BlurhashPackage>(ctx));
+  packages.push_back(std::make_shared<UiLibPackage>(ctx));
+  packages.push_back(std::make_shared<ColorMatrixImageFiltersPackage>(ctx));
+  packages.push_back(std::make_shared<ClipPathViewPackage>(ctx));
+  packages.push_back(std::make_shared<ImageSequence2Package>(ctx));
+  packages.push_back(std::make_shared<SensorsPackage>(ctx));
+  packages.push_back(std::make_shared<WorkletsPackage>(ctx));
+  packages.push_back(std::make_shared<RNTextSizePackage>(ctx));
+  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
+  packages.push_back(std::make_shared<ImageEditorPackage>(ctx));
+  packages.push_back(std::make_shared<CustomKeyboardPackage>(ctx));
+  packages.push_back(std::make_shared<RNBuglyPackage>(ctx));
+  packages.push_back(std::make_shared<RNTextInputMaskPackage>(ctx));
   // manual linking: END
   return packages;
 }

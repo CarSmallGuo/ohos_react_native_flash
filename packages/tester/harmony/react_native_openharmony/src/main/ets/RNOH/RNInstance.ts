@@ -31,8 +31,15 @@ import resourceManager from '@ohos.resourceManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
+import { JSEngineName } from './types'
+
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
+
+/**
+ * TouchEvent is globally available in *.ets files but can't be imported in *.ts.
+ */
+type TouchEvent = unknown
 
 export type SurfaceContext = {
   width: number
@@ -351,7 +358,10 @@ export interface RNInstance {
 }
 
 /**
- * @api: RN_APP_DEVELOPER
+ * @api RN_APP_DEVELOPER
+ *
+ * Configuration options used to initialize and customize a React Native instance.
+ * This type defines lifecycle behavior, debugging options, architecture settings, and runtime behaviors.
  */
 export type RNInstanceOptions = {
   /**
@@ -479,6 +489,8 @@ export class RNInstanceImpl implements RNInstance {
 
   constructor(
     private envId: number,
+    private isDebugModeEnabled: boolean,
+    private jsEngineName: JSEngineName,
     private id: number,
     private name: string | undefined,
     private injectedLogger: RNOHLogger,
@@ -877,6 +889,16 @@ export class RNInstanceImpl implements RNInstance {
       this.initialBundleUrl =
         this.initialBundleUrl ?? bundleURL;
 
+      if (!this.isDebugModeEnabled
+        && this.jsEngineName === 'hermes' &&
+        !this.initialBundleUrl.endsWith('hbc')
+      ) {
+        this.logger.warn(
+          "It's recommended to use the Hermes Bytecode Compiler (HBC) bundle format when using the Hermes engine. " +
+            "Using this can lead to general JS execution performance improvements within your app.",
+        );
+      }
+
       await this.napiBridge.loadScript(
         this.id,
         jsBundle,
@@ -899,9 +921,9 @@ export class RNInstanceImpl implements RNInstance {
       if (this.shouldEnableDebugger && isRemoteBundle) {
         this.maybeDisconnectDebugger = DevServerHelper.connectToDevServer(
           jsBundleProvider.getURL(),
-          this.getName(),
           this.logger,
           this.napiBridge,
+          this.getName(),
         );
       }
       this.bundleExecutionStatusByBundleURL.set(bundleURL, 'DONE');

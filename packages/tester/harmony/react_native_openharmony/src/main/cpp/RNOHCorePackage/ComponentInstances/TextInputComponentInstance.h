@@ -51,8 +51,8 @@ class TextInputComponentInstance
   bool m_focused{false};
   bool m_shouldIgnoreNextChangeEvent = false;
 
-  size_t m_selectionStart = -1;
-  size_t m_selectionEnd = -1;
+  std::optional<size_t> m_selectionStart = std::nullopt;
+  std::optional<size_t> m_selectionEnd = std::nullopt;
 
   void focus();
   void blur();
@@ -62,6 +62,7 @@ class TextInputComponentInstance
       size_t selectionStart,
       size_t selectionEnd);
   void setTextContent(std::string const& content);
+  int32_t countUtf8Characters(std::string const& content);
 
  public:
   TextInputComponentInstance(Context context);
