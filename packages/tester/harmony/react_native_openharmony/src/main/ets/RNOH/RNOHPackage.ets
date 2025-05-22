@@ -10,18 +10,16 @@ import { ComponentBuilderContext } from "./EtsRNOHContext"
 
 /**
  * @api
- * Base class for creating packages that register custom native components for use
- * in RNOH applications.
+ * Base class of packages, which provide custom native components
  */
 export class RNOHPackage extends RNPackage {
   /**
    * Maps component names to their wrapped builders.
    * 
-   * Use this method to register custom native components that can be used in RNOH
-   * applications.
+   * Override this method to register custom native components.
    * 
    * @returns map where:
-   *   - key: Name of the custom component as used in RNOH
+   *   - key: Name of the custom component
    *   - value: WrappedBuilder that constructs the component with provided
    *     ComponentBuilderContext
    * 

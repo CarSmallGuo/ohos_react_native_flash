@@ -49,7 +49,7 @@ export enum DisplayMode {
  * @note Input values are expected to be in 0-1 range
  * 
  * @api
- * @param {ColorSegments} colorSegments - Array of [r,g,b,a] in 0-1 range
+ * @param {ColorSegments} colorSegments - Array of [r,g,b,a] in [0.0, 1.0] range
  * @returns {string|undefined} Format: "rgba(r,g,b,a)" or undefined if no input
  */
 export function convertColorSegmentsToString(colorSegments?: ColorSegments) {
@@ -220,7 +220,7 @@ export function convertColorValueToColorSegments(colorValue?: ColorValue): Color
 }
 
 /**
- * Represents a 4x4 transformation matrix as a flat array.
+ * A flattened array that represents a 4x4 3D geometric transformation matrix.
  * Used for geometric transformations in 3D space.
  * Matrix elements are stored in row-major order.
  * 
@@ -247,7 +247,6 @@ export type TransformMatrix = [
 
 /**
  * Immutable version of TransformMatrix.
- * Used when matrix values should not be modified after creation.
  * Matrix elements are stored in row-major order.
  * 
  * @api
@@ -339,12 +338,12 @@ export function resolveBorderEdgeProps(props: BorderMetrics, type: BorderEdgePro
 }
 
 /**
- * Applies a 4x4 transformation matrix to a 4D vector through matrix multiplication.
- * Matrix should be in row-major order. Input vector is treated as a 4D column vector.
+ * Transform a 4D vector by a 4x4 transformation matrix.
  * 
  * @api
  * @param {ReadonlyTransformationMatrix} transformMatrix - 4x4 matrix in row-major order
- * @param {Array<number>} vector - Input 4D vector [x, y, z, w]
+ * @param {Array<number>} vector - Input 4D vector [x, y, z, w], treated as a
+ * 4D column vector
  * @returns {Array<number>} Transformed 4D vector [x', y', z', w']
  * @example
  * // Identity transform
