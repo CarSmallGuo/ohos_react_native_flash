@@ -140,7 +140,7 @@ void TextInputComponentInstance::onTextSelectionChange(
 
         // Ensure we don't exceed current position (bounds checking)
         selectedContentLength = std::min(selectedContentLength, location);
-        
+
         // Extract the newly entered characters:
         // Takes substring from [location - length] to [location]
         // represents the most recently typed characters
