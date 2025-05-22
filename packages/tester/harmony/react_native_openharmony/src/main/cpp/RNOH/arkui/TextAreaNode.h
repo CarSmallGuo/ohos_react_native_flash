@@ -86,14 +86,14 @@ class TextAreaNode : public TextInputNodeBase {
     
   /**
    * @brief Obtains the offset of TextArea.
-   * @return the offset of TextArea.
+   * @return The offset of TextArea.
    */
   facebook::react::Point getTextAreaOffset() const;
 
   /**
    * @brief Obtains the position of the edited text area relative to the
    * component and its size.
-   * @return the position of the edited text area relative to the component 
+   * @return The position of the edited text area relative to the component 
    * and its size.
    */
   facebook::react::Rect getTextContentRect() const override;
@@ -141,7 +141,7 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Set the font style for the TextArea.
-   * @param textAttributes TextAttributes object
+   * @param textAttributes TextAttributes object.
    */
   void setFont(facebook::react::TextAttributes const& textAttributes) override;
 
@@ -250,10 +250,10 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Sets whether to enable autofill.
-   * @param autoFill tells the operating system whether the individual fields 
+   * @param autoFill tells the operating system whether the individual fields
    * in your app should be included in a view structure for autofill purposes.
-   * Possible values are auto, no, noExcludeDescendants, yes, 
-   * and yesExcludeDescendants. The default value is auto.
+   * Possible values are auto, no, noExcludeDescendants, yes, and
+   * yesExcludeDescendants. The default value is auto.
    */
   void setAutoFill(std::string const& autoFill);
 
@@ -275,42 +275,42 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Sets the regular expression for input filtering.
-   * @param inputFilter the regular expression.
+   * @param inputFilter The regular expression.
    */
   void setInputFilter(std::string const& inputFilter);
 
   /**
    * @brief Set whether the input box automatically gets focus.
-   * @param autoFocus when autoFocus is true, the input box automatically
+   * @param autoFocus When autoFocus is true, the input box automatically
    * gets focus.
    */
   void setAutoFocus(bool autoFocus);
 
   /**
    * @brief Obtains text content of the TextArea.
-   * @return {string} text content.
+   * @return Text content.
    */
   std::string getTextContent() override;
 
   /**
    * @brief Convert TextArea EnterKeyType
-   * @param returnKeyType enter key type enumeration
-   * @return type of enter key in ArkUI
+   * @param returnKeyType Enter key type enumeration
+   * @return Type of enter key in ArkUI
    */
   static ArkUI_EnterKeyType convertTextAreaEnterKeyType(
       facebook::react::ReturnKeyType returnKeyType);
 
   /**
    * @brief Convert TextArea EnterKeyType
-   * @param returnKeyType enter key type string
-   * @return type of enter key in ArkUI
+   * @param returnKeyType Enter key type string
+   * @return Type of enter key in ArkUI
    */
   static ArkUI_EnterKeyType convertTextAreaEnterKeyLabel(
       std::string returnKeyLabel);
 
   /**
    * @brief Convert TextArea Keyboard type
-   * @param keyboardType keyboard type enumeration
+   * @param keyboardType Keyboard type enumeration
    * @return TextArea keyboard type in ArkUI
    */
   static ArkUI_TextAreaType convertTextAreaInputType(
