@@ -49,7 +49,6 @@ class ComponentInstance
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
 
  protected:
-
   /**
    * @brief React Tag of the component instance.
    */
@@ -61,7 +60,6 @@ class ComponentInstance
   using ComponentHandle = facebook::react::ComponentHandle;
 
  public:
-
   /**
    * @brief shared_ptr to the component instance.
    */
@@ -74,11 +72,10 @@ class ComponentInstance
 
   /**
    * @api
-   * Component instance registry. 
+   * Component instance registry.
    */
   class Registry {
    public:
-
     /**
      * @brief weak_ptr to the component instance registry.
      */
@@ -87,7 +84,7 @@ class ComponentInstance
     /**
      * @brief find a component instance by its id.
      * This method is used for accessibility.
-     * @param id 
+     * @param id
      * @return shared_ptr to the component instance
      */
     virtual ComponentInstance::Shared findById(const std::string& id) const = 0;
@@ -104,7 +101,6 @@ class ComponentInstance
    * This is needed in react-native-harmony-gesture-handler.
    */
   struct Dependencies {
-
     /**
      * @brief shared_ptr to the const Dependencies.
      */
@@ -120,7 +116,6 @@ class ComponentInstance
      * @deprecated: use arkTSMessageHub instead (latestRNOHVersion: 0.72.29)
      */
     ArkTSMessageHub::Shared arkTsMessageHub;
-    
     /**
      * @brief Shared pointer to the ArkTSMessageHub.
      * This is used to communicate with the ArkTS side.
@@ -158,7 +153,6 @@ class ComponentInstance
    * context of the component instance.
    */
   struct Context {
-
     /**
      * @brief React tag
      */
@@ -189,11 +183,10 @@ class ComponentInstance
    */
   class NoArkUINodeError final : public RNOHError {
    public:
-    
     /**
      * @brief Construct a new NoArkUINodeError object
-     * @param whatHappened 
-     * @param howCanItBeFixed 
+     * @param whatHappened
+     * @param howCanItBeFixed
      */
     NoArkUINodeError(
         std::string whatHappened =
@@ -203,7 +196,7 @@ class ComponentInstance
 
   /**
    * @brief Get the Local Root ArkUI Node object
-   * @return ArkUINode& 
+   * @return ArkUINode&
    */
   virtual ArkUINode& getLocalRootArkUINode() = 0;
 
@@ -223,15 +216,16 @@ class ComponentInstance
 
   /**
    * @brief Get the  React Tag of the component instance.
-   * @return Tag 
+   * @return Tag
    */
   Tag getTag() const {
     return m_tag;
   }
 
   /**
-    @return A string representing the nativeId if it exists; otherwise, an empty
-    string.
+   * @brief Get the Native component Id
+   * @return std::string A string representing the nativeId if it exists;
+   * otherwise, an empty string.
    */
   std::string getId() const {
     auto props = getProps();
@@ -285,13 +279,13 @@ class ComponentInstance
 
   /**
    * @brief Get the Props of the component instance.
-   * @return facebook::react::Props::Shared 
+   * @return facebook::react::Props::Shared
    */
   virtual facebook::react::Props::Shared getProps() const = 0;
 
   /**
    * @brief Get the Accessibility Group of the component instance.
-   * @return bool 
+   * @return bool
    */
   virtual bool getAccessibilityGroup() const = 0;
 
@@ -370,7 +364,7 @@ class ComponentInstance
 
   /**
    * @brief Get the Children
-   * @return std::vector<ComponentInstance::Shared> const& 
+   * @return std::vector<ComponentInstance::Shared> const&
    */
   virtual std::vector<ComponentInstance::Shared> const& getChildren() const {
     return m_children;
@@ -378,7 +372,7 @@ class ComponentInstance
 
   /**
    * @brief Get the Parent
-   * @return ComponentInstance::Weak const 
+   * @return ComponentInstance::Weak const
    */
   virtual ComponentInstance::Weak const getParent() const {
     return m_parent;
@@ -415,12 +409,9 @@ class ComponentInstance
   }
 
   /**
-   * @brief Set the Native Responder Blocked
-   * 
-   * this method is used to block native responder for a component.
-   * 
-   * @param blocked 
-   * @param origin 
+   * @brief this method is used to block native responder for a component.
+   * @param blocked
+   * @param origin
    */
   void setNativeResponderBlocked(
       bool blocked,
@@ -437,22 +428,24 @@ class ComponentInstance
 
   /**
    * @brief get UIInputEventHandler
-   * 
-   * @return std::weak_ptr<UIInputEventHandler> 
+   * @return std::weak_ptr<UIInputEventHandler>
    */
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() {
     return {};
   }
 
-  // TouchTarget implementation
+  /**
+   * @brief Get the TouchTarget Tag
+   * 
+   * @return Tag
+   */
   Tag getTouchTargetTag() const override {
     return getTag();
   }
 
   /**
    * @brief Get the Touch Event Emitter
-   * 
-   * @return facebook::react::SharedTouchEventEmitter 
+   * @return facebook::react::SharedTouchEventEmitter
    */
   facebook::react::SharedTouchEventEmitter getTouchEventEmitter()
       const override {
@@ -461,8 +454,7 @@ class ComponentInstance
 
   /**
    * @brief Get the Touch Target Children
-   * 
-   * @return std::vector<TouchTarget::Shared> 
+   * @return std::vector<TouchTarget::Shared>
    */
   virtual std::vector<TouchTarget::Shared> getTouchTargetChildren() override {
     auto children = getChildren();
@@ -495,17 +487,15 @@ class ComponentInstance
  protected:
   /**
    * @brief insert a child component instance by index
-   * 
-   * @param childComponentInstance 
-   * @param index 
+   * @param childComponentInstance
+   * @param index
    */
   virtual void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
       std::size_t index) {}
   /**
    * @brief remove a child component instance
-   * 
-   * @param childComponentInstance 
+   * @param childComponentInstance
    */
   virtual void onChildRemoved(
       ComponentInstance::Shared const& childComponentInstance) {}
@@ -517,9 +507,8 @@ class ComponentInstance
 
   /**
    * @brief Called when a command is received from JS.
-   * 
-   * @param commandName 
-   * @param args 
+   * @param commandName
+   * @param args
    */
   virtual void onCommandReceived(
       std::string const& commandName,
