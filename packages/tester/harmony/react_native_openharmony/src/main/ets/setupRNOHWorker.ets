@@ -6,6 +6,26 @@
  */
 
 import { lang, worker, MessageEvents } from '@kit.ArkTS';
+/**
+ * Configuration for a worker RN instance.
+ * @api
+ */
+export interface WorkerRNInstanceConfig {
+  /** For creating RN packages to load in the worker */
+  thirdPartyPackagesFactory: (ctx: RNPackageContext) => RNPackage[]
+  /** Optional HTTP client */
+  httpClient?: HttpClient
+}
+
+/**
+ * Config for RNOH worker setup.
+ * @api: RN_APP_DEVELOPER
+ */
+interface RNOHWorkerConfig {
+  /** Creates config for RN worker instances */
+  createWorkerRNInstanceConfig: ((rnInstanceName: string) => WorkerRNInstanceConfig)
+}
+
 import { HttpClient, DefaultHttpClient } from "./HttpClient/HttpClient"
 import {
   RNPackage,
@@ -129,6 +149,16 @@ interface WorkerScheduleTaskResultPayload {
 }
 
 /**
+ * Sets up the React Native worker thread environment. Call from RNOHWorker.ets to
+ * initialize the thread. Example:
+ * ```
+ * setupRNOHWorker({
+ *   createWorkerRNInstanceConfig: name => ({
+ *     thirdPartyPackagesFactory: getRNOHPackages 
+ *   })
+ * })
+ * ```
+ * @param config Worker RN instance configuration factory
  * @api: RN_APP_DEVELOPER
  * @thread: WORKER
  */
