@@ -115,9 +115,11 @@ void TextInputComponentInstance::onTextSelectionChange(
   } else if (m_valueChanged) {
     std::u16string keyUtf16;
     bool noPreviousSelection = m_selectionLength == 0;
-    bool cursorDidNotMove = location == m_selectionLocation;
+    int32_t newCursorPosition = location;
+    int32_t previousCursorPosition = m_selectionLocation;
+    bool cursorDidNotMove = newCursorPosition == previousCursorPosition;
     bool cursorMovedBackwardsOrAtBeginningOfInput =
-        (location < m_selectionLocation) || location <= 0;
+        (newCursorPosition < m_selectionLocation) || newCursorPosition <= 0;
     /**
      * Following part is to Check if cursor moved forward (not backward) and is
      * not at the start of input AND one of the following is true:
@@ -131,20 +133,22 @@ void TextInputComponentInstance::onTextSelectionChange(
       auto utfContent = boost::locale::conv::utf_to_utf<char16_t>(m_content);
 
       // Validate cursor position is within bounds
-      if (location > 0 && location <= utfContent.size()) {
+      if (newCursorPosition > 0 && newCursorPosition <= utfContent.size()) {
         // Calculate length of newly entered content:
         // Difference between current and previous cursor positions, minimum 1
         // char
-        int selectedContentLength = std::max(location - m_selectionLocation, 1);
+        int onlyNewContentLength =
+            std::max(newCursorPosition - previousCursorPosition, 1);
 
         // Ensure we don't exceed current position (bounds checking)
-        selectedContentLength = std::min(selectedContentLength, location);
+        onlyNewContentLength =
+            std::min(onlyNewContentLength, newCursorPosition);
 
         // Extract the newly entered characters:
         // Takes substring from [location - length] to [location]
         // represents the most recently typed characters
         keyUtf16 = utfContent.substr(
-            location - selectedContentLength, selectedContentLength);
+            newCursorPosition - onlyNewContentLength, onlyNewContentLength);
       }
     }
     auto keyPressMetrics =
