@@ -19,7 +19,9 @@ static constexpr std::array TEXT_INPUT_NODE_EVENT_TYPES = {
     NODE_ON_BLUR,
     NODE_TEXT_INPUT_ON_TEXT_SELECTION_CHANGE,
     NODE_TEXT_INPUT_ON_CONTENT_SCROLL,
-    NODE_TEXT_INPUT_ON_CONTENT_SIZE_CHANGE};
+    NODE_TEXT_INPUT_ON_CONTENT_SIZE_CHANGE,
+    NODE_EVENT_ON_APPEAR,
+    NODE_EVENT_ON_DISAPPEAR};
 namespace rnoh {
 
 TextInputNode::TextInputNode()
@@ -86,6 +88,20 @@ void TextInputNode::onNodeEvent(
       m_textInputNodeDelegate->onContentSizeChange(width, height, true);
       m_textInputNodeDelegate->onContentSizeChange(this, width, height);
     }
+  } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_APPEAR) {
+    if (m_autoFocus) {
+      ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(1)};
+      ArkUI_AttributeItem item = {&value, 1};
+      maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+          m_nodeHandle, NODE_FOCUS_STATUS, &item));
+    }
+  } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_DISAPPEAR) {
+    if (isFocused()) {
+      ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(0)};
+      ArkUI_AttributeItem item = {&value, 1};
+      maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+          m_nodeHandle, NODE_FOCUS_STATUS, &item));
+    }
   }
 }
 
@@ -95,9 +111,10 @@ void TextInputNode::onNodeEvent(
   if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_CHANGE) {
     if (m_textInputNodeDelegate != nullptr) {
       std::string text(eventString);
-      if (m_setTextContent && text == m_textContent) {
-        m_setTextContent = false;
+      if (m_hasRNSetTextContext && text == m_textContent) {
+        m_hasRNSetTextContext = false;
       } else {
+        m_hasRNSetTextContext = false;
         m_textInputNodeDelegate->onChange(this, text);
         m_textInputNodeDelegate->onChange(std::move(text));
       }
@@ -141,7 +158,7 @@ facebook::react::Rect TextInputNode::getTextContentRect() const {
 
 void TextInputNode::setTextContent(std::string const& textContent) {
   ArkUI_AttributeItem item = {.string = textContent.c_str()};
-  m_setTextContent = true;
+  m_hasRNSetTextContext = true;
   m_textContent = textContent;
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_TEXT, &item));
@@ -451,4 +468,7 @@ void TextInputNode::setPasswordRules(const std::string rules) {
       m_nodeHandle, NODE_TEXT_INPUT_PASSWORD_RULES, &item));
 }
 
+void TextInputNode::setAutoFocus(bool autoFocus) {
+  m_autoFocus = autoFocus;
+}
 } // namespace rnoh

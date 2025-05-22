@@ -24,11 +24,31 @@ enum DialogButtonDirection {
 
 /**
  * @api
+ *
+ * The DevMenu interface provides a way to interact with the developer menu in an RN application.
+ * It allows adding custom menu items and displaying the menu.
  */
 export interface DevMenu {
-  addMenuItem(title: string): void
+  /**
+   * Adds a new custom item to the developer menu.
+   * @param title - The display text of the menu item.
+   */
+  addMenuItem(title: string): void;
 
-  show(): void
+  /**
+   * Displays the developer menu to the user.
+   */
+  show(): void;
+}
+
+/**
+ * @internal
+ */
+export interface SettingDialog {
+  visible: boolean
+  createDevSettingDialog(uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger): void
+  open(onClose?: () => void): void
+  close(): void
 }
 
 /**
@@ -43,8 +63,12 @@ export class InternalDevMenu implements DevMenu {
   /**
    * @internal
    */
-  constructor(private devToolsController: DevToolsController,
-    private uiAbilityContext: common.UIAbilityContext, logger: RNOHLogger) {
+  constructor(
+    private devToolsController: DevToolsController,
+    private settingDialog: SettingDialog,
+    private uiAbilityContext: common.UIAbilityContext,
+    logger: RNOHLogger
+  ) {
     this.logger = logger.clone("DevMenu")
     const localLogger = this.logger.clone("constructor")
     this.createDevMenuDefaultButtons()
@@ -101,10 +125,19 @@ export class InternalDevMenu implements DevMenu {
         this.hideDevMenuDialog();
       }
     });
+    this.devMenuButtons.push({
+      value: "Settings",
+      action: () => {
+        this.settingDialog.open(() => {
+          this.show();
+        });
+        this.hideDevMenuDialog();
+      }
+    });
   }
 
   public show() {
-    if (!this.devMenuDialogVisible) {
+    if (!this.devMenuDialogVisible && !this.settingDialog.visible) {
       this.showDevMenuDialog();
     }
   }
@@ -123,6 +156,7 @@ export class InternalDevMenu implements DevMenu {
         uiContext.showAlertDialog(dialogParams)
         this.devMenuDialogVisible = true;
         this.devToolsController.emitDevMenuShown();
+        this.settingDialog.createDevSettingDialog(this.uiAbilityContext, this.logger);
       }
     }).catch(() => {
       this.logger.error("DevMenu dialog couldn't be displayed.");
