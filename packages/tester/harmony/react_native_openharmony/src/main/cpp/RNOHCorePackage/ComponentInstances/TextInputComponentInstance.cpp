@@ -113,24 +113,44 @@ void TextInputComponentInstance::onTextSelectionChange(
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
-    std::u16string key;
+    std::u16string keyUtf16;
     bool noPreviousSelection = m_selectionLength == 0;
     bool cursorDidNotMove = location == m_selectionLocation;
     bool cursorMovedBackwardsOrAtBeginningOfInput =
         (location < m_selectionLocation) || location <= 0;
+    /**
+     * RNOH Patch
+     * Following part is to Check if cursor moved forward (not backward) and is not at the start of input
+     * AND one of the following is true:
+     * 1. There was no previous text selection (new input)
+     * 2. Cursor position didn't change (possible input at same position)
+     */
     if (!cursorMovedBackwardsOrAtBeginningOfInput &&
         (noPreviousSelection || !cursorDidNotMove)) {
+      // Convert content to UTF-16 string to properly handle multi-byte characters
+      // (emoji, Chinese characters, etc.)
       auto utfContent = boost::locale::conv::utf_to_utf<char16_t>(m_content);
+      
+      // Validate cursor position is within bounds
       if (location > 0 && location <= utfContent.size()) {
+        
+        // Calculate length of newly entered content:
+        // Difference between current and previous cursor positions, minimum 1 char
         int selectedContentLength = std::max(location - m_selectionLocation, 1);
+        
+        // Ensure we don't exceed current position (bounds checking)
         selectedContentLength = std::min(selectedContentLength, location);
-        key = utfContent.substr(
+        
+        // Extract the newly entered characters:
+        // Takes substring from [location - length] to [location]
+        // represents the most recently typed characters
+        keyUtf16 = utfContent.substr(
             location - selectedContentLength, selectedContentLength);
       }
     }
     auto keyPressMetrics =
         facebook::react::TextInputEventEmitter::KeyPressMetrics();
-    keyPressMetrics.text = boost::locale::conv::utf_to_utf<char>(key);
+    keyPressMetrics.text = boost::locale::conv::utf_to_utf<char>(keyUtf16);
     keyPressMetrics.eventCount = m_nativeEventCount;
     if (m_eventEmitter) {
       m_eventEmitter->onKeyPress(keyPressMetrics);
