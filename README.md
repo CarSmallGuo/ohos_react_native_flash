@@ -2,8 +2,6 @@
 
 本项目为 [React Native](https://reactnative.dev/) 跨平台应用开发框架添加 [OpenHarmony](https://www.openharmony.cn/mainPlay) 平台支持
 
-> This project adds [OpenHarmony](https://www.openharmony.cn/mainPlay) platform support to the [React Native](https://reactnative.dev/) cross-platform application development framework.
-
 | 角色 / Role                                | 中文文档                            | English Docs                     |
 | ------------------------------------------ | ----------------------------------- | -------------------------------- |
 | 应用开发者 / Application Developer         | [README.md](./docs/zh-cn/README.md) | [README.md](./docs/en/README.md) |
