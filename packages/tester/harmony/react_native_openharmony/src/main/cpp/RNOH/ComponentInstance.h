@@ -242,7 +242,7 @@ class ComponentInstance
 
   /**
    * @brief Get the Component Name
-   * @return const std::string 
+   * @return const std::string
    */
   const std::string getComponentName() const {
     return m_componentName;
@@ -436,7 +436,6 @@ class ComponentInstance
 
   /**
    * @brief Get the TouchTarget Tag
-   * 
    * @return Tag
    */
   Tag getTouchTargetTag() const override {
