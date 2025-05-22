@@ -143,7 +143,7 @@ export class DescriptorRegistry {
 
   /**
    * @brief Get descriptor based on the tag value
-   * @param tag
+   * @param { number } tag - Node tag
    * @return descriptor It includes type, parentTag, props, state, and so
    * on, which are all related to tags
    */
@@ -153,7 +153,7 @@ export class DescriptorRegistry {
 
   /**
    * @brief Get DescriptorWrapper according to the tag value
-   * @param tag
+   * @param { number } tag - Node tag
    * @return descriptorWrapper
    */
   public findDescriptorWrapperByTag<TDescriptorWrapper extends DescriptorWrapper>(tag: Tag): TDescriptorWrapper | null {
@@ -161,7 +161,7 @@ export class DescriptorRegistry {
   }
   /**
    * @brief Get Descriptor according to the id value
-   * @param id
+   * @param { string } id - NativeId
    * @return descriptor || null
    */
   public findDescriptorById<TDescriptor extends Descriptor>(id: NativeId): TDescriptor | null {
@@ -175,7 +175,7 @@ export class DescriptorRegistry {
   /**
    * @brief Tree of descriptors represent data we have received from RN. To get
    * representation of current state of UI use getComponentManagerLineage
-   * @param tag
+   * @param { number } tag - Node tag
    * @return [...ancestors, descriptor]
    */
   public getDescriptorLineage(tag: Tag): Descriptor[] {
@@ -207,8 +207,8 @@ export class DescriptorRegistry {
   /**
    * @brief Called by NativeAnimatedTurboModule. This method needs to be
    * encapsulated
-   * @param tag
-   * @param newProps The new properties of the animation
+   * @param { number } tag - Node tag
+   * @param { TProps } newProps - The new properties of the animation
    */
   public setAnimatedRawProps<TProps extends Object>(tag: Tag, newProps: TProps): void {
     this.logger.clone('setAnimatedRawProps').debug("")
@@ -244,8 +244,8 @@ export class DescriptorRegistry {
   }
   /**
    * @brief Call the native method to set the State value
-   * @param tag
-   * @param state The state of the tag has changed
+   * @param { number } tag - Node tag
+   * @param { TState } state - The state of the tag has changed
    */
   public setState<TState extends Object>(tag: Tag, state: TState): void {
     const stopTracing = this.logger.clone("setState").startTracing()
@@ -260,7 +260,7 @@ export class DescriptorRegistry {
 
   /**
    * @brief The changes of applying mutation
-   * @param mutations Instructions for node changes
+   * @param { Array } mutations - Instructions for node changes
    * @internal
    */
   public applyMutations(mutations: Mutation[]) {
@@ -311,8 +311,8 @@ export class DescriptorRegistry {
 
   /**
    * @brief Subscribe to the changes of mutations
-   * @param tag
-   * @param listener The function that listens to changes in mutations
+   * @param { number } tag - Node tag
+   * @param { DescriptorMutationListener } listener - The function that listens to changes in mutations
    * @internal
    */
   public subscribeToDescriptorMutations(tag: Tag, listener: DescriptorMutationListener) {
@@ -331,8 +331,8 @@ export class DescriptorRegistry {
 
   /**
    * @brief Subscribe to the changes of Descriptor
-   * @param tag
-   * @param listener listener function for changes in Descriptor.
+   * @param { number } tag - Node tag
+   * @param { DescriptorChangeListener } listener - listener function for changes in Descriptor.
    */
   public subscribeToDescriptorChanges(
     tag: Tag,
@@ -360,8 +360,8 @@ export class DescriptorRegistry {
 
   /**
    * @brief Subscribe to the changes of the Descriptor of the subtree
-   * @param tag
-   * @param listener The listener function of the subtree
+   * @param { number } tag - Node tag
+   * @param { SubtreeListener } listener - The listener function of the subtree
    */
   public subscribeToDescriptorSubtreeChanges(
     rootTag: Tag,
@@ -475,7 +475,7 @@ export class DescriptorRegistry {
 
   /**
    * @brief Create Descriptor for the root node
-   * @param tag
+   * @param { number } tag - Node tag
    * @internal
    */
   public createRootDescriptor(tag: Tag) {
@@ -505,7 +505,7 @@ export class DescriptorRegistry {
 
   /**
    * @brief Delete Descriptor for the root node
-   * @param tag
+   * @param { number } tag - Node tag
    * @internal
    */
   public deleteRootDescriptor(tag: Tag) {
