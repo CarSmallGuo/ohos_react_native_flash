@@ -83,7 +83,7 @@ class TextAreaNode : public TextInputNodeBase {
  public:
   TextAreaNode();
   ~TextAreaNode() override;
-    
+
   /**
    * @brief Obtains the offset of TextArea.
    * @return The offset of TextArea.
@@ -93,7 +93,7 @@ class TextAreaNode : public TextInputNodeBase {
   /**
    * @brief Obtains the position of the edited text area relative to the
    * component and its size.
-   * @return The position of the edited text area relative to the component 
+   * @return The position of the edited text area relative to the component
    * and its size.
    */
   facebook::react::Rect getTextContentRect() const override;
@@ -105,7 +105,7 @@ class TextAreaNode : public TextInputNodeBase {
    */
   void onNodeEvent(ArkUI_NodeEventType eventType, EventArgs& eventArgs)
       override;
-  
+
   /**
    * @brief The callback function to receive component events.
    * @param eventType The event type of ArkUI.
@@ -250,7 +250,7 @@ class TextAreaNode : public TextInputNodeBase {
 
   /**
    * @brief Sets whether to enable autofill.
-   * @param autoFill tells the operating system whether the individual fields
+   * @param autoFill Tells the operating system whether the individual fields
    * in your app should be included in a view structure for autofill purposes.
    * Possible values are auto, no, noExcludeDescendants, yes, and
    * yesExcludeDescendants. The default value is auto.
@@ -263,7 +263,7 @@ class TextAreaNode : public TextInputNodeBase {
    * when the field is focused.
    */
   void setShowKeyboardOnFocus(bool enable);
-    
+
   /**
    * @brief Sets whether the keyboard pops up when the input box gains focus.
    * @Deprecated: use setShowKeyboardOnFocus
