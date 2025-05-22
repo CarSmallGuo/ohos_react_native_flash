@@ -13,7 +13,7 @@
 
 | 名称                          | 版本号                            |
 | ----------------------------- | -------------------------------|
-| DevEco Studio     | DevEcoService 6.0.2.104 |
+| DevEco Studio     | DevEco Studio 6.0.0.272 |
 | HarmonyOS SDK     | HarmonyOS SDK 6.0.0.32 |
 | 手机ROM           | ALN-AL00 206.0.0.32(SP30DEVC00E32R4P2) <br> ALN-AL80 206.0.0.32(SP30DEVC00E32R4P2) <br> BRA-AL00 206.0.0.32(SP30DEVC00E32R4P1) |
 
