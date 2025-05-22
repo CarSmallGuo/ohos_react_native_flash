@@ -17,4 +17,4 @@
 | HarmonyOS SDK     | HarmonyOS SDK 6.0.0.32 |
 | 手机ROM           | ALN-AL00 206.0.0.32(SP30DEVC00E32R4P2) <br> ALN-AL80 206.0.0.32(SP30DEVC00E32R4P2) <br> BRA-AL00 206.0.0.32(SP30DEVC00E32R4P1) |
 
-> 该React Native鸿蒙化版本依赖的OpenHarmony SDK最低版本为API 14，相应配套版本可通过：链接 https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/deveco-studio-new-features-502-release 获取
+> 该React Native鸿蒙化版本依赖的OpenHarmony SDK最低版本为API 15，相应配套版本可通过：链接 https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/overview-502-release 获取
