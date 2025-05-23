@@ -173,7 +173,15 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
       auto hasCancelled = maybeCancelPreviousTouchEvent(
           timestampSeconds, touchTarget, rootTarget);
       if (hasCancelled) {
-        m_touchTargetByTouchId.erase(activeTouch.id);
+        auto parentTouchTarget = touchTarget->getTouchTargetParent();
+        if (parentTouchTarget && parentTouchTarget != rootTarget) {
+          m_touchTargetByTouchId.insert_or_assign(
+              activeTouch.id, parentTouchTarget);
+          parentTouchTarget->getTouchEventEmitter()->onTouchStart(
+              m_previousEvent);
+        } else {
+          m_touchTargetByTouchId.erase(activeTouch.id);
+        }
         continue;
       }
     }
