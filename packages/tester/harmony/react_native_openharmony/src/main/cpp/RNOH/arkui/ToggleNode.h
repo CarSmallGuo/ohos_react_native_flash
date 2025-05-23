@@ -41,28 +41,28 @@ class ToggleNodeDelegate {
  * ArkUINode.
  * This class is used to manage the state and behavior of a toggle component,
  * interacting with its delegate to handle value changes.
- * It's typically used in conjunction with classes like SwitchComponentInstance.
+ * Usually used in concrete ComponentInstance classes.
  */
 class ToggleNode : public ArkUINode {
  protected:
   /**
    * @brief Handle to the child ArkUI node.
-   * This handle is currently not used in the class and is initialized to
+   * @deprecated handle is currently not used in the class and is initialized to
    * `nullptr`.
    */
   ArkUI_NodeHandle m_childArkUINodeHandle;
 
   /**
-   * @brief Pointer to the ToggleNode delegate.
+   * @brief This delegate is typically initialized when the
+   * component is constructed.
    */
   ToggleNodeDelegate* m_toggleNodeDelegate;
 
  public:
   /**
    * @brief Constructs a new ToggleNode object.
-   * Initializes the ToggleNode by creating a new node of type
-   * `ARKUI_NODE_TOGGLE` and setting `m_childArkUINodeHandle`
-   * and `m_toggleNodeDelegate` to `nullptr`.
+   * Initializes the ToggleNode by creating a new ArkUI node of type
+   * `ARKUI_NODE_TOGGLE`.
    * Registers the `NODE_TOGGLE_ON_CHANGE` event.
    */
   ToggleNode();

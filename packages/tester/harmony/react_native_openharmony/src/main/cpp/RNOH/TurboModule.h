@@ -24,31 +24,30 @@ class RNInstance;
 class TurboModule : public facebook::react::TurboModule {
  public:
   /**
-   * @brief Context struct holds context information required by the
+   * @brief Context struct which holds context data required by the
    * TurboModule.
    */
   struct Context {
     /**
-     * @brief Shared pointer to the JSInvoker.
-     * This is used to invoke JavaScript functions from C++.
+     * @brief This is used to invoke JavaScript functions from C++.
      */
     std::shared_ptr<facebook::react::CallInvoker> jsInvoker;
 
     /**
      * @brief Weak pointer to the RNInstance.
-     * This is used to set view properties from `NativeAnimatedTurboModule`.
+     * This is used to set view properties.
      */
     std::weak_ptr<RNInstance> instance;
 
     /**
      * @brief Shared pointer to the ArkTSMessageHub.
-     * This is used to communicate with the ArkTS side.
+     * This is used to receive messages from the ArkTS side.
      */
     std::shared_ptr<ArkTSMessageHub> arkTSMessageHub;
   };
 
   /**
-   * @brief Shared type alias for TurboModule.
+   * @brief Type alias for shared pointer of TurboModule.
    */
   using Shared = std::shared_ptr<TurboModule>;
 
@@ -68,7 +67,7 @@ class TurboModule : public facebook::react::TurboModule {
 
   /**
    * @brief Sets a property on the TurboModule.
-   * When JS wants to set a property with a given name on the HostObject,
+   * Used to set a property with a given name on the js side,
    * it will call this method.
    * @param rt The JSI runtime.
    * @param name The name of the property.

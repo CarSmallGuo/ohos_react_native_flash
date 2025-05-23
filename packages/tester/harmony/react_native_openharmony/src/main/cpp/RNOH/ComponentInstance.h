@@ -83,7 +83,6 @@ class ComponentInstance
 
     /**
      * @brief find a component instance by its id.
-     * This method is used for accessibility.
      * @param id
      * @return shared_ptr to the component instance
      */
@@ -284,8 +283,9 @@ class ComponentInstance
   virtual facebook::react::Props::Shared getProps() const = 0;
 
   /**
-   * @brief Get the Accessibility Group of the component instance.
-   * @return bool
+   * @brief Indicates if this component is in an accessibility group (i.e.,
+   * should be treated as a group by screen readers).
+   * @return True if this is an accessibility group, false otherwise.
    */
   virtual bool getAccessibilityGroup() const = 0;
 
@@ -354,8 +354,9 @@ class ComponentInstance
 
  public:
   /**
-   * This method is necessary to support "aria-labelledby" and
+   * @brief This method is necessary to support "aria-labelledby" and
    * "accessibilityLabelledBy" props.
+   * @return The accessibility label string.
    */
   virtual const std::string& getAccessibilityLabel() const {
     static const std::string empty = "";
@@ -411,7 +412,7 @@ class ComponentInstance
   /**
    * @brief this method is used to block native responder for a component.
    * @param blocked
-   * @param origin
+   * @param origin recorded origin of the block.
    */
   void setNativeResponderBlocked(
       bool blocked,
@@ -529,27 +530,32 @@ class ComponentInstance
   bool m_isRadiusSetValid = 0;
   /**
    * @api
-   * React Tag of the component instance.
+   * Identifier of the component instance in the React side.
    */
   Tag m_tag;
   /**
    * @api
+   * Handle of the component instance in the React side.
    */
   ComponentHandle m_componentHandle;
   /**
    * @api
+   * Vector container for storing child components.
    */
   std::vector<ComponentInstance::Shared> m_children;
   /**
    * @api
+   * Weak pointer to the parent component instance.
    */
   ComponentInstance::Weak m_parent;
   /**
    * @api
+   * Stores the LayoutMetrics information of the component.
    */
   facebook::react::LayoutMetrics m_layoutMetrics;
   /**
    * @api
+   * Stores the Dependencies information of the component.
    */
   Dependencies::Shared m_deps;
   /**
