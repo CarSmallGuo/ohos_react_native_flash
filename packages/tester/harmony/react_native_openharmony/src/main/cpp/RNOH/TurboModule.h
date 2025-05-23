@@ -53,7 +53,7 @@ class TurboModule : public facebook::react::TurboModule {
 
   /**
    * @brief Constructs a new TurboModule object.
-   * @param ctx Context information for the TurboModule, including JSInvoker,
+   * @param ctx Context data for the TurboModule, including JSInvoker,
    * RNInstance, and ArkTSMessageHub.
    * @param name The name of the TurboModule.
    */

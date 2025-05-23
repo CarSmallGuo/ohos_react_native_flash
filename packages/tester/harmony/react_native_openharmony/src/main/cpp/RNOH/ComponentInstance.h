@@ -550,12 +550,12 @@ class ComponentInstance
   ComponentInstance::Weak m_parent;
   /**
    * @api
-   * Stores the LayoutMetrics information of the component.
+   * Stores the LayoutMetrics data of the component.
    */
   facebook::react::LayoutMetrics m_layoutMetrics;
   /**
    * @api
-   * Stores the Dependencies information of the component.
+   * Stores the Dependencies data of the component.
    */
   Dependencies::Shared m_deps;
   /**
