@@ -35,7 +35,7 @@ namespace rnoh {
 using namespace facebook;
 
 /**
- * @brief Get TaskExecutor
+ * @brief Gets TaskExecutor
  * @return m_taskExecutor
  */
 TaskExecutor::Shared RNInstanceInternal::getTaskExecutor() {
@@ -71,7 +71,7 @@ TurboModule::Shared RNInstanceInternal::getTurboModule(
 /**
  * @brief Send a message to the ArkTS side in C++
  * @param name Message's name
- * @param payload
+ * @param payload The parameters passed.
  */
 void RNInstanceInternal::postMessageToArkTS(
     const std::string& name,
@@ -249,8 +249,7 @@ void RNInstanceInternal::callJSFunction(
 }
 
 /**
- * @brief It is called when the state of the component changes, and it is
- * used to update the state.
+ * @brief Called when the component's state changes, updates the state.
  * @param env Running environment
  * @param componentName
  * @param tag Component's tag
@@ -292,7 +291,7 @@ void RNInstanceInternal::loadScriptFromBuffer(
 }
 
 /**
- * @brief Load the bundle from the file.
+ * @brief Loads a bundle from sandboxed path
  * @param fileUrl
  * @param onFinish
  */
@@ -307,7 +306,7 @@ void RNInstanceInternal::loadScriptFromFile(
 }
 
 /**
- * @brief Load the bundle from the RawFile.
+ * @brief Loads a bundle from hap resource.
  * @param rawFileUrl
  * @param onFinish
  */
@@ -370,7 +369,7 @@ void RNInstanceInternal::loadScript(
  * @param env Running environment
  * @param tag Component's tag
  * @param eventName
- * @param payload
+ * @param payload The parameters passed.
  */
 void RNInstanceInternal::emitComponentEvent(
     napi_env env,
@@ -457,7 +456,7 @@ void RNInstanceInternal::removeArkTSMessageHandler(
 /**
  * @brief Handle the messages sent by arkts
  * @param name Message‘s name
- * @param payload
+ * @param payload The parameters passed.
  */
 void RNInstanceInternal::handleArkTSMessage(
     const std::string& name,
