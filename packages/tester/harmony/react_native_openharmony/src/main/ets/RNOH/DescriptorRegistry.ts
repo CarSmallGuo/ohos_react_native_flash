@@ -468,6 +468,9 @@ export class DescriptorRegistry {
     return [];
   }
 
+  /**
+   * @deprecated: It was deprecated when preparing 0.77 branch for release.
+   */
   private maybeOverwriteProps(descriptor: Descriptor) {
     const props = descriptor.isDynamicBinder ? descriptor.rawProps : descriptor.props
     return { ...descriptor, props }
