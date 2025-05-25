@@ -550,6 +550,14 @@ export const ImageTest = () => {
           style={{width: '100%', height: 200, marginVertical: 16}}
         />
       </TestCase.Example>
+      <TestCase.Example
+        modal
+        itShould="When not loading in Metro, there should be images of different resolutions under the rawfile folder..">
+        <Image
+          source={require("../assets/expo.png")}
+          style={{width: 100, height: 100}}
+        />
+      </TestCase.Example>
     </TestSuite>
   );
 };
