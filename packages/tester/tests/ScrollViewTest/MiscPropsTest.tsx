@@ -10,6 +10,7 @@ import {useEffect, useRef, useState} from 'react';
 import {Button, ObjectDisplayer, TestCase} from '../../components';
 
 export function MiscPropsTest() {
+  const rtlScrollViewRef = useRef<ScrollView>(null);
   return (
     <TestSuite name="misc props">
       <TestCase.Example itShould="scroll should be disabled" modal>
@@ -51,23 +52,21 @@ export function MiscPropsTest() {
           }}>
           <ScrollView
             horizontal={true}
-            ref={useRef<ScrollView>(null)}
+            ref={rtlScrollViewRef}
             style={{width: '100%', height: 150}}
           >
             {getScrollViewContentHorizontal({})}
           </ScrollView>
           <Button
-            label="Scroll to start"
+            label="scroll to start"
             onPress={() => {
-              const scrollView = useRef<ScrollView>(null)?.current;
-              scrollView?.scrollTo({x: 0, y: 0, animated: true});
+              rtlScrollViewRef.current?.scrollTo({x: 0, y: 0, animated: true});
             }}
           />
           <Button
-            label="Scroll to End"
+            label="scroll to end"
             onPress={() => {
-              const scrollView = useRef<ScrollView>(null)?.current;
-              scrollView?.scrollToEnd({ animated: true });
+              rtlScrollViewRef.current?.scrollToEnd({ animated: true });
             }}
           />
         </View>
