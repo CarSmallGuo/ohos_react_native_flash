@@ -19,6 +19,11 @@ import { DevToolsController } from './RNOH/DevToolsController'
 export struct RNOHErrorDialog {
   /** shared RNOH context */
   public ctx: RNOHCoreContext | undefined
+  /**
+   * @deprecated: This prop was deprecated when preparing 0.77 version.
+   * Don't use this prop because anything passed will be overwritten
+   * in aboutToAppear method.
+   */
   public controller!: CustomDialogController
   private isOpened: boolean = false
   private cleanUpListeners: (() => void)[] = []
