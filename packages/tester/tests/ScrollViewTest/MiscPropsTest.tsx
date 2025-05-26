@@ -42,6 +42,38 @@ export function MiscPropsTest() {
       </TestCase.Example>
       <TestCase.Example
         modal
+        itShould="scroll to end in horizontal rtl scroll view (scrollToEnd)">
+        <View
+          style={{
+            width: '100%',
+            height: 150,
+            direction: 'rtl',
+          }}>
+          <ScrollView
+            horizontal={true}
+            ref={useRef<ScrollView>(null)}
+            style={{width: '100%', height: 150}}
+          >
+            {getScrollViewContentHorizontal({})}
+          </ScrollView>
+          <Button
+            label="Scroll to start"
+            onPress={() => {
+              const scrollView = useRef<ScrollView>(null)?.current;
+              scrollView?.scrollTo({x: 0, y: 0, animated: true});
+            }}
+          />
+          <Button
+            label="Scroll to End"
+            onPress={() => {
+              const scrollView = useRef<ScrollView>(null)?.current;
+              scrollView?.scrollToEnd({ animated: true });
+            }}
+          />
+        </View>
+      </TestCase.Example>
+      <TestCase.Example
+        modal
         itShould="display ScrollView with the third view at the top (contentOffset)">
         <ContentOffsetTestCase />
       </TestCase.Example>
