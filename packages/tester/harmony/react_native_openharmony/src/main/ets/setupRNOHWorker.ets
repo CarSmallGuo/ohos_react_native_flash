@@ -111,9 +111,14 @@ class SendableRNOHError {
   message: string
   stack: string
 
-  constructor(rnohError: RNOHError) {
+  constructor() {
+    this.message = ""
+    this.stack = ""
+  }
+
+  async init(rnohError: RNOHError) {
     this.message = rnohError.getMessage();
-    this.stack = rnohError.getStack()?.toString() ?? ""
+    this.stack = await rnohError.getStack()?.toString() ?? ""
   }
 }
 
@@ -268,8 +273,10 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
       }
     } catch (err) {
       if (err instanceof RNOHError) {
-        localLogger.error(err)
-        workerPort.postMessageWithSharedSendable(new SendableMessage("RNOH_ERROR", new SendableRNOHError(err)))
+        localLogger.error(err);
+        const sendableErr = new SendableRNOHError();
+        await sendableErr.init(err);
+        workerPort.postMessageWithSharedSendable(new SendableMessage("RNOH_ERROR", sendableErr));
         return;
       } else {
         throw (err as Error);

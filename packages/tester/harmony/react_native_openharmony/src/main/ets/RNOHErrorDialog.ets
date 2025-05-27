@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { Edges, RNOHError, FatalRNOHError, SafeAreaInsetsProvider, RNInstanceError } from "./RNOH"
+import { Edges, RNOHError, RNOHErrorStack, FatalRNOHError, SafeAreaInsetsProvider, RNInstanceError } from "./RNOH"
 import { RNOHCoreContext } from './RNOH/RNOHContext'
 import { DevToolsController } from './RNOH/DevToolsController'
 
@@ -84,6 +84,7 @@ struct RNOHErrorCustomDialog {
   private cleanUpListeners: (() => void)[] = []
   @State private insets: Edges<number> = { top: 0, left: 0, right: 0, bottom: 0 }
   @State private lastError: RNOHError | null = null
+  @State private stack: string | null = null;
 
   aboutToAppear(): void {
     const lastError = this.devToolsController.getLastError()
@@ -108,7 +109,8 @@ struct RNOHErrorCustomDialog {
   }
 
   private handleError(err: RNOHError) {
-    this.lastError = err
+    this.lastError = err;
+    this.getStack();
   }
 
   private getMessage(): string {
@@ -123,15 +125,18 @@ struct RNOHErrorCustomDialog {
     return suggestions.map((s, idx) => `${idx + 1}) ${s}`).join("\n\n")
   }
 
-  private getStack(): string {
+  private async getStack() {
     if (!this.lastError) {
-      return ""
+      this.stack = "";
+      return;
     }
-    const stack = this.lastError.getStack()?.toString();
-    if (!stack) {
-      return ""
+    const stack = this.lastError.getStack()
+    const stackString = stack instanceof RNOHErrorStack? await stack.toString():stack?.toString();
+    if (!stackString) {
+      this.stack = "";
+      return;
     }
-    return stack.split("\n").map(s => s.trim()).join("\n\n").trim()
+    this.stack = stackString.split("\n").map(s => s.trim()).join("\n\n").trim();
   }
 
   private getDetails(): string {
@@ -225,14 +230,14 @@ struct RNOHErrorCustomDialog {
                   bottom: GUTTER
                 })
             }
-            if (this.getStack()) {
+            if (this.stack) {
               Text("Stack")
                 .width("100%")
                 .fontColor("#888")
                 .fontSize(12)
                 .fontWeight("bold")
                 .padding({ top: GUTTER, left: this.insets.left + GUTTER, right: this.insets.right + GUTTER })
-              Text(this.getStack())
+              Text(this.stack)
                 .width("100%")
                 .fontColor("#AAA")
                 .fontSize(12)
