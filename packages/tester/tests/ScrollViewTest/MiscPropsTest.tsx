@@ -53,8 +53,7 @@ export function MiscPropsTest() {
           <ScrollView
             horizontal={true}
             ref={rtlScrollViewRef}
-            style={{width: '100%', height: 150}}
-          >
+            style={{width: '100%', height: 150}}>
             {getScrollViewContentHorizontal({})}
           </ScrollView>
           <Button
@@ -66,7 +65,7 @@ export function MiscPropsTest() {
           <Button
             label="scroll to end"
             onPress={() => {
-              rtlScrollViewRef.current?.scrollToEnd({ animated: true });
+              rtlScrollViewRef.current?.scrollToEnd({animated: true});
             }}
           />
         </View>
