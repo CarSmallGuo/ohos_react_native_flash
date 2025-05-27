@@ -50,8 +50,7 @@ void TextInputComponentInstance::onChange(
   if (m_eventEmitter) {
     m_eventEmitter->onChange(getTextInputMetrics());
   }
-  auto content = getTextContentFromState(m_state);
-  m_valueChanged = content != m_content;
+  m_valueChanged = true;
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {
@@ -110,6 +109,7 @@ void TextInputComponentInstance::onTextSelectionChange(
     ArkUINode* node,
     int32_t location,
     int32_t length) {
+  LOG(INFO) << "zicion: current m_valueChange: " << m_valueChanged;
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
@@ -155,6 +155,7 @@ void TextInputComponentInstance::onTextSelectionChange(
         facebook::react::TextInputEventEmitter::KeyPressMetrics();
     keyPressMetrics.text = boost::locale::conv::utf_to_utf<char>(newCharUtf16);
     keyPressMetrics.eventCount = m_nativeEventCount;
+    LOG(INFO) << "zicion: text: " << keyPressMetrics.text;
     if (m_eventEmitter) {
       m_eventEmitter->onKeyPress(keyPressMetrics);
     }
