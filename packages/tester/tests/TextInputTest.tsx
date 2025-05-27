@@ -378,7 +378,7 @@ export function TextInputTest() {
       <TestSuite name="returnKeyLabel">
         <TestCase.Example itShould="display a proper label for the keyboard 'submit' button">
           <TextInput
-            value="<default>: 完成 (en: accomplish)"
+            value="<default>: 完成 (en: complete)"
             style={{padding: 16, borderWidth: StyleSheet.hairlineWidth}}
           />
           <TextInput
