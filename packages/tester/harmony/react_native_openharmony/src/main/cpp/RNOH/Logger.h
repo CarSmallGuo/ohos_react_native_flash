@@ -131,4 +131,4 @@ void fatal(Args&&... args) {
 }
 
 } // namespace logger
-}
+} // namespace rnoh
