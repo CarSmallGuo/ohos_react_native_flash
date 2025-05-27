@@ -12,6 +12,7 @@
 #include <folly/dynamic.h>
 #include <js_native_api.h>
 #include <js_native_api_types.h>
+#include <jserrorhandler/JsErrorHandler.h>
 #include <jsi/jsi.h>
 #include <react/renderer/graphics/Color.h>
 #include <react/renderer/graphics/Float.h>
@@ -418,6 +419,9 @@ class ArkJS {
    * @return The corresponding `napi_value` representing the RNOH error.
    */
   napi_value createFromRNOHError(rnoh::RNOHError const&);
+
+  napi_value createFromParsedError(
+      const facebook::react::JsErrorHandler::ParsedError&);
 
   /**
    * @brief Creates a NAPI value from a `rnoh::Result<napi_value>`.

@@ -71,6 +71,13 @@ void ArkTSBridge::handleError(std::exception_ptr ex) {
   }
 }
 
+void ArkTSBridge::handleError(
+    const facebook::react::JsErrorHandler::ParsedError& error) {
+  m_threadGuard.assertThread();
+  m_arkJS.getObject(m_arkTSBridgeRef)
+      .call("handleError", {m_arkJS.createFromParsedError(error)});
+}
+
 auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   m_threadGuard.assertThread();
   facebook::react::SystraceSection s("#RNOH::ArkTSBridge::getDisplayMetrics");

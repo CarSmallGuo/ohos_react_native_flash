@@ -5,9 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import url from '@ohos.url'
+import http from '@ohos.net.http';
+
 import { StackFrame } from '../RNOHCorePackage/turboModules';
 import { EventEmitter } from './EventEmitter'
-import { RNInstance } from './RNInstance'
 
 export interface ErrorData {
   whatHappened: string,
@@ -154,11 +156,43 @@ export class WorkerRNOHError extends RNOHError {
 }
 
 export class RNOHErrorStack {
-  constructor(private frames: StackFrame[]) {
+  constructor(private frames: StackFrame[], public symbolicated:boolean=true) {
+    if (!this.symbolicated && this.frames.length > 0) {
+      this.trySymbolicate();
+    }
   };
 
   getFrames() {
     return this.frames;
+  }
+
+  async trySymbolicate() {
+    // in our best effort, get the dev server url from bundle name
+    let bundleUrl: url.URL;
+    try {
+      bundleUrl = url.URL.parseURL(this.frames[0].file);
+    } catch (ignored) {
+      return;
+    }
+
+    // try to symbolicate with dev server
+    try {
+      await http.createHttp()
+        .request(`${bundleUrl.origin}/symbolicate`, {
+          method: http.RequestMethod.POST,
+          readTimeout: 3000,
+          connectTimeout: 3000,
+          extraData: JSON.stringify({ "stack": this.frames }),
+        }).then((resp: http.HttpResponse) => {
+        if (resp.responseCode !== 200) {
+          return;
+        }
+        this.frames = JSON.parse(resp.result.toString()).stack;
+        console.log(JSON.stringify(this.frames));
+      })
+    } catch (ignored) {
+      console.log(ignored);
+    }
   }
 
   toString(): string {
