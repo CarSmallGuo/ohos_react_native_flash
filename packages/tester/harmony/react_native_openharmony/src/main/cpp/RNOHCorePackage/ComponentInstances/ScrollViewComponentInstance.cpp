@@ -473,7 +473,7 @@ void ScrollViewComponentInstance::onCommandReceived(
     folly::dynamic const& args) {
   if (commandName == "scrollTo") {
     facebook::react::Float x = args[0].asDouble();
-    x = adjustOffsetToRTL(x);
+    x = adjustOffsetIfRTL(x);
     facebook::react::Float y = args[1].asDouble();
     m_targetOffsetOfScrollToCommand = {x, y};
     m_scrollNode.scrollTo(x, y, args[2].asBool(), m_scrollToOverflowEnabled);
