@@ -8,10 +8,10 @@
 import { TurboModule, FatalRNOHError, RNOHError, RNOHErrorStack } from "../../RNOH/ts";
 
 export type StackFrame = {
-  column?: number,
   file?: string,
-  lineNumber?: number,
   methodName: string,
+  lineNumber?: number,
+  column?: number,
   collapse?: boolean,
 };
 

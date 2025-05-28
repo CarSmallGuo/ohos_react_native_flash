@@ -5,7 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+#include <react/debug/flags.h>
 #include "ArkJS.h"
+#include <fmt/base.h>
 #include <js_native_api.h>
 #include <stdexcept>
 #include <string>
@@ -179,6 +181,42 @@ napi_value ArkJS::createFromRNOHError(rnoh::RNOHError const& e) {
   } catch (std::exception const& nested) {
     errData["details"] = nested.what();
   }
+  return this->createFromDynamic(errData);
+}
+
+napi_value ArkJS::createFromParsedError(
+    const facebook::react::JsErrorHandler::ParsedError& e) {
+  folly::dynamic errData = folly::dynamic::object;
+  errData["message"] = e.message;
+
+  folly::dynamic dynStackTraces = folly::dynamic::array;
+#ifdef REACT_NATIVE_DEBUG
+  for (const auto& stack : e.stack) {
+    folly::dynamic dynStackTrace = folly::dynamic::object;
+    if (stack.file.has_value()) {
+      dynStackTrace["file"] = stack.file.value();
+    }
+    dynStackTrace["methodName"] = stack.methodName;
+    if (stack.lineNumber.has_value()) {
+      dynStackTrace["lineNumber"] = stack.lineNumber.value();
+    }
+    if (stack.column.has_value())
+      dynStackTrace["column"] = stack.column.value();
+    dynStackTraces.push_back(dynStackTrace);
+  }
+  errData["stackFrames"] = dynStackTraces;
+#else
+  for (const auto& stack : e.stack) {
+    dynStackTraces.push_back(fmt::format(
+        "{} ({}:{}:{})",
+        stack.methodName,
+        stack.file.value_or("UNKNOWN_FILE"),
+        stack.lineNumber.value_or(-1),
+        stack.column.value_or(-1)));
+  }
+  errData["stacktrace"] = dynStackTraces;  
+#endif
+    
   return this->createFromDynamic(errData);
 }
 
