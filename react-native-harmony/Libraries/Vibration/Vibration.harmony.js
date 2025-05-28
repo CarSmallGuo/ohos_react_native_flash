@@ -41,7 +41,6 @@ function vibrateScheduler(
     if (repeat) {
       // $FlowFixMe[reassign-const]
       nextIndex = 0;
-      shouldVibrate = true;
     } else {
       _vibrating = false;
       return;
