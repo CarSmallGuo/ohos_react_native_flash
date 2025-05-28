@@ -161,7 +161,7 @@ void TextInputComponentInstance::onTextSelectionChange(
   if (m_valueChanged) {
     m_valueChanged = false;
   }
-  
+
   m_selectionLocation = location;
   m_selectionLength = length;
   m_selectionStart = static_cast<size_t>(location);
