@@ -162,20 +162,14 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
-  logger::debug(
-      "Mutation (type: ",
-      getMutationNameFromType(mutation.type),
-      "; componentName: ",
-      (mutation.newChildShadowView.componentName != nullptr
-           ? mutation.newChildShadowView.componentName
-           : "null"),
-      "; newTag: ",
-      mutation.newChildShadowView.tag,
-      "; oldTag: ",
-      mutation.oldChildShadowView.tag,
-      "; parentTag: ",
-      mutation.parentShadowView.tag,
-      ")");
+  RNOH_DEBUG << "Mutation (type:" << getMutationNameFromType(mutation.type)
+             << "; componentName: "
+             << (mutation.newChildShadowView.componentName != nullptr
+                     ? mutation.newChildShadowView.componentName
+                     : "null")
+             << "; newTag: " << mutation.newChildShadowView.tag
+             << "; oldTag: " << mutation.oldChildShadowView.tag
+             << "; parentTag: " << mutation.parentShadowView.tag << ")";
 
   switch (mutation.type) {
     case facebook::react::ShadowViewMutation::Create: {

@@ -14,7 +14,6 @@
 #include <string>
 
 namespace rnoh {
-namespace logger {
 
 std::string getThreadSymbol() {
   char c_threadName[16] = {0};
@@ -56,13 +55,12 @@ constexpr const char* getFormatSpecifier() {
 }
 
 template <typename... Args>
-std::string createFormatString() {
+std::string createFormatString(bool showThread, bool showFileNameAndLine) {
   std::string format = "";
   ((format += getFormatSpecifier<Args>()), ...);
 
   std::ostringstream stream;
-  stream << getThreadSymbol() << " " << __FILE_NAME__ << ':' << __LINE__ << "> "
-         << format;
+  stream << getThreadSymbol() << " " << format;
   return stream.str();
 }
 
@@ -79,19 +77,36 @@ void log(
     LogLevel level,
     unsigned int domain,
     const char* tag,
+    bool showThread,
+    bool showFileNameAndLine,
     Args&&... args) {
-  std::string fmt = createFormatString<Args...>();
+  std::string fmt =
+      createFormatString<Args...>(showThread, showFileNameAndLine);
   OH_LOG_Print(
       type, level, domain, tag, fmt.c_str(), (stringifyArg(args).c_str())...);
 }
 
-template <typename... Args>
-void debug(Args&&... args) {
+namespace logger {
+
+// template <typename... Args>
+// void debug(Args&&... args) {
+//   log(LogType::LOG_APP,
+//       LogLevel::LOG_DEBUG,
+//       0xBEEF,
+//       "#RNOH_CPP",
+//       true,
+//       true,
+//       std::forward<Args>(args)...);
+// }
+
+void debug(const std::string& msg) {
   log(LogType::LOG_APP,
       LogLevel::LOG_INFO,
       0xBEEF,
       "#RNOH_CPP",
-      std::forward<Args>(args)...);
+      false,
+      false,
+      msg);
 }
 
 template <typename... Args>
@@ -100,6 +115,8 @@ void info(Args&&... args) {
       LogLevel::LOG_INFO,
       0xBEEF,
       "#RNOH_CPP",
+      false,
+      false,
       std::forward<Args>(args)...);
 }
 
@@ -109,6 +126,8 @@ void warn(Args&&... args) {
       LogLevel::LOG_WARN,
       0xBEEF,
       "#RNOH_CPP",
+      false,
+      true,
       std::forward<Args>(args)...);
 }
 
@@ -118,6 +137,8 @@ void error(Args&&... args) {
       LogLevel::LOG_ERROR,
       0xBEEF,
       "#RNOH_CPP",
+      false,
+      true,
       std::forward<Args>(args)...);
 }
 
@@ -127,8 +148,86 @@ void fatal(Args&&... args) {
       LogLevel::LOG_FATAL,
       0xBEEF,
       "#RNOH_CPP",
+      false,
+      true,
       std::forward<Args>(args)...);
 }
 
+class Logger {
+ public:
+  explicit Logger(
+      std::string const& packageName,
+      std::string const& filename,
+      int lineNumber,
+      std::function<void(const std::string&)> logFunc)
+      : m_logFunction(logFunc),
+        m_packageName(packageName),
+        m_filename(filename),
+        m_lineNumber(lineNumber) {}
+
+  ~Logger() {
+    std::stringstream suffix;
+    suffix << "[";
+    if (!m_packageName.empty()) {
+      suffix << m_packageName << "...";
+    }
+    suffix << m_filename << ":" << m_lineNumber << "]";
+    m_logFunction(m_stream.str() + " " + suffix.str());
+  }
+
+  template <typename T>
+  Logger& operator<<(const T& value) {
+    m_stream << value;
+    return *this;
+  }
+
+ private:
+  std::string m_packageName;
+  std::string m_filename;
+  int m_lineNumber;
+  std::stringstream m_stream;
+  std::function<void(const std::string&)> m_logFunction;
+};
+
 } // namespace logger
+
+char getOsSpecificDelimiter() {
+#ifdef _WIN32
+  return '\\';
+#else
+  return '/';
+#endif
+}
+
+std::string deriveFullOhPackageNameFromFilename(const std::string& filename) {
+  std::vector<std::string> pathSegments;
+  std::stringstream ss(filename);
+  std::string segment;
+  char delimiter = getOsSpecificDelimiter();
+  while (std::getline(ss, segment, delimiter)) {
+    pathSegments.push_back(segment);
+  }
+  auto it = std::find(pathSegments.begin(), pathSegments.end(), "oh_modules");
+  if (it != pathSegments.end() && std::next(it) != pathSegments.end()) {
+    std::advance(it, 1);
+    if (it != pathSegments.end() && (*it).front() == '@') {
+      auto scopedPackage = it;
+      if (std::next(scopedPackage) != pathSegments.end()) {
+        return *it + "/" + *std::next(scopedPackage);
+      }
+    } else if (std::next(it) != pathSegments.end()) {
+      // non-scoped package
+      return *it;
+    }
+  }
+  return "";
+}
+
+#define RNOH_DEBUG                                   \
+  logger::Logger(                                    \
+      deriveFullOhPackageNameFromFilename(__FILE__), \
+      __FILE_NAME__,                                 \
+      __LINE__,                                      \
+      logger::debug)
+
 } // namespace rnoh
