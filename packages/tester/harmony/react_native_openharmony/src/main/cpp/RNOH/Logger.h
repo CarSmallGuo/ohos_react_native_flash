@@ -101,7 +101,7 @@ namespace logger {
 
 void debug(const std::string& msg) {
   log(LogType::LOG_APP,
-      LogLevel::LOG_INFO,
+      LogLevel::LOG_DEBUG,
       0xBEEF,
       "#RNOH_CPP",
       false,
