@@ -53,6 +53,9 @@ class TextInputComponentInstance
 
   std::optional<size_t> m_selectionStart = std::nullopt;
   std::optional<size_t> m_selectionEnd = std::nullopt;
+  
+  bool m_hasDefaultValue = false;
+  int32_t m_focusCaretPosition = 0;
 
   void focus();
   void blur();
