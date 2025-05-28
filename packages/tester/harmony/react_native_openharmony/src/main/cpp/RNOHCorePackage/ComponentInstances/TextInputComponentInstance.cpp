@@ -80,6 +80,7 @@ void TextInputComponentInstance::onBlur(ArkUINode* node) {
 
 void TextInputComponentInstance::onFocus(ArkUINode* node) {
   this->m_focused = true;
+
   /**
    * RNOH patch:
    * we want to record the focusing caret position when default value is set,

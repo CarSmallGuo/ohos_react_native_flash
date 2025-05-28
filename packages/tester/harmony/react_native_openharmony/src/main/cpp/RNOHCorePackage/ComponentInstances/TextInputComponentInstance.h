@@ -57,6 +57,9 @@ class TextInputComponentInstance
   bool m_hasDefaultValue = false;
   int32_t m_focusCaretPosition = 0;
 
+  bool m_hasDefaultValue = false;
+  int32_t m_focusCaretPosition = 0;
+
   void focus();
   void blur();
 
