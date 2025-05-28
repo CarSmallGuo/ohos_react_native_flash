@@ -45,7 +45,6 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
 void TextInputComponentInstance::onChange(
     ArkUINode* node,
     const std::string& text) {
-  LOG(INFO) << "zicion: current text: " << text;
   m_content = text;
   m_nativeEventCount++;
   if (m_eventEmitter) {
@@ -560,8 +559,8 @@ void TextInputComponentInstance::setTextContentAndSelection(
   m_textAreaNode.setTextContent(content);
   m_textInputNode.setTextSelection(selectionStart, selectionEnd);
   m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
-//  m_selectionStart = selectionStart;
-//  m_selectionEnd = selectionEnd;
+  m_selectionStart = selectionStart;
+  m_selectionEnd = selectionEnd;
   m_content = content;
 }
 
