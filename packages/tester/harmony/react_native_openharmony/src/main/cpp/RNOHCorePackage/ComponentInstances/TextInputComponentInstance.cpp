@@ -50,8 +50,7 @@ void TextInputComponentInstance::onChange(
   if (m_eventEmitter) {
     m_eventEmitter->onChange(getTextInputMetrics());
   }
-  auto content = getTextContentFromState(m_state);
-  m_valueChanged = content != m_content;
+  m_valueChanged = true;
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {
@@ -80,12 +79,6 @@ void TextInputComponentInstance::onBlur(ArkUINode* node) {
 
 void TextInputComponentInstance::onFocus(ArkUINode* node) {
   this->m_focused = true;
-  /**
-   * RNOH patch:
-   * we want to record the focusing caret position when default value is set,
-   * so that when user input something we could restore the caret
-   * to the right position.
-   */
   if (m_hasDefaultValue) {
     m_focusCaretPosition = m_selectionStart.value();
   }
@@ -119,12 +112,6 @@ void TextInputComponentInstance::onTextSelectionChange(
     ArkUINode* node,
     int32_t location,
     int32_t length) {
-  /**
-   * RNOH patch:
-   * we want to record the focusing caret position when default value is set,
-   * so that when user input something we could restore the caret
-   * to the right position.
-   */
   if (m_hasDefaultValue) {
     m_focusCaretPosition = m_selectionStart.value();
   }
@@ -606,12 +593,6 @@ void TextInputComponentInstance::onCommandReceived(
       m_textAreaNode.setTextSelection(
           m_selectionStart.value(), m_selectionEnd.value());
     }
-    /**
-     * RNOH patch:
-     * we want to record the focusing caret position when default value is set,
-     * so that when user input something we could restore the caret
-     * to the right position.
-     */
     if (m_hasDefaultValue) {
       m_focusCaretPosition = m_selectionStart.value();
     }
