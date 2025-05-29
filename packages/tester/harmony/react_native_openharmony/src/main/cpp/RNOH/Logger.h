@@ -6,228 +6,131 @@
  */
 
 #pragma once
-#include <glog/logging.h>
 #include <hilog/log.h>
-#include <pthread.h>
-#include <iostream>
+#include <react/debug/flags.h>
 #include <sstream>
 #include <string>
 
 namespace rnoh {
 
-std::string getThreadSymbol() {
-  char c_threadName[16] = {0};
-  pthread_getname_np(pthread_self(), c_threadName, sizeof(c_threadName));
-  auto threadName = std::string(c_threadName);
-  if (threadName == "RNOH_JS") {
-    return "__█__";
-  } else if (threadName == "RNOH_BACKGROUND") {
-    return "_█___";
-  } else if (threadName == "RNOH_CLEANUP") {
-    return "____█";
-  } else if (threadName == "WorkerThread") {
-    return "___█_";
-  } else if (threadName.starts_with("EventRunner")) {
-    return "_____█ (" + threadName + ")";
-  } else {
-    return "█____";
-  }
-}
-
-template <typename T>
-constexpr const char* getFormatSpecifier() {
-  if constexpr (
-      std::is_integral_v<std::decay_t<T>> &&
-      !std::is_same_v<std::decay_t<T>, char>) {
-    /**
-     * According to OH docs, %d should be used here, however the value isn't
-     * displayed correctly.
-     */
-    return "%{public}s";
-  } else if constexpr (std::is_floating_point_v<std::decay_t<T>>) {
-    /**
-     * Similar situation as above.
-     */
-    return "%{public}s";
-  } else {
-    return "%{public}s";
-  }
-}
-
-template <typename... Args>
-std::string createFormatString(bool showThread, bool showFileNameAndLine) {
-  std::string format = "";
-  ((format += getFormatSpecifier<Args>()), ...);
-
-  std::ostringstream stream;
-  stream << getThreadSymbol() << " " << format;
-  return stream.str();
-}
-
-template <typename T>
-std::string stringifyArg(const T& arg) {
-  std::ostringstream oss;
-  oss << arg;
-  return oss.str();
-}
-
-template <typename... Args>
-void log(
-    LogType type,
-    LogLevel level,
-    unsigned int domain,
-    const char* tag,
-    bool showThread,
-    bool showFileNameAndLine,
-    Args&&... args) {
-  std::string fmt =
-      createFormatString<Args...>(showThread, showFileNameAndLine);
-  OH_LOG_Print(
-      type, level, domain, tag, fmt.c_str(), (stringifyArg(args).c_str())...);
-}
-
-namespace logger {
-
-// template <typename... Args>
-// void debug(Args&&... args) {
-//   log(LogType::LOG_APP,
-//       LogLevel::LOG_DEBUG,
-//       0xBEEF,
-//       "#RNOH_CPP",
-//       true,
-//       true,
-//       std::forward<Args>(args)...);
-// }
-
-void debug(const std::string& msg) {
-  log(LogType::LOG_APP,
-      LogLevel::LOG_DEBUG,
-      0xBEEF,
-      "#RNOH_CPP",
-      false,
-      false,
-      msg);
-}
-
-template <typename... Args>
-void info(Args&&... args) {
-  log(LogType::LOG_APP,
-      LogLevel::LOG_INFO,
-      0xBEEF,
-      "#RNOH_CPP",
-      false,
-      false,
-      std::forward<Args>(args)...);
-}
-
-template <typename... Args>
-void warn(Args&&... args) {
-  log(LogType::LOG_APP,
-      LogLevel::LOG_WARN,
-      0xBEEF,
-      "#RNOH_CPP",
-      false,
-      true,
-      std::forward<Args>(args)...);
-}
-
-template <typename... Args>
-void error(Args&&... args) {
-  log(LogType::LOG_APP,
-      LogLevel::LOG_ERROR,
-      0xBEEF,
-      "#RNOH_CPP",
-      false,
-      true,
-      std::forward<Args>(args)...);
-}
-
-template <typename... Args>
-void fatal(Args&&... args) {
-  log(LogType::LOG_APP,
-      LogLevel::LOG_FATAL,
-      0xBEEF,
-      "#RNOH_CPP",
-      false,
-      true,
-      std::forward<Args>(args)...);
-}
-
-class Logger {
- public:
-  explicit Logger(
-      std::string const& packageName,
-      std::string const& filename,
-      int lineNumber,
-      std::function<void(const std::string&)> logFunc)
-      : m_logFunction(logFunc),
-        m_packageName(packageName),
-        m_filename(filename),
-        m_lineNumber(lineNumber) {}
-
-  ~Logger() {
-    std::stringstream suffix;
-    suffix << "[";
-    if (!m_packageName.empty()) {
-      suffix << m_packageName << "...";
-    }
-    suffix << m_filename << ":" << m_lineNumber << "]";
-    m_logFunction(m_stream.str() + " " + suffix.str());
-  }
-
-  template <typename T>
-  Logger& operator<<(const T& value) {
-    m_stream << value;
-    return *this;
-  }
-
- private:
+/**
+ * @internal
+ */
+class __LoggingHelper {
   std::string m_packageName;
   std::string m_filename;
   int m_lineNumber;
   std::stringstream m_stream;
-  std::function<void(const std::string&)> m_logFunction;
+  LogLevel m_logLevel;
+  bool m_isDisabled;
+
+ public:
+  explicit __LoggingHelper(
+      LogLevel logLevel,
+      std::string const& filepath = "",
+      std::string const& filename = "",
+      int lineNumber = 0,
+      bool isDisabled = false);
+
+  ~__LoggingHelper();
+
+  template <typename T>
+  __LoggingHelper& operator<<(const T& value) {
+    if (!m_isDisabled) {
+      m_stream << value;
+    }
+    return *this;
+  }
 };
 
-} // namespace logger
-
-char getOsSpecificDelimiter() {
-#ifdef _WIN32
-  return '\\';
+#ifdef REACT_NATIVE_DEBUG
+/**
+ * @internal
+ */
+#define __IS_REACT_NATIVE_DEBUG_MODE true
 #else
-  return '/';
+/**
+ * @internal
+ */
+#define __IS_REACT_NATIVE_DEBUG_MODE false
 #endif
-}
 
-std::string deriveFullOhPackageNameFromFilename(const std::string& filename) {
-  std::vector<std::string> pathSegments;
-  std::stringstream ss(filename);
-  std::string segment;
-  char delimiter = getOsSpecificDelimiter();
-  while (std::getline(ss, segment, delimiter)) {
-    pathSegments.push_back(segment);
-  }
-  auto it = std::find(pathSegments.begin(), pathSegments.end(), "oh_modules");
-  if (it != pathSegments.end() && std::next(it) != pathSegments.end()) {
-    std::advance(it, 1);
-    if (it != pathSegments.end() && (*it).front() == '@') {
-      auto scopedPackage = it;
-      if (std::next(scopedPackage) != pathSegments.end()) {
-        return *it + "/" + *std::next(scopedPackage);
-      }
-    } else if (std::next(it) != pathSegments.end()) {
-      // non-scoped package
-      return *it;
-    }
-  }
-  return "";
-}
+/**
+ * @api: RN_LIBRARY_DEVELOPER
+ *
+ * @brief Logs detailed diagnostic information used for troubleshooting and
+ * understanding program execution flow.
+ *
+ * Works only in the debug build mode.
+ *
+ * Appends the following suffix: [#oh_package_name...filename:line_number] to
+ * messages to help RNOH app developers identify which RNOH library emitted
+ * a log. Use "#oh_package_name" as a log filter, to see logs from specific RNOH
+ * library. Use "#RNOH" as a log filter to see all RNOH related logs.
+ * Note: The OH Package name doesn't have to be the equal to RNOH library
+ * name.
+ *
+ * Messages should be internal (RNOH library developers should target
+ * themselves).
+ */
+#define RNOH_DEBUG         \
+  __LoggingHelper(         \
+      LogLevel::LOG_DEBUG, \
+      __FILE__,            \
+      __FILE_NAME__,       \
+      __LINE__,            \
+      !__IS_REACT_NATIVE_DEBUG_MODE)
 
-#define RNOH_DEBUG                                   \
-  logger::Logger(                                    \
-      deriveFullOhPackageNameFromFilename(__FILE__), \
-      __FILE_NAME__,                                 \
-      __LINE__,                                      \
-      logger::debug)
+/**
+ * @api: RN_LIBRARY_DEVELOPER
+ *
+ * @brief Logs messages which document normal application behavior and
+ * significant events.
+ *
+ * Appends suffix: [#oh_package_name].
+ *
+ * Messages should target RNOH App developers.
+ */
+#define RNOH_INFO __LoggingHelper(LogLevel::LOG_INFO, __FILE__)
+
+/**
+ * @api: RN_LIBRARY_DEVELOPER
+ *
+ * @brief Logs potentially problematic situations that don't impact behavior
+ * but may cause future issues.
+ *
+ * The message should target RNOH App developers and answer two questions:
+ * 1) What is the problem?
+ * 2) How can the RNOH App developer fix that problem?
+ */
+#define RNOH_WARN __LoggingHelper(LogLevel::LOG_WARN, __FILE__)
+
+/**
+ * @api: RNOH_FRAMEWORK_DEVELOPER
+ *
+ * @brief Logs error messages for situations that impact behavior but allow
+ * continued operation.
+ *
+ * This macro is intended for use by RNOH maintainers and RNOH framework
+ * developers. RNOH library developers should throw an RNOHError to display that
+ * error in the RNOHErrorDialog.
+ *
+ * The message should target RNOH app or library developers and answer two
+ * questions: 1) What is the problem? 2) How can this problem be fixed?
+ */
+#define RNOH_ERROR __LoggingHelper(LogLevel::LOG_ERROR, __FILE__)
+
+/**
+ * @api: RNOH_FRAMEWORK_DEVELOPER
+ *
+ * @brief Logs fatal error messages for critical failures that terminate the
+ * app.
+ *
+ * This macro shouldn't be used. It is defined because DevEco Studio
+ * supports this log level. Prefer designing to cause a compilation error
+ * instead of allowing runtime fatal crashes.
+ */
+#define RNOH_FATAL \
+  __LoggingHelper(LogLevel::LOG_FATAL, __FILE__, __FILE_NAME__, __LINE__)
 
 } // namespace rnoh
