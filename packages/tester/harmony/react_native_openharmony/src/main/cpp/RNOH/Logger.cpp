@@ -64,7 +64,7 @@ std::string deriveFullOhPackageNameFromFilename(const std::string& filepath) {
   return "";
 }
 
-__LoggingHelper::__LoggingHelper(
+InternalLoggingHelper::InternalLoggingHelper(
     LogLevel logLevel,
     std::string const& filepath,
     std::string const& filename,
@@ -77,7 +77,7 @@ __LoggingHelper::__LoggingHelper(
       m_lineNumber(lineNumber),
       m_isDisabled(isDisabled) {}
 
-__LoggingHelper::~__LoggingHelper() {
+InternalLoggingHelper::~InternalLoggingHelper() {
   if (m_isDisabled) {
     return;
   }

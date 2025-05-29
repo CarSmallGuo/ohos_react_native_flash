@@ -16,7 +16,7 @@ namespace rnoh {
 /**
  * @internal
  */
-class __LoggingHelper {
+class InternalLoggingHelper {
   std::string m_packageName;
   std::string m_filename;
   int m_lineNumber;
@@ -25,17 +25,17 @@ class __LoggingHelper {
   bool m_isDisabled;
 
  public:
-  explicit __LoggingHelper(
+  explicit InternalLoggingHelper(
       LogLevel logLevel,
       std::string const& filepath = "",
       std::string const& filename = "",
       int lineNumber = 0,
       bool isDisabled = false);
 
-  ~__LoggingHelper();
+  ~InternalLoggingHelper();
 
   template <typename T>
-  __LoggingHelper& operator<<(const T& value) {
+  InternalLoggingHelper& operator<<(const T& value) {
     if (!m_isDisabled) {
       m_stream << value;
     }
@@ -47,12 +47,12 @@ class __LoggingHelper {
 /**
  * @internal
  */
-#define __IS_REACT_NATIVE_DEBUG_MODE true
+#define RNOH_INTERNAL__IS_REACT_NATIVE_DEBUG_MODE true
 #else
 /**
  * @internal
  */
-#define __IS_REACT_NATIVE_DEBUG_MODE false
+#define RNOH_INTERNAL__IS_REACT_NATIVE_DEBUG_MODE false
 #endif
 
 /**
@@ -74,12 +74,12 @@ class __LoggingHelper {
  * themselves).
  */
 #define RNOH_DEBUG         \
-  __LoggingHelper(         \
+  InternalLoggingHelper(   \
       LogLevel::LOG_DEBUG, \
       __FILE__,            \
       __FILE_NAME__,       \
       __LINE__,            \
-      !__IS_REACT_NATIVE_DEBUG_MODE)
+      !RNOH_INTERNAL__IS_REACT_NATIVE_DEBUG_MODE)
 
 /**
  * @api: RN_LIBRARY_DEVELOPER
@@ -91,7 +91,7 @@ class __LoggingHelper {
  *
  * Messages should target RNOH App developers.
  */
-#define RNOH_INFO __LoggingHelper(LogLevel::LOG_INFO, __FILE__)
+#define RNOH_INFO InternalLoggingHelper(LogLevel::LOG_INFO, __FILE__)
 
 /**
  * @api: RN_LIBRARY_DEVELOPER
@@ -103,7 +103,7 @@ class __LoggingHelper {
  * 1) What is the problem?
  * 2) How can the RNOH App developer fix that problem?
  */
-#define RNOH_WARN __LoggingHelper(LogLevel::LOG_WARN, __FILE__)
+#define RNOH_WARN InternalLoggingHelper(LogLevel::LOG_WARN, __FILE__)
 
 /**
  * @api: RNOH_FRAMEWORK_DEVELOPER
@@ -118,7 +118,7 @@ class __LoggingHelper {
  * The message should target RNOH app or library developers and answer two
  * questions: 1) What is the problem? 2) How can this problem be fixed?
  */
-#define RNOH_ERROR __LoggingHelper(LogLevel::LOG_ERROR, __FILE__)
+#define RNOH_ERROR InternalLoggingHelper(LogLevel::LOG_ERROR, __FILE__)
 
 /**
  * @api: RNOH_FRAMEWORK_DEVELOPER
@@ -131,6 +131,6 @@ class __LoggingHelper {
  * instead of allowing runtime fatal crashes.
  */
 #define RNOH_FATAL \
-  __LoggingHelper(LogLevel::LOG_FATAL, __FILE__, __FILE_NAME__, __LINE__)
+  InternalLoggingHelper(LogLevel::LOG_FATAL, __FILE__, __FILE_NAME__, __LINE__)
 
 } // namespace rnoh
