@@ -134,6 +134,8 @@ napi_value ArkJS::createFromDynamic(folly::dynamic const& dyn) {
     return this->createArray(n_values);
   } else if (dyn.isInt()) {
     return this->createDouble(dyn.asInt());
+  } else if (dyn.isNull()) {
+    return this->getNull();
   } else {
     return this->getUndefined();
   }
@@ -606,18 +608,19 @@ napi_value RNOHNapiObjectBuilder::build() {
     std::vector<napi_property_descriptor> properties;
 
     for (auto const& [key, value] : m_properties) {
-      properties.push_back(napi_property_descriptor{
-          key.c_str(), // UTF-8 encoded property name
-          nullptr, // name string as napi_value
+      properties.push_back(
+          napi_property_descriptor{
+              key.c_str(), // UTF-8 encoded property name
+              nullptr, // name string as napi_value
 
-          nullptr, // method implementation
-          nullptr, // getter
-          nullptr, // setter
-          value, // property value as napi_value
+              nullptr, // method implementation
+              nullptr, // getter
+              nullptr, // setter
+              value, // property value as napi_value
 
-          napi_default_jsproperty, // attributes
-          nullptr // data
-      });
+              napi_default_jsproperty, // attributes
+              nullptr // data
+          });
     }
     auto status = napi_define_properties(
         m_env, m_object, properties.size(), properties.data());
