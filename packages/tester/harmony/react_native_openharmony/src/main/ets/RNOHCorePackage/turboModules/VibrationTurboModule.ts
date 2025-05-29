@@ -28,7 +28,7 @@ export class VibrationTurboModule extends TurboModule {
 
   // Android only
   public vibrateByPattern(pattern: Array<number>, repeat: number) {
-    this.logger.warn("Vibration::vibrateByPattern is not supported");
+    this.vibrationController.vibrateByPattern(pattern, repeat);
   };
 
   public cancel() {
