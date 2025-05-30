@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6.0.0.301
+- fix: The relativePath uses '/' to concatenate paths and, and the code needs to be reverted.,([90b53943](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90b53943f357cdfbc5124a59a19ab7abb7d0c39d))
 - fix: Windows system packaging failure,([8ed4f378](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8ed4f3787a873fb9a1cda008759ca36c1be00b02))
 - fix: Inconsistent with Android in repeated vibration mode,([4eeebae5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4eeebae5778dd63c06511e11ebdf48b6d037ec64))
 - fix: When processing RN side packaging, pictures of different resolutions are not all packaged into the product,([bdc15b34](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bdc15b34415a6ef5c590af35b700d43d523cacc1))
