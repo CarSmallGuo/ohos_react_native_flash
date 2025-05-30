@@ -80,7 +80,7 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent)
  *
  * ### Responsibilities
  * - Displays `RNSurface` after loading a JS bundle.
- * - Integrates development functionality:
+ * - Integrates features that improve DevEx:
  *   - displaying logs and errors in `LogBoxDialog`,
  *   - reloading the RN application and displaying bundle loading progress in `RNDevLoadingView`,
  *   - displaying `RNPauseInDebuggerDialog` on a request by the debugger.
