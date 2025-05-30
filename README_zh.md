@@ -40,24 +40,11 @@
 - React Native的使用问题可查阅[React Native 官网](https://reactnative.dev/)或[React Native 中文网](https://reactnative.cn/)。
 - RNOH的使用问题可查阅[中文文档](./docs/zh-cn/README.md)或[英文文档](./docs/en/README.md)。
 
-## 版本说明
 
-当前发布的最新正式版本：
+**二、代码分支策略**  
+|分支名称|生命周期状态|使用规范说明|  
+| ----------- | -------------|--------------|
+|5.1.0.404_SP1|协作开发分支|功能开发沙箱环境| 
 
-- [RNOH v5.0.0.813（2024-12-26）](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.813.md)
-
-历史发布的正式版本：
-
-- [RNOH v5.0.0.812（2024-12-14）](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.812.md)
-- [RNOH v5.0.0.715（2024-10-25）](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.715.md)
-- [RNOH v5.0.0.601（2024-09-26）](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.601.md)
-- [RNOH v5.0.0.500（2024-08-27）](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.500.md)
-
-## 分支说明
-
-- 0.72.5-ohos-5.0-release分支：release分支，如需下载源码，请从此分支下载上述正式版本对应的tag点源码。
-- master分支：主分支，请勿从此分支拉取源码用于商用版本，不保证质量。
-- dev分支/partner-dev分支：开发分支，请勿从此分支拉取源码，不保证质量。
-- 其余分支(若存在):项目内部运行过程分支，请勿从相关分支拉取源码，不保证质量。
-
-**说明：** 0.72.5-ohos-5.0-release分支在2025/01/23进行了开源整改，整改后的CommitID与整改前不一致，请开发者重新拉取仓库最新代码。
+**重要通告**:  
+0.72.5-ohos-5.0-release分支已于2025年1月23日完成代码结构调整与合规性优化，历史CommitID已变更。请开发者通过'git fetch --all'更新仓库，确保获取最新代码基线。
