@@ -44,8 +44,9 @@
 **版本管理说明**
 
 **一、版本演进规划**
+
 1.**稳定版本发布体系**
-- 基于React Native 0.72.5的HarmonyOS适配版本(当前主干)
+- 基于React Native 0.72.5 的OpenHarmony适配版本 (当前主干)
 
 **最新稳定版本**:
 - [RNOH v5.0.0.813(2024-12-26)](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.813.md)
@@ -57,7 +58,7 @@
 - [RNOH v5.0.0.500(2024-08-27)](./docs/zh-cn/release-notes/react-native-harmony-v5.0.0.500.md)
 
 2.**开发中版本路线图**
-- React Native 0.77.1 HarmonyOS适配版本(开发代号)
+- 基于React Native 0.77.1 的OpenHarmony适配版本 (开发分支)
 - 预计2025年第三季度发布生产环境可以版本
 - 当前处于架构适配阶段(技术预览分支开放)
 
