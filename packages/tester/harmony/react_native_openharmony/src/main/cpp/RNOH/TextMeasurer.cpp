@@ -92,12 +92,17 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::AttributedStringBox& attributedStringBox,
     const facebook::react::ParagraphAttributes& paragraphAttributes,
     const facebook::react::Size& size) {
-  auto typography = createTextStorage(
-                        std::move(attributedStringBox.getValue()),
-                        std::move(paragraphAttributes),
-                        {size, size})
-                        .arkUITypography;
-  auto attributedString = attributedStringBox.getValue();
+  auto& attributedString = attributedStringBox.getValue();
+  auto textStorage = getTextStorage(
+      {attributedString,
+       paragraphAttributes,
+       {m_scale},
+       static_cast<int>(ceil(size.width * m_scale))});
+  if (!textStorage) {
+    textStorage = createTextStorage(
+        attributedString, paragraphAttributes, {m_scale}, {size, size});
+  }
+  auto& typography = textStorage->arkUITypography;
   std::stringstream ss;
   bool hasAttachmentCharacter = false;
   for (auto const& fragment : attributedString.getFragments()) {
