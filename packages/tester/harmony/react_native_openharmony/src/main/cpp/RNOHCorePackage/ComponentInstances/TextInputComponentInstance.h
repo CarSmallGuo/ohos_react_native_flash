@@ -59,8 +59,14 @@ class TextInputComponentInstance
    * so that when user input something we could restore the caret
    * to the right position.
    */
-  bool m_hasValue = false;
-  int32_t m_focusCaretPosition = 0;
+  bool m_isControlledTextInput = false;
+  /**
+   * A desired caret position for controlled TextInput.
+   * When TextInput is controlled, and props->value wasn't updated on JS side
+   * after a key was pressed, ArkUI moves caret forward but caret position
+   * shouldn't change.
+   */
+  int32_t m_caretPositionForControlledInput = 0;
 
   void focus();
   void blur();
