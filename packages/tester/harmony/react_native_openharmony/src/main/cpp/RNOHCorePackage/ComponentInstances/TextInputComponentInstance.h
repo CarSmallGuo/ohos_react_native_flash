@@ -59,7 +59,7 @@ class TextInputComponentInstance
    * so that when user input something we could restore the caret
    * to the right position.
    */
-  bool m_hasDefaultValue = false;
+  bool m_hasValue = false;
   int32_t m_focusCaretPosition = 0;
 
   void focus();
