@@ -114,6 +114,12 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
   std::u16string u16Text =
       std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
           .from_bytes(ss.str());
+  return getLinesMeasurements(typography, u16Text, hasAttachmentCharacter);
+};
+facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
+    ArkUITypography& typography,
+    std::u16string& u16Text,
+    bool hasAttachmentCharacter) {
   auto metrics =
       OH_Drawing_TypographyGetLineMetrics(typography.m_typography.get());
   auto metricsSize = OH_Drawing_LineMetricsGetSize(metrics);
@@ -146,7 +152,7 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
   }
   OH_Drawing_DestroyLineMetrics(metrics);
   return lineMetrics;
-};
+}
 TextMeasurer::TextStorage::Shared TextMeasurer::createTextStorage(
     facebook::react::AttributedString attributedString,
     facebook::react::ParagraphAttributes paragraphAttributes,
