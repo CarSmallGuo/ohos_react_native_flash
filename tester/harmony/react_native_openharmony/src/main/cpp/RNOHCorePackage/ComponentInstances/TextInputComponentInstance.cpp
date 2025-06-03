@@ -60,6 +60,9 @@ void TextInputComponentInstance::onSubmit() {
 
 void TextInputComponentInstance::onBlur() {
   this->m_focused = false;
+  if (m_isControlledTextInput) {
+    m_caretPositionForControlledInput = m_selectionStart.value();
+  }
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
     m_textInputNode.setCancelButtonMode(
@@ -103,6 +106,9 @@ void TextInputComponentInstance::onPasteOrCut() {
 void TextInputComponentInstance::onTextSelectionChange(
     int32_t location,
     int32_t length) {
+  if (m_isControlledTextInput) {
+    m_caretPositionForControlledInput = m_selectionStart.value();
+  }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
@@ -184,6 +190,7 @@ TextInputComponentInstance::getOnContentSizeChangeMetrics() {
 void TextInputComponentInstance::onPropsChanged(
     SharedConcreteProps const& props) {
   m_multiline = props->traits.multiline;
+  m_isControlledTextInput = !props->text.empty();
   if (m_multiline) {
     m_textInputNode.setTextInputNodeDelegate(nullptr);
     m_textAreaNode.setTextAreaNodeDelegate(this);
@@ -487,6 +494,9 @@ void TextInputComponentInstance::onCommandReceived(
     folly::dynamic const& args) {
   if (commandName == "focus") {
     focus();
+    if (m_isControlledTextInput) {
+      m_caretPositionForControlledInput = m_selectionStart.value();
+    }
   } else if (commandName == "blur") {
     if (m_multiline == true){
       if(m_textAreaNode.getTextFocusStatus() == true) {
@@ -504,7 +514,14 @@ void TextInputComponentInstance::onCommandReceived(
     m_selectionStart = args[2].asInt();
     m_selectionEnd = args[3].asInt();
     if (m_selectionStart < 0) {
-      setTextContent(textContent);
+      if (m_isControlledTextInput) {
+        setTextContentAndSelection(
+            textContent,
+            m_caretPositionForControlledInput,
+            m_caretPositionForControlledInput);
+      } else {
+        setTextContent(textContent);
+      }
     } else {
       setTextContentAndSelection(textContent, m_selectionStart, m_selectionEnd);
     }
