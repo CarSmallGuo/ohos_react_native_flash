@@ -11,12 +11,17 @@
 
 namespace rnoh {
 
-struct PhysicalPixels {
+struct PixelDensityInfo {
+  float densityDpi;
+  float scale;
+  float xDpi;
+  float yDpi;
+};
+
+struct PhysicalPixels : public PixelDensityInfo {
   float width;
   float height;
-  float scale;
   float fontScale;
-  float densityDpi;
 
   static PhysicalPixels fromNapiValue(napi_env env, napi_value value);
 };
@@ -49,12 +54,15 @@ class ArkTSBridge final {
   DisplayMetrics getDisplayMetrics();
   uint32_t getFoldStatus();
   bool getIsSplitScreenMode();
-  float getFontSizeScale();  
+  float getFontSizeScale();
   std::string getMetadata(std::string const& name);
   float getSDKApiVersion();
 
  protected:
   ArkJS m_arkJs;
   napi_ref m_arkTSBridgeRef;
+
+ private:
+ DisplayMetrics m_displayMetrics;
 };
 } // namespace rnoh
