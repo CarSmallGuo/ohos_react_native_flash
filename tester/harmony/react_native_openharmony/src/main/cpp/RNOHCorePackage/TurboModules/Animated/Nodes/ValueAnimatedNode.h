@@ -18,6 +18,16 @@ class ValueAnimatedNode : public AnimatedNode {
  public:
   using AnimatedNodeValueListener = std::function<void(double)>;
 
+  static constexpr int32_t FRAME_RATE_30 = 30.0;
+  static constexpr int32_t FRAME_RATE_60 = 60.0;
+  static constexpr int32_t FRAME_RATE_90 = 90.0;
+  static constexpr int32_t FRAME_RATE_120 = 120.0;
+
+  static constexpr double LOW_SPEED_THRESHOLD = 10.0;
+  static constexpr double MEDIUM_SPEED_THRESHOLD = 40.0;
+  static constexpr double HIGH_SPEED_THRESHOLD = 100.0;
+  static constexpr double OVERSPEED_THRESHOLD = 800.0;
+
   ValueAnimatedNode() {}
 
   ValueAnimatedNode(folly::dynamic const& config) {
@@ -49,6 +59,40 @@ class ValueAnimatedNode : public AnimatedNode {
 
   void setOffset(double offset) {
     m_offset = offset;
+  }
+
+  void setVelocity(double velocity) {
+    m_velocity = velocity;
+  }
+
+  int32_t getFrameRate() const {
+    return m_frameRate;
+  }
+
+  void setFrameRate(float scaleRatioDPI) {
+    /**
+     * Note:
+     * - `m_velocity`: Velocity in virtual pixels units per second (vp/s).
+     * - `25.4`: Converts inches to millimeters (1 inch = 25.4 mm).
+     * - `scaleRatioDPI`: `1px = (25.4 / DPI) mm`, where `DPI` is the display's
+     * dots per inch. `1vp = scale * px`, so `scaleRatioDPI` is `scale / DPI`.
+     *
+     * This formula converts velocity from vp/s to mm/s, giving a real-world
+     * measurement of animation speed.
+     */
+    double animationSpeed = m_velocity * 25.4 * scaleRatioDPI;
+
+    if (animationSpeed <= LOW_SPEED_THRESHOLD) {
+      m_frameRate = FRAME_RATE_30;
+    } else if (animationSpeed <= MEDIUM_SPEED_THRESHOLD) {
+      m_frameRate = FRAME_RATE_60;
+    } else if (animationSpeed <= HIGH_SPEED_THRESHOLD) {
+      m_frameRate = FRAME_RATE_90;
+    } else if (animationSpeed <= OVERSPEED_THRESHOLD) {
+      m_frameRate = FRAME_RATE_120;
+    } else {
+      m_frameRate = FRAME_RATE_90;
+    }
   }
 
   void flattenOffset() {
@@ -96,6 +140,8 @@ class ValueAnimatedNode : public AnimatedNode {
 
  protected:
   folly::dynamic m_value;
+  double m_velocity = 0.0;
+  int32_t m_frameRate = 120;
   double m_offset = 0.0;
   std::optional<AnimatedNodeValueListener> m_valueListener;
 };
