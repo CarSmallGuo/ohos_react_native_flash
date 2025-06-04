@@ -10,6 +10,7 @@
 #include <glog/logging.h>
 #include <functional>
 #include <queue>
+#include <thread>
 
 #include "Nodes/AssociativeOperationNode.h"
 #include "Nodes/DiffClampAnimatedNode.h"
@@ -31,15 +32,18 @@ using namespace facebook;
 namespace rnoh {
 
 AnimatedNodesManager::AnimatedNodesManager(
-    std::function<void()>&& scheduleUpdateFn)
-    : m_scheduleUpdateFn(std::move(scheduleUpdateFn)) {}
+    const std::function<void(int)>& scheduleUpdateFn,
+    const std::function<void()>& scheduleFinished,
+    const std::function<void()>& scheduleStarted)
+    : m_scheduleUpdateFn(scheduleUpdateFn),
+      m_scheduleFinished(scheduleFinished),
+      m_scheduleStarted(scheduleStarted) {}
 
 void AnimatedNodesManager::createNode(
     facebook::react::Tag tag,
     folly::dynamic const& config) {
   auto type = config["type"].asString();
   std::unique_ptr<AnimatedNode> node;
-
   if (type == "props") {
     node = std::make_unique<PropsAnimatedNode>(config, *this);
   } else if (type == "style") {
@@ -126,23 +130,27 @@ void AnimatedNodesManager::addAnimatedEventToView(
   for (auto& key : dynamicNativeEventPath) {
     nativeEventPath.push_back(key.asString());
   }
-  m_eventDrivers.push_back(std::make_unique<EventAnimationDriver>(
-      eventName, viewTag, std::move(nativeEventPath), nodeTag, *this));
+  m_eventDrivers.push_back(
+      std::make_unique<EventAnimationDriver>(
+          eventName, viewTag, std::move(nativeEventPath), nodeTag, *this));
 }
 
 void AnimatedNodesManager::removeAnimatedEventFromView(
     facebook::react::Tag viewTag,
     std::string const& eventName,
     facebook::react::Tag animatedValueTag) {
-    if(!m_eventDrivers.empty()){
-         m_eventDrivers.erase(std::remove_if(
-      m_eventDrivers.begin(), m_eventDrivers.end(), [&](auto& driver) {
-        return driver->getViewTag() == viewTag &&
-            driver->getEventName() == eventName &&
-            driver->getNodeTag() == animatedValueTag;}), 
-            m_eventDrivers.end());
-    }
- 
+  if (!m_eventDrivers.empty()) {
+    m_eventDrivers.erase(
+        std::remove_if(
+            m_eventDrivers.begin(),
+            m_eventDrivers.end(),
+            [&](auto& driver) {
+              return driver->getViewTag() == viewTag &&
+                  driver->getEventName() == eventName &&
+                  driver->getNodeTag() == animatedValueTag;
+            }),
+        m_eventDrivers.end());
+  }
 }
 
 void AnimatedNodesManager::startListeningToAnimatedNodeValue(
@@ -192,6 +200,30 @@ void AnimatedNodesManager::setOffset(facebook::react::Tag tag, double offset) {
   m_nodeTagsToUpdate.insert(tag);
   node.setOffset(offset);
   maybeStartAnimations();
+}
+
+void AnimatedNodesManager::setScaleRatioDPI(
+    float xDPI,
+    float yDPI,
+    float scale) {
+  m_scaleRatioDPIx = scale / xDPI;
+  m_scaleRatioDPIy = scale / yDPI;
+  m_scale = scale;
+}
+
+float AnimatedNodesManager::getScaleRatioDPI(bool isTranslateX) const {
+  return isTranslateX ? m_scaleRatioDPIx : m_scaleRatioDPIy;
+}
+
+void AnimatedNodesManager::updateScaleRatioDPI(float scale) {
+  if (m_scale == scale) {
+    return;
+  }
+
+  const float scaleRatio = scale / m_scale;
+  m_scaleRatioDPIx *= scaleRatio;
+  m_scaleRatioDPIy *= scaleRatio;
+  m_scale = scale;
 }
 
 void AnimatedNodesManager::flattenOffset(facebook::react::Tag tag) {
@@ -250,33 +282,42 @@ void AnimatedNodesManager::stopAnimation(facebook::react::Tag animationId) {
   }
 }
 
-PropUpdatesList AnimatedNodesManager::runUpdates(uint64_t frameTimeNanos) {
+PropUpdatesList AnimatedNodesManager::runUpdates(long long timestamp) {
   // we don't want to enter this while updating nodes (which can happen if a
   // tracking node starts a new animation)
   m_isRunningAnimations = true;
   std::vector<facebook::react::Tag> finishedAnimations;
-
+  std::vector<facebook::react::Tag> valueNodeTag;
   for (auto& [animationId, driver] : m_animationById) {
-    driver->runAnimationStep(frameTimeNanos);
-    m_nodeTagsToUpdate.insert(driver->getAnimatedValueTag());
+    driver->runAnimationStep(timestamp);
+    auto nodeTag = driver->getAnimatedValueTag();
+    valueNodeTag.push_back(nodeTag);
+    m_nodeTagsToUpdate.insert(nodeTag);
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
     }
   }
 
   auto propUpdatesList = updateNodes();
+  uint64_t frameRateFn = 0;
+  for (auto& tag : valueNodeTag) {
+    auto& node = getValueNodeByTag(tag);
+    auto currentFrameRate = node.getFrameRate();
+    frameRateFn =
+        frameRateFn < currentFrameRate ? currentFrameRate : frameRateFn;
+  }
 
   for (auto animationId : finishedAnimations) {
     m_animationById.at(animationId)->endCallback_(true);
     m_animationById.at(animationId)->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
-
   if (m_animationById.empty()) {
+    m_scheduleFinished();
     m_isRunningAnimations = false;
   } else {
     m_isRunningAnimations = true;
-    m_scheduleUpdateFn();
+    m_scheduleUpdateFn(frameRateFn);
   }
   return propUpdatesList;
 }
@@ -372,7 +413,6 @@ PropUpdatesList AnimatedNodesManager::updateNodes() {
       continue;
     }
   }
-
   if (activeNodesCount != updatedNodesCount) {
     // if not all active nodes were updated, it means there's a cycle in the
     // graph
@@ -399,7 +439,7 @@ void AnimatedNodesManager::stopAnimationsForNode(facebook::react::Tag tag) {
 
 void AnimatedNodesManager::maybeStartAnimations() {
   if (!m_isRunningAnimations) {
-    m_scheduleUpdateFn();
+    m_scheduleStarted();
   }
 }
 
@@ -407,8 +447,10 @@ AnimatedNode& AnimatedNodesManager::getNodeByTag(facebook::react::Tag tag) {
   try {
     return *m_nodeByTag.at(tag);
   } catch (std::out_of_range& e) {
-    std::throw_with_nested(std::out_of_range(
-        "Animated node with tag " + std::to_string(tag) + " does not exist"));
+    std::throw_with_nested(
+        std::out_of_range(
+            "Animated node with tag " + std::to_string(tag) +
+            " does not exist"));
   }
 }
 
@@ -419,9 +461,10 @@ ValueAnimatedNode& AnimatedNodesManager::getValueNodeByTag(
   try {
     return dynamic_cast<ValueAnimatedNode&>(node);
   } catch (std::bad_cast& e) {
-    std::throw_with_nested(std::out_of_range(
-        "Animated node with tag " + std::to_string(tag) +
-        " is not a value node"));
+    std::throw_with_nested(
+        std::out_of_range(
+            "Animated node with tag " + std::to_string(tag) +
+            " is not a value node"));
   }
 }
 
