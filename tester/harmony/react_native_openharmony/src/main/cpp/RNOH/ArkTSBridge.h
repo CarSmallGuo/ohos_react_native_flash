@@ -17,6 +17,8 @@ struct PhysicalPixels {
   float scale;
   float fontScale;
   float densityDpi;
+  float xDPi;
+  float yDPi;
 
   static PhysicalPixels fromNapiValue(napi_env env, napi_value value);
 };
@@ -46,15 +48,19 @@ class ArkTSBridge final {
   ~ArkTSBridge();
 
   void handleError(std::exception_ptr ex);
-  DisplayMetrics getDisplayMetrics();
+  const DisplayMetrics& getDisplayMetrics();
+  const DisplayMetrics& getCachedDisplayMetrics() const;
   uint32_t getFoldStatus();
   bool getIsSplitScreenMode();
-  float getFontSizeScale();  
+  float getFontSizeScale();
   std::string getMetadata(std::string const& name);
   float getSDKApiVersion();
 
  protected:
   ArkJS m_arkJs;
   napi_ref m_arkTSBridgeRef;
+
+ private:
+  DisplayMetrics m_displayMetrics;
 };
 } // namespace rnoh
