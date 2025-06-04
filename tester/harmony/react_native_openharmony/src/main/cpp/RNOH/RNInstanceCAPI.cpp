@@ -85,11 +85,13 @@ void RNInstanceCAPI::start() {
     auto displayMetrics = ArkTSBridge::getInstance()->getDisplayMetrics().windowPhysicalPixels;
 
     float fontScale = displayMetrics.fontScale;
-    float scale = displayMetrics.scale;
+    m_scale = displayMetrics.scale;
+    m_xDPI = displayMetrics.xDPI;
+    m_yDPI = displayMetrics.yDPI;
     m_densityDpi = displayMetrics.densityDpi;
 
     auto halfLeading = ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
-    textMeasurer->setTextMeasureParams(fontScale, scale, m_densityDpi, halfLeading);
+    textMeasurer->setTextMeasureParams(fontScale, m_scale, m_densityDpi, halfLeading);
 }
 
 void RNInstanceCAPI::setJavaScriptExecutorFactory(
@@ -594,4 +596,11 @@ void RNInstanceCAPI::registerFont(
   m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
     ->registerFont(m_nativeResourceManager, fontFamily, fontFilePath);
 }
+
+void RNInstanceCAPI::getScaleDPI(float& xDPI, float& yDPI, float& scale) const {
+    xDPI = m_xDPI;
+    yDPI = m_yDPI;
+    scale = m_scale;
+}
+
 } // namespace rnoh

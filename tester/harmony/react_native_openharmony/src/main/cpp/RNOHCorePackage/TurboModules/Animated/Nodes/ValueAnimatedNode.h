@@ -50,6 +50,31 @@ class ValueAnimatedNode : public AnimatedNode {
   void setOffset(double offset) {
     m_offset = offset;
   }
+    
+    void setFrameSpeed(double frameSpeed) {
+        m_frameSpeed = frameSpeed;
+    }
+
+    double getFrameSpeed() const {
+        return m_frameSpeed;
+    }
+
+    uint32_t getFrameRate() const {
+        return m_frameRate;
+    }
+
+    void setFrameRate(float scaleRatioDPI) {
+        double currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI;
+        if (currentSpeed <= 5) {
+            m_frameRate = 30;
+        } else if (currentSpeed <= 33) {
+            m_frameRate = 60;
+        } else if (currentSpeed <= 77) {
+            m_frameRate = 90;
+        } else {
+            m_frameRate = 120;
+        }
+    }
 
   void flattenOffset() {
     m_value = this->getOutputAsDouble();
@@ -96,6 +121,8 @@ class ValueAnimatedNode : public AnimatedNode {
 
  protected:
   folly::dynamic m_value;
+  double m_frameSpeed = 0.0;
+  uint32_t m_frameRate = 0;
   double m_offset = 0.0;
   std::optional<AnimatedNodeValueListener> m_valueListener;
 };

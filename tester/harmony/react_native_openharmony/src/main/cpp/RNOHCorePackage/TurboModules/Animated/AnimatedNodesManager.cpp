@@ -10,6 +10,7 @@
 #include <glog/logging.h>
 #include <functional>
 #include <queue>
+#include <thread>
 
 #include "Nodes/AssociativeOperationNode.h"
 #include "Nodes/DiffClampAnimatedNode.h"
@@ -31,15 +32,18 @@ using namespace facebook;
 namespace rnoh {
 
 AnimatedNodesManager::AnimatedNodesManager(
-    std::function<void()>&& scheduleUpdateFn)
-    : m_scheduleUpdateFn(std::move(scheduleUpdateFn)) {}
+        const std::function<void(int)>& scheduleUpdateFn,
+        const std::function<void()>& scheduleFinished,
+        const std::function<void()>& scheduleStarted)
+        : m_scheduleUpdateFn(scheduleUpdateFn), 
+          m_scheduleFinished(scheduleFinished),
+          m_scheduleStarted(scheduleStarted) {}
 
 void AnimatedNodesManager::createNode(
     facebook::react::Tag tag,
     folly::dynamic const& config) {
   auto type = config["type"].asString();
   std::unique_ptr<AnimatedNode> node;
-
   if (type == "props") {
     node = std::make_unique<PropsAnimatedNode>(config, *this);
   } else if (type == "style") {
@@ -194,6 +198,27 @@ void AnimatedNodesManager::setOffset(facebook::react::Tag tag, double offset) {
   maybeStartAnimations();
 }
 
+void setScaleRatioDPI(float xDPI, float yDPI, float scale) {
+    m_scaleRatioDPIx = scale / xDPI;
+    m_scaleRatioDPIy = scale / yDPI;
+    m_scale = scale;
+}
+
+float getScaleRatioDPI(bool isTranslateX) const {
+    return isTranslateX ? m_scaleRatioDPIx : m_scaleRatioDPIy;
+}
+
+void updateScaleRatioDPI(float densityDpi) {
+    if (m_scale == scale) {
+        return;
+    }
+
+    const float scaleRatio = scale / m_scale;
+    m_scaleRatioDPIx *= scaleRatio;
+    m_scaleRatioDPIy *= scaleRatio;
+    m_scale = scale;
+}
+
 void AnimatedNodesManager::flattenOffset(facebook::react::Tag tag) {
   auto& node = getValueNodeByTag(tag);
   node.flattenOffset();
@@ -250,33 +275,41 @@ void AnimatedNodesManager::stopAnimation(facebook::react::Tag animationId) {
   }
 }
 
-PropUpdatesList AnimatedNodesManager::runUpdates(uint64_t frameTimeNanos) {
+PropUpdatesList AnimatedNodesManager::runUpdates(long long timestamp) {
   // we don't want to enter this while updating nodes (which can happen if a
   // tracking node starts a new animation)
   m_isRunningAnimations = true;
   std::vector<facebook::react::Tag> finishedAnimations;
-
+  std::vector<facebook::react::Tag> valueNodeTag;
   for (auto& [animationId, driver] : m_animationById) {
-    driver->runAnimationStep(frameTimeNanos);
-    m_nodeTagsToUpdate.insert(driver->getAnimatedValueTag());
+    driver->runAnimationStep(timestamp);
+    auto nodeTag = driver->getAnimatedValueTag();
+    valueNodeTag.push_back(nodeTag);
+    m_nodeTagsToUpdate.insert(nodeTag);
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
     }
   }
 
   auto propUpdatesList = updateNodes();
-
+  uint64_t frameRateFn = 0;
+  for(auto& tag : valueNodeTag){
+     auto& node = getValueNodeByTag(tag);
+     auto currentFrameRate = node.getFrameRate(); 
+     frameRateFn = frameRateFn < currentFrameRate? currentFrameRate : frameRateFn;
+  }
+    
   for (auto animationId : finishedAnimations) {
     m_animationById.at(animationId)->endCallback_(true);
     m_animationById.at(animationId)->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
-
   if (m_animationById.empty()) {
+    m_scheduleFinished();
     m_isRunningAnimations = false;
   } else {
     m_isRunningAnimations = true;
-    m_scheduleUpdateFn();
+    m_scheduleUpdateFn(frameRateFn);
   }
   return propUpdatesList;
 }
@@ -372,7 +405,6 @@ PropUpdatesList AnimatedNodesManager::updateNodes() {
       continue;
     }
   }
-
   if (activeNodesCount != updatedNodesCount) {
     // if not all active nodes were updated, it means there's a cycle in the
     // graph
@@ -399,7 +431,7 @@ void AnimatedNodesManager::stopAnimationsForNode(facebook::react::Tag tag) {
 
 void AnimatedNodesManager::maybeStartAnimations() {
   if (!m_isRunningAnimations) {
-    m_scheduleUpdateFn();
+    m_scheduleStarted();
   }
 }
 

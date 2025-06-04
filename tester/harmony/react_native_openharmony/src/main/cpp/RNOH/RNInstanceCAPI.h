@@ -204,6 +204,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
       std::string const& fontFilePath) override;
   void setJavaScriptExecutorFactory(
       std::shared_ptr<facebook::react::JSExecutorFactory> jsExecutorFactory) override;
+  void getScaleDPI(float& xDPI, float& yDPI, float& scale) const;
+    
     
  protected:
   std::map<
@@ -234,6 +236,9 @@ class RNInstanceCAPI : public RNInstanceInternal,
   ComponentInstanceFactory::Shared m_componentInstanceFactory;
   MountingManager::Shared m_mountingManager;
   float m_densityDpi;
+  float m_xDPI;
+  float m_yDPI;
+  float m_scale;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;
   ArkTSMessageHub::Shared m_arkTSMessageHub;
