@@ -61,31 +61,37 @@ auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getDisplayMetrics");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-  return DisplayMetrics::fromNapiValue(m_arkJs.getEnv(), napiResult);
+  m_displayMetrics =
+      DisplayMetrics::fromNapiValue(m_arkJs.getEnv(), napiResult);
+  return m_displayMetrics;
 }
 
-auto ArkTSBridge::getFoldStatus() -> uint32_t  {
+auto ArkTSBridge::getCachedDisplayMetrics() const -> const DisplayMetrics& {
+  return m_displayMetrics;
+}
+
+auto ArkTSBridge::getFoldStatus() -> uint32_t {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getFoldStatus");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getInteger(napiResult);
+  return m_arkJs.getInteger(napiResult);
 }
 
-auto ArkTSBridge::getIsSplitScreenMode() -> bool  {
+auto ArkTSBridge::getIsSplitScreenMode() -> bool {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getIsSplitScreenMode");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getBoolean(napiResult);
+  return m_arkJs.getBoolean(napiResult);
 }
 
-auto ArkTSBridge::getFontSizeScale() -> float  {
+auto ArkTSBridge::getFontSizeScale() -> float {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getFontSizeScale");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getDouble(napiResult);
+  return m_arkJs.getDouble(napiResult);
 }
 
 auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {
@@ -96,8 +102,7 @@ auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {
   return m_arkJs.getString(napiResult);
 }
 
-auto ArkTSBridge::getSDKApiVersion() -> float
-{
+auto ArkTSBridge::getSDKApiVersion() -> float {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getSDKApiVersion");
@@ -119,6 +124,10 @@ auto PhysicalPixels::fromNapiValue(napi_env env, napi_value value)
           arkJs.getDouble(arkJs.getObjectProperty(value, "fontScale"))),
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "densityDpi"))),
+      static_cast<float>(
+          arkJs.getDouble(arkJs.getObjectProperty(value, "xDpi"))),
+      static_cast<float>(
+          arkJs.getDouble(arkJs.getObjectProperty(value, "yDpi"))),
   };
 }
 
