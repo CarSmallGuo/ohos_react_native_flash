@@ -31,7 +31,7 @@ class ArkTSBridge final : public DisplayMetricsManager,
  public:
   using Shared = std::shared_ptr<ArkTSBridge>;
 
-  ArkTSBridge(napi_env env, NapiRef napiBridgeRef);
+  ArkTSBridge(napi_env env, NapiRef napiBridgeRef, bool isDebugModeEnabled);
 
   ArkTSBridge(ArkTSBridge const&) = delete;
   ArkTSBridge& operator=(ArkTSBridge const&) = delete;
@@ -51,5 +51,8 @@ class ArkTSBridge final : public DisplayMetricsManager,
   ArkJS m_arkJS;
   NapiRef m_arkTSBridgeRef;
   ThreadGuard m_threadGuard;
+
+ private:
+  bool m_isDebugModeEnabled;
 };
 } // namespace rnoh

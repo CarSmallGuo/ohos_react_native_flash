@@ -51,6 +51,10 @@ export interface ArkTSBridgeHandler {
   getMetadata: (name: string) => string;
 }
 
+export interface NapiBridgeHandler extends  ArkTSBridgeHandler {
+  handleError: (rnohError: RNOHError, isDebugModeEnabled?: boolean) => void
+}
+
 export class NapiBridge {
   private logger: RNOHLogger
   private libRNOHApp: any
@@ -81,7 +85,8 @@ export class NapiBridge {
     })
   }
 
-  onInit(shouldCleanUpRNInstances: boolean, arkTSBridgeHandler: ArkTSBridgeHandler) {
+  onInit(shouldCleanUpRNInstances: boolean,
+    arkTSBridgeHandler: ArkTSBridgeHandler) {
     if (!this.libRNOHApp) {
       const err = new FatalRNOHError({
         whatHappened: "Couldn't create bindings between ETS and CPP. libRNOHApp is undefined.",
@@ -95,17 +100,19 @@ export class NapiBridge {
       jsEngineName: JSEngineName,
       envId: number
     }>(this.libRNOHApp?.onInit(shouldCleanUpRNInstances, {
-      handleError: async (err: RawRNOHError) => {
+      handleError: async (err: RawRNOHError, isDebugModeEnabled?: boolean) => {
         arkTSBridgeHandler.handleError(new RNOHError({
           whatHappened: err.message,
           howCanItBeFixed: (err.suggestions ?? []),
-          customStack: err.stackFrames ? await RNOHErrorStack.fromBundledStackFrames(err.stackFrames):
+          customStack: err.stackFrames ?
+            await RNOHErrorStack.fromBundledStackFrames(err.stackFrames,
+              isDebugModeEnabled) :
           (err.stacktrace ?? []).join("\n"),
         }))
       },
       getDisplayMetrics: () => arkTSBridgeHandler.getDisplayMetrics(),
       getMetadata: (name: string) => arkTSBridgeHandler.getMetadata(name),
-    } satisfies ArkTSBridgeHandler))
+    } satisfies NapiBridgeHandler))
   }
 
   registerWorkerTurboModuleProvider(turboModuleProvider: TurboModuleProvider<WorkerTurboModule | AnyThreadTurboModule>,

@@ -6,9 +6,7 @@
  */
 
 #include "ArkJS.h"
-#include <fmt/base.h>
 #include <js_native_api.h>
-#include <react/debug/flags.h>
 #include <stdexcept>
 #include <string>
 
@@ -192,7 +190,6 @@ napi_value ArkJS::createFromParsedError(
   errData["message"] = e.message;
 
   folly::dynamic dynStackTraces = folly::dynamic::array;
-#ifdef REACT_NATIVE_DEBUG
   for (const auto& stack : e.stack) {
     folly::dynamic dynStackTrace = folly::dynamic::object;
     if (stack.file.has_value()) {
@@ -207,17 +204,6 @@ napi_value ArkJS::createFromParsedError(
     dynStackTraces.push_back(dynStackTrace);
   }
   errData["stackFrames"] = dynStackTraces;
-#else
-  for (const auto& stack : e.stack) {
-    dynStackTraces.push_back(fmt::format(
-        "{} ({}:{}:{})",
-        stack.methodName,
-        stack.file.value_or("UNKNOWN_FILE"),
-        stack.lineNumber.value_or(-1),
-        stack.column.value_or(-1)));
-  }
-  errData["stacktrace"] = dynStackTraces;
-#endif
 
   return this->createFromDynamic(errData);
 }

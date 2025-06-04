@@ -159,8 +159,9 @@ export class RNOHErrorStack {
 
   static async fromBundledStackFrames(
     stackFrames: StackFrame[],
+    shouldTryToSymbolicate: boolean = false,
   ): Promise<RNOHErrorStack> {
-    if (stackFrames?.length === 0) {
+    if (!shouldTryToSymbolicate || stackFrames?.length === 0) {
       return Promise.resolve(new RNOHErrorStack(stackFrames));
     }
 
