@@ -124,10 +124,9 @@ export class DevToolsController {
       if (typeof result ==="string") {
         targets = JSON.parse(result);
       } else if (typeof result === "object" && result!== null) {
-        // 如果 result 是对象，先将其转换为字符串再解析
         targets = JSON.parse(JSON.stringify(result));
       } else {
-        console.error("无法解析 response.result，因为它既不是字符串也不是对象。");
+        console.error("Cannot parse responsive.result because it is neither a string nor an object");
         return null;
       }
       let id
@@ -142,16 +141,13 @@ export class DevToolsController {
         baseUrlPart + "/open-debugger?target=" + id,
         {
           method: http.RequestMethod.POST,
-          // 设置读取超时时间（毫秒）
           readTimeout: 60000,
-          // 设置连接超时时间（毫秒）
           connectTimeout: 60000
         }
       );
     } catch (error) {
-      console.error("请求失败，错误信息:", error);
+      console.error("Request failed, error message:", error);
     } finally {
-      // 销毁请求实例
       httpRequest.destroy();
     }
   }
