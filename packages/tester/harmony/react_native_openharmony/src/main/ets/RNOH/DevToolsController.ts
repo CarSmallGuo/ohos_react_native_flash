@@ -9,6 +9,8 @@ import { EventEmitter } from './EventEmitter'
 import { DevServerHelper } from './DevServerHelper'
 import { RNOHLogger } from './RNOHLogger'
 import { RNOHError } from './RNOHError'
+import http from '@ohos.net.http';
+import { MetroJSBundleProvider } from './JSBundleProvider'
 
 interface DevMenuItem {
   title: string
@@ -102,27 +104,52 @@ export class DevToolsController {
   }
 
   /**
-   * @brief Opens the Hermes debugger via Flipper.
-   * Logs an error if it fails to open.
-   */
-  openDebugger(): void {
-    this.eventEmitter.emit(
-      "OPEN_URL",
-      "flipper://null/Hermesdebuggerrn?device=React%20Native",
-      () => this.logger.error("Failed to open Flipper. Please check that Metro is running.")
-    );
-  }
-
-  /**
    * @brief Opens the React DevTools via Flipper.
    * Logs an error if it fails to open.
    */
-  openDevTools(): void {
-    this.eventEmitter.emit(
-      "OPEN_URL",
-      "flipper://null/React?device=React%20Native",
-      () => this.logger.error("Failed to open Flipper. Please check that Metro is running.")
-    );
+  async openDevTools(): Promise<any> {
+    let httpRequest = http.createHttp();
+    try {
+      const baseUrlPart = MetroJSBundleProvider.baseUrlPart;
+      let response = await httpRequest.request(
+        baseUrlPart+ "/json/list",
+        {
+          method: http.RequestMethod.POST,
+          readTimeout: 60000,
+          connectTimeout: 60000
+        }
+      );
+      let result = await response.result
+      let targets
+      if (typeof result ==="string") {
+        targets = JSON.parse(result);
+      } else if (typeof result === "object" && result!== null) {
+        targets = JSON.parse(JSON.stringify(result));
+      } else {
+        console.error("Cannot parse responsive.result because it is neither a string nor an object");
+        return null;
+      }
+      let id
+      if(targets.length === 0) {
+        console.error("No connected targets");
+      }else if(targets.length === 1){
+        id = targets[0].id
+      }else {
+        console.error("more debug targets available");
+      }
+      httpRequest.request(
+        baseUrlPart + "/open-debugger?target=" + id,
+        {
+          method: http.RequestMethod.POST,
+          readTimeout: 60000,
+          connectTimeout: 60000
+        }
+      );
+    } catch (error) {
+      console.error("Request failed, error message:", error);
+    } finally {
+      httpRequest.destroy();
+    }
   }
 
   /**
