@@ -56,7 +56,7 @@ class InternalLoggingHelper {
 #endif
 
 /**
- * @api: RN_LIBRARY_DEVELOPER
+ * @api RNOH_LIBRARY_DEVELOPER
  *
  * @brief Logs detailed diagnostic information used for troubleshooting and
  * understanding program execution flow.
@@ -94,7 +94,7 @@ class InternalLoggingHelper {
 #define RNOH_INFO InternalLoggingHelper(LogLevel::LOG_INFO, __FILE__)
 
 /**
- * @api: RN_LIBRARY_DEVELOPER
+ * @api RNOH_LIBRARY_DEVELOPER
  *
  * @brief Logs potentially problematic situations that don't impact behavior
  * but may cause future issues.
@@ -106,7 +106,7 @@ class InternalLoggingHelper {
 #define RNOH_WARN InternalLoggingHelper(LogLevel::LOG_WARN, __FILE__)
 
 /**
- * @api: RNOH_FRAMEWORK_DEVELOPER
+ * @api RNOH_FRAMEWORK_DEVELOPER
  *
  * @brief Logs error messages for situations that impact behavior but allow
  * continued operation.
@@ -121,7 +121,7 @@ class InternalLoggingHelper {
 #define RNOH_ERROR InternalLoggingHelper(LogLevel::LOG_ERROR, __FILE__)
 
 /**
- * @api: RNOH_FRAMEWORK_DEVELOPER
+ * @api RNOH_FRAMEWORK_DEVELOPER
  *
  * @brief Logs fatal error messages for critical failures that terminate the
  * app.
