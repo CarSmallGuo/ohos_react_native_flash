@@ -171,6 +171,7 @@ export class ResourceJSBundleProvider extends JSBundleProvider {
 
 
 export class MetroJSBundleProvider extends JSBundleProvider {
+  public static baseUrlPart: string;
   static fromServerIp(ip: string, port: number = 8081, appKeys: string[] = []): MetroJSBundleProvider {
     return new MetroJSBundleProvider(`http://${ip}:${port}/index.bundle?platform=harmony&dev=true&minify=false`,
       appKeys)
@@ -204,8 +205,16 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       console.warn('#RNOH_ARK: rnohCoreContext is unavailable or the app is not running in Debug mode; unable to connect to the Metro server specified in Settings.');
       this.bundleUrl = defaultBundleUrl;
     }
+    MetroJSBundleProvider.updateBaseUrlPart(this.bundleUrl);
   }
 
+  private static updateBaseUrlPart(url: string) {
+    const match = url.match(/^http:\/\/[^/]+/);
+    if(match){
+      this.baseUrlPart = match[0];
+    }
+  }
+  
   getAppKeys() {
     return this.appKeys
   }

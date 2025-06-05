@@ -112,13 +112,6 @@ export class InternalDevMenu implements DevMenu {
       },
     });
     this.devMenuButtons.push({
-      value: "Open Debugger",
-      action: () => {
-        this.devToolsController.openDebugger();
-        this.hideDevMenuDialog();
-      }
-    });
-    this.devMenuButtons.push({
       value: "Open React DevTools",
       action: () => {
         this.devToolsController.openDevTools();
