@@ -82,7 +82,7 @@ class InternalLoggingHelper {
       !RNOH_INTERNAL__IS_REACT_NATIVE_DEBUG_MODE)
 
 /**
- * @api: RN_LIBRARY_DEVELOPER
+ * @api RNOH_LIBRARY_DEVELOPER
  *
  * @brief Logs messages which document normal application behavior and
  * significant events.
