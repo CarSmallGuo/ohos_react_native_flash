@@ -1,7 +1,7 @@
 
 # RNOH Application Developers
 
-> WARNING: Documents referenced in this document may be outdated and have not been properly reviewed by RNOH maintainers.
+> WARNING: Documents referenced here may be outdated and have not been properly reviewed by RNOH maintainers.
 
 This section targets developers who want to create a new RNOH application, RNOH application maintainers, and RN developers who wish to add the OpenHarmony platform to their RN projects. If you wish to learn how to add a Custom Native Component or Native Module, refer to the [section for RNOH Library Developers](#rnoh-library-developers).
 
@@ -29,7 +29,7 @@ This section targets developers who want to create a new RNOH application, RNOH 
 
 # RNOH Library Developers
 
-> WARNING: Documents referenced in this document may be outdated and have not been properly reviewed by RNOH maintainers.
+> WARNING: Documents referenced here may be outdated and have not been properly reviewed by RNOH maintainers.
 
 If you wish to create a new RNOH library or add Custom Native Components or Native Modules, the documentation listed in this section is for you.
 
