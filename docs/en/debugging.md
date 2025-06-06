@@ -1,5 +1,7 @@
 # Debugging
 
+> WARNING: This document hasn't been updated for RNOH 0.77.
+
 ## Metro Hot Reloading
 
 `React Native` uses [`Metro`](https://metrobundler.dev/) to build your `JavaScript` code and assets. This section describes how to configure and use Metro.
@@ -184,7 +186,7 @@ You can use `Element Inspector` to view the box model and style of the RN elemen
 
 ### React DevTools
 
-`React DevTools` can be used to debug the React component hierarchy within your application. The standalone version of `React DevTools` allows connecting to `React Native` applications. To use it, [install or run the react-devtools package](https://reactnative.dev/docs/next/react-devtools). Do the following:
+`React DevTools` can be used to debug the React component hierarchy within your application. The standalone version of `React DevTools` allows connecting to `React Native` applications. To use it, [install or run the react-devtools package](https://reactnative.dev/docs/0.77/react-native-devtools). Do the following:
 
 1. Create a command line tool and run it.
 
