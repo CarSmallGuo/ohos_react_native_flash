@@ -16,7 +16,7 @@ This section targets developers who want to create a new RNOH application, RNOH 
 - [Identify core elements of native API created for app developers.](./api-description.md)
 - [Apply patterns used in real projects.](./common-development-scenarios.md)
 - [Debug RNOH application JS and native code.](./debugging.md)
-- [Understand common problems and learn how to solve them.](./faqs.md)
+- [Identify common problems and learn how to solve them.](./faqs.md)
 - [Understand rendering phases for performance analysis.](./three-rendering-phases.md)
 - [Prepare your application for performance analysis.](./application-performance-optimization.md)
 - [Analyze performance issues and explore techniques for improving performance.](./performance-optimization.md)
