@@ -11,7 +11,7 @@
 #include <react/renderer/components/textinput/TextInputProps.h>
 #include <react/renderer/components/textinput/TextInputState.h>
 #include <react/renderer/components/text/BaseTextShadowNode.h>
-#include <react/renderer/components/textinput/TextInputEventEmitter.h>
+#include <patches/react_native_core/react/renderer/components/textinput/TextInputEventEmitter.h>
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 #include <react/utils/ContextContainer.h>

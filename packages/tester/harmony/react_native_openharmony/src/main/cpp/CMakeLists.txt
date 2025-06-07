@@ -17,8 +17,9 @@ add_compile_options("-Wno-error=unused-command-line-argument")
 set(NATIVERENDER_ROOT_PATH "${RNOH_CPP_DIR}")
 set(third_party_dir "${RNOH_CPP_DIR}/third-party")
 set(patches_dir "${RNOH_CPP_DIR}/patches")
+set(REACT_COMMON_PATCH_DIR "${patches_dir}/react_native_core")
 
-include_directories(${NATIVERENDER_ROOT_PATH} ${NATIVERENDER_ROOT_PATH}/include)
+include_directories(${REACT_COMMON_PATCH_DIR} ${NATIVERENDER_ROOT_PATH} ${NATIVERENDER_ROOT_PATH}/include)
 
 add_subdirectory("third-party")
 add_subdirectory("RNOH")

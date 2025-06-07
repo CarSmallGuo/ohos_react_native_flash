@@ -11,7 +11,6 @@
 #include "RNOH/arkui/TextAreaNode.h"
 #include "RNOH/arkui/TextInputNode.h"
 #include "ScrollViewComponentInstance.h"
-#include "react/renderer/components/textinput/TextInputEventEmitter.h"
 #include "react/renderer/components/textinput/TextInputShadowNode.h"
 
 namespace rnoh {
@@ -30,6 +29,7 @@ class TextInputComponentInstance
 
   static std::string getTextContentFromState(SharedConcreteState const& state);
   facebook::react::TextInputEventEmitter::Metrics getTextInputMetrics();
+  facebook::react::TextInputEventEmitter::OnChangeMetrics getOnChangeMetrics();
   facebook::react::Size getOnContentSizeChangeMetrics();
 
   bool m_secureInput{false};

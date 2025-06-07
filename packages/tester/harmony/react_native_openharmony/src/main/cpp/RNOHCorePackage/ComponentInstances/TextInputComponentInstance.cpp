@@ -48,9 +48,18 @@ void TextInputComponentInstance::onChange(
   m_content = text;
   m_nativeEventCount++;
   if (m_eventEmitter) {
-    m_eventEmitter->onChange(getTextInputMetrics());
+    m_eventEmitter->onChange(getOnChangeMetrics());
   }
   m_valueChanged = true;
+}
+
+facebook::react::TextInputEventEmitter::OnChangeMetrics
+TextInputComponentInstance::getOnChangeMetrics() {
+  auto OnChangeMetrics =
+      facebook::react::TextInputEventEmitter::OnChangeMetrics();
+  OnChangeMetrics.eventCount = this->m_nativeEventCount;
+  OnChangeMetrics.text = this->m_content;
+  return OnChangeMetrics;
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {

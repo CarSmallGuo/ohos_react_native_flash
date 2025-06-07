@@ -131,6 +131,19 @@ static jsi::Value keyPressMetricsPayload(
   return payload;
 };
 
+static jsi::Value onChangeMetricsPayload(
+    jsi::Runtime& runtime,
+    const TextInputEventEmitter::OnChangeMetrics& onChangeMetrics) {
+  auto payload = jsi::Object(runtime);
+  payload.setProperty(
+      runtime,
+      "text",
+      jsi::String::createFromUtf8(runtime, onChangeMetrics.text));
+
+  payload.setProperty(runtime, "eventCount", onChangeMetrics.eventCount);
+  return payload;
+};
+
 void TextInputEventEmitter::onFocus(const Metrics& textInputMetrics) const {
   dispatchTextInputEvent("focus", textInputMetrics);
 }
@@ -139,8 +152,11 @@ void TextInputEventEmitter::onBlur(const Metrics& textInputMetrics) const {
   dispatchTextInputEvent("blur", textInputMetrics);
 }
 
-void TextInputEventEmitter::onChange(const Metrics& textInputMetrics) const {
-  dispatchTextInputEvent("change", textInputMetrics);
+void TextInputEventEmitter::onChange(
+    const OnChangeMetrics& onChangeMetrics) const {
+  dispatchEvent("change", [onChangeMetrics](jsi::Runtime& runtime) {
+    return onChangeMetricsPayload(runtime, onChangeMetrics);
+  });
 }
 
 void TextInputEventEmitter::onContentSizeChange(

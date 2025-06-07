@@ -9,7 +9,7 @@
 
 #include "ArkUINode.h"
 #include "TextInputNodeBase.h"
-#include "react/renderer/components/textinput/TextInputEventEmitter.h"
+#include "patches/react_native_core/react/renderer/components/textinput/TextInputEventEmitter.h"
 #include "react/renderer/components/textinput/TextInputProps.h"
 #include "react/renderer/graphics/Color.h"
 
