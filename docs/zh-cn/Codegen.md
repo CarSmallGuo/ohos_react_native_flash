@@ -1,6 +1,6 @@
 # Codegen
 
-如[React Native 新架构的 Codegen 文档](https://github.com/reactwg/react-native-new-architecture/blob/main/docs/codegen.md)所介绍，在创建 ` Turbo Native Module` 和 `Fabric Native Component`  时我们通常使用 `Codegen` 来生成胶水代码。
+如[React Native新架构的Codegen文档](https://github.com/reactwg/react-native-new-architecture/blob/main/docs/codegen.md)所介绍，在创建 ` Turbo Native Module` 和 `Fabric Native Component`  时我们通常使用 `Codegen` 来生成胶水代码。
 
 在**RNOH** 中我们也创建了鸿蒙化的 Codegen 工具，下面是详细的介绍。
 
