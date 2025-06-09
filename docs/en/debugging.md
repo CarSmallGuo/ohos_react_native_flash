@@ -221,26 +221,6 @@ RNApp({
 
 Use either of the following methods to set a breakpoint and debug your code.
 
-#### Flipper
-
-Flipper is a mobile application debugger. You can download and install it from the [official website](https://fbflipper.com/) or [github](https://github.com/facebook/flipper/releases).
-
-1. (Optional) After the installation is complete, add `Flipper.exe` to the environment variable.
-2. Load a bundle by using Metro and open the `React Native Dev Menu` dialog box on the mobile phone application page.
-3. Choose `Open Debugger`. The debugger page is displayed, as shown in the following figure.
-
-    ![Debugging-Open-flipper](figures/debugging-open-flipper.png)
-
-    If the environment variable is not configured, Flipper may fail to be opened. In this case, you can manually open Flipper and select `React Native` in the area marked with 1 to achieve the preceding effect.
-
-4. Choose `Hermes Debugger (RN)` > `Sources`, press `Ctrl+P (or Command+P on macOS)`, enter the name of the file to be debugged, and select the file to open the source code. Click the line number to add a breakpoint. The code automatically stops when it reaches this line, as shown in the following figure.
-
-    ![Debugging-flipper_debug](figures/debugging-flipper_debug.png)
-
-5. You can also write the statement `debugger` in the code to connect to Flipper. When the code running reaches `debugger`, Flipper automatically opens the source code and locates `debugger` for debugging, as shown in the following figure.
-
-    ![Debugging-flipper_debugger](figures/debugging-flipper_debugger.png)
-
 #### Chrome DevTools
 
 If Flipper is not installed, you can use `Chrome DevTools` to debug code. Do the following:
