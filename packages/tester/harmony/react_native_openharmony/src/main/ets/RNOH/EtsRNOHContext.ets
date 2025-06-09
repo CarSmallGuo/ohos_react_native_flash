@@ -254,7 +254,7 @@ function buildRNChildren(ctx: RNComponentContext, parentTag: Tag) {
 }
 
 /**
- * @api: RN_APP_DEVELOPER
+ * @actor RNOH_APP
  *
  * @brief Provides context information required when constructing a component.
  */

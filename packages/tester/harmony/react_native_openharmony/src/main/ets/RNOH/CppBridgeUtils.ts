@@ -11,7 +11,7 @@ import type { BorderMetrics, ColorSegments, ColorValue } from './DescriptorBase'
  * Represents the visual state of a React Native surface. Controls how visual
  * effects are handled.
  * 
- * @api: RN_APP_DEVELOPER
+ * @actor RNOH_APP
  * @enum {number}
  */
 export enum DisplayMode {
