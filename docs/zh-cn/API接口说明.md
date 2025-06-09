@@ -1035,4 +1035,4 @@ rnInstancesCoordinator?.onNewWant(want: Want, launchParam: AbilityConstant.Launc
 | launchURI | string | 否 | `Linking.getInitialURL()`获取到的初始URL。 |
 | onGetPackagerClientConfig | (buildMode: BuildMode) => JSPackagerClientConfig \| undefined | 否 | 返回Metro配置的函数。 | 
 | defaultHttpClient | [HttpClient](https://developer.huawei.com/consumer/cn/doc/system-References/network-httpclient-0000001073658008) | 否 | 用于在 **RN** 与原生混合的应用中，重用 Cookies 或打印日志。 |
-| disableCleaningRNInstances | boolean | 否 | 是否启用 CleanUP 线程，清理 **RN** 实例。 | 
+| disableCleaningRNInstances | boolean | 否 | 是否启用 CleanUP 线程，清理 **RN** 实例。 |
