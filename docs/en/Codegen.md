@@ -10,7 +10,7 @@ The `Codegen` function of RNOH is supported since `rnoh-react-native-harmony-0.7
 
 The following two demo projects describe how to use the `Codegen`:
 
-* [Demo Project of TuboModule](../Samples/using_TurboModule/README.md)
+* [Demo Project of TuboModule](../Samples/using_turboModule/README.md)
 * [Custom Fabric Component](../Samples/FabricComponentSample/README.md)
 
 ## Usage
