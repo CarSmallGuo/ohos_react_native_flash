@@ -32,7 +32,7 @@ namespace rnoh {
 class MountingManagerCAPI;
 
 /**
- * @api: RN_LIBRARY_DEVELOPER
+ * @actor RNOH_LIBRARY
  * @architecture: C-API
  *
  * ComponentInstance is an equivalent of RN Android's ViewManager. However,
