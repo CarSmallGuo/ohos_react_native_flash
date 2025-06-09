@@ -26,7 +26,7 @@ class ComponentJSIBinder {
 };
 
 /**
- * @api: CODEGEN, RN_LIBRARY_DEVELOPER
+ * @actor RNOH_LIBRARY, CODEGEN
  * Type used by Package.h.
  */
 using ComponentJSIBinderByString =

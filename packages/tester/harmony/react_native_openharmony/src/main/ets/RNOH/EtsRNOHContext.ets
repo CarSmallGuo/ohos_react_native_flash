@@ -103,39 +103,39 @@ interface DescriptorEssence {
 }
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export type CustomComponentBuilder = (ctx: ComponentBuilderContext) => void
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export type WrappedCustomRNComponentBuilder = WrappedBuilder<[ComponentBuilderContext]>
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export type WrappedRNChildrenBuilder = WrappedBuilder<[RNComponentContext, Tag]>
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export type WrappedRNComponentBuilder = WrappedBuilder<[RNComponentContext, Tag]>
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export interface RNComponentDataSourceFactoryContext {
   tag: Tag
 }
 
 /**
- * @api RNOH_APP
+ * @actor RNOH_APP
  */
 export type RNComponentDataSourceFactory = (ctx: RNComponentDataSourceFactoryContext) => RNComponentDataSource
 
 /**
- * @api RNOH_LIBRARY
+ * @actor RNOH_LIBRARY
  *
  * @brief RNComponentContext Provides utilities, and dependencies useful for
  * RNComponents.

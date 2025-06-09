@@ -85,7 +85,7 @@ class Package {
   createComponentInstanceFactoryDelegate();
 
   /**
-   * @api: CODEGEN, RN_LIBRARY_DEVELOPER
+   * @actor RNOH_LIBRARY, CODEGEN
    * ComponentDescriptor provides platform-agnostic information
    * about custom components to RN.
    */
@@ -93,7 +93,7 @@ class Package {
   createComponentDescriptorProviders();
 
   /**
-   * @api: CODEGEN, RN_LIBRARY_DEVELOPER
+   * @actor RNOH_LIBRARY, CODEGEN
    * ComponentJSIBinders create ViewConfigs.
    * ViewConfig describe component data that can be sent between JS and Native
    * sides. RN requires ViewConfigs. Check the doc comment in
@@ -115,7 +115,7 @@ class Package {
   virtual ComponentNapiBinderByString createComponentNapiBinderByName();
 
   /**
-   * @api: CODEGEN, RN_LIBRARY_DEVELOPER
+   * @actor RNOH_LIBRARY, CODEGEN
    * @architecture: ArkTS & ArkTS components in C-API architecture
    *
    * Receives events from the ArkTS side and invokes the
@@ -135,7 +135,7 @@ class Package {
   // TURBO MODULES —————————————————————————————————————————————————————————————
 
   /**
-   * @api: CODEGEN, RN_LIBRARY_DEVELOPER
+   * @actor RNOH_LIBRARY, CODEGEN
    * Creates a factory that instantiates Turbo Modules.
    * Turbo Modules are usually implemented on the ArkTS side, so these
    * TurboModuleFactoryDelegates usually act as a glue layer between JS and
