@@ -73,7 +73,7 @@ interface Size {
 }
 
 /**
- * @api
+ * @actor RNOH_APP
  */
 interface Constraints {
   minWidth?: number

@@ -29,7 +29,7 @@ import common from '@ohos.app.ability.common'
 
 
 /**
- * @api
+ * @actor RNOH_APP
  * Config for a worker RN instance.
  */
 export interface WorkerRNInstanceConfig {
