@@ -11,7 +11,7 @@ import {
   Blank,
   BindSheetView,
 } from 'react-native-sample-package';
-import {useEffect, useState} from 'react';
+import {createRef, useEffect, useState} from 'react';
 import React from 'react';
 import {Button, Effect, Ref, TestCase} from '../components';
 import {IncomingData as GeneratedSampleNativeComponentArkTSCustomProps} from 'react-native-harmony-sample-package/src/specs/v1/GeneratedSampleNativeComponent';
@@ -20,6 +20,7 @@ import {
   SupportedCommandArgs as GeneratedSampleNativeComponentCAPICommandArgs,
 } from 'react-native-harmony-sample-package/src/specs/v2/GeneratedSampleNativeComponent';
 import {Text, TextInput, View} from 'react-native';
+import {useEnvironment} from '../contexts';
 
 export function CustomNativeComponentTest() {
   return (
@@ -33,6 +34,10 @@ export function CustomNativeComponentTest() {
 }
 
 function ManualCustomComponentImplementationTest() {
+  const {
+    env: {driver},
+  } = useEnvironment();
+
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -57,18 +62,32 @@ function ManualCustomComponentImplementationTest() {
       <TestCase.Example itShould="render red rectangle with black text">
         <SampleComponent backgroundColor="red" size={64} textColor="black" />
       </TestCase.Example>
-      <TestCase.Manual
+      <TestCase.Automated
+        tags={['sequential']}
         itShould="handle custom native event when clicked"
-        initialState={false}
-        arrange={({setState}) => (
-          <SampleComponent
-            backgroundColor="red"
-            size={64}
-            onSampleClick={() => setState(true)}
-          />
+        initialState={{
+          ref: createRef<any>(),
+          hasReceivedSampleClicked: false,
+        }}
+        arrange={({state, setState, done}) => (
+          <View style={{backgroundColor: 'blue', width: 64}} ref={state.ref}>
+            <SampleComponent
+              backgroundColor="red"
+              size={64}
+              onSampleClick={() => {
+                setState(prev => {
+                  setTimeout(done, 0);
+                  return {...prev, hasReceivedSampleClicked: true};
+                });
+              }}
+            />
+          </View>
         )}
+        act={({state}) => {
+          driver?.click({ref: state.ref});
+        }}
         assert={({expect, state}) => {
-          expect(state).to.be.true;
+          expect(state.hasReceivedSampleClicked).to.be.true;
         }}
       />
       <TestCase.Example itShould="change bgColor every second">
