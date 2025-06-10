@@ -13,15 +13,28 @@ declare function px2vp(px: number): number;
 
 export class KeyboardObserverTurboModule extends TurboModule {
   public static readonly NAME = 'KeyboardObserver';
-  private static keyboardHeight: number;
+  private keyboardHeight: number;
 
   constructor(protected ctx: TurboModuleContext) {
     super(ctx);
     this.subscribeListeners();
   }
 
-  private createKeyboardEvent(screenX: number, startScreenY: number, endScreenY: number, width: number,
-    startHeight: number, endHeight: number) {
+  private createKeyboardEvent({
+    screenX,
+    startScreenY,
+    endScreenY,
+    startHeight,
+    endHeight,
+    width,
+  }: {
+    screenX: number;
+    startScreenY: number;
+    endScreenY: number;
+    startHeight: number;
+    endHeight: number;
+    width: number;
+  }) {
     /*
     * KeyboardAvoidingView calculates the relativeKeyboardHeight based on the height of the component received
     * from onLayout, which in some cases can be the whole screen. Yoga uses floats for layout, which leads to
@@ -54,20 +67,33 @@ export class KeyboardObserverTurboModule extends TurboModule {
       if (keyboardHeight > 0) {
         const windowRect = windowInstance.getWindowProperties().windowRect;
         const keyboardAvoidArea = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
-        KeyboardObserverTurboModule.keyboardHeight = keyboardAvoidArea.height;
+        this.keyboardHeight = keyboardAvoidArea.height;
         this.ctx.rnInstance.emitDeviceEvent('keyboardDidShow',
-          this.createKeyboardEvent(keyboardAvoidArea.left, windowRect.height, keyboardAvoidArea.top, windowRect.width,
-            0, keyboardHeight));
+          this.createKeyboardEvent({
+            screenX: keyboardAvoidArea.left,
+            startScreenY: windowRect.height,
+            endScreenY: keyboardAvoidArea.top,
+            startHeight: 0,
+            endHeight: keyboardHeight,
+            width: windowRect.width,
+          }));
         this.ctx.rnInstance.postMessageToCpp("KEYBOARD_VISIBLE", { keyboardHeight: px2vp(keyboardAvoidArea.height) });
       } else {
         const windowRect = windowInstance.getWindowProperties().windowRect;
         const keyboardAvoidArea = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
         this.ctx.rnInstance.emitDeviceEvent('keyboardDidHide',
-          this.createKeyboardEvent(keyboardAvoidArea.left,
-            windowRect.height - KeyboardObserverTurboModule.keyboardHeight, windowRect.height, windowRect.width,
-            KeyboardObserverTurboModule.keyboardHeight, 0));
+          this.createKeyboardEvent({
+            screenX: keyboardAvoidArea.left,
+            startScreenY: windowRect.height - this.keyboardHeight,
+            endScreenY: windowRect.height,
+            startHeight: this.keyboardHeight,
+            endHeight: 0,
+            width: windowRect.width,
+          }));
       }
-    })
+    }
+
+    )
   }
 }
 
