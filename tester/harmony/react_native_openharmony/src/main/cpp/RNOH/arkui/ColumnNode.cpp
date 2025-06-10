@@ -7,9 +7,6 @@
 
 #include "ColumnNode.h"
 #include "ArkUINode.h"
-
-#include <glog/logging.h>
-#include <memory>
 #include "NativeNodeApi.h"
 
 namespace rnoh {
@@ -18,7 +15,6 @@ ColumnNode::ColumnNode()
     : ArkUINode(NativeNodeApi::getInstance()->createNode(
           ArkUI_NodeType::ARKUI_NODE_COLUMN)),
       m_columnNodeDelegate(nullptr) {
-  registerNodeEvent(NODE_ON_CLICK);
 }
 
 void ColumnNode::insertChild(ArkUINode& child, std::size_t index) {
@@ -38,26 +34,5 @@ ArkUI_NodeHandle ColumnNode::getChildAt(std::size_t index) {
 
 void ColumnNode::setColumnNodeDelegate(ColumnNodeDelegate* columnNodeDelegate) {
   m_columnNodeDelegate = columnNodeDelegate;
-}
-
-void ColumnNode::onNodeEvent(
-    ArkUI_NodeEventType eventType,
-    EventArgs& eventArgs) {
-  ArkUINode::onNodeEvent(eventType, eventArgs);
-  if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
-      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
-      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
-    onClick();
-  }
-}
-
-void ColumnNode::onClick() {
-  if (m_columnNodeDelegate != nullptr) {
-    m_columnNodeDelegate->onClick();
-  }
-}
-
-ColumnNode::~ColumnNode() {
-  unregisterNodeEvent(NODE_ON_CLICK);
 }
 } // namespace rnoh

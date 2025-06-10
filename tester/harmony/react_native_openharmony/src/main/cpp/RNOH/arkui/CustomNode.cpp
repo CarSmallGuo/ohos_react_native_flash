@@ -40,17 +40,11 @@ CustomNode::CustomNode()
   maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(m_nodeHandle, eventReceiver));
 
   maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
-      m_nodeHandle, NODE_ON_CLICK, 0, this));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
       m_nodeHandle, NODE_ON_HOVER, 0, this));
   maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE, 89, userCallback_));
   maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT, 90, userCallback_));
-  ArkUI_NumberValue focusValue[] = {{.i32 = 1}};
-  ArkUI_AttributeItem focusItem = {.value = focusValue, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance() -> setAttribute(
-    m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would 
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -124,8 +118,7 @@ void CustomNode::onClick() {
 }
 
 CustomNode::~CustomNode() {
-  NativeNodeApi::getInstance()->unregisterNodeEvent(
-      m_nodeHandle, NODE_ON_CLICK);
+  unregisterNodeEvent(NODE_ON_CLICK);
   NativeNodeApi::getInstance()->unregisterNodeEvent(
       m_nodeHandle, NODE_ON_HOVER);
   NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
@@ -145,6 +138,11 @@ CustomNode& CustomNode::setAlign(int32_t align) {
 }
 
 CustomNode& CustomNode::setFocusable(bool focusable) {
+  if (focusable) {
+    registerNodeEvent(NODE_ON_CLICK);
+  } else {
+    unregisterNodeEvent(NODE_ON_CLICK);
+  }
   int32_t focusableValue = focusable;
   ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
   ArkUI_AttributeItem focusItem = {

@@ -28,7 +28,6 @@ class ViewComponentInstance
   void onLayoutChanged(
       const facebook::react::LayoutMetrics& layoutMetrics) override;
 
-  void onClick() override;
   void onHoverIn() override;
   void onHoverOut() override;
   StackNode& getLocalRootArkUINode() override;

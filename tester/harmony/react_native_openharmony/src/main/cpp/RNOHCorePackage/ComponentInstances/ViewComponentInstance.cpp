@@ -49,16 +49,6 @@ void ViewComponentInstance::onHoverOut() {
     }
 }
 
-void ViewComponentInstance::onClick() {
-  if (m_eventEmitter != nullptr) {
-    m_eventEmitter->dispatchEvent(
-        "click", [=](facebook::jsi::Runtime& runtime) {
-          auto payload = facebook::jsi::Object(runtime);
-          return payload;
-        });
-  }
-}
-
 StackNode& ViewComponentInstance::getLocalRootArkUINode()
 {
     return m_stackNode;

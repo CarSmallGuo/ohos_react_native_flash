@@ -17,7 +17,6 @@ StackNode::StackNode()
     : ArkUINode(NativeNodeApi::getInstance()->createNode(
           ArkUI_NodeType::ARKUI_NODE_STACK)),
       m_stackNodeDelegate(nullptr) {
-  registerNodeEvent(NODE_ON_CLICK);
   registerNodeEvent(NODE_ON_HOVER);
 }
 
@@ -43,11 +42,6 @@ void StackNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     EventArgs& eventArgs) {
   ArkUINode::onNodeEvent(eventType, eventArgs);
-  if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
-      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
-      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
-    onClick();
-  }
   if (eventType == ArkUI_NodeEventType::NODE_ON_HOVER) {
     if (m_stackNodeDelegate != nullptr) {
       if (eventArgs[0].i32) {
@@ -59,14 +53,7 @@ void StackNode::onNodeEvent(
   }
 }
 
-void StackNode::onClick() {
-  if (m_stackNodeDelegate != nullptr) {
-    m_stackNodeDelegate->onClick();
-  }
-}
-
 StackNode::~StackNode() {
-  unregisterNodeEvent(NODE_ON_CLICK);
   unregisterNodeEvent(NODE_ON_HOVER);
 }
 

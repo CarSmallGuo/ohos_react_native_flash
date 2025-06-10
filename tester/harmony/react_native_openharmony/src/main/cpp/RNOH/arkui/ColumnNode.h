@@ -13,6 +13,11 @@ namespace rnoh {
 class ColumnNodeDelegate {
  public:
   virtual ~ColumnNodeDelegate() = default;
+  /**
+   * @deprecated ColumnNode no longer listens for the NODE_ON_CLICK event.
+   * If required, you can use getArkUINodeHandle() to register the NODE_ON_CLICK event
+   * and handle the event callback manually.
+   */
   virtual void onClick(){};
 };
 
@@ -22,14 +27,10 @@ class ColumnNode : public ArkUINode {
 
  public:
   ColumnNode();
-  ~ColumnNode() override;
 
   ArkUI_NodeHandle getChildAt(std::size_t index);
   void insertChild(ArkUINode& child, std::size_t index);
   void removeChild(ArkUINode& child);
-  void onNodeEvent(ArkUI_NodeEventType eventType, EventArgs& eventArgs)
-      override;
-  void onClick();
   void setColumnNodeDelegate(ColumnNodeDelegate* columnNodeDelegate);
 };
 
