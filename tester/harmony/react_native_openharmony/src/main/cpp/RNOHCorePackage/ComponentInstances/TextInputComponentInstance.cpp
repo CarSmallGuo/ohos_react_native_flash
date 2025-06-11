@@ -61,7 +61,9 @@ void TextInputComponentInstance::onSubmit() {
 void TextInputComponentInstance::onBlur() {
   this->m_focused = false;
   if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = m_selectionStart.value();
+    if (m_selectionStart.has_value()) {
+        m_caretPositionForControlledInput = m_selectionStart.value();
+      }
   }
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
@@ -107,7 +109,9 @@ void TextInputComponentInstance::onTextSelectionChange(
     int32_t location,
     int32_t length) {
   if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = m_selectionStart.value();
+    if (m_selectionStart.has_value()) {
+        m_caretPositionForControlledInput = m_selectionStart.value();
+      }
   }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
@@ -495,7 +499,9 @@ void TextInputComponentInstance::onCommandReceived(
   if (commandName == "focus") {
     focus();
     if (m_isControlledTextInput) {
-      m_caretPositionForControlledInput = m_selectionStart.value();
+      if (m_selectionStart.has_value()) {
+        m_caretPositionForControlledInput = m_selectionStart.value();
+      }
     }
   } else if (commandName == "blur") {
     if (m_multiline == true){
