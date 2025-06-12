@@ -6,12 +6,16 @@
  */
 
 import { EventEmitter } from './EventEmitter'
-import { DevServerHelper } from './DevServerHelper'
 import { RNOHLogger } from './RNOHLogger'
 import { RNOHError } from './RNOHError'
+import { DevServerHelper } from './DevServerHelper'
 
 interface DevMenuItem {
   title: string
+}
+
+export interface PauseInDebuggerDialogPayload {
+  message: string
 }
 
 /**
@@ -42,6 +46,8 @@ export class DevToolsController {
     "DEV_MENU_SHOWN",
     "DID_PRESS_MENU_ITEM": [item: DevMenuItem],
     "OPEN_URL": [url: string, onError: () => void],
+    "OPEN_DEBUGGER_PAUSED_DIALOG": [payload: PauseInDebuggerDialogPayload],
+    "CLOSE_DEBUGGER_PAUSED_DIALOG"
   }>();
 
   /**
@@ -141,5 +147,17 @@ export class DevToolsController {
    */
   setLastError(error: RNOHError): void {
     this.lastError = error;
+  }
+
+  inspectorDelegateMessageHandler(type: string, payload: any): void {
+    if (type === "RNOH::ON_RELOAD") {
+      this.reload();
+    }
+    else if (type === "RNOH::OPEN_DEBUGGER_PAUSED_DIALOG") {
+      this.eventEmitter.emit("OPEN_DEBUGGER_PAUSED_DIALOG", payload)
+    }
+    else if (type === "RNOH::CLOSE_DEBUGGER_PAUSED_DIALOG") {
+      this.eventEmitter.emit("CLOSE_DEBUGGER_PAUSED_DIALOG")
+    }
   }
 }
