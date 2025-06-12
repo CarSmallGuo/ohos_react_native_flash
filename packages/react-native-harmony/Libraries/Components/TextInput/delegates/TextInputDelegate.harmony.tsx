@@ -95,4 +95,8 @@ export default class TextInputDelegate extends BaseTextInputDelegate {
       return RCTSinglelineTextInputNativeCommands;
     }
   }
+
+  override getDefaultCursorColor(): any {
+    return 'black';
+  }
 }
