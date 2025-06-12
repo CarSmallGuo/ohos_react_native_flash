@@ -8,6 +8,7 @@
 #include <cxxreact/JSExecutor.h>
 #include <js_native_api.h>
 #include <js_native_api_types.h>
+#include <jsinspector-modern/InspectorFlags.h>
 #include <array>
 #include <memory>
 #include <mutex>
@@ -18,10 +19,13 @@
 #include "RNOH/ArkJS.h"
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/Inspector.h"
+#include "RNOH/InspectorHostTarget.h"
 #include "RNOH/JSEngineProvider.h"
+#include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
 #include "RNOH/RNInstanceInternal.h"
@@ -88,6 +92,10 @@ std::shared_ptr<RNInstanceInternal> maybeGetInstanceById(size_t instanceId) {
   }
   return it->second;
 }
+
+std::mutex INSPECTOR_HOST_TARGET_BY_INSTANCE_ID_MTX;
+std::unordered_map<size_t, std::shared_ptr<InspectorHostTarget>>
+    INSPECTOR_HOST_TARGET_BY_INSTANCE_ID;
 
 std::unordered_map<int, ArkTSBridge::Shared> ARK_TS_BRIDGE_BY_ENV_ID;
 
@@ -204,6 +212,95 @@ static napi_value getNextRNInstanceId(
   });
 }
 
+bool featureFlagsInitialized = false;
+static napi_value initializeFeatureFlags(
+    napi_env env,
+    napi_callback_info info) {
+  ArkJS arkJS(env);
+  return invoke(env, [&] {
+    if (featureFlagsInitialized) {
+      return arkJS.getNull();
+    }
+    facebook::react::ReactNativeFeatureFlags::override(
+        std::make_unique<RNFeatureFlags>());
+    featureFlagsInitialized = true;
+    return arkJS.getNull();
+  });
+}
+
+static napi_value startInspector(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto& inspectorFlags =
+        facebook::react::jsinspector_modern::InspectorFlags::getInstance();
+    if (!inspectorFlags.getFuseboxEnabled()) {
+      return arkJS.getNull();
+    }
+
+    auto args = arkJS.getCallbackArgs(info, 2);
+    auto inspectorTaskRunner =
+        std::make_unique<NapiTaskRunner>("RNOH_INSPECTOR", env);
+
+    auto taskExecutor =
+        std::make_shared<TaskExecutor>(env, std::move(inspectorTaskRunner));
+
+    auto instanceId = arkJS.getInteger(args[0]);
+    auto eventDispatcherRef = arkJS.createNapiRef(args[1]);
+    auto arkTSChannel = std::make_shared<ArkTSChannel>(
+        taskExecutor, ArkJS(env), eventDispatcherRef);
+    auto inspectorHostTarget =
+        std::make_shared<InspectorHostTarget>(arkTSChannel, taskExecutor);
+
+    auto lock =
+        std::lock_guard<std::mutex>(INSPECTOR_HOST_TARGET_BY_INSTANCE_ID_MTX);
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(instanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      LOG(FATAL) << "InspectorHostTarget for RNInstance with id "
+                 << std::to_string(instanceId) << " has been already created";
+      return arkJS.getNull();
+    }
+    INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.emplace(
+        instanceId, inspectorHostTarget);
+    return arkJS.getNull();
+  });
+}
+
+static napi_value destroyInspectorHostTarget(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto instanceId = arkJS.getInteger(args[0]);
+
+    auto lock =
+        std::lock_guard<std::mutex>(INSPECTOR_HOST_TARGET_BY_INSTANCE_ID_MTX);
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(instanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.erase(instanceId);
+    }
+
+    return arkJS.getNull();
+  });
+}
+
+static napi_value resumeDebugger(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto instanceId = arkJS.getInteger(args[0]);
+
+    auto lock =
+        std::lock_guard<std::mutex>(INSPECTOR_HOST_TARGET_BY_INSTANCE_ID_MTX);
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(instanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      auto inspector = INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.at(instanceId);
+      inspector->resumeDebugger();
+    }
+    return arkJS.getNull();
+  });
+}
+
 static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -250,6 +347,12 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         std::make_shared<TaskExecutor>(env, std::move(workerTaskRunner));
     auto arkTSChannel = std::make_shared<ArkTSChannel>(
         taskExecutor, ArkJS(env), eventDispatcherRef);
+
+    auto inspectorLock =
+        std::lock_guard<std::mutex>(INSPECTOR_HOST_TARGET_BY_INSTANCE_ID_MTX);
+    auto inspectorHostTarget = getOrDefault(
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID, rnInstanceId, nullptr);
+
     auto markerListener =
         std::make_unique<RNInstanceInternal::RNInstanceRNOHMarkerListener>(
             arkTSChannel);
@@ -314,7 +417,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         jsResourceManager,
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),
-        std::move(jsEngineProvider));
+        std::move(jsEngineProvider),
+        inspectorHostTarget ? inspectorHostTarget->getHostTarget() : nullptr);
 
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
@@ -343,6 +447,7 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       auto taskExecutor = instance->getTaskExecutor();
       taskExecutor->runTask(
           TaskThread::JS, [instance = std::move(instance)] {});
+      // try to not destory but reload
     }
     return arkJS.getNull();
   });
@@ -762,6 +867,38 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"getNextRNInstanceId",
        nullptr,
        getNextRNInstanceId,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"initializeFeatureFlags",
+       nullptr,
+       initializeFeatureFlags,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"startInspector",
+       nullptr,
+       startInspector,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"destroyInspectorHostTarget",
+       nullptr,
+       destroyInspectorHostTarget,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"resumeDebugger",
+       nullptr,
+       resumeDebugger,
        nullptr,
        nullptr,
        nullptr,

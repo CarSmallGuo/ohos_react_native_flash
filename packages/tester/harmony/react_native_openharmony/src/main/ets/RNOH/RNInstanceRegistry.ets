@@ -11,7 +11,7 @@ import { RNInstanceImpl } from './RNInstance';
 import type { NapiBridge } from './NapiBridge';
 import type { UITurboModuleContext } from './TurboModule'
 import type { RNOHLogger } from './RNOHLogger';
-import type { DevToolsController } from './DevToolsController';
+import { DevToolsController } from './DevToolsController';
 import { HttpClient, DefaultHttpClient } from '../HttpClient';
 import { DisplayMetricsManager } from "./DisplayMetricsManager"
 import resourceManager from '@ohos.resourceManager';
@@ -20,6 +20,7 @@ import common from '@ohos.app.ability.common'
 import { RNOHCorePackage } from '../RNOHCorePackage/Package'
 import { RNOHErrorEventEmitter } from './RNOHError';
 import { JSEngineName } from './types';
+import { DevServerHelper } from './DevServerHelper';
 
 const DEFAULT_ASSETS_DEST: string = "assets/"; // assets destination path "assets/subpath/"
 
@@ -75,11 +76,26 @@ export class RNInstanceRegistry {
     this.workerThreadPromise = workerThreadPromise
   }
 
-  public async createInstance(options: RNInstanceOptions): Promise<RNInstance> {
-    const id = this.napiBridge.getNextRNInstanceId();
+  private registerFonts(options: RNInstanceOptions): Record<string, string>{
+    const fontPathByFontFamily: Record<string, string> = {};
+    for (const fontFamilyAndResource of Object.entries(options.fontResourceByFontFamily ?? {})) {
+      const fontFamily = fontFamilyAndResource[0]
+      const fontResource = fontFamilyAndResource[1]
+      if (typeof fontResource == 'string') {
+        fontPathByFontFamily[fontFamily] = fontResource
+        font.registerFont({ familyName: fontFamily, familySrc: `file://${fontResource}` })
+      } else {
+        fontPathByFontFamily[fontFamily] = fontResource.params![0]
+        font.registerFont({ familyName: fontFamily, familySrc: fontResource })
+      }
+    }
+    return fontPathByFontFamily;
+  }
+
+  private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
     const workerThread = await this.workerThreadPromise
     if (workerThread !== undefined) {
-      await this.createRNInstanceEnvOnWorker(workerThread, id, options)
+      await this.createRNInstanceEnvOnWorker(workerThread, instanceId, options)
     }
     const fontPathByFontFamily: Record<string, string> = {}
     for (const fontFamilyAndResource of Object.entries(options.fontResourceByFontFamily ?? {})) {
@@ -97,7 +113,7 @@ export class RNInstanceRegistry {
       this.envId,
       this.isDebugModeEnabled,
       this.jsEngineName,
-      id,
+      instanceId,
       options?.name,
       this.logger,
       this.globalRNOHErrorEventEmitter,
@@ -117,8 +133,28 @@ export class RNInstanceRegistry {
     const packages = options.createRNPackages({})
     packages.unshift(new RNOHCorePackage({}));
     await rnInstance.initialize(packages);
-    this.instanceMap.set(id, rnInstance);
+    this.instanceMap.set(instanceId, rnInstance);
     return rnInstance;
+  }
+
+  public async reloadInstance(rnInstance: RNInstance, options: RNInstanceOptions): Promise<RNInstance> {
+    const id = rnInstance.getId();
+    await this.deleteInstance(id);
+    const newRNInstance = await this.createAndInitRNInstanceImpl(id, options);
+    if (options.enableDebugger) {
+      DevServerHelper.enableDebugger()
+    }
+    return newRNInstance;
+  }
+
+  public async createInstance(options: RNInstanceOptions): Promise<RNInstance> {
+    const id = this.napiBridge.getNextRNInstanceId();
+    await this.napiBridge.initializeFeatureFlags();
+    await this.napiBridge.startInspector(id,
+      (type: string, payload: string) => {
+      this.devToolsController.inspectorDelegateMessageHandler(type, payload)
+    });
+    return this.createAndInitRNInstanceImpl(id, options);
   }
 
   private async createRNInstanceEnvOnWorker(workerThread: WorkerThread, rnInstanceId: number,
