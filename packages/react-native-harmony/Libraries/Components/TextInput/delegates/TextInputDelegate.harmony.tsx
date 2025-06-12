@@ -96,7 +96,7 @@ export default class TextInputDelegate extends BaseTextInputDelegate {
     }
   }
 
-  override getDefaultCursorColor(): any {
+  override getDefaultCursorColor(selectionColor: any): any {
     return 'black';
   }
 }
