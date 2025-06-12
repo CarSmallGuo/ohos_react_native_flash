@@ -21,6 +21,7 @@ import type { DevToolsController } from './DevToolsController';
 import type { DisplayMetrics, JSEngineName } from './types';
 import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
+import { NapiBridge } from './NapiBridge';
 
 export type UIAbilityState = 'FOREGROUND' | 'BACKGROUND';
 
@@ -29,6 +30,7 @@ type RNOHCoreContextDependencies = {
   rnInstanceRegistry: {
     createInstance(options: RNInstanceOptions): Promise<RNInstance>;
     deleteInstance(id: number): Promise<boolean>;
+    reloadInstance(rnInstance: RNInstance, options: RNInstanceOptions);
     forEach(cb: (rnInstance: RNInstanceImpl) => void);
   };
   displayMetricsProvider: () => DisplayMetrics;
@@ -44,6 +46,7 @@ type RNOHCoreContextDependencies = {
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
   erasedWorkerTaskRunner: unknown;
+  napiBridge: NapiBridge;
 };
 
 /**
@@ -95,7 +98,17 @@ export class RNOHCoreContext {
     await this._rnohCoreContextDeps.rnInstanceRegistry.deleteInstance(
       rnInstance.getId(),
     );
+    await this._rnohCoreContextDeps.napiBridge.destroyInspectorHostTarget(
+      rnInstance.getId()
+    );
     stopTracing();
+  }
+
+  async reloadRNInstance(rnInstance: RNInstance,  options: RNInstanceOptions): Promise<RNInstance> {
+    if (rnInstance instanceof RNInstanceImpl) {
+      await rnInstance.onDestroy(false);
+    }
+    return this._rnohCoreContextDeps.rnInstanceRegistry.reloadInstance(rnInstance, options);
   }
 
   getDisplayMetrics(): DisplayMetrics {

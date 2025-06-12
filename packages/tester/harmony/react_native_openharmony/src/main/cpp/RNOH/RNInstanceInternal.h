@@ -73,7 +73,9 @@ class RNInstanceInternal
       bool shouldEnableDebugger,
       ArkTSBridge::Shared arkTSBridge,
       FontRegistry::Shared fontRegistry,
-      std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider);
+      std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
+      std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
+          inspectorHostTarget);
 
   virtual ~RNInstanceInternal() noexcept;
 
@@ -248,7 +250,6 @@ class RNInstanceInternal
       m_inspectorHostDelegate;
   std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
       m_inspectorHostTarget;
-  std::optional<size_t> m_inspectorPageId;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
 };
 } // namespace rnoh

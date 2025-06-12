@@ -258,7 +258,8 @@ export class RNInstancesCoordinator {
       devToolsController: this.devToolsController,
       devMenu: this.devMenu,
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
-      erasedWorkerTaskRunner: this.workerTaskRunner
+      erasedWorkerTaskRunner: this.workerTaskRunner,
+      napiBridge: napiBridge
     });
     this.onDestroyCallbacks = onDestoryCallbacks ?? []
   }
