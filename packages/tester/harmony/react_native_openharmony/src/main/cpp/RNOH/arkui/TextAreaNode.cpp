@@ -254,26 +254,11 @@ void TextAreaNode::setFont(
   if (!std::isnan(textAttributes.fontSize)) {
     fontSize = static_cast<float>(textAttributes.fontSize);
   }
-  float fontSizeScale =
-      static_cast<float>(textAttributes.maxFontSizeMultiplier);
-
   bool allowFontScaling = true;
   if (textAttributes.allowFontScaling.has_value()) {
     allowFontScaling = textAttributes.allowFontScaling.value();
   }
-  if (!allowFontScaling) {
-    fontSize /= fontSizeScale;
-  } else {
-    float clampedFontSizeScale = fontSizeScale;
-    if (textAttributes.maxFontSizeMultiplier) { // if it's 0, we should ignore
-      clampedFontSizeScale =
-          fminf(fontSizeScale, textAttributes.maxFontSizeMultiplier);
-    }
-    fontSize = fontSize / fontSizeScale *
-        clampedFontSizeScale; // ArkUI will scale the font, we divide it by
-                              // the scale to cancel that out
-  }
-
+  
   std::array<ArkUI_NumberValue, 3> value = {
       {{.f32 = fontSize},
        {.i32 = static_cast<int32_t>(fontStyle)},
