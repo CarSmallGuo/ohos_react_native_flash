@@ -23,5 +23,5 @@ FabricComponentSample
 5. Open `NativeProject` in DevEco Studio and run **Sync and Refresh Project**.
 6. Run **npm i** in `ReactProject` to install the dependency, run **npm run dev** to generate the bundle file, and run **npm start** to start Metro.
 7. Go back to DevEco Studio and click File > Project Structure > Signing Configs, log in and complete the signing.
-8. click **run** in the upper right corner to start the project.
+8. Click **run** in the upper right corner to start the project.
 9. If Metro is started, run `hdc rport tcp:8081 tcp:8081` to forward port 8081, and then restart the application on the mobile phone.
