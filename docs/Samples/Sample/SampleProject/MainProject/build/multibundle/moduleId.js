@@ -9,7 +9,6 @@ const pathSep = require('path').sep;
 const fs = require('fs');
 const SHA256 = require('crypto-js/sha256');
 
-// Ensure map directory exists
 const mapDir = __dirname + pathSep + 'map';
 if (!fs.existsSync(mapDir)) {
   fs.mkdirSync(mapDir, { recursive: true });
