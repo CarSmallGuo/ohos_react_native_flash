@@ -125,10 +125,6 @@ export class NapiBridge {
     return this.unwrapResult<number>(this.libRNOHApp?.getNextRNInstanceId());
   }
 
-  initializeFeatureFlags() {
-    this.libRNOHApp?.initializeFeatureFlags();
-  }
-
   startInspector(instanceId: number, onCppMessage: (type: string, payload: any) => void) {
     this.libRNOHApp?.startInspector(instanceId, onCppMessage)
   }
@@ -361,7 +357,7 @@ export class NapiBridge {
     return this.libRNOHApp!.getInspectorPackagerConnection(url, app, delegate);
   }
 
-  getInspectorFlagIsFuseboxEnabled() {
+  getInspectorFlagIsFuseboxEnabled() : boolean{
     return this.libRNOHApp!.getInspectorFlagIsFuseboxEnabled();
   }
 

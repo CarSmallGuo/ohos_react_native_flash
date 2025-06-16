@@ -6,22 +6,24 @@ namespace rnoh {
 
 InspectorHostTarget::InspectorHostTarget(
     std::shared_ptr<ArkTSChannel> arkTSChannel,
-    std::shared_ptr<TaskExecutor> taskExecutor)
+    std::shared_ptr<NapiTaskRunner> taskRunner)
     : m_arkTSChannel(std::move(arkTSChannel)) {
   m_inspectorHostDelegate =
       std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel);
 
-  m_inspectorHostTarget =
-      facebook::react::jsinspector_modern::HostTarget::create(
-          *m_inspectorHostDelegate, [executor = taskExecutor](auto fn) {
-            executor->runTask(TaskThread::MAIN, std::move(fn));
-          });
+  m_hostTarget = facebook::react::jsinspector_modern::HostTarget::create(
+      *m_inspectorHostDelegate, [runner = taskRunner](auto fn) {
+        if (!runner) {
+          return;
+        }
+        runner->runAsyncTask(std::move(fn));
+      });
 
   m_inspectorPageId =
       facebook::react::jsinspector_modern::getInspectorInstance().addPage(
           "React Native Bridgeless (Experimental)",
           "",
-          [weak = m_inspectorHostTarget->weak_from_this()](auto remote)
+          [weak = m_hostTarget->weak_from_this()](auto remote)
               -> std::unique_ptr<
                   facebook::react::jsinspector_modern::ILocalConnection> {
             auto strong = weak.lock();
@@ -39,11 +41,11 @@ InspectorHostTarget::~InspectorHostTarget() {
 
 const std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
 InspectorHostTarget::getHostTarget() const {
-  return m_inspectorHostTarget;
+  return m_hostTarget;
 }
 
 void InspectorHostTarget::resumeDebugger() {
-  m_inspectorHostTarget->sendCommand(
+  m_hostTarget->sendCommand(
       facebook::react::jsinspector_modern::HostCommand::DebuggerResume);
 }
 
