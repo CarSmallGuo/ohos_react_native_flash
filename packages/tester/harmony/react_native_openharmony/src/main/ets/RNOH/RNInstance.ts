@@ -543,7 +543,7 @@ export class RNInstanceImpl implements RNInstance {
     this.registerRNOHMarker();
   }
 
-  public async onDestroy(shouldDisconnectDebugger: boolean = true) {
+  public async onDestroy(shouldTryDisconnectingDebugger: boolean = true) {
     const stopTracing = this.logger.clone('onDestroy').startTracing();
     this.unregisterWorkerMessageListener();
     for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
@@ -558,7 +558,7 @@ export class RNInstanceImpl implements RNInstance {
     }
     this.napiBridge.onDestroyRNInstance(this.id);
     this.turboModuleProvider.onDestroy();
-    if (shouldDisconnectDebugger) {
+    if (shouldTryDisconnectingDebugger) {
       this.maybeDisconnectDebugger?.();
     }
     stopTracing();
