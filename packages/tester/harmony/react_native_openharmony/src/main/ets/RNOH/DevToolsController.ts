@@ -46,8 +46,6 @@ export class DevToolsController {
     "DEV_MENU_SHOWN",
     "DID_PRESS_MENU_ITEM": [item: DevMenuItem],
     "OPEN_URL": [url: string, onError: () => void],
-    "OPEN_DEBUGGER_PAUSED_DIALOG": [payload: PauseInDebuggerDialogPayload],
-    "CLOSE_DEBUGGER_PAUSED_DIALOG"
   }>();
 
   /**

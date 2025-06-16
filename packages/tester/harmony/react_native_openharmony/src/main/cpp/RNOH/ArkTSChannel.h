@@ -36,6 +36,8 @@ class ArkTSChannel {
       m_taskRunner->runAsyncTask(
           [ref = std::move(m_napi_event_dispatcher_ref)] {});
     } else {
+      // Since m_taskRunner is not valid reference, we can't schedule cleanup of
+      // the event dispatcher ref, it's safest to just leak the reference
       new NapiRef(std::move(m_napi_event_dispatcher_ref));
     }
   }
