@@ -29,6 +29,9 @@ inline facebook::react::Rect transformRectAroundPoint(
     const facebook::react::Point& point,
     const facebook::react::Transform& transform);
 
+const facebook::react::Transform IDENTITY_TRANSFORM =
+      facebook::react::Transform::Identity();   
+
 /**
  * @brief Template class that implements core React Native component
  * functionality for the OpenHarmony platform.
@@ -485,9 +488,13 @@ class CppComponentInstance : public ComponentInstance,
        * height is 0, which happens during the preallocation phase.
        */
       auto transform = props->resolveTransform(m_layoutMetrics);
-      if (transform != m_transform ||
-          abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
-              0.001f) {
+      if ((old && // old node with modified transform
+           (transform != m_transform ||
+            abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
+                0.001f)) ||
+          (!old && // new node with non-default transform
+           (transform != IDENTITY_TRANSFORM ||
+            abs(m_oldPointScaleFactor - 0.0f) > 0.001f))) {
         m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
         m_transform = transform;
         this->getLocalRootArkUINode().setTransform(
