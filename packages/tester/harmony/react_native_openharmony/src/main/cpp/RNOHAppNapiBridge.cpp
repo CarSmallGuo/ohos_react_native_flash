@@ -215,7 +215,9 @@ static napi_value getNextRNInstanceId(
   });
 }
 
-static napi_value startInspector(napi_env env, napi_callback_info info) {
+static napi_value createInspectorHostTarget(
+    napi_env env,
+    napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
     auto& inspectorFlags =
@@ -247,7 +249,7 @@ static napi_value startInspector(napi_env env, napi_callback_info info) {
   });
 }
 
-static napi_value destroyInspectorHostTarget(
+static napi_value releaseInspectorHostTarget(
     napi_env env,
     napi_callback_info info) {
   return invoke(env, [&] {
@@ -852,17 +854,17 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-      {"startInspector",
+      {"createInspectorHostTarget",
        nullptr,
-       startInspector,
+       createInspectorHostTarget,
        nullptr,
        nullptr,
        nullptr,
        napi_default,
        nullptr},
-      {"destroyInspectorHostTarget",
+      {"releaseInspectorHostTarget",
        nullptr,
-       destroyInspectorHostTarget,
+       releaseInspectorHostTarget,
        nullptr,
        nullptr,
        nullptr,
