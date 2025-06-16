@@ -98,7 +98,7 @@ export class RNOHCoreContext {
     await this._rnohCoreContextDeps.rnInstanceRegistry.deleteInstance(
       rnInstance.getId(),
     );
-    await this._rnohCoreContextDeps.napiBridge.destroyInspectorHostTarget(
+    await this._rnohCoreContextDeps.napiBridge.releaseInspectorHostTarget(
       rnInstance.getId()
     );
     stopTracing();

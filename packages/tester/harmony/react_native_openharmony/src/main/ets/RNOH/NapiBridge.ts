@@ -125,12 +125,12 @@ export class NapiBridge {
     return this.unwrapResult<number>(this.libRNOHApp?.getNextRNInstanceId());
   }
 
-  startInspector(instanceId: number, onCppMessage: (type: string, payload: any) => void) {
-    this.libRNOHApp?.startInspector(instanceId, onCppMessage)
+  createInspectorHostTarget(instanceId: number, onCppMessage: (type: string, payload: any) => void) {
+    this.libRNOHApp?.createInspectorHostTarget(instanceId, onCppMessage)
   }
 
-  destroyInspectorHostTarget(instanceId: number) {
-    this.libRNOHApp?.destroyInspectorHostTarget(instanceId)
+  releaseInspectorHostTarget(instanceId: number) {
+    this.libRNOHApp?.releaseInspectorHostTarget(instanceId)
   }
 
   resumeDebugger(instanceId: number) {

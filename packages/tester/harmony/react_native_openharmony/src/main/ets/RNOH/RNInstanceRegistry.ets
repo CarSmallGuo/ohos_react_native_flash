@@ -151,7 +151,7 @@ export class RNInstanceRegistry {
 
   public async createInstance(options: RNInstanceOptions): Promise<RNInstance> {
     const id = this.napiBridge.getNextRNInstanceId();
-    await this.napiBridge.startInspector(id,
+    await this.napiBridge.createInspectorHostTarget(id,
       (type: string, payload: string) => {
         this.devToolsController.processInspectorMessage(type, payload)
     });
