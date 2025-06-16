@@ -155,7 +155,7 @@ void RNInstanceInternal::initialize() {
       m_jsQueue,
       timerManager,
       onJSError,
-      m_inspectorHostTarget.get());
+      m_inspectorHostTarget->getHostTarget().get());
   m_reactInstance->initializeRuntime(
       {},
       // runtime installer, which is run when the runtime
@@ -436,11 +436,6 @@ void RNInstanceInternal::handleArkTSMessage(
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
   }
-  if (m_shouldEnableDebugger && name == "RNOH::RESUME_DEBUGGER" &&
-      m_inspectorHostTarget) {
-    m_inspectorHostTarget->sendCommand(
-        jsinspector_modern::HostCommand::DebuggerResume);
-  }
 
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {
     arkTSMessageHandler->handleArkTSMessage(
@@ -578,8 +573,7 @@ RNInstanceInternal::RNInstanceInternal(
     ArkTSBridge::Shared arkTSBridge,
     FontRegistry::Shared fontRegistry,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
-        inspectorHostTarget)
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
     : m_id(id),
       m_taskExecutor(std::move(taskExecutor)),
       m_contextContainer(std::move(contextContainer)),

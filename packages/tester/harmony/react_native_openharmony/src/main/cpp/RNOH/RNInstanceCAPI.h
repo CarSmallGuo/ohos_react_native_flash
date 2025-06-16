@@ -53,8 +53,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       RNOHMarker::RNOHMarkerListener::Unique markerListener,
       ComponentJSIBinderByString componentJSIBinderByName,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-      std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
-          inspectorHostTarget)
+      std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
       : RNInstanceInternal(
             id,
             contextContainer,

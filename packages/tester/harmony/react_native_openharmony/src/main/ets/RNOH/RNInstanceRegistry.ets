@@ -11,14 +11,14 @@ import { RNInstanceImpl } from './RNInstance';
 import type { NapiBridge } from './NapiBridge';
 import type { UITurboModuleContext } from './TurboModule'
 import type { RNOHLogger } from './RNOHLogger';
-import { DevToolsController } from './DevToolsController';
+import { DevToolsController, InternalDevToolsController } from './DevToolsController';
 import { HttpClient, DefaultHttpClient } from '../HttpClient';
 import { DisplayMetricsManager } from "./DisplayMetricsManager"
 import resourceManager from '@ohos.resourceManager';
 import { WorkerThread } from "./WorkerThread"
 import common from '@ohos.app.ability.common'
 import { RNOHCorePackage } from '../RNOHCorePackage/Package'
-import { RNOHErrorEventEmitter } from './RNOHError';
+import { RNOHError, RNOHErrorEventEmitter } from './RNOHError';
 import { JSEngineName } from './types';
 import { DevServerHelper } from './DevServerHelper';
 
@@ -42,11 +42,12 @@ export class RNInstanceRegistry {
   private logger: RNOHLogger
   private globalRNOHErrorEventEmitter: RNOHErrorEventEmitter;
   private napiBridge: NapiBridge
-  private devToolsController: DevToolsController
+  private devToolsController: InternalDevToolsController
   private createUITurboModuleContext: (rnInstance: RNInstanceImpl) => UITurboModuleContext
   private defaultHttpClient: HttpClient
   private resourceManager: resourceManager.ResourceManager
   private workerThreadPromise: Promise<WorkerThread> | undefined
+  private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -56,7 +57,7 @@ export class RNInstanceRegistry {
     logger: RNOHLogger,
     rnohErrorEventEmitter: RNOHErrorEventEmitter,
     napiBridge: NapiBridge,
-    devToolsController: DevToolsController,
+    devToolsController: InternalDevToolsController,
     createUITurboModuleContext: (rnInstance: RNInstanceImpl) => UITurboModuleContext,
     defaultHttpClient: HttpClient,
     resourceManager: resourceManager.ResourceManager,
@@ -74,22 +75,6 @@ export class RNInstanceRegistry {
     this.defaultHttpClient = defaultHttpClient
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
-  }
-
-  private registerFonts(options: RNInstanceOptions): Record<string, string>{
-    const fontPathByFontFamily: Record<string, string> = {};
-    for (const fontFamilyAndResource of Object.entries(options.fontResourceByFontFamily ?? {})) {
-      const fontFamily = fontFamilyAndResource[0]
-      const fontResource = fontFamilyAndResource[1]
-      if (typeof fontResource == 'string') {
-        fontPathByFontFamily[fontFamily] = fontResource
-        font.registerFont({ familyName: fontFamily, familySrc: `file://${fontResource}` })
-      } else {
-        fontPathByFontFamily[fontFamily] = fontResource.params![0]
-        font.registerFont({ familyName: fontFamily, familySrc: fontResource })
-      }
-    }
-    return fontPathByFontFamily;
   }
 
   private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
@@ -137,23 +122,40 @@ export class RNInstanceRegistry {
     return rnInstance;
   }
 
-  public async reloadInstance(rnInstance: RNInstance, options: RNInstanceOptions): Promise<RNInstance> {
+  public async reloadInstance(rnInstance: RNInstance): Promise<RNInstance> {
     const id = rnInstance.getId();
-    await this.deleteInstance(id);
-    const newRNInstance = await this.createAndInitRNInstanceImpl(id, options);
-    if (options.enableDebugger) {
-      DevServerHelper.enableDebugger()
+
+    const isFuseboxEnabled = this.napiBridge.getInspectorFlagIsFuseboxEnabled();
+    if (!isFuseboxEnabled) {
+      // Disable debugger to resume the JsVM & avoid thread locks while reloading
+      DevServerHelper.disableDebugger();
     }
+
+    if (rnInstance instanceof RNInstanceImpl) {
+      await rnInstance.onDestroy(false);
+    }
+    this.instanceMap.delete(id);
+    await this.destroyRNInstanceWorker(id);
+    const options = this.instanceOptionsMap.get(id);
+
+    if (!options) {
+      throw new RNOHError({
+        whatHappened: "Attempted to reload RNInstance, but no RNInstanceOptions were found for the given ID.",
+        howCanItBeFixed: []
+      });
+    }
+
+    const newRNInstance = await this.createAndInitRNInstanceImpl(id, options);
     return newRNInstance;
   }
 
   public async createInstance(options: RNInstanceOptions): Promise<RNInstance> {
     const id = this.napiBridge.getNextRNInstanceId();
-    await this.napiBridge.initializeFeatureFlags();
     await this.napiBridge.startInspector(id,
       (type: string, payload: string) => {
-      this.devToolsController.inspectorDelegateMessageHandler(type, payload)
+        this.devToolsController.processInspectorMessage(type, payload)
     });
+    this.instanceOptionsMap.set(id, options);
     return this.createAndInitRNInstanceImpl(id, options);
   }
 
@@ -181,17 +183,22 @@ export class RNInstanceRegistry {
   public async deleteInstance(id: number): Promise<boolean> {
     if (this.instanceMap.has(id)) {
       this.instanceMap.delete(id);
-      if (this.workerThreadPromise !== undefined) {
-        const worker = await this.workerThreadPromise;
-        const ack =
-          worker.waitForMessage("RNOH_DESTROY_WORKER_RN_INSTANCE_ACK",
-            (payload: DestroyWorkerRNInstanceAckPayload) => payload.rnInstanceId === id)
-        worker.postMessage("RNOH_DESTROY_WORKER_RN_INSTANCE", { rnInstanceId: id })
-        await ack;
-      }
+      this.instanceOptionsMap.delete(id);
+      this.destroyRNInstanceWorker(id);
       return true;
     }
     return false;
+  }
+
+  async destroyRNInstanceWorker(id: number) {
+    if (this.workerThreadPromise !== undefined) {
+      const worker = await this.workerThreadPromise;
+      const ack =
+        worker.waitForMessage("RNOH_DESTROY_WORKER_RN_INSTANCE_ACK",
+          (payload: DestroyWorkerRNInstanceAckPayload) => payload.rnInstanceId === id)
+      worker.postMessage("RNOH_DESTROY_WORKER_RN_INSTANCE", { rnInstanceId: id })
+      await ack;
+    }
   }
 
   public forEach(cb: (rnInstance: RNInstanceImpl) => void) {

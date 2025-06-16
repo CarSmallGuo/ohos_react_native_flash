@@ -200,7 +200,7 @@ export struct RNApp {
       if (this.isManagingRNInstance) {
         this.cleanUpCallbacks.forEach(cleanUp => cleanUp())
         const options = this.rnInstanceConfig
-        this.rnInstance = await this.rnohCoreContext!.reloadRNInstance(this.rnInstance, options as ManagedRNInstanceConfig);
+        this.rnInstance = await this.rnohCoreContext!.reloadRNInstance(this.rnInstance);
         await this.setUpSurfaceAndContext();
       }
     }
