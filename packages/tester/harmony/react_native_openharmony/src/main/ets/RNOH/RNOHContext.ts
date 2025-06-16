@@ -30,7 +30,7 @@ type RNOHCoreContextDependencies = {
   rnInstanceRegistry: {
     createInstance(options: RNInstanceOptions): Promise<RNInstance>;
     deleteInstance(id: number): Promise<boolean>;
-    reloadInstance(rnInstance: RNInstance, options: RNInstanceOptions);
+    reloadInstance(rnInstance: RNInstance);
     forEach(cb: (rnInstance: RNInstanceImpl) => void);
   };
   displayMetricsProvider: () => DisplayMetrics;
@@ -104,11 +104,14 @@ export class RNOHCoreContext {
     stopTracing();
   }
 
-  async reloadRNInstance(rnInstance: RNInstance,  options: RNInstanceOptions): Promise<RNInstance> {
-    if (rnInstance instanceof RNInstanceImpl) {
-      await rnInstance.onDestroy(false);
-    }
-    return this._rnohCoreContextDeps.rnInstanceRegistry.reloadInstance(rnInstance, options);
+  /**
+   * Reloads the given RNInstance by destroying it and creating a new one.
+   * The new instance maintains the existing DevTools connections.
+   * The original instance is deleted after the reload and must not be used.
+   * Only the returned (new) instance should be used after this call.
+   */
+  async reloadRNInstance(rnInstance: RNInstance): Promise<RNInstance> {
+    return this._rnohCoreContextDeps.rnInstanceRegistry.reloadInstance(rnInstance);
   }
 
   getDisplayMetrics(): DisplayMetrics {

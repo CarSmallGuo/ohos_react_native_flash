@@ -14,7 +14,7 @@ interface DevMenuItem {
   title: string
 }
 
-export interface PauseInDebuggerDialogPayload {
+interface PauseInDebuggerDialogPayload {
   message: string
 }
 
@@ -70,11 +70,9 @@ export class DevToolsController {
 
   /**
    * @brief Triggers reload of the current RNInstance.
-   * Disables the debugger before reload to avoid lock issues.
    * @param reason - Optional reason for the reload.
    */
   reload(reason: string | undefined = undefined): void {
-    DevServerHelper.disableDebugger();
     this.eventEmitter.emit("RELOAD", { reason });
   }
 
@@ -149,15 +147,23 @@ export class DevToolsController {
     this.lastError = error;
   }
 
-  inspectorDelegateMessageHandler(type: string, payload: any): void {
+}
+
+export class InternalDevToolsController extends DevToolsController {
+  public inspectorEventEmitter = new EventEmitter<{
+    "OPEN_DEBUGGER_PAUSED_DIALOG": [payload: PauseInDebuggerDialogPayload],
+    "CLOSE_DEBUGGER_PAUSED_DIALOG"
+  }>();
+
+  public processInspectorMessage(type: string, payload: any): void {
     if (type === "RNOH::ON_RELOAD") {
       this.reload();
     }
     else if (type === "RNOH::OPEN_DEBUGGER_PAUSED_DIALOG") {
-      this.eventEmitter.emit("OPEN_DEBUGGER_PAUSED_DIALOG", payload)
+      this.inspectorEventEmitter.emit("OPEN_DEBUGGER_PAUSED_DIALOG", payload)
     }
     else if (type === "RNOH::CLOSE_DEBUGGER_PAUSED_DIALOG") {
-      this.eventEmitter.emit("CLOSE_DEBUGGER_PAUSED_DIALOG")
+      this.inspectorEventEmitter.emit("CLOSE_DEBUGGER_PAUSED_DIALOG")
     }
   }
 }

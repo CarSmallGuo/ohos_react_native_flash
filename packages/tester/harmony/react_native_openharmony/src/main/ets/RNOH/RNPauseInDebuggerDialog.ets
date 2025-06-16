@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { PauseInDebuggerDialogPayload} from './DevToolsController';
+import { InternalDevToolsController } from './DevToolsController';
 import { RNOHContext } from './RNOHContext'
 
 /**
@@ -64,13 +64,14 @@ export struct RNPauseInDebuggerDialog {
       offset: { dx: 0, dy: insets ? insets.top : 0 }
     });
 
-    this.openCallback = this.ctx.devToolsController.eventEmitter.subscribe(
+    const internalDevToolsController = this.ctx.devToolsController as InternalDevToolsController;
+    this.openCallback = internalDevToolsController.inspectorEventEmitter.subscribe(
       "OPEN_DEBUGGER_PAUSED_DIALOG", payload => {
       this.controller.open();
       this.message = payload.message;
     });
 
-    this.closeCallback = this.ctx.devToolsController.eventEmitter.subscribe(
+    this.closeCallback = internalDevToolsController.inspectorEventEmitter.subscribe(
       "CLOSE_DEBUGGER_PAUSED_DIALOG", () => {
       this.controller.close();
     });

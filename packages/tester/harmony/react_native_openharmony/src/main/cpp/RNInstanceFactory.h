@@ -73,8 +73,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableDebugger,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
-        inspectorHostTarget) {
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget) {
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_START, id);
 

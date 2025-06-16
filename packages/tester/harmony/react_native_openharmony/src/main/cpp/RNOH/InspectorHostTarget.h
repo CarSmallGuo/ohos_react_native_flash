@@ -14,11 +14,14 @@
 
 namespace rnoh {
 
+/**
+ * @internal
+ */
 class InspectorHostTarget {
  public:
   InspectorHostTarget(
       std::shared_ptr<ArkTSChannel> arkTSChannel,
-      std::shared_ptr<TaskExecutor> taskExecutor);
+      std::shared_ptr<NapiTaskRunner> taskRunner);
   ~InspectorHostTarget();
 
   const std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
@@ -29,8 +32,7 @@ class InspectorHostTarget {
   std::shared_ptr<ArkTSChannel> m_arkTSChannel;
   std::optional<size_t> m_inspectorPageId;
   std::unique_ptr<JSInspectorHostTargetDelegate> m_inspectorHostDelegate;
-  std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
-      m_inspectorHostTarget;
+  std::shared_ptr<facebook::react::jsinspector_modern::HostTarget> m_hostTarget;
 };
 
 } // namespace rnoh

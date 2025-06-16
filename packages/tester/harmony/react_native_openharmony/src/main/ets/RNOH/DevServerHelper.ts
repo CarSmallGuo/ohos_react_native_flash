@@ -77,7 +77,6 @@ function getInspectorUrl(
  */
 export class DevServerHelper {
   static DEBUGGER_MSG_DISABLE = "{ \"id\":1,\"method\":\"Debugger.disable\" }";
-  static DEBUGGER_MSG_ENABLE = "{ \"id\":1,\"method\":\"Debugger.enable\" }";
   static connectionByInspectorUrl = new Map<string, InspectorPackagerConnection>();
 
   public static connectToDevServer(bundleUrl: string, logger: RNOHLogger,
@@ -123,12 +122,6 @@ export class DevServerHelper {
   public static disableDebugger() {
     DevServerHelper.connectionByInspectorUrl.forEach(connection => {
       connection.sendEventToAllConnections(DevServerHelper.DEBUGGER_MSG_DISABLE);
-    })
-  }
-
-  public static enableDebugger() {
-    DevServerHelper.connectionByInspectorUrl.forEach(connection => {
-      connection.sendEventToAllConnections(DevServerHelper.DEBUGGER_MSG_ENABLE);
     })
   }
 }
