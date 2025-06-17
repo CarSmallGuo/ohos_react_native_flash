@@ -1,4 +1,4 @@
-import {View, ScrollView, Text, StyleSheet} from 'react-native';
+import {View, ScrollView, Text, StyleSheet, SafeAreaView} from 'react-native';
 import {TestSuite, TestCase} from '@rnoh/testerino';
 import React, {useState} from 'react';
 import {Button} from '../../components';
@@ -36,6 +36,11 @@ export function ScrollViewTest() {
         modal
         itShould="maintain scroll position when adding/removing elements">
         <AppendingList />
+      </TestCase>
+      <TestCase
+        modal
+        itShould="pick partially visible element as scroll anchor when growing the content size">
+        <ScrollAnchorsTest />
       </TestCase>
       <TestCase
         modal
@@ -151,6 +156,50 @@ const AppendingList = () => {
         />
       </View>
     </View>
+  );
+};
+
+const ScrollAnchorsTest = () => {
+  const [height, setHeight] = useState(200);
+  const grow = () => {
+    setHeight(prev => prev + 50);
+  };
+
+  return (
+    <SafeAreaView>
+      <Button onPress={grow} label="grow" />
+      <Button
+        onPress={() => {
+          setHeight(200);
+        }}
+        label="reset"
+      />
+      <ScrollView
+        style={{borderColor: 'black', borderWidth: 3, marginTop: 30}}
+        contentContainerStyle={{alignItems: 'center'}}
+        maintainVisibleContentPosition={{minIndexForVisible: 0}}>
+        <View
+          style={{
+            height: height,
+            width: '80%',
+            backgroundColor: 'green',
+            borderColor: 'black',
+            borderWidth: 3,
+          }}
+          key="green"
+        />
+        <View
+          style={{
+            height: height,
+            width: '80%',
+            backgroundColor: 'blue',
+            borderColor: 'black',
+            borderWidth: 3,
+          }}
+          key="blue"
+        />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

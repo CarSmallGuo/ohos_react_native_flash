@@ -940,9 +940,12 @@ ScrollViewComponentInstance::getFirstVisibleView(int32_t minIndexForVisible) {
         ? childComponentInstance->getLayoutMetrics().frame.origin.x
         : childComponentInstance->getLayoutMetrics().frame.origin.y;
 
-    bool isViewVisible = isHorizontal(m_props)
-        ? position + childComponentInstance->getLayoutMetrics().frame.size.width > currentScrollPosition
-        : position + childComponentInstance->getLayoutMetrics().frame.size.height > currentScrollPosition;
+    bool isViewVisible = isHorizontal(m_props) ? position +
+                childComponentInstance->getLayoutMetrics().frame.size.width >
+            currentScrollPosition
+                                               : position +
+                childComponentInstance->getLayoutMetrics().frame.size.height >
+            currentScrollPosition;
     if (isViewVisible) {
       return std::optional<ScrollViewComponentInstance::ChildTagWithOffset>(
           {childComponentInstance->getTag(), position});
