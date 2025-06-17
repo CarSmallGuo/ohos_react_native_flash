@@ -1,4 +1,4 @@
-import {View, ScrollView, Text, StyleSheet, SafeAreaView} from 'react-native';
+import {View, ScrollView, Text, StyleSheet} from 'react-native';
 import {TestSuite, TestCase} from '@rnoh/testerino';
 import React, {useState} from 'react';
 import {Button} from '../../components';
