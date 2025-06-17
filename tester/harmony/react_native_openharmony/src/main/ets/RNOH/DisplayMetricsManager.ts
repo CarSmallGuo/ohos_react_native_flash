@@ -95,7 +95,7 @@ export class DisplayMetricsManager {
            interface`);
         }
       } catch (err) {
-        this.logger.warn(`Failed to get customDensity: ${err.message}`);
+        this.logger.warn(`Failed to get customDensity: ${JSON.stringify(err)}`);
       }
       this.displayMetrics = {
         screenPhysicalPixels: {
