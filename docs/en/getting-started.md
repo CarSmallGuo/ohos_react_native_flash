@@ -41,7 +41,7 @@ Install Node.js (and Watchman on macOS) by following the [React Native set up in
 Run the following snippet in a terminal.
 
 <!-- TODO: Remove this warning once RNOH 0.77 is released -->
-> WARNING: The following script assumes RNOH 0.77 is published.
+> WARNING: The following script assumes that RNOH 0.77 has been released, which is not the case at the time this document was written.
 
 ```
 npx --yes @react-native-community/cli@latest init AwesomeProject --version 0.77.1 --skip-install &&
