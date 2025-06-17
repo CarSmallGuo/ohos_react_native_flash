@@ -189,6 +189,8 @@ void ArkUISurface::updateConstraints(
   auto layoutContext = m_surfaceHandler.getLayoutContext();
   layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
   layoutContext.pointScaleFactor = pixelRatio;
+  LOG(INFO) << "here constraintLayout in surface"
+            << layoutConstraints.maximumSize.height;
   m_surfaceHandler.constraintLayout(layoutConstraints, layoutContext);
 }
 
@@ -279,6 +281,11 @@ void ArkUISurface::setDisplayMode(facebook::react::DisplayMode displayMode) {
 Surface::LayoutContext ArkUISurface::getLayoutContext() {
   m_threadGuard.assertThread();
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
+}
+
+facebook::react::LayoutConstraints ArkUISurface::getLayoutConstraints() {
+  m_threadGuard.assertThread();
+  return m_surfaceHandler.getLayoutConstraints();
 }
 
 std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() {
