@@ -494,7 +494,7 @@ class CppComponentInstance : public ComponentInstance,
       bool pointScaleFactorChanged =
           abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
           0.001f;
-      bool translationInTransform = !isZero(transform.matrix[12]) ||
+      bool hasTranslationInTransform = !isZero(transform.matrix[12]) ||
           !isZero(transform.matrix[13]) || !isZero(transform.matrix[14]);
       if (pointScaleFactorChanged) {
         m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
