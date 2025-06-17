@@ -160,22 +160,25 @@ const AppendingList = () => {
 };
 
 const ScrollAnchorsTest = () => {
-  const [height, setHeight] = useState(200);
+  const [height, setHeight] = useState(400);
   const grow = () => {
     setHeight(prev => prev + 50);
   };
 
   return (
-    <SafeAreaView>
-      <Button onPress={grow} label="grow" />
+    <View
+      style={{
+        height: 500,
+      }}>
+      <Button onPress={grow} label="Grow" />
       <Button
         onPress={() => {
-          setHeight(200);
+          setHeight(400);
         }}
-        label="reset"
+        label="Reset"
       />
       <ScrollView
-        style={{borderColor: 'black', borderWidth: 3, marginTop: 30}}
+        style={{borderColor: 'black', borderWidth: 3}}
         contentContainerStyle={{alignItems: 'center'}}
         maintainVisibleContentPosition={{minIndexForVisible: 0}}>
         <View
@@ -199,7 +202,7 @@ const ScrollAnchorsTest = () => {
           key="blue"
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
