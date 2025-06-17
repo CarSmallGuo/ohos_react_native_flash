@@ -170,7 +170,7 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
 
   switch (mutation.type) {
     case facebook::react::ShadowViewMutation::Create: {
-      auto newChild = mutation.newChildShadowView;
+      const auto& newChild = mutation.newChildShadowView;
       auto componentInstance =
           m_componentInstanceProvider->getComponentInstance(
               newChild.tag, newChild.componentHandle, newChild.componentName);
@@ -190,7 +190,7 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
       break;
     }
     case facebook::react::ShadowViewMutation::Delete: {
-      auto oldChild = mutation.oldChildShadowView;
+      const auto& oldChild = mutation.oldChildShadowView;
       m_componentInstanceRegistry->deleteByTag(oldChild.tag);
       break;
     }
