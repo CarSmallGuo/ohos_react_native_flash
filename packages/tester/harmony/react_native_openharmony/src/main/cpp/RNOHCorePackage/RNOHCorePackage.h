@@ -15,6 +15,7 @@
 #include <react/renderer/components/text/TextComponentDescriptor.h>
 #include <react/renderer/components/textinput/TextInputComponentDescriptor.h>
 #include <react/renderer/components/view/ViewComponentDescriptor.h>
+#include "ComponentDescriptors/ModalHostViewComponentDescriptorProvider.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/Package.h"
 #include "RNOHCorePackage/ComponentBinders/ActivityIndicatorComponentJSIBinder.h"
@@ -203,8 +204,7 @@ class RNOHCorePackage : public Package {
             facebook::react::ScrollViewComponentDescriptor>(),
         facebook::react::concreteComponentDescriptorProvider<
             facebook::react::PullToRefreshViewComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ModalHostViewComponentDescriptor>(),
+        createModalHostViewComponentDescriptorProvider(),
         facebook::react::concreteComponentDescriptorProvider<
             facebook::react::SwitchComponentDescriptor>(),
         facebook::react::concreteComponentDescriptorProvider<
