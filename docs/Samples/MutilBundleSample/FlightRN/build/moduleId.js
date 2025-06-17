@@ -9,7 +9,7 @@ const path = require('path');
 const fs = require('fs');
 const MD5 = require('crypto-js/md5');
 
-fs.mkdirSync(path.join(path.dirname(__filename), "map"), { recursive: true });
+fs.mkdirSync(path.join(path.dirname(__filename), 'map'), { recursive: true });
 
 function getBundleIds(idFilePath) {
   idFilePath = path.resolve(__dirname, idFilePath);
