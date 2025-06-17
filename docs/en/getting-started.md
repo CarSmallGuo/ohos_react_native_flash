@@ -51,7 +51,7 @@ npm i @react-native-oh/react-native-harmony-cli@0.77 -D &&
 npx react-native init-harmony --bundle-name com.rnoh.awesome_project
 ```
 
-After `init-harmony` runs successfully without errors, follow the terminal instructions to run your app on a device.
+After `init-harmony` runs successfully without errors, follow the instruction in the terminal to run your app on a device.
 
 ## Node Package Managers
 
