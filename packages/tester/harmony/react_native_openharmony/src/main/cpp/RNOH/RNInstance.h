@@ -54,8 +54,11 @@ class Surface {
   using Weak = std::weak_ptr<Surface>;
 
   virtual LayoutContext getLayoutContext() = 0;
+  virtual facebook::react::LayoutConstraints getLayoutConstraints() = 0;
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() = 0;
 };
+
+inline constexpr const char* RNInstanceKey = "RNOH::RNInstance";
 
 /**
  * @actor RNOH_LIBRARY

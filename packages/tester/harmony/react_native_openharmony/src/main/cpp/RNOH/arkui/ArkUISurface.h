@@ -86,6 +86,7 @@ class ArkUISurface : public Surface,
   void stop(std::function<void()> onStop);
   void setDisplayMode(facebook::react::DisplayMode displayMode);
   Surface::LayoutContext getLayoutContext() override;
+  facebook::react::LayoutConstraints getLayoutConstraints() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;
 
  private:
