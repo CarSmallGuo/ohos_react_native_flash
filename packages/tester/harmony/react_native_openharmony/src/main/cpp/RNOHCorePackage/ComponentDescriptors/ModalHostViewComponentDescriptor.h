@@ -17,7 +17,7 @@ namespace rnoh {
  * We use a custom ModalHostViewComponentDescriptor so that we can set the
  * initial state to the actual size of the screen and not the default {0,0}.
  * This fixes a bug in KeyboardAvoidingView which relies on the height value
- * from the initial onLayout. 
+ * from the initial onLayout.
  */
 
 class ModalHostViewComponentDescriptor final
