@@ -191,8 +191,6 @@ void ArkUISurface::updateConstraints(
   auto layoutContext = m_surfaceHandler.getLayoutContext();
   layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
   layoutContext.pointScaleFactor = pixelRatio;
-  LOG(INFO) << "here constraintLayout in surface"
-            << layoutConstraints.maximumSize.height;
   m_surfaceHandler.constraintLayout(layoutConstraints, layoutContext);
 }
 
