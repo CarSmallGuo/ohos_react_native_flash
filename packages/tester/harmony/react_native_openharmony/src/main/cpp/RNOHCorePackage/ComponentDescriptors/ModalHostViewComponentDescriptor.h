@@ -54,9 +54,9 @@ class ModalHostViewComponentDescriptor final
     if (maybeSurface.has_value()) {
       auto surface = maybeSurface.value().lock();
       if (surface) {
-        auto constraints = surface->getLayoutConstraints();
-        screenSize.height = constraints.maximumSize.height;
-        screenSize.width = constraints.maximumSize.width;
+        auto displayMetrics = surface->getDisplayMetrics();
+        screenSize.height = displayMetrics.windowPhysicalPixels.height;
+        screenSize.width = displayMetrics.windowPhysicalPixels.width;
       }
     }
     auto data =
