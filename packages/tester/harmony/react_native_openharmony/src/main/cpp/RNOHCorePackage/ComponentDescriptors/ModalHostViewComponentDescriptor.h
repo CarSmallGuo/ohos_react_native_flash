@@ -55,8 +55,10 @@ class ModalHostViewComponentDescriptor final
       auto surface = maybeSurface.value().lock();
       if (surface) {
         auto displayMetrics = surface->getDisplayMetrics();
-        screenSize.height = displayMetrics.windowPhysicalPixels.height;
-        screenSize.width = displayMetrics.windowPhysicalPixels.width;
+        screenSize.height = displayMetrics.windowPhysicalPixels.height /
+            displayMetrics.windowPhysicalPixels.scale;
+        screenSize.width = displayMetrics.windowPhysicalPixels.width /
+            displayMetrics.windowPhysicalPixels.scale;
       }
     }
     auto data =
