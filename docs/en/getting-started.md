@@ -11,7 +11,7 @@ This guide is aimed at developers starting a new React Native project on the Ope
 
 ### DevEco Studio
 
-Provides the software tools required for developing applications on OpenHarmony/HarmonyNext.
+Provides the software tools required for developing OpenHarmony and HarmonyOS Next applications.
 
 1. [Download and Install DevEco Studio](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-software-install) (HUAWEI ID account required).
 1. Configure a device:
@@ -58,14 +58,13 @@ After `init-harmony` runs successfully without errors, follow the instruction in
 The React Native Ecosystem is built on top of [Node.js packages](https://nodejs.org/api/packages.html). There are three notable Node Package Managers to choose from. The script above uses NPM for its simplicity. However, you may consider other options based on your project needs.
 
 ### npm
-The default package manager shipped with Node.js. It is suitable for React Native projects unless the project uses a monorepo architecture.
+The default node package manager shipped with Node.js. It is suitable for React Native projects unless the project uses a monorepo architecture.
 
 ### yarn
-A popular package manager in the React Native community. It is maintained by Meta, alongside React Native, Metro, and Hermes. For monorepo setups, Metro relies on the `node_modules` structure that Yarn creates.
+A popular node package manager in the React Native community. It is maintained by Meta, alongside React Native, Metro, and Hermes. For monorepo setups, Metro relies on the `node_modules` structure that Yarn creates.
 
 ### pnpm
-A popular node package manager. For monorepo environments, pnpm [can be configured](https://pnpm.io/settings#nodelinker) to mirror the `node_modules` structure used by Yarn.
-
+A popular node package manager. For monorepos, pnpm [can be configured](https://pnpm.io/settings#nodelinker) to mirror the `node_modules` structure used by Yarn.
 
 ## Frameworks
 
