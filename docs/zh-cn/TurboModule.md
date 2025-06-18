@@ -31,7 +31,7 @@ export const RTNCalculator = NativeCalculator;
 
 > npm 不会打包空文件夹，需要通过在 v1 中实现 `.gitkeep` 的方式保留该目录。
 
-注意，代码中必须输出 `TurboModuleRegistrySpec` 对象。
+注意，代码中必须输出 `TurboModuleRegistrySpec` 对象：
 
 ```javascript
 // NativeCalculator.ts
