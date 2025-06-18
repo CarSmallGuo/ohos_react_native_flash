@@ -31,6 +31,10 @@ class ColumnNode : public ArkUINode {
   ArkUI_NodeHandle getChildAt(std::size_t index);
   void insertChild(ArkUINode& child, std::size_t index);
   void removeChild(ArkUINode& child);
+  /**
+   * @deprecated do not use it.
+   */
+  void onClick() {};
   void setColumnNodeDelegate(ColumnNodeDelegate* columnNodeDelegate);
 };
 

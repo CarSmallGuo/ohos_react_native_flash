@@ -36,6 +36,10 @@ class StackNode : public ArkUINode {
   void removeChild(ArkUINode& child);
   void onNodeEvent(ArkUI_NodeEventType eventType, EventArgs& eventArgs)
       override;
+  /**
+   * @deprecated do not use it.
+   */
+  void onClick() {};
   void setStackNodeDelegate(StackNodeDelegate* stackNodeDelegate);
   StackNode& setAlign(int32_t align);
 };
