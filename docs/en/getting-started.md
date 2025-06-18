@@ -11,7 +11,7 @@ This guide is aimed at developers starting a new React Native project on the Ope
 
 ### DevEco Studio
 
-Provides the software tools required for developing OpenHarmony and HarmonyOS Next applications.
+Provides the software tools required for developing OpenHarmony and HarmonyOS NEXT applications.
 
 1. [Download and Install DevEco Studio](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-software-install) (HUAWEI ID account required).
 1. Configure a device:
