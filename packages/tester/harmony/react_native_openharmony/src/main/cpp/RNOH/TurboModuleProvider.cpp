@@ -56,7 +56,7 @@ void TurboModuleProvider::installJSBindings(
   runtimeExecutor([turboModuleProvider = std::move(turboModuleProvider)](
                       facebook::jsi::Runtime& runtime) mutable {
     // mark as mutable, so that turboModuleProvider is not treated as const,
-    // otherwise std::move(turboModuleProvider) will call copy ctor
+    // otherwise subsequent std::move(turboModuleProvider) will call copy ctor
     react::TurboModuleBinding::install(
         runtime, std::move(turboModuleProvider), nullptr, nullptr);
   });
