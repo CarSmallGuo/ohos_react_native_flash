@@ -82,8 +82,8 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
-      let customDensity = displayInstance.densityPixels;
-      let customDensityDpi = displayInstance.densityDPI;
+      let customDensity: number;
+      let customDensityDpi: number;
       try {
         if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
           customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
@@ -95,7 +95,9 @@ export class DisplayMetricsManager {
            interface`);
         }
       } catch (err) {
-        this.logger.warn(`Failed to get customDensity: ${JSON.stringify(err)}`);
+        customDensity = displayInstance.densityPixels;
+        customDensityDpi = displayInstance.densityDPI;
+        this.logger.error(`Failed to get customDensity: ${JSON.stringify(err)}`);
       }
       this.displayMetrics = {
         screenPhysicalPixels: {
