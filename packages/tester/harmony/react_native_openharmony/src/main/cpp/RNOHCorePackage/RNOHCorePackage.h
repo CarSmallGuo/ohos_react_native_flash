@@ -15,7 +15,6 @@
 #include <react/renderer/components/text/TextComponentDescriptor.h>
 #include <react/renderer/components/textinput/TextInputComponentDescriptor.h>
 #include <react/renderer/components/view/ViewComponentDescriptor.h>
-#include "ComponentDescriptors/ModalHostViewComponentDescriptorProvider.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/Package.h"
 #include "RNOHCorePackage/ComponentBinders/ActivityIndicatorComponentJSIBinder.h"
@@ -27,6 +26,7 @@
 #include "RNOHCorePackage/ComponentBinders/TextComponentJSIBinder.h"
 #include "RNOHCorePackage/ComponentBinders/TextInputComponentJSIBinder.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
+#include "RNOHCorePackage/ComponentDescriptors/ModalHostViewComponentDescriptorProvider.h"
 #include "RNOHCorePackage/ComponentInstances/ActivityIndicatorComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/ImageComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/ModalHostViewComponentInstance.h"

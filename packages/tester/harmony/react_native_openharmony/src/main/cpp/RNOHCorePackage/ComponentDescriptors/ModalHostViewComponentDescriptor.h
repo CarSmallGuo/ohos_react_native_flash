@@ -46,10 +46,11 @@ class ModalHostViewComponentDescriptor final
       const facebook::react::Props::Shared& props,
       const facebook::react::ShadowNodeFamily::Shared& family) const override {
     facebook::react::Size screenSize = {0, 0};
-    auto instance = contextContainer_->at<std::shared_ptr<rnoh::RNInstance>>(
-        rnoh::RNInstanceKey);
+    auto instance = contextContainer_->at<std::weak_ptr<rnoh::RNInstance>>(
+        "RNOH::RNInstance");
 
-    auto maybeSurface = instance->getSurfaceByRootTag(family->getSurfaceId());
+    auto maybeSurface =
+        instance.lock()->getSurfaceByRootTag(family->getSurfaceId());
     if (maybeSurface.has_value()) {
       auto surface = maybeSurface.value().lock();
       if (surface) {

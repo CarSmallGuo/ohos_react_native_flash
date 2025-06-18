@@ -58,8 +58,6 @@ class Surface {
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() = 0;
 };
 
-inline constexpr const char* RNInstanceKey = "RNOH::RNInstance";
-
 /**
  * @actor RNOH_LIBRARY
  * @thread: MAIN
