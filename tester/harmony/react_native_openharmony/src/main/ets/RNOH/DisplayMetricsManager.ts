@@ -90,6 +90,8 @@ export class DisplayMetricsManager {
           customDensityDpi = customDensity * (displayInstance.densityDPI /
           displayInstance.densityPixels);
         } else {
+          customDensity = displayInstance.densityPixels;
+          customDensityDpi = displayInstance.densityDPI;
           this.logger.warn(`Current device API version
             (${deviceInfo.sdkApiVersion}) is too low to use getWindowDensityInfo
            interface`);
