@@ -21,6 +21,7 @@
 #include "RNOH/RNInstance.h"
 #include "RNOH/TouchTarget.h"
 #include "RNOH/arkui/ArkUINode.h"
+#include "RNOH/arkui/UIInputEventHandler.h"
 
 namespace rnoh {
 
@@ -46,7 +47,7 @@ class ComponentInstance
 
   class Registry {
    public:
-    using Shared = std::shared_ptr<Registry>;
+   using Weak = std::weak_ptr<Registry>;
     virtual ComponentInstance::Shared findById(const std::string& id) const = 0;
   };
 
@@ -58,7 +59,7 @@ class ComponentInstance
     ArkTSChannel::Shared arkTSChannel;
     ArkTSMessageHub::Shared arkTSMessageHub;
     RNInstance::Weak rnInstance;
-    Registry::Shared componentInstanceRegistry;
+    Registry::Weak componentInstanceRegistry;
   };
 
   struct Context {
@@ -115,6 +116,9 @@ class ComponentInstance
   void removeChild(ComponentInstance::Shared childComponentInstance);
 
   virtual facebook::react::Props::Shared getProps() const = 0;
+  
+    
+  virtual bool getAccessibilityGroup() const = 0;
 
   /**
    * TODO: change to protected — those methods are intended to be called
@@ -219,7 +223,7 @@ class ComponentInstance
     }
     onNativeResponderBlockChange(m_nativeResponderBlockOrigins.size() > 0);
   }
-
+    
   // TouchTarget implementation
   Tag getTouchTargetTag() const override {
     return getTag();

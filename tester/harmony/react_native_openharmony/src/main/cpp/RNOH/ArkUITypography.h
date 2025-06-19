@@ -29,21 +29,21 @@ class ArkUITypography final {
   facebook::react::TextMeasurement::Attachments getAttachments() const {
     facebook::react::TextMeasurement::Attachments result;
     result.reserve(m_attachmentCount);
-    auto placeholderRects =
-        OH_Drawing_TypographyGetRectsForPlaceholders(m_typography.get());
+    std::shared_ptr<OH_Drawing_TextBox> placeholderRects(
+        OH_Drawing_TypographyGetRectsForPlaceholders(m_typography.get()), OH_Drawing_TypographyDestroyTextBox);
     // calculate attachment sizes and positions
     for (auto i = 0; i < m_attachmentCount; i++) {
       facebook::react::TextMeasurement::Attachment attachment;
       attachment.frame.origin.x =
-          OH_Drawing_GetLeftFromTextBox(placeholderRects, i);
+          OH_Drawing_GetLeftFromTextBox(placeholderRects.get(), i);
       attachment.frame.origin.y =
-          OH_Drawing_GetTopFromTextBox(placeholderRects, i);
+          OH_Drawing_GetTopFromTextBox(placeholderRects.get(), i);
       attachment.frame.size.width =
-          OH_Drawing_GetRightFromTextBox(placeholderRects, i) -
-          OH_Drawing_GetLeftFromTextBox(placeholderRects, i);
+          OH_Drawing_GetRightFromTextBox(placeholderRects.get(), i) -
+          OH_Drawing_GetLeftFromTextBox(placeholderRects.get(), i);
       attachment.frame.size.height =
-          OH_Drawing_GetBottomFromTextBox(placeholderRects, i) -
-          OH_Drawing_GetTopFromTextBox(placeholderRects, i);
+          OH_Drawing_GetBottomFromTextBox(placeholderRects.get(), i) -
+          OH_Drawing_GetTopFromTextBox(placeholderRects.get(), i);
       attachment.frame.size.height /= m_scale;
       attachment.frame.size.width /= m_scale;
       attachment.frame.origin.x /= m_scale;
@@ -67,7 +67,7 @@ class ArkUITypography final {
 
   using Rects = std::vector<facebook::react::Rect>;
 
-  std::vector<Rects> getRectsForFragments() const {
+  std::vector<Rects> getRectsForFragments(facebook::react::Point origin) const {
     std::vector<Rects> result;
     result.reserve(m_fragmentLengths.size());
     size_t fragmentBegin = 0;
@@ -84,8 +84,8 @@ class ArkUITypography final {
       rects.reserve(textBoxCount);
       for (size_t j = 0; j < textBoxCount; j++) {
         facebook::react::Rect rect;
-        rect.origin.x = (OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale;
-        rect.origin.y = (OH_Drawing_GetTopFromTextBox(textBoxes, j)) / m_scale;
+        rect.origin.x = (OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale + origin.x;
+        rect.origin.y = (OH_Drawing_GetTopFromTextBox(textBoxes, j)) / m_scale + origin.y;
         rect.size.width = (OH_Drawing_GetRightFromTextBox(textBoxes, j) -
             OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale;
         rect.size.height = (OH_Drawing_GetBottomFromTextBox(textBoxes, j) -
@@ -112,7 +112,7 @@ class ArkUITypography final {
       ArkUI_StyledString* typographyHandler,
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
-      facebook::react::Float maxWidth,
+       facebook::react::Float maxWidth,
       float scale)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(typographyHandler),
@@ -120,8 +120,12 @@ class ArkUITypography final {
         m_attachmentCount(attachmentCount),
         m_fragmentLengths(std::move(fragmentLengths)),
         m_scale(scale) {
-    OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
-  }
+            OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
+            // TextComponentInstance implements left margin by layoutConstraints
+            // typography doesn't need to, also shouldn't, have left margin
+            // do re-layout here using the longest line width as max width to eliminate the left margin
+            OH_Drawing_TypographyLayout(m_typography.get(), OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+        }
 
   std::shared_ptr<OH_Drawing_Typography>
           m_typography;
@@ -145,14 +149,14 @@ class ArkUITypographyBuilder final {
         m_halfleading(halfleading),
         m_defaultFontFamilyName(defaultFontFamilyName),
         m_fontCollection(fontCollection) {}
-
-  void setMaximumWidth(facebook::react::Float maximumWidth) {
-    if (!isnan(maximumWidth) && maximumWidth > 0) {
-      m_maximumWidth = maximumWidth;
-    } else {
-      m_maximumWidth = std::numeric_limits<facebook::react::Float>::max();
+    
+    void setMaximumWidth(facebook::react::Float maximumWidth) {
+        if (!isnan(maximumWidth) && maximumWidth > 0) {
+            m_maximumWidth = maximumWidth;
+        } else {
+            m_maximumWidth = std::numeric_limits<facebook::react::Float>::max();
+        }
     }
-  }
 
   void addFragment(
       const facebook::react::AttributedString::Fragment& fragment) {
@@ -168,7 +172,7 @@ class ArkUITypographyBuilder final {
         m_styledString.get(),
         m_attachmentCount,
         m_fragmentLengths,
-        m_maximumWidth,
+         m_maximumWidth,
         m_scale);
   }
 
@@ -197,13 +201,13 @@ class ArkUITypographyBuilder final {
     return length;
   }
   
-  void addTextFragment(
-      const facebook::react::AttributedString::Fragment& fragment) {
-    std::
+    void addTextFragment(
+        const facebook::react::AttributedString::Fragment& fragment) {
+        std::
         unique_ptr<OH_Drawing_TextStyle, decltype(&OH_Drawing_DestroyTextStyle)>
             textStyle(
                 OH_Drawing_CreateTextStyle(), OH_Drawing_DestroyTextStyle);
-    OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), m_halfleading
+        OH_Drawing_SetTextStyleHalfLeading(textStyle.get(), m_halfleading
         || !isnan(fragment.textAttributes.lineHeight));
     // fontSize
     auto fontSize = fragment.textAttributes.fontSize;
@@ -212,7 +216,7 @@ class ArkUITypographyBuilder final {
       fontSize = 14;
     }
     OH_Drawing_SetTextStyleFontSize(textStyle.get(), fontSize * m_scale);
-    
+
     // fontStyle
     if (fragment.textAttributes.fontStyle.has_value()) {
       OH_Drawing_SetTextStyleFontStyle(textStyle.get(), (int)fragment.textAttributes.fontStyle.value());

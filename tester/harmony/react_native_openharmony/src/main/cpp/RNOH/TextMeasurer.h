@@ -38,6 +38,10 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::ParagraphAttributes paragraphAttributes,
       facebook::react::LayoutConstraints layoutConstraints) override;
 
+  void dealTextCase(
+      facebook::react::AttributedString& attributedString,
+      facebook::react::ParagraphAttributes const& paragraphAttributes);
+
   ArkUITypographyBuilder measureTypography(
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes,
@@ -48,9 +52,9 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::ParagraphAttributes const& paragraphAttributes,
       facebook::react::LayoutConstraints const& layoutConstraints) override;
   
-  void setTextMeasureParams(float m_fontScale, float m_scale, float DPI, bool m_halfleading);
+    void setTextMeasureParams(float m_fontScale, float m_scale, float DPI, bool m_halfleading);
     
-  float getDPI(){ return m_DPI; };
+    float getDPI(){ return m_DPI; };
 
     float getScale(){ return m_scale; };
 

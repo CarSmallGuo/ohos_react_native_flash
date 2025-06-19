@@ -264,8 +264,10 @@ ArkUINode& ArkUINode::setWidth(float width) {
   ArkUI_AttributeItem widthItem = {
       widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_WIDTH, &widthItem));
+  maybeThrow(
+      NativeNodeApi::getInstance()->setAttribute(
+          m_nodeHandle, NODE_WIDTH, &widthItem));
+  return *this;
 }
 
 ArkUINode& ArkUINode::setBorderWidth(
@@ -363,26 +365,27 @@ ArkUINode& ArkUINode::setShadow(
     float const shadowOpacity,
     float const shadowRadius,
     facebook::react::Float pointScaleFactor) {
-  if (shadowOpacity <= 0.0 || shadowOpacity > 1.0) {
+  if (shadowOpacity <= 0.0) {
     return *this;
   }
+  float shadowOpacityValue = shadowOpacity > 1.0 ? 1.0 : shadowOpacity;
   uint32_t shadowColorValue = 0xff000000;
   if (shadowColor) {
     shadowColorValue = *shadowColor;
   }
   uint32_t alpha = static_cast<uint32_t>(
-      (float)((shadowColorValue >> 24) & (0xff)) * shadowOpacity);
+      (float)((shadowColorValue >> 24) & (0xff)) * shadowOpacityValue);
   shadowColorValue = (alpha << 24) + (shadowColorValue & 0xffffff);
 
-  float offsetXInPX = shadowOffset.width * pointScaleFactor;
-  float offsetYInPX = shadowOffset.height * pointScaleFactor;
-  float shadowRadiusInPX = shadowRadius * pointScaleFactor;
+  float offsetXInPx = shadowOffset.width * pointScaleFactor;
+  float offsetYInPx = shadowOffset.height * pointScaleFactor;
+  float shadowRadiusInPx = shadowRadius * pointScaleFactor;
 
   ArkUI_NumberValue shadowValue[] = {
-      {.f32 = shadowRadiusInPX},
+      {.f32 = shadowRadiusInPx},
       {.i32 = 0},
-      {.f32 = offsetXInPX},
-      {.f32 = offsetYInPX},
+      {.f32 = offsetXInPx},
+      {.f32 = offsetYInPx},
       {.i32 = 0},
       {.u32 = shadowColorValue},
       {.u32 = 0}};
@@ -489,6 +492,38 @@ ArkUINode& ArkUINode::setAccessibilityLevel(
   return *this;
 }
 
+ArkUINode& ArkUINode::setAccessibilityMode(
+    facebook::react::ImportantForAccessibility importance) {
+  switch (importance) {
+    case facebook::react::ImportantForAccessibility::Auto:
+      this->setAccessibilityMode(
+          ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_AUTO);
+      break;
+    case facebook::react::ImportantForAccessibility::Yes:
+      this->setAccessibilityMode(
+          ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
+      break;
+    case facebook::react::ImportantForAccessibility::No:
+      this->setAccessibilityMode(
+          ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED);
+      break;
+    case facebook::react::ImportantForAccessibility::NoHideDescendants:
+      this->setAccessibilityMode(
+          ArkUI_AccessibilityMode::
+              ARKUI_ACCESSIBILITY_MODE_DISABLED_FOR_DESCENDANTS);
+      break;
+    default:
+      DLOG(WARNING) << "Unsupported importantForAccessibility value";
+  }
+  return *this;
+}
+
+ArkUINode& ArkUINode::setAccessibilityMode(ArkUI_AccessibilityMode mode) {
+  ArkUI_NumberValue value = {.i32 = mode};
+  setAttribute(NODE_ACCESSIBILITY_MODE, {value});
+  return *this;
+}
+
 ArkUINode& ArkUINode::setAccessibilityText(
     std::string const& accessibilityLabel) {
   ArkUI_AttributeItem textItem = {.string = accessibilityLabel.c_str()};
@@ -497,8 +532,8 @@ ArkUINode& ArkUINode::setAccessibilityText(
   return *this;
 }
 
-ArkUINode& ArkUINode::setAccessibilityGroup(bool accessible) {
-  ArkUI_NumberValue groupValue[] = {{.i32 = static_cast<int32_t>(accessible)}};
+ArkUINode& ArkUINode::setAccessibilityGroup(bool enableGroup) {
+  ArkUI_NumberValue groupValue[] = {{.i32 = static_cast<int32_t>(enableGroup)}};
   ArkUI_AttributeItem groupItem = {
       .value = groupValue,
       .size = sizeof(groupValue) / sizeof(ArkUI_NumberValue)};
@@ -796,13 +831,6 @@ void ArkUINode::setAttribute(
     int32_t size = values.size();
     ArkUI_AttributeItem item{.value = std::data(values), .size = size};
     setAttribute(attribute, item);
-}
-
-ArkUINode& ArkUINode::setAccessibilityMode(ArkUI_AccessibilityMode mode) 
-{
-    ArkUI_NumberValue value = {.i32 = mode};
-    setAttribute(NODE_ACCESSIBILITY_MODE, {value});
-    return *this;
 }
 
 } // namespace rnoh

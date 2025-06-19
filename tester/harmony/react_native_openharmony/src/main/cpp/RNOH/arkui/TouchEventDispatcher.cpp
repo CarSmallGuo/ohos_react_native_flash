@@ -218,14 +218,22 @@ void TouchEventDispatcher::dispatchTouchEvent(
     } else if (auto touchTargetEntry =
                    m_touchTargetByTouchId.find(activeTouch.id);
                touchTargetEntry != m_touchTargetByTouchId.end()) {
-      auto touchTarget = touchTargetEntry->second.lock();
+      auto touchTarget = touchTargetEntry->second;
       if (touchTarget == nullptr) {
         continue;
       }
       auto hasCancelled = maybeCancelPreviousTouchEvent(
           timestampSeconds, touchTarget, rootTarget);
       if (hasCancelled) {
-        m_touchTargetByTouchId.erase(activeTouch.id);
+        // When the event is canceled by isParentHandlingTouches(),
+        // forward the event bubbling to the parent component for processing.
+        auto parentTouchTarget = touchTarget->getTouchTargetParent();
+        if (parentTouchTarget && parentTouchTarget != rootTarget) {
+          m_touchTargetByTouchId.insert_or_assign(activeTouch.id, parentTouchTarget);
+          parentTouchTarget->getTouchEventEmitter()->onTouchStart(m_previousEvent);
+        } else {
+          m_touchTargetByTouchId.erase(activeTouch.id);
+        }
         continue;
       }
     }
@@ -236,7 +244,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
               << activeTouch.id;
       continue;
     }
-    auto eventTarget = it->second.lock();
+    auto eventTarget = it->second;
     if (eventTarget == nullptr) {
       DLOG(WARNING) << "Target for current touch event has been deleted";
       m_touchTargetByTouchId.erase(it);
@@ -358,7 +366,7 @@ void TouchEventDispatcher::sendEvent(
       continue;
     }
 
-    auto touchTarget = touchTargetIt->second.lock();
+    auto touchTarget = touchTargetIt->second;
     if (touchTarget == nullptr) {
       m_touchTargetByTouchId.erase(touchTargetIt);
       continue;
@@ -380,7 +388,7 @@ void TouchEventDispatcher::sendEvent(
       continue;
     }
 
-    auto touchTarget = touchTargetIt->second.lock();
+    auto touchTarget = touchTargetIt->second;
     if (touchTarget == nullptr) {
       m_touchTargetByTouchId.erase(touchTargetIt);
       continue;
@@ -405,22 +413,22 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        VLOG(2) << "TOUCH::DOWN";
-        eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+          eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
-        VLOG(2) << "TOUCH::MOVE";
-        eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
+          eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        VLOG(2) << "TOUCH::UP";
-        eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
+          eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-        DLOG(INFO) << "TOUCH::CANCEL";
-        eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
+          eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
+          break;
     }
   }
 }
@@ -432,7 +440,7 @@ void TouchEventDispatcher::cancelActiveTouches() {
       continue;
     }
     auto touchIdAndTouchTarget = m_touchTargetByTouchId.find(touch.identifier);
-    auto touchTarget = touchIdAndTouchTarget->second.lock();
+    auto touchTarget = touchIdAndTouchTarget->second;
     if (touchTarget) {
       if (m_previousEvent.changedTouches.size() > 0) {
         DLOG(INFO) << "TOUCH::CANCEL";
@@ -442,5 +450,4 @@ void TouchEventDispatcher::cancelActiveTouches() {
     }
   }
 }
-
 } // namespace rnoh

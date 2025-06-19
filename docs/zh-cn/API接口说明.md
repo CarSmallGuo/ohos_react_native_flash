@@ -37,7 +37,7 @@ protected async onPrepareRNInstance(rnohCoreContext: RNOHCoreContext): void
 
 | 参数名          | 类型                                | 说明                |
 | --------------- | ----------------------------------- | ------------------ |
-| rnohCoreContext | [RNOHCoreContext](#RNOHCoreContext) |                    |
+| rnohCoreContext | [RNOHCoreContext](#rnohcorecontext) |                    |
 
 #### onWindowSetup
 
@@ -81,7 +81,7 @@ protected abstract getPagePath(): string
 protected defaultBackPressHandler(): void
 ```
 
-当React应用程序不处理设备返回事件时调用该方法。
+当 React 应用程序不处理设备返回事件时调用该方法。
 
 #### onCreate
 
@@ -89,7 +89,7 @@ protected defaultBackPressHandler(): void
 onCreate(want: Want): void
 ```
 
-Create 状态为在应用加载过程中，`UIAbility` 实例创建完成时触发，系统会调用[onCreate()](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/js-apis-app-ability-uiability-V5#uiabilityoncreate)回调。可以在该回调中进行页面初始化操作，例如变量定义资源加载等，用于后续的UI展示。
+Create 状态为在应用加载过程中，`UIAbility` 实例创建完成时触发，系统会调用[onCreate()](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/js-apis-app-ability-uiability-V5#uiabilityoncreate)回调。可以在该回调中进行页面初始化操作，例如变量定义资源加载等，用于后续的 UI 展示。
 
 此处实现为创建 `RNInstancesCoordinator`、`RNOHCoreContext` 实例，并通过调用[`AppStorage.setOrCreate()`](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/ts-state-management-V5#setorcreate10)将 `RNOHCoreContext` 存储到应用全局。
 
@@ -180,7 +180,7 @@ onBackground(): void
 
 此处会将 `RNInstancesCoordinator` 中的 `appState` 变量设置为 "BACKGROUND"。
 
-`RNAbility` 旨在将大部分代码移动到 **RNOH** 方面，以提高稳定性。如果需要更自由的实现方式，可以使用 `RNInstancesCoordinator`，本节主要介绍了 `RNAbility` 的接口类型。
+`RNAbility` 大部分代码由 **RNOH** 实现，以提高稳定性。如果需要更自由的实现方式，可以使用 `RNInstancesCoordinator`，本节主要介绍了 `RNAbility` 的接口类型。
 
 ## RNApp
 
@@ -194,9 +194,9 @@ onBackground(): void
 | ------------------------------- | ------------------------------- | ---- | ------------------------------------------------------------ |
 | rnInstanceConfig                | RNInstanceConfig                | 是   | 用于创建`RNInstance`的`RNInstance`或`RNInstanceOptions`。如果提供了[RNInstanceOptions](#rninstanceoptions)，则此组件负责创建和管理`RNInstance`。 |
 | appKey                          | string                          | 是   | 开发者在JS侧使用`AppRegistry.registerComponent`注册的名称。   |
-| jsBundleProvider                | JSBundleProvider                | 否   | 在`RNInstance`中运行JS Bundle。Bundle被加载后创建Surface(跟容器)。 |
-| initialProps                    | Record<string, string>          | 否   | React Native应用的初始化原生参数。                           |
-| wrappedCustomRNComponentBuilder | WrappedCustomRNComponentBuilder | 是   | 构建自定义Fabric组件构造器。                                   |
+| jsBundleProvider                | JSBundleProvider                | 否   | 在`RNInstance`中运行JS Bundle。Bundle被加载后创建Surface(根容器)。 |
+| initialProps                    | Record<string, string>          | 否   | React Native应用的初始化参数。                           |
+| wrappedCustomRNComponentBuilder | WrappedCustomRNComponentBuilder | 是   | 构建自定义Fabric组件构造器。如果这一参数不设置或设为undefined会导致RNApp初始化失败，显示白屏。 |
 | onSetUp                         | void                            | 否   | 在`RNInstance`创建完成且Surface可见前，调用此回调函数。        |
 
 ### 方法
@@ -207,7 +207,7 @@ onBackground(): void
 onSetUp: (rnInstance: RNInstance) => Promise<void> | void = () => Promise.resolve()
 ```
 
-在Surface可见且 `RNInstance` 可用之前，调用 `RNInstance` 中想要执行的方法。
+在 Surface 可见且 `RNInstance` 可用之前，调用 `RNInstance` 中想要执行的方法。
 
 ##### 参数
 
@@ -262,7 +262,7 @@ RNApp({
 
 ### 基本介绍
 
-`RNSurface` 是 React Native 的根容器，它是一个 Native View，用于将 React Native 组件渲染到Native UI 中。`RNSurface` 主要负责将组件树渲染到屏幕上。在基于 ArkUI C-API 的适配方案中，rootView 是一个 `NodeContent`，用于占位，并挂载 C-API 的组件。本节主要介绍了 `RNSurface` 的接口类型以及使用方式。
+`RNSurface` 是 React Native 的根容器，它是一个 Native View，用于将 React Native 组件渲染到 Native UI 中。`RNSurface` 主要负责将组件树渲染到屏幕上。在基于 ArkUI C-API 的适配方案中，rootView 是一个 `NodeContent`，用于占位，并挂载 C-API 的组件。本节主要介绍了 `RNSurface` 的接口类型以及使用方式。
 
 其中，Surface 的创建需要调用 `RNInstance` 的[createSurface](#createsurface)，并且会在 `RNInstance` 触发 `onDestory` 的时候销毁。Surface 会在 `RNSurface` 的 `onAreaChange` 中启动（执行 start ），需要注意的是，startSurface 需要在 loadJSbundle 完成后执行，否则会导致页面白屏。您可以通过 `RNInstance` 的[getBundleExecutionStatus](#getbundleexecutionstatus)获取 bundle 加载状态，确保时序的正确性。
 
@@ -272,6 +272,7 @@ RNApp({
 | ------------- | --------------------------------- | ---- | --------------- |
 | ctx           | [RNOHContext \| RNComponentContext](#rncomponentcontext) | 是   | **RN** 组件上下文。    |
 | surfaceConfig | [SurfaceConfig](#surfaceconfig)                     | 是   | surface配置参数。 |
+| constraints | [Constraints \| undefined](#Constraints)                     | 否   | surface布局约束。 |
 
 ### 具体使用说明
 
@@ -337,6 +338,15 @@ const styles = StyleSheet.create({
  public updateViewRootTag: ((rnInstance:RNInstance, rootViewTag: number) => void) | undefined;
 ```
 返回该 `RNSurface` 对应的 `RNInstance` 以及 rootViewTag。
+
+### Constraints
+
+| 参数名 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| minWidth | number | 否 | 表示 `RNSurface` 的布局最小宽度。 |
+| minHeight | number | 否 | 表示 `RNSurface` 的布局最小高度。 |
+| maxWidth | number | 否 | 表示 `RNSurface` 的布局最大宽度。 |
+| maxHeight | number | 否 | 表示 `RNSurface` 的布局最大高度。 |
 
 ## RNInstance
 
@@ -577,7 +587,7 @@ isFeatureFlagEnabled(featureFlagName: FeatureFlagName): boolean
 runJSBundle(jsBundleProvider: JSBundleProvider): Promise<void>;
 ```
 
-读取JS Bundle并执行加载流程。
+读取 JS Bundle 并执行加载流程。
 
 ##### 参数
 
@@ -812,6 +822,37 @@ dispatchBackPress: () => void
 | wrappedRNComponentBuilder | WrappedRNComponentBuilder | 是 | 用于构造 ArkTS 侧 **RN** 子组件的构造器。 |
 | rnComponentDataSourceFactoriesByDescriptorType | Map<string, RNComponentDataSourceFactory> | 是 | 用来存储 LazyForEach 的 DataSource 对象。 |
 
+### 方法
+
+#### runOnWorkerThread<TParams, TResult, TRunnable>(runnable, params)
+
+| 泛型类型     | 继承父类型       | 必填 | 说明                 |
+| ---------- | ---------- | ---- | -------------------- |
+| TParams | SupportedTaskParams | 是  | 参数类型, 受 **WORKER** 线程通信机制限制，必须为可序列化类型。 |
+| TResult | lang.ISendable \| void | 是 | 返回值类型, 受 **WORKER** 线程通信机制限制，必须为可序列化类型。 |
+| TRunnable | WorkerTaskRunnable<TParams, TResult> | 是 | 可执行任务对象类型。 |
+
+| 参数名     | 类型       | 必填 | 说明                 |
+| ---------- | ---------- | ---- | -------------------- |
+| runnable | TRunnable | 是 | 可执行任务对象。 |
+| params  | TParams | 是 | 可执行任务参数。 |
+
+以`params`作为参数，在**WORKER** 线程并行执行`runnable.run()`，返回一个`Promise<TResult>`对象，可用于读取`runnable.run()`的返回值。
+
+使用本特性前需启用**WORKER** 线程特性。如何启用**WORKER** 线程特性详见[架构介绍.md#worker线程](./架构介绍.md#worker线程)。
+
+使用示例详见[常见开发场景.md#如何在worker-线程并行执行自定义任务](./常见开发场景.md#如何在worker-线程并行执行自定义任务)。
+
+## EtsUITurboModuleContext
+
+`EtsUITurboModuleContext` 是 React Native for OpenHarmony 构造`EtsUITurboModule`时使用的上下文信息，是 `RNOHContext` 的子类。
+
+### 方法
+
+#### runOnWorkerThread<TParams, TResult, TRunnable>(runnable, params)
+
+同上文[API接口说明.md#runonworkerthreadtparams-tresult-trunnablerunnable-params](./API接口说明.md#runonworkerthreadtparams-tresult-trunnablerunnable-params)。
+
 ## JSBundleProvider
 
 ### 基础介绍
@@ -861,7 +902,7 @@ JS Bundle 提供者，用于初始化 bundle 信息，获取 bundle 具体内容
 
 ### 基本介绍
 
-`RNAbility` 旨在将大部分代码移动到 **RNOH** 方面，以提高稳定性。这类项目不使用 `RNAbility` 和 `RNApp`。为此，React Native for OpenHarmony 提供了 `RNInstancesCoordinator` 给开发者，旨在更加灵活的控制 **RN** 的启动， 
+`RNAbility` 大部分代码由 **RNOH** 实现，以提高稳定性。这类项目不使用 `RNAbility` 和 `RNApp`。为此，React Native for OpenHarmony 提供了 `RNInstancesCoordinator` 给开发者，旨在更加灵活的控制 **RN** 的启动，
 
 ### 方法
 
@@ -994,4 +1035,4 @@ rnInstancesCoordinator?.onNewWant(want: Want, launchParam: AbilityConstant.Launc
 | launchURI | string | 否 | `Linking.getInitialURL()`获取到的初始URL。 |
 | onGetPackagerClientConfig | (buildMode: BuildMode) => JSPackagerClientConfig \| undefined | 否 | 返回Metro配置的函数。 | 
 | defaultHttpClient | [HttpClient](https://developer.huawei.com/consumer/cn/doc/system-References/network-httpclient-0000001073658008) | 否 | 用于在 **RN** 与原生混合的应用中，重用 Cookies 或打印日志。 |
-| disableCleaningRNInstances | boolean | 否 | 是否启用 CleanUP 线程，清理 **RN** 实例。 | 
+| disableCleaningRNInstances | boolean | 否 | 是否启用 CleanUP 线程，清理 **RN** 实例。 |
