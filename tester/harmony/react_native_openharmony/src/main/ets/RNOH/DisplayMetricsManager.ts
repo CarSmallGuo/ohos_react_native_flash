@@ -5,11 +5,12 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { DisplayMetrics } from './types';
+import { DisplayMetrics, OH_API_LEVEL_15 } from './types';
 import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
 import { RNOHError } from "./RNOHError"
+import { deviceInfo } from '@kit.BasicServicesKit';
 import UIContext from '@ohos.arkui.UIContext';
 
 const defaultDisplayMetrics: DisplayMetrics = {
@@ -45,21 +46,21 @@ export class DisplayMetricsManager {
     this.mainWindow = mainWindow;
   }
 
-  public getFoldStatus():display.FoldStatus{
+  public getFoldStatus(): display.FoldStatus {
     return display.getFoldStatus()
   }
 
-  public getIsSplitScreenMode():boolean{
+  public getIsSplitScreenMode(): boolean {
     return AppStorage.get("isSplitScreenMode") ?? false
   }
 
-  public setFontSizeScale(fontSizeScale: number){
+  public setFontSizeScale(fontSizeScale: number) {
     this.displayMetrics.screenPhysicalPixels.fontScale = fontSizeScale;
     this.displayMetrics.windowPhysicalPixels.fontScale = fontSizeScale;
     this.updateDisplayMetrics()
   }
 
-  public getFontSizeScale():number{
+  public getFontSizeScale(): number {
     return this.displayMetrics.windowPhysicalPixels.fontScale
   }
 
@@ -81,6 +82,25 @@ export class DisplayMetricsManager {
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
       }
+      let customDensity: number;
+      let customDensityDpi: number;
+      try {
+        if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
+          customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
+          customDensityDpi = customDensity * (displayInstance.densityDPI /
+          displayInstance.densityPixels);
+        } else {
+          customDensity = displayInstance.densityPixels;
+          customDensityDpi = displayInstance.densityDPI;
+          this.logger.warn(`Current device API version
+            (${deviceInfo.sdkApiVersion}) is too low to use getWindowDensityInfo
+           interface`);
+        }
+      } catch (err) {
+        customDensity = displayInstance.densityPixels;
+        customDensityDpi = displayInstance.densityDPI;
+        this.logger.error(`Failed to get customDensity: ${JSON.stringify(err)}`);
+      }
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
@@ -92,13 +112,12 @@ export class DisplayMetricsManager {
         windowPhysicalPixels: {
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
-          scale: displayInstance.densityPixels,
+          scale: customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
-          densityDpi: displayInstance.densityDPI,
+          densityDpi: customDensityDpi,
         }
       };
-    }
-    catch (err) {
+    } catch (err) {
       this.logger.error('Failed to update display size ' + JSON.stringify(err));
     }
   }

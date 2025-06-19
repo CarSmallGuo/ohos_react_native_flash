@@ -1,5 +1,64 @@
 # Changelog
 
+## 6.0.0.303
+- fix: TextInput caret move forward when value is set,([c823d2c5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c823d2c5d996213f2d6394507b6b30e81cb7e08b))
+- fix: fix crash when using ArkUINode::setWidth,([6caf76b8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6caf76b840022d86e9a63bfd348a774956b0585d))
+- [doc]: Fixed a file path error and multiple formatting errors.,([a4d0367c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a4d0367c19dd9052867979de0ada3d309da33a86))
+- [doc]: Added several Chinese periods and fixed multiple formatting errors.,([ee318cc5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ee318cc510268bf8071cb4f8fce1ed206fa7bd6d))
+- [doc]: Correct three typos and several formatting errors,([34a382f0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/34a382f0a8d40a259df12b8e5b68e1dd54300bcf))
+- [doc]: Correct a typo and multiple formatting errors,([8de3f60a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8de3f60ae0ed01b86e432ceba1c7a4ae2d25e073))
+- [doc]: Fix a number of document formatting errors and polish some description statements.,([c6300bd8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c6300bd8cfcb82c4aa6ac2705e237a6a7ca1638e))
+- [doc]: Fixed anchor link navigation issues,([01bf51da](https://gitcode.com/openharmony-sig/ohos_react_native/commit/01bf51dac53b8bd4ff3c2cedb1d9e97e7d2ca95a))
+- doc: Correct errors in the document TurboModule.md,([db808eb3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/db808eb3bac86e5ab53b7d04e9a57ecb60a55f78))
+- docs: 补充如何启用Metro服务场景描述,([348ad883](https://gitcode.com/openharmony-sig/ohos_react_native/commit/348ad8838621d7fa89601aca5f8c34fe5ffd1860))
+- docx: 补充fabric开启时zIndex的变化,([896fe4ac](https://gitcode.com/openharmony-sig/ohos_react_native/commit/896fe4ac945b7babe8947815afe0d52aa3204ff9))
+- doc: Correct errors in the document Codegen.md,([bc1d2c55](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bc1d2c5553028a8b6ff9eb9d42277acc2fa48625))
+- [chore] Sort versions by version number,([eb3350cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/eb3350cfd7b0fa615caff5a17933a7d1de284cd8))
+- [chore] Update the suite version and CHANGELOG.md,([ee3440da](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ee3440da3581696afd2a4512fbe158f08714349c))
+
+## 6.0.0.301
+- Revert 多分辨率图片的处理,([a7864d13](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a7864d131588ebba4f3560bd1ff59d22bab5a7a5))
+- chore: update to version 5.1.1.503(0.72.73),([bbacb09d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bbacb09dfebacc1113a4dd91c47b7b982687a8aa))
+- chore: Fix typo: Correct "React Nactive" to "React Native",([0762a544](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0762a544b78957d3443b4884b1a4e798645effeb))
+- chore: Modify version and branch strategy,([416fdbe1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/416fdbe169d46c4c7f954a55dc58a017f04cbe3b))
+- chore: update to version 6.0.0.301(0.72.73),([c65b0800](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c65b080085513af4367be41061bcdcd5cd193a58))
+- fix: The relativePath uses '/' to concatenate paths and, and the code needs to be reverted.,([90b53943](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90b53943f357cdfbc5124a59a19ab7abb7d0c39d))
+- fix: Windows system packaging failure,([8ed4f378](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8ed4f3787a873fb9a1cda008759ca36c1be00b02))
+- fix: Inconsistent with Android in repeated vibration mode,([4eeebae5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4eeebae5778dd63c06511e11ebdf48b6d037ec64))
+- fix: When processing RN side packaging, pictures of different resolutions are not all packaged into the product,([bdc15b34](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bdc15b34415a6ef5c590af35b700d43d523cacc1))
+- chore: Add the project binary asset path to the paths of exclusion of the OAT.xml,([4fdc9ff9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4fdc9ff92735edfb04e95abd7a7541ddf89ff4f1))
+- fix: Resolve the issue of turbomodule object passing null and the native side receiving and printing as undefined,([f7e09804](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f7e098048c9fcf9b0370a80e862bb639fcb5a075))
+- fix: Fix duplicate rootViewTag issues between different RNInstances,([99561dd7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/99561dd756a1bc82361ff26fc986753e4ac7bb8e))
+
+## 6.0.0.300
+- chore: update to version 6.0.0.300(0.72.72),([4fbfe40f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4fbfe40f0919ed0efcdad11b461ec27993380cc2))
+- fix: ScrollView nested in the PanResponder fails to respond to gestures.,([2267f979](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2267f979fa4c7148ece51fc49c098314a786bf2a))
+- fix: The setDefaultDensityEnabled is invalid for the RN page,([bf0172af](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bf0172aff423acee924409f31c0d6db72ec7d42d))
+- fix: JSVMPointerValue crash,([01034d11](https://gitcode.com/openharmony-sig/ohos_react_native/commit/01034d1129bbf07661a6a13f421bda2a603c1403))
+- fix: Alert button order is not consistant,([2eaf3522](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2eaf35227dfb586f357464ddfe795da9782aee20))
+- chore: change the npm and ohpm repository from gitee to gitcode,([2b7002c4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2b7002c420460d5351db05c1f40ba522d214918f))
+- chore: update to version 6.0.0.203(0.72.71),([7f3d6e5d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7f3d6e5d17556bda8f4f6bc16c0a3447c9089608))
+
+## 6.0.0.203
+- Include API version compatibility check.,([c567edb0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c567edb0e76e3897d3e3949bda597f4447832f22))
+- feat: Support ScrollView fadingEdgeLength,([fb2ea2e7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fb2ea2e7c19fc8b577f5a4ffccd4cb3162931422))
+- Feat: Provide an interface for obtaining OH SDK API version,([28545cee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/28545ceee12886e3506b59ddc3beeb12c4d7cb3c))
+- fix: Fix the flickering issue when RNSurface height is auto-adjusting.,([316cf864](https://gitcode.com/openharmony-sig/ohos_react_native/commit/316cf864b5d9de876425590794db2f30386a14ea))
+- docs: Capture-bundle: The ability to capture incorrect bundle information,([6d7b25fa](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6d7b25fa8e05839cd70cf3391f8736fc1c9da6fc))
+- fix: When using the JSVM engine, exclude Hermes-related shared object files (.so),([819404c0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/819404c0ddfdb337377557f94673f715cd79556d))
+
+## 6.0.0.202
+- chore: update to version 6.0.0.202(0.72.69),([e8f4cf86](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e8f4cf86e0472de72e3f258b6a9b3080d1047ee1))
+- fix: missing re-layout typography with 0 offset when adjustsFontSizeToFit is on,([875855a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/875855a4a3bacc8be9448969102f5c52d96010ee))
+- fix：Fix triggering clicks when performing gestures in a ScrollView,([67cda84a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67cda84a6322fb09fdca52360683d2953d353ba8))
+- fix: Initialize m_content to accurately calculate the cursor position.,([afb02e06](https://gitcode.com/openharmony-sig/ohos_react_native/commit/afb02e0657841431874dab14eda32823fd561e54))
+- fix: compile fail due to Metro refactor out bundleType from BundleOptions,([7635292e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7635292e7455e71550bce8567c84ddd13fbff852))
+- chore: Update the version introduction in the README,([8b2d3d4b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8b2d3d4bdd4efe44cace46242d0ad530f983f527))
+- chore: update to version 6.0.0.201(0.72.68),([a6d2927b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a6d2927b980862d6c67db8d355ca098caf3572e6))
+- Co-authored-by: zheng-jun-feng<949815885@qq.com>,([cede69d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cede69d3c143690c650396f3b7da7cdada270274))
+- feat: supports adjusting the spacing between characters of TextInput by letterspacing,([37796d18](https://gitcode.com/openharmony-sig/ohos_react_native/commit/37796d182fc549e033d0748017e152cd01c1cc92))
+- chore: update to version 5.1.0.404(0.72.67),([5eab013d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5eab013da208461d9c1dff51a7bf7f90d8d7f0a9))
+
 ## 5.1.0.404
 - fix:crash when string pos out of range,([ebe50d68](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ebe50d68274f03f018c6fc080bc040db1253a7d9))
 - Add instructions for version 5.1.0.404 of React native Harmony,([3c91537b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3c91537bfbfe7655c7364cd9182442ea477fefac))
