@@ -36,7 +36,7 @@ void FrameBasedAnimationDriver::resetConfig(folly::dynamic const& config) {
         (frames[i + 1].asDouble() - frames[i].asDouble()) / FRAME_TIME_MILLIS;
     m_frames[i] = frames[i].asDouble();
   }
-  
+
   m_frames[numberOfFrames - 1] = frames[numberOfFrames - 1].asDouble();
   m_toValue = config.getDefault("toValue", 0.0).asDouble();
   m_iterations = config.getDefault("iterations", 1).asInt();
@@ -90,7 +90,7 @@ void FrameBasedAnimationDriver::runAnimationStep(long long frameTimeNanos) {
               (distanceStart +
                (timeFromStartMillis - timeStartMillis) * m_speeds[frameIndex]);
     }
-    
+
     animatedValue.setVelocity(velocity);
     animatedValue.setValue(nextValue);
   } catch (std::out_of_range& _e) {

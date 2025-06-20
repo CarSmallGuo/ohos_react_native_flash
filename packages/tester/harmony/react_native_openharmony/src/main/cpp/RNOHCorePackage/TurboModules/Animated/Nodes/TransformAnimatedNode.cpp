@@ -76,16 +76,14 @@ TransformAnimatedNode::TransformAnimatedNode(
     std::string property = transformConfig["property"].getString();
     std::string type = transformConfig["type"].getString();
     if (type == "animated") {
-      m_transforms.push_back(
-          AnimatedTransformConfig{
-              .property = std::move(property),
-              .nodeTag = static_cast<NodeTag>(
-                  transformConfig["nodeTag"].getDouble())});
+      m_transforms.push_back(AnimatedTransformConfig{
+          .property = std::move(property),
+          .nodeTag =
+              static_cast<NodeTag>(transformConfig["nodeTag"].getDouble())});
     } else {
-      m_transforms.push_back(
-          StaticTransformConfig{
-              .property = std::move(property),
-              .value = transformConfig["value"].getDouble()});
+      m_transforms.push_back(StaticTransformConfig{
+          .property = std::move(property),
+          .value = transformConfig["value"].getDouble()});
     }
   }
 }
