@@ -31,6 +31,10 @@ auto physicalPixelsFromNapiValue(napi_env env, napi_value value)
           arkJS.getDouble(arkJS.getObjectProperty(value, "fontScale"))),
       static_cast<float>(
           arkJS.getDouble(arkJS.getObjectProperty(value, "densityDpi"))),
+      static_cast<float>(
+          arkJS.getDouble(arkJS.getObjectProperty(value, "xDpi"))),
+      static_cast<float>(
+          arkJS.getDouble(arkJS.getObjectProperty(value, "yDpi"))),
   };
 }
 
