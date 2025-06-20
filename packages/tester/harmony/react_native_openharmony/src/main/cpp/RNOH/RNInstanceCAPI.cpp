@@ -327,4 +327,10 @@ void RNInstanceCAPI::installJSBindings(facebook::jsi::Runtime& rt) {
       });
 }
 
+void RNInstanceCAPI::getScaleDPI(float& xDPI, float& yDPI, float& scale) const {
+  xDPI = m_xDPI;
+  yDPI = m_yDPI;
+  scale = m_scale;
+}
+
 } // namespace rnoh
