@@ -209,6 +209,9 @@ class RNInstanceInternal
   MountingManager::Shared m_mountingManager;
 
   ArkTSBridge::Shared m_arkTSBridge;
+  float m_xDPI;
+  float m_yDPI;
+  float m_scale;
 
   /**
    * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.
