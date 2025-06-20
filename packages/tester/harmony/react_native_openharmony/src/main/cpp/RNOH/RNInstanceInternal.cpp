@@ -111,9 +111,11 @@ void RNInstanceInternal::start() {
 
   auto displayMetrics = m_arkTSBridge->getDisplayMetrics().screenPhysicalPixels;
   float fontScale = displayMetrics.fontScale;
-  float scale = displayMetrics.scale;
+  m_scale = displayMetrics.scale;
+  m_xDPI = displayMetrics.xDPI;
+  m_yDPI = displayMetrics.yDPI;
 
-  textMeasurer->setTextMeasureParams(fontScale, scale);
+  textMeasurer->setTextMeasureParams(fontScale, m_scale);
 }
 
 bool RNInstanceInternal::s_hasInitializedFeatureFlags = false;
@@ -425,18 +427,20 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   if (screenPhysicalPixels.isNull()) {
     return;
   }
-  auto scale = screenPhysicalPixels["scale"];
-  auto fontScale = screenPhysicalPixels["fontScale"];
-  if (!scale.isDouble() || !fontScale.isDouble()) {
-    return;
+
+  if (screenPhysicalPixels["scale"].isDouble() &&
+      screenPhysicalPixels["fontScale"].isDouble()) {
+    m_scale = screenPhysicalPixels["scale"].asDouble();
+    float fontScale = screenPhysicalPixels["fontScale"].asDouble();
+
+    auto textMeasurer =
+        m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
+            "textLayoutManagerDelegate");
+    if (!textMeasurer) {
+      return;
+    }
+    textMeasurer->setTextMeasureParams(fontScale, m_scale);
   }
-  auto textMeasurer =
-      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "textLayoutManagerDelegate");
-  if (!textMeasurer) {
-    return;
-  }
-  textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
 }
 
 void RNInstanceInternal::addArkTSMessageHandler(
