@@ -479,8 +479,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
             this->setDisplaySoloistFrameRate(frameRate);
           },
           [this]() { this->startDisplaySoloist(); },
-          [this]() { this->stopDisplaySoloist(); }
-    ) {
+          [this]() { this->stopDisplaySoloist(); }) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
       {"finishOperationBatch", {0, rnoh::finishOperationBatch}},
@@ -508,7 +507,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::stopListeningToAnimatedNodeValue}},
       {"queueAndExecuteBatchedOperations",
        {1, rnoh::queueAndExecuteBatchedOperations}}};
-  
+
   auto rnInstancePtr = this->m_ctx.instance.lock();
   if (!rnInstancePtr) {
     LOG(ERROR) << "Failed to get RNInstanceCAPI.";
@@ -704,18 +703,18 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
 
     if (m_ctx.taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
       this->setNativeProps(tagsToUpdate);
-    } else {
-      m_ctx.taskExecutor->runTask(
-          TaskThread::MAIN,
-          [weakSelf = weak_from_this(),
-           tagsToUpdate = std::move(tagsToUpdate)] {
-            auto self = weakSelf.lock();
-            if (!self) {
-              return;
-            }
-            self->setNativeProps(tagsToUpdate);
-          });
+      return;
     }
+
+    m_ctx.taskExecutor->runTask(
+        TaskThread::MAIN,
+        [weakSelf = weak_from_this(), tagsToUpdate = std::move(tagsToUpdate)] {
+          auto self = weakSelf.lock();
+          if (!self) {
+            return;
+          }
+          self->setNativeProps(tagsToUpdate);
+        });
   } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
   }

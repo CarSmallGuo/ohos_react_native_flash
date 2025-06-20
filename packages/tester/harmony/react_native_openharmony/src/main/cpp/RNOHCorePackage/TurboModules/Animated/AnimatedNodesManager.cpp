@@ -309,7 +309,7 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
     int32_t currentFrameRate = node.getFrameRate();
     finalFrameRate = std::max(finalFrameRate, currentFrameRate);
   }
-  
+
   for (auto animationId : finishedAnimations) {
     auto const& animation = m_animationById.at(animationId);
     animation->endCallback_(
@@ -454,10 +454,8 @@ AnimatedNode& AnimatedNodesManager::getNodeByTag(facebook::react::Tag tag) {
   try {
     return *m_nodeByTag.at(tag);
   } catch (std::out_of_range& e) {
-    std::throw_with_nested(
-        std::out_of_range(
-            "Animated node with tag " + std::to_string(tag) +
-            " does not exist"));
+    std::throw_with_nested(std::out_of_range(
+        "Animated node with tag " + std::to_string(tag) + " does not exist"));
   }
 }
 
@@ -468,10 +466,9 @@ ValueAnimatedNode& AnimatedNodesManager::getValueNodeByTag(
   try {
     return dynamic_cast<ValueAnimatedNode&>(node);
   } catch (std::bad_cast& e) {
-    std::throw_with_nested(
-        std::out_of_range(
-            "Animated node with tag " + std::to_string(tag) +
-            " is not a value node"));
+    std::throw_with_nested(std::out_of_range(
+        "Animated node with tag " + std::to_string(tag) +
+        " is not a value node"));
   }
 }
 
