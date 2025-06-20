@@ -18,14 +18,22 @@ const defaultDisplayMetrics: DisplayMetrics = {
     height: 0,
     scale: 1,
     fontScale: 1,
-    densityDpi: 480,
+    pixelDensityInfo: {
+      xDpi: 440,
+      yDpi: 440,
+      densityDpi: 480
+    }
   },
   screenPhysicalPixels: {
     width: 0,
     height: 0,
     scale: 1,
     fontScale: 1,
-    densityDpi: 480
+    pixelDensityInfo: {
+      xDpi: 440,
+      yDpi: 440,
+      densityDpi: 480
+    }
   },
 } as const;
 
@@ -80,14 +88,22 @@ export class DisplayMetricsManager {
         height: displayInstance.height,
         scale: displayInstance.densityPixels,
         fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
-        densityDpi: displayInstance.densityDPI,
+        pixelDensityInfo: {
+          xDpi: displayInstance.xDPI,
+          yDpi: displayInstance.yDPI,
+          densityDpi: displayInstance.densityDPI
+        }
       },
       windowPhysicalPixels: {
         width: this.displayMetrics.windowPhysicalPixels.width,
         height: this.displayMetrics.windowPhysicalPixels.height,
         scale: displayInstance.densityPixels,
         fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
-        densityDpi: displayInstance.densityDPI,
+        pixelDensityInfo: {
+          xDpi: displayInstance.xDPI,
+          yDpi: displayInstance.yDPI,
+          densityDpi: displayInstance.densityDPI
+        }
       }
     };
   }

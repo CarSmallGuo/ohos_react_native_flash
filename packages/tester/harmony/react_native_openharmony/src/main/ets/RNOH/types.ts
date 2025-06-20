@@ -53,7 +53,13 @@ export type PhysicalPixels = {
   height: number,
   scale: number,
   fontScale: number,
-  densityDpi: number,
+  pixelDensityInfo: PixelDensityInfo;
+}
+
+export type PixelDensityInfo = {
+  xDpi: number;
+  yDpi: number;
+  densityDpi: number;
 }
 
 // interfaces defined in "jsinspector-modern/WebSocketInterfaces.h"

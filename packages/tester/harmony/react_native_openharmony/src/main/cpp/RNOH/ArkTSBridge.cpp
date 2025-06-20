@@ -17,6 +17,19 @@
 
 namespace rnoh {
 
+auto pixelDensityInfoFromNapiValue(napi_env env, napi_value value)
+    -> PixelDensityInfo {
+  ArkJS arkJS(env);
+  return {
+      static_cast<float>(
+          arkJS.getDouble(arkJS.getObjectProperty(value, "xDpi"))),
+      static_cast<float>(
+          arkJS.getDouble(arkJS.getObjectProperty(value, "yDpi"))),
+      static_cast<float>(
+          arkJS.getDouble(arkJS.getObjectProperty(value, "densityDpi"))),
+  };
+}
+
 auto physicalPixelsFromNapiValue(napi_env env, napi_value value)
     -> PhysicalPixels {
   ArkJS arkJS(env);
@@ -29,8 +42,8 @@ auto physicalPixelsFromNapiValue(napi_env env, napi_value value)
           arkJS.getDouble(arkJS.getObjectProperty(value, "scale"))),
       static_cast<float>(
           arkJS.getDouble(arkJS.getObjectProperty(value, "fontScale"))),
-      static_cast<float>(
-          arkJS.getDouble(arkJS.getObjectProperty(value, "densityDpi"))),
+      pixelDensityInfoFromNapiValue(
+          env, arkJS.getObjectProperty(value, "pixelDensityInfo")),
   };
 }
 
@@ -94,7 +107,12 @@ auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   auto methodImpl =
       m_arkJS.getObjectProperty(napiBridgeObject, "getDisplayMetrics");
   auto napiResult = m_arkJS.call<0>(methodImpl, {});
-  return displayMetricsFromNapiValue(m_arkJS.getEnv(), napiResult);
+  m_displayMetrics = displayMetricsFromNapiValue(m_arkJS.getEnv(), napiResult);
+  return m_displayMetrics;
+}
+
+auto ArkTSBridge::getCachedDisplayMetrics() const -> const DisplayMetrics& {
+  return m_displayMetrics;
 }
 
 auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {
