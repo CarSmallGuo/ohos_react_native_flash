@@ -149,9 +149,9 @@ class RNInstanceCAPI final : public RNInstanceInternal {
 
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
-
+  
   void getScaleDPI(float& xDPI, float& yDPI, float& scale) const;
-
+  
  protected:
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 

@@ -428,11 +428,10 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
 
-  if (screenPhysicalPixels["scale"].isDouble() &&
-      screenPhysicalPixels["fontScale"].isDouble()) {
+  if (screenPhysicalPixels["scale"].isDouble() && screenPhysicalPixels["fontScale"].isDouble()) {
     m_scale = screenPhysicalPixels["scale"].asDouble();
     float fontScale = screenPhysicalPixels["fontScale"].asDouble();
-
+  
     auto textMeasurer =
         m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
             "textLayoutManagerDelegate");

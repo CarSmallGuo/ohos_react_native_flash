@@ -27,7 +27,7 @@ class NativeAnimatedTurboModule
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
   static constexpr bool useExclusiveThread = false;
-
+  
   enum class BatchExecutionOpCodes {
     OP_CODE_CREATE_ANIMATED_NODE = 1,
     OP_CODE_UPDATE_ANIMATED_NODE_CONFIG = 2,
@@ -156,19 +156,19 @@ class NativeAnimatedTurboModule
       facebook::jsi::Runtime& runtime);
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
-
+  
  protected:
   void onMessageReceived(ArkTSMessage const& message) override;
-
+  
  private:
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
   }
 
   void setDisplaySoloistFrameRate(int32_t frameRate);
-
+  
   void startDisplaySoloist();
-
+  
   void stopDisplaySoloist();
 
   bool isDisplaySoloistRegistered() const;

@@ -17,7 +17,7 @@ namespace rnoh {
 class ValueAnimatedNode : public AnimatedNode {
  public:
   using AnimatedNodeValueListener = std::function<void(double)>;
-
+  
   static constexpr int32_t FRAME_RATE_30 = 30.0;
   static constexpr int32_t FRAME_RATE_60 = 60.0;
   static constexpr int32_t FRAME_RATE_90 = 90.0;
@@ -60,7 +60,7 @@ class ValueAnimatedNode : public AnimatedNode {
   void setOffset(double offset) {
     m_offset = offset;
   }
-
+  
   void setVelocity(double velocity) {
     m_velocity = velocity;
   }
