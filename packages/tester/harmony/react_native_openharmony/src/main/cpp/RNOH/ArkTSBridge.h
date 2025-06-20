@@ -45,6 +45,8 @@ class ArkTSBridge final : public DisplayMetricsManager,
 
   DisplayMetrics getDisplayMetrics() override;
 
+  const DisplayMetrics& getCachedDisplayMetrics() const override;
+
   std::string getMetadata(std::string const& name);
 
  protected:

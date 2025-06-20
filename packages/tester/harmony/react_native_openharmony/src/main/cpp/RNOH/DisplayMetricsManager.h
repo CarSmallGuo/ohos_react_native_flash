@@ -15,6 +15,8 @@ struct PhysicalPixels {
   float scale;
   float fontScale;
   float densityDpi;
+  float xDpi;
+  float yDpi;
 };
 
 struct DisplayMetrics {
@@ -27,5 +29,10 @@ class DisplayMetricsManager {
   using Shared = std::shared_ptr<DisplayMetricsManager>;
 
   virtual DisplayMetrics getDisplayMetrics() = 0;
+
+  virtual const DisplayMetrics& getCachedDisplayMetrics() const = 0;
+
+ protected:
+  DisplayMetrics m_displayMetrics;
 };
 } // namespace rnoh
