@@ -704,18 +704,19 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
 
     if (m_ctx.taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
       this->setNativeProps(tagsToUpdate);
-    } else {
-      m_ctx.taskExecutor->runTask(
-          TaskThread::MAIN,
-          [weakSelf = weak_from_this(),
-           tagsToUpdate = std::move(tagsToUpdate)] {
-            auto self = weakSelf.lock();
-            if (!self) {
-              return;
-            }
-            self->setNativeProps(tagsToUpdate);
-          });
+      return;
     }
+
+    m_ctx.taskExecutor->runTask(
+      TaskThread::MAIN,
+      [weakSelf = weak_from_this(),
+       tagsToUpdate = std::move(tagsToUpdate)] {
+        auto self = weakSelf.lock();
+        if (!self) {
+          return;
+        }
+        self->setNativeProps(tagsToUpdate);
+      });
   } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
   }
