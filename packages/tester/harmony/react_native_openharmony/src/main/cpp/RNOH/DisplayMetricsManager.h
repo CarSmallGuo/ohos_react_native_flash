@@ -15,6 +15,8 @@ struct PhysicalPixels {
   float scale;
   float fontScale;
   float densityDpi;
+  float xDpi;
+  float yDpi;
 };
 
 struct DisplayMetrics {

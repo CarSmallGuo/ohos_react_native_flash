@@ -28,6 +28,12 @@ namespace rnoh {
 
 using SharedNativeResourceManager = std::shared_ptr<NativeResourceManager>;
 
+struct DisplayDpi {
+  float scale;
+  float xDpi;
+  float yDpi;
+};
+
 class RNInstanceInternal
     : public RNInstance,
       public std::enable_shared_from_this<RNInstance>,
@@ -209,6 +215,8 @@ class RNInstanceInternal
   MountingManager::Shared m_mountingManager;
 
   ArkTSBridge::Shared m_arkTSBridge;
+
+  DisplayDpi m_displayDpi;
 
   /**
    * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.

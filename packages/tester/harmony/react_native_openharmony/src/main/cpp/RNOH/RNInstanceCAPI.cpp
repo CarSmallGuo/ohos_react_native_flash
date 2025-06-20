@@ -327,4 +327,8 @@ void RNInstanceCAPI::installJSBindings(facebook::jsi::Runtime& rt) {
       });
 }
 
+DisplayDpi RNInstanceCAPI::getDisplayDpi() const {
+  return m_displayDpi;
+}
+
 } // namespace rnoh
