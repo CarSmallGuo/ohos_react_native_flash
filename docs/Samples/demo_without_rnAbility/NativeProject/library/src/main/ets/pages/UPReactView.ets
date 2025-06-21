@@ -67,6 +67,7 @@ export struct UPReactView {
             ),
             surfaceConfig: {
               appKey: this.rnInfo.businessId,
+              initialProps: {}
             },
           })
         }
