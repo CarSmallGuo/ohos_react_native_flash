@@ -17,8 +17,8 @@ FabricComponentSample
 
 ## 环境搭建
 1. 在 `fabric-component-sample-package` 中运行 **npm pack** 生成tgz文件；
-2. 在 `ReactProject` 目录下执行 **npm i @react-native-oh/react-native-harmony@x.x.x**或**yarn add @react-native-oh/react-native-harmony@x.x.x** 安装依赖;
-3. 在 `entry` 目录下执行 **ohpm i @rnoh/react-native-openharmony@x.x.x** 安装依赖；
+2. 在 `ReactProject` 目录下执行 **npm i @react-native-oh/react-native-harmony@x.x.x** 或 **yarn add @react-native-oh/react-native-harmony@x.x.x** 安装依赖;
+3. 在 `entry` 目录下执行 **ohpm i** 安装依赖；
 4. 回到 `ReactProject` 目录执行 **npm run dev** 生成 bundle，运行 **npm start** 启动metro服务；
 5. 检查 `NativeProject`、`entry` 目录下是否生成 `oh-modules` 文件夹；
 6. 用 DevEco Studio 打开 `NativeProject`，执行 **Sync and Refresh Project**；

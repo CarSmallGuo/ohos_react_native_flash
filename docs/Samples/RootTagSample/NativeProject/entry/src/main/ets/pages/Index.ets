@@ -72,6 +72,7 @@ export struct Index {
             RNSurface({
               surfaceConfig: {
                 appKey: 'Hotel_Page',
+                initialProps: {}
               },
               ctx: new RNComponentContext(
                 RNOHContext.fromCoreContext(this.rnohCoreContext!, this.instance),
@@ -105,6 +106,7 @@ export struct Index {
             RNSurface({
               surfaceConfig: {
                 appKey: 'Ticket_Page',
+                initialProps: {}
               },
               ctx: new RNComponentContext(
                 RNOHContext.fromCoreContext(this.rnohCoreContext!, this.instance),

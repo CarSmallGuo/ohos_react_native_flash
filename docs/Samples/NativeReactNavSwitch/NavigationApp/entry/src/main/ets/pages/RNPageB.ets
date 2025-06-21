@@ -69,6 +69,7 @@ export struct RNPageB {
       RNSurface({
         surfaceConfig: {
           appKey: moduleName,
+          initialProps: {}
         },
         ctx: new RNComponentContext(
           RNOHContext.fromCoreContext(this.rnohCoreContext!, instance),
