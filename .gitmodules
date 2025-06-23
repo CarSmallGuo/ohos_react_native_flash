@@ -22,3 +22,6 @@
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes
 	url = https://github.com/facebook/hermes.git
+[submodule "packages/react-native"]
+	path = packages/react-native
+	url = https://github.com/facebook/react-native
