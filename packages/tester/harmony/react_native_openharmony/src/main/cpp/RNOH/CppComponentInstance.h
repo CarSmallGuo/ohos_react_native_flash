@@ -22,8 +22,6 @@
 #include "RNOH/Assert.h"
 #include "RNOH/ComponentInstance.h"
 
-using facebook::react::isZero;
-
 namespace rnoh {
 
 inline facebook::react::Rect transformRectAroundPoint(
@@ -487,20 +485,10 @@ class CppComponentInstance : public ComponentInstance,
        * height is 0, which happens during the preallocation phase.
        */
       auto transform = props->resolveTransform(m_layoutMetrics);
-      /**
-       * NOTE: rn and arkui uses different measure units but that only affects
-       * the translation component in transform, not scale etc.
-       */
-      bool pointScaleFactorChanged =
-          abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
-          0.001f;
-      bool translationInTransform = !isZero(transform.matrix[12]) ||
-          !isZero(transform.matrix[13]) || !isZero(transform.matrix[14]);
-      if (pointScaleFactorChanged) {
-        m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
-      }
       if (transform != m_transform ||
-          (pointScaleFactorChanged && translationInTransform)) {
+          abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
+              0.001f) {
+        m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
         m_transform = transform;
         this->getLocalRootArkUINode().setTransform(
             transform, m_layoutMetrics.pointScaleFactor);
