@@ -57,7 +57,7 @@ CustomNode::CustomNode()
    */
   ArkUI_NumberValue focusValue[] = {{.i32 = 1}};
   ArkUI_AttributeItem focusItem = {.value = focusValue, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
@@ -68,7 +68,7 @@ CustomNode::CustomNode()
    */
   ArkUI_NumberValue zIndexValue[] = {{.i32 = 0}};
   ArkUI_AttributeItem zIndexItem = {.value = zIndexValue, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_Z_INDEX, &zIndexItem));
 }
 
@@ -142,7 +142,7 @@ CustomNode::~CustomNode() {
 CustomNode& CustomNode::setAlign(int32_t align) {
   ArkUI_NumberValue value[] = {{.i32 = align}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
   return *this;
 }
@@ -163,7 +163,7 @@ CustomNode& CustomNode::setFocusable(bool focusable) {
   ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
   ArkUI_AttributeItem focusItem = {
       preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   return *this;
 }

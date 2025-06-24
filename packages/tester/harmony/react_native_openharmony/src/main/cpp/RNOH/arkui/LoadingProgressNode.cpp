@@ -22,7 +22,7 @@ LoadingProgressNode& LoadingProgressNode::setColor(
   ArkUI_AttributeItem loadingProgressColorItem = {
       loadingProgressColorValue.data(), loadingProgressColorValue.size()};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_LOADING_PROGRESS_COLOR, &loadingProgressColorItem));
   return *this;
 }
@@ -36,7 +36,7 @@ LoadingProgressNode& LoadingProgressNode::setAnimating(const bool& enable) {
       enableLoadingProgressNodeAnimationValue.data(),
       enableLoadingProgressNodeAnimationValue.size()};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle,
       NODE_LOADING_PROGRESS_ENABLE_LOADING,
       &enableLoadingProgressNodeAnimationItem));

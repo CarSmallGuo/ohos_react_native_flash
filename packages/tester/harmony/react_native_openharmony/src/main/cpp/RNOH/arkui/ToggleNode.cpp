@@ -42,7 +42,7 @@ ToggleNode& ToggleNode::setSelectedColor(
     facebook::react::SharedColor const& color) {
   if (!color) {
     // restore default value
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
+    maybeThrow(NativeNodeApi::ResetAttribute(
         m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR));
     return *this;
   }
@@ -51,7 +51,7 @@ ToggleNode& ToggleNode::setSelectedColor(
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR, &colorItem));
   return *this;
 }
@@ -59,7 +59,7 @@ ToggleNode& ToggleNode::setSelectedColor(
 ToggleNode& ToggleNode::setUnselectedColor(
     facebook::react::SharedColor const& color) {
   if (!color) {
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
+    maybeThrow(NativeNodeApi::ResetAttribute(
         m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR));
     return *this;
   }
@@ -67,7 +67,7 @@ ToggleNode& ToggleNode::setUnselectedColor(
   std::array<ArkUI_NumberValue, 1> preparedColorValue = {{{.u32 = colorValue}}};
   ArkUI_AttributeItem colorItem = {
       preparedColorValue.data(), preparedColorValue.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR, &colorItem));
   return *this;
 }
@@ -79,7 +79,7 @@ ToggleNode& ToggleNode::setThumbColor(
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_TOGGLE_SWITCH_POINT_COLOR, &colorItem));
   return *this;
 }
@@ -89,7 +89,7 @@ ToggleNode& ToggleNode::setFocusable(bool focusable) {
   ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
   ArkUI_AttributeItem focusItem = {
       preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   return *this;
 }
@@ -106,7 +106,7 @@ ToggleNode& ToggleNode::setValue(bool value) {
   ArkUI_NumberValue preparedValue[] = {{.i32 = valueValue}};
   ArkUI_AttributeItem valueItem = {
       preparedValue, sizeof(preparedValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_TOGGLE_VALUE, &valueItem));
   return *this;
 }
