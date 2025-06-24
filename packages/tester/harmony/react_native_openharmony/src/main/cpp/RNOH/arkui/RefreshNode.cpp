@@ -30,7 +30,7 @@ RefreshNode::~RefreshNode() {
 RefreshNode& RefreshNode::setRefreshContent(ArkUINode& refreshContent) {
   ArkUI_AttributeItem loadingItem = {
       .object = refreshContent.getArkUINodeHandle()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_REFRESH_CONTENT, &loadingItem));
   return *this;
 }
@@ -55,7 +55,7 @@ RefreshNode& RefreshNode::setNativeRefreshing(bool isRefreshing) {
   ArkUI_NumberValue refreshingValue[] = {{.u32 = isRefreshing}};
   ArkUI_AttributeItem refreshingItem = {
       refreshingValue, sizeof(refreshingValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_REFRESH_REFRESHING, &refreshingItem));
   return *this;
 }
@@ -65,7 +65,7 @@ RefreshNode& RefreshNode::setRefreshPullDownRatio(float pullDownRatio) {
   ArkUI_AttributeItem pullDownRatioItem = {
       pullDownRatioValue,
       sizeof(pullDownRatioValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
       m_nodeHandle, NODE_REFRESH_PULL_DOWN_RATIO, &pullDownRatioItem));
   return *this;
 }
