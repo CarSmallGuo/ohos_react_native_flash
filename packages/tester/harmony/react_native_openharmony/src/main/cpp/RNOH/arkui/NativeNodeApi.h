@@ -31,6 +31,11 @@ class NativeNodeApi {
    */
   static ArkUI_NativeNodeAPI_1* getInstance();
 
+  static int32_t SetAttribute(
+    ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute, const ArkUI_AttributeItem* item);
+    
+  static int32_t ResetAttribute(
+    ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute);
  private:
   NativeNodeApi() {}
 
