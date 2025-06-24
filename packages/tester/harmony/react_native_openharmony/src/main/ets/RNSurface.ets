@@ -22,6 +22,7 @@ import { SurfaceHandle, SurfaceProps } from './RNOH/SurfaceHandle';
 import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
+import { uiObserver } from '@kit.ArkUI';
 
 interface RootViewState {}
 
@@ -186,12 +187,55 @@ export struct RNSurface {
    */
   private readonly surfaceConstraintsDebounceTimeInMs: number = 100;
 
+  /** 
+   * Tracks the `navigationId` associated with this surface. Used to toggle the display mode 
+   * (e.g., `Suspended` or `Visible`) when navigating to or from this surface.
+   */
+  private navigationId: string | undefined;
+
+  /**
+   * Callback function for handling navigation destination switch events.
+   * It suspends the surface when navigating away from it and resumes it when navigating to it.
+   * @param info - The navigation destination switch information.
+   */
+  navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
+    const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
+    if (info.from != "navBar" && ((info.from) as NavDestinationInfo).navDestinationId == navDestinationId) {
+      this.surfaceHandle.setDisplayMode(DisplayMode.Suspended);
+    }      
+    if (info.to != "navBar" && ((info.to) as NavDestinationInfo).navDestinationId == navDestinationId) {
+      this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
+    }
+  }
+ 
+  /**
+   * Registers a callback to monitor navigation events for this surface. 
+   * - If the surface is navigated away from (but not via the navBar), it suspends the surface.
+   * - If the surface is navigated to (but not via the navBar), it resumes the surface.
+   * 
+   * Notes:
+   * - The callback is only registered once per `navigationId` to avoid duplicates.
+   * - If no navigation context is found (i.e., `Navigation` is not used), this method does nothing.
+   */
+  registerNavDestinationCallback(): void {
+    if (this.navigationId != undefined) {
+      return;
+    }
+    this.navigationId = this.queryNavigationInfo()?.navigationId;
+    if (this.navigationId == undefined) {
+      return;
+    }
+    uiObserver.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId},
+      this.navDestinationSwitchInfoCallback);
+  }
+
   /**
    * Lifecycle method triggered when the component is mounted.
    * Initializes logger, sets up context and subscriptions, creates or attaches the surface.
    */
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
+    this.registerNavDestinationCallback();
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
         whatHappened: "RNSurface received RNOHContext instead of RNComponentContext. Custom RN components won't be visible.",
@@ -238,6 +282,9 @@ export struct RNSurface {
    */
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
+     if (this.navigationId != undefined) {
+      uiObserver.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, this.navDestinationSwitchInfoCallback);
+    }
     if (this.timerId) {
       clearTimeout(this.timerId);
       this.timerId = undefined;
