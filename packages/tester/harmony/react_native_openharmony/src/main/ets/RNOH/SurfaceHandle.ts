@@ -251,6 +251,7 @@ export class SurfaceHandle {
     if (this.destroyed) {
       throw new Error("setDisplayMode called on a destroyed surface");
     }
+    this.displayMode = displayMode;
     this.napiBridge.setSurfaceDisplayMode(this.rnInstance.getId(), this.tag, displayMode);
   }
 
