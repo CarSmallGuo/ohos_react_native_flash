@@ -8,7 +8,10 @@ import {
   RNOHErrorDialog,
   RNOHLogger,
   TraceJSBundleProviderDecorator,
-  RNOHCoreContext
+  RNOHCoreContext,
+  STANDARD,
+  LOW_GC_FREQUENCY,
+  MEMORY_SAVER
 } from '@rnoh/react-native-openharmony';
 import { GeneratedSampleView } from '@rnoh/react-native-harmony-sample-package';
 import { getRNOHPackages } from '../PackageProvider';
