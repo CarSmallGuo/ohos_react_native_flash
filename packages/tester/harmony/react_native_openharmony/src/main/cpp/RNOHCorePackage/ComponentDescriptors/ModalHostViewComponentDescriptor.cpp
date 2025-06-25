@@ -10,7 +10,7 @@
 #include "ModalHostViewComponentDescriptor.h"
 #include <react/renderer/components/modal/ModalHostViewShadowNode.h>
 #include <react/renderer/core/ConcreteComponentDescriptor.h>
-#include "RNOH/RNInstanceInternal.h"
+#include "RNOH/RNInstance.h"
 
 namespace rnoh {
 
@@ -19,21 +19,15 @@ ModalHostViewComponentDescriptor::createInitialState(
     const facebook::react::Props::Shared& props,
     const facebook::react::ShadowNodeFamily::Shared& family) const {
   facebook::react::Size screenSize = {0, 0};
-  auto weakInstance =
-      contextContainer_->at<std::weak_ptr<rnoh::RNInstanceInternal>>(
-          "RNOH::RNInstance");
-  auto instance = weakInstance.lock();
-  auto taskExecutor = instance->getTaskExecutor();
-  auto maybeSurface = instance->getSurfaceByRootTag(family->getSurfaceId());
+  auto instance = contextContainer_->at<std::weak_ptr<rnoh::RNInstance>>(
+      "RNOH::RNInstance");
 
+  auto maybeSurface =
+      instance.lock()->getSurfaceByRootTag(family->getSurfaceId());
   if (maybeSurface.has_value()) {
     auto surface = maybeSurface.value().lock();
     if (surface) {
-      DisplayMetrics displayMetrics;
-      taskExecutor->runSyncTask(
-          TaskThread::MAIN, [this, &displayMetrics, &surface] {
-            displayMetrics = surface->getDisplayMetrics();
-          });
+      auto displayMetrics = surface->getDisplayMetrics();
       screenSize.height = displayMetrics.windowPhysicalPixels.height /
           displayMetrics.windowPhysicalPixels.scale;
       screenSize.width = displayMetrics.windowPhysicalPixels.width /
