@@ -358,6 +358,13 @@ export interface RNInstance {
 }
 
 /**
+ * Recommended configurations to initialize and customize JSVM.
+ */
+export const STANDARD: Array<string> = [];
+export const MEMORY_SAVER: Array<string> = ["--incremental-marking-hard-trigger=40", "--min-semi-space-size=1", "--max-semi-space-size=4"];
+export const LOW_GC_FREQUENCY: Array<string> = ["--incremental-marking-hard-trigger=80", "--min-semi-space-size=16", "--max-semi-space-size=16"];
+
+/**
  * @actor RNOH_APP
  *
  * Configuration options used to initialize and customize a React Native instance.
@@ -415,6 +422,11 @@ export type RNInstanceOptions = {
    * }
    */
   fontResourceByFontFamily?: Record<string, Resource | string>;
+  /**
+   * @default: [] or STANDARD
+   * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
+   */
+  jsvmInitOptions?: Array<string>;
   /**
    * @architecture: ArkTS
    * Enables text measurement using NDK (C++) interface.
@@ -508,6 +520,7 @@ export class RNInstanceImpl implements RNInstance {
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
     private _httpClient: HttpClient,
+    private jsvmInitOptions: Array<string>,
     backPressHandler?: () => void,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
@@ -640,6 +653,7 @@ export class RNInstanceImpl implements RNInstance {
       cppFeatureFlags,
       this.resourceManager,
       this.fontPathByFontFamily,
+      this.jsvmInitOptions,
     );
     stopTracing();
   }
