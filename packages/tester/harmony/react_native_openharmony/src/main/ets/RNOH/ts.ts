@@ -16,7 +16,7 @@ export { AnyThreadRNInstance, AnyThreadTurboModuleContext, RNOHCoreContext, RNOH
 export * from "./RNPackage"
 export * from "./TurboModule"
 export * from "./TurboModuleProvider"
-export { RNInstance, RNInstanceImpl, LifecycleState, RNInstanceOptions } from "./RNInstance"
+export { RNInstance, RNInstanceImpl, LifecycleState, RNInstanceOptions, STANDARD, MEMORY_SAVER, LOW_GC_FREQUENCY } from "./RNInstance"
 export * from "./JSBundleProvider"
 export * from "./SurfaceHandle"
 export * from "./ComponentManager"

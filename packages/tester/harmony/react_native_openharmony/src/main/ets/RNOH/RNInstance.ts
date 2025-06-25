@@ -357,6 +357,10 @@ export interface RNInstance {
   );
 }
 
+export const STANDARD: Array<string> = [];
+export const MEMORY_SAVER: Array<string> = ["--incremental-marking-hard-trigger=40", "--min-semi-space-size=1", "--max-semi-space-size=4"];
+export const LOW_GC_FREQUENCY: Array<string> = ["--incremental-marking-hard-trigger=80", "--min-semi-space-size=16", "--max-semi-space-size=16"];
+
 /**
  * @actor RNOH_APP
  *
@@ -446,6 +450,9 @@ export type RNInstanceOptions = {
    * @deprecated: Do not enable this option.
    */
   enableImageLoader?: boolean;
+  /**
+   */
+  jsvmInitOptions?: Array<string>;
 };
 
 /**
@@ -508,6 +515,7 @@ export class RNInstanceImpl implements RNInstance {
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
     private _httpClient: HttpClient,
+    private jsvmInitOptions: Array<string>,
     backPressHandler?: () => void,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
@@ -640,6 +648,7 @@ export class RNInstanceImpl implements RNInstance {
       cppFeatureFlags,
       this.resourceManager,
       this.fontPathByFontFamily,
+      this.jsvmInitOptions,
     );
     stopTracing();
   }
