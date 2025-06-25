@@ -285,12 +285,7 @@ Surface::LayoutContext ArkUISurface::getLayoutContext() {
 
 DisplayMetrics ArkUISurface::getDisplayMetrics() {
   m_threadGuard.assertThread();
-  DisplayMetrics result;
-
-  m_taskExecutor->runSyncTask(TaskThread::MAIN, [this, &result] {
-    result = m_displayMetricsManager->getDisplayMetrics();
-  });
-  return result;
+  return m_displayMetricsManager->getDisplayMetrics();
 }
 
 std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() {
