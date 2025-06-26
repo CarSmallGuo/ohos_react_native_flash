@@ -285,14 +285,18 @@ export struct RNSurface {
     (async () => {
       const stopTracing = this.logger.clone("aboutToDisappear").startTracing()
       this.cleanUpCallbacks.forEach(cb => cb())
+
+      // Always transition visible surfaces to suspended before destruction
+      if (surfaceHandle?.getDisplayMode() === DisplayMode.Visible) {
+        surfaceHandle.setDisplayMode(DisplayMode.Suspended);
+      }
+
       if (this.shouldStopSurface) {
         if (!surfaceHandle.isDestroyed()) {
           // It's possible for the ability to clean up before us. This is acceptable.
           await surfaceHandle.stop();
           surfaceHandle.destroy();
         }
-      } else if (surfaceHandle?.getDisplayMode() === DisplayMode.Visible) {
-        surfaceHandle.setDisplayMode(DisplayMode.Suspended);
       }
       this.surfaceHandle.detachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag())
       stopTracing()
