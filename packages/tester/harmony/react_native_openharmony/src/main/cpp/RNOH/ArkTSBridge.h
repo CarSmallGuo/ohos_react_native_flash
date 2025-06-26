@@ -45,7 +45,11 @@ class ArkTSBridge final : public DisplayMetricsManager,
 
   DisplayMetrics getDisplayMetrics() override;
 
-  const DisplayMetrics& getCachedDisplayMetrics() const override;
+  float getScaleRatioDpiX() const override;
+
+  float getScaleRatioDpiY() const override;
+
+  void setScaleRatioDpi(float scaleRatioDpiX, float scaleRatioDpiY);
 
   std::string getMetadata(std::string const& name);
 

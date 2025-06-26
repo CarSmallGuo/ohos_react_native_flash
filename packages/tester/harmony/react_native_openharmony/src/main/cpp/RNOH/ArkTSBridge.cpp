@@ -98,12 +98,30 @@ auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   auto methodImpl =
       m_arkJS.getObjectProperty(napiBridgeObject, "getDisplayMetrics");
   auto napiResult = m_arkJS.call<0>(methodImpl, {});
-  m_displayMetrics = displayMetricsFromNapiValue(m_arkJS.getEnv(), napiResult);
-  return m_displayMetrics;
+  DisplayMetrics displayMetrics =
+      displayMetricsFromNapiValue(m_arkJS.getEnv(), napiResult);
+  auto scaleRatioDpiX = displayMetrics.windowPhysicalPixels.scale /
+      displayMetrics.windowPhysicalPixels.xDpi;
+  auto scaleRatioDpiY = displayMetrics.windowPhysicalPixels.scale /
+      displayMetrics.windowPhysicalPixels.xDpi;
+  setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
+  return displayMetrics;
 }
 
-auto ArkTSBridge::getCachedDisplayMetrics() const -> const DisplayMetrics& {
-  return m_displayMetrics;
+auto ArkTSBridge::getScaleRatioDpiX() const -> float {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  return m_scaleRatioDpiX;
+}
+
+auto ArkTSBridge::getScaleRatioDpiY() const -> float {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  return m_scaleRatioDpiY;
+}
+
+void ArkTSBridge::setScaleRatioDpi(float scaleRatioDpiX, float scaleRatioDpiY) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_scaleRatioDpiX = scaleRatioDpiX;
+  m_scaleRatioDpiY = scaleRatioDpiY;
 }
 
 auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {

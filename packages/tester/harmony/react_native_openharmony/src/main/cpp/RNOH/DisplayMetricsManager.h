@@ -7,6 +7,7 @@
 
 #pragma once
 #include <memory>
+#include <mutex>
 
 namespace rnoh {
 struct PhysicalPixels {
@@ -30,9 +31,13 @@ class DisplayMetricsManager {
 
   virtual DisplayMetrics getDisplayMetrics() = 0;
 
-  virtual const DisplayMetrics& getCachedDisplayMetrics() const = 0;
+  virtual float getScaleRatioDpiX() const = 0;
+
+  virtual float getScaleRatioDpiY() const = 0;
 
  protected:
-  DisplayMetrics m_displayMetrics;
+  mutable std::mutex m_mutex;
+  float m_scaleRatioDpiX = 1.0f;
+  float m_scaleRatioDpiY = 1.0f;
 };
 } // namespace rnoh

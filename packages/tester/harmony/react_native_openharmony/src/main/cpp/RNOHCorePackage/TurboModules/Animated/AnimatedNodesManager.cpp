@@ -32,10 +32,12 @@ namespace rnoh {
 AnimatedNodesManager::AnimatedNodesManager(
     const std::function<void(int)>& scheduleUpdateFn,
     const std::function<void()>& scheduleStartFn,
-    const std::function<void()>& scheduleStopFn)
+    const std::function<void()>& scheduleStopFn,
+    DisplayMetricsManager::Shared displayMetricsManager)
     : m_scheduleUpdateFn(scheduleUpdateFn),
       m_scheduleStartFn(scheduleStartFn),
-      m_scheduleStopFn(scheduleStopFn) {}
+      m_scheduleStopFn(scheduleStopFn),
+      m_displayMetricsManager(displayMetricsManager) {}
 
 void AnimatedNodesManager::createNode(
     facebook::react::Tag tag,
@@ -198,35 +200,9 @@ void AnimatedNodesManager::setOffset(facebook::react::Tag tag, double offset) {
   maybeStartAnimations();
 }
 
-void AnimatedNodesManager::setOrUpdateScaleRatioDpi(
-    float xDpi,
-    float yDpi,
-    float scale) {
-  if (xDpi != m_xDpi) {
-    RNOH_ASSERT_MSG(xDpi != 0, "xDpi cannot be zero.");
-    m_scaleRatioDpiX = m_scale / xDpi;
-    m_xDpi = xDpi;
-  }
-
-  if (yDpi != m_yDpi) {
-    RNOH_ASSERT_MSG(yDpi != 0, "yDpi cannot be zero.");
-    m_scaleRatioDpiY = m_scale / yDpi;
-    m_yDpi = yDpi;
-  }
-
-  if (m_scale == scale) {
-    return;
-  }
-
-  RNOH_ASSERT_MSG(m_scale != 0, "m_scale cannot be zero.");
-  const float scaleRatio = scale / m_scale;
-  m_scaleRatioDpiX *= scaleRatio;
-  m_scaleRatioDpiY *= scaleRatio;
-  m_scale = scale;
-}
-
 float AnimatedNodesManager::getScaleRatioDpi(bool isAxisX) const {
-  return isAxisX ? m_scaleRatioDpiX : m_scaleRatioDpiY;
+  return isAxisX ? m_displayMetricsManager->getScaleRatioDpiX()
+                 : m_displayMetricsManager->getScaleRatioDpiY();
 }
 
 void AnimatedNodesManager::flattenOffset(facebook::react::Tag tag) {

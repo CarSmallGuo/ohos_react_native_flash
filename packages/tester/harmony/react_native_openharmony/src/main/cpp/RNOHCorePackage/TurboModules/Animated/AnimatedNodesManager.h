@@ -16,6 +16,7 @@
 #include "Drivers/AnimationDriver.h"
 #include "Drivers/EventAnimationDriver.h"
 #include "Nodes/AnimatedNode.h"
+#include "RNOH/DisplayMetricsManager.h"
 
 namespace rnoh {
 using PropUpdate = std::pair<facebook::react::Tag, folly::dynamic>;
@@ -33,7 +34,8 @@ class AnimatedNodesManager {
   AnimatedNodesManager(
       const std::function<void(int)>& scheduleUpdateFn,
       const std::function<void()>& scheduleStartFn,
-      const std::function<void()>& scheduleStopFn);
+      const std::function<void()>& scheduleStopFn,
+      DisplayMetricsManager::Shared displayMetricsManager);
 
   void createNode(facebook::react::Tag tag, folly::dynamic const& config);
   void dropNode(facebook::react::Tag tag);
@@ -70,8 +72,6 @@ class AnimatedNodesManager {
   void setOffset(facebook::react::Tag tag, double offset);
   void flattenOffset(facebook::react::Tag tag);
   void extractOffset(facebook::react::Tag tag);
-
-  void setOrUpdateScaleRatioDpi(float xDpi, float yDpi, float scale);
   float getScaleRatioDpi(bool isAxisX) const;
 
   folly::dynamic getNodeOutput(facebook::react::Tag tag);
@@ -112,11 +112,7 @@ class AnimatedNodesManager {
   std::vector<std::unique_ptr<EventAnimationDriver>> m_eventDrivers;
   std::unordered_set<facebook::react::Tag> m_nodeTagsToUpdate;
   bool m_isRunningAnimations = false;
-  float m_scaleRatioDpiX = 1.0f;
-  float m_scaleRatioDpiY = 1.0f;
-  float m_scale = 1.0f;
-  float m_xDpi = 0.0f;
-  float m_yDpi = 0.0f;
+  DisplayMetricsManager::Shared m_displayMetricsManager;
 };
 
 } // namespace rnoh

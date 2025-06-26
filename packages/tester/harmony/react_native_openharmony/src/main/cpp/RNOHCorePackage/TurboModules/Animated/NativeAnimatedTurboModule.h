@@ -21,8 +21,7 @@ namespace rnoh {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
-      public std::enable_shared_from_this<NativeAnimatedTurboModule>,
-      public ArkTSMessageHub::Observer {
+      public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
@@ -155,9 +154,6 @@ class NativeAnimatedTurboModule
       facebook::jsi::Runtime& runtime);
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
-
- protected:
-  void onMessageReceived(ArkTSMessage const& message) override;
 
  private:
   std::unique_lock<std::mutex> acquireLock() {

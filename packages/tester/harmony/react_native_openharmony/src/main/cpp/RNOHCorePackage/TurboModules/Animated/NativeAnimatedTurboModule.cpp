@@ -469,7 +469,6 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
     const ArkTSTurboModule::Context ctx,
     const std::string name)
     : rnoh::ArkTSTurboModule(ctx, name),
-      ArkTSMessageHub::Observer(this->m_ctx.arkTSMessageHub),
       m_nativeDisplaySoloist(
           OH_DisplaySoloist_Create(false),
           &OH_DisplaySoloist_Destroy),
@@ -479,7 +478,8 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
             this->setDisplaySoloistFrameRate(frameRate);
           },
           [this]() { this->startDisplaySoloist(); },
-          [this]() { this->stopDisplaySoloist(); }) {
+          [this]() { this->stopDisplaySoloist(); },
+          m_ctx.displayMetricsManager) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
       {"finishOperationBatch", {0, rnoh::finishOperationBatch}},
@@ -507,34 +507,12 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::stopListeningToAnimatedNodeValue}},
       {"queueAndExecuteBatchedOperations",
        {1, rnoh::queueAndExecuteBatchedOperations}}};
-
-  auto displayMetrics = m_ctx.displayMetricsManager->getCachedDisplayMetrics()
-                            .windowPhysicalPixels;
-  this->m_animatedNodesManager.setOrUpdateScaleRatioDpi(
-      displayMetrics.xDpi, displayMetrics.yDpi, displayMetrics.scale);
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   stopDisplaySoloist();
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
-  }
-}
-
-void NativeAnimatedTurboModule::onMessageReceived(const ArkTSMessage& message) {
-  if (message.name == "CONFIGURATION_UPDATE") {
-    if (message.payload.isNull()) {
-      return;
-    }
-    folly::dynamic windowPhysicalPixels =
-        message.payload["windowPhysicalPixels"];
-    if (windowPhysicalPixels.isNull()) {
-      return;
-    }
-    float scale = windowPhysicalPixels["scale"].asDouble();
-    float xDpi = windowPhysicalPixels["xDpi"].asDouble();
-    float yDpi = windowPhysicalPixels["yDpi"].asDouble();
-    m_animatedNodesManager.setOrUpdateScaleRatioDpi(xDpi, yDpi, scale);
   }
 }
 
