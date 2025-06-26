@@ -6,7 +6,7 @@
  */
 
 import font from '@ohos.font';
-import type { RNInstance, RNInstanceOptions } from './RNInstance';
+import { RNInstance, RNInstanceOptions } from './RNInstance';
 import { RNInstanceImpl } from './RNInstance';
 import type { NapiBridge } from './NapiBridge';
 import type { UITurboModuleContext } from './TurboModule'
@@ -113,6 +113,7 @@ export class RNInstanceRegistry {
       fontPathByFontFamily,
       options?.httpClient ?? this.defaultHttpClient,
       options.backPressHandler,
+      options.jsvmInitOptions,
     );
     const packages = options.createRNPackages({})
     packages.unshift(new RNOHCorePackage({}));
