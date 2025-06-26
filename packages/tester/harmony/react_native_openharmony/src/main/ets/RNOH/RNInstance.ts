@@ -18,6 +18,7 @@ import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
 import type { UITurboModuleContext } from './RNOHContext'
 import type { JSBundleProvider } from './JSBundleProvider'
 import { JSBundleProviderError } from './JSBundleProvider'
+import { DisplayMode } from './CppBridgeUtils'
 import type { Tag } from './DescriptorBase'
 import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboModuleFactory } from './RNPackage'
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
@@ -32,7 +33,6 @@ import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
-
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
 
@@ -355,6 +355,21 @@ export interface RNInstance {
     rootTouchTargetTag: number,
     touchEvent: TouchEvent,
   );
+
+  /**
+   * @internal
+   * Called by SurfaceHandle when its DisplayMode changes.
+   * This method is used to track the number of visible surfaces and trigger
+   * the callback when all surfaces are not visible.
+   * @param surfaceTag - The tag of the surface that changed
+   * @param oldDisplayMode - The previous DisplayMode
+   * @param newDisplayMode - The new DisplayMode
+   */
+  onSurfaceDisplayModeChanged(
+    surfaceTag: Tag,
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void;
 }
 
 /**
@@ -485,7 +500,7 @@ export class RNInstanceImpl implements RNInstance {
   private defaultProps: Record<string, any>;
   private packages: RNPackage[] = [];
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
-
+  private visibleSurfaceCount = 0;
 
   constructor(
     private envId: number,
@@ -1168,9 +1183,39 @@ export class RNInstanceImpl implements RNInstance {
   private registerRNOHMarker() {
     this.cppEventEmitter.subscribe("logRNOHMarker",
       (payload: RNOHMarkerEventPayload): void =>
-        RNOHMarker.notifyListeners(payload.markerId, payload.tag,
-          payload.timestamp
-        )
-    )
+        RNOHMarker.notifyListeners(
+          payload.markerId,
+          payload.tag,
+          payload.timestamp,
+        ),
+    );
+  }
+
+  public onSurfaceDisplayModeChanged(
+    surfaceTag: Tag,
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void {
+    if (
+      oldDisplayMode === DisplayMode.Visible &&
+      newDisplayMode !== DisplayMode.Visible
+    ) {
+      this.visibleSurfaceCount--;
+      if (
+        this.visibleSurfaceCount === 0 &&
+        this.surfaceHandleByAppKey.size > 0
+      ) {
+        this.onAllSurfacesNotVisible();
+      }
+    } else if (
+      oldDisplayMode !== DisplayMode.Visible &&
+      newDisplayMode === DisplayMode.Visible
+    ) {
+      this.visibleSurfaceCount++;
+    }
+  }
+
+  private onAllSurfacesNotVisible(): void {
+    this.logger.info('All surfaces are now not visible (suspended or hidden)');
   }
 }
