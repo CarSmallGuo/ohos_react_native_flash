@@ -532,27 +532,45 @@ int32_t TextInputComponentInstance::countUtf8Characters(
   for (size_t i = 0; i < content.size();) {
     const uint8_t leadByte = static_cast<uint8_t>(content[i]);
     size_t charBytes = SINGLE_BYTE_CHAR; // Default to 1 byte
-
+    uint32_t codePoint = 0;
+    
     if ((leadByte & ONE_BYTE_MASK) == ONE_BYTE_FLAG) {
       charBytes = SINGLE_BYTE_CHAR;
+      codePoint = leadByte;
     } else if ((leadByte & TWO_BYTE_MASK) == TWO_BYTE_FLAG) {
       charBytes = DOUBLE_BYTE_CHAR;
+      if (i + 1 < content.size()) {
+        codePoint = ((leadByte & 0x1F) << 6) | (content[i + 1] & 0x3F);
+      }
     } else if ((leadByte & THREE_BYTE_MASK) == THREE_BYTE_FLAG) {
       charBytes = TRIPLE_BYTE_CHAR;
+      if (i + 2 < content.size()) {
+        codePoint = ((leadByte & 0x0F) << 12) |
+                    ((content[i + 1] & 0x3F) << 6) |
+                    (content[i + 2] & 0x3F);
+      }
     } else if ((leadByte & FOUR_BYTE_MASK) == FOUR_BYTE_FLAG) {
       charBytes = QUAD_BYTE_CHAR;
-    } else {
-      ++length;
-      continue;
+      if (i + 3 < content.size()) {
+        codePoint = ((leadByte & 0x07) << 18) |
+                    ((content[i + 1] & 0x3F) << 12) |
+                    ((content[i + 2] & 0x3F) << 6) |
+                    (content[i + 3] & 0x3F);
+      }
     }
 
+    if (codePoint <= 0xFFFF) {
+      length += 1;
+    } else {
+      length += 2;
+    }
+    
     // Verify we have enough bytes remaining
     if (i + charBytes > content.size()) {
       charBytes = content.size() - i;
     }
 
     i += charBytes;
-    ++length;
   }
 
   return length;
