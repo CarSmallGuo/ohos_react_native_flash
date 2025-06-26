@@ -251,8 +251,18 @@ export class SurfaceHandle {
     if (this.destroyed) {
       throw new Error("setDisplayMode called on a destroyed surface");
     }
+    if (this.displayMode === displayMode) {
+      return;
+    }
+    const oldDisplayMode = this.displayMode;
     this.displayMode = displayMode;
-    this.napiBridge.setSurfaceDisplayMode(this.rnInstance.getId(), this.tag, displayMode);
+    this.napiBridge.setSurfaceDisplayMode(
+      this.rnInstance.getId(),
+      this.tag,
+      displayMode,
+    );
+
+    this.rnInstance.onSurfaceDisplayModeChanged(this.tag, oldDisplayMode, displayMode);
   }
 
   /**

@@ -192,6 +192,16 @@ export struct RNSurface {
    * (e.g., `Suspended` or `Visible`) when navigating to or from this surface.
    */
   private navigationId: string | undefined;
+
+  navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
+    const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
+    if (info.from != "navBar" && ((info.from) as NavDestinationInfo).navDestinationId == navDestinationId) {
+      this.surfaceHandle.setDisplayMode(DisplayMode.Suspended);
+    }      
+    if (info.to != "navBar" && ((info.to) as NavDestinationInfo).navDestinationId == navDestinationId) {
+       this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
+    }
+  }
  
   /**
    * Registers a callback to monitor navigation events for this surface. 
@@ -210,17 +220,7 @@ export struct RNSurface {
     if (this.navigationId == undefined) {
       return;
     }
-    const navDestinationSwitchInfoCallback = (info: uiObserver.NavDestinationSwitchInfo) => {
-      const navDestinationId = this.queryNavDestinationInfo()?.navDestinationId;
-      if (info.from != "navBar" && ((info.from) as NavDestinationInfo).navDestinationId == navDestinationId) {
-        this.surfaceHandle.setDisplayMode(DisplayMode.Suspended);
-      }
-      if (info.to != "navBar" && ((info.to) as NavDestinationInfo).navDestinationId == navDestinationId) {
-        this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
-      }
-    }
-    uiObserver.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId},
-      navDestinationSwitchInfoCallback);
+    uiObserver.on('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, this.navDestinationSwitchInfoCallback);
   }
 
   /**
@@ -229,6 +229,7 @@ export struct RNSurface {
    */
   aboutToAppear() {
     this.logger = this.ctx.logger.clone("RNSurface")
+    this.registerNavDestinationCallback();
     if (!(this.ctx instanceof RNComponentContext)) {
       this.ctx.reportRNOHError(new RNOHError({
         whatHappened: "RNSurface received RNOHContext instead of RNComponentContext. Custom RN components won't be visible.",
@@ -276,7 +277,7 @@ export struct RNSurface {
   aboutToDisappear() {
     const surfaceHandle = this.surfaceHandle;
      if (this.navigationId != undefined) {
-      uiObserver.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, null);
+      uiObserver.off('navDestinationSwitch', this.getUIContext(), {navigationId: this.navigationId}, this.navDestinationSwitchInfoCallback);
     }
     if (this.timerId) {
       clearTimeout(this.timerId);
@@ -285,14 +286,18 @@ export struct RNSurface {
     (async () => {
       const stopTracing = this.logger.clone("aboutToDisappear").startTracing()
       this.cleanUpCallbacks.forEach(cb => cb())
+
+      // Always transition visible surfaces to suspended before destruction
+      if (surfaceHandle?.getDisplayMode() === DisplayMode.Visible) {
+        surfaceHandle.setDisplayMode(DisplayMode.Suspended);
+      }
+
       if (this.shouldStopSurface) {
         if (!surfaceHandle.isDestroyed()) {
           // It's possible for the ability to clean up before us. This is acceptable.
           await surfaceHandle.stop();
           surfaceHandle.destroy();
         }
-      } else if (surfaceHandle?.getDisplayMode() === DisplayMode.Visible) {
-        surfaceHandle.setDisplayMode(DisplayMode.Suspended);
       }
       this.surfaceHandle.detachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag())
       stopTracing()
