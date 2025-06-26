@@ -18,6 +18,7 @@ import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
 import type { UITurboModuleContext } from './RNOHContext'
 import type { JSBundleProvider } from './JSBundleProvider'
 import { JSBundleProviderError } from './JSBundleProvider'
+import { DisplayMode } from './CppBridgeUtils'
 import type { Tag } from './DescriptorBase'
 import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboModuleFactory } from './RNPackage'
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
@@ -510,7 +511,7 @@ export class RNInstanceImpl implements RNInstance {
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
 
-
+  
   constructor(
     private envId: number,
     private isDebugModeEnabled: boolean,
@@ -1200,9 +1201,46 @@ export class RNInstanceImpl implements RNInstance {
   private registerRNOHMarker() {
     this.cppEventEmitter.subscribe("logRNOHMarker",
       (payload: RNOHMarkerEventPayload): void =>
-        RNOHMarker.notifyListeners(payload.markerId, payload.tag,
-          payload.timestamp
-        )
-    )
+        RNOHMarker.notifyListeners(
+          payload.markerId,
+          payload.tag,
+          payload.timestamp,
+        ),
+    );
+  }
+
+  /**
+   * @internal
+   * Called by SurfaceHandle when its DisplayMode changes.
+   * This method is used to track the number of visible surfaces and trigger
+   * the callback when all surfaces are not visible.
+   */
+  public onSurfaceDisplayModeChanged(
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void {
+    if (this.surfaceHandleByAppKey.size === 0) {
+      return;
+    }
+
+    const wasVisible = oldDisplayMode === DisplayMode.Visible;
+    const isVisible = newDisplayMode === DisplayMode.Visible;
+    if (wasVisible === isVisible) {
+      return; 
+    }
+
+    let visibleCount = 0;
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
+      if (surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
+        visibleCount++;
+      }
+    }
+
+
+    if (visibleCount === 0 && wasVisible && !isVisible) {
+      this.onBackground();
+    } else if (visibleCount === 1 && !wasVisible && isVisible) {
+      this.onForeground();
+    }
   }
 }
