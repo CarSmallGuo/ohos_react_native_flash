@@ -150,7 +150,6 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
       return;
     }
     target->onNodeEvent(eventType, event);
-
   } catch (std::exception& e) {
     LOG(ERROR) << e.what();
   }
