@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.72.76
+- chore: updated to version 5.1.1.600(0.72.75),([ddec887b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ddec887b42208ed5d88ba6cc4ccd66e0f8030a4a))
+
 ## 0.72.75
 - fix：the uncaught exception of the getWindowDensityInfo interface call,([019dcf28](https://gitcode.com/openharmony-sig/ohos_react_native/commit/019dcf286a821514cfc87ff94aaa27cd9e7da72a))
 - chore: update to version 6.0.0.303(0.72.74),([9bc03448](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9bc03448641a9ba9f0ed8a47a74edc78bca2cc18))
