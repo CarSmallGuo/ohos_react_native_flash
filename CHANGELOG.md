@@ -1,6 +1,10 @@
 # Changelog
 
 ## 6.0.0.401
+- feat：Support Native Animation LTPO,([1350262e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1350262e4cff41bb8c52a4af8b270ebedd1b8665))
+- feat: add command handling to ArkTS and C++ component generators.,([b950a978](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b950a978e0219320a935a3e705c4177f2d0fd3e4))
+- feat: JSVM Init Options,([6dbb7840](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6dbb784092b40f8d2940e4ff18becdfb106777a7))
+- Co-authored-by: bo5655<1332343281@qq.com>,([1781384e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1781384e545c44abe0f75f08fb47528c4aef21ad))
 - Co-authored-by: jarayard<694161290@qq.com>,([ed1c006b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ed1c006bccef99c670db576e6c4411fafdabe520))
 - chore: updated to version 5.1.1.600(0.72.75),([ddec887b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ddec887b42208ed5d88ba6cc4ccd66e0f8030a4a))
 
