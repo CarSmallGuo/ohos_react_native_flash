@@ -1,6 +1,8 @@
 # Changelog
 
 ## Internal: v0.77.11
+- Fix: TextInput::onKeyPress doesn't get triggered when backspace is pressed in an empty TextInput,([61066d4f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/61066d4f6d39824ff24b66a16f029ea0a68ac245))
+- optimize copy to move or reference,([5e9bf065](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5e9bf0653f883bf9a6c12a726ef81ab68c6c4c9c))
 - feat: add command handling to ArkTS and C++ component generators.,([dd023ebc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dd023ebc4cac0c02077d21c5c0c50a581c2990f3))
 - feat: Support Native Animation LTPO feature,([d4cf3562](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d4cf3562fa24faf955436acb841cafe316306b2a))
 - feat: JSVM Init Options,([6a642065](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6a6420650bbfcf2c5a2c76e191293d980625a4b1))
