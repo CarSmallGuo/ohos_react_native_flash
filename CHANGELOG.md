@@ -1,6 +1,7 @@
 # Changelog
 
 ## Internal: v0.77.11
+- fix: debugger disconnecting after reload,([e9093633](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e9093633706a1354e48805b08841787f1367f4dc))
 - Fix: TextInput::onKeyPress doesn't get triggered when backspace is pressed in an empty TextInput,([61066d4f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/61066d4f6d39824ff24b66a16f029ea0a68ac245))
 - optimize copy to move or reference,([5e9bf065](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5e9bf0653f883bf9a6c12a726ef81ab68c6c4c9c))
 - feat: add command handling to ArkTS and C++ component generators.,([dd023ebc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dd023ebc4cac0c02077d21c5c0c50a581c2990f3))
