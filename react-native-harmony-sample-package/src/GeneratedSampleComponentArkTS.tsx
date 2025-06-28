@@ -9,8 +9,9 @@ import React from 'react';
 import GeneratedSampleNativeComponent, {
   OutgoingData,
   IncomingData,
+  Commands,
 } from './specs/v1/GeneratedSampleNativeComponent';
-import { UIManager, findNodeHandle, processColor } from 'react-native';
+import { processColor } from 'react-native';
 
 export type GeneratedSampleComponentArkTSRef = {
   emitNativeEvent: (eventType: 'directEvent' | 'bubblingEvent') => void;
@@ -41,11 +42,7 @@ export const GeneratedSampleComponentArkTS = React.forwardRef<
       () => ({
         emitNativeEvent(eventType) {
           if (nativeRef?.current) {
-            UIManager.dispatchViewManagerCommand(
-              findNodeHandle(nativeRef.current),
-              'emitNativeEvent',
-              [eventType, false]
-            );
+            Commands.emitNativeEvent(nativeRef.current, eventType)
           }
         },
       }),
