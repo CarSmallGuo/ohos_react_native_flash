@@ -72,7 +72,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     napi_value jsResourceManager,
     bool shouldEnableDebugger,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
-    std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider) {
+    std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget) {
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_START, id);
 
@@ -135,15 +136,15 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       turboModuleFactoryDelegates.push_back(
           std::move(turboModuleFactoryDelegate));
     }
-    for (auto componentDescriptorProvider :
+    for (const auto& componentDescriptorProvider :
          package->createComponentDescriptorProviders()) {
       componentDescriptorProviderRegistry->add(componentDescriptorProvider);
     }
-    for (auto [name, componentJSIBinder] :
+    for (const auto& [name, componentJSIBinder] :
          package->createComponentJSIBinderByName()) {
       componentJSIBinderByName.insert({name, componentJSIBinder});
     };
-    for (auto [name, componentNapiBinder] :
+    for (const auto& [name, componentNapiBinder] :
          package->createComponentNapiBinderByName()) {
       componentNapiBinderByName.insert({name, componentNapiBinder});
     };
@@ -188,7 +189,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       featureFlagRegistry,
       taskExecutor,
       std::move(turboModuleFactoryDelegates),
-      arkTSMessageHub);
+      arkTSMessageHub,
+      arkTSBridge);
   auto mutationsToNapiConverter = std::make_shared<MutationsToNapiConverter>(
       std::move(componentNapiBinderByName));
   auto mountingManager = std::make_shared<MountingManagerArkTS>(
@@ -271,7 +273,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(fontRegistry),
       std::move(markerListener),
       std::move(componentJSIBinderByName),
-      std::move(jsEngineProvider));
+      std::move(jsEngineProvider),
+      std::move(inspectorHostTarget));
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver =
       std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance);

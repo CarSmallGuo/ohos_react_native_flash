@@ -36,7 +36,7 @@ int32_t NativeNodeApi::SetAttribute(
         return NativeNodeApi::getInstance()->setAttribute(node, attribute, item);
     } else {
         auto uiContext = OH_ArkUI_GetContextByNode(node);
-        if (!uiContext) {
+        if (!UIContextHandle::GetUIContext()) {
             LOG(ERROR) << "SetAttribute failed: uiContext not found for node";
             return ARKUI_ERROR_CODE_INTERNAL_ERROR_INNER;
         }
@@ -62,7 +62,7 @@ int32_t NativeNodeApi::SetAttribute(
             }
             delete data;
         };
-        int32_t result = OH_ArkUI_RunTaskInScope(uiContext, taskData, callback);
+        int32_t result = OH_ArkUI_RunTaskInScope(UIContextHandle::GetUIContext(), taskData, callback);
         if (result != ARKUI_ERROR_CODE_NO_ERROR) {
             delete taskData;
             LOG(ERROR) << "ResetAttribute failed to run task in scope";
@@ -78,8 +78,7 @@ int32_t NativeNodeApi::ResetAttribute(
     if (sdkApiVersion < SDK_API_20) {
         return NativeNodeApi::getInstance()->resetAttribute(node, attribute);
     } else {
-        auto uiContext = OH_ArkUI_GetContextByNode(node);
-        if (!uiContext) {
+        if (!UIContextHandle::GetUIContext()) {
             LOG(ERROR) << "ResetAttribute failed: uiContext not found for node";
             return ARKUI_ERROR_CODE_INTERNAL_ERROR_INNER;
         }
@@ -101,7 +100,7 @@ int32_t NativeNodeApi::ResetAttribute(
             }
             delete data;
         };
-        int32_t result = OH_ArkUI_RunTaskInScope(uiContext, taskData, callback);
+        int32_t result = OH_ArkUI_RunTaskInScope(UIContextHandle::GetUIContext(), taskData, callback);
         if (result != ARKUI_ERROR_CODE_NO_ERROR) {
             delete taskData;
             LOG(ERROR) << "ResetAttribute failed to run task in scope";

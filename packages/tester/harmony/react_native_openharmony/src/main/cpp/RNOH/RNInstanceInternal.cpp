@@ -123,11 +123,6 @@ bool RNInstanceInternal::s_hasInitializedFeatureFlags = false;
  */
 void RNInstanceInternal::initialize() {
   DLOG(INFO) << "RNInstanceInternal::initialize";
-  if (!RNInstanceInternal::s_hasInitializedFeatureFlags) {
-    facebook::react::ReactNativeFeatureFlags::override(
-        std::make_unique<RNFeatureFlags>());
-    RNInstanceInternal::s_hasInitializedFeatureFlags = true;
-  }
 
   // create a new event dispatcher every time RN is initialized
   m_eventDispatcher = std::make_shared<EventDispatcher>();
@@ -140,7 +135,7 @@ void RNInstanceInternal::initialize() {
         });
         std::ostringstream msg;
         msg << error.message;
-        for (auto stackFrame : error.stack) {
+        for (const auto& stackFrame : error.stack) {
           msg << "\n"
               << stackFrame.file.value_or("UNKNOWN_FILE") << " "
               << stackFrame.lineNumber.value_or(-1) << " ("
@@ -150,32 +145,6 @@ void RNInstanceInternal::initialize() {
       };
 
   auto jsRuntime = m_jsEngineProvider->createJSRuntime(m_jsQueue);
-
-  // start the inspector
-  auto& inspectorFlags = jsinspector_modern::InspectorFlags::getInstance();
-  if (inspectorFlags.getFuseboxEnabled() && !m_inspectorPageId.has_value() &&
-      m_shouldEnableDebugger) {
-    m_inspectorHostTarget = react::jsinspector_modern::HostTarget::create(
-        *m_inspectorHostDelegate, [taskExecutor = m_taskExecutor](auto fn) {
-          taskExecutor->runTask(TaskThread::MAIN, std::move(fn));
-        });
-    m_inspectorPageId =
-        react::jsinspector_modern::getInspectorInstance().addPage(
-            "React Native Bridgeless (Experimental)",
-            "",
-            [weakSelf = weak_from_this()](auto remote)
-                -> std::unique_ptr<
-                    react::jsinspector_modern::ILocalConnection> {
-              auto self = std::dynamic_pointer_cast<RNInstanceInternal>(
-                  weakSelf.lock());
-              if (!self) {
-                return nullptr;
-              }
-              return self->m_inspectorHostTarget->connect(std::move(remote));
-            },
-            {.nativePageReloads = true, .prefersFuseboxFrontend = true});
-  }
-
   auto timerRegistry = std::make_unique<HarmonyTimerRegistry>(m_taskExecutor);
   auto rawTimerRegistry = timerRegistry.get();
   auto timerManager =
@@ -186,7 +155,7 @@ void RNInstanceInternal::initialize() {
       m_jsQueue,
       timerManager,
       onJSError,
-      m_inspectorHostTarget.get());
+      m_inspectorHostTarget->getHostTarget().get());
   m_reactInstance->initializeRuntime(
       {},
       // runtime installer, which is run when the runtime
@@ -412,6 +381,18 @@ void RNInstanceInternal::onMemoryLevel(size_t memoryLevel) {
   }
 }
 
+PhysicalPixels parsePhysicalPixels(const folly::dynamic& payload) {
+  PhysicalPixels physicalPixels{};
+  physicalPixels.width = payload["width"].asDouble();
+  physicalPixels.height = payload["height"].asDouble();
+  physicalPixels.scale = payload["scale"].asDouble();
+  physicalPixels.fontScale = payload["fontScale"].asDouble();
+  physicalPixels.densityDpi = payload["densityDpi"].asDouble();
+  physicalPixels.xDpi = payload["xDpi"].asDouble();
+  physicalPixels.yDpi = payload["yDpi"].asDouble();
+  return physicalPixels;
+}
+
 /**
  * @brief It is called when the screen size changes, and it is mainly used to
  * handle fonts.
@@ -421,12 +402,14 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   if (payload.isNull()) {
     return;
   }
-  auto screenPhysicalPixels = payload["screenPhysicalPixels"];
-  if (screenPhysicalPixels.isNull()) {
+
+  if (!payload.count("windowPhysicalPixels") ||
+      !payload.count("screenPhysicalPixels")) {
     return;
   }
-  auto scale = screenPhysicalPixels["scale"];
-  auto fontScale = screenPhysicalPixels["fontScale"];
+  const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
+  const auto& scale = screenPhysicalPixels["scale"];
+  const auto& fontScale = screenPhysicalPixels["fontScale"];
   if (!scale.isDouble() || !fontScale.isDouble()) {
     return;
   }
@@ -437,6 +420,13 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
   textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
+
+  auto windowPhysicalPixels =
+      parsePhysicalPixels(payload["windowPhysicalPixels"]);
+  auto scaleRatioDpiX = windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
+  auto scaleRatioDpiY = windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
+
+  m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
 }
 
 void RNInstanceInternal::addArkTSMessageHandler(
@@ -466,11 +456,6 @@ void RNInstanceInternal::handleArkTSMessage(
   facebook::react::SystraceSection s("RNInstanceInternal::handleArkTSMessage");
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
-  }
-  if (m_shouldEnableDebugger && name == "RNOH::RESUME_DEBUGGER" &&
-      m_inspectorHostTarget) {
-    m_inspectorHostTarget->sendCommand(
-        jsinspector_modern::HostCommand::DebuggerResume);
   }
 
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {
@@ -608,7 +593,8 @@ RNInstanceInternal::RNInstanceInternal(
     bool shouldEnableDebugger,
     ArkTSBridge::Shared arkTSBridge,
     FontRegistry::Shared fontRegistry,
-    std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider)
+    std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
     : m_id(id),
       m_taskExecutor(std::move(taskExecutor)),
       m_contextContainer(std::move(contextContainer)),
@@ -630,7 +616,8 @@ RNInstanceInternal::RNInstanceInternal(
           std::move(componentInstancePreallocationRequestQueue)),
       m_inspectorHostDelegate(
           std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel)),
-      m_jsEngineProvider(std::move(jsEngineProvider)) {
+      m_jsEngineProvider(std::move(jsEngineProvider)),
+      m_inspectorHostTarget(std::move(inspectorHostTarget)) {
   m_fontRegistry = std::move(fontRegistry);
 }
 
@@ -638,11 +625,7 @@ RNInstanceInternal::RNInstanceInternal(
  * @brief The destructor of RNInstanceInternal.
  */
 RNInstanceInternal::~RNInstanceInternal() noexcept {
-  if (m_inspectorPageId.has_value()) {
-    react::jsinspector_modern::getInspectorInstance().removePage(
-        m_inspectorPageId.value());
-    m_inspectorPageId.reset();
-  }
+  m_reactInstance->unregisterFromInspector();
 };
 
 } // namespace rnoh

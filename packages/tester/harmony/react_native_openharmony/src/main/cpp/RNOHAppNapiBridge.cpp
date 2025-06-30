@@ -8,6 +8,7 @@
 #include <cxxreact/JSExecutor.h>
 #include <js_native_api.h>
 #include <js_native_api_types.h>
+#include <jsinspector-modern/InspectorFlags.h>
 #include <array>
 #include <memory>
 #include <mutex>
@@ -18,10 +19,13 @@
 #include "RNOH/ArkJS.h"
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/Inspector.h"
+#include "RNOH/InspectorHostTarget.h"
 #include "RNOH/JSEngineProvider.h"
+#include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
 #include "RNOH/RNInstanceInternal.h"
@@ -29,6 +33,7 @@
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
 #include "RNOH/TaskExecutor/ThreadTaskRunner.h"
 #include "RNOH/UITicker.h"
+#include "RNOH/arkui/UIContextHandle.h"
 
 #ifndef USE_HERMES
 #define USE_HERMES 1
@@ -62,20 +67,6 @@ auto extractOrDefault(Map& map, K&& key, V&& defaultValue)
   return std::forward<V>(defaultValue);
 }
 
-std::shared_ptr<facebook::react::JSRuntimeFactory> createJSRuntimeFactory() {
-  auto reactConfig =
-      std::make_shared<facebook::react::EmptyReactNativeConfig>();
-#if USE_HERMES
-  DLOG(INFO) << "Using HermesInstance";
-  return std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>(
-      std::move(reactConfig));
-#else
-  DLOG(INFO) << "Using JSVMInstance";
-  return std::make_shared<JSEngineProvider<jsvm::JSVMInstance>>(
-      std::move(reactConfig));
-#endif
-}
-
 std::mutex RN_INSTANCE_BY_ID_MTX;
 std::unordered_map<size_t, std::shared_ptr<RNInstanceInternal>>
     RN_INSTANCE_BY_ID;
@@ -88,6 +79,9 @@ std::shared_ptr<RNInstanceInternal> maybeGetInstanceById(size_t instanceId) {
   }
   return it->second;
 }
+
+std::unordered_map<size_t, std::shared_ptr<InspectorHostTarget>>
+    INSPECTOR_HOST_TARGET_BY_INSTANCE_ID;
 
 std::unordered_map<int, ArkTSBridge::Shared> ARK_TS_BRIDGE_BY_ENV_ID;
 
@@ -147,15 +141,20 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
 #ifdef REACT_NATIVE_DEBUG
     isDebugModeEnabled = true;
 #endif
+#if USE_HERMES
+    auto jsEngineName = "hermes";
+#else
     auto jsEngineName = "jsvm";
-#ifdef USE_HERMES
-    jsEngineName = "hermes";
 #endif
     auto arkTSBridgeHandler = arkJS.createNapiRef(args[1]);
     ARK_TS_BRIDGE_BY_ENV_ID.emplace(
         nextEnvId,
         std::make_shared<ArkTSBridge>(
             env, std::move(arkTSBridgeHandler), isDebugModeEnabled));
+
+    facebook::react::ReactNativeFeatureFlags::override(
+        std::make_unique<RNFeatureFlags>());
+
     return arkJS.createObjectBuilder()
         .addProperty("isDebugModeEnabled", isDebugModeEnabled)
         .addProperty("jsEngineName", jsEngineName)
@@ -204,6 +203,72 @@ static napi_value getNextRNInstanceId(
   });
 }
 
+static napi_value createInspectorHostTarget(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto& inspectorFlags =
+        facebook::react::jsinspector_modern::InspectorFlags::getInstance();
+    if (!inspectorFlags.getFuseboxEnabled()) {
+      return arkJS.getNull();
+    }
+
+    auto args = arkJS.getCallbackArgs(info, 2);
+    auto inspectorTaskRunner =
+        std::make_shared<NapiTaskRunner>("RNOH_INSPECTOR", env);
+
+    auto rnInstanceId = arkJS.getInteger(args[0]);
+    auto eventDispatcherRef = arkJS.createNapiRef(args[1]);
+    auto arkTSChannel = std::make_shared<ArkTSChannel>(
+        inspectorTaskRunner, ArkJS(env), eventDispatcherRef);
+    auto inspectorHostTarget = std::make_shared<InspectorHostTarget>(
+        arkTSChannel, inspectorTaskRunner);
+
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(rnInstanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      LOG(ERROR) << "InspectorHostTarget for RNInstance with id "
+                 << std::to_string(rnInstanceId) << " has been already created";
+      return arkJS.getNull();
+    }
+    INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.emplace(
+        rnInstanceId, inspectorHostTarget);
+    return arkJS.getNull();
+  });
+}
+
+static napi_value releaseInspectorHostTarget(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto rnInstanceId = arkJS.getInteger(args[0]);
+
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(rnInstanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.erase(rnInstanceId);
+    }
+
+    return arkJS.getNull();
+  });
+}
+
+static napi_value resumeDebugger(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto instanceId = arkJS.getInteger(args[0]);
+
+    if (INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.find(instanceId) !=
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.end()) {
+      auto inspector = INSPECTOR_HOST_TARGET_BY_INSTANCE_ID.at(instanceId);
+      inspector->resumeDebugger();
+    }
+    return arkJS.getNull();
+  });
+}
+
 static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -217,7 +282,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     auto eventDispatcherRef = arkJS.createNapiRef(args[4]);
     auto shouldEnableDebugger = arkJS.getBoolean(args[5]);
     auto featureFlagRegistry = std::make_shared<FeatureFlagRegistry>();
-    for (auto featureFlagNameAndStatus : arkJS.getObjectProperties(args[6])) {
+    for (const auto& featureFlagNameAndStatus :
+         arkJS.getObjectProperties(args[6])) {
       featureFlagRegistry->setFeatureFlagStatus(
           arkJS.getString(featureFlagNameAndStatus.first),
           arkJS.getBoolean(featureFlagNameAndStatus.second));
@@ -248,13 +314,32 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         std::make_pair(NapiRef{}, nullptr));
     auto taskExecutor =
         std::make_shared<TaskExecutor>(env, std::move(workerTaskRunner));
+
+    auto instanceArkTSChannelTaskRunner =
+        std::make_shared<NapiTaskRunner>("INSTANCE_ARK_TS_CHANNEL", env);
+
     auto arkTSChannel = std::make_shared<ArkTSChannel>(
-        taskExecutor, ArkJS(env), eventDispatcherRef);
+        instanceArkTSChannelTaskRunner, ArkJS(env), eventDispatcherRef);
+
+    auto inspectorHostTarget = getOrDefault(
+        INSPECTOR_HOST_TARGET_BY_INSTANCE_ID, rnInstanceId, nullptr);
+
     auto markerListener =
         std::make_unique<RNInstanceInternal::RNInstanceRNOHMarkerListener>(
             arkTSChannel);
     RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::APP_STARTUP_START);
-    auto jsEngineProvider = createJSRuntimeFactory();
+#if USE_HERMES
+    DLOG(INFO) << "Using HermesInstance";
+    auto jsEngineProvider =
+        std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>(
+            std::make_shared<facebook::react::EmptyReactNativeConfig>());
+#else
+    DLOG(INFO) << "Using JSVMInstance";
+    auto jsEngineProvider =
+        std::make_shared<JSEngineProvider<jsvm::JSVMInstance>>(
+            std::make_shared<facebook::react::EmptyReactNativeConfig>(),
+            arkJS.getDynamic(args[11]));
+#endif
     auto rnInstance = createRNInstance(
         rnInstanceId,
         env,
@@ -314,7 +399,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         jsResourceManager,
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),
-        std::move(jsEngineProvider));
+        std::move(jsEngineProvider),
+        inspectorHostTarget);
 
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
@@ -343,6 +429,7 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       auto taskExecutor = instance->getTaskExecutor();
       taskExecutor->runTask(
           TaskThread::JS, [instance = std::move(instance)] {});
+      // try to not destory but reload
     }
     return arkJS.getNull();
   });
@@ -637,7 +724,7 @@ static napi_value onArkTSMessage(napi_env env, napi_callback_info info) {
     auto messageName = arkJS.getString(args[0]);
     auto wrappedPayload = arkJS.getDynamic(args[1]);
     auto rnInstanceId = wrappedPayload["rnInstanceId"].getDouble();
-    auto messagePayload = wrappedPayload["payload"];
+    const auto& messagePayload = wrappedPayload["payload"];
     auto rnInstance = maybeGetInstanceById(rnInstanceId);
     if (!rnInstance) {
       return arkJS.getUndefined();
@@ -702,6 +789,15 @@ static napi_value detachRootView(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value SetContext(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    UIContextHandle::SetUIContext(env, args[0]);
+    return arkJS.getNull();
+  });
+}
+
 static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -762,6 +858,30 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"getNextRNInstanceId",
        nullptr,
        getNextRNInstanceId,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"createInspectorHostTarget",
+       nullptr,
+       createInspectorHostTarget,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"releaseInspectorHostTarget",
+       nullptr,
+       releaseInspectorHostTarget,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"resumeDebugger",
+       nullptr,
+       resumeDebugger,
        nullptr,
        nullptr,
        nullptr,
@@ -938,6 +1058,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"detachRootView",
        nullptr,
        ::detachRootView,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"setContext",
+       nullptr,
+       ::SetContext,
        nullptr,
        nullptr,
        nullptr,
