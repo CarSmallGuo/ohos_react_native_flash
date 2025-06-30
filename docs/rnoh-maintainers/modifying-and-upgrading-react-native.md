@@ -1,4 +1,4 @@
-# Upgrading and Modifying React Native
+# Modifying and Upgrading React Native
 
 ## Definitions
 
@@ -10,18 +10,7 @@
 - RNOH maintainers responsible for upgrading the React Native used by RNOH
 - RN maintainers who want to help reduce friction between RN and RNOH
 
-## Learning Objectives
-
-- [Upgrading and Modifying React Native](#upgrading-and-modifying-react-native)
-  - [Definitions](#definitions)
-  - [Target Audience](#target-audience)
-  - [Learning Objectives](#learning-objectives)
-  - [Modifying React Native and Handling OH-specific code](#modifying-react-native-and-handling-oh-specific-code)
-    - [Where can I find the RNC repo?](#where-can-i-find-the-rnc-repo)
-    - [Why can't RNC be public?](#why-cant-rnc-be-public)
-  - [Upgrading React Native used by RNOH](#upgrading-react-native-used-by-rnoh)
-
-## Modifying React Native and Handling OH-specific code
+## Modifying React Native and Handling OpenHarmony-specific code
 
 RNOH maintainers should avoid introducing changes to React Native. However, sometimes this isn't feasible or possible. In those situations, an RNOH maintainer can modify React Native by contributing to the unofficial, private RNC repository. 
 The contribution should aim to modify RN in a platform-agnostic manner, because those changes should be submitted later to the React Native repo. At the same time, changes should be as small as possible to avoid generating conflicts when upgrading React Native. These changes should help create an interface between RN and Out-of-Tree RN platforms. OpenHarmony-specific changes should be kept in `<RNOH>/packages/react-native-harmony`.
