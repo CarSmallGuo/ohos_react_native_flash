@@ -12,8 +12,14 @@
 
 ## Learning Objectives
 
-- [Modifying React Native and Handling OH-specific code](#modifying-react-native)
-- [Upgrading React Native used by RNOH](#upgrading-react-native)
+- [Upgrading and Modifying React Native](#upgrading-and-modifying-react-native)
+  - [Definitions](#definitions)
+  - [Target Audience](#target-audience)
+  - [Learning Objectives](#learning-objectives)
+  - [Modifying React Native and Handling OH-specific code](#modifying-react-native-and-handling-oh-specific-code)
+    - [Where can I find the RNC repo?](#where-can-i-find-the-rnc-repo)
+    - [Why can't RNC be public?](#why-cant-rnc-be-public)
+  - [Upgrading React Native used by RNOH](#upgrading-react-native-used-by-rnoh)
 
 ## Modifying React Native and Handling OH-specific code
 
@@ -45,7 +51,7 @@ RNOH maintainers should keep RNOH as close as possible to RN to simplify the RN 
 1. Create a new branch `react-native-core/v<RN_VERSION>`, let's call it NEW RNC BRANCH.
 1. Cherry-pick simplified commits from the temporary branch to the NEW RNC BRANCH and resolve conflicts.
 1. Update `<RNOH>/packages/react-native` submodule to point to the same revision as the one used by the starting point of NEW RNC BRANCH.
-1. Regenerate the patch and run pnpm init-ws (work directly on the NEW RNC BRANCH, consider creating an oneliner that generates a patch, copies it to the RNOH repo and runs `pnpm init-ws`).
+1. Regenerate the patch (as described [here](#modifying-react-native-and-handling-oh-specific-code)) and run pnpm init-ws (work directly on the NEW RNC BRANCH, consider creating an oneliner that generates a patch, copies it to the RNOH repo and runs `pnpm init-ws`).
 1. Resolve compilation errors (it may require many iterations).
 1. Resolve runtime issues - use concurrent and sequential tests in the tester app.
 1. Resolve issues arising during reloads - keep reloading the tester application for ~2 minutes (memory leaks, deadlocks, and crashes can be detected with this approach).
