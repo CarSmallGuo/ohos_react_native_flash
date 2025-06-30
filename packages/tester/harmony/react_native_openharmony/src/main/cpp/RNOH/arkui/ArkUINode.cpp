@@ -149,7 +149,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
       target->onNodeEvent(eventType, std::string_view(eventString->pStr));
       return;
     }
-
+    target->onNodeEvent(eventType, event);
   } catch (std::exception& e) {
     LOG(ERROR) << e.what();
   }
@@ -552,7 +552,7 @@ ArkUINode& ArkUINode::setAccessibilityState(
         m_nodeHandle, NODE_ACCESSIBILITY_STATE));
     return *this;
   }
-  auto a11yState = maybeA11yState.value();
+  const auto& a11yState = maybeA11yState.value();
   std::unique_ptr<
       ArkUI_AccessibilityState,
       decltype(&OH_ArkUI_AccessibilityState_Dispose)>
@@ -821,7 +821,7 @@ void ArkUINode::onNodeEvent(
         DLOG(WARNING) << "Unsupported action type: " << eventArgs[0].u32;
         return;
       }
-      auto actionName = maybeActionName.value();
+      const auto& actionName = maybeActionName.value();
       if (m_arkUINodeDelegate == nullptr) {
         DLOG(WARNING) << "Cancelled " << actionName << " — delegate is nullptr";
         return;
@@ -835,6 +835,10 @@ void ArkUINode::onNodeEvent(
 void ArkUINode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     std::string_view eventString) {}
+
+void ArkUINode::onNodeEvent(
+    ArkUI_NodeEventType eventType,
+    ArkUI_NodeEvent* event) {}
 
 ArkUINode& ArkUINode::setFocusStatus(int32_t focus) {
   std::array<ArkUI_NumberValue, 1> value = {{{.i32 = focus}}};

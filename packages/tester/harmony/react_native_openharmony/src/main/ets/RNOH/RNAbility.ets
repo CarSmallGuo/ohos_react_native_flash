@@ -16,6 +16,7 @@ import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClient, DefaultHttpClient } from "../HttpClient"
 import { EventEmitter } from './EventEmitter';
+import { NapiBridge } from "./NapiBridge";
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -55,6 +56,15 @@ export abstract class RNAbility extends UIAbility {
         return;
       }
       logger.info("Succeeded in loading the content", JSON.stringify(data))
+      windowStage.getMainWindow((err, data) => {
+        let errCode: number = err.code;
+        if (errCode) {
+          console.error(`yyp Failed to obtain the main window. Cause code: ${err.code}, message: ${err.message}`);
+          return;
+        }
+        let napiBridge = new NapiBridge(this.logger);
+        napiBridge.setContext(data.getUIContext())
+      });
     });
   }
 

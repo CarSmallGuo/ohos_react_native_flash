@@ -16,7 +16,7 @@ import { RNOHLogger } from "./RNOHLogger"
 import type { DisplayMetrics, InspectorPackagerConnection, InspectorPackagerConnectionDelegate,
   JSEngineName } from './types'
 import { FatalRNOHError, RNOHError } from "./RNOHError"
-import type { FrameNodeFactory } from "./RNInstance"
+import type { FrameNodeFactory, JSVMInitOption } from "./RNInstance"
 import ohosResourceManager from '@ohos.resourceManager';
 import {
   AnyThreadTurboModule,
@@ -26,6 +26,7 @@ import {
 import { NodeContent } from '@ohos.arkui.node';
 import { JsBundle } from './JSBundleProvider';
 import { RNOHErrorStack } from './RNOHError';
+import { UIContext } from '@kit.ArkUI';
 
 
 export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED"
@@ -125,6 +126,18 @@ export class NapiBridge {
     return this.unwrapResult<number>(this.libRNOHApp?.getNextRNInstanceId());
   }
 
+  createInspectorHostTarget(instanceId: number, onCppMessage: (type: string, payload: any) => void) {
+    this.libRNOHApp?.createInspectorHostTarget(instanceId, onCppMessage)
+  }
+
+  releaseInspectorHostTarget(instanceId: number) {
+    this.libRNOHApp?.releaseInspectorHostTarget(instanceId)
+  }
+
+  resumeDebugger(instanceId: number) {
+    this.libRNOHApp?.resumeDebugger(instanceId)
+  }
+
   onCreateRNInstance(
     envId: number,
     instanceId: number,
@@ -138,7 +151,8 @@ export class NapiBridge {
     shouldEnableDebugger: boolean,
     cppFeatureFlags: CppFeatureFlag[],
     resourceManager: ohosResourceManager.ResourceManager,
-    fontPathByFontFamily: Record<string, string>
+    fontPathByFontFamily: Record<string, string>,
+    jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
       acc[cppFeatureFlag] = true
@@ -155,7 +169,8 @@ export class NapiBridge {
       frameNodeFactoryRef,
       resourceManager,
       envId,
-      fontPathByFontFamily
+      fontPathByFontFamily,
+      jsvmInitOptions,
     );
     return this.unwrapResult(result)
   }
@@ -345,7 +360,7 @@ export class NapiBridge {
     return this.libRNOHApp!.getInspectorPackagerConnection(url, app, delegate);
   }
 
-  getInspectorFlagIsFuseboxEnabled() {
+  getInspectorFlagIsFuseboxEnabled() : boolean{
     return this.libRNOHApp!.getInspectorFlagIsFuseboxEnabled();
   }
 
@@ -375,6 +390,11 @@ export class NapiBridge {
 
   detachRootView(instanceId: number, surfaceId: number) {
     const result = this.libRNOHApp?.detachRootView(instanceId, surfaceId)
+    return this.unwrapResult(result);
+  }
+
+  setContext(context: UIContext) {
+    const result = this.libRNOHApp?.setContext(context)
     return this.unwrapResult(result);
   }
 }
