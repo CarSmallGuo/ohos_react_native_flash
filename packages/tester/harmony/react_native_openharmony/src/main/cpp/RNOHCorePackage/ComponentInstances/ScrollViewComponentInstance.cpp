@@ -336,7 +336,7 @@ void rnoh::ScrollViewComponentInstance::updateOffsetAfterChildChange(
 void rnoh::ScrollViewComponentInstance::onStateChanged(
     SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
-  auto stateData = state->getData();
+  const auto& stateData = state->getData();
   if (m_contentSize != stateData.getContentSize()) {
     m_contentContainerNode.setSize(stateData.getContentSize());
     m_contentSize = stateData.getContentSize();
@@ -874,7 +874,7 @@ void ScrollViewComponentInstance::adjustVisibleContentPosition(
     return;
   }
 
-  auto firstVisibleView = m_firstVisibleView.value();
+  const auto& firstVisibleView = m_firstVisibleView.value();
   ComponentInstance::Shared firstVisibleChild = nullptr;
   for (const auto& child : m_children[0]->getChildren()) {
     auto childComponentInstance =
@@ -927,6 +927,9 @@ ScrollViewComponentInstance::getFirstVisibleView(int32_t minIndexForVisible) {
   auto currentScrollPosition =
       isHorizontal(m_props) ? m_currentOffset.x : m_currentOffset.y;
   auto const& scrollViewChildren = m_children[0]->getChildren();
+  if (scrollViewChildren.empty()) {
+    return std::nullopt;
+  }
 
   minIndexForVisible = std::max(minIndexForVisible, 0);
   for (auto it = scrollViewChildren.begin() + minIndexForVisible;
@@ -962,7 +965,7 @@ void ScrollViewComponentInstance::onAppear() {
     return;
   }
 
-  auto stateData = m_state->getData();
+  const auto& stateData = m_state->getData();
   bool isContentOffsetZero =
       stateData.contentOffset == facebook::react::Point{0, 0};
 

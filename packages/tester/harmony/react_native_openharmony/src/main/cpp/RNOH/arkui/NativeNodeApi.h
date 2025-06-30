@@ -30,12 +30,25 @@ class NativeNodeApi {
    * @return ArkUI_NativeNodeAPI_1* A pointer to the NativeNode API instance.
    */
   static ArkUI_NativeNodeAPI_1* getInstance();
-
-  static int32_t SetAttribute(
-    ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute, const ArkUI_AttributeItem* item);
-    
-  static int32_t ResetAttribute(
-    ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute);
+    /**
+    * @brief Sets the attribute of a node.
+    *
+    * @param node Indicates the node whose attribute needs to be set.
+    * @param attribute Indicates the type of attribute to set.
+    * @param value Indicates the attribute value.
+    * @return Returns the error code.
+    */
+    static int32_t SetAttribute(
+        ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute, const ArkUI_AttributeItem* item);
+    /**
+    * @brief Resets an attribute of a node.
+    *
+    * @param node Indicates the node whose attribute needs to be reset.
+    * @param attribute Indicates the type of attribute to reset.
+    * @return Returns the error code.
+    */
+    static int32_t ResetAttribute(
+        ArkUI_NodeHandle node, ArkUI_NodeAttributeType attribute);
  private:
   NativeNodeApi() {}
 

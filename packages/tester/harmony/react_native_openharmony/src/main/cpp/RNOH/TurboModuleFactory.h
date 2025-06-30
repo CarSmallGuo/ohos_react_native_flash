@@ -42,9 +42,15 @@ class TurboModuleFactory final {
       FeatureFlagRegistry::Shared featureFlagRegistry,
       TaskExecutor::Shared,
       std::vector<std::shared_ptr<TurboModuleFactoryDelegate>>,
-      std::shared_ptr<ArkTSMessageHub> arkTSMessageHub);
+      std::shared_ptr<ArkTSMessageHub> arkTSMessageHub,
+      DisplayMetricsManager::Shared displayMetricsManager);
 
   ~TurboModuleFactory() noexcept;
+  // rule of five, otherwise std::move() will call copy ctor
+  TurboModuleFactory(TurboModuleFactory&&) = default;
+  TurboModuleFactory(const TurboModuleFactory&) = default;
+  TurboModuleFactory& operator=(const TurboModuleFactory&) = default;
+  TurboModuleFactory& operator=(TurboModuleFactory&&) = default;
 
   virtual SharedTurboModule create(
       std::shared_ptr<facebook::react::CallInvoker> jsInvoker,
@@ -86,6 +92,7 @@ class TurboModuleFactory final {
   std::vector<std::shared_ptr<TurboModuleFactoryDelegate>> m_delegates;
   std::shared_ptr<ArkTSMessageHub> m_arkTSMessageHub;
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
+  DisplayMetricsManager::Shared m_displayMetricsManager;
 };
 
 } // namespace rnoh
