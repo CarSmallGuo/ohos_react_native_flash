@@ -69,8 +69,9 @@ class CppComponentInstance : public ComponentInstance,
 
   CppComponentInstance(Context context)
       : ComponentInstance(std::move(context)) {
-    m_oldPointScaleFactor = m_deps->displayMetricsManager->getDisplayMetrics().screenPhysicalPixels.scale;
-      }
+    m_oldPointScaleFactor = m_deps->displayMetricsManager->getDisplayMetrics()
+                                .screenPhysicalPixels.scale;
+  }
 
   /**
    * @brief Called when the component instance is created
