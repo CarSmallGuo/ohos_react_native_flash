@@ -1,4 +1,4 @@
-# last commit in this patch file is: 332ebf13e31d92183312f37c3365e36e826bab46
+# Generated from the private React Native Core repo. Branch: react-native-core/v0.77.1-2; Commit: 28dce0726058827d019a1326763e7f8cfcec61d3
 diff --git a/.gitignore b/.gitignore
 index 0c64f7e5c43..e107b9f0210 100644
 --- a/.gitignore
@@ -14,7 +14,7 @@ index 0c64f7e5c43..e107b9f0210 100644
  !**/*.xcodeproj
  !**/*.pbxproj
 diff --git a/package.json b/package.json
-index d31502fd820..fe8103a82af 100644
+index d31502fd820..f12a77908ab 100644
 --- a/package.json
 +++ b/package.json
 @@ -32,7 +32,8 @@
@@ -23,7 +23,7 @@ index d31502fd820..fe8103a82af 100644
      "trigger-react-native-release": "node ./scripts/releases-local/trigger-react-native-release.js",
 -    "update-lock": "npx yarn-deduplicate"
 +    "update-lock": "npx yarn-deduplicate",
-+    "generate-patch": "echo \"# last commit in this patch file is: $(git rev-parse HEAD)\" > react-native.patch && git diff --minimal -U0 cda796b88513b2be44a38ce6e2f3aff3e96436b1..HEAD >> react-native.patch && echo Created ./react-native.patch"
++    "generate-patch": "echo \"# Generated from the private React Native Core repo. Branch: $(git branch --show-current); Commit: $(git rev-parse HEAD)\" > react-native.patch && git diff --minimal -U0 cda796b88513b2be44a38ce6e2f3aff3e96436b1..HEAD >> react-native.patch && echo Created ./react-native.patch"
    },
    "workspaces": [
      "packages/*",
@@ -2166,7 +2166,7 @@ index 00000000000..efc9b36f834
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInput.js b/packages/react-native/Libraries/Components/TextInput/TextInput.js
-index dcf11237599..3fd83665a76 100644
+index dcf11237599..6fdb48bb250 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInput.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInput.js
 @@ -30,12 +30,15 @@ import Text from '../../Text/Text';
@@ -2224,7 +2224,7 @@ index dcf11237599..3fd83665a76 100644
      }),
      [
        editable,
-@@ -1584,117 +1586,157 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1584,117 +1586,156 @@ function InternalTextInput(props: Props): React.Node {
      }
    }
  
@@ -2266,7 +2266,6 @@ index dcf11237599..3fd83665a76 100644
 -        selectionColor={selectionColor}
 -        style={StyleSheet.compose(
 +  // RNC_patch
-+  const defaultCursorColor = DELEGATE.getDefaultCursorColor(selectionColor);
 +  const _accessibilityLabelledBy =
 +  props?.['aria-labelledby'] ?? props?.accessibilityLabelledBy;
 +  const useMultilineDefaultStyle =
@@ -2297,7 +2296,7 @@ index dcf11237599..3fd83665a76 100644
 +    onSelectionChangeShouldSetResponder: emptyFunctionThatReturnsTrue,
 +    selection,
 +    selectionColor: selectionColor,
-+    cursorColor: cursorColor === undefined ? defaultCursorColor : cursorColor,
++    cursorColor: cursorColor === undefined ? selectionColor : cursorColor,
 +    style: StyleSheet.compose(
            useMultilineDefaultStyle ? styles.multilineDefault : null,
            _style,
@@ -2491,7 +2490,7 @@ index dcf11237599..3fd83665a76 100644
    return (
      <TextAncestor.Provider value={true}>{textInput}</TextAncestor.Provider>
    );
-@@ -1711,14 +1753,14 @@ const enterKeyHintToReturnTypeMap = {
+@@ -1711,14 +1752,14 @@ const enterKeyHintToReturnTypeMap = {
  };
  
  const inputModeToKeyboardTypeMap = {
@@ -2514,7 +2513,7 @@ index dcf11237599..3fd83665a76 100644
  };
  
  // Map HTML autocomplete values to Android autoComplete values
-@@ -1817,6 +1859,14 @@ const ExportedForwardRef: component(
+@@ -1817,6 +1858,14 @@ const ExportedForwardRef: component(
    },
    forwardedRef: ReactRefSetter<TextInputInstance>,
  ) {
@@ -2529,7 +2528,7 @@ index dcf11237599..3fd83665a76 100644
    return (
      <InternalTextInput
        allowFontScaling={allowFontScaling}
-@@ -1833,23 +1883,25 @@ const ExportedForwardRef: component(
+@@ -1833,23 +1882,25 @@ const ExportedForwardRef: component(
          inputMode == null ? showSoftInputOnFocus : inputMode !== 'none'
        }
        autoComplete={
@@ -2649,10 +2648,10 @@ index b3dfd5c8ca0..5cd7581fd84 100644
  
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts
 new file mode 100644
-index 00000000000..532e94ca360
+index 00000000000..8da1b58cedc
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,39 @@
 +/**
 + * @format
 + */
@@ -2678,8 +2677,6 @@ index 00000000000..532e94ca360
 +  abstract getSupportedKeyboardTypes(): string[];
 +
 +  abstract getTextInputCommands(multiline: boolean): any;
-+
-+  abstract getDefaultCursorColor(selectionColor: any): any;
 +
 +  getNativeAutocomplete(
 +    autocomplete: string | null | undefined,
@@ -2714,10 +2711,10 @@ index 00000000000..8cc9d6c09a1
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts
 new file mode 100644
-index 00000000000..d946cb8f9f8
+index 00000000000..4d58d36d01a
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,40 @@
 +/**
 + * @format
 + */
@@ -2757,10 +2754,6 @@ index 00000000000..d946cb8f9f8
 +  override getTextInputCommands(multiline: boolean): any {
 +    throw new UnsupportedByPlatformError();
 +  }
-+
-+  override getDefaultCursorColor(selectionColor: any): any {
-+    return selectionColor;
-+  } 
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/TextInputStateDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputStateDelegate.ts
 new file mode 100644

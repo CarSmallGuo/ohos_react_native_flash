@@ -25,7 +25,7 @@ The generated patch file should replace `<RNOH>/packages/react-native.patch`. RN
 
 ### Which RNC branch should be used?
 
-`react-native-core/v<RN_VERSION>`. RN_VERSION can be found in `<RNOH>/packages/tester/package.json::dependencies::react-native`.
+`react-native-core/v<RN_VERSION>`. RN_VERSION can be found in `<RNOH>/packages/tester/package.json::dependencies::react-native`. In case of multiple branches for the same RN_VERSION, check the comment at the first line in `<RNOH>/packages/react-native.patch`.
 
 ### Where can I find the RNC repo?
 
