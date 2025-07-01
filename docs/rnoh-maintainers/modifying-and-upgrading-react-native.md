@@ -23,6 +23,10 @@ yarn generate-patch
 
 The generated patch file should replace `<RNOH>/packages/react-native.patch`. RNOH and RN maintainers should work towards eliminating that patch.
 
+### Which RNC branch should be used?
+
+`react-native-core/v<RN_VERSION>`. RN_VERSION can be found in `<RNOH>/packages/tester/package.json::dependencies::react-native`.
+
 ### Where can I find the RNC repo?
 
 If you are an RNOH contributor, you can't. If you are a new RNOH maintainer, ask other RNOH maintainers. 
@@ -37,7 +41,7 @@ RNOH maintainers should keep RNOH as close as possible to RN to simplify the RN 
 
 1. Create a temporary branch in the RNC repo, and cherry-pick patch commits from the current active branch.
 1. Simplify patch commits to avoid resolving unnecessary conflicts (some commits may introduce changes and remove them later). Rebase that temporary branch and squash/delete commits if possible.
-1. Create a new branch `react-native-core/v<RN_VERSION>`, let's call it NEW RNC BRANCH.
+1. Create a new branch `react-native-core/v<NEW_RN_VERSION>`, let's call it NEW RNC BRANCH.
 1. Cherry-pick simplified commits from the temporary branch to the NEW RNC BRANCH and resolve conflicts.
 1. Update `<RNOH>/packages/react-native` submodule to point to the same revision as the one used by the starting point of NEW RNC BRANCH.
 1. Regenerate the patch (as described [here](#modifying-react-native-and-handling-openharmony-specific-code)) and run pnpm init-ws (work directly on the NEW RNC BRANCH, consider creating an oneliner that generates a patch, copies it to the RNOH repo and runs `pnpm init-ws`).
