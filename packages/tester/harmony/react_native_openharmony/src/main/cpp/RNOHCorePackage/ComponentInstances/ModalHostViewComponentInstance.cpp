@@ -77,7 +77,6 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
       m_touchHandler(std::make_unique<ModalHostTouchHandler>(this)) {
   m_virtualNode.setSize(facebook::react::Size{0, 0});
   m_dialogHandler.setDialogDelegate(this);
-  m_rootCustomNode.setPosition({0, 0});
 }
 
 void ModalHostViewComponentInstance::setLayout(
@@ -88,7 +87,8 @@ void ModalHostViewComponentInstance::setLayout(
   int32_t height = static_cast<int32_t>(
       layoutMetrics.frame.size.height * layoutMetrics.pointScaleFactor + 0.5);
   m_rootCustomNode.updateMeasuredSize(width, height);
-  m_rootCustomNode.setSize(layoutMetrics.frame.size);
+  m_rootCustomNode.setLayoutRect(
+      {0, 0}, layoutMetrics.frame.size, layoutMetrics.pointScaleFactor);
 }
 
 void ModalHostViewComponentInstance::onPropsChanged(
