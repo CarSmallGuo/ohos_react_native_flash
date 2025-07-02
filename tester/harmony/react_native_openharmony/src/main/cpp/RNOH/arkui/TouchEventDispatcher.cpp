@@ -227,7 +227,11 @@ void TouchEventDispatcher::dispatchTouchEvent(
       if (hasCancelled) {
         // When the event is canceled by isParentHandlingTouches(),
         // forward the event bubbling to the parent component for processing.
-        auto parentTouchTarget = touchTarget->getTouchTargetParent();
+        auto tmpTouchTarget = touchTarget;
+        while (!tmpTouchTarget->isHandlingTouches()) {
+          tmpTouchTarget = tmpTouchTarget->getTouchTargetParent();
+        }
+        auto parentTouchTarget = tmpTouchTarget->getTouchTargetParent();
         if (parentTouchTarget && parentTouchTarget != rootTarget) {
           m_touchTargetByTouchId.insert_or_assign(activeTouch.id, parentTouchTarget);
           parentTouchTarget->getTouchEventEmitter()->onTouchStart(m_previousEvent);
