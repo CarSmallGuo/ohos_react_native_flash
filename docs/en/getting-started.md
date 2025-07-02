@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide is aimed at developers starting a new React Native project on the OpenHarmony platform.
+This guide is aimed at developers starting a new React Native project on the OpenHarmony platform. If you plan to integrate RNOH with an existing React Native or OpenHarmony project, refer to [Integrating RNOH with Existing RN or OH App Project](./environment-setup.md) document after finishing this guide.
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ Install Node.js (and Watchman on macOS) by following the [React Native set up in
 
 ## Initialize RNOH Project
 
-Run the following snippet in a terminal.
+To quickly start a new RNOH project, navigate to the desired directory and run the following snippet in a terminal.
 
 <!-- TODO: Remove this warning once RNOH 0.77 is released -->
 > WARNING: The following script assumes that RNOH 0.77 has been released, which is not the case at the time this document was written.
@@ -46,8 +46,7 @@ Run the following snippet in a terminal.
 ```
 npx --yes @react-native-community/cli@latest init AwesomeProject --version 0.77.1 --skip-install &&
 cd ./AwesomeProject &&
-npm i @react-native-oh/react-native-harmony@0.77 &&
-npm i @react-native-oh/react-native-harmony-cli@0.77 -D &&
+npm i @react-native-oh/react-native-harmony@0.77 @react-native-oh/react-native-harmony-cli@0.77 -D &&
 npx react-native init-harmony --bundle-name com.rnoh.awesome_project
 ```
 
@@ -66,7 +65,7 @@ A popular node package manager in the React Native community. It is maintained b
 ### pnpm
 A popular node package manager. For monorepos, pnpm [can be configured](https://pnpm.io/settings#nodelinker) to mirror the `node_modules` structure used by Yarn.
 
-## Frameworks
+## React Native Frameworks
 
 React Native documentation encourages the use of [React Native Frameworks](https://github.com/react-native-community/discussions-and-proposals/blob/main/proposals/0759-react-native-frameworks.md). However, at the time of writing this document, there is only one well-known React Native Framework — [Expo](https://expo.dev/), which does not support this platform. Therefore, if you plan to develop a cross-platform application, you must use React Native directly. This means you also take the framework responsibilities, particularly for Navigation and Routing (related: [NativeReactNavSwitch Sample](../Samples/NativeReactNavSwitch/README.md)).
 
