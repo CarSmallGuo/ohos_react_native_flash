@@ -550,6 +550,13 @@ NativeResourceManager const* RNInstanceInternal::getNativeResourceManager()
 }
 
 /**
+ * @brief Unregister instace from inspector
+ */
+void RNInstanceInternal::unregisterFromInspector() {
+    m_reactInstance->unregisterFromInspector();
+}
+
+/**
  * @brief Mainly do operations related to RNInstace
  * @param id rnInstanceId
  * @param contextContainer Running context
