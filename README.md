@@ -45,4 +45,8 @@
 
 
 **重要通告**:  
+<<<<<<< HEAD
 0.72.5-ohos-5.0-release分支已于2025年1月23日完成代码结构调整与合规性优化，历史CommitID已变更。请开发者通过'git fetch --all'更新仓库，确保获取最新代码基线。
+=======
+0.72.5-ohos-5.0-release分支已于2025年1月23日完成代码结构调整与合规性优化，历史CommitID已变更。请开发者通过'git fetch --all'更新仓库，确保获取最新代码基线。
+>>>>>>> 195d002c (chore: Modify version and branch strategy)

@@ -43,7 +43,10 @@
 - React Native的使用问题可查阅[React Native 官网](https://reactnative.dev/)或[React Native 中文网](https://reactnative.cn/)。
 - RNOH的使用问题可查阅[中文文档](./docs/zh-cn/README.md)或[英文文档](./docs/en/README.md)。
 
+<<<<<<< HEAD
 ## 版本说明
+=======
+>>>>>>> 195d002c (chore: Modify version and branch strategy)
 
 **重要通告**:  
 0.72.5-ohos-5.0-release分支已于2025年1月23日完成代码结构调整与合规性优化，历史CommitID已变更。请开发者通过'git fetch --all'更新仓库，确保获取最新代码基线。
