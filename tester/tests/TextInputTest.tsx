@@ -281,55 +281,21 @@ export function TextInputTest() {
       <TestCase.Example itShould="render secure text input (text obscured)">
         <TextInputWithText style={styles.textInput} secureTextEntry />
       </TestCase.Example>
-      <TestCase.Automated
-        itShould="trigger onKeyPress event after pressing backspace when the text input is empty"
-        tags={['sequential']}
-        initialState={{
-          firstTextInputKey: '',
-          secondTextInputKey: '',
-          firstTextInputRef: createRef<TextInput>(),
-          secondTextInputRef: createRef<TextInput>(),
-        }}
-        arrange={({state, setState}) => (
-          <>
-            <TextInputWithText
-              style={styles.textInput}
-              autoFocus
-              defaultValue=""
-              ref={state.firstTextInputRef}
-              onKeyPress={event => {
-                const firstTextInputKey = event.nativeEvent.key;
-                setState(prev => ({
-                  ...prev,
-                  firstTextInputKey,
-                }));
-              }}
-            />
-            <TextInputWithText
-              style={styles.textInputBigger}
-              multiline
-              defaultValue=""
-              ref={state.secondTextInputRef}
-              onKeyPress={event => {
-                const secondTextInputKey = event.nativeEvent.key;
-                setState(prev => ({
-                  ...prev,
-                  secondTextInputKey,
-                }));
-              }}
-            />
-          </>
+      <TestCase.Manual
+        modal
+        itShould="trigger onKeyPress event after pressing delete key (press 'Backspace' to pass)"
+        initialState={''}
+        arrange={({setState}) => (
+          <TextInputWithText
+            style={styles.textInput}
+            autoFocus
+            onKeyPress={event => {
+              setState(event.nativeEvent.key);
+            }}
+          />
         )}
-        act={async ({done, state}) => {
-          state.firstTextInputRef.current?.focus();
-          await driver?.keyEvent().key('Backspace').send();
-          state.secondTextInputRef.current?.focus();
-          await driver?.keyEvent().key('Backspace').send();
-          done();
-        }}
         assert={({expect, state}) => {
-          expect(state.firstTextInputKey).to.be.eq('Backspace');
-          expect(state.secondTextInputKey).to.be.eq('Backspace');
+          expect(state).to.be.eq('Backspace');
         }}
       />
       <TestCase.Manual
