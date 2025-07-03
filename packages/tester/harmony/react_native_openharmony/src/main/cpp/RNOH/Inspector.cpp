@@ -45,6 +45,15 @@ class ArkTSWebsocket : public jsinspector_modern::IWebSocket {
     arkJS.call(sendImpl, args, arkJS.getReferenceValue(m_thisRef));
   }
 
+  ~ArkTSWebsocket() {
+    RNOH_ASSERT(
+        mainThreadTaskRunner && mainThreadTaskRunner->isOnCurrentThread());
+    ArkJS arkJS(m_env);
+    auto websocketObject = arkJS.getObject(m_thisRef);
+    auto closeImpl = websocketObject.getProperty("close");
+    arkJS.call(closeImpl, {}, arkJS.getReferenceValue(m_thisRef));
+  }
+
  private:
   napi_env m_env;
   NapiRef m_thisRef;
