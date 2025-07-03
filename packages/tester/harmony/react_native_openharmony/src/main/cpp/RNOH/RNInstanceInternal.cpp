@@ -550,7 +550,7 @@ NativeResourceManager const* RNInstanceInternal::getNativeResourceManager()
 }
 
 /**
- * @brief Unregister instace from inspector
+ * @brief Unregister instance from inspector
  */
 void RNInstanceInternal::unregisterFromInspector() {
   m_reactInstance->unregisterFromInspector();
