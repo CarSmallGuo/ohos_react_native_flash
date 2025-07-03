@@ -47,6 +47,12 @@ export const ImageTest = () => {
           source={LOCAL_IMAGE_ASSET_ID}
         />
       </TestCase.Example>
+      <TestCase.Example itShould="support loading local images outside">
+        <Image
+          style={{borderRadius: 8, borderWidth: 1}}
+          source={require('../../../test-image-outside.jpg')}
+        />
+      </TestCase.Example>
       <ImageExampleCase
         itShould="support loading remote images"
         source={{uri: REMOTE_IMAGE_URL}}
