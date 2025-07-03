@@ -21,9 +21,9 @@ type SubtreeListener = () => void;
 
 /**
  * @brief Set the state of a specific JS-side component to the native component.
- * @param componentName - Specify the name of the native component to operate on.
+ * @param componentName - The name of the native component to operate on.
  * @param tag - The unique identifier of the component.
- * @param state - The state object to be updated to the native layer.
+ * @param state - The state object to be updated to the native side.
  */
 type SetNativeStateFn = (componentName: string, tag: Tag, state: unknown) => void
 
@@ -71,8 +71,6 @@ type RemoveMutation = {
 
 /**
  * @actor RNOH_LIBRARY
- * @brief A union type used to describe and manage the three major mutation 
- * operations—node insertion, update, and removal the component tree.
  */
 export type DescriptorMutation = InsertMutation | UpdateMutation | RemoveMutation
 
