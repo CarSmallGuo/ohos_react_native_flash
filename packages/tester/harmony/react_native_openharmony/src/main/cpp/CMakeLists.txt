@@ -15,7 +15,7 @@ message("USE_HERMES is set to: ${USE_HERMES}")
 add_compile_options("-Wno-error=unused-command-line-argument")
 
 option(ENABLE_COMPILER_OPTS "Enable or disable compiler optimizations" ON)
-set(PGO_MODE "GENERATE") # PGO mode: GENERATE(collect profdata) or USE(apply pgo)
+set(PGO_MODE "USE") # PGO mode: COLLECT(collect profdata) or USE(apply pgo)
 set(PROFDATA_FILE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../resources/rawfile/rnoh.profdata")
 set(PROFRAW_GENERATING_PATH "/data/storage/el2/base/files/rnohprofraw")
 
@@ -48,7 +48,7 @@ if(ENABLE_COMPILER_OPTS)
                 "-fprofile-use=${PROFDATA_FILE_PATH}"
                 "-Wno-error=backend-plugin"
             )
-        elseif(PGO_MODE STREQUAL "GENERATE")
+        elseif(PGO_MODE STREQUAL "COLLECT")
             add_compile_options(
                 "-fprofile-generate=${PROFRAW_GENERATING_PATH}"
                 "SHELL:-mllvm -pgo-instrument-entry=true"
