@@ -1,30 +1,30 @@
-# 说明
+# README
 
-这是一个支持捕捉bundle内部异常的示例工程
+This is a sample project that supports capturing exceptions within bundles.
 
-## 目录结构
+## Directory Structure
 
 ```shell
-├── NativeProject -- 原生工程
-└── ReactProject -- RN 工程
+├── NativeProject -- Native project
+└── ReactProject -- RN project
 ```
 
-## 环境搭建
+## Environment Setup
 
-1. 在 `ReactProject` 目录下执行 **npm i** 安装依赖，执行 **npm run dev** 生成 bundle；
-2. 用 DevEco Studio 打开 `NativeProject`，执行 **Sync and Refresh Project**；
-3. 点击 File > Project Structure > Signing Configs，登录并进行签名；
-4. 点击右上角的 **run** 启动项目。
+1. In the `ReactProject` directory, execute **npm i** to install dependencies, then execute **npm run dev** to generate the bundle;
+2. Open `NativeProject` with DevEco Studio, execute **Sync and Refresh Project**;
+3. Click File > Project Structure > Signing Configs, log in and complete the signing;
+4. Click **run** in the upper right corner to start the project.
 
-> NOTE: 安装时项目默认使用最新的RNOH依赖，如需安装特定版本请查阅[RNOH版本演进规划和分支策略](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md)获取版本号。
+> NOTE: By default, the project uses the latest RNOH dependency during installation. If you need to install a specific version, please refer to [RNOH Version Evolution Planning and Branch Strategy](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md) to get the version number.
 > 
-> npm依赖安装： `npm i @react-native-oh/react-native-harmony@0.77.xx` `npm i --save-dev @react-native-oh/react-native-harmony-cli@0.77.xx`
+> npm dependency installation: `npm i @react-native-oh/react-native-harmony@0.77.xx` `npm i --save-dev @react-native-oh/react-native-harmony-cli@0.77.xx`
 > 
-> ohpm依赖安装：`ohpm i @rnoh/react-native-openharmony@0.77.xx`
+> ohpm dependency installation: `ohpm i @rnoh/react-native-openharmony@0.77.xx`
 
-## 效果预览
+## Preview
 
-启动后页面效果如下：
+After launch, the page effects are as follows:
 
 <table style="width: 100%; margin: 0 auto; text-align: center;">
   <thead>
@@ -49,19 +49,19 @@
   <tbody>
     <tr>
       <td style="width: 20%;">
-        首页
+        Home Page
       </td>
       <td style="width: 20%;">
-        点击【ReferenceError】按钮
+        Click [ReferenceError] button
       </td>
       <td style="width: 20%;">
-        点击【Standard Error】按钮
+        Click [Standard Error] button
       </td>
       <td style="width: 20%;">
-        点击【Frozen Error】按钮
+        Click [Frozen Error] button
       </td>
       <td style="width: 20%;">
-        点击【Warning】按钮
+        Click [Warning] button
       </td>
     </tr>
   </tbody>
