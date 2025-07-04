@@ -43,6 +43,9 @@
                 <filteritem type="filepath"
                     name="packages/tester/harmony/react_native_openharmony/src/main/cpp/patches/.*"
                     desc="Upstream code with modifications using the original license header" />
+                <filteritem type="filepath"
+                    name="packages/template/template/_watchmanconfig"
+                    desc="json file" />
             </filefilter>
             <filefilter name="binaryFileTypePolicyFilter" desc="">
                 <filteritem type="filename" name="rnoh-testerino-.*.tgz" desc="Testing dependency" />
