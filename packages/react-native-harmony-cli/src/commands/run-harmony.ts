@@ -4,6 +4,7 @@ import { RealCliExecutor } from '../io/CliExecutor';
 import { Command } from './types';
 import crypto from 'node:crypto';
 import JSON5 from 'json5';
+import inquirer from 'inquirer';
 
 const COMMAND_NAME = 'run-harmony';
 
@@ -35,6 +36,11 @@ export const commandRunHarmony: Command = {
       name: '--ability <string>',
       description: 'Name of the ability to start.',
       default: 'EntryAbility',
+    },
+    {
+      name: '--simulator <string>',
+      description: 'The ID of the emulator that are currently connected.',
+      default: 'undefined',
     },
   ],
   func: async (_argv, _config, rawArgs: any) => {
@@ -79,6 +85,7 @@ export const commandRunHarmony: Command = {
       const buildMode: string = rawArgs.buildMode;
       const moduleName: string = rawArgs.module;
       const abilityName: string = rawArgs.ability;
+      const simulatorId: string = rawArgs.simulator;
       const devEcoStudioToolsPath = new AbsolutePath(
         DEVECO_SDK_HOME
       ).copyWithNewSegment('..', 'tools');
@@ -92,6 +99,77 @@ export const commandRunHarmony: Command = {
           harmonyProjectPath.copyWithNewSegment('AppScope', 'app.json5')
         )
       ).app.bundleName;
+
+      const selectDevice = async (deviceInfos: string) => {
+        const lines = deviceInfos.trim().split('\n');
+        const deviceInfoList = lines.map((line) => {
+          const parts = line.split(/\s+/);
+          return {
+            name: parts[0],
+            method: parts[1],
+            state: parts[2],
+            locate: parts[3],
+            connectTool: parts[4]
+          };
+        });
+        if (simulatorId !== 'undefined') {
+          const isExists = deviceInfoList.some((device) => device.name === simulatorId);
+          if (!isExists) {
+            throw new DescriptiveError({
+              whatHappened: `Simulator with ID "${simulatorId}" not found.`,
+              whatCanUserDo: [
+                'Please confirm whether the entered emulator ID has been activated.',
+              ]
+            });
+          }
+          return simulatorId;
+        }
+        const connectedDevices = deviceInfoList.filter((device) => device.state === 'Connected');
+        if (connectedDevices.length > 1) {
+          const answers = await inquirer.prompt([
+            {
+              type: 'list',
+              name: 'selectedDeviceIndex',
+              message: 'Please select a device:',
+              choices: connectedDevices.map((device, index) => `${index + 1}. ${device.name}`)
+            }
+          ])
+          return connectedDevices[parseInt(answers.selectedDeviceIndex) - 1].name;
+        } else {
+          return connectedDevices[0].name;
+        }
+      };
+
+      const deviceInfo: string = await cli.run(
+        sdkToolchainsPath.copyWithNewSegment('hdc').toString(),
+        {
+          args: ['list', 'targets', '-v'],
+          cwd: harmonyProjectPath,
+        }
+      );
+
+      const deviceId = await selectDevice(deviceInfo)
+
+      const isForwardPortingEnabled = async () => {
+        let fportInfo: string = '';
+        await cli.run(
+          sdkToolchainsPath.copyWithNewSegment('hdc').toString(),
+          {
+            args: ['fport', 'ls'],
+            cwd: harmonyProjectPath,
+            onStdout: (msg) => {
+              fportInfo += msg;
+            },
+            onStderr: (msg) => {
+              logger.debug((s) => s.gray(msg.trimEnd()));
+            },
+          });
+        if (fportInfo.includes('tcp:8081 tcp:8081')) {
+          return true;
+        } else {
+          return false;
+        }
+      };
 
       const runJob = async (name: string, job: () => Promise<void>) => {
         const stop = logger.start((s) => s.bold(name));
@@ -112,11 +190,46 @@ export const commandRunHarmony: Command = {
         }
       };
 
-      await runJob('[1/2] building app', async () => {
+      await runJob('[1/3] installing dependencies', async () => {
+        let ohpmPath = devEcoStudioToolsPath
+          .copyWithNewSegment('ohpm', 'bin', 'ohpm');
+        if (process.platform === 'win32') {
+          ohpmPath = devEcoStudioToolsPath
+          .copyWithNewSegment('ohpm', 'bin', 'ohpm.bat');
+        }
         await cli.run(
-          devEcoStudioToolsPath
-            .copyWithNewSegment('node', 'bin', 'node')
-            .toString(),
+          ohpmPath.toString(),
+          {
+            args: [
+              'install',
+              '--all',
+              '--registry',
+              'https://ohpm.openharmony.cn/ohpm/',
+              '--strict_ssl',
+              'true',
+            ],
+            cwd: harmonyProjectPath,
+            shell: true,
+            onArgsStringified: (commandWithArgs) => {
+              logger.debug((s) => s.bold(s.gray(commandWithArgs)));
+            },
+            onStdout: (msg) => {
+              logger.debug((s) => s.gray(msg.trimEnd()));
+            },
+            onStderr(msg) {
+              logger.debug(() => msg.trimEnd());
+            },
+          }
+        );
+      });
+      await runJob('[2/3] building app', async () => {
+        let nodePath = devEcoStudioToolsPath
+          .copyWithNewSegment('node', 'bin', 'node');
+        if (!fs.existsSync(nodePath)) {
+          nodePath = devEcoStudioToolsPath.copyWithNewSegment('node', 'node');
+        }
+        await cli.run(
+          nodePath.toString(),
           {
             args: [
               devEcoStudioToolsPath
@@ -145,7 +258,7 @@ export const commandRunHarmony: Command = {
           }
         );
       });
-      await runJob('[2/2] installing and opening app', async () => {
+      await runJob('[3/3] installing and opening app', async () => {
         const tmpDirName = generateRandomString();
         const ohosTmpDirPath = `data/local/tmp/${tmpDirName}`;
 
@@ -169,10 +282,16 @@ export const commandRunHarmony: Command = {
         const hdcPathStr = sdkToolchainsPath
           .copyWithNewSegment('hdc')
           .toString();
-        await exec(hdcPathStr, ['shell', 'aa', 'force-stop', bundleName]);
+        await exec(hdcPathStr, ['-t', deviceId, 'shell', 'aa', 'force-stop', bundleName]);
         try {
-          await exec(hdcPathStr, ['shell', 'mkdir', ohosTmpDirPath]);
+          await exec(hdcPathStr, ['-t', deviceId, 'shell', 'mkdir', ohosTmpDirPath]);
+          let hapName = `${moduleName}-default-signed.hap`;
+          if (simulatorId !== 'undefined') {
+            hapName = `${moduleName}-default-unsigned.hap`;
+          }
           await exec(hdcPathStr, [
+            '-t',
+            deviceId,
             'file',
             'send',
             harmonyProjectPath
@@ -182,12 +301,14 @@ export const commandRunHarmony: Command = {
                 'default',
                 'outputs',
                 'default',
-                `${moduleName}-default-signed.hap`
+                hapName
               )
               .toString(),
             ohosTmpDirPath,
           ]);
           const installationResult = await exec(hdcPathStr, [
+            '-t',
+            deviceId,
             'shell',
             'bm',
             'install',
@@ -203,9 +324,11 @@ export const commandRunHarmony: Command = {
             });
           }
         } finally {
-          await exec(hdcPathStr, ['shell', 'rm', '-rf', ohosTmpDirPath]);
+          await exec(hdcPathStr, ['-t', deviceId, 'shell', 'rm', '-rf', ohosTmpDirPath]);
         }
         await exec(hdcPathStr, [
+          '-t',
+          deviceId,
           'shell',
           'aa',
           'start',
@@ -213,6 +336,21 @@ export const commandRunHarmony: Command = {
           abilityName,
           '-b',
           bundleName,
+        ]);
+        if (await isForwardPortingEnabled() === true) {
+          await exec(hdcPathStr, [
+            'fport',
+            'rm',
+            'tcp:8081',
+            'tcp:8081'
+          ]);
+        }
+        await exec(hdcPathStr, [
+          '-t',
+          deviceId,
+          'rport',
+          'tcp:8081',
+          'tcp:8081'
         ]);
       });
     } catch (err) {
