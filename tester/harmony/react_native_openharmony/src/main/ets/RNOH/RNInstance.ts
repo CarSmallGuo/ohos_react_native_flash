@@ -18,6 +18,7 @@ import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
 import type { UITurboModuleContext } from './RNOHContext'
 import type { JSBundleProvider } from './JSBundleProvider'
 import { JSBundleProviderError } from './JSBundleProvider'
+import { DisplayMode } from './CppBridgeUtils'
 import type { Tag } from './DescriptorBase'
 import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboModuleFactory } from './RNPackage'
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
@@ -32,6 +33,7 @@ import resourceManager from '@ohos.resourceManager'
 import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
+import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -425,7 +427,7 @@ export class RNInstanceImpl implements RNInstance {
   public backPressHandler: () => void | undefined;
   private componentNameByDescriptorType = new Map<string, string>();
   private logger: RNOHLogger;
-  private surfaceHandles: Set<SurfaceHandle> = new Set();
+  private surfaceHandleByAppKey: Map<string, SurfaceHandle> = new Map();
   private responderLockDispatcher: ResponderLockDispatcher;
   private isFeatureFlagEnabledByName = new Map<FeatureFlagName, boolean>();
   private initialBundleUrl: string | undefined = undefined;
@@ -507,7 +509,7 @@ export class RNInstanceImpl implements RNInstance {
   public async onDestroy() {
     const stopTracing = this.logger.clone("onDestroy").startTracing()
     this.unregisterWorkerMessageListener()
-    for (const surfaceHandle of this.surfaceHandles) {
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
       if (surfaceHandle.isRunning()) {
         this.logger.warn(
           'Destroying instance with running surface with tag: ' +
@@ -530,6 +532,10 @@ export class RNInstanceImpl implements RNInstance {
 
   public getName() {
     return this.name;
+  }
+
+  getSurfaceHandleByAppKey(appKey: string): SurfaceHandle | undefined {
+    return this.surfaceHandleByAppKey.get(appKey);
   }
 
   enableFeatureFlag(featureFlagName: FeatureFlagName): void {
@@ -848,19 +854,25 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public createSurface(appKey: string): SurfaceHandle {
-    const stopTracing = this.logger.clone("createSurface").startTracing()
+    const stopTracing = this.logger.clone('createSurface').startTracing();
     const tag = this.getNextSurfaceTag();
-    const result = new SurfaceHandle(this, tag, appKey, this.defaultProps, this.napiBridge,
-      (handle) => this.surfaceHandles.delete(handle));
-    this.surfaceHandles.add(result)
-    stopTracing()
-    return result
+    const result = new SurfaceHandle(
+      this,
+      tag,
+      appKey,
+      this.defaultProps,
+      this.napiBridge,
+      handle => this.surfaceHandleByAppKey.delete(appKey),
+    );
+    this.surfaceHandleByAppKey.set(appKey, result);
+    stopTracing();
+    return result;
   }
 
   public updateRTL(isRTL: boolean): void {
-    this.surfaceHandles.forEach((SurfaceHandle) => {
+    this.surfaceHandleByAppKey.forEach(SurfaceHandle => {
       SurfaceHandle.updateRTL(isRTL);
-    })
+    });
   }
 
   public updateState(componentName: string, tag: Tag, state: unknown): void {
@@ -1017,6 +1029,52 @@ export class RNInstanceImpl implements RNInstance {
     })()
     this.fontPathByFontFamily[fontFamily] = fontPath
     this.napiBridge.registerFont(this.id, fontFamily, fontPath)
+  }
+
+  private registerRNOHMarker() {
+    this.cppEventEmitter.subscribe("logRNOHMarker",
+      (payload: RNOHMarkerEventPayload): void =>
+      RNOHMarker.notifyListeners(
+        payload.markerId,
+        payload.tag,
+        payload.timestamp
+      )
+    )
+  }
+
+  /**
+   * @internal
+   * Called by SurfaceHandle when its DisplayMode changes.
+   * This method is used to track the number of visible surfaces and trigger
+   * the callback when all surfaces are not visible.
+   */
+  public onSurfaceDisplayModeChanged(
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void {
+    if (this.surfaceHandleByAppKey.size === 0) {
+      return;
+    }
+
+    const wasVisible = oldDisplayMode === DisplayMode.Visible;
+    const isVisible = newDisplayMode === DisplayMode.Visible;
+    if (wasVisible === isVisible) {
+      return;
+    }
+
+    let visibleCount = 0;
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
+      if (surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
+        visibleCount++;
+      }
+    }
+
+
+    if (visibleCount === 0 && wasVisible && !isVisible) {
+      this.onBackground();
+    } else if (visibleCount === 1 && !wasVisible && isVisible) {
+      this.onForeground();
+    }
   }
 }
 
