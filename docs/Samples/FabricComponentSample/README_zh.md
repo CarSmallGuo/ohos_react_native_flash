@@ -1,4 +1,4 @@
-# README
+# 说明
 
 这是创建自定义Fabric组件（包括CAPI组件和ArkTS组件）的demo工程
 

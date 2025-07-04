@@ -1,4 +1,4 @@
-# README
+# 说明
 
 这是一个不继承RNAbilty，由原生页面跳转到RN页面的demo工程。
 

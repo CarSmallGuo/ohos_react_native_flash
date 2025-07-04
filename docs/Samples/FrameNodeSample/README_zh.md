@@ -1,4 +1,4 @@
-# README
+# 说明
 
 这是一个使用 FrameNode 进行 bundle 预加载的 demo 工程
 
