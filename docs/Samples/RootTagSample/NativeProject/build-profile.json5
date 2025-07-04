@@ -5,15 +5,30 @@
         "name": "default",
         "signingConfig": "default",
         "compatibleSdkVersion": "5.0.1(13)",
-        "runtimeOS": "HarmonyOS",
+        "runtimeOS": "HarmonyOS"
       }
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
+      }
+    ],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/user/.ohos/config/default_NativeProject_3strf7A1KlBk54b0t5WeFxhButFwn3cz4zM55QbXLj0=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001AE8076F2FC1CC510FF2637B906E6F64B83114AB3536C55C9BDF68CF70330AADFE45F1EFBB7537",
+          "profile": "/Users/user/.ohos/config/default_NativeProject_3strf7A1KlBk54b0t5WeFxhButFwn3cz4zM55QbXLj0=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/user/.ohos/config/default_NativeProject_3strf7A1KlBk54b0t5WeFxhButFwn3cz4zM55QbXLj0=.p12",
+          "storePassword": "0000001A7327D4A00E6B3F8C29FB69B098828753AFD144B3E9A6696E083B59816EDCA3DD23CB7D994F05"
+        }
       }
     ]
   },
