@@ -333,6 +333,25 @@ export interface RNInstance {
   registerFont(fontFamily: string, fontResource: Resource | string)
 }
 
+/**
+ * @actor RNOH_APP
+ *
+ * Format --name=value
+ * Supported options depends on the version of V8 JavaScript engine
+ * Call OH_JSVM_GetVMInfo to check the current version
+ */
+export type JSVMInitOption = string;
+
+/**
+ * @actor RNOH_APP
+ */
+export const JSVM_INIT_OPTIONS_PRESET = {
+  DEFAULT: [],
+  LOW_MEMORY: ["--incremental-marking-hard-trigger=40", "--min-semi-space-size=1", "--max-semi-space-size=4"],
+  HIGH_PERFORMANCE: ["--incremental-marking-hard-trigger=80", "--min-semi-space-size=16", "--max-semi-space-size=16"]
+} as const satisfies Record<string, ReadonlyArray<JSVMInitOption>>;
+
+
 export type RNInstanceOptions = {
   /**
    * Used to identify RNInstance on RNOHWorker thread.
@@ -401,6 +420,11 @@ export type RNInstanceOptions = {
    * }
    */
   fontResourceByFontFamily?: Record<string, Resource | string>
+  /**
+   * @default: JSVM_INIT_OPTIONS_PRESET.DEFAULT
+   * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
+   */
+  jsvmInitOptions?: ReadonlyArray<JSVMInitOption>;
 }
 
 /**
@@ -472,6 +496,7 @@ export class RNInstanceImpl implements RNInstance {
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
     backPressHandler?: () => void,
+    private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
@@ -608,6 +633,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
+      this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
     )
     stopTracing()
   }
