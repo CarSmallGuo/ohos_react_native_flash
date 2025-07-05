@@ -159,6 +159,17 @@ void SchedulerDelegate::performTransaction(
                 MountingManager::Shared const& mountingManager) {
               facebook::react::SystraceSection s(taskTrace.c_str());
               mountingManager->didMount(otherMutations);
+              for (const auto& mutationItem : otherMutations) {
+                const auto& scheduler = m_scheduler.lock();
+                if (!scheduler) {
+                  continue;
+                }
+                if (mutationItem.type ==
+                    facebook::react::ShadowViewMutation::Update) {
+                  scheduler->reportMount(
+                      mutationItem.newChildShadowView.surfaceId);
+                }
+              }
               mountingManager->clearPreallocatedViews();
             });
         logTransactionTelemetryMarkers(transaction);
