@@ -18,6 +18,7 @@ namespace rnoh {
  * payload.
  */
 struct ArkTSMessage {
+  int a;
   std::string name;
   folly::dynamic payload;
 };
