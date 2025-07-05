@@ -323,7 +323,7 @@ export class RNInstancesCoordinator {
     }
   }
 
-  public onWindowSizeChange(windowSize: window.Size) {
+  public onWindowSizeChange(windowSize: window.Size | window.Rect) {
     this.displayMetricsManager.updateWindowSize(windowSize);
     this.rnInstanceRegistry.forEach((rnInstance) => {
       rnInstance.onWindowSizeChange(windowSize)
