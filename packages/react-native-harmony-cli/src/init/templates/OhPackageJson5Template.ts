@@ -8,14 +8,12 @@ const TEMPLATE = `
   modelVersion: "5.0.0",
   license: "ISC",
   repository: {},
-  dependencies: {
-    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/harmony/react_native_openharmony.har",
-    },
+  dependencies: {},
   devDependencies: {
     "@ohos/hypium": "1.0.6",
   },
   overrides: {
-    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/harmony/react_native_openharmony.har",
+    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/react_native_openharmony.har",
   },
 }
 `;
