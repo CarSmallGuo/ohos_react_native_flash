@@ -33,6 +33,8 @@ export type RootDescriptor = Descriptor<"RootView", ViewBaseProps, RootViewState
  */
 export interface UnmanagedSurfaceConfig {
   surfaceHandle: SurfaceHandle
+  /** @deprecated: since version 0.77, RNSurface is always adaptive */
+  isSurfaceContentAdaptive?: boolean
 }
 
 /**
@@ -48,6 +50,8 @@ export type SurfaceConfig1 = UnmanagedSurfaceConfig
 export interface ManagedSurfaceConfig {
   appKey: string,
   initialProps: SurfaceProps,
+  /** @deprecated: since version 0.77, RNSurface is always adaptive */
+  isSurfaceContentAdaptive?: boolean
 }
 
 /**
