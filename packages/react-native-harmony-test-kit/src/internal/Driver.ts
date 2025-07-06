@@ -157,4 +157,8 @@ export class Driver {
     await this.hdcClient.hitrace().begin('app');
     return new Tracing(this.hdcClient);
   }
+
+  async getSystemParam(paramName: string): Promise<string> {
+    return this.hdcClient.getSystemParam(paramName);
+  }
 }
