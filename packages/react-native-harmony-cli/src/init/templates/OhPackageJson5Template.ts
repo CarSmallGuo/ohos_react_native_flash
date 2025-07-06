@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 import mustache from 'mustache';
 
 const TEMPLATE = `
@@ -8,14 +15,12 @@ const TEMPLATE = `
   modelVersion: "5.0.0",
   license: "ISC",
   repository: {},
-  dependencies: {
-    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/harmony/react_native_openharmony.har",
-    },
+  dependencies: {},
   devDependencies: {
     "@ohos/hypium": "1.0.6",
   },
   overrides: {
-    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/harmony/react_native_openharmony.har",
+    "@rnoh/react-native-openharmony": "file:../node_modules/{{{rnohNpmPackageName}}}/react_native_openharmony.har",
   },
 }
 `;

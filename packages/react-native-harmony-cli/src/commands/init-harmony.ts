@@ -6,6 +6,7 @@ import {
   EntryIndexTemplate,
   OhPackageJson5Template,
   HvigorConfigJson5Template,
+  EntryOhPackageJson5Template,
 } from '../init/templates';
 import { AbsolutePath, DescriptiveError, PackageJSON } from '../core';
 import { copy as dirCopy, ensureDir } from 'fs-extra';
@@ -148,6 +149,10 @@ export const commandInitHarmony: Command = {
           ).build(),
         ],
         [
+          harmonyDirPath.copyWithNewSegment('entry', 'oh-package.json5'),
+          new EntryOhPackageJson5Template(rnohNpmPackageName).build(),
+        ],
+        [
           harmonyDirPath.copyWithNewSegment(
             'entry',
             'src',
@@ -216,12 +221,15 @@ export const commandInitHarmony: Command = {
         fs.writeTextSync(path, content);
       });
 
-      const buildProfileTemplateComment = "build-profile.json5 can contain signingConfigs which are unique for each developer, therefore that file is ignored by Git. Create a build-profile.json5 based on this template after cloning this repository to be able to open this project in DevEco Studio.";
+      const buildProfileTemplateComment =
+        'build-profile.json5 can contain signingConfigs which are unique for each developer, therefore that file is ignored by Git. Create a build-profile.json5 based on this template after cloning this repository to be able to open this project in DevEco Studio.';
 
-      const buildProfilePath = harmonyDirPath.copyWithNewSegment('build-profile.json5');
+      const buildProfilePath = harmonyDirPath.copyWithNewSegment(
+        'build-profile.json5'
+      );
       const buildProfileContent = fs.readTextSync(buildProfilePath);
       const contentLines = buildProfileContent.split('\n');
-      contentLines.splice(1, 0, "  // " + buildProfileTemplateComment);
+      contentLines.splice(1, 0, '  // ' + buildProfileTemplateComment);
       const buildProfileTemplateContent = contentLines.join('\n');
 
       fs.writeTextSync(
