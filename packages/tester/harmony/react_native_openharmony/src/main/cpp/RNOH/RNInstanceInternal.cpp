@@ -146,7 +146,8 @@ void RNInstanceInternal::initialize() {
       };
 
   auto jsRuntime = m_jsEngineProvider->createJSRuntime(m_jsQueue);
-  auto timerRegistry = std::make_unique<HarmonyTimerRegistry>(m_taskExecutor);
+  auto timerRegistry =
+      std::make_unique<HarmonyTimerRegistry>(m_taskExecutor, m_arkTSMessageHub);
   auto rawTimerRegistry = timerRegistry.get();
   auto timerManager =
       std::make_shared<facebook::react::TimerManager>(std::move(timerRegistry));
@@ -602,7 +603,8 @@ RNInstanceInternal::RNInstanceInternal(
     ArkTSBridge::Shared arkTSBridge,
     FontRegistry::Shared fontRegistry,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+    ArkTSMessageHub::Shared arkTsMessageHub)
     : m_id(id),
       m_taskExecutor(std::move(taskExecutor)),
       m_contextContainer(std::move(contextContainer)),
@@ -627,6 +629,7 @@ RNInstanceInternal::RNInstanceInternal(
       m_jsEngineProvider(std::move(jsEngineProvider)),
       m_inspectorHostTarget(std::move(inspectorHostTarget)) {
   m_fontRegistry = std::move(fontRegistry);
+  m_arkTSMessageHub = std::move(arkTsMessageHub);
 }
 
 /**
