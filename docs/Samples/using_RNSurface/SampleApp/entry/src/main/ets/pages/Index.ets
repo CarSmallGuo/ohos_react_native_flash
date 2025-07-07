@@ -102,7 +102,6 @@ export struct Index {
           RNSurface({
             surfaceConfig: {
               appKey: this.appKey,
-              initialProps: {}
             },
             ctx: this.ctx
           })
