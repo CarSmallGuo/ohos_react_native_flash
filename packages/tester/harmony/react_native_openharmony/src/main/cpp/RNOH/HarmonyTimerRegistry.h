@@ -15,9 +15,12 @@
 namespace rnoh {
 
 class HarmonyTimerRegistry final
-    : public facebook::react::PlatformTimerRegistry {
+    : public facebook::react::PlatformTimerRegistry,
+      public ArkTSMessageHub::Observer {
  public:
-  HarmonyTimerRegistry(TaskExecutor::Shared taskExecutor);
+  HarmonyTimerRegistry(
+      TaskExecutor::Shared taskExecutor,
+      ArkTSMessageHub::Shared arkTsMessageHub);
 
   ~HarmonyTimerRegistry() noexcept override;
 
@@ -31,23 +34,6 @@ class HarmonyTimerRegistry final
       std::weak_ptr<facebook::react::TimerManager> timerManager);
 
  private:
-  /**
-   * @thread: MAIN
-   * This class listens for lifecycle events and pauses/resumes timers.
-   */
-  class LifecycleObserver : public ArkTSMessageHub::Observer {
-   public:
-    LifecycleObserver(
-        HarmonyTimerRegistry* timerRegistry,
-        ArkTSMessageHub::Shared const& messageHub)
-        : ArkTSMessageHub::Observer(messageHub),
-          m_timerRegistry(timerRegistry) {}
-    void onMessageReceived(ArkTSMessage const& message) override;
-
-   private:
-    HarmonyTimerRegistry* m_timerRegistry;
-  };
-
   TaskExecutor::Shared m_taskExecutor;
 
   struct Timer {
@@ -69,6 +55,7 @@ class HarmonyTimerRegistry final
   void onBackground();
 
   void assertJSThread() const;
+  void onMessageReceived(const ArkTSMessage& payload) override;
 
   std::weak_ptr<HarmonyTimerRegistry> getWeakSelf();
 
@@ -78,7 +65,6 @@ class HarmonyTimerRegistry final
   std::optional<TaskExecutor::DelayedTask> m_wakeUpTask = std::nullopt;
   double m_nextTimerDeadline = std::numeric_limits<double>::max();
   std::unordered_map<uint32_t, Timer> m_activeTimerById{};
-  std::shared_ptr<LifecycleObserver> m_lifecycleObserver = nullptr;
   std::weak_ptr<facebook::react::TimerManager> m_timerManager{};
 };
 

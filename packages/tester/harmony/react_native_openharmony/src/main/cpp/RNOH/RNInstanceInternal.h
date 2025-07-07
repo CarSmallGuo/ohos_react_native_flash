@@ -75,7 +75,8 @@ class RNInstanceInternal
       ArkTSBridge::Shared arkTSBridge,
       FontRegistry::Shared fontRegistry,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-      std::shared_ptr<InspectorHostTarget> inspectorHostTarget);
+      std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+      ArkTSMessageHub::Shared arkTSMessageHub);
 
   virtual ~RNInstanceInternal() noexcept;
 
@@ -237,6 +238,7 @@ class RNInstanceInternal
   std::mutex m_unsubscribeUITickListenerMtx;
   std::function<void()> m_unsubscribeUITickListener = nullptr;
   std::shared_ptr<MessageQueueThread> m_jsQueue = nullptr;
+  ArkTSMessageHub::Shared m_arkTSMessageHub;
   SharedNativeResourceManager m_nativeResourceManager;
   bool m_shouldEnableDebugger;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;

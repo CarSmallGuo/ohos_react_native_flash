@@ -16,8 +16,11 @@ static double getMillisSinceEpoch() {
       .count();
 }
 
-HarmonyTimerRegistry::HarmonyTimerRegistry(TaskExecutor::Shared taskExecutor)
-    : m_taskExecutor(std::move(taskExecutor)) {}
+HarmonyTimerRegistry::HarmonyTimerRegistry(
+    TaskExecutor::Shared taskExecutor,
+    ArkTSMessageHub::Shared arkTsMessageHub)
+    : m_taskExecutor(std::move(taskExecutor)),
+      ArkTSMessageHub::Observer(std::move(arkTsMessageHub)) {}
 
 void HarmonyTimerRegistry::createTimer(uint32_t timerId, double delayMs) {
   assertJSThread();
@@ -54,9 +57,6 @@ HarmonyTimerRegistry::~HarmonyTimerRegistry() noexcept {
   if (m_wakeUpTask.has_value()) {
     m_taskExecutor->cancelDelayedTask(m_wakeUpTask.value());
   }
-  m_taskExecutor->runTask(
-      TaskThread::MAIN,
-      [lifecycleObserver = std::move(m_lifecycleObserver)] {});
 }
 
 void HarmonyTimerRegistry::onForeground() {
@@ -75,13 +75,14 @@ void HarmonyTimerRegistry::onBackground() {
   }
 }
 
-void HarmonyTimerRegistry::LifecycleObserver::onMessageReceived(
-    ArkTSMessage const& message) {
-  if (message.name == "FOREGROUND") {
-    m_timerRegistry->onForeground();
-  } else if (message.name == "BACKGROUND") {
-    m_timerRegistry->onBackground();
-  }
+void HarmonyTimerRegistry::onMessageReceived(ArkTSMessage const& message) {
+  m_taskExecutor->runTask(TaskThread::JS, [this, name = message.name]() {
+    if (name == "FOREGROUND") {
+      onForeground();
+    } else if (name == "BACKGROUND") {
+      onBackground();
+    }
+  });
 }
 
 void HarmonyTimerRegistry::triggerTimers(
@@ -99,9 +100,9 @@ void HarmonyTimerRegistry::triggerTimers(
     }
 
     auto& timer = it->second;
-
+    auto now = getMillisSinceEpoch();
     if (timer.repeats) {
-      timer.deadlineMs += timer.durationMs;
+      timer.deadlineMs = now + timer.durationMs;
     } else {
       m_activeTimerById.erase(it);
     }
