@@ -68,7 +68,6 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     MutationsListener mutationsListener,
     MountingManagerArkTS::CommandDispatcher commandDispatcher,
     FeatureFlagRegistry::Shared featureFlagRegistry,
-    UITicker::Shared uiTicker,
     napi_value jsResourceManager,
     bool shouldEnableDebugger,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
@@ -236,6 +235,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       componentInstanceRegistry;
   auto componentInstancePreallocationRequestQueue =
       std::make_shared<ComponentInstancePreallocationRequestQueue>();
+  auto uiTicker = std::make_shared<UITicker>(arkTSMessageHub);
   auto componentInstanceProvider = std::make_shared<ComponentInstanceProvider>(
       componentInstancePreallocationRequestQueue,
       componentInstanceFactory,
