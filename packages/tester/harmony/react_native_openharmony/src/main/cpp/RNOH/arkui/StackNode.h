@@ -60,7 +60,7 @@ class StackNode : public ArkUINode {
    * @brief Constructs a new StackNode object.
    * Initializes the StackNode, setting up any necessary resources.
    */
-  StackNode();
+  explicit StackNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destroys the StackNode object.
