@@ -21,7 +21,8 @@ namespace rnoh {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
-      public std::enable_shared_from_this<NativeAnimatedTurboModule> {
+      public std::enable_shared_from_this<NativeAnimatedTurboModule>,
+      public ArkTSMessageHub::Observer {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
@@ -173,6 +174,7 @@ class NativeAnimatedTurboModule
   // until the first animated event is registered.
   void initializeEventListener();
 
+  void onMessageReceived(const ArkTSMessage& payload) override;
   int32_t m_currentFrameRate = 0;
   std::unique_ptr<OH_DisplaySoloist, decltype(&OH_DisplaySoloist_Destroy)>
       m_nativeDisplaySoloist;
