@@ -10,11 +10,13 @@
 #include "glog/logging.h"
 namespace rnoh {
 
-ToggleNode::ToggleNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
+ToggleNode::ToggleNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(NativeNodeApi::CreateNode(
+          uiContext,
           ArkUI_NodeType::ARKUI_NODE_TOGGLE)),
       m_childArkUINodeHandle(nullptr),
       m_toggleNodeDelegate(nullptr) {
+  m_uiContext = uiContext;
   registerNodeEvent(NODE_TOGGLE_ON_CHANGE);
 }
 
@@ -42,8 +44,8 @@ ToggleNode& ToggleNode::setSelectedColor(
     facebook::react::SharedColor const& color) {
   if (!color) {
     // restore default value
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR));
+    maybeThrow(NativeNodeApi::ResetAttribute(
+        m_uiContext, m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR));
     return *this;
   }
   uint32_t colorValue = *color;
@@ -51,24 +53,24 @@ ToggleNode& ToggleNode::setSelectedColor(
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR, &colorItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext, m_nodeHandle, NODE_TOGGLE_SELECTED_COLOR, &colorItem));
   return *this;
 }
 
 ToggleNode& ToggleNode::setUnselectedColor(
     facebook::react::SharedColor const& color) {
   if (!color) {
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR));
+    maybeThrow(NativeNodeApi::ResetAttribute(
+        m_uiContext, m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR));
     return *this;
   }
   uint32_t colorValue = *color;
   std::array<ArkUI_NumberValue, 1> preparedColorValue = {{{.u32 = colorValue}}};
   ArkUI_AttributeItem colorItem = {
       preparedColorValue.data(), preparedColorValue.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR, &colorItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext, m_nodeHandle, NODE_TOGGLE_UNSELECTED_COLOR, &colorItem));
   return *this;
 }
 
@@ -79,8 +81,8 @@ ToggleNode& ToggleNode::setThumbColor(
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TOGGLE_SWITCH_POINT_COLOR, &colorItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext, m_nodeHandle, NODE_TOGGLE_SWITCH_POINT_COLOR, &colorItem));
   return *this;
 }
 
@@ -89,8 +91,8 @@ ToggleNode& ToggleNode::setFocusable(bool focusable) {
   ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
   ArkUI_AttributeItem focusItem = {
       preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_FOCUSABLE, &focusItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext, m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   return *this;
 }
 
@@ -106,8 +108,8 @@ ToggleNode& ToggleNode::setValue(bool value) {
   ArkUI_NumberValue preparedValue[] = {{.i32 = valueValue}};
   ArkUI_AttributeItem valueItem = {
       preparedValue, sizeof(preparedValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TOGGLE_VALUE, &valueItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext, m_nodeHandle, NODE_TOGGLE_VALUE, &valueItem));
   return *this;
 }
 
