@@ -76,7 +76,7 @@ class ImageNode : public ArkUINode {
   /**
    * @brief Constructs an ImageNode with default parameters.
    */
-  ImageNode();
+  explicit ImageNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destroys the ImageNode and unregisters its events.
