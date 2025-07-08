@@ -6,9 +6,5 @@
  */
 
 module.exports = {
-  arrowParens: 'avoid',
-  bracketSameLine: true,
-  bracketSpacing: false,
-  singleQuote: true,
-  trailingComma: 'all',
+  presets: ['module:@react-native/babel-preset'],
 };
