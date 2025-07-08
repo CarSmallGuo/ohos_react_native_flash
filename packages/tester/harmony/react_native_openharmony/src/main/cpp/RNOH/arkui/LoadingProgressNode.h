@@ -23,7 +23,7 @@ class LoadingProgressNode : public ArkUINode {
   /**
    * @brief Initializes a new instance of the loading progress indicator node.
    */
-  LoadingProgressNode();
+  explicit LoadingProgressNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Sets the foreground color of the loading progress bar.

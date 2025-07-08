@@ -42,7 +42,9 @@ class FallbackComponentInstance
         m_arkUIBuilderNodeDeleter(std::move(arkUIBuilderNodeDeleter)),
         m_arkUINode(std::move(arkUINode)),
         m_contentHandle(std::move(contentHandle)),
-        ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {
+        ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
+        m_stackNode(ctx.uiContext) {
+    m_arkUINode->setUIContext(ctx.uiContext);
     m_arkUINode->setArkUINodeDelegate(this);
     m_stackNode.insertChild(*m_arkUINode, 0);
   };
