@@ -13,9 +13,8 @@
 
 namespace rnoh {
 
-StackNode::StackNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_STACK)),
+StackNode::StackNode(Context context)
+    : ArkUINode(context, ArkUI_NodeType::ARKUI_NODE_STACK),
       m_stackNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
   registerNodeEvent(NODE_ON_HOVER);
@@ -75,7 +74,7 @@ StackNode::~StackNode() {
 StackNode& StackNode::setAlign(int32_t align) {
   ArkUI_NumberValue value[] = {{.i32 = align}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(m_context.nodeApi.setAttribute(
       m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
   return *this;
 }
