@@ -10,7 +10,8 @@
 
 namespace rnoh {
 RootViewComponentInstance::RootViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_stackNode(context.arkUIContext) {
   m_stackNode.setStackNodeDelegate(this);
 }
 
