@@ -14,10 +14,12 @@
 
 namespace rnoh {
 
-ColumnNode::ColumnNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
+ColumnNode::ColumnNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(NativeNodeApi::createNodeWithUIContext(
+          uiContext,
           ArkUI_NodeType::ARKUI_NODE_COLUMN)),
       m_columnNodeDelegate(nullptr) {
+  m_uiContext = uiContext;
   registerNodeEvent(NODE_ON_CLICK);
 }
 
