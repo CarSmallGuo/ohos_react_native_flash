@@ -64,7 +64,7 @@ namespace rnoh {
  */
 class TextInputNodeBase : public ArkUINode {
  protected:
-  TextInputNodeBase(ArkUI_NodeType nodeType);
+  TextInputNodeBase(ArkUI_ContextHandle uiContext, ArkUI_NodeType nodeType);
   void setCommonFontAttributes(
       facebook::react::TextAttributes const& textAttributes);
 

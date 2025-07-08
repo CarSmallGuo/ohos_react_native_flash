@@ -15,7 +15,7 @@ namespace rnoh {
 class TextNodeDelegate {
  public:
   virtual ~TextNodeDelegate() = default;
-  virtual void onDisappear(){};
+  virtual void onDisappear() {};
 };
 
 /**
@@ -45,7 +45,7 @@ class TextNode : public ArkUINode {
   float m_left = 0.0;
 
  public:
-  TextNode();
+  explicit TextNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief append a new child node, usually an attachment

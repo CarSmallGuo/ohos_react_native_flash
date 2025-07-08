@@ -28,21 +28,21 @@ class StackNodeDelegate {
    * This is a virtual method and should be overridden to implement custom
    * behavior.
    */
-  virtual void onClick(){};
+  virtual void onClick() {};
 
   /**
    * @brief Handles the hover-in event when the pointer enters the StackNode.
    * This is a virtual method and can be overridden to implement hover-in
    * behavior.
    */
-  virtual void onHoverIn(){};
+  virtual void onHoverIn() {};
 
   /**
    * @brief Handles the hover-out event when the pointer leaves the StackNode.
    * This is a virtual method and can be overridden to implement hover-out
    * behavior.
    */
-  virtual void onHoverOut(){};
+  virtual void onHoverOut() {};
 };
 
 /**
@@ -60,7 +60,7 @@ class StackNode : public ArkUINode {
    * @brief Constructs a new StackNode object.
    * Initializes the StackNode, setting up any necessary resources.
    */
-  StackNode();
+  explicit StackNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destroys the StackNode object.

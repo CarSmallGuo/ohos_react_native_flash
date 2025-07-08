@@ -9,9 +9,12 @@
 #include "NativeNodeApi.h"
 
 namespace rnoh {
-LoadingProgressNode::LoadingProgressNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_LOADING_PROGRESS)) {}
+LoadingProgressNode::LoadingProgressNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(NativeNodeApi::CreateNode(
+          uiContext,
+          ArkUI_NodeType::ARKUI_NODE_LOADING_PROGRESS)) {
+  m_uiContext = uiContext;
+}
 
 LoadingProgressNode& LoadingProgressNode::setColor(
     facebook::react::SharedColor const& color) {
@@ -22,8 +25,11 @@ LoadingProgressNode& LoadingProgressNode::setColor(
   ArkUI_AttributeItem loadingProgressColorItem = {
       loadingProgressColorValue.data(), loadingProgressColorValue.size()};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_LOADING_PROGRESS_COLOR, &loadingProgressColorItem));
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext,
+      m_nodeHandle,
+      NODE_LOADING_PROGRESS_COLOR,
+      &loadingProgressColorItem));
   return *this;
 }
 
@@ -36,7 +42,8 @@ LoadingProgressNode& LoadingProgressNode::setAnimating(const bool& enable) {
       enableLoadingProgressNodeAnimationValue.data(),
       enableLoadingProgressNodeAnimationValue.size()};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(
+      m_uiContext,
       m_nodeHandle,
       NODE_LOADING_PROGRESS_ENABLE_LOADING,
       &enableLoadingProgressNodeAnimationItem));

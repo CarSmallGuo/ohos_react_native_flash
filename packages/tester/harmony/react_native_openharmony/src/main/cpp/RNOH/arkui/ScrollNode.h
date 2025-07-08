@@ -28,19 +28,19 @@ class ScrollNodeDelegate {
    * @brief Virtual function for implementing scrolling events.
    * Call when triggering scrolling events.
    */
-  virtual void onScroll(){};
+  virtual void onScroll() {};
 
   /**
    * @brief Virtual function for starting scrolling events.
    * Call when starting scrolling events.
    */
-  virtual void onScrollStart(){};
+  virtual void onScrollStart() {};
 
   /**
    * @brief Virtual function for stopping scrolling events.
    * Call when stopping scrolling events.
    */
-  virtual void onScrollStop(){};
+  virtual void onScrollStop() {};
 
   /**
    * @brief Callback function for scroll frame begin events.
@@ -64,7 +64,7 @@ class ScrollNodeDelegate {
    * @brief This callback is triggered when the component is mounted and
    * displayed.
    */
-  virtual void onAppear(){};
+  virtual void onAppear() {};
 };
 
 /**
@@ -81,7 +81,7 @@ class ScrollNode : public ArkUINode {
   ScrollNodeDelegate* m_scrollNodeDelegate;
 
  public:
-  ScrollNode();
+  explicit ScrollNode(ArkUI_ContextHandle uiContext = nullptr);
 
   ~ScrollNode() override;
 

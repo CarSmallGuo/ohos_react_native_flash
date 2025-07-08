@@ -5,14 +5,19 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "PullToRefreshViewComponentInstance.h"
 #include <react/renderer/components/rncore/Props.h>
+#include "PullToRefreshViewComponentInstance.h"
 
 using namespace rnoh;
 
 PullToRefreshViewComponentInstance::PullToRefreshViewComponentInstance(
     Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_refreshNode(context.uiContext),
+      m_refreshIndicatorContainerNode(context.uiContext),
+      m_refreshIndicatorBackgroundNode(context.uiContext),
+      m_refreshIndicatorSpinnerNode(context.uiContext),
+      m_refreshIndicatorTitleNode(context.uiContext) {
   m_refreshIndicatorContainerNode.setZIndex(1.0);
   m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_HIDDEN);
 

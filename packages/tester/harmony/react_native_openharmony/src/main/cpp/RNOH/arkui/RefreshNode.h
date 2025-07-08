@@ -24,7 +24,7 @@ class RefreshNodeDelegate {
    * refresh event, such as when the user pulls down to reach the trigger
    * threshold.
    */
-  virtual void onRefresh(){};
+  virtual void onRefresh() {};
 
   /**
    * @brief Refresh status enumeration.
@@ -44,7 +44,7 @@ class RefreshNodeDelegate {
    *
    * @param state current state
    */
-  virtual void onRefreshStateChanged(RefreshStatus state){};
+  virtual void onRefreshStateChanged(RefreshStatus state) {};
 };
 
 /**
@@ -65,7 +65,7 @@ class RefreshNodeDelegate {
    * refresh event, such as when the user pulls down to reach the trigger
    * threshold.
    */
-  virtual void onRefresh(){};
+  virtual void onRefresh() {};
 
   /**
    * @brief Refresh status enumeration.
@@ -85,7 +85,7 @@ class RefreshNodeDelegate {
    *
    * @param state current state
    */
-  virtual void onRefreshStateChanged(RefreshStatus state){};
+  virtual void onRefreshStateChanged(RefreshStatus state) {};
 };
 
 /**
@@ -98,7 +98,7 @@ class RefreshNode : public ArkUINode {
   static constexpr float REFRESH_NODE_SIZE = 29;
 
  public:
-  RefreshNode();
+  explicit RefreshNode(ArkUI_ContextHandle uiContext = nullptr);
 
   ~RefreshNode();
 

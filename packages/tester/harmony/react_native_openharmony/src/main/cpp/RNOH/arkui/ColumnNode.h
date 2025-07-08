@@ -26,7 +26,7 @@ class ColumnNodeDelegate {
    *
    * @note The default implementation does nothing.
    */
-  virtual void onClick(){};
+  virtual void onClick() {};
 };
 
 /**
@@ -44,7 +44,7 @@ class ColumnNode : public ArkUINode {
    * This sets up the node and any necessary internal state for managing child
    * nodes.
    */
-  ColumnNode();
+  explicit ColumnNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destructor that cleans up resources when the column node is

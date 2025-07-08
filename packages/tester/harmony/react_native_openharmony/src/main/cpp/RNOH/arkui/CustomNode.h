@@ -24,17 +24,17 @@ class CustomNodeDelegate {
   /**
    * @brief Triggered when a node is clicked.
    */
-  virtual void onClick(){};
+  virtual void onClick() {};
 
   /**
    * @brief Triggered when the mouse or gesture enters the node area.
    */
-  virtual void onHoverIn(){};
+  virtual void onHoverIn() {};
 
   /**
    * @brief Triggered when the mouse or gesture leaves the node area
    */
-  virtual void onHoverOut(){};
+  virtual void onHoverOut() {};
 };
 
 /**
@@ -75,7 +75,7 @@ class CustomNode : public ArkUINode {
   int32_t getMeasuredHeight();
 
  public:
-  CustomNode();
+  explicit CustomNode(ArkUI_ContextHandle uiContext = nullptr);
 
   ~CustomNode() override;
 

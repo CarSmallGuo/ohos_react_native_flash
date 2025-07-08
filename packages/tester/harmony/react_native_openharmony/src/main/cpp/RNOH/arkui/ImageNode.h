@@ -32,7 +32,7 @@ class ImageNodeDelegate {
    * This method can be overridden to perform actions after an image is
    * successfully loaded.
    */
-  virtual void onComplete(float width, float height){};
+  virtual void onComplete(float width, float height) {};
 
   /**
    * @brief Called when there is an error during the image loading process.
@@ -40,7 +40,7 @@ class ImageNodeDelegate {
    * This method can be overridden to handle errors such as failed image
    * loading or network issues.
    */
-  virtual void onError(int32_t errorCode){};
+  virtual void onError(int32_t errorCode) {};
 
   /**
    * @brief Called periodically during the image loading process to
@@ -50,7 +50,7 @@ class ImageNodeDelegate {
    * This method can be overridden to track and display progress while loading
    * an image.
    */
-  virtual void onProgress(uint32_t loaded, uint32_t total){};
+  virtual void onProgress(uint32_t loaded, uint32_t total) {};
 };
 
 /**
@@ -76,7 +76,7 @@ class ImageNode : public ArkUINode {
   /**
    * @brief Constructs an ImageNode with default parameters.
    */
-  ImageNode();
+  explicit ImageNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destroys the ImageNode and unregisters its events.

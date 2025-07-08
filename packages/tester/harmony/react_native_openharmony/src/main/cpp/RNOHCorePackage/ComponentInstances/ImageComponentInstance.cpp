@@ -5,13 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "ImageComponentInstance.h"
 #include <RNOH/RNInstanceInternal.h>
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
+#include "ImageComponentInstance.h"
 
 namespace rnoh {
 
@@ -23,7 +23,8 @@ constexpr std::string_view FILE_PREFIX = "file://";
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
       ImageSourceResolver::ImageSourceUpdateListener(
-          m_deps->imageSourceResolver) {
+          m_deps->imageSourceResolver),
+      m_imageNode(context.uiContext) {
   this->getLocalRootArkUINode().setNodeDelegate(this);
   this->getLocalRootArkUINode().setInterpolation(
       ARKUI_IMAGE_INTERPOLATION_HIGH);
