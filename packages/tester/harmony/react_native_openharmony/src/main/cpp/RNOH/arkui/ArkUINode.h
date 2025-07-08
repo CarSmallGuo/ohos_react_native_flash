@@ -563,6 +563,15 @@ class ArkUINode {
 
   virtual ~ArkUINode() noexcept;
 
+  /**
+   * @brief Sets the UI context for this node
+   * @param uiContext the UIContext Of ArkUI.
+   */
+  void setUIContext(ArkUI_ContextHandle uiContext)
+  {
+    m_uiContext = uiContext;
+  }
+
  protected:
   void maybeThrow(int32_t status) const {
     // TODO: map status to error message, maybe add a new error type
@@ -604,6 +613,7 @@ class ArkUINode {
   }
 
   ArkUI_NodeHandle m_nodeHandle;
+  ArkUI_ContextHandle m_uiContext = nullptr;
 
  private:
   int32_t m_measuredWidth = 0;

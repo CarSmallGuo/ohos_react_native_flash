@@ -81,7 +81,7 @@ class ScrollNode : public ArkUINode {
   ScrollNodeDelegate* m_scrollNodeDelegate;
 
  public:
-  ScrollNode();
+  ScrollNode(ArkUI_ContextHandle uiContext = nullptr);
 
   ~ScrollNode() override;
 

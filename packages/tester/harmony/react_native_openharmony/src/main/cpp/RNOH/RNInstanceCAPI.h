@@ -152,6 +152,15 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
 
+  void setUIContext(ArkUI_ContextHandle uiContext) {
+    if (m_componentInstanceFactory) {
+      m_componentInstanceFactory->SetUIContext(uiContext);
+    } else {
+      DLOG(ERROR)
+          << "RNInstanceCAPI::setUIContext: m_componentInstanceFactory is null";
+    }
+  }
+
  protected:
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 
