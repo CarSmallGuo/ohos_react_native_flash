@@ -15,7 +15,7 @@ const App = () => {
   const [heightValue] = useState({
     1: 800,
     2: 1100,
-    3: 900,
+    3: 800,
   });
 
   const handleTap = id => {
