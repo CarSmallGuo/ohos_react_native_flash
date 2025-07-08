@@ -32,7 +32,6 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomComponent);
 export struct BasePrecreateView {
   public appKey: string = 'app_name';
   public bundlePath: string = 'bundle.harmony.js';
-  public initialProps: SurfaceProps = {};
   @StorageLink('rnInstances') rnInstances: ArrayList<CachedInstance> = new ArrayList();
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined;
   @State private shouldShow: boolean = false;
@@ -156,7 +155,6 @@ export struct BasePrecreateView {
             new Map()
           ),
           surfaceConfig: {
-            initialProps: this.initialProps,
             appKey: this.appKey,
           },
         })

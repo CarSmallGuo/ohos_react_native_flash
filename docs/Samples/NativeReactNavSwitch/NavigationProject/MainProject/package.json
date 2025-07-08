@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "i": "npm i @react-native-oh/react-native-harmony && npm run pack_react_native_harmony_navigation_package && npm run install:react_native_harmony_navigation_package && npm install",
+    "setup": "npm run pack_react_native_harmony_navigation_package && npm run install:react_native_harmony_navigation_package && npm install",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
@@ -20,7 +20,7 @@
     "d3-scale-chromatic": "^3.0.0",
     "react": "18.3.1",
     "react-native": "0.77.1",
-    "react-native-harmony-navigation-package": "^0.77.9"
+    "react-native-harmony-navigation-package": "file:../react-native-harmony-navigation-package/react-native-harmony-navigation-package-1.0.0.tgz"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

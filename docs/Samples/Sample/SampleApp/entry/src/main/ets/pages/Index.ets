@@ -74,7 +74,6 @@ struct Index {
           new Map()
         ),
         rnInstance: LoadManager.metroInstance,
-        initialProps: {},
         buildCustomComponent: this.logBoxBuilder,
       })
     })
