@@ -16,11 +16,14 @@ static constexpr std::array SCROLL_NODE_EVENT_TYPES{
     NODE_EVENT_ON_APPEAR};
 
 namespace rnoh {
-ScrollNode::ScrollNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_SCROLL)),
+ScrollNode::ScrollNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(
+          NativeNodeApi::CreateNode(
+              uiContext,
+              ArkUI_NodeType::ARKUI_NODE_SCROLL)),
       m_childArkUINodeHandle(nullptr),
       m_scrollNodeDelegate(nullptr) {
+  m_uiContext = uiContext;
   for (auto eventType : SCROLL_NODE_EVENT_TYPES) {
     registerNodeEvent(eventType);
   }
@@ -101,7 +104,7 @@ void ScrollNode::setNestedScroll(ArkUI_ScrollNestedMode scrollNestedMode) {
       {{.i32 = scrollNestedMode}, {.i32 = scrollNestedMode}}};
   ArkUI_AttributeItem item = {
       value.data(), sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_NESTED_SCROLL, &item));
 }
 
@@ -111,7 +114,7 @@ ScrollNode& ScrollNode::setHorizontal(bool horizontal) {
       : ArkUI_ScrollDirection::ARKUI_SCROLL_DIRECTION_VERTICAL;
   ArkUI_NumberValue value[] = {{.i32 = scrollDirection}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_SCROLL_DIRECTION, &item));
   return *this;
 }
@@ -127,7 +130,7 @@ ScrollNode& ScrollNode::setEnableScrollInteraction(
     bool enableScrollInteraction) {
   ArkUI_NumberValue value[] = {{.i32 = enableScrollInteraction}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_ENABLE_SCROLL_INTERACTION, &item));
   return *this;
 }
@@ -135,7 +138,7 @@ ScrollNode& ScrollNode::setEnableScrollInteraction(
 ScrollNode& ScrollNode::setFriction(float friction) {
   ArkUI_NumberValue value[] = {{.f32 = friction}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_FRICTION, &item));
   return *this;
 }
@@ -146,7 +149,7 @@ ScrollNode& ScrollNode::setEdgeEffect(bool bounces, bool alwaysBounce) {
       : ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_NONE;
   ArkUI_NumberValue value[] = {{.i32 = edgeEffect}, {.i32 = alwaysBounce}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_EDGE_EFFECT, &item));
   return *this;
 }
@@ -164,7 +167,7 @@ void ScrollNode::setScrollOverScrollMode(std::string const& overScrollMode) {
   }
   ArkUI_NumberValue value[] = {{.i32 = edgeEffect}, {.i32 = alwaysBounce}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_EDGE_EFFECT, &item));
 }
 
@@ -182,21 +185,21 @@ void ScrollNode::scrollTo(
       {.i32 = 0},
       {.i32 = (int32_t)scrollToOverflowEnabled}};
   item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_OFFSET, &item));
 }
 ScrollNode& ScrollNode::setScrollBarDisplayMode(
     ArkUI_ScrollBarDisplayMode scrollBarDisplayMode) {
   ArkUI_NumberValue value[] = {{.i32 = scrollBarDisplayMode}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_BAR_DISPLAY_MODE, &item));
   return *this;
 }
 ScrollNode& ScrollNode::setScrollBarColor(uint32_t scrollBarColor) {
   ArkUI_NumberValue value[] = {{.u32 = scrollBarColor}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_BAR_COLOR, &item));
   return *this;
 }
@@ -212,7 +215,7 @@ ScrollNode& ScrollNode::setScrollSnap(
     value.push_back({.f32 = static_cast<float>(snapPoint)});
   }
   ArkUI_AttributeItem item = {value.data(), static_cast<int32_t>(value.size())};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_SNAP, &item));
   return *this;
 }
@@ -220,7 +223,7 @@ ScrollNode& ScrollNode::setScrollSnap(
 ScrollNode& ScrollNode::setEnablePaging(bool enablePaging) {
   ArkUI_NumberValue value[] = {{.i32 = enablePaging}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_ENABLE_PAGING, &item));
   return *this;
 }
@@ -231,13 +234,13 @@ ScrollNode& ScrollNode::setCenterContent(bool centerContent) {
       : ArkUI_Alignment::ARKUI_ALIGNMENT_TOP_START;
   std::array<ArkUI_NumberValue, 1> value = {{{.i32 = alignmentMode}}};
   ArkUI_AttributeItem item = {value.data(), value.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
   return *this;
 }
 
 ScrollNode& ScrollNode::resetScrollSnap() {
-  maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
+  maybeThrow(NativeNodeApi::ResetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_SNAP));
   return *this;
 }
@@ -245,7 +248,7 @@ ScrollNode& ScrollNode::resetScrollSnap() {
 void ScrollNode::setNestedScrollEnabled(bool nestedScrollEnabled) {
   ArkUI_NumberValue value[] = {{.i32 = nestedScrollEnabled}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_SCROLL_ENABLE_SCROLL_INTERACTION, &item));
 }
 
@@ -254,7 +257,7 @@ void ScrollNode::setEndFillColor(uint32_t color) {
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+  maybeThrow(NativeNodeApi::SetAttribute(m_uiContext,
       m_nodeHandle, NODE_BACKGROUND_COLOR, &colorItem));
 }
 

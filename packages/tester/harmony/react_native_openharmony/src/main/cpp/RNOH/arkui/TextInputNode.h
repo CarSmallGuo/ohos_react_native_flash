@@ -150,7 +150,7 @@ class TextInputNode : public TextInputNodeBase {
   TextInputNodeDelegate* m_textInputNodeDelegate;
 
  public:
-  TextInputNode();
+  TextInputNode(ArkUI_ContextHandle uiContext = nullptr);
   ~TextInputNode() override;
 
   /**
