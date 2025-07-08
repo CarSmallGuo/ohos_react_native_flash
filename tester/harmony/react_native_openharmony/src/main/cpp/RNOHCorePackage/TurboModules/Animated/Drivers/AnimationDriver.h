@@ -18,7 +18,7 @@ class AnimatedNodesManager;
 
 class AnimationDriver {
  public:
-  using AnimationEndCallback = std::function<void(bool)>;
+  using AnimationEndCallback = std::function<void(bool, double)>;
 
   AnimationDriver(
       facebook::react::Tag animationId,
@@ -27,7 +27,7 @@ class AnimationDriver {
       AnimationEndCallback&& endCallback);
   virtual ~AnimationDriver() {
     if (endCallback_) {
-      endCallback_(false);
+      endCallback_(false, 0);
     }
   };
 
