@@ -18,6 +18,18 @@ set(WITH_HITRACE_SYSTRACE ON)
 set(WITH_HITRACE_REACT_MARKER ON)
 set(OH_MODULES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../oh_modules") # required by 'autolink_libraries'
 
+set(BUILD_PROFILE_PATH ${RNOH_APP_DIR}/../../../../build-profile.json5)
+file(READ ${BUILD_PROFILE_PATH} BUILD_PROFILE_CONTENT)
+string(REGEX MATCH "compatibleSdkVersion:[^'\"]*['\"]([^'\"]*\\(([0-9]+)\\))['\"]" MATCH_RESULT "${BUILD_PROFILE_CONTENT}")
+if(CMAKE_MATCH_2)
+    set(SDK_VERSION ${CMAKE_MATCH_2})
+    # Check if the SDK version is greater than 20
+    if(${SDK_VERSION} GREATER_EQUAL 20)
+        add_compile_definitions(SDK_VERSION_GREATER_THAN_20)
+    else()
+    endif()
+endif()
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
 add_subdirectory("${RNOH_CPP_DIR}" ./rn)
 
