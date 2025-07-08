@@ -47,6 +47,8 @@ const PaperUIManager: UIManagerJSInterface =
     ? {}
     : require('react-native/Libraries/ReactNative/PaperUIManager');
 
+const UIManagerImpl = BridgelessUIManager
+
 // $FlowFixMe[cannot-spread-interface]
 const UIManager = {
   ...BridgelessUIManager,
