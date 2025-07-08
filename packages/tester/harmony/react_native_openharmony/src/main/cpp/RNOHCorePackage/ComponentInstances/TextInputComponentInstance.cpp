@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "TextInputComponentInstance.h"
 #include <boost/locale.hpp>
 #include <folly/dynamic.h>
 #include <glog/logging.h>
@@ -16,6 +15,7 @@
 #include <sstream>
 #include <utility>
 #include "ScrollViewComponentInstance.h"
+#include "TextInputComponentInstance.h"
 #include "conversions.h"
 #include "react/renderer/components/textinput/primitives.h"
 
@@ -32,7 +32,9 @@ namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
+      m_textInputNode(context.uiContext),
+      m_textAreaNode(context.uiContext) {
   m_textInputNode.setPadding(resolveEdges(
       [this](auto edge) { return m_props->yogaStyle.padding(edge); }));
   m_textAreaNode.setPadding(resolveEdges(

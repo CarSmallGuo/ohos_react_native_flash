@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "ScrollViewComponentInstance.h"
 #include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
 #include <react/renderer/components/scrollview/ScrollViewState.h>
 #include <react/renderer/core/ConcreteState.h>
@@ -13,6 +12,7 @@
 #include <optional>
 #include "PullToRefreshViewComponentInstance.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
+#include "ScrollViewComponentInstance.h"
 #include "ViewComponentInstance.h"
 #include "conversions.h"
 
@@ -237,7 +237,9 @@ void ScrollViewComponentInstance::onTouchEventActionUp() {
 
 ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      m_touchHandler(std::make_unique<ScrollViewTouchHandler>(this)) {
+      m_touchHandler(std::make_unique<ScrollViewTouchHandler>(this)),
+      m_scrollNode(context.uiContext),
+      m_contentContainerNode(context.uiContext) {
   m_internalState = std::make_unique<IdleScrollViewInternalState>(this);
   m_scrollNode.insertChild(m_contentContainerNode);
   // NOTE: perhaps this needs to take rtl into account?

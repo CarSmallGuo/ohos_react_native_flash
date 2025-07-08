@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "TextComponentInstance.h"
 #include <glog/logging.h>
 #include <react/renderer/components/text/ParagraphProps.h>
 #include <react/renderer/components/text/ParagraphState.h>
@@ -14,13 +13,14 @@
 #include <sstream>
 #include "RNOH/TextConversions.h"
 #include "RNOH/TextMeasurer.h"
+#include "TextComponentInstance.h"
 #include "react/renderer/attributedstring/primitives.h"
 
 namespace rnoh {
 const static float DEFAULT_LINE_SPACING = 0.15f;
 
 TextComponentInstance::TextComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)), m_textNode(context.uiContext) {
   m_textNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
   m_textNode.setTextOverflow(ARKUI_TEXT_OVERFLOW_ELLIPSIS);
 }
@@ -301,7 +301,7 @@ class TextFragmentTouchTarget : public TouchTarget {
     return false;
   }
 
-  void markBoundingBoxAsDirty() override{};
+  void markBoundingBoxAsDirty() override {};
 
  private:
   facebook::react::Tag m_tag;
