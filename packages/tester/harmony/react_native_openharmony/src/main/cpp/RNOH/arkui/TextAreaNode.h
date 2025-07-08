@@ -132,7 +132,7 @@ class TextAreaNode : public TextInputNodeBase {
   TextAreaNodeDelegate* m_textAreaNodeDelegate;
 
  public:
-  TextAreaNode();
+  explicit TextAreaNode(ArkUI_ContextHandle uiContext = nullptr);
   ~TextAreaNode() override;
 
   /**

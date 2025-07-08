@@ -65,7 +65,7 @@ class ToggleNode : public ArkUINode {
    * `ARKUI_NODE_TOGGLE`.
    * Registers the `NODE_TOGGLE_ON_CHANGE` event.
    */
-  ToggleNode();
+  explicit ToggleNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Destructor for ToggleNode.
