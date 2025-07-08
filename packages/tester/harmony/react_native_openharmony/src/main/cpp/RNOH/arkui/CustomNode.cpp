@@ -32,9 +32,8 @@ void CustomNode::receiveCustomEvent(ArkUI_NodeCustomEvent* event) {
   }
 }
 
-CustomNode::CustomNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_CUSTOM)),
+CustomNode::CustomNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(uiContext, ArkUI_NodeType::ARKUI_NODE_CUSTOM),
       m_customNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
   registerNodeEvent(NODE_ON_HOVER);
@@ -57,8 +56,7 @@ CustomNode::CustomNode()
    */
   ArkUI_NumberValue focusValue[] = {{.i32 = 1}};
   ArkUI_AttributeItem focusItem = {.value = focusValue, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_FOCUSABLE, &focusItem));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -68,8 +66,7 @@ CustomNode::CustomNode()
    */
   ArkUI_NumberValue zIndexValue[] = {{.i32 = 0}};
   ArkUI_AttributeItem zIndexItem = {.value = zIndexValue, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_Z_INDEX, &zIndexItem));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_Z_INDEX, &zIndexItem));
 }
 
 void CustomNode::insertChild(ArkUINode& child, std::size_t index) {
@@ -142,8 +139,7 @@ CustomNode::~CustomNode() {
 CustomNode& CustomNode::setAlign(int32_t align) {
   ArkUI_NumberValue value[] = {{.i32 = align}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
   return *this;
 }
 
@@ -163,8 +159,7 @@ CustomNode& CustomNode::setFocusable(bool focusable) {
   ArkUI_NumberValue preparedFocusable[] = {{.i32 = focusableValue}};
   ArkUI_AttributeItem focusItem = {
       preparedFocusable, sizeof(preparedFocusable) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_FOCUSABLE, &focusItem));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_FOCUSABLE, &focusItem));
   return *this;
 }
 

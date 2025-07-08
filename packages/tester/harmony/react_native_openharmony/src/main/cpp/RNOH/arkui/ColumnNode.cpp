@@ -14,9 +14,8 @@
 
 namespace rnoh {
 
-ColumnNode::ColumnNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_COLUMN)),
+ColumnNode::ColumnNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(uiContext, ArkUI_NodeType::ARKUI_NODE_COLUMN),
       m_columnNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
 }

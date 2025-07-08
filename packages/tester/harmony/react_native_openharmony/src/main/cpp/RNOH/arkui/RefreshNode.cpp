@@ -12,9 +12,8 @@ static constexpr ArkUI_NodeEventType REFRESH_NODE_EVENT_TYPES[] = {
     NODE_REFRESH_STATE_CHANGE};
 
 namespace rnoh {
-RefreshNode::RefreshNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_REFRESH)) {
+RefreshNode::RefreshNode(ArkUI_ContextHandle uiContext)
+    : ArkUINode(uiContext, ArkUI_NodeType::ARKUI_NODE_REFRESH) {
   for (auto eventType : REFRESH_NODE_EVENT_TYPES) {
     registerNodeEvent(eventType);
   }
@@ -30,8 +29,7 @@ RefreshNode::~RefreshNode() {
 RefreshNode& RefreshNode::setRefreshContent(ArkUINode& refreshContent) {
   ArkUI_AttributeItem loadingItem = {
       .object = refreshContent.getArkUINodeHandle()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_REFRESH_CONTENT, &loadingItem));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_REFRESH_CONTENT, &loadingItem));
   return *this;
 }
 
@@ -55,8 +53,7 @@ RefreshNode& RefreshNode::setNativeRefreshing(bool isRefreshing) {
   ArkUI_NumberValue refreshingValue[] = {{.u32 = isRefreshing}};
   ArkUI_AttributeItem refreshingItem = {
       refreshingValue, sizeof(refreshingValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_REFRESH_REFRESHING, &refreshingItem));
+  maybeThrow(m_nodeApi->setAttribute(m_nodeHandle, NODE_REFRESH_REFRESHING, &refreshingItem));
   return *this;
 }
 
@@ -65,8 +62,10 @@ RefreshNode& RefreshNode::setRefreshPullDownRatio(float pullDownRatio) {
   ArkUI_AttributeItem pullDownRatioItem = {
       pullDownRatioValue,
       sizeof(pullDownRatioValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_REFRESH_PULL_DOWN_RATIO, &pullDownRatioItem));
+  maybeThrow(m_nodeApi->setAttribute(
+      m_nodeHandle,
+      NODE_REFRESH_PULL_DOWN_RATIO,
+      &pullDownRatioItem));
   return *this;
 }
 

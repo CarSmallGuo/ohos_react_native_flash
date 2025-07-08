@@ -15,7 +15,7 @@ namespace rnoh {
  */
 class ImageSpanNode : public ArkUINode {
  public:
-  ImageSpanNode();
+  explicit ImageSpanNode(ArkUI_ContextHandle uiContext = nullptr);
 };
 
 /**
@@ -31,7 +31,7 @@ class SpanNode : public ArkUINode {
   /**
    * @brief Constructs a SpanNode using ARKUI_NODE_SPAN type.
    */
-  SpanNode();
+  explicit SpanNode(ArkUI_ContextHandle uiContext = nullptr);
 
   /**
    * @brief Sets the textual content of this span.

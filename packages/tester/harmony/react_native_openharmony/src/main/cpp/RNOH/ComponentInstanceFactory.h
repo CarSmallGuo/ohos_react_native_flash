@@ -60,7 +60,8 @@ class ComponentInstanceFactory {
         .tag = tag,
         .componentHandle = componentHandle,
         .componentName = componentName,
-        .dependencies = m_dependencies};
+        .dependencies = m_dependencies,
+        .arkUIContext = m_arkUIContext};
 
     auto maybeCustomComponentWrapper =
         m_customComponentArkUINodeHandleFactory->create(tag, componentName);
@@ -87,7 +88,8 @@ class ComponentInstanceFactory {
         .tag = tag,
         .componentHandle = componentHandle,
         .componentName = componentName,
-        .dependencies = m_dependencies};
+        .dependencies = m_dependencies,
+        .arkUIContext = m_arkUIContext};
     for (auto& delegate : m_delegates) {
       auto componentInstance = delegate->create(ctx);
       if (componentInstance != nullptr) {
@@ -98,11 +100,17 @@ class ComponentInstanceFactory {
     return nullptr;
   }
 
+  void setUIContext(ArkUINode::Context arkUIContext) {
+    m_threadGuard.assertThread();
+    m_arkUIContext = arkUIContext;
+  }
+
  private:
   std::vector<ComponentInstanceFactoryDelegate::Shared> m_delegates;
   ComponentInstance::Dependencies::Shared m_dependencies;
   CustomComponentArkUINodeHandleFactory::Shared
       m_customComponentArkUINodeHandleFactory;
   ThreadGuard m_threadGuard{};
+  ArkUINode::Context m_arkUIContext;
 };
 } // namespace rnoh

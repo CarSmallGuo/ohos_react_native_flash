@@ -23,6 +23,7 @@
 #include <stdexcept>
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
+#include "NodeApi.h"
 
 namespace rnoh {
 
@@ -72,6 +73,15 @@ class ArkUINodeDelegate {
 class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
 
+ public:
+  /**
+   * @brief Context class that encapsulates UIContext and related functionality
+   * Used by non-singleton NativeNodeApi to provide context-aware operations
+   */
+  struct Context {
+    ArkUI_ContextHandle m_uiContext = nullptr;
+  };
+
  protected:
   ArkUINode(const ArkUINode& other) = delete;
   ArkUINode& operator=(const ArkUINode& other) = delete;
@@ -103,6 +113,14 @@ class ArkUINode {
    * @param nodeHandle Handle to the native ArkUI node
    */
   ArkUINode(ArkUI_NodeHandle nodeHandle);
+
+  /**
+   * @brief Constructs an ArkUINode with UIContext and node type
+   * Creates NodeApi and then creates the node handle internally
+   * @param uiContext Handle to the UI context
+   * @param nodeType Type of ArkUI node to create
+   */
+  ArkUINode(ArkUI_ContextHandle uiContext, ArkUI_NodeType nodeType);
 
   /**
    * @brief Sets the delegate for handling node events and actions
@@ -563,6 +581,14 @@ class ArkUINode {
 
   virtual ~ArkUINode() noexcept;
 
+  /**
+   * @brief Sets the UI context for this node
+   * @param uiContext the UIContext Of ArkUI.
+   */
+  void createNodeApi(ArkUI_ContextHandle uiContext) {
+    m_nodeApi = std::make_unique<NodeApi>(uiContext);
+  }
+
  protected:
   void maybeThrow(int32_t status) const {
     // TODO: map status to error message, maybe add a new error type
@@ -604,6 +630,7 @@ class ArkUINode {
   }
 
   ArkUI_NodeHandle m_nodeHandle;
+  std::unique_ptr<NodeApi> m_nodeApi;
 
  private:
   int32_t m_measuredWidth = 0;
