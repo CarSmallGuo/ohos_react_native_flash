@@ -16,7 +16,8 @@
 namespace rnoh {
 
 SwitchComponentInstance::SwitchComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_toggleNode(context.uiContext) {
   getLocalRootArkUINode().setToggleNodeDelegate(this);
 }
 
