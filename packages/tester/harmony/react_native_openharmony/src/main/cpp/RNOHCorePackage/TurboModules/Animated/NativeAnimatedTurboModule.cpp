@@ -328,6 +328,14 @@ void NativeAnimatedTurboModule::startDisplaySoloist() {
   m_isDisplaySoloistRegistered.store(true);
 }
 
+void NativeAnimatedTurboModule::onMessageReceived(const ArkTSMessage& payload) {
+  if (payload.name == "FOREGROUND") {
+    startDisplaySoloist();
+  } else if (payload.name == "BACKGROUND") {
+    stopDisplaySoloist();
+  }
+}
+
 jsi::Value queueAndExecuteBatchedOperations(
     facebook::jsi::Runtime& rt,
     react::TurboModule& turboModule,
@@ -479,7 +487,8 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
           },
           [this]() { this->startDisplaySoloist(); },
           [this]() { this->stopDisplaySoloist(); },
-          m_ctx.displayMetricsManager) {
+          m_ctx.displayMetricsManager),
+      ArkTSMessageHub::Observer(std::move(ctx.arkTSMessageHub)) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
       {"finishOperationBatch", {0, rnoh::finishOperationBatch}},
