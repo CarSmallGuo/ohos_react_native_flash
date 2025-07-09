@@ -14,25 +14,34 @@ message("USE_HERMES is set to: ${USE_HERMES}")
 
 add_compile_options("-Wno-error=unused-command-line-argument")
 
-option(ENABLE_COMPILER_OPTS "Enable or disable compiler optimizations" ON)
-set(PGO_MODE "USE") # PGO mode: COLLECT(collect profdata) or USE(apply pgo)
+# @internal
+option(ENABLE_COMPILE_OPTIMIZATIONS "Enable or disable compiler
+optimizations" ON)
+set(PGO_MODE "USE" CACHE STRING "PGO mode: COLLECT( profile data for
+optimization) or USE( the collected profile to optimize build)")
 set(PROFDATA_FILE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../resources/rawfile/rnoh.profdata")
 set(PROFRAW_GENERATING_PATH "/data/storage/el2/base/files/rnohprofraw")
 
-if(ENABLE_COMPILER_OPTS)
+# @actor RNOH_APP, RNOH_LIBRARY
+add_library(rnoh_optimization_options INTERFACE)
+
+if(ENABLE_COMPILE_OPTIMIZATIONS)
+    # inline threshold's optimization result is code sensitive, thus not
+    # included in the interface meant for developers
     add_compile_options(
         "SHELL:-mllvm -inline-threshold=225"
         "SHELL:-mllvm -inline-cold-callsite-threshold=45"
         "SHELL:-mllvm -inlinecold-threshold=45"
     )
 
-    set(Bisheng_compile_option
+    set(compile_optimization_option
         "-flto"
         "-fwhole-program-vtables"
-        "SHELL:-mllvm --enable-partial-inlining" # 'SHELL:' is necessary for addition of options with '-mllvm'
+        # 'SHELL:' is necessary for adding options with '-mllvm'
+        "SHELL:-mllvm --enable-partial-inlining"
         "SHELL:-mllvm --tail-dup-placement"
     )
-    set(Bisheng_link_option
+    set(link_optimization_option
         "-flto"
         "-Wl,-mllvm,--wholeprogramdevirt-check=fallback"
         "-Wl,-Bsymbolic-functions"
@@ -43,31 +52,37 @@ if(ENABLE_COMPILER_OPTS)
     include(CheckLinkerFlag)
     check_linker_flag("CXX" "-Wl,--aarch64-inline-plt" USING_BISHENG_COMPILER)
     if(OHOS_ARCH STREQUAL "arm64-v8a")
-        if(PGO_MODE STREQUAL "USE")
-            add_compile_options(
-                "-fprofile-use=${PROFDATA_FILE_PATH}"
-                "-Wno-error=backend-plugin"
-            )
-        elseif(PGO_MODE STREQUAL "COLLECT")
-            add_compile_options(
-                "-fprofile-generate=${PROFRAW_GENERATING_PATH}"
-                "SHELL:-mllvm -pgo-instrument-entry=true"
-            )
-            add_link_options(
-                "-fprofile-generate=${PROFRAW_GENERATING_PATH}"
-                "-Wl,-mllvm,-pgo-instrument-entry=true"
-            )
+        # skip pgo related options if it's already configured
+        get_directory_property(COMPILE_OPTIONS COMPILE_OPTIONS)
+        string(FIND "${COMPILE_OPTIONS}" "-fprofile-generate" PROFILE_GENERATE_FOUND)
+        string(FIND "${COMPILE_OPTIONS}" "-fprofile-use" PROFILE_USE_FOUND)
+        if(PROFILE_GENERATE_FOUND EQUAL -1 AND PROFILE_USE_FOUND EQUAL -1)
+            if(PGO_MODE STREQUAL "USE")
+                add_compile_options(
+                    "-fprofile-use=${PROFDATA_FILE_PATH}"
+                    "-Wno-error=backend-plugin"
+                )
+            elseif(PGO_MODE STREQUAL "COLLECT")
+                add_compile_options(
+                    "-fprofile-generate=${PROFRAW_GENERATING_PATH}"
+                    "SHELL:-mllvm -pgo-instrument-entry=true"
+                )
+                add_link_options(
+                    "-fprofile-generate=${PROFRAW_GENERATING_PATH}"
+                    "-Wl,-mllvm,-pgo-instrument-entry=true"
+                )
+            endif()
         endif()
         if(USING_BISHENG_COMPILER)
           add_link_options("-Wl,--aarch64-inline-plt")
         endif()
     endif()
-    add_compile_options(${Bisheng_compile_option})
-    add_link_options(${Bisheng_link_option})
 
-    add_library(RNProjectOptions INTERFACE)
-    target_compile_options(RNProjectOptions INTERFACE ${Bisheng_compile_option})
-    target_link_options(RNProjectOptions INTERFACE ${Bisheng_link_option})
+    add_compile_options(${compile_optimization_option})
+    add_link_options(${link_optimization_option})
+
+    target_compile_options(rnoh_optimization_options INTERFACE ${compile_optimization_option})
+    target_link_options(rnoh_optimization_options INTERFACE ${link_optimization_option})
 endif()
 
 set(NATIVERENDER_ROOT_PATH "${RNOH_CPP_DIR}")
@@ -82,6 +97,6 @@ add_subdirectory("RNOHCorePackage")
 
 add_library(rnoh INTERFACE)
 target_link_libraries(rnoh INTERFACE rnoh_core rnoh_core_package)
-if(ENABLE_COMPILER_OPTS)
-    target_link_libraries(rnoh INTERFACE RNProjectOptions)
+if(ENABLE_COMPILE_OPTIMIZATIONS)
+    target_link_libraries(rnoh INTERFACE rnoh_optimization_options)
 endif()
