@@ -46,7 +46,7 @@ export type SurfaceConfig1 = UnmanagedSurfaceConfig
  * RNOH is responsible for creating and deleting a SurfaceHandle.
  */
 export interface ManagedSurfaceConfig {
-  appKey: string,
+  appKey?: string,
   initialProps?: SurfaceProps,
 }
 
