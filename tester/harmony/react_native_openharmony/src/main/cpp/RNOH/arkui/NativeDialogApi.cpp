@@ -17,7 +17,7 @@ ArkUI_NativeDialogAPI_1* NativeDialogApi::getInstance() {
     OH_ArkUI_GetModuleInterface(
         ARKUI_NATIVE_DIALOG, ArkUI_NativeDialogAPI_1, INSTANCE);
     if (INSTANCE == nullptr) {
-      LOG(FATAL) << "Failed to get native dialog API_1 instance.";
+      LOG(FATAL) << "Failed to get ArkUI_NativeDialogAPI_1 instance.";
     }
   }
   return INSTANCE;
@@ -34,7 +34,7 @@ ArkUI_NativeDialogAPI_2* NativeDialogApi::getInstance2() {
         ARKUI_NATIVE_DIALOG, ArkUI_NativeDialogAPI_2, INSTANCE);
     if (INSTANCE == nullptr) {
       LOG(FATAL)
-          << "Failed to get native dialog API_2 instance. "
+          << "Failed to get ArkUI_NativeDialogAPI_2 instance. "
           << "Please check whether the ROM and SDK have been upgraded to API level 15 or above.";
     }
   }
