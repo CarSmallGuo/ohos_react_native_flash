@@ -82,7 +82,8 @@ void ArkUIDialogHandler::initDialogProperties() {
   NativeDialogApi::getInstance()->setMask(handler_, 0, nullptr);
   float sdkVersion = ArkTSBridge::getInstance()->getSDKApiVersion();
   if (sdkVersion >= OH_SDK_API_LEVEL_15) {
-    NativeDialogApi::getInstance2()->setKeyboardAvoidDistance(handler_, 0, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_DEFAULT);
+    NativeDialogApi::getInstance2()->setKeyboardAvoidDistance(
+      handler_, 0, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_DEFAULT);
   }
   // register onWillDismiss event
   NativeDialogApi::getInstance()->registerOnWillDismiss(

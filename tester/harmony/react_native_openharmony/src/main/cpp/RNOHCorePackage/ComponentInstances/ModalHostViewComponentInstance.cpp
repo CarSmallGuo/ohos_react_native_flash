@@ -98,7 +98,8 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
     auto isSplitScreenMode = ArkTSBridge::getInstance()->getIsSplitScreenMode();
     auto displayMetrics = ArkTSBridge::getInstance()->getDisplayMetrics();
     if (foldStatus == FOLD_STATUS_EXPANDED && isSplitScreenMode) {
-        m_rootCustomNode.setPosition({displayMetrics.screenPhysicalPixels.width / displayMetrics.windowPhysicalPixels.scale, 0});
+        m_rootCustomNode.setPosition(
+          {displayMetrics.screenPhysicalPixels.width / displayMetrics.windowPhysicalPixels.scale, 0});
     } else {
         auto x = displayMetrics.windowPhysicalPixels.left / displayMetrics.windowPhysicalPixels.scale;
         auto y = displayMetrics.windowPhysicalPixels.top / displayMetrics.windowPhysicalPixels.scale;
