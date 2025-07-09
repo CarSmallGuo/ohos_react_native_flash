@@ -8,9 +8,9 @@
 #pragma once
 
 #include <react/renderer/components/text/ParagraphShadowNode.h>
-#include <optional>
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/TextMeasurer.h"
+#include "RNOH/TextStorage.h"
 #include "RNOH/arkui/TextNode.h"
 
 namespace rnoh {
@@ -23,7 +23,7 @@ class TextComponentInstance
   TextNode m_textNode{};
   FragmentTouchTargetByTag m_fragmentTouchTargetByTag{};
   bool m_touchTargetChildrenNeedUpdate = false;
-  TextMeasurer::TextStorage::Shared m_textStorage = nullptr;
+  TextStorage::Shared m_textStorage = nullptr;
   std::string m_textContent = "";
 
  public:
