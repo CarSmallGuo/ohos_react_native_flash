@@ -582,16 +582,14 @@ void NativeAnimatedTurboModule::disconnectAnimatedNodes(
   m_animatedNodesManager.disconnectNodes(parentNodeTag, childNodeTag);
 }
 
-std::weak_ptr<facebook::react::CallbackWrapper>
-NativeAnimatedTurboModule::createCallbackWrapper(
+std::weak_ptr<facebook::react::CallbackWrapper> NativeAnimatedTurboModule::createCallbackWrapper(
     facebook::jsi::Function&& callback,
     facebook::jsi::Runtime& runtime) {
   return react::CallbackWrapper::createWeak(
       std::move(callback), runtime, this->jsInvoker_);
 }
 
-NativeAnimatedTurboModule::EndCallback
-NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
+NativeAnimatedTurboModule::EndCallback NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     EndCallback&& endCallback) {
   return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
              bool finished) mutable {
