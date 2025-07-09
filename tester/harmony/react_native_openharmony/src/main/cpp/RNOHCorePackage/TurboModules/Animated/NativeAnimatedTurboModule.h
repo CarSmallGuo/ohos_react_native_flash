@@ -135,8 +135,7 @@ class NativeAnimatedTurboModule
   void emitAnimationEndedEvent(
       facebook::jsi::Runtime& rt,
       facebook::react::Tag animationId,
-      bool completed,
-      double value);
+      bool completed);
 
   void emitAnimationGetValueEvent(
       facebook::jsi::Runtime& rt,

@@ -26,7 +26,7 @@ void TrackingAnimatedNode::update() {
       m_animationId,
       m_valueNodeTag,
       m_animationConfig,
-      [](auto _finished, auto _value) {});
+      [](auto _finished) {});
 }
 
 void TrackingAnimatedNode::onDetachedFromNode(facebook::react::Tag tag) {

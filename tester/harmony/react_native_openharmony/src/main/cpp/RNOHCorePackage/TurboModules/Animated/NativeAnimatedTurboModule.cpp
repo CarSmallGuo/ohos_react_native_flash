@@ -121,11 +121,8 @@ jsi::Value startAnimatingNode(
   // single-operation mode, relying on RCTDeviceEventEmitter to handle events.
   if (count < 4) {
     self->startAnimatingNode(
-        animationId,
-        tag,
-        config,
-        [self, &rt, animationId](bool finished, double value) {
-          self->emitAnimationEndedEvent(rt, animationId, finished, value);
+        animationId, tag, config, [self, &rt, animationId](bool finished) {
+          self->emitAnimationEndedEvent(rt, animationId, finished);
         });
     return facebook::jsi::Value::undefined();
   }
@@ -137,14 +134,13 @@ jsi::Value startAnimatingNode(
       config,
       self->wrapEndCallbackWithJSInvoker(
           [&rt, endCallbackWrapped = std::move(endCallbackWrapped)](
-              bool finished, double value) {
+              bool finished) {
             auto endCallback = endCallbackWrapped.lock();
             if (endCallback == nullptr) {
               return;
             }
             auto result = jsi::Object(rt);
             result.setProperty(rt, "finished", jsi::Value(finished));
-            result.setProperty(rt, "value", value);
             endCallback->callback().call(rt, {std::move(result)});
             endCallback->allowRelease();
           }));
@@ -394,8 +390,8 @@ jsi::Value queueAndExecuteBatchedOperations(
             animationId,
             opsAndArgs.getValueAtIndex(rt, i++).asNumber(),
             jsi::dynamicFromValue(rt, opsAndArgs.getValueAtIndex(rt, i++)),
-            [self, &rt, animationId](bool finished, double value) {
-              self->emitAnimationEndedEvent(rt, animationId, finished, value);
+            [self, &rt, animationId](bool finished) {
+              self->emitAnimationEndedEvent(rt, animationId, finished);
             });
         break;
       }
@@ -598,10 +594,10 @@ NativeAnimatedTurboModule::EndCallback
 NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     EndCallback&& endCallback) {
   return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
-             bool finished, double value) mutable {
+             bool finished) mutable {
     jsInvoker->invokeAsync(
-        [finished, value, endCallback = std::move(endCallback)] {
-          endCallback(finished, value);
+        [finished, endCallback = std::move(endCallback)] {
+          endCallback(finished);
         });
   };
 }
@@ -745,17 +741,15 @@ void NativeAnimatedTurboModule::setNativeProps(
 void NativeAnimatedTurboModule::emitAnimationEndedEvent(
     facebook::jsi::Runtime& rt,
     facebook::react::Tag animationId,
-    bool finished,
-    double value) {
+    bool finished) {
   emitDeviceEvent(
       rt,
       "onNativeAnimatedModuleAnimationFinished",
-      [animationId, finished, value](
+      [animationId, finished](
           facebook::jsi::Runtime& rt, std::vector<jsi::Value>& args) {
         jsi::Object param(rt);
         param.setProperty(rt, "animationId", animationId);
         param.setProperty(rt, "finished", finished);
-        param.setProperty(rt, "value", value);
         args.emplace_back(std::move(param));
       });
 }
