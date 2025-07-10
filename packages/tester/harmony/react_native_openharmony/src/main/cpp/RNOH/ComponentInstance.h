@@ -47,6 +47,7 @@ class ComponentInstance
  private:
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
+  bool m_isJSResponder = false;
 
  protected:
   /**
@@ -428,12 +429,28 @@ class ComponentInstance
   }
 
   /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJsResponder
+   */
+  void setIsJsResponder(bool isJsResponder) {
+    m_isJSResponder = isJsResponder;
+  };
+
+  /**
    * @brief get UIInputEventHandler
    * @return std::weak_ptr<UIInputEventHandler>
    */
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() {
     return {};
   }
+
+  /**
+   * @brief Determine whether the current component is a JS responder.
+   * @return bool
+   */
+  bool isJSResponder() const override {
+    return m_isJSResponder;
+  };
 
   /**
    * @brief Get the TouchTarget Tag

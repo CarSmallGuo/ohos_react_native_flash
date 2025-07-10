@@ -171,17 +171,19 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
         continue;
       }
       if (isAncestorHandlingTouches(touchTarget, rootTarget)) {
-        cancelPreviousTouchEvent(timestampSeconds, touchTarget);
-        auto idleTouchTarget = touchTarget;
-        while (!idleTouchTarget->isHandlingTouches()) {
-          idleTouchTarget = idleTouchTarget->getTouchTargetParent();
+        auto ancestorJSResponderTouchTarget =
+            touchTarget->getTouchTargetParent();
+        while (ancestorJSResponderTouchTarget != rootTarget &&
+               !ancestorJSResponderTouchTarget->isJSResponder()) {
+          ancestorJSResponderTouchTarget =
+              ancestorJSResponderTouchTarget->getTouchTargetParent();
         }
-        auto parentOfIdleTouchTarget = idleTouchTarget->getTouchTargetParent();
-        if (parentOfIdleTouchTarget && parentOfIdleTouchTarget != rootTarget) {
+        cancelPreviousTouchEvent(timestampSeconds, touchTarget);
+        if (ancestorJSResponderTouchTarget != rootTarget) {
           m_touchTargetByTouchId.insert_or_assign(
-              activeTouch.id, parentOfIdleTouchTarget);
+              activeTouch.id, ancestorJSResponderTouchTarget);
           DLOG(INFO) << "TOUCH::DOWN";
-          parentOfIdleTouchTarget->getTouchEventEmitter()->onTouchStart(
+          ancestorJSResponderTouchTarget->getTouchEventEmitter()->onTouchStart(
               m_previousEvent);
         } else {
           m_touchTargetByTouchId.erase(activeTouch.id);

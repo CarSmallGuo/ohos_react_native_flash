@@ -1,4 +1,10 @@
-import {Text, TouchableOpacity, View, ViewProps} from 'react-native';
+import {
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewProps,
+} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {useState} from 'react';
 import {TestCase} from '../components';
@@ -53,6 +59,22 @@ export const TouchableOpacityTest = () => {
           <PressMe />
         </TouchableOpacity>
       </TestCase.Example>
+      <TestCase.Automated
+        itShould="Pressing and dragging on the gray square does not trigger the onPress event."
+        initialState={'not called'}
+        arrange={({setState, done}) => {
+          return (
+            <ScrollViewNestedInTouchableOpacity
+              setState={setState}
+              done={done}
+            />
+          );
+        }}
+        act={() => {}}
+        assert={({expect, state}) => {
+          expect(state).to.be.eq('not called');
+        }}
+      />
     </TestSuite>
   );
 };
@@ -66,3 +88,42 @@ function PressMe(props: ViewProps & {endLabel?: string | number}) {
     </View>
   );
 }
+
+const ScrollViewNestedInTouchableOpacity = ({setState, done}: any) => {
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        setState?.('called');
+      }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onScrollEndDrag={() => {
+          done?.();
+        }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            flexDirection: 'row',
+            paddingHorizontal: 8,
+          }}>
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(value => {
+            return (
+              <TouchableOpacity
+                key={value}
+                style={{
+                  width: 88,
+                  height: 88,
+                  marginRight: 8,
+                  backgroundColor: '#ddddd' + value,
+                }}>
+                <Text>{value}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </TouchableOpacity>
+  );
+};
