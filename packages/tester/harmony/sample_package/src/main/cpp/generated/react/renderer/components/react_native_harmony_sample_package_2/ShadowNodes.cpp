@@ -13,6 +13,7 @@
 namespace facebook::react {
 
 extern const char CodegenLibArkTSSampleComponentComponentName[] = "CodegenLibArkTSSampleComponent";
+extern const char CodegenLibArkTSLoadBundleNativeComponentComponentName[] = "CodegenLibArkTSLoadBundleNativeComponent";
 extern const char CodegenLibCppSampleComponentComponentName[] = "CodegenLibCppSampleComponent";
 
 } // namespace facebook::react

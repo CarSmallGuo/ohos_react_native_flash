@@ -9,6 +9,7 @@
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/generated/turbo_modules/CodegenLibSampleModule.h"
 #include "RNOH/generated/components/CodegenLibArkTSSampleComponentJSIBinder.h"
+#include "RNOH/generated/components/CodegenLibArkTSLoadBundleNativeComponentJSIBinder.h"
 #include "RNOH/generated/components/CodegenLibCppSampleComponentJSIBinder.h"
 
 namespace rnoh {
@@ -35,10 +36,12 @@ class BaseReactNativeHarmonySamplePackage2PackageEventEmitRequestHandler : publi
 
         std::vector<std::string> supportedComponentNames = {
             "CodegenLibArkTSSampleComponent",
+            "CodegenLibArkTSLoadBundleNativeComponent",
         };
 
         std::vector<std::string> supportedEventNames = {
             "mount",
+            "load",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -60,6 +63,7 @@ class BaseReactNativeHarmonySamplePackage2Package : public Package {
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::CodegenLibArkTSSampleComponentComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::CodegenLibArkTSLoadBundleNativeComponentComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::CodegenLibCppSampleComponentComponentDescriptor>(),
         };
     }
@@ -67,6 +71,7 @@ class BaseReactNativeHarmonySamplePackage2Package : public Package {
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
             {"CodegenLibArkTSSampleComponent", std::make_shared<CodegenLibArkTSSampleComponentJSIBinder>()},
+            {"CodegenLibArkTSLoadBundleNativeComponent", std::make_shared<CodegenLibArkTSLoadBundleNativeComponentJSIBinder>()},
             {"CodegenLibCppSampleComponent", std::make_shared<CodegenLibCppSampleComponentJSIBinder>()},
         };
     };

@@ -29,6 +29,17 @@ using CodegenLibArkTSSampleComponentShadowNode = ConcreteViewShadowNode<
     CodegenLibArkTSSampleComponentEventEmitter,
     CodegenLibArkTSSampleComponentState>;
 
+JSI_EXPORT extern const char CodegenLibArkTSLoadBundleNativeComponentComponentName[];
+
+/*
+ * `ShadowNode` for <CodegenLibArkTSLoadBundleNativeComponent> component.
+ */
+using CodegenLibArkTSLoadBundleNativeComponentShadowNode = ConcreteViewShadowNode<
+    CodegenLibArkTSLoadBundleNativeComponentComponentName,
+    CodegenLibArkTSLoadBundleNativeComponentProps,
+    CodegenLibArkTSLoadBundleNativeComponentEventEmitter,
+    CodegenLibArkTSLoadBundleNativeComponentState>;
+
 JSI_EXPORT extern const char CodegenLibCppSampleComponentComponentName[];
 
 /*

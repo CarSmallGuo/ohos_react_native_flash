@@ -21,6 +21,13 @@ CodegenLibArkTSSampleComponentProps::CodegenLibArkTSSampleComponentProps(
 
     text(convertRawProp(context, rawProps, "text", sourceProps.text, {}))
       {}
+CodegenLibArkTSLoadBundleNativeComponentProps::CodegenLibArkTSLoadBundleNativeComponentProps(
+    const PropsParserContext &context,
+    const CodegenLibArkTSLoadBundleNativeComponentProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    bundleUrl(convertRawProp(context, rawProps, "bundleUrl", sourceProps.bundleUrl, {}))
+      {}
 CodegenLibCppSampleComponentProps::CodegenLibCppSampleComponentProps(
     const PropsParserContext &context,
     const CodegenLibCppSampleComponentProps &sourceProps,

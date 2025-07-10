@@ -22,6 +22,15 @@ class CodegenLibArkTSSampleComponentEventEmitter : public ViewEventEmitter {
     };
   void onMount(OnMount value) const;
 };
+class CodegenLibArkTSLoadBundleNativeComponentEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnLoad {
+      int bundleSize;
+    };
+  void onLoad(OnLoad value) const;
+};
 class CodegenLibCppSampleComponentEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;

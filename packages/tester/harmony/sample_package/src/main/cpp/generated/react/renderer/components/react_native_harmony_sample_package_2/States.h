@@ -26,6 +26,18 @@ public:
 #endif
 };
 
+class CodegenLibArkTSLoadBundleNativeComponentState {
+public:
+  CodegenLibArkTSLoadBundleNativeComponentState() = default;
+
+#ifdef ANDROID
+  CodegenLibArkTSLoadBundleNativeComponentState(CodegenLibArkTSLoadBundleNativeComponentState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class CodegenLibCppSampleComponentState {
 public:
   CodegenLibCppSampleComponentState() = default;

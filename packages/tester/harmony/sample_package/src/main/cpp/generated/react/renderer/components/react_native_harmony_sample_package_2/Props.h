@@ -24,6 +24,16 @@ class CodegenLibArkTSSampleComponentProps final : public ViewProps {
   std::string text{};
 };
 
+class CodegenLibArkTSLoadBundleNativeComponentProps final : public ViewProps {
+ public:
+  CodegenLibArkTSLoadBundleNativeComponentProps() = default;
+  CodegenLibArkTSLoadBundleNativeComponentProps(const PropsParserContext& context, const CodegenLibArkTSLoadBundleNativeComponentProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  std::string bundleUrl{};
+};
+
 class CodegenLibCppSampleComponentProps final : public ViewProps {
  public:
   CodegenLibCppSampleComponentProps() = default;

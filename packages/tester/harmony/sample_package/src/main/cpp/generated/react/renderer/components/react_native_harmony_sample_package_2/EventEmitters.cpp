@@ -22,6 +22,15 @@ void CodegenLibArkTSSampleComponentEventEmitter::onMount(OnMount $event) const {
 }
 
 
+void CodegenLibArkTSLoadBundleNativeComponentEventEmitter::onLoad(OnLoad $event) const {
+  dispatchEvent("load", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "bundleSize", $event.bundleSize);
+    return $payload;
+  });
+}
+
+
 void CodegenLibCppSampleComponentEventEmitter::onMount(OnMount $event) const {
   dispatchEvent("mount", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);

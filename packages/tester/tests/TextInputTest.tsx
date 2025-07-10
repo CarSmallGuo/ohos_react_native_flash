@@ -12,11 +12,12 @@ import {
   TextInput,
   TextInputProps,
   View,
+  Image,
 } from 'react-native';
-import {TestSuite} from '@rnoh/testerino';
-import React, {useState, useRef, createRef, forwardRef} from 'react';
-import {Button, Effect, StateKeeper, TestCase} from '../components';
-import {useEnvironment} from '../contexts';
+import { TestSuite } from '@rnoh/testerino';
+import React, { useState, useRef, createRef, forwardRef } from 'react';
+import { Button, Effect, StateKeeper, TestCase } from '../components';
+import { useEnvironment } from '../contexts';
 
 const KEYBOARD_TYPES: KeyboardTypeOptions[] = [
   'default',
@@ -62,7 +63,7 @@ const expectKeyboardToRemainHidden = (timeout = 500): Promise<void> => {
 
 export function TextInputTest() {
   const {
-    env: {driver},
+    env: { driver },
   } = useEnvironment();
 
   return (
@@ -74,22 +75,22 @@ export function TextInputTest() {
           text: '',
           ref: createRef<TextInput>(),
         }}
-        arrange={({setState, state, done}) => (
+        arrange={({ setState, state, done }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
             onEndEditing={done}
             onChangeText={text => {
-              setState(prev => ({...prev, text}));
+              setState(prev => ({ ...prev, text }));
             }}
           />
         )}
-        act={async ({state, done}) => {
+        act={async ({ state, done }) => {
           await driver?.inputText(state.ref, 'ab');
           done();
           Keyboard.dismiss();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.text).to.be.equal('ab');
         }}
       />
@@ -100,17 +101,17 @@ export function TextInputTest() {
           keyboardOpened: false,
           ref: createRef<TextInput>(),
         }}
-        arrange={({state}) => (
+        arrange={({ state }) => (
           <TextInputWithText style={styles.textInput} ref={state.ref} />
         )}
-        act={async ({state, setState, done}) => {
+        act={async ({ state, setState, done }) => {
           if (state.ref?.current) {
             try {
               state.ref.current.focus();
 
               await expectKeyboardToAppear();
 
-              setState(prev => ({...prev, keyboardOpened: true}));
+              setState(prev => ({ ...prev, keyboardOpened: true }));
             } catch (error) {
               console.error(error);
             } finally {
@@ -119,7 +120,7 @@ export function TextInputTest() {
             }
           }
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.keyboardOpened).to.be.equal(true);
         }}
       />
@@ -132,7 +133,7 @@ export function TextInputTest() {
         initialState={{
           ref: createRef<TextInput>(),
         }}
-        arrange={({state}) => (
+        arrange={({ state }) => (
           <TextInputWithText
             defaultValue="test"
             style={styles.textInput}
@@ -140,7 +141,7 @@ export function TextInputTest() {
             ref={state.ref}
           />
         )}
-        act={async ({state, done}) => {
+        act={async ({ state, done }) => {
           if (state.ref?.current) {
             try {
               state.ref.current.focus();
@@ -152,7 +153,7 @@ export function TextInputTest() {
             }
           }
         }}
-        assert={({expect}) => {
+        assert={({ expect }) => {
           expect(Keyboard.isVisible()).to.be.equal(false);
         }}
       />
@@ -169,7 +170,7 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Example itShould="render textInput with Pacifico Regular font">
         <TextInputWithText
-          style={[styles.textInput, {fontFamily: 'Pacifico-Regular'}]}
+          style={[styles.textInput, { fontFamily: 'Pacifico-Regular' }]}
         />
       </TestCase.Example>
       <TestCase.Example itShould="render textInput with caret hidden">
@@ -185,21 +186,21 @@ export function TextInputTest() {
           contentSizeChanged: false,
           ref: createRef<TextInput>(),
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInputWithText
             style={styles.textInput}
             multiline
             ref={state.ref}
             onContentSizeChange={() => {
-              setState(prev => ({...prev, contentSizeChanged: true}));
+              setState(prev => ({ ...prev, contentSizeChanged: true }));
             }}
           />
         )}
-        act={async ({state, done}) => {
+        act={async ({ state, done }) => {
           await driver?.inputText(state.ref, 'abc');
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.contentSizeChanged).to.be.true;
         }}
       />
@@ -211,22 +212,22 @@ export function TextInputTest() {
             ref: createRef<TextInput>(),
             blurred: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <TextInputWithText
               style={styles.textInput}
               submitBehavior="blurAndSubmit"
               ref={state.ref}
               onBlur={() => {
-                setState(prev => ({...prev, blurred: true}));
+                setState(prev => ({ ...prev, blurred: true }));
               }}
             />
           )}
-          act={async ({done, state}) => {
+          act={async ({ done, state }) => {
             await driver?.inputText(state.ref, 'abc');
             await driver?.keyEvent().key('Enter').send();
             done();
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.blurred).to.be.equal(true);
           }}
         />
@@ -237,23 +238,23 @@ export function TextInputTest() {
             ref: createRef<TextInput>(),
             blurred: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <TextInputWithText
               style={styles.textInput}
               submitBehavior="blurAndSubmit"
               multiline
               ref={state.ref}
               onBlur={() => {
-                setState(prev => ({...prev, blurred: true}));
+                setState(prev => ({ ...prev, blurred: true }));
               }}
             />
           )}
-          act={async ({state, done}) => {
+          act={async ({ state, done }) => {
             await driver?.inputText(state.ref, 'abc');
             await driver?.keyEvent().key('Enter').send();
             done();
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.blurred).to.be.equal(true);
           }}
         />
@@ -265,13 +266,13 @@ export function TextInputTest() {
             secondTextInputRef: createRef<TextInput>(),
             blurredFirstRef: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <>
               <TextInputWithText
                 style={styles.textInput}
                 ref={state.firstTextInputRef}
                 onBlur={() => {
-                  setState(prev => ({...prev, blurredFirstRef: true}));
+                  setState(prev => ({ ...prev, blurredFirstRef: true }));
                 }}
               />
               <TextInputWithText
@@ -280,13 +281,13 @@ export function TextInputTest() {
               />
             </>
           )}
-          act={async ({state, done}) => {
+          act={async ({ state, done }) => {
             await driver?.inputText(state.firstTextInputRef, 'abc');
             await driver?.inputText(state.secondTextInputRef, 'abc');
 
             done();
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.blurredFirstRef).to.be.equal(true);
           }}
         />
@@ -297,22 +298,22 @@ export function TextInputTest() {
             ref: createRef<TextInput>(),
             blurred: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <TextInputWithText
               style={styles.textInput}
               submitBehavior="submit"
               ref={state.ref}
               onBlur={() => {
-                setState(prev => ({...prev, blurred: true}));
+                setState(prev => ({ ...prev, blurred: true }));
               }}
             />
           )}
-          act={async ({state, done}) => {
+          act={async ({ state, done }) => {
             await driver?.inputText(state.ref, 'abc');
             await driver?.keyEvent().key('Enter').send();
             done();
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.blurred).to.be.equal(false);
           }}
         />
@@ -323,23 +324,23 @@ export function TextInputTest() {
             ref: createRef<TextInput>(),
             blurred: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <TextInputWithText
               style={styles.textInput}
               submitBehavior="submit"
               multiline
               ref={state.ref}
               onBlur={() => {
-                setState(prev => ({...prev, blurred: true}));
+                setState(prev => ({ ...prev, blurred: true }));
               }}
             />
           )}
-          act={async ({state, done}) => {
+          act={async ({ state, done }) => {
             await driver?.inputText(state.ref, 'abc');
             await driver?.keyEvent().key('Enter').send();
             done();
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.blurred).to.be.equal(false);
           }}
         />
@@ -347,14 +348,14 @@ export function TextInputTest() {
           modal
           itShould="automatically focus textInput when displayed"
           initialState={false}
-          arrange={({setState}) => (
+          arrange={({ setState }) => (
             <TextInputWithText
               style={styles.textInput}
               autoFocus
               onFocus={() => setState(true)}
             />
           )}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state).to.be.true;
           }}
         />
@@ -362,7 +363,7 @@ export function TextInputTest() {
           modal
           itShould="automatically focus textInput (multiline) when displayed"
           initialState={false}
-          arrange={({setState}) => (
+          arrange={({ setState }) => (
             <TextInputWithText
               style={styles.textInput}
               multiline
@@ -370,7 +371,7 @@ export function TextInputTest() {
               onFocus={() => setState(true)}
             />
           )}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state).to.be.true;
           }}
         />
@@ -381,17 +382,17 @@ export function TextInputTest() {
             ref: createRef<TextInput>(),
             focused: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <TextInput
               style={styles.textInput}
               ref={state.ref}
               onFocus={() => {
-                setState(prev => ({...prev, focused: true}));
+                setState(prev => ({ ...prev, focused: true }));
               }}
             />
           )}
-          act={async ({done, state}) => {
-            await driver?.click({ref: state.ref});
+          act={async ({ done, state }) => {
+            await driver?.click({ ref: state.ref });
             try {
               await expectKeyboardToAppear();
             } catch (error) {
@@ -400,7 +401,7 @@ export function TextInputTest() {
               done();
             }
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.focused).to.be.true;
           }}
         />
@@ -411,14 +412,14 @@ export function TextInputTest() {
             buttonRef: createRef<View>(),
             focused: false,
           }}
-          arrange={({state, setState}) => (
+          arrange={({ state, setState }) => (
             <FocusTextInputTest
-              setFocused={() => setState(prev => ({...prev, focused: true}))}
+              setFocused={() => setState(prev => ({ ...prev, focused: true }))}
               ref={state.buttonRef}
             />
           )}
-          act={async ({done, state}) => {
-            await driver?.click({ref: state.buttonRef});
+          act={async ({ done, state }) => {
+            await driver?.click({ ref: state.buttonRef });
             try {
               await expectKeyboardToAppear();
             } catch (error) {
@@ -427,7 +428,7 @@ export function TextInputTest() {
               done();
             }
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.focused).to.be.true;
           }}
         />
@@ -457,15 +458,15 @@ export function TextInputTest() {
         initialState={{
           ref: createRef<TextInput>(),
         }}
-        arrange={({state}) => (
+        arrange={({ state }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
             showSoftInputOnFocus={false}
           />
         )}
-        act={async ({done, state}) => {
-          await driver?.click({ref: state.ref});
+        act={async ({ done, state }) => {
+          await driver?.click({ ref: state.ref });
           try {
             await expectKeyboardToRemainHidden();
           } catch (error) {
@@ -474,7 +475,7 @@ export function TextInputTest() {
             done();
           }
         }}
-        assert={({expect}) => {
+        assert={({ expect }) => {
           expect(Keyboard.isVisible()).to.be.false;
         }}
       />
@@ -486,7 +487,7 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Example itShould="render multiline text input with Pacifico Regular font">
         <TextInputWithText
-          style={[styles.textInputBigger, {fontFamily: 'Pacifico-Regular'}]}
+          style={[styles.textInputBigger, { fontFamily: 'Pacifico-Regular' }]}
           multiline
         />
       </TestCase.Example>
@@ -497,21 +498,21 @@ export function TextInputTest() {
           ref: createRef<TextInput>(),
           text: '',
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
             maxLength={10}
             onChangeText={text => {
-              setState(prev => ({...prev, text}));
+              setState(prev => ({ ...prev, text }));
             }}
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           await driver?.inputText(state.ref, '01234567891011');
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.text).to.be.equal('0123456789');
         }}
       />
@@ -544,8 +545,8 @@ export function TextInputTest() {
       <TestCase.Example
         modal
         itShould="toggle between different capitalization modes"
-        skip={{android: false, harmony: true}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/408
+        skip={{ android: false, harmony: true }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/408
       >
         <AutoCapitalize />
       </TestCase.Example>
@@ -556,21 +557,21 @@ export function TextInputTest() {
           ref: createRef<TextInput>(),
           submitted: false,
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
             onSubmitEditing={() =>
-              setState(prev => ({...prev, submitted: true}))
+              setState(prev => ({ ...prev, submitted: true }))
             }
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           await driver?.inputText(state.ref, 'abc');
           await driver?.keyEvent().key('Enter').send();
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.submitted).to.be.true;
         }}
       />
@@ -581,19 +582,26 @@ export function TextInputTest() {
         <TestCase.Example itShould="display a proper label for the keyboard 'submit' button">
           <TextInput
             value="<default>: 完成 (en: complete)"
-            style={{padding: 16, borderWidth: StyleSheet.hairlineWidth}}
+            style={{ padding: 16, borderWidth: StyleSheet.hairlineWidth }}
           />
           <TextInput
             returnKeyLabel="search"
             value="'search': 搜索 (en: search)"
-            style={{padding: 16, borderWidth: StyleSheet.hairlineWidth}}
+            style={{ padding: 16, borderWidth: StyleSheet.hairlineWidth }}
           />
         </TestCase.Example>
       </TestSuite>
       <TestCase.Example modal itShould="toggle between different enter keys">
         <EnterKeyHintExample />
       </TestCase.Example>
-      <TestCase.Example itShould="render secure text input (text obscured)">
+      <TestCase.Example itShould="render secure text input with no password Icon (text obscured)">
+        <Text>Please pay attention to whether the style is correct</Text>
+        <Image
+          source={require('../assets/eye.png')}
+          style={{ width: '100%' }}
+          resizeMode='contain'
+        />
+        <Text>e.g</Text>
         <TextInputWithText style={styles.textInput} secureTextEntry />
       </TestCase.Example>
       <TestCase.Automated
@@ -603,21 +611,21 @@ export function TextInputTest() {
           ref: createRef<TextInput>(),
           key: '',
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
             onKeyPress={event => {
               const key = event.nativeEvent.key;
-              setState(prev => ({...prev, key}));
+              setState(prev => ({ ...prev, key }));
             }}
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           await driver?.inputText(state.ref, 'a');
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.key).to.be.eq('a');
         }}
       />
@@ -625,7 +633,7 @@ export function TextInputTest() {
         modal
         itShould="trigger onKeyPress event after pressing key with Chinese Character (press 'ha' and select '哈' to pass)"
         initialState={''}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <TextInputWithText
             style={styles.textInput}
             autoFocus
@@ -634,7 +642,7 @@ export function TextInputTest() {
             }}
           />
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.eq('哈');
         }}
       />
@@ -647,7 +655,7 @@ export function TextInputTest() {
           firstTextInputRef: createRef<TextInput>(),
           secondTextInputRef: createRef<TextInput>(),
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <>
             <TextInputWithText
               style={styles.textInput}
@@ -677,14 +685,14 @@ export function TextInputTest() {
             />
           </>
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           state.firstTextInputRef.current?.focus();
           await driver?.keyEvent().key('Backspace').send();
           state.secondTextInputRef.current?.focus();
           await driver?.keyEvent().key('Backspace').send();
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.firstTextInputKey).to.be.eq('Backspace');
           expect(state.secondTextInputKey).to.be.eq('Backspace');
         }}
@@ -698,7 +706,7 @@ export function TextInputTest() {
           firstTextInputRef: createRef<TextInput>(),
           secondTextInputRef: createRef<TextInput>(),
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <>
             <TextInputWithText
               style={styles.textInput}
@@ -728,14 +736,14 @@ export function TextInputTest() {
             />
           </>
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           state.firstTextInputRef.current?.focus();
           await driver?.keyEvent().key('Backspace').send();
           state.secondTextInputRef.current?.focus();
           await driver?.keyEvent().key('Backspace').send();
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.firstTextInputKey).to.be.eq('Backspace');
           expect(state.secondTextInputKey).to.be.eq('Backspace');
         }}
@@ -744,7 +752,7 @@ export function TextInputTest() {
         modal
         itShould="trigger onKeyPress for a non-ASCII input (press 'a' to pass)"
         initialState={''}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <>
             <TextInputWithText
               style={styles.textInput}
@@ -754,7 +762,7 @@ export function TextInputTest() {
             />
           </>
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.eq('a');
         }}
       />
@@ -765,22 +773,22 @@ export function TextInputTest() {
           ref: createRef<TextInput>(),
           text: '',
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <DefaultProps
             ref={state.ref}
             defaultValue="defaultText"
             onSubmitEditing={e => {
               const text = e.nativeEvent.text;
-              setState(prev => ({...prev, text}));
+              setState(prev => ({ ...prev, text }));
             }}
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           state.ref.current?.focus();
           await driver?.keyEvent().key('Enter').send();
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.text).to.be.eq('defaultText');
         }}
       />
@@ -791,23 +799,23 @@ export function TextInputTest() {
           ref: createRef<TextInput>(),
           text: '',
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInput
             style={styles.textInput}
             defaultValue="defaultText"
             ref={state.ref}
             onSubmitEditing={e => {
               const text = e.nativeEvent.text;
-              setState(prev => ({...prev, text}));
+              setState(prev => ({ ...prev, text }));
             }}
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           state.ref.current?.focus();
           await driver?.keyEvent().key('Enter').send();
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.text).to.be.eq('defaultText');
         }}
       />
@@ -815,7 +823,7 @@ export function TextInputTest() {
         itShould="trigger onLayout event on mount"
         initialState={{}}
         tags={['sequential']}
-        arrange={({setState, state}) => {
+        arrange={({ setState, state }) => {
           return (
             <>
               <Text>{JSON.stringify(state)}</Text>
@@ -828,12 +836,12 @@ export function TextInputTest() {
             </>
           );
         }}
-        act={async ({done}) => {
+        act={async ({ done }) => {
           // Event was received after done()
           await new Promise(resolve => setTimeout(resolve, 1000));
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.include.all.keys('width', 'height', 'x', 'y');
         }}
       />
@@ -874,12 +882,12 @@ export function TextInputTest() {
           defaultValue="Not scaled"
         />
         <TextInputWithText
-          style={[styles.textInput, {fontSize: 40}]}
+          style={[styles.textInput, { fontSize: 40 }]}
           allowFontScaling={true}
           defaultValue="Scaled big"
         />
         <TextInputWithText
-          style={[styles.textInput, {fontSize: 40}]}
+          style={[styles.textInput, { fontSize: 40 }]}
           allowFontScaling={false}
           defaultValue="Not scaled big"
         />
@@ -912,7 +920,7 @@ export function TextInputTest() {
         />
       </TestCase.Example>
       <TestCase.Example itShould="show textInput with padding" modal>
-        <View style={{width: 300, height: 200}}>
+        <View style={{ width: 300, height: 200 }}>
           <TextInputWithText
             style={{
               paddingLeft: 10,
@@ -925,7 +933,7 @@ export function TextInputTest() {
         </View>
       </TestCase.Example>
       <TestCase.Example itShould="show textInput multiline with padding" modal>
-        <View style={{width: 300, height: 200}}>
+        <View style={{ width: 300, height: 200 }}>
           <TextInputWithText
             style={{
               paddingLeft: 10,
@@ -945,7 +953,7 @@ export function TextInputTest() {
         initialState={{
           ref: createRef<TextInput>(),
         }}
-        arrange={({state}) => (
+        arrange={({ state }) => (
           <TextInputWithText
             defaultValue="readOnly"
             style={styles.textInput}
@@ -953,7 +961,7 @@ export function TextInputTest() {
             ref={state.ref}
           />
         )}
-        act={async ({state, done}) => {
+        act={async ({ state, done }) => {
           if (state.ref?.current) {
             try {
               state.ref.current.focus();
@@ -965,7 +973,7 @@ export function TextInputTest() {
             }
           }
         }}
-        assert={({expect}) => {
+        assert={({ expect }) => {
           expect(Keyboard.isVisible()).to.be.equal(false);
         }}
       />
@@ -983,17 +991,17 @@ export function TextInputTest() {
         />
       </TestCase.Example>
       <TestCase.Example modal itShould="render textinput with red text color">
-        <TextInputWithText style={[styles.textInput, {color: 'red'}]} />
+        <TextInputWithText style={[styles.textInput, { color: 'red' }]} />
       </TestCase.Example>
       <TestCase.Automated
-        skip={{android: true, harmony: false}}
+        skip={{ android: true, harmony: false }}
         itShould="clear text on focus"
         tags={['sequential']}
         initialState={{
           ref: createRef<TextInput>(),
           text: '',
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <TextInputWithText
             style={styles.textInput}
             ref={state.ref}
@@ -1001,12 +1009,12 @@ export function TextInputTest() {
             selectTextOnFocus
             onChange={event => {
               const text = event.nativeEvent.text;
-              setState(prev => ({...prev, text}));
+              setState(prev => ({ ...prev, text }));
             }}
             clearTextOnFocus
           />
         )}
-        act={async ({done, state}) => {
+        act={async ({ done, state }) => {
           state.ref.current?.focus();
           try {
             await expectKeyboardToAppear();
@@ -1016,7 +1024,7 @@ export function TextInputTest() {
             done();
           }
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.text).to.be.equal('');
         }}
       />
@@ -1045,7 +1053,7 @@ export function TextInputTest() {
         }
         <TextInputWithText style={styles.textInput} clearButtonMode="never" />
         {/* You cannot see inputs with */}
-        <Text style={{marginBottom: 200}}>clearButtonMode="never"</Text>
+        <Text style={{ marginBottom: 200 }}>clearButtonMode="never"</Text>
       </TestCase.Example>
       <TestCase.Example modal itShould="show selection start and end values">
         <TextSelectionChangeTest />
@@ -1075,7 +1083,7 @@ export function TextInputTest() {
           value={'selectTextOnFocus \n but multiline'}
           selectTextOnFocus
           multiline
-          style={[styles.textInputBigger, {marginTop: 10}]}
+          style={[styles.textInputBigger, { marginTop: 10 }]}
         />
       </TestCase.Example>
       <TestCase.Example
@@ -1086,10 +1094,10 @@ export function TextInputTest() {
       <TestCase.Example
         modal
         itShould="should show transparent TextInput on a red background">
-        <View style={{backgroundColor: 'red'}}>
+        <View style={{ backgroundColor: 'red' }}>
           <TextInput
             value="parent is red but I am transparent"
-            style={{height: 40}}
+            style={{ height: 40 }}
           />
         </View>
       </TestCase.Example>
@@ -1112,12 +1120,12 @@ export function TextInputTest() {
                 <TextInput
                   multiline={multiline}
                   defaultValue="lineHeight: 128"
-                  style={{lineHeight: 128, backgroundColor: 'lightcyan'}}
+                  style={{ lineHeight: 128, backgroundColor: 'lightcyan' }}
                 />
                 <TextInput
                   defaultValue="lineHeight: undefined"
                   multiline={multiline}
-                  style={{backgroundColor: 'mistyrose'}}
+                  style={{ backgroundColor: 'mistyrose' }}
                 />
               </TestCase.Example>
             );
@@ -1128,14 +1136,14 @@ export function TextInputTest() {
         modal
         itShould="trigger onEndEditing event after editing ends"
         initialState={false}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <TextInputWithText
             style={styles.textInput}
             autoFocus
             onEndEditing={() => setState(true)}
           />
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -1143,10 +1151,10 @@ export function TextInputTest() {
         modal
         itShould="trigger onChange event after changing value"
         initialState={false}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <TextInputWithText onChange={() => setState(true)} />
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -1160,7 +1168,7 @@ export function TextInputTest() {
         itShould="select only Selection word (selectTextOnFocus && selection)">
         <TextInput
           style={styles.textInput}
-          selection={{start: 4, end: 13}}
+          selection={{ start: 4, end: 13 }}
           value="TextSelectionTest"
           selectTextOnFocus
         />
@@ -1168,27 +1176,27 @@ export function TextInputTest() {
       <TestCase.Manual
         modal
         itShould="not trigger onChange event after changing value through state"
-        initialState={{text: '', onChangeFired: false}}
-        arrange={({setState, state}) => {
+        initialState={{ text: '', onChangeFired: false }}
+        arrange={({ setState, state }) => {
           return (
             <View>
               <TextInput
                 style={styles.textInput}
                 value={state.text}
                 onChange={() => {
-                  setState(prev => ({...prev, onChangeFired: true}));
+                  setState(prev => ({ ...prev, onChangeFired: true }));
                 }}
               />
               <Button
                 label="change text"
                 onPress={() =>
-                  setState(prev => ({...prev, text: prev.text + 'a'}))
+                  setState(prev => ({ ...prev, text: prev.text + 'a' }))
                 }
               />
             </View>
           );
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.onChangeFired).to.be.false;
           expect(state.text).to.not.be.equal('');
         }}
@@ -1214,16 +1222,45 @@ export function TextInputTest() {
         <TextAreaInputModeTest />
       </TestCase.Example>
       <TestCase.Manual
+        modal
+        itShould="when value is set and entering Chinese, the cursor position is at the end"
+        initialState={{
+          value: 'Please enter Chinese at the end',
+          position: 0,
+        }}
+        arrange={({ state, setState }) => (
+          <TextInput
+            value={state.value}
+            onChangeText={text => {
+              setState(prev => ({
+                ...prev,
+                value: text
+              }))
+            }}
+            onSelectionChange={event => {
+              const index = event?.nativeEvent?.selection?.end ?? 0;
+              setState(prev => ({
+                ...prev,
+                position: index
+              }));
+            }}
+          />
+        )}
+        assert={({ expect, state }) => {
+          expect(state.position).to.equal(state.value.length);
+        }}
+      />
+      <TestCase.Manual
         itShould="not trigger backspace event after pressing any other key"
         initialState={''}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <TextInput
             style={styles.textInput}
             value={''}
             onKeyPress={event => setState(event.nativeEvent.key)}
           />
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.not.be.equal('Backspace');
         }}
       />
@@ -1251,7 +1288,7 @@ const SetNativePropsTest = () => {
       <TextInput cursorColor={'blue'} ref={ref} />
       <Button
         label="setCursorColor"
-        onPress={() => ref.current?.setNativeProps({cursorColor: 'red'})}
+        onPress={() => ref.current?.setNativeProps({ cursorColor: 'red' })}
       />
     </View>
   );
@@ -1263,12 +1300,12 @@ const SelectionTest = () => {
       <TextInput
         style={styles.textInput}
         value="TextSelectionTest"
-        selection={{start: 4, end: 13}}
+        selection={{ start: 4, end: 13 }}
       />
       <TextInput
-        style={[styles.textInputBigger, {marginTop: 10}]}
+        style={[styles.textInputBigger, { marginTop: 10 }]}
         value={'TextSelect\nionTest'}
-        selection={{start: 4, end: 13}}
+        selection={{ start: 4, end: 13 }}
         multiline
       />
     </View>
@@ -1284,7 +1321,7 @@ const ContextMenuHiddenTest = () => {
         contextMenuHidden={true}
       />
       <TextInput
-        style={[styles.textInput, {marginTop: 5}]}
+        style={[styles.textInput, { marginTop: 5 }]}
         value="ContextMenuHiddenTest_multiline"
         multiline
         contextMenuHidden={true}
@@ -1303,14 +1340,14 @@ const TextSelectionChangeTest = () => {
           setEventData(JSON.stringify(event.nativeEvent.selection))
         }
       />
-      <Text style={{marginVertical: 8}}>Selection {eventData}</Text>
+      <Text style={{ marginVertical: 8 }}>Selection {eventData}</Text>
     </View>
   );
 };
 
 const FocusTextInputTest = forwardRef<
   View,
-  {setFocused: (value: boolean) => void}
+  { setFocused: (value: boolean) => void }
 >((props, buttonRef) => {
   const textInputRef = useRef<TextInput>(null);
   return (
@@ -1334,7 +1371,7 @@ const TextInputKeyboardType = (props: TextInputProps) => {
     <>
       <Text>{props.keyboardType}</Text>
       <TextInput
-        style={{...styles.textInputSmall, marginBottom: 10}}
+        style={{ ...styles.textInputSmall, marginBottom: 10 }}
         keyboardType={props.keyboardType}
         multiline={props.multiline}
       />
@@ -1470,8 +1507,8 @@ const TextInputValueSetProgrammatically = () => {
   const [value, setValue] = useState('Default Text Input Value');
 
   return (
-    <View style={{height: 400}}>
-      <View style={{marginBottom: 16}}>
+    <View style={{ height: 400 }}>
+      <View style={{ marginBottom: 16 }}>
         <Button
           label="Set 'Hello, World!' as text input value "
           onPress={() => setValue('Hello, World!')}
@@ -1504,13 +1541,13 @@ const ControlledSelectionTest = () => {
         style={styles.textInput}
         value={value}
         onChange={event => setValue(event.nativeEvent.text)}
-        selection={{start: 4, end: 13}}
+        selection={{ start: 4, end: 13 }}
       />
       <TextInput
-        style={[styles.textInputBigger, {marginTop: 10}]}
+        style={[styles.textInputBigger, { marginTop: 10 }]}
         value={valueM}
         onChange={event => setValueM(event.nativeEvent.text)}
-        selection={{start: 4, end: 13}}
+        selection={{ start: 4, end: 13 }}
         multiline
       />
     </View>
