@@ -8,8 +8,11 @@
 #define HARMONY_TEXTCONVERSIONS_H
 
 #include <arkui/native_type.h>
+#include <native_drawing/drawing_text_typography.h>
+#include "react/renderer/attributedstring/AttributedString.h"
 #include "react/renderer/attributedstring/primitives.h"
 #include "react/renderer/components/text/ParagraphProps.h"
+#include "react/renderer/core/ShadowNode.h"
 
 namespace rnoh {
 constexpr static float DEFAULT_FONT_SIZE = 14.0f;
@@ -21,6 +24,17 @@ struct TextPaddingInfo {
   float left = 0.0;
   float right = 0.0;
 };
+
+// partial Fragment for better performance
+class Fragment {
+ public:
+  std::string string;
+  facebook::react::TextAttributes textAttributes;
+  facebook::react::Tag parentTag;
+  facebook::react::Size parentSize;
+};
+
+using Fragments = std::vector<Fragment>;
 
 class TextConversions {
  public:
@@ -45,6 +59,24 @@ class TextConversions {
   static bool getArkUITextDataDetectorEnable(folly::dynamic dataDetectorType);
   static std::optional<ArkUI_TextDataDetectorType>
   getArkUITextDataDetectorTypes(folly::dynamic dataDetectorType);
+  static Fragments getAttributedStringFragments(
+      const facebook::react::ShadowNode& shadowNode,
+      const facebook::react::TextAttributes& baseTextAttributes,
+      const facebook::react::ShadowNode& parentShadowNode);
+  static int32_t getOHDrawingTextAlign(
+      const facebook::react::TextAlignment& textAlign);
+  static int32_t getOHDrawingTextDirection(
+      const facebook::react::WritingDirection& writingDirection);
+  static OH_Drawing_EllipsisModal mapEllipsizeMode(
+      facebook::react::EllipsizeMode ellipsizeMode);
+  static OH_Drawing_FontWeight mapValueToFontWeight(int value);
+  static std::string stringCapitalize(const std::string& strInput);
+  static void textCaseTransform(
+      std::string& textContent,
+      facebook::react::TextTransform type);
+  static double getOHDrawingFontSize(
+      const facebook::react::TextAttributes& textAttributes,
+      float pointScaleFactor);
 };
 } // namespace rnoh
 #endif // HARMONY_TEXTCONVERSIONS_H
