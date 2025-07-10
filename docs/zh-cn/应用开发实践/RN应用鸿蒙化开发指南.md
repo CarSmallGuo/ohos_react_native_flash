@@ -50,7 +50,7 @@ npx react-native@0.72.5 init GuidePro --version 0.72.5
 npx react-native@0.72.5 init GuidePro --version 0.72.5 --skip-install
 ```
 
-上面的操作将得到一个基本的RNJS工程，这就是一个传统的android和ios对应的RN工程，在android和ios目录中存放了其对应native工程，为了扩展使其支持鸿蒙工程，在根目录下新建一个harmony目录用于存放鸿蒙native工程，然后我们得到如下文件：
+上面的操作将得到一个基本的RNJS工程，这就是一个传统的android和ios对应的RN工程，在android和ios目录中存放了其对应native工程，为了扩展使其支持鸿蒙工程，在根目录下新建一个harmony目录用于存放鸿蒙native工程，然后可以得到如下文件：
 
 ![](figures/image-filestructure.png)
 
@@ -1096,7 +1096,7 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ![](figures/image-enginecompiler3.png)
 
-因此，我们只需要在项目GuidePro/entry/main/src/cpp/CMakeLists.txt中进行如下配置即可切换为JSVM engine。
+因此，只需要在项目GuidePro/entry/main/src/cpp/CMakeLists.txt中进行如下配置即可切换为JSVM engine。
 
 ![](figures/image-jsvm.png)
 
