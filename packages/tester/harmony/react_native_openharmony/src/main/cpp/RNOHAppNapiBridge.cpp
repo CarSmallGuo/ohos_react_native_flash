@@ -489,7 +489,7 @@ static napi_value updateSurfaceConstraints(
   return invoke(env, [&] {
     DLOG(INFO) << "updateSurfaceConstraints";
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 10);
+    auto args = arkJS.getCallbackArgs(info, 11);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -505,7 +505,8 @@ static napi_value updateSurfaceConstraints(
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]));
     return arkJS.getNull();
   });
 }
@@ -514,7 +515,7 @@ static napi_value measureSurface(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     DLOG(INFO) << "measureSurface";
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 10);
+    auto args = arkJS.getCallbackArgs(info, 11);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -529,7 +530,8 @@ static napi_value measureSurface(napi_env env, napi_callback_info info) {
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]));
     return arkJS.createObjectBuilder()
         .addProperty("width", size.width)
         .addProperty("height", size.height)
@@ -557,7 +559,7 @@ static napi_value createSurface(napi_env env, napi_callback_info info) {
 static napi_value startSurface(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 11);
+    auto args = arkJS.getCallbackArgs(info, 12);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -574,8 +576,9 @@ static napi_value startSurface(napi_env env, napi_callback_info info) {
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]),
-        arkJS.getDynamic(args[10]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]),
+        arkJS.getDynamic(args[11]));
     return arkJS.getNull();
   });
 }
