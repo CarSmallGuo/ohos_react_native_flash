@@ -96,7 +96,4 @@ add_subdirectory("RNOH")
 add_subdirectory("RNOHCorePackage")
 
 add_library(rnoh INTERFACE)
-target_link_libraries(rnoh INTERFACE rnoh_core rnoh_core_package)
-if(ENABLE_COMPILE_OPTIMIZATIONS)
-    target_link_libraries(rnoh INTERFACE rnoh_optimization_options)
-endif()
+target_link_libraries(rnoh INTERFACE rnoh_core rnoh_core_package rnoh_optimization_options)
