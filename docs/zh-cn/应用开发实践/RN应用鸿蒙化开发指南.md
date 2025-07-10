@@ -16,7 +16,7 @@ RN三方库鸿蒙化信息：[https://gitee.com/react-native-oh-library/usage-do
 
 分离模式：JS工程与壳工程分别在两个工程中，JS编译出bundle后，再将bundle集成到壳工程中，再编译整个应用包。
 
-本文档我们以分离模式举例讲解鸿蒙RN工程构建，这种方式的主要流程图如下：
+本文档以分离模式举例讲解鸿蒙RN工程构建，这种方式的主要流程图如下：
 
 ![](figures/image-bundlemode.png)
 
@@ -154,7 +154,7 @@ npm run harmony
 
 ### JS侧工程组织实践
 
-上面的工程会得到一个集成模式的工程，我们可以基于这个工程，删掉原生相关目录/文件，仅仅包括JS相关的目录/文件。由于Demo工程的JS文件比较少，我们实际开发过程中的JS工程会承载非常多业务，我们建议按照下述结构组织整个工程结构：
+上面的工程会得到一个集成模式的工程，基于这个工程，删掉原生相关目录/文件，仅保留JS相关的目录/文件。由于Demo工程的JS文件比较少，实际开发过程中的JS工程会承载非常多业务，推荐按照下述结构组织整个工程结构：
 
 ![](figures/image-jsstructure.png)
 
@@ -163,6 +163,7 @@ npm run harmony
 建议前端工程接入主流的社区工具，具体配置可以接入社区推荐配置，并根据业务做自定义扩展：
 
 <a name="table6244112414193"></a>
+
 <table><thead align="left"><tr id="row15265224101912"><th class="cellrowborder" valign="top" width="33.333333333333336%" id="mcps1.1.4.1.1"><p id="p426517247196"><a name="p426517247196"></a><a name="p426517247196"></a>序号</p>
 </th>
 <th class="cellrowborder" valign="top" width="33.333333333333336%" id="mcps1.1.4.1.2"><p id="p102651324141915"><a name="p102651324141915"></a><a name="p102651324141915"></a>类型</p>
@@ -233,7 +234,7 @@ npm run harmony
 
 ![](figures/image-nativeproject.png)
 
-推荐路径选择为上面我们创建的harmony文件为根文件夹，这样我们在编译出的产物就自动导出到了native工程如图所示：
+推荐路径选择为上文创建的harmony文件为根文件夹，这样编译的产物就可以自动导出到了native工程如图所示：
 
 ![](figures/image-bundleinnative.png)
 
@@ -243,11 +244,11 @@ npm run harmony
 
 ### RN依赖配置
 
-为了保证rnoh版本一致,同时方便选择源码或release包导入rnoh的har包，我们采用npm管理依赖，在entry下新建package.json文件，里面导入react-native-oh包，如下：
+为了保证rnoh版本一致,同时方便选择源码或release包导入rnoh的har包，Demo采用npm管理依赖，在entry下新建package.json文件，里面导入react-native-oh包，如下：
 
 ![](figures/image-packagejsonnative.png)
 
-通过上述操作我们在node\_module里面拿到了react-native-openharmony.har和react-native-openharmony-release.har,然后通过本地来的方式导入对应har包，这里使用release和非release都可以，release版本可以加快编译速度，非release版本是全量源码编译。
+通过上述操作可以在node\_module文件夹得到react-native-openharmony.har和react-native-openharmony-release.har,然后通过本地来的方式导入对应har包，这里使用release和非release都可以，release版本可以加快编译速度，非release版本是全量源码编译。
 
 ![](figures/image-harcompare.png)
 
@@ -255,7 +256,7 @@ npm run harmony
 
 ![](figures/image-ohpminstall.png)
 
-如果你不需要release版本依赖，使用源码har包，你可以简单地在 entry 目录下执行以下命令就可以完成,这里版本号需要和RNJS工程中版本号保持一致，防止因为版本不一致导致兼容性问题：
+如果工程不需要release版本依赖，使用源码har包，可以简单地在 entry 目录下执行以下命令就可以完成,这里版本号需要和RNJS工程中版本号保持一致，防止因为版本不一致导致兼容性问题：
 
 ```
 ohpm install @rnoh/react-native-openharmony@x.x.x
@@ -619,7 +620,7 @@ export class ErrorBoundary extends React.PureComponent<IProps, IState> {
  }
    
  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-   // 你同样可以将错误日志上报给服务器
+   // 同样可以将错误日志上报给服务器
    this.logErrorToMyService(error, errorInfo);
  }
 
@@ -632,7 +633,7 @@ export class ErrorBoundary extends React.PureComponent<IProps, IState> {
 
 render() {
    if (this.state.hasError) {
-     // 你可以自定义降级后的 UI 并渲染
+     // 可以自定义降级后的 UI 并渲染
      return <Text>Something went wrong.</Text>;
    }
       return this.props.children;
@@ -930,7 +931,7 @@ const ErrorScreen = ({navigation, route}: {navigation: any; route: any}) => {
 
 ## 三方库使用说明
 
-之前的章节中我们创建一个鸿蒙RN工程，里面还没有集成三方库，本章节将介绍如何在工程中集成三方库，下面以react-native-fast-image为例:
+之前的章节中创建一个鸿蒙RN工程，里面还没有集成三方库，本章节将介绍如何在工程中集成三方库，下面以react-native-fast-image为例:
 
 -   **[RNJS工程引入三方库](#rnjs工程引入三方库)**
 
@@ -1010,7 +1011,7 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ![](figures/image-Factory.png)
 
-由于图片加载需要走网络，因此，我们需要申请网络权限
+由于图片加载需要走网络，因此，工程还需要申请网络权限
 
 ![](figures/image-net.png)
 
@@ -1020,7 +1021,7 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ![](figures/resultimage.jpg)
 
-至此你已经正确使用了react-native-fastimage库，其他库的使用方式也是一样的。
+至此工程已经正确使用react-native-fastimage库，其他三方库的使用方式也是一样的。
 
 ## 高阶特性
 
@@ -1081,7 +1082,7 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ### 虚拟机选择与适配
 
-鸿蒙版本RN框架提供了虚拟机的选择接口，默认情况我们使用的Hermes engine作为RN框架的引擎。下面介绍如何选择JSVM引擎：
+鸿蒙版本RN框架提供了虚拟机的选择接口，默认情况框架使用的Hermes engine作为RN框架的引擎。下面介绍如何选择JSVM引擎：
 
 在RNOH的源码中可知，通过USE\_HERMES宏变量控制选择哪个引擎，其中USE\_HERMES默认值为1。
 
@@ -1105,11 +1106,11 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ### RN多实例使用
 
-在上面的工程中我们使用下面的方式直接加载加载bundle，这是单一实例，直接通过RNApp组件与原生绑定关系：
+在上面的Demo工程中使用下面的方式直接加载加载bundle，这是单一实例，直接通过RNApp组件与原生绑定关系：
 
 ![](figures/image-singleinst.png)
 
-如果在复杂工程里，我们可能存在多个业务，需要加载不同的bundle，这就需要使用多实例，多实例可以同时运行，处理不同业务，同时也可以在运行之前加载bundle以加速页面启动等一系列好处。下面介绍如何使用多实例
+但是在复杂工程里，可能存在多个业务，需要加载不同的bundle，这就需要使用多实例，多实例可以同时运行，处理不同业务，同时也可以在运行之前加载bundle以加速页面启动等一系列好处。下面介绍如何使用多实例
 
 首先实现一个多实例管理类：
 
@@ -1334,7 +1335,7 @@ export const DeviceInfoModule = TurboModuleRegistry.getEnforcing<Spec>('NativeDe
 
 ![](figures/image-tmnativestructure.png)
 
-如上图，codegen生成的代表，我们需要进行编译配置，在CMakeLists.txt文件中进行如上图所示的配置。
+如上图为codegen生成的代码，此代码还需要进行编译配置，在CMakeLists.txt文件中进行如上图所示的配置。
 
 #### Native实现TurboModule
 
@@ -1354,7 +1355,7 @@ export const DeviceInfoModule = TurboModuleRegistry.getEnforcing<Spec>('NativeDe
 
 ![](figures/image-tmrnohgeneratedpackage.png)
 
-至此，我们已经打通链路，只需要在RNJS侧调用即可，如下：
+至此，工程已经打通链路，只需要在RNJS侧调用即可，如下：
 
 ```
 import React, {useState} from 'react'; 
@@ -1457,15 +1458,15 @@ export default function App()
 
 在性能优化中，有一项很重要的指标表：页面加载完成时延，这项指标用来衡量页面加载速度，是影响用户体验的关键指标。下面介绍如何优化页面加载完成时延优化的一种思路：
 
-要想页面加载的快，那我们就要经过良好的任务编排让页面加载的各个子任务尽可能并行或者异步，充分利用每一个CPU时间片，尤其在RN框架中，主线程的渲染依赖RNJS线程的任务，如何保证RNJS线程任务高效执行也十分重要。如下图：
+要想页面加载的快，那就需要经过良好的任务编排让页面加载的各个子任务尽可能并行或者异步，充分利用每一个CPU时间片，尤其在RN框架中，主线程的渲染依赖RNJS线程的任务，如何保证RNJS线程任务高效执行也十分重要。如下图：
 
 ![](figures/image-pfsync.png)
 
-当RNJS线程同步调用时需要等待主线程结果返回，才能继续执行后续任务，这种就会拖慢整体页面加载。如果RNJS任务可以异步调用的化，我们就可以使用下面的方式：
+当RNJS线程同步调用时需要等待主线程结果返回，才能继续执行后续任务，这种就会拖慢整体页面加载。如果RNJS任务可以异步调用的化，则可以使用下面的方式：
 
 ![](figures/image-pfasync.png)
 
-在等在任务1的结果执行任务2时，我们可以穿插执行任务3，充分历史cpu资源。如何去发现此类任务呢，首先要在Trace中找到此类优化点，然后根据业务确认是否可以优化。下面以某应用冷启动为例：
+在等待任务1的结果执行任务2时，通过任务编排可以穿插执行任务3，充分利用cpu资源。如何去发现此类任务呢，首先要在Trace中找到此类优化点，然后根据业务确认是否可以优化。下面以某应用冷启动为例：
 
 ![](figures/pf_sync.png)
 
@@ -1481,13 +1482,13 @@ export default function App()
 
 卡顿率也是衡量应用体验的重要指标，卡顿原因一般有两类：1、业务重载导致主线程占用，导致页面刷新延迟造成卡顿；2、渲染任务本身很重，导致一个周期内无法完成渲染。
 
-针对业务重载占用主线程，我们现找到复现场景，然后在debug模式下抓取trace，找到对应的trace点位：
+针对业务重载占用主线程场景，首先需要找到复现场景，然后在debug模式下抓取trace，找到对应的trace点位：
 
 ![](figures/zhongzaiyewu.png)
 
-在对应点位下面，找到调用栈，这样我们就可以锁定具体耗时函数，如上图gzip函数耗时28ms，这必然导致主线程丢帧，因此我们只需要把此任务利用taskpool并行化即可解决，
+在对应点位下面找到调用栈，这样就可以锁定具体耗时函数，如上图gzip函数耗时28ms，这必然导致主线程丢帧，因此只需要在工程里把此任务利用taskpool并行化即可解决，
 
-对于渲染任务本身重载，我们则需要分解渲染，让原本一帧的内容分两帧或多输出，尤其在列表渲染中，有时候我们单个Item很复杂，然后一次提交很多Item就会导致页面重载，我们可以使用requestAnimationFrame进行分帧渲染：
+对于渲染重载场景，则需要分解渲染，让原本一帧的内容分两帧或多输出，尤其在列表渲染中，有时列表的单个Item很复杂，然后一次提交很多Item就会导致页面渲染重载，此种场景可以使用requestAnimationFrame进行分帧渲染：
 
 ![](figures/pf_slice_theme.png)
 
