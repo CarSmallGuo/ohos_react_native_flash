@@ -1,7 +1,7 @@
 import React from 'react';
-import {View, Button, StyleSheet, Text, findNodeHandle} from 'react-native';
-import {TestSuite} from '@rnoh/testerino';
-import {TestCase} from '../components';
+import { View, Button, StyleSheet, Text, findNodeHandle,Image } from 'react-native';
+import { TestSuite } from '@rnoh/testerino';
+import { TestCase } from '../components';
 
 export const ButtonTest = () => {
   return (
@@ -11,6 +11,13 @@ export const ButtonTest = () => {
           style={{
             margin: 8,
           }}>
+          <Text>Please pay attention to whether the style is correct</Text>
+          <Image
+            source={require('../assets/button.png')}
+            style={{width: '100%'}}
+            resizeMode='contain'
+          />
+          <Text style={{marginBottom:8}}>e.g</Text>
           <Button title="noop" />
         </View>
       </TestCase.Example>
@@ -45,7 +52,7 @@ export const ButtonTest = () => {
         <ButtonAccessibilityLabel />
       </TestCase.Example>
       <TestCase.Example
-        skip={{android: false, harmony: {arkTs: true, cAPI: true}}}
+        skip={{ android: false, harmony: { arkTs: true, cAPI: true } }}
         modal
         itShould="allow user to move with keyboard's arrows keys between buttons">
         <ButtonNextFocus />
@@ -191,7 +198,7 @@ function ButtonNextFocus() {
           nextFocusRight={topRightNode ?? undefined}
           nextFocusLeft={topRightNode ?? undefined}
         />
-        <Button title={'Skip'} color="#A4A4A4" onPress={() => {}} />
+        <Button title={'Skip'} color="#A4A4A4" onPress={() => { }} />
         <Button
           ref={topRightButtonRef}
           title={'Top Right'}
@@ -203,9 +210,9 @@ function ButtonNextFocus() {
         />
       </View>
       <View style={styles.buttonNextFocusContainer}>
-        <Button title={'SkipLeft'} color="#A4A4A4" onPress={() => {}} />
-        <Button title={'Skip'} color="#A4A4A4" onPress={() => {}} />
-        <Button title={'SkipRight'} color="#A4A4A4" onPress={() => {}} />
+        <Button title={'SkipLeft'} color="#A4A4A4" onPress={() => { }} />
+        <Button title={'Skip'} color="#A4A4A4" onPress={() => { }} />
+        <Button title={'SkipRight'} color="#A4A4A4" onPress={() => { }} />
       </View>
       <View style={styles.buttonNextFocusContainer}>
         <Button
@@ -217,7 +224,7 @@ function ButtonNextFocus() {
           nextFocusRight={botRightNode ?? undefined}
           nextFocusLeft={topRightNode ?? undefined}
         />
-        <Button title={'Skip'} color="#A4A4A4" onPress={() => {}} />
+        <Button title={'Skip'} color="#A4A4A4" onPress={() => { }} />
         <Button
           ref={botRightButtonRef}
           title={'Bot Right'}
