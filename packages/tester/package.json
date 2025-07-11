@@ -45,7 +45,8 @@
     "react": "18.3.1",
     "react-native": "0.77.1",
     "react-native-flipper-performance-plugin": "^0.4.0",
-    "react-native-harmony-sample-package": "file:../react-native-harmony-sample-package"
+    "react-native-harmony-sample-package": "file:../react-native-harmony-sample-package",
+    "@react-native-oh-tpl/react-native-http-bridge": "0.6.1-0.0.4"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
