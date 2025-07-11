@@ -183,12 +183,23 @@ void TextComponentInstance::onStateChanged(
            m_layoutMetrics.getContentFrame().size.width *
            m_layoutMetrics.pointScaleFactor))});
   if (m_textStorage == nullptr) {
-    m_textStorage = textMeasurer->createTextStorage(
+    facebook::react::TextLayoutContext layoutContext{
+        m_layoutMetrics.pointScaleFactor};
+    facebook::react::LayoutConstraints layoutConstraints{
+        m_layoutMetrics.getContentFrame().size,
+        m_layoutMetrics.getContentFrame().size};
+    m_textStorage = TextStorage::createTextStorage(
         stateData.attributedString,
         stateData.paragraphAttributes,
-        {m_layoutMetrics.pointScaleFactor},
-        {m_layoutMetrics.getContentFrame().size,
-         m_layoutMetrics.getContentFrame().size});
+        layoutContext,
+        layoutConstraints,
+        *textMeasurer->m_fontRegistry);
+    textMeasurer->setTextStorage(
+        stateData.attributedString,
+        stateData.paragraphAttributes,
+        layoutContext,
+        layoutConstraints,
+        m_textStorage);
   }
 
   RNOH_ASSERT(m_textStorage);
