@@ -3,6 +3,7 @@ export * from "./GeneratedSampleComponentArkTS";
 export * from "./GeneratedSampleComponentCAPI";
 export * from "./SimpleText";
 export * from "./CodegenLibSampleComponent";
+export * from "./CodegenLibLoadBundleComponent"
 import NativeContainerView from "./specs/v1/NativeContainerView";
 import NativeSampleTurboModule from "./NativeSampleTurboModule";
 import NativeGeneratedSampleTurboModule from "./specs/v2/NativeGeneratedSampleTurboModule";
