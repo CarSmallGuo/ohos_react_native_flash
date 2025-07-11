@@ -10,16 +10,18 @@ import {
   ContainerView,
   Blank,
   BindSheetView,
+  CodegenLibLoadBundleComponent,
 } from 'react-native-sample-package';
 import {useEffect, useState} from 'react';
-import React from 'react';
 import {Button, Effect, Ref, TestCase} from '../components';
 import {IncomingData as GeneratedSampleNativeComponentArkTSCustomProps} from 'react-native-harmony-sample-package/src/specs/v1/GeneratedSampleNativeComponent';
 import {
   IncomingData as GeneratedSampleNativeComponentCAPICustomProps,
   SupportedCommandArgs as GeneratedSampleNativeComponentCAPICommandArgs,
 } from 'react-native-harmony-sample-package/src/specs/v2/GeneratedSampleNativeComponent';
-import {Text, TextInput, View, UIManager} from 'react-native';
+import {View, Text, TextInput, UIManager} from 'react-native';
+import React from 'react';
+import RNFS from 'react-native-fs';
 
 export function CustomNativeComponentTest() {
   return (
@@ -27,6 +29,7 @@ export function CustomNativeComponentTest() {
       <ManualCustomComponentImplementationTest />
       <GeneratedCustomComponentTest />
       <ContainerViewTest />
+      <HarmonyBundleLoaderTest />
       <BindSheetViewTest />
     </TestSuite>
   );
@@ -390,6 +393,101 @@ function GeneratedCustomComponentTest() {
   );
 }
 
+function HarmonyBundleLoaderTest() {
+  const PORT = 8888;
+  const FILE_NAME = 'assets/flight.harmony.bundle';
+  const FILE_SIZE = 8063;
+  const FILE_URL = `http://localhost:${PORT}/${FILE_NAME}`;
+  const [serverStart, setServerStart] = React.useState(false);
+  const [loadBundle, setLoadBundle] = React.useState(false);
+  var HttpBridge = require('react-native-http-bridge');
+
+  useEffect(() => {
+    console.log('HttpServer start');
+
+    const startServer = async () => {
+      HttpBridge.start(PORT, 'HTTP Service', (request: any) => {
+        try {
+          console.log('HttpServer request url', request.url);
+          const path = request.url.substring(1, request.url.length);
+          console.log('HttpServer file path', path);
+          RNFS.readFileAssets(path)
+            .then(data => {
+              HttpBridge.respond(
+                request.requestId,
+                200,
+                'application/octet-stream',
+                data,
+                {
+                  'Content-Disposition': `attachment; filename="${path.split('/').pop()}"`,
+                },
+              );
+            })
+            .catch(error => {
+              console.error('HttpServer readFile error', JSON.stringify(error));
+              HttpBridge.respond(
+                request.requestId,
+                400,
+                'text/plain',
+                JSON.stringify(error),
+              );
+            });
+        } catch (error) {
+          HttpBridge.respond(
+            request.requestId,
+            500,
+            'text/plain',
+            JSON.stringify(error),
+          );
+        }
+      });
+      setServerStart(true);
+      console.log(`HttpServer is running: http://localhost:${PORT}`);
+    };
+    startServer();
+    return () => {
+      HttpBridge.stop();
+      console.log('HttpServer is stopped');
+    };
+  }, []);
+
+  return (
+    <TestSuite name="HarmonyBundleLoader Test">
+      <TestCase.Manual
+        itShould="render HarmonyBundleLoader with loading state"
+        initialState={false}
+        arrange={({setState}) => {
+          return (
+            <View>
+              <CodegenLibLoadBundleComponent
+                bundleUrl={FILE_URL}
+                onLoad={bundleSize => {
+                  console.log('onLoad from native:', bundleSize);
+                  setState(true);
+                  setLoadBundle(bundleSize === FILE_SIZE);
+                }}
+              />
+              <Text>
+                {serverStart
+                  ? 'http server is running, http://localhost:' + PORT
+                  : 'http server not start'}
+              </Text>
+              <Text>{'bundle url：' + FILE_URL}</Text>
+              <Text>
+                {loadBundle
+                  ? 'networking bundle is load success'
+                  : 'networking bundle is load fail'}
+              </Text>
+            </View>
+          );
+        }}
+        assert={({expect, state}) => {
+          expect(state).to.be.true;
+        }}
+      />
+    </TestSuite>
+  );
+}
 function ContainerViewTest() {
   const [childCount, setChildCount] = React.useState(0);
 

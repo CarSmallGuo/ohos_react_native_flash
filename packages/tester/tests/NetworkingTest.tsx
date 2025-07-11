@@ -1,4 +1,4 @@
-import {Text, View} from 'react-native';
+import {Text, View, Image} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import React from 'react';
 import {Button, TestCase} from '../components';
@@ -86,16 +86,22 @@ export const NetworkingTest = () => {
             expect(result.size).to.be.eq(458);
           }}
         />
-        <TestCase.Logical
-          itShould="fetch local assets correctly (test needs to be run without metro)"
-          fn={async ({expect}) => {
-            const uri = require('../assets/heliport-14.svg');
-            const source = resolveAssetSource(uri);
-            const response = await fetch(source.uri);
-            const result = await response.text();
-            expect(result).to.be.eq(SVG_TEXT);
-          }}
-        />
+        <View>
+          <TestCase.Logical
+            itShould="fetch local assets correctly (test needs to be run without metro)"
+            fn={async ({expect}) => {
+              const uri = require('../assets/heliport-14.svg');
+              const source = resolveAssetSource(uri);
+              const response = await fetch(source.uri);
+              const result = await response.text();
+              expect(result).to.be.eq(SVG_TEXT);
+            }}
+          />
+          <Image
+            source={require('../assets/heliport-14.svg')}
+            style={{width: 100, height: 100}}
+          />
+        </View>
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="correctly send requests with FormData"
