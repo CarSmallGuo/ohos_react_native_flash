@@ -1,17 +1,17 @@
-import {StyleSheet, Text, View} from 'react-native';
-import {TestSuite} from '@rnoh/testerino';
-import {Button, TestCase} from '../../components';
-import {createRef, forwardRef, useState} from 'react';
-import {TextStyleTest} from './TextStyleTest';
-import {TextMeasuringTest} from './TextMeasuringTest';
-import {TextPaddingTest} from './TextPaddingTest';
-import {TextAccessibilityTest} from './TextAccessibilityTest';
-import {TextNestedTest} from './TextNestedTest';
-import {useEnvironment} from '../../contexts';
+import { StyleSheet, Text, View } from 'react-native';
+import { TestSuite } from '@rnoh/testerino';
+import { Button, TestCase } from '../../components';
+import { createRef, forwardRef, useState } from 'react';
+import { TextStyleTest } from './TextStyleTest';
+import { TextMeasuringTest } from './TextMeasuringTest';
+import { TextPaddingTest } from './TextPaddingTest';
+import { TextAccessibilityTest } from './TextAccessibilityTest';
+import { TextNestedTest } from './TextNestedTest';
+import { useEnvironment } from '../../contexts';
 
 export function TextTest() {
   const {
-    env: {driver},
+    env: { driver },
   } = useEnvironment();
   return (
     <TestSuite name="Text">
@@ -27,11 +27,11 @@ export function TextTest() {
           wasPressed: false,
           ref: createRef<Text>(),
         }}
-        arrange={({state, setState}) => (
+        arrange={({ state, setState }) => (
           <Text
             ref={state.ref}
             onPress={() => {
-              setState(prev => ({...prev, wasPressed: false}));
+              setState(prev => ({ ...prev, wasPressed: false }));
             }}>
             <Text>中中文中中文中中文</Text>
             <Text
@@ -39,19 +39,19 @@ export function TextTest() {
                 color: 'red',
               }}
               onPress={() => {
-                setState(prev => ({...prev, wasPressed: true}));
+                setState(prev => ({ ...prev, wasPressed: true }));
               }}>
               Press Me!!
             </Text>
             <Text>rest of the text that's not pressable</Text>
           </Text>
         )}
-        act={async ({state, done}) => {
-          await driver?.click({ref: state.ref, offset: {x: -100, y: -5}});
-          await driver?.click({ref: state.ref, offset: {x: -5, y: -5}});
+        act={async ({ state, done }) => {
+          await driver?.click({ ref: state.ref, offset: { x: -100, y: -5 } });
+          await driver?.click({ ref: state.ref, offset: { x: -5, y: -5 } });
           done();
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.wasPressed).to.be.true;
         }}
       />
@@ -63,8 +63,8 @@ export function TextTest() {
         </View>
       </TestCase.Example>
       <TestCase.Example itShould="render text in one line">
-        <View style={{flexDirection: 'row'}}>
-          <Text style={{fontSize: 10}}>/ {'100'}</Text>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={{ fontSize: 10 }}>/ {'100'}</Text>
         </View>
       </TestCase.Example>
       <TestCase.Example itShould="show 3 texts each with a different text break startegy">
@@ -82,8 +82,8 @@ export function TextTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="show 3 texts each with a different line break startegy"
-        skip={{android: true, harmony: true}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
+        skip={{ android: true, harmony: true }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
       >
         <View style={styles.bigContainer}>
           <Text style={styles.smallTextWidth} lineBreakStrategyIOS="none">
@@ -99,8 +99,8 @@ export function TextTest() {
       </TestCase.Example>
       <TestCase.Example
         itShould="wrap two texts differently (hangul-word linebreak stategy)"
-        skip={{android: true, harmony: true}}
-        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
+        skip={{ android: true, harmony: true }}
+      //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/274
       >
         <View style={styles.container}>
           <Text style={styles.smallTextWidth} lineBreakStrategyIOS="none">
@@ -142,7 +142,7 @@ export function TextTest() {
         itShould="fire onTextLayoutEvent after layout change"
         initialState={false}
         arrange={ctx => <OnTextLayoutView ctx={ctx} />}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -159,10 +159,10 @@ export function TextTest() {
           }>,
         }}
         arrange={ctx => <OnLayoutView ctx={ctx} ref={ctx.state.innerRef} />}
-        act={async ({state}) => {
-          await driver?.click({ref: state.innerRef});
+        act={async ({ state }) => {
+          await driver?.click({ ref: state.innerRef });
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state.layout).to.have.all.keys('x', 'y', 'width', 'height');
           expect(state.layout.width).to.be.greaterThan(0);
           expect(state.layout.height).to.be.greaterThan(0);
@@ -188,22 +188,54 @@ export function TextTest() {
             width: '100%',
             backgroundColor: 'pink',
           }}>
-          <Text style={{fontSize: 20, backgroundColor: 'lightgreen'}}>
+          <Text style={{ fontSize: 20, backgroundColor: 'lightgreen' }}>
             {''}
           </Text>
-          <Text style={{fontSize: 20, backgroundColor: 'pink'}}>
+          <Text style={{ fontSize: 20, backgroundColor: 'pink' }}>
             {undefined}
           </Text>
-          <Text style={{fontSize: 20, backgroundColor: 'lightblue'}} />
+          <Text style={{ fontSize: 20, backgroundColor: 'lightblue' }} />
         </View>
       </TestCase.Example>
       <TestCase.Example
         itShould="render <Text /> with constant fontSize and diffent lineHeight. Text should be clipped"
-        skip={{android: false, harmony: true}}>
+        skip={{ android: false, harmony: true }}>
         {textLineHeight(5)}
         {textLineHeight(10)}
         {textLineHeight(15)}
         {textLineHeight(30)}
+      </TestCase.Example>
+      <TestCase.Example itShould="letterScaling changes automatically with the fontSize">
+        <View style={{ width: '100%' }}>
+          <Text
+            style={{
+              fontSize: 10,
+              backgroundColor: 'lightgray',
+            }}>
+            letterSpacing with fontSize 10
+          </Text>
+          <Text
+            style={{
+              fontSize: 30,
+              backgroundColor: 'lightblue',
+            }}>
+            letterSpacing with fontSize 40
+          </Text>
+        </View>
+      </TestCase.Example>
+      <TestCase.Example itShould="double underline should not be clipped when textDecorationStyle is set to 'double'">
+        <View style={{ width: '100%', padding: 8 }}>
+          <Text
+            style={{
+              fontSize: 18,
+              color: 'black',
+              textDecorationLine: 'underline',
+              textDecorationStyle: 'double',
+              textDecorationColor: 'red'
+            }}>
+            double underline should not be clipped when textDecorationStyle is set to 'double'
+          </Text>
+        </View>
       </TestCase.Example>
     </TestSuite>
   );
@@ -237,7 +269,7 @@ type OnLayoutViewProps<T> = {
 
 const OnLayoutView = forwardRef<
   View,
-  OnLayoutViewProps<{innerRef: React.RefObject<View>}>
+  OnLayoutViewProps<{ innerRef: React.RefObject<View> }>
 >((props, ref) => {
   const [width, setWidth] = useState(100);
 
@@ -252,7 +284,7 @@ const OnLayoutView = forwardRef<
           backgroundColor: 'rgba(100,100,255,0.5)',
         }}
         onLayout={event => {
-          const layout = {...event.nativeEvent.layout};
+          const layout = { ...event.nativeEvent.layout };
 
           props.ctx.setState(prevState => ({
             ...prevState,
@@ -306,7 +338,7 @@ function textLineHeight(lineHeight: number) {
         height: 10 + (lineHeight > 50 ? lineHeight : 50),
         flexDirection: 'row',
       }}>
-      <Text style={{backgroundColor: 'pink', lineHeight: lineHeight}}>
+      <Text style={{ backgroundColor: 'pink', lineHeight: lineHeight }}>
         lineHeight {lineHeight}
       </Text>
     </View>
