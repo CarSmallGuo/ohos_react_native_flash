@@ -18,6 +18,8 @@ set(WITH_HITRACE_SYSTRACE ON)
 set(WITH_HITRACE_REACT_MARKER ON)
 set(OH_MODULES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../oh_modules") # required by 'autolink_libraries'
 
+message(WARNING "CXX compiler path: ${CMAKE_CXX_COMPILER}")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
 add_subdirectory("${RNOH_CPP_DIR}" ./rn)
 
