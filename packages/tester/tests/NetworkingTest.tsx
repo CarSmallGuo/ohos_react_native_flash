@@ -1,8 +1,8 @@
-import {Text, View} from 'react-native';
-import {TestSuite} from '@rnoh/testerino';
+import { Text, View, Image } from 'react-native';
+import { TestSuite } from '@rnoh/testerino';
 import React from 'react';
-import {Button, TestCase} from '../components';
-import {useEnvironment} from '../contexts';
+import { Button, TestCase, } from '../components';
+import { useEnvironment } from '../contexts';
 // @ts-ignore
 import resolveAssetSource from 'react-native/Libraries/Image/resolveAssetSource';
 
@@ -29,7 +29,7 @@ const SVG_TEXT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">
 
 export const NetworkingTest = () => {
   const {
-    env: {isConnectedToInternet},
+    env: { isConnectedToInternet },
   } = useEnvironment();
 
   const noInternetSkipMsg = isConnectedToInternet
@@ -52,7 +52,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="download data"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const response = await fetch('https://reactnative.dev/movies.json');
             const result = await response.text();
             const parsed = JSON.parse(result);
@@ -62,7 +62,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="download and parse JSON data"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const response = await fetch('https://reactnative.dev/movies.json');
             const result = await response.json();
             expect(result.title).to.be.eq('The Basics - Networking');
@@ -71,7 +71,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="download data to an ArrayBuffer"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const response = await fetch('https://reactnative.dev/movies.json');
             const result = await response.arrayBuffer();
             expect(result.byteLength).to.be.eq(458);
@@ -80,26 +80,32 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="download data to a blob"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const response = await fetch('https://reactnative.dev/movies.json');
             const result = await response.blob();
             expect(result.size).to.be.eq(458);
           }}
         />
-        <TestCase.Logical
-          itShould="fetch local assets correctly (test needs to be run without metro)"
-          fn={async ({expect}) => {
-            const uri = require('../assets/heliport-14.svg');
-            const source = resolveAssetSource(uri);
-            const response = await fetch(source.uri);
-            const result = await response.text();
-            expect(result).to.be.eq(SVG_TEXT);
-          }}
-        />
+        <View>
+          <TestCase.Logical
+            itShould="fetch local assets correctly (test needs to be run without metro)"
+            fn={async ({ expect }) => {
+              const uri = require('../assets/heliport-14.svg');
+              const source = resolveAssetSource(uri);
+              const response = await fetch(source.uri);
+              const result = await response.text();
+              expect(result).to.be.eq(SVG_TEXT);
+            }}
+          />
+          <Image
+            source={require('../assets/heliport-14.svg')}
+            style={{width: 100, height: 100}}
+          />
+        </View>
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="correctly send requests with FormData"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const formData = new FormData();
             formData.append('name', 'test');
             formData.append('surname', 'test2');
@@ -118,9 +124,9 @@ export const NetworkingTest = () => {
         />
         <TestCase.Manual<undefined | FormData>
           initialState={undefined}
-          skip={{android: true, harmony: noInternetSkipMsg ?? false}}
+          skip={{ android: true, harmony: noInternetSkipMsg ?? false }}
           itShould="correctly send a text file in FormData"
-          arrange={({setState}) => (
+          arrange={({ setState }) => (
             <>
               <Text>
                 {
@@ -142,7 +148,7 @@ export const NetworkingTest = () => {
               />
             </>
           )}
-          assert={async ({expect, state: formData}) => {
+          assert={async ({ expect, state: formData }) => {
             try {
               let response = await fetch('https://httpbin.org/post', {
                 method: 'POST',
@@ -166,7 +172,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="correctly read response headers"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const response = await fetch(
               'https://httpbin.org/response-headers?first-header=first&second-header=second',
             );
@@ -179,7 +185,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="fail on bad url"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const received = await canFetch(
               'https://reactnative.dev/bad_url.json',
             );
@@ -191,7 +197,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="verify if correct data is received in onprogress event"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             // emojis use 4 bytes so theres a higher chance of them getting cut when loading incrementally
             const emoji = '😀';
             const longStr = emoji.repeat(10000); //the value needs to be high enough so that several onprogress events are triggered
@@ -233,7 +239,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="verify if correct data is received in onupload progress event"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             let longStr = 'a'.repeat(100000); //the value needs to be high enough so that several events are triggered
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'https://postman-echo.com/post', true);
@@ -262,7 +268,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="verify that correct events are emitted"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             let longStr = 'a'.repeat(100000); //the value needs to be high enough so that several events are triggered
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'https://postman-echo.com/post', true);
@@ -301,7 +307,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="verify that the abort event gets triggered"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const event = await new Promise<ProgressEvent<EventTarget>>(
               (resolve, reject) => {
                 const xhr = new XMLHttpRequest();
@@ -323,9 +329,9 @@ export const NetworkingTest = () => {
           }}
         />
         <TestCase.Logical
-          skip={{android: true, harmony: false}}
+          skip={{ android: true, harmony: false }}
           itShould="verify that the timeout event gets triggered"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const event = await new Promise<ProgressEvent<EventTarget>>(
               (resolve, reject) => {
                 const xhr = new XMLHttpRequest();
@@ -349,7 +355,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="verify that cookies are saved and sent correctly (withCredentials)"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             await sendCookieRequest(
               'https://httpbin.org/cookies/set?theme=light',
               true,
@@ -375,8 +381,8 @@ export const NetworkingTest = () => {
         />
         <TestCase.Manual
           skip={noInternetSkipMsg}
-          initialState={{cookies: {}}}
-          arrange={({setState}) => {
+          initialState={{ cookies: {} }}
+          arrange={({ setState }) => {
             const requestSetCookies = async () => {
               const xhr = new XMLHttpRequest();
               xhr.open(
@@ -392,19 +398,19 @@ export const NetworkingTest = () => {
               xhr.open('GET', 'https://httpbin.org/cookies', true);
               xhr.onloadend = function () {
                 const response = JSON.parse(xhr.responseText);
-                setState({cookies: response.cookies});
+                setState({ cookies: response.cookies });
               };
               xhr.send();
             };
             const clearCookies = async () => {
-              RCTNetworking.clearCookies(() => {});
+              RCTNetworking.clearCookies(() => { });
             };
 
             return (
               <>
                 <View>
-                  <Text style={{fontSize: 16, marginBottom: 10}}>
-                    <Text style={{fontSize: 16, marginBottom: 10}}>
+                  <Text style={{ fontSize: 16, marginBottom: 10 }}>
+                    <Text style={{ fontSize: 16, marginBottom: 10 }}>
                       1. Press "Clear cookies".{'\n'}
                       2. Press "Set cookies".{'\n'}
                       4. Close and reopen the app.{'\n'}
@@ -418,9 +424,9 @@ export const NetworkingTest = () => {
               </>
             );
           }}
-          assert={({state, expect}) => {
+          assert={({ state, expect }) => {
             expect(
-              (state.cookies as {testcookie?: string}).testcookie,
+              (state.cookies as { testcookie?: string }).testcookie,
             ).to.equal('storedcookie');
           }}
           modal
@@ -432,7 +438,7 @@ export const NetworkingTest = () => {
           <TestCase.Logical
             skip={noInternetSkipMsg}
             itShould="not fail when a protocol is specified"
-            fn={async ({expect}) => {
+            fn={async ({ expect }) => {
               const ws = new WebSocket(
                 'ws://choiceappws.eastmoney.com/apprt',
                 'binary',
@@ -454,7 +460,7 @@ export const NetworkingTest = () => {
           <TestCase.Logical
             skip={noInternetSkipMsg}
             itShould="fail when protocol is not specified"
-            fn={async ({expect}) => {
+            fn={async ({ expect }) => {
               const ws = new WebSocket('ws://choiceappws.eastmoney.com/apprt');
               ws.binaryType = 'arraybuffer';
 
@@ -468,7 +474,7 @@ export const NetworkingTest = () => {
                   };
                 });
                 expect.fail('Expected failure');
-              } catch (err) {}
+              } catch (err) { }
             }}
           />
         </TestSuite>
@@ -476,32 +482,32 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="receive back submitted data"
-          fn={async ({expect}) => {
-            const result = await new Promise<{type: string; payload: any}[]>(
+          fn={async ({ expect }) => {
+            const result = await new Promise<{ type: string; payload: any }[]>(
               (resolve, reject) => {
                 // connect to Postman's echo server
                 const ws = new WebSocket('wss://ws.postman-echo.com/raw');
-                const events: {type: string; payload: unknown}[] = [];
+                const events: { type: string; payload: unknown }[] = [];
 
                 ws.onopen = () => {
-                  events.push({type: 'onOpen', payload: undefined});
+                  events.push({ type: 'onOpen', payload: undefined });
                   ws.send('something');
                 };
 
                 ws.onmessage = e => {
-                  events.push({type: 'onMessage', payload: e});
+                  events.push({ type: 'onMessage', payload: e });
                   setTimeout(() => {
                     ws.close();
                   }, 1000);
                 };
 
                 ws.onerror = e => {
-                  events.push({type: 'onError', payload: e});
+                  events.push({ type: 'onError', payload: e });
                   reject(e.message);
                 };
 
                 ws.onclose = e => {
-                  events.push({type: 'onClose', payload: e});
+                  events.push({ type: 'onClose', payload: e });
                   resolve(events);
                 };
               },
@@ -516,7 +522,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="send and receive arraybuffer through websocket"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const input = 'Hello World - arraybuffer!';
 
             const result = await new Promise<string>((resolve, reject) => {
@@ -554,7 +560,7 @@ export const NetworkingTest = () => {
         <TestCase.Logical
           skip={noInternetSkipMsg}
           itShould="send and receive blob through websocket"
-          fn={async ({expect}) => {
+          fn={async ({ expect }) => {
             const input = 'Hello World - blob!';
             const result = await new Promise<Blob | undefined>(
               (resolve, reject) => {
@@ -612,7 +618,7 @@ function stringToArrayBuffer(str: string) {
 const sendCookieRequest = (
   url: string,
   withCredentials: boolean,
-): Promise<{cookies: Record<string, unknown>}> => {
+): Promise<{ cookies: Record<string, unknown> }> => {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);

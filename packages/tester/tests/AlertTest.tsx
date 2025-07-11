@@ -1,7 +1,7 @@
-import {TestSuite} from '@rnoh/testerino';
-import {Button, TestCase} from '../components';
-import {Alert, Text, View} from 'react-native';
-import {useState} from 'react';
+import { TestSuite } from '@rnoh/testerino';
+import { Button, TestCase } from '../components';
+import { Alert, Text, View } from 'react-native';
+import { useState } from 'react';
 
 export function AlertTest() {
   return (
@@ -9,38 +9,38 @@ export function AlertTest() {
       <TestCase.Manual
         itShould="show simple alert on click"
         initialState={false}
-        arrange={({setState, reset}) => (
-          <View style={{flexDirection: 'row'}}>
+        arrange={({ setState, reset }) => (
+          <View style={{ flexDirection: 'row' }}>
             <Button
               label="show alert"
               onPress={() => {
                 Alert.alert('Test Alert', 'Message', [
-                  {text: 'OK', onPress: () => setState(true)},
+                  { text: 'OK', onPress: () => setState(true) },
                 ]);
               }}
             />
             <Button label="reset" onPress={reset} />
           </View>
         )}
-        assert={({state, expect}) => {
+        assert={({ state, expect }) => {
           expect(state).to.be.true;
         }}
       />
       <TestCase.Manual
         itShould="display name of the button clicked in alert"
         initialState={false}
-        arrange={({setState, reset}) => (
+        arrange={({ setState, reset }) => (
           <AlertView setState={setState} reset={reset} />
         )}
-        assert={({state, expect}) => {
+        assert={({ state, expect }) => {
           expect(state).to.be.true;
         }}
       />
       <TestCase.Manual
         itShould="cancel alert on press outside its window"
         initialState={false}
-        arrange={({setState, reset}) => (
-          <View style={{flexDirection: 'row'}}>
+        arrange={({ setState, reset }) => (
+          <View style={{ flexDirection: 'row' }}>
             <Button
               label="show alert"
               onPress={() => {
@@ -53,7 +53,7 @@ export function AlertTest() {
             <Button label="reset" onPress={reset} />
           </View>
         )}
-        assert={({state, expect}) => {
+        assert={({ state, expect }) => {
           expect(state).to.be.true;
         }}
       />
@@ -68,7 +68,7 @@ export function AlertTest() {
       <TestCase.Manual
         initialState={false}
         itShould="pass after pressing the OK button in the Alert Box"
-        arrange={({setState}) => {
+        arrange={({ setState }) => {
           return (
             <Button
               label="show alert"
@@ -85,7 +85,46 @@ export function AlertTest() {
             />
           );
         }}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
+          expect(state).to.be.true;
+        }}
+      />
+      <TestCase.Manual
+        itShould="display buttons in correct order (primary, secondary, tertiary)"
+        initialState={false}
+        arrange={({ setState, reset }) => (
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button
+              label="Test button order"
+              onPress={() => {
+                Alert.alert(
+                  'Button Order Test',
+                  'Verify button positions: primary, secondary, tertiary',
+                  [
+                    {
+                      text: 'Primary Button',
+                      onPress: () => setState(true),
+                      style: 'default',
+                    },
+                    {
+                      text: 'Secondary Button',
+                      onPress: () => setState(true),
+                      style: 'cancel',
+                    },
+                    {
+                      text: 'Tertiary Button',
+                      onPress: () => setState(true),
+                      style: 'default',
+                    },
+                  ],
+                  { cancelable: false },
+                );
+              }}
+            />
+            <Button label="Reset" onPress={reset} />
+          </View>
+        )}
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -109,13 +148,13 @@ const AlertView = (props: {
   return (
     <>
       <Text>{text}</Text>
-      <View style={{flexDirection: 'row'}}>
+      <View style={{ flexDirection: 'row' }}>
         <Button
           label="show alert"
           onPress={() => {
             Alert.alert('Test Alert', 'Message', [
-              {text: 'Cancel', onPress: cancelOnPress},
-              {text: 'OK', onPress: okOnPress},
+              { text: 'Cancel', onPress: cancelOnPress },
+              { text: 'OK', onPress: okOnPress },
             ]);
           }}
         />
