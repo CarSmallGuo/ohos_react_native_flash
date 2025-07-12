@@ -47,11 +47,18 @@ export class DisplayMetricsManager {
     this.logger = logger.clone("DisplayMetricsManager");
   }
 
-  public updateWindowSize(windowSize: window.Size | window.Rect) {
+  public updateWindowRect(windowRect: window.Rect) {
+    this.displayMetrics.windowPhysicalPixels.top = windowRect.top;
+    this.displayMetrics.windowPhysicalPixels.left = windowRect.left;
+    this.updateWindowSize({
+      height: windowRect.height,
+      width: windowRect.width
+    })
+  }
+
+  public updateWindowSize(windowSize: window.Size) {
     this.displayMetrics.windowPhysicalPixels.height = windowSize.height;
     this.displayMetrics.windowPhysicalPixels.width = windowSize.width;
-    this.displayMetrics.windowPhysicalPixels.top = (windowSize as window.Rect).top || 0;
-    this.displayMetrics.windowPhysicalPixels.left = (windowSize as window.Rect).left || 0;
     this.updateDisplayMetrics()
   }
 
