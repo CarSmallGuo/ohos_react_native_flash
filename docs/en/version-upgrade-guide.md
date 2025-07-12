@@ -104,10 +104,10 @@ yarn add @react-native-oh/react-native-harmony@x.x.x
 
 # Major Version Upgrade
 
-This section describes how to upgrade a HarmonyOS RN project from 0.72.x to 0.77.x
+This section describes how to upgrade a RN project that supports OpenHarmony from 0.72.x to 0.77.x
 
-1. Upgrade the following community dependency versions
-    
+1. Upgrade RN project dependency versions
+    - The following are known dependencies that must be upgraded
     ```json
     {
         ...
@@ -121,30 +121,51 @@ This section describes how to upgrade a HarmonyOS RN project from 0.72.x to 0.77
         },
     }
     ```
-    
-    - All dependencies listed above need to be added if they don't exist in the current 72 project, and versions should be consistent with those listed
-    - TIP: In vscode, you can copy all devDependencies to the devDependencies of the project to be upgraded, duplicate keys will be crossed out, delete the old ones to complete dependency addition and upgrade
-    - You can refer to the upstream community template application's [package.json](https://raw.githubusercontent.com/react-native-community/rn-diff-purge/release/0.77.1/RnDiffApp/package.json) to update more development dependencies
-    - `metro-react-native-babel-preset` is no longer needed due to upstream refactoring and can be deleted
+    - All the above dependencies, if not present in the current 72 project, need to be added, and the versions should be consistent with those listed.
+    - `metro-react-native-babel-preset` is no longer needed due to upstream refactoring and can be deleted.
+    - In addition, the upstream community has upgraded some development dependencies, which you can choose to follow at your discretion.
+    ```json
+    {
+        ...
+        "devDependencies": {
+            "@babel/core": "^7.25.2",
+            "@babel/preset-env": "^7.25.3",
+            "@babel/runtime": "^7.25.0",
+            "@react-native-community/cli-platform-android": "15.0.1",
+            "@react-native-community/cli-platform-ios": "15.0.1",
+            "@react-native/eslint-config": "0.77.1",
+            "@react-native/metro-config": "0.77.1",
+            "@react-native/typescript-config": "0.77.1",
+            "@types/jest": "^29.5.13",
+            "@types/react": "^18.2.6",
+            "@types/react-test-renderer": "^18.0.0",
+            "eslint": "^8.19.0",
+            "jest": "^29.6.3",
+            "prettier": "2.8.8",
+            "react-test-renderer": "18.3.1",
+            "typescript": "5.0.4"
+        }
+
+    }
+    ```     
+    - Tip: In VSCode, you can copy all devDependencies to the devDependencies of the project to be upgraded. Duplicate keys will be underlined; delete the old ones to complete the dependency addition and upgrade.
 2. Upgrade/add RNOH frontend dependencies. After completion, run `npm i` to install dependencies
     - Upgrade dependencies: "react-native-harmony" or "@xxx/react-native-harmony"
        >Note: Keep the original package name. If the original react-native-harmony didn't have an @organization prefix, don't add it when upgrading. If it had one originally, keep the previous "@xxx/react-native-harmony" name
     - Add devDependencies: "@react-native-oh/react-native-harmony-cli"
-    - For specific version numbers, please refer to [RNOH Version Planning](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md)
-3. Two configuration modifications due to upstream community refactoring, where the second modification is optional. Note that only the listed fields should be changed, and if there were other fields configured originally, they should remain unchanged
+    - Please refer to [RNOH Version Planning](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md) for version numbers
+3. Modify two configurations, the second of which is optional. Note that you should only modify the fields listed below.
     1. babel.config.js
-        - If the file exists, modify the `presets` field in it, replacing 'module:metro-react-native-babel-preset' with 'module:@react-native/babel-preset'
-        - If the file doesn't exist, create the file with the content provided below
-        
+        - If the file exists, modify the `presets` field in `module.exports`, replacing 'module:metro-react-native-babel-preset' with 'module:@react-native/babel-preset'
+        - If the file doesn't exist, create it with the content below.
         ```jsx
         module.exports = {
           presets: ['module:@react-native/babel-preset'],
         };
         ```
-        
     2. (Optional) tsconfig.json
-        - Add devDependencies `"@react-native/typescript-config": "0.77.1"` in package.json
-        - Modify the `extend` field in tsconfig.json, change to
+        - You need to add devDependencies `"@react-native/typescript-config": "0.77.1"` in package.json
+        - Modify the `extend` field in tsconfig.json to:
         
         ```json
         {
@@ -152,11 +173,11 @@ This section describes how to upgrade a HarmonyOS RN project from 0.72.x to 0.77
         }
         ```
 4. Package frontend bundle
-5. Modify the version of @rnoh/react-native-openharmony dependency configured in all oh-package.json5 files in the HarmonyOS project. For specific version numbers, please refer to [RNOH Version Planning](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md)
-6. Run `ohpm i` in the HarmonyOS project directory or click `File->Sync and Refresh Project` in DevEco Studio to install dependencies
-7. Package the application hap file, install and test
+5. Modify the `@rnoh/react-native-openharmony` dependency version in all `oh-package.json5` files in the HarmonyOS project. For specific version numbers, please refer to [RNOH Version Planning](https://gitcode.com/openharmony-sig/ohos_react_native/wiki/RNOH版本演进规划和分支策略.md)
+6. In the HarmonyOS project directory, run `ohpm i` or in DevEco Studio, click `File->Sync and Refresh Project` to install dependencies.
+7. Package the application hap, install and test.
 
 Reference:
-
-- Modifications in the sample project generated by community cli from version 0.72.5 to 0.77.1: [https://react-native-community.github.io/upgrade-helper/?from=0.72.5&to=0.77.1](https://react-native-community.github.io/upgrade-helper/?from=0.72.5&to=0.77.1)
-- [Upstream breaking changes from 0.72.5 to 0.77.1](./upstream-community-non-compatible-changes)
+- [AwesomeProject template project changes from 0.72.5 to 0.77.1](https://react-native-community.github.io/upgrade-helper/?from=0.72.5&to=0.77.1)
+- [Upstream community non-compatible changes from 0.72.5 to 0.77.1](./upstream-community-non-compatible-changes.md)
+- [Upstream Community ChangeLog](https://github.com/facebook/react-native/blob/main/CHANGELOG-0.7x.md#v0725)
