@@ -49,6 +49,14 @@ class ComponentInstance
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
   bool m_isJSResponder = false;
 
+  /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJSResponder
+   */
+  void setIsJSResponder(bool isJSResponder) {
+    m_isJSResponder = isJSResponder;
+  };
+
  protected:
   /**
    * @brief React Tag of the component instance.
@@ -429,14 +437,6 @@ class ComponentInstance
   }
 
   /**
-   * @brief Mark whether the current component is a JS responder.
-   * @param isJsResponder
-   */
-  void setIsJsResponder(bool isJsResponder) {
-    m_isJSResponder = isJsResponder;
-  };
-
-  /**
    * @brief get UIInputEventHandler
    * @return std::weak_ptr<UIInputEventHandler>
    */
@@ -445,7 +445,10 @@ class ComponentInstance
   }
 
   /**
-   * @brief Determine whether the current component is a JS responder.
+   * @brief The JSResponder is the view currently recognized by the JavaScript
+   * context as the "responder". It is part of the responder system and
+   * represents the view that exclusively handles touch interactions,
+   * responsible for receiving and processing user touch events.
    * @return bool
    */
   bool isJSResponder() const override {

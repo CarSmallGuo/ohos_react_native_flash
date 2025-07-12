@@ -105,7 +105,7 @@ void MountingManagerCAPI::setIsJsResponder(
 
   auto componentInstance =
       m_componentInstanceRegistry->findByTag(shadowView.tag);
-  componentInstance->setIsJsResponder(isJsResponder);
+  componentInstance->setIsJSResponder(isJsResponder);
   while (componentInstance != nullptr) {
     componentInstance->setNativeResponderBlocked(blockNativeResponder);
     componentInstance = componentInstance->getParent().lock();
