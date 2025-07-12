@@ -27,7 +27,7 @@ import { EventEmitter } from './EventEmitter';
 import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from './EtsRNOHContext';
 import { RNSettingDialog } from './RNSettingDialog';
-import { JSEngineName } from './types';
+import { JSEngineName, Point } from './types';
 
 /**
  * This interface allows providing dependencies in any order.
@@ -323,7 +323,11 @@ export class RNInstancesCoordinator {
     }
   }
 
-  public onWindowSizeChange(windowSize: window.Size | window.Rect) {
+  public updateWindowPosition(position: Point) {
+    this.displayMetricsManager.updateWindowPosition(position);
+  }
+
+  public onWindowSizeChange(windowSize: window.Size) {
     this.displayMetricsManager.updateWindowSize(windowSize);
     this.rnInstanceRegistry.forEach((rnInstance) => {
       rnInstance.onWindowSizeChange(windowSize)
