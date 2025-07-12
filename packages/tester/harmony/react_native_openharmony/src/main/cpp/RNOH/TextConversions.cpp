@@ -5,8 +5,12 @@
 // interface cannot be found, please include "napi/native_api.h".
 
 #include "TextConversions.h"
-#include <yoga/Yoga.h>
+
+#include "react/renderer/components/text/BaseTextShadowNode.cpp"
+#include "react/renderer/components/text/RawTextShadowNode.h"
+#include "react/renderer/components/text/TextShadowNode.h"
 #include "react/renderer/components/view/conversions.h"
+#include "react/renderer/core/LayoutableShadowNode.h"
 
 using namespace rnoh;
 
@@ -313,4 +317,239 @@ TextConversions::getArkUITextDataDetectorTypes(
   } else {
     return std::nullopt;
   }
+}
+
+Fragments TextConversions::getAttributedStringFragments(
+    const facebook::react::ShadowNode& shadowNode,
+    const facebook::react::TextAttributes& baseTextAttributes,
+    const facebook::react::ShadowNode& parentShadowNode) {
+  Fragments fragments;
+  if (auto rawTextShadowNode =
+          dynamic_cast<const facebook::react::RawTextShadowNode*>(
+              &shadowNode)) {
+    auto layoutableShadowNode =
+        dynamic_cast<const facebook::react::LayoutableShadowNode*>(
+            &parentShadowNode);
+    fragments.emplace_back(Fragment{
+        .string = rawTextShadowNode->getConcreteProps().text,
+        .textAttributes = baseTextAttributes,
+        .parentTag = parentShadowNode.getTag(),
+        .parentSize = layoutableShadowNode != nullptr
+            ? layoutableShadowNode->getLayoutMetrics().frame.size
+            : facebook::react::EmptyLayoutMetrics.frame.size});
+    return fragments;
+  }
+
+  if (auto textShadowNode =
+          dynamic_cast<const facebook::react::TextShadowNode*>(&shadowNode)) {
+    auto localTextAttributes = baseTextAttributes;
+    localTextAttributes.apply(
+        textShadowNode->getConcreteProps().textAttributes);
+    for (const auto& childNode : textShadowNode->getChildren()) {
+      auto childFragments = getAttributedStringFragments(
+          *childNode, localTextAttributes, *textShadowNode);
+
+      if (!childFragments.empty()) {
+        fragments.insert(
+            fragments.end(),
+            std::make_move_iterator(childFragments.begin()),
+            std::make_move_iterator(childFragments.end()));
+      }
+    }
+    return fragments;
+  }
+
+  // Any *other* kind of ShadowNode
+  auto layoutableShadowNode =
+      dynamic_cast<const facebook::react::LayoutableShadowNode*>(&shadowNode);
+  fragments.emplace_back(Fragment{
+      .string =
+          facebook::react::AttributedString::Fragment::AttachmentCharacter(),
+      .textAttributes = baseTextAttributes,
+      .parentTag = shadowNode.getTag(),
+      .parentSize = layoutableShadowNode != nullptr
+          ? layoutableShadowNode->getLayoutMetrics().frame.size
+          : facebook::react::EmptyLayoutMetrics.frame.size});
+  return fragments;
+}
+
+int32_t TextConversions::getOHDrawingTextAlign(
+    const facebook::react::TextAlignment& textAlign) {
+  int32_t align = OH_Drawing_TextAlign::TEXT_ALIGN_START;
+  switch (textAlign) {
+    case facebook::react::TextAlignment::Natural:
+    case facebook::react::TextAlignment::Left:
+      align = OH_Drawing_TextAlign::TEXT_ALIGN_START;
+      break;
+    case facebook::react::TextAlignment::Right:
+      align = OH_Drawing_TextAlign::TEXT_ALIGN_END;
+      break;
+    case facebook::react::TextAlignment::Center:
+      align = OH_Drawing_TextAlign::TEXT_ALIGN_CENTER;
+      break;
+    case facebook::react::TextAlignment::Justified:
+      align = OH_Drawing_TextAlign::TEXT_ALIGN_JUSTIFY;
+      break;
+    default:
+      break;
+  }
+  return align;
+}
+
+int32_t TextConversions::getOHDrawingTextDirection(
+    const facebook::react::WritingDirection& writingDirection) {
+  int32_t direction = OH_Drawing_TextDirection::TEXT_DIRECTION_LTR;
+  switch (writingDirection) {
+    case facebook::react::WritingDirection::Natural:
+    case facebook::react::WritingDirection::LeftToRight:
+      direction = OH_Drawing_TextDirection::TEXT_DIRECTION_LTR;
+      break;
+    case facebook::react::WritingDirection::RightToLeft:
+      direction = OH_Drawing_TextDirection::TEXT_DIRECTION_RTL;
+      break;
+    default:
+      break;
+  }
+  return direction;
+}
+
+OH_Drawing_EllipsisModal TextConversions::mapEllipsizeMode(
+    facebook::react::EllipsizeMode ellipsizeMode) {
+  switch (ellipsizeMode) {
+    case facebook::react::EllipsizeMode::Head:
+      return ELLIPSIS_MODAL_HEAD;
+    case facebook::react::EllipsizeMode::Middle:
+      return ELLIPSIS_MODAL_MIDDLE;
+    case facebook::react::EllipsizeMode::Tail:
+      return ELLIPSIS_MODAL_TAIL;
+    default:
+      return ELLIPSIS_MODAL_TAIL;
+  }
+}
+
+OH_Drawing_FontWeight TextConversions::mapValueToFontWeight(int value) {
+  switch (value) {
+    case 100:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_100;
+    case 200:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_200;
+    case 300:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_300;
+    case 400:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_400;
+    case 500:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_500;
+    case 600:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_600;
+    case 700:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_700;
+    case 800:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_800;
+    case 900:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_900;
+    default:
+      return OH_Drawing_FontWeight::FONT_WEIGHT_400;
+  }
+}
+
+std::string TextConversions::stringCapitalize(const std::string& strInput) {
+  if (strInput.empty()) {
+    return strInput;
+  }
+
+  std::string strRes;
+  std::string split = " ";
+  std::vector<std::string> subStringVector;
+  subStringVector.clear();
+
+  std::string strSrc = strInput + split;
+  auto pos = strSrc.find(split);
+  auto step = split.size();
+
+  while (pos != std::string::npos) {
+    std::string strTemp = strSrc.substr(0, pos);
+    subStringVector.push_back(strTemp);
+
+    strSrc = strSrc.substr(pos + step, strSrc.size());
+    pos = strSrc.find(split);
+  }
+
+  for (auto subString : subStringVector) {
+    if (std::isalpha(subString[0]) != 0) {
+      std::transform(
+          subString.begin(), subString.end(), subString.begin(), ::tolower);
+      subString[0] = std::toupper(static_cast<unsigned char>(subString[0]));
+    }
+    if (!strRes.empty()) {
+      strRes += split;
+    }
+    strRes += subString;
+  }
+  return strRes;
+}
+
+void TextConversions::textCaseTransform(
+    std::string& textContent,
+    facebook::react::TextTransform type) {
+  switch (type) {
+    case facebook::react::TextTransform::Uppercase: {
+      transform(
+          textContent.begin(),
+          textContent.end(),
+          textContent.begin(),
+          ::toupper);
+      break;
+    }
+    case facebook::react::TextTransform::Lowercase: {
+      transform(
+          textContent.begin(),
+          textContent.end(),
+          textContent.begin(),
+          ::tolower);
+      break;
+    }
+    case facebook::react::TextTransform::Capitalize: {
+      textContent = stringCapitalize(textContent);
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+facebook::react::Float normalizeFontSize(facebook::react::Float fontSize) {
+  if (fontSize > 0) {
+    return fontSize;
+  }
+  // set fontSize to default for negative values(same as iOS)
+  return 14;
+}
+
+double TextConversions::getOHDrawingFontSize(
+    const facebook::react::TextAttributes& textAttributes,
+    float pointScaleFactor) {
+  if (!textAttributes.allowFontScaling) {
+    return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor;
+  }
+  if (!isnan(textAttributes.maxFontSizeMultiplier) &&
+      textAttributes.maxFontSizeMultiplier >= 1) {
+    return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
+        std::min(
+               textAttributes.fontSizeMultiplier,
+               textAttributes.maxFontSizeMultiplier);
+  }
+  return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
+      textAttributes.fontSizeMultiplier;
+}
+
+bool TextConversions::getOHDrawingHalfLeading(
+    const facebook::react::TextAttributes& textAttributes) {
+  return textAttributes.lineHeight > normalizeFontSize(textAttributes.fontSize);
+}
+
+double TextConversions::getOHDrawingFontHeight(
+    const facebook::react::TextAttributes& textAttributes) {
+  // fontSize * fontHeight = lineHeight, no direct ndk for setting
+  // lineHeight so do it in this weird way
+  return textAttributes.lineHeight / normalizeFontSize(textAttributes.fontSize);
 }
