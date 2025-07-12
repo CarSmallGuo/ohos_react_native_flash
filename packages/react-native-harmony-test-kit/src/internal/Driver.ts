@@ -163,6 +163,6 @@ export class Driver {
   }
 
   async getDeviceVersion(): Promise<string> {
-    return this.hdcClient.getSystemParam('const.ohos.version');
+    return this.hdcClient.getSystemParam('const.ohos.fullname');
   }
 }
