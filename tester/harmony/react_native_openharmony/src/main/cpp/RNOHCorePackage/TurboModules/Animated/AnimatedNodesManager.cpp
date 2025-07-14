@@ -284,8 +284,10 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
   auto finalFrameRate = getMinAcceptableFrameRate(valueNodeTags);
 
   for (auto animationId : finishedAnimations) {
-    m_animationById.at(animationId)->endCallback_(true);
-    m_animationById.at(animationId)->endCallback_ = nullptr;
+    auto const& animation = m_animationById.at(animationId);
+    animation->endCallback_(
+        true, animation->getAnimatedValue().getValueAsDouble());
+    animation->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
   if (m_animationById.empty()) {
