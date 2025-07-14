@@ -146,7 +146,8 @@ class NativeAnimatedTurboModule
   void emitAnimationEndedEvent(
       facebook::jsi::Runtime& rt,
       facebook::react::Tag animationId,
-      bool completed);
+      bool completed,
+      double value);
 
   // EventEmitRequestHandler
   void handleEvent(EventEmitRequestHandler::Context const& ctx) override;
