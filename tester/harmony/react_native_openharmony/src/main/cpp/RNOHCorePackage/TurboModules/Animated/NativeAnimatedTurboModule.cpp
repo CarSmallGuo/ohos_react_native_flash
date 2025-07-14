@@ -9,6 +9,7 @@
 #include "RNOH/ArkTSBridge.h"
 
 #include <jsi/jsi/JSIDynamic.h>
+#include "AnimatedNodesManager.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
 
@@ -569,10 +570,10 @@ void NativeAnimatedTurboModule::setNativeProps(
     return;
   }
 #endif
-  // NOTE: in ArkTS architecture, we used to construct the `transform` property
-  // in a way incompatible with RN's RawProps. With C-API we fix it in the
-  // TransformAnimatedNode, but we pass it the old way to ArkTS to preserve
-  // compatibility.
+  // NOTE: in ArkTS architecture, we used to construct the `transform`
+  // property in a way incompatible with RN's RawProps. With C-API we fix it
+  // in the TransformAnimatedNode, but we pass it the old way to ArkTS to
+  // preserve compatibility.
   auto clonedProps = props;
   if (auto it = props.find("transform"); it != props.items().end()) {
     auto& transform = it->second;
@@ -591,15 +592,17 @@ void NativeAnimatedTurboModule::setNativeProps(
 void NativeAnimatedTurboModule::emitAnimationEndedEvent(
     facebook::jsi::Runtime& rt,
     facebook::react::Tag animationId,
-    bool finished) {
+    bool finished,
+    double value) {
   emitDeviceEvent(
       rt,
       "onNativeAnimatedModuleAnimationFinished",
-      [animationId, finished](
+      [animationId, finished, value](
           facebook::jsi::Runtime& rt, std::vector<jsi::Value>& args) {
         jsi::Object param(rt);
         param.setProperty(rt, "animationId", animationId);
         param.setProperty(rt, "finished", finished);
+        param.setProperty(rt, "value", value);
         args.emplace_back(std::move(param));
       });
 }

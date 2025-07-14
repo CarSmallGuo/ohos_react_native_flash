@@ -29,6 +29,8 @@ class EventAnimationDriver;
 
 class AnimatedNodesManager {
  public:
+  using EndCallback = AnimationDriver::AnimationEndCallback;
+
   AnimatedNodesManager(
       const std::function<void(int)>& scheduleUpdateFn,
       const std::function<void()>& scheduleStartFn,
