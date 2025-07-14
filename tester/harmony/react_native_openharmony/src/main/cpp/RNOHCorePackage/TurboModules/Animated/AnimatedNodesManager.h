@@ -78,7 +78,7 @@ class AnimatedNodesManager {
       facebook::react::Tag animationId,
       facebook::react::Tag nodeTag,
       folly::dynamic const& config,
-      std::function<void(bool)>&& endCallback);
+      EndCallback&& endCallback);
   void stopAnimation(facebook::react::Tag animationId);
 
   PropUpdatesList runUpdates(long long frameTimeNanos);

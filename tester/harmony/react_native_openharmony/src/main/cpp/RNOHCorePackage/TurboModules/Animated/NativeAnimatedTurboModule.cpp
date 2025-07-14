@@ -122,16 +122,18 @@ jsi::Value startAnimatingNode(
         animationId,
         args[1].getNumber(),
         config,
-        [self, &rt, animationId](bool finished) {
-          self->emitAnimationEndedEvent(rt, animationId, finished);
+        [self, &rt, animationId](bool finished, double value) {
+          self->emitAnimationEndedEvent(rt, animationId, finished, value);
         });
     return facebook::jsi::Value::undefined();
   }
   auto callback = std::make_shared<jsi::Function>(
       std::move(args[3].getObject(rt).getFunction(rt)));
-  auto endCallback = [&rt, callback = std::move(callback)](bool finished) {
+  auto endCallback = [&rt, callback = std::move(callback)](
+                         bool finished, double value) {
     auto result = jsi::Object(rt);
     result.setProperty(rt, "finished", jsi::Value(finished));
+    result.setProperty(rt, "value", value);
     callback->call(rt, {std::move(result)});
   };
   self->startAnimatingNode(
@@ -422,15 +424,15 @@ void NativeAnimatedTurboModule::startAnimatingNode(
     react::Tag animationId,
     react::Tag nodeTag,
     folly::dynamic const& config,
-    std::function<void(bool)>&& endCallback) {
+    EndCallback&& endCallback) {
   auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback =
-                               std::move(endCallback)](bool finished) mutable {
+                           endCallback = std::move(endCallback)](
+                              bool finished, double value) mutable {
     // callbacks passed from JS need to be called through the jsInvoker
     // to ensure proper handling by React
-    jsInvoker->invokeAsync([finished, endCallback = std::move(endCallback)] {
-      endCallback(finished);
-    });
+    jsInvoker->invokeAsync([finished,
+                            endCallback = std::move(endCallback),
+                            value] { endCallback(finished, value); });
   };
   auto lock = acquireLock();
   m_animatedNodesManager.startAnimatingNode(

@@ -25,6 +25,7 @@ class NativeAnimatedTurboModule
       public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
+  using EndCallback = AnimatedNodesManager::EndCallback;
 
   NativeAnimatedTurboModule(
       const ArkTSTurboModule::Context ctx,
@@ -63,7 +64,7 @@ class NativeAnimatedTurboModule
       facebook::react::Tag animationId,
       facebook::react::Tag nodeTag,
       folly::dynamic const& config,
-      std::function<void(bool)>&& endCallback);
+      EndCallback&& endCallback);
 
   void stopAnimation(facebook::react::Tag animationId);
 
