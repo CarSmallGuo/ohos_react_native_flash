@@ -9,6 +9,7 @@
 #include "RNOH/ArkTSBridge.h"
 
 #include <jsi/jsi/JSIDynamic.h>
+#include "AnimatedNodesManager.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
 
@@ -121,8 +122,11 @@ jsi::Value startAnimatingNode(
   // single-operation mode, relying on RCTDeviceEventEmitter to handle events.
   if (count < 4) {
     self->startAnimatingNode(
-        animationId, tag, config, [self, &rt, animationId](bool finished) {
-          self->emitAnimationEndedEvent(rt, animationId, finished);
+        animationId,
+        tag,
+        config,
+        [self, &rt, animationId](bool finished, double value) {
+          self->emitAnimationEndedEvent(rt, animationId, finished, value);
         });
     return facebook::jsi::Value::undefined();
   }
@@ -133,14 +137,17 @@ jsi::Value startAnimatingNode(
       tag,
       config,
       self->wrapEndCallbackWithJSInvoker(
-          [&rt, endCallbackWrapped = std::move(endCallbackWrapped)](
-              bool finished) {
+          [&rt,
+           endCallbackWrapped = std::move(endCallbackWrapped),
+           animationId](bool finished, double value) {
             auto endCallback = endCallbackWrapped.lock();
             if (endCallback == nullptr) {
               return;
             }
             auto result = jsi::Object(rt);
+            result.setProperty(rt, "animationId", animationId);
             result.setProperty(rt, "finished", jsi::Value(finished));
+            result.setProperty(rt, "value", value);
             endCallback->callback().call(rt, {std::move(result)});
             endCallback->allowRelease();
           }));
@@ -390,8 +397,8 @@ jsi::Value queueAndExecuteBatchedOperations(
             animationId,
             opsAndArgs.getValueAtIndex(rt, i++).asNumber(),
             jsi::dynamicFromValue(rt, opsAndArgs.getValueAtIndex(rt, i++)),
-            [self, &rt, animationId](bool finished) {
-              self->emitAnimationEndedEvent(rt, animationId, finished);
+            [self, &rt, animationId](bool finished, double value) {
+              self->emitAnimationEndedEvent(rt, animationId, finished, value);
             });
         break;
       }
@@ -582,21 +589,22 @@ void NativeAnimatedTurboModule::disconnectAnimatedNodes(
   m_animatedNodesManager.disconnectNodes(parentNodeTag, childNodeTag);
 }
 
-std::weak_ptr<facebook::react::CallbackWrapper> NativeAnimatedTurboModule::createCallbackWrapper(
+std::weak_ptr<facebook::react::CallbackWrapper>
+NativeAnimatedTurboModule::createCallbackWrapper(
     facebook::jsi::Function&& callback,
     facebook::jsi::Runtime& runtime) {
   return react::CallbackWrapper::createWeak(
       std::move(callback), runtime, this->jsInvoker_);
 }
 
-NativeAnimatedTurboModule::EndCallback NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
+NativeAnimatedTurboModule::EndCallback
+NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     EndCallback&& endCallback) {
   return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
-             bool finished) mutable {
-    jsInvoker->invokeAsync(
-        [finished, endCallback = std::move(endCallback)] {
-          endCallback(finished);
-        });
+             bool finished, double value) mutable {
+    jsInvoker->invokeAsync([finished,
+                            endCallback = std::move(endCallback),
+                            value] { endCallback(finished, value); });
   };
 }
 
@@ -717,10 +725,10 @@ void NativeAnimatedTurboModule::setNativeProps(
     return;
   }
 #endif
-  // NOTE: in ArkTS architecture, we used to construct the `transform` property
-  // in a way incompatible with RN's RawProps. With C-API we fix it in the
-  // TransformAnimatedNode, but we pass it the old way to ArkTS to preserve
-  // compatibility.
+  // NOTE: in ArkTS architecture, we used to construct the `transform`
+  // property in a way incompatible with RN's RawProps. With C-API we fix it
+  // in the TransformAnimatedNode, but we pass it the old way to ArkTS to
+  // preserve compatibility.
   auto clonedProps = props;
   if (auto it = props.find("transform"); it != props.items().end()) {
     auto& transform = it->second;
@@ -739,15 +747,17 @@ void NativeAnimatedTurboModule::setNativeProps(
 void NativeAnimatedTurboModule::emitAnimationEndedEvent(
     facebook::jsi::Runtime& rt,
     facebook::react::Tag animationId,
-    bool finished) {
+    bool finished,
+    double value) {
   emitDeviceEvent(
       rt,
       "onNativeAnimatedModuleAnimationFinished",
-      [animationId, finished](
+      [animationId, finished, value](
           facebook::jsi::Runtime& rt, std::vector<jsi::Value>& args) {
         jsi::Object param(rt);
         param.setProperty(rt, "animationId", animationId);
         param.setProperty(rt, "finished", finished);
+        param.setProperty(rt, "value", value);
         args.emplace_back(std::move(param));
       });
 }
