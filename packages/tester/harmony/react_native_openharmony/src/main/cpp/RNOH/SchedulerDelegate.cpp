@@ -9,6 +9,7 @@
 #include <cxxreact/SystraceSection.h>
 #include "MountingManager.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "TextConversions.h"
 
 namespace rnoh {
 SchedulerDelegate::~SchedulerDelegate() {
@@ -66,6 +67,54 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
   });
 }
 
+void SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementAllocation(
+    const ParagraphShadowNode& shadowNode) {
+  facebook::react::SystraceSection s(
+      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementAllocation");
+  m_taskExecutor->runTask(
+      TaskThread::MAIN,
+      [tag = shadowNode.getTag(),
+       paragraphAttributes = shadowNode.getConcreteProps().paragraphAttributes,
+       textAttributes = shadowNode.getConcreteProps().textAttributes,
+       direction = shadowNode.getYGDirection(),
+       weakPreMeasurer = m_weakPreMeasurer]() {
+        if (auto preMeasurer = weakPreMeasurer.lock()) {
+          preMeasurer->emplaceBuilder(
+              tag, textAttributes, direction, paragraphAttributes);
+        }
+      });
+}
+
+void SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementUpdate(
+    const ParagraphShadowNode& parentShadowNode,
+    const ShadowNode& childShadowNode) {
+  facebook::react::SystraceSection s(
+      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementUpdate");
+  m_taskExecutor->runTask(
+      TaskThread::MAIN,
+      [tag = parentShadowNode.getTag(),
+       rawFragments = TextConversions::getAttributedStringFragments(
+           childShadowNode, {}, parentShadowNode),
+       weakPreMeasurer = m_weakPreMeasurer]() {
+        if (auto preMeasurer = weakPreMeasurer.lock()) {
+          preMeasurer->updateBuilder(tag, rawFragments);
+        }
+      });
+}
+
+void SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementFinalization(
+    const ParagraphShadowNode& shadowNode) {
+  facebook::react::SystraceSection s(
+      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryMeasurementFinalization");
+  m_taskExecutor->runTask(
+      TaskThread::MAIN,
+      [tag = shadowNode.getTag(), weakPreMeasurer = m_weakPreMeasurer]() {
+        if (auto preMeasurer = weakPreMeasurer.lock()) {
+          preMeasurer->completeBuilder(tag);
+        }
+      });
+}
+
 void SchedulerDelegate::schedulerDidDispatchCommand(
     const ShadowView& shadowView,
     std::string const& commandName,
@@ -109,10 +158,14 @@ void SchedulerDelegate::performTransaction(
   mountingCoordinator->getTelemetryController().pullTransaction(
       [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
       [this](auto const& transaction, auto const& surfaceTelemetry) {
-        performOnMainThread(
-            [transaction](MountingManager::Shared const& mountingManager) {
+    m_taskExecutor->runTask(
+        TaskThread::MAIN,
+        [weakMountingManager = m_mountingManager,
+         transaction] {
+          if (auto mountingManager = weakMountingManager.lock()) {
               mountingManager->doMount(transaction.getMutations());
-            });
+          }
+        });
       },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
         int taskId = random();
@@ -146,21 +199,28 @@ void SchedulerDelegate::performTransaction(
                     std::min(sliceableMutationsSize, i + maxSliceSize));
           }
           for (const auto& mutations : slicesOfMutations) {
-            performOnMainThread(
-                [mutations,
-                 taskTrace](MountingManager::Shared const& mountingManager) {
+            m_taskExecutor->runTask(
+                TaskThread::MAIN,
+                [weakMountingManager = m_mountingManager,
+                 mutations,
+                 taskTrace] {
+                  if (auto mountingManager = weakMountingManager.lock()) {
                   facebook::react::SystraceSection s(taskTrace.c_str());
                   mountingManager->didMount(mutations);
+                  }
                 });
           }
         }
-        performOnMainThread(
-            [otherMutations, this, taskTrace](
-                MountingManager::Shared const& mountingManager) {
+    m_taskExecutor->runTask(
+        TaskThread::MAIN,
+        [weakMountingManager = m_mountingManager,
+         otherMutations, taskTrace] {
+          if (auto mountingManager = weakMountingManager.lock()) {
               facebook::react::SystraceSection s(taskTrace.c_str());
               mountingManager->didMount(otherMutations);
               mountingManager->clearPreallocatedViews();
-            });
+          }
+        });
         logTransactionTelemetryMarkers(transaction);
         facebook::react::SystraceSection s(
             ("#RNOH::TaskExecutor::runTask t" + std::to_string(taskId))
@@ -172,6 +232,9 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
+  if (auto preMeasurer = m_weakPreMeasurer.lock()) {
+    preMeasurer->clear();
+  }
   if (m_transactionState->transactionInFlight) {
     m_transactionState->followUpTransactionRequired = true;
     return;

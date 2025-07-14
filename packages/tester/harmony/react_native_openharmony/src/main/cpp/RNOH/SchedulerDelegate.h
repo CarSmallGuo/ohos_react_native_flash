@@ -8,10 +8,10 @@
 #pragma once
 
 #include <react/renderer/scheduler/SchedulerDelegate.h>
-#include <react/utils/Telemetry.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
+#include "TextPreMeasurer.h"
 
 namespace rnoh {
 
@@ -27,17 +27,20 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   using ShadowNode = facebook::react::ShadowNode;
   using ShadowView = facebook::react::ShadowView;
   using SurfaceId = facebook::react::SurfaceId;
+  using ParagraphShadowNode = facebook::react::ParagraphShadowNode;
 
  public:
   SchedulerDelegate(
       MountingManager::Shared mountingManager,
       TaskExecutor::Shared taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak
-          weakPreallocationRequestQueue)
+          weakPreallocationRequestQueue,
+      TextPreMeasurer::Weak weakPreMeasurer)
       : m_mountingManager(mountingManager),
         m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
-            std::move(weakPreallocationRequestQueue)){};
+            std::move(weakPreallocationRequestQueue)),
+        m_weakPreMeasurer(std::move(weakPreMeasurer)){};
 
   ~SchedulerDelegate() override;
 
@@ -51,6 +54,16 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
 
   void schedulerDidRequestPreliminaryViewAllocation(
       const ShadowNode& shadowView) override;
+
+  void schedulerDidRequestPreliminaryMeasurementAllocation(
+      const ParagraphShadowNode& shadowNode) override;
+
+  void schedulerDidRequestPreliminaryMeasurementUpdate(
+      const ParagraphShadowNode& parentShadowNode,
+      const ShadowNode& childShadowNode) override;
+
+  void schedulerDidRequestPreliminaryMeasurementFinalization(
+      const ParagraphShadowNode& shadowNode) override;
 
   void schedulerDidDispatchCommand(
       const ShadowView& shadowView,
@@ -101,6 +114,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
+  TextPreMeasurer::Weak m_weakPreMeasurer;
   std::shared_ptr<TransactionState> m_transactionState =
       std::make_shared<TransactionState>();
   std::weak_ptr<facebook::react::Scheduler> m_scheduler{};
