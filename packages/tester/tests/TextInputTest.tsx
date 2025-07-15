@@ -12,6 +12,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  Image,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import React, {useState, useRef, createRef, forwardRef} from 'react';
@@ -593,7 +594,14 @@ export function TextInputTest() {
       <TestCase.Example modal itShould="toggle between different enter keys">
         <EnterKeyHintExample />
       </TestCase.Example>
-      <TestCase.Example itShould="render secure text input (text obscured)">
+      <TestCase.Example itShould="render secure text input with no password Icon (text obscured)">
+        <Text>Please pay attention to whether the style is correct</Text>
+        <Image
+          source={require('../assets/eye.png')}
+          style={{width: '100%'}}
+          resizeMode="contain"
+        />
+        <Text>e.g</Text>
         <TextInputWithText style={styles.textInput} secureTextEntry />
       </TestCase.Example>
       <TestCase.Automated
@@ -1213,6 +1221,35 @@ export function TextInputTest() {
         itShould="render multiline with different InputMode types">
         <TextAreaInputModeTest />
       </TestCase.Example>
+      <TestCase.Manual
+        modal
+        itShould="when value is set and entering Chinese, the cursor position is at the end"
+        initialState={{
+          value: 'Please enter Chinese at the end',
+          position: 0,
+        }}
+        arrange={({state, setState}) => (
+          <TextInput
+            value={state.value}
+            onChangeText={text => {
+              setState(prev => ({
+                ...prev,
+                value: text,
+              }));
+            }}
+            onSelectionChange={event => {
+              const index = event?.nativeEvent?.selection?.end ?? 0;
+              setState(prev => ({
+                ...prev,
+                position: index,
+              }));
+            }}
+          />
+        )}
+        assert={({expect, state}) => {
+          expect(state.position).to.equal(state.value.length);
+        }}
+      />
       <TestCase.Manual
         itShould="not trigger backspace event after pressing any other key"
         initialState={''}
