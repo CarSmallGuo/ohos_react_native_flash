@@ -19,6 +19,9 @@ import { GeneratedSampleView } from "./GeneratedSampleView"
 import { CodegenLibSampleArkTSComponent } from "./CodegenLibSampleArkTSComponent"
 import { ContainerView } from './ContainerView';
 import { BindSheetView } from './BindSheetView'
+import {
+  CodegenLibLoadBundleArkTSComponent
+} from './CodegenLibLoadBundleArkTSComponent';
 
 class SampleTurboModulesFactory extends UITurboModuleFactory {
   createTurboModule(name: string) {
@@ -100,6 +103,16 @@ export function buildBindSheetView(ctx: ComponentBuilderContext) {
   })
 }
 
+
+@Builder
+export function buildGeneratedLoadBundleView(ctx: ComponentBuilderContext) {
+  CodegenLibLoadBundleArkTSComponent({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+
 /**
  * export default and ReactNativeHarmonySamplePackagePackage name is used here for autolinking purpose.
  * The name is derived from npm package name. It can be configured in the package autolinking configuration.
@@ -119,6 +132,8 @@ export default class ReactNativeHarmonySamplePackagePackage extends RNOHPackage 
       (ctx2) => new RNC.GeneratedSampleViewArkTS.DescriptorWrapper(ctx2.descriptor)
     result[RNC2.CodegenLibArkTSSampleComponent.NAME] =
       (ctx2) => new RNC2.CodegenLibArkTSSampleComponent.DescriptorWrapper(ctx2.descriptor)
+    result[RNC2.CodegenLibArkTSLoadBundleNativeComponent.NAME] =
+      (ctx2) => new RNC2.CodegenLibArkTSLoadBundleNativeComponent.DescriptorWrapper(ctx2.descriptor)
     return result
   }
 
@@ -129,6 +144,7 @@ export default class ReactNativeHarmonySamplePackagePackage extends RNOHPackage 
       .set(CodegenLibSampleArkTSComponent.NAME, wrapBuilder(buildCodegenLibSampleArkTSComponent))
       .set(ContainerView.NAME, wrapBuilder(buildContainerView))
       .set(BindSheetView.NAME, wrapBuilder(buildBindSheetView))
+      .set(CodegenLibLoadBundleArkTSComponent.NAME, wrapBuilder(buildGeneratedLoadBundleView))
     // .set(GeneratedSampleView.NAME, wrapBuilder(buildGeneratedSampleView)) // commented out on purpose — this component is registered using the old approach for testing purposes
   }
 }

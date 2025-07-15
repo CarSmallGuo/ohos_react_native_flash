@@ -17,4 +17,5 @@
   overrides: {
     "@rnoh/react-native-openharmony": "./react_native_openharmony",
   },
+  dynamicDependencies: {},
 }

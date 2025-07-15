@@ -3,3 +3,4 @@
  */
 
 export * from "./CodegenLibArkTSSampleComponent"
+export * from "./CodegenLibArkTSLoadBundleNativeComponent"

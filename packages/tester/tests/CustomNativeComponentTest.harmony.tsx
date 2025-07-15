@@ -1,4 +1,4 @@
-import {TestSuite} from '@rnoh/testerino';
+import { TestSuite } from '@rnoh/testerino';
 import {
   SampleComponent,
   SampleComponentRef,
@@ -10,16 +10,17 @@ import {
   ContainerView,
   Blank,
   BindSheetView,
+  CodegenLibLoadBundleComponent,
 } from 'react-native-sample-package';
-import {useEffect, useState} from 'react';
-import React from 'react';
-import {Button, Effect, Ref, TestCase} from '../components';
-import {IncomingData as GeneratedSampleNativeComponentArkTSCustomProps} from 'react-native-harmony-sample-package/src/specs/v1/GeneratedSampleNativeComponent';
+import { useEffect, useState } from 'react';
+import { Button, Effect, Ref, TestCase } from '../components';
+import { IncomingData as GeneratedSampleNativeComponentArkTSCustomProps } from 'react-native-harmony-sample-package/src/specs/v1/GeneratedSampleNativeComponent';
 import {
   IncomingData as GeneratedSampleNativeComponentCAPICustomProps,
   SupportedCommandArgs as GeneratedSampleNativeComponentCAPICommandArgs,
 } from 'react-native-harmony-sample-package/src/specs/v2/GeneratedSampleNativeComponent';
-import {Text, TextInput, View, UIManager} from 'react-native';
+import { View, Text, TextInput, UIManager } from 'react-native';
+import React from 'react';
 
 export function CustomNativeComponentTest() {
   return (
@@ -27,6 +28,7 @@ export function CustomNativeComponentTest() {
       <ManualCustomComponentImplementationTest />
       <GeneratedCustomComponentTest />
       <ContainerViewTest />
+      <HarmonyBundleLoaderTest />
       <BindSheetViewTest />
     </TestSuite>
   );
@@ -60,14 +62,14 @@ function ManualCustomComponentImplementationTest() {
       <TestCase.Manual
         itShould="handle custom native event when clicked"
         initialState={false}
-        arrange={({setState}) => (
+        arrange={({ setState }) => (
           <SampleComponent
             backgroundColor="red"
             size={64}
             onSampleClick={() => setState(true)}
           />
         )}
-        assert={({expect, state}) => {
+        assert={({ expect, state }) => {
           expect(state).to.be.true;
         }}
       />
@@ -78,7 +80,7 @@ function ManualCustomComponentImplementationTest() {
         />
       </TestCase.Example>
       <TestCase.Example itShould="show and hide red rectangle">
-        <View style={{height: 64}}>
+        <View style={{ height: 64 }}>
           {refreshKey % 2 === 0 && (
             <SampleComponent
               backgroundColor={refreshKey % 2 === 0 ? 'red' : 'green'}
@@ -122,7 +124,7 @@ function ManualCustomComponentImplementationTest() {
   );
 }
 
-function Blinker({children}: any) {
+function Blinker({ children }: any) {
   const [isVisible, setIsVisible] = useState(true);
 
   return (
@@ -143,7 +145,7 @@ function VerifyNativeCommandExists() {
     <TestSuite name="verify native commands">
       <TestCase.Logical
         itShould="verify that native command emitNativeEvent exists"
-        fn={({expect}) => {
+        fn={({ expect }) => {
           const command = UIManager.getViewManagerConfig('GeneratedSampleView')
             ?.Commands?.emitNativeEvent;
           expect(command).to.be.eq('emitNativeEvent');
@@ -163,7 +165,7 @@ function GeneratedCustomComponentTest() {
         >
           itShould="ensure equality between provided and received data"
           initialState={undefined}
-          arrange={({setState, done}) => {
+          arrange={({ setState, done }) => {
             return (
               <Ref<GeneratedSampleComponentArkTSRef>
                 render={ref => (
@@ -175,7 +177,7 @@ function GeneratedCustomComponentTest() {
                       floatTest: 42.5,
                       doubleTest: 42.5,
                       stringTest: 'foobar',
-                      objectTest: {foo: {bar: 'baz'}},
+                      objectTest: { foo: { bar: 'baz' } },
                       colorTest: 'red',
                       arrayTest: ['foo', 'bar'],
                       readOnlyArrayTest: ['foo', 'bar'],
@@ -197,8 +199,8 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
-          act={({}) => {}}
-          assert={async ({expect, state}) => {
+          act={({ }) => { }}
+          assert={async ({ expect, state }) => {
             expect(state?.booleanTest).to.be.true;
             expect(state?.booleanWithDefaultTest).to.be.true;
             expect(state?.intTest).to.be.eq(42);
@@ -209,7 +211,7 @@ function GeneratedCustomComponentTest() {
             expect(state?.doubleWithDefaultTest).closeTo(42.5, 0.001);
             expect(state?.stringTest).to.be.eq('foobar');
             expect(state?.stringWithDefaultTest).to.be.eq('foobar');
-            expect(state?.objectTest).to.deep.eq({foo: {bar: 'baz'}});
+            expect(state?.objectTest).to.deep.eq({ foo: { bar: 'baz' } });
             expect(state?.arrayTest).to.deep.eq(['foo', 'bar']);
             expect(state?.readOnlyArrayTest).to.deep.eq(['foo', 'bar']);
             expect(state?.stringEnumTest).to.be.eq('foo');
@@ -223,11 +225,11 @@ function GeneratedCustomComponentTest() {
         >
           skip={{
             android: true,
-            harmony: {arkTs: 'C-API only test', cAPI: false},
+            harmony: { arkTs: 'C-API only test', cAPI: false },
           }}
           itShould="receive props and emit them back via event"
           initialState={undefined}
-          arrange={({setState, done}) => {
+          arrange={({ setState, done }) => {
             return (
               <Ref<GeneratedSampleComponentCAPIRef>
                 render={ref => (
@@ -242,7 +244,7 @@ function GeneratedCustomComponentTest() {
                       colorTest: 'red',
                       arrayTest: ['foo', 'bar'],
                       readOnlyArrayTest: ['foo', 'bar'],
-                      objectTest: {foo: {bar: 'baz'}},
+                      objectTest: { foo: { bar: 'baz' } },
                     }}
                     onDirectEvent={(state: any) => {
                       setState(state);
@@ -260,8 +262,8 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
-          act={() => {}}
-          assert={async ({expect, state}) => {
+          act={() => { }}
+          assert={async ({ expect, state }) => {
             expect(state?.booleanTest).to.be.true;
             expect(state?.booleanWithDefaultTest).to.be.true;
             expect(state?.intTest).to.be.eq(42);
@@ -285,11 +287,11 @@ function GeneratedCustomComponentTest() {
           tags={['sequential']}
           skip={{
             android: true,
-            harmony: {arkTs: 'C-API only test', cAPI: false},
+            harmony: { arkTs: 'C-API only test', cAPI: false },
           }}
           itShould="receive command args and emit them back via event"
           initialState={undefined}
-          arrange={({setState, done}) => {
+          arrange={({ setState, done }) => {
             return (
               <Ref<GeneratedSampleComponentCAPIRef>
                 render={ref => (
@@ -305,7 +307,7 @@ function GeneratedCustomComponentTest() {
                       colorTest: 'blue',
                       arrayTest: [],
                       readOnlyArrayTest: [],
-                      objectTest: {foo: {bar: ''}},
+                      objectTest: { foo: { bar: '' } },
                     }}
                     onReceivedCommandArgs={(state: any) => {
                       setState(state);
@@ -329,8 +331,8 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
-          act={({}) => {}}
-          assert={async ({expect, state}) => {
+          act={({ }) => { }}
+          assert={async ({ expect, state }) => {
             expect(state?.intTest).to.be.eq(42);
             expect(state?.floatTest).closeTo(42.5, 0.1);
             expect(state?.doubleTest).closeTo(42.5, 0.1);
@@ -346,10 +348,10 @@ function GeneratedCustomComponentTest() {
             text: '',
             count: 0,
           }}
-          arrange={({setState}) => {
+          arrange={({ setState }) => {
             return (
               <CodegenLibSampleComponent
-                style={{width: 100, height: 100}}
+                style={{ width: 100, height: 100 }}
                 implementation="ArkTS"
                 text="ArkTS"
                 onMount={text => {
@@ -361,7 +363,7 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state.text).to.be.eq('ArkTS');
             expect(state.count).to.be.eq(1);
           }}
@@ -369,10 +371,10 @@ function GeneratedCustomComponentTest() {
         <TestCase.Manual
           itShould="mount Cpp component that relies on the generated code by codegen-lib"
           initialState={''}
-          arrange={({setState}) => {
+          arrange={({ setState }) => {
             return (
               <CodegenLibSampleComponent
-                style={{width: 100, height: 100}}
+                style={{ width: 100, height: 100 }}
                 implementation="Cpp"
                 text="Cpp"
                 onMount={text => {
@@ -381,7 +383,7 @@ function GeneratedCustomComponentTest() {
               />
             );
           }}
-          assert={({expect, state}) => {
+          assert={({ expect, state }) => {
             expect(state).to.be.eq('Cpp');
           }}
         />
@@ -390,6 +392,41 @@ function GeneratedCustomComponentTest() {
   );
 }
 
+function HarmonyBundleLoaderTest() {
+  const PORT = 8888;
+  const FILE_NAME = 'assets/flight.harmony.bundle';
+  const FILE_URL = `http://localhost:${PORT}/${FILE_NAME}`;
+  const [loadBundle, setLoadBundle] = React.useState(false);
+
+  return (
+    <TestSuite name="HarmonyBundleLoader Test">
+      <TestCase.Manual
+        itShould="load bundle with networking"
+        initialState={false}
+        arrange={({ setState }) => {
+          return (
+            <View>
+              <CodegenLibLoadBundleComponent bundleUrl={FILE_URL} onLoad={result => {
+                console.log('onLoad from native:', result);
+                setState(result);
+                setLoadBundle(result);
+              }} />
+              <Text>{'bundle url：' + FILE_URL}</Text>
+              <Text>
+                {loadBundle
+                  ? 'networking bundle is load success'
+                  : 'networking bundle is load fail'}
+              </Text>
+            </View>
+          );
+        }}
+        assert={({ expect, state }) => {
+          expect(state).to.be.true;
+        }}
+      />
+    </TestSuite>
+  );
+}
 function ContainerViewTest() {
   const [childCount, setChildCount] = React.useState(0);
 
@@ -409,16 +446,16 @@ function ContainerViewTest() {
     <TestSuite name="Custom container component">
       <TestCase.Example itShould="display a custom component with children">
         <ContainerView>
-          <View style={{width: 100, height: 100, backgroundColor: 'red'}} />
+          <View style={{ width: 100, height: 100, backgroundColor: 'red' }} />
           <Text>Content</Text>
         </ContainerView>
       </TestCase.Example>
 
       <TestCase.Example itShould="maintain correct positions of custom components when removing">
-        <View style={{height: 128, backgroundColor: 'silver'}}>
-          <ContainerView style={{backgroundColor: 'white'}}>
+        <View style={{ height: 128, backgroundColor: 'silver' }}>
+          <ContainerView style={{ backgroundColor: 'white' }}>
             <View collapsable={false}>
-              {Array.from({length: childCount}, (_v, k) => (
+              {Array.from({ length: childCount }, (_v, k) => (
                 <ContainerView key={k}>
                   <Text>Element no. {k + 1}</Text>
                 </ContainerView>
@@ -431,7 +468,7 @@ function ContainerViewTest() {
       <TestCase.Example itShould="display a custom component with toggleable child">
         <ContainerView>
           <Blinker>
-            <View style={{width: 100, height: 100, backgroundColor: 'red'}} />
+            <View style={{ width: 100, height: 100, backgroundColor: 'red' }} />
             <Text>Content</Text>
           </Blinker>
         </ContainerView>
@@ -445,7 +482,7 @@ function ContainerViewTest() {
         <ContainerView>
           <View
             collapsable={false}
-            style={{backgroundColor: 'blue', padding: 40}}>
+            style={{ backgroundColor: 'blue', padding: 40 }}>
             <GeneratedSampleComponentArkTS
               testProps={{
                 booleanTest: true,
@@ -453,7 +490,7 @@ function ContainerViewTest() {
                 floatTest: 42.5,
                 doubleTest: 42.5,
                 stringTest: 'foobar',
-                objectTest: {foo: {bar: 'baz'}},
+                objectTest: { foo: { bar: 'baz' } },
                 colorTest: 'red',
                 arrayTest: ['foo', 'bar'],
                 readOnlyArrayTest: ['foo', 'bar'],
@@ -476,14 +513,14 @@ function ArbitraryNestingTest() {
       <TextInput
         value={depthString}
         onChange={e => setDepthString(e.nativeEvent.text)}
-        style={{height: 30}}
+        style={{ height: 30 }}
       />
       <IterativeContainer depth={depth} />
     </View>
   );
 }
 
-function IterativeContainer({depth}: {depth: number}) {
+function IterativeContainer({ depth }: { depth: number }) {
   const COLORS = ['red', 'blue', 'white'];
 
   if (depth <= 0 || isNaN(depth)) {
@@ -494,7 +531,7 @@ function IterativeContainer({depth}: {depth: number}) {
 
   return (
     <ContainerView>
-      <View collapsable={false} style={{backgroundColor, padding: 10}}>
+      <View collapsable={false} style={{ backgroundColor, padding: 10 }}>
         <Text>Depth: {depth}</Text>
         <IterativeContainer depth={depth - 1} />
       </View>
