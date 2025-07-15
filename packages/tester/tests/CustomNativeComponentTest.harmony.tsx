@@ -10,16 +10,17 @@ import {
   ContainerView,
   Blank,
   BindSheetView,
+  CodegenLibLoadBundleComponent,
 } from 'react-native-sample-package';
 import {useEffect, useState} from 'react';
-import React from 'react';
 import {Button, Effect, Ref, TestCase} from '../components';
 import {IncomingData as GeneratedSampleNativeComponentArkTSCustomProps} from 'react-native-harmony-sample-package/src/specs/v1/GeneratedSampleNativeComponent';
 import {
   IncomingData as GeneratedSampleNativeComponentCAPICustomProps,
   SupportedCommandArgs as GeneratedSampleNativeComponentCAPICommandArgs,
 } from 'react-native-harmony-sample-package/src/specs/v2/GeneratedSampleNativeComponent';
-import {Text, TextInput, View, UIManager} from 'react-native';
+import {View, Text, TextInput, UIManager} from 'react-native';
+import React from 'react';
 
 export function CustomNativeComponentTest() {
   return (
@@ -27,6 +28,7 @@ export function CustomNativeComponentTest() {
       <ManualCustomComponentImplementationTest />
       <GeneratedCustomComponentTest />
       <ContainerViewTest />
+      <HarmonyBundleLoaderTest />
       <BindSheetViewTest />
     </TestSuite>
   );
@@ -390,6 +392,44 @@ function GeneratedCustomComponentTest() {
   );
 }
 
+function HarmonyBundleLoaderTest() {
+  const PORT = 8888;
+  const FILE_NAME = 'assets/flight.harmony.bundle';
+  const FILE_URL = `http://localhost:${PORT}/${FILE_NAME}`;
+  const [loadBundle, setLoadBundle] = React.useState(false);
+
+  return (
+    <TestSuite name="HarmonyBundleLoader Test">
+      <TestCase.Manual
+        itShould="load bundle with networking"
+        initialState={false}
+        arrange={({setState}) => {
+          return (
+            <View>
+              <CodegenLibLoadBundleComponent
+                bundleUrl={FILE_URL}
+                onLoad={result => {
+                  console.log('onLoad from native:', result);
+                  setState(result);
+                  setLoadBundle(result);
+                }}
+              />
+              <Text>{'bundle url:' + FILE_URL}</Text>
+              <Text>
+                {loadBundle
+                  ? 'networking bundle is load success'
+                  : 'networking bundle is load fail'}
+              </Text>
+            </View>
+          );
+        }}
+        assert={({expect, state}) => {
+          expect(state).to.be.true;
+        }}
+      />
+    </TestSuite>
+  );
+}
 function ContainerViewTest() {
   const [childCount, setChildCount] = React.useState(0);
 
