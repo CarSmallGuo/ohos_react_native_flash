@@ -295,6 +295,7 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
   } else {
     m_isRunningAnimations = true;
     m_scheduleUpdateFn(finalFrameRate);
+    m_scheduleStartFn();
   }
   return propUpdatesList;
 }
