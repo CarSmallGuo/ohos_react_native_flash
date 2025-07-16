@@ -1,4 +1,6 @@
 import {exec as exec_} from 'child_process';
+import path from 'path';
+import fs from 'fs';
 
 async function exec(command: string) {
   return new Promise((resolve, reject) => {
@@ -29,22 +31,53 @@ async function exec(command: string) {
   });
 }
 
-exec(
-  [
-    'npx --yes @react-native-community/cli@latest init __SampleProject__ --version 0.77.1 --skip-install',
-    'cd __SampleProject__',
-    'cd ../../react-native-harmony',
-    'npx rimraf *.tgz',
-    'pnpm pack',
-    'PACKAGE_TARBALL=$(ls *.tgz)',
-    'cd -',
-    'npm i ../../react-native-harmony/$PACKAGE_TARBALL',
-    'cd ../../react-native-harmony-cli',
-    'npx rimraf *.tgz',
-    'pnpm pack',
-    'PACKAGE_TARBALL=$(ls *.tgz)',
-    'cd -',
-    'npm i --save-dev ../../react-native-harmony-cli/$PACKAGE_TARBALL',
-    'npx react-native init-harmony --bundle-name com.rnoh.sample_project',
-  ].join(' && '),
-);
+async function findAndInstallTalBall(targetDir: string, projectDir: string) {
+  return new Promise((resolve, reject) => {
+    fs.readdir(targetDir, (error, files) => {
+      if (error) {
+        reject(error);
+      }
+      const tgzFiles = files.filter(f => f.endsWith('.tgz'));
+      if (tgzFiles.length === 0) {
+        reject(new Error('No .tgz files found'));
+      }
+      const talBall = tgzFiles[0];
+
+      exec(
+        [`cd ${projectDir}`, `npm i --save-dev ${targetDir}/${talBall}`].join(
+          '&&',
+        ),
+      )
+        .then(resolve)
+        .catch(reject);
+    });
+  });
+}
+
+(async () => {
+  const projectDir = path.resolve(__dirname, '../__SampleProject__');
+  const cliDir = path.resolve(__dirname, '../../react-native-harmony-cli');
+  const rnHarmonyDir = path.resolve(__dirname, '../../react-native-harmony');
+  await exec(
+    [
+      'npx --yes @react-native-community/cli@latest init __SampleProject__ --version 0.77.1 --skip-install',
+      'cd __SampleProject__',
+      'cd ../../react-native-harmony-cli',
+      'npx rimraf *.tgz',
+      'pnpm pack',
+    ].join(' && '),
+  );
+  await findAndInstallTalBall(cliDir, projectDir);
+  await exec(
+    ['cd ../react-native-harmony', 'npx rimraf *.tgz', 'pnpm pack'].join(
+      ' && ',
+    ),
+  );
+  await findAndInstallTalBall(rnHarmonyDir, projectDir);
+  await exec(
+    [
+      `cd ${projectDir}`,
+      'npx react-native init-harmony --bundle-name com.rnoh.sample_project',
+    ].join(' && '),
+  );
+})();
