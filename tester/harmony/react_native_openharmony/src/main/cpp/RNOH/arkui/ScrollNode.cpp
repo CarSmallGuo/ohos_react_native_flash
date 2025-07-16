@@ -7,6 +7,7 @@
 
 #include "ScrollNode.h"
 #include <glog/logging.h>
+#include "RNOH/ArkTSBridge.h"
 
 static constexpr std::array SCROLL_NODE_EVENT_TYPES{
     NODE_SCROLL_EVENT_ON_DID_SCROLL,
@@ -95,18 +96,17 @@ void ScrollNode::setScrollNodeDelegate(ScrollNodeDelegate* scrollNodeDelegate) {
   m_scrollNodeDelegate = scrollNodeDelegate;
 }
 
-void ScrollNode::setScrollOverScrollMode(std::string const& overScrollMode) {
-  bool alwaysBounce = false;
+void ScrollNode::setScrollOverScrollMode(std::string const& overScrollMode, bool isContentSmallerThanContainer) {
   ArkUI_EdgeEffect edgeEffect;
   if (overScrollMode == "never") {
     edgeEffect = ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_NONE;
   } else if (overScrollMode == "auto") {
-    edgeEffect = ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_SPRING;
+    edgeEffect = isContentSmallerThanContainer ? ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_NONE
+                                               : ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_SPRING;
   } else if (overScrollMode == "always") {
     edgeEffect = ArkUI_EdgeEffect::ARKUI_EDGE_EFFECT_SPRING;
-    alwaysBounce = true;
   }
-  ArkUI_NumberValue value[] = {{.i32 = edgeEffect}, {.i32 = alwaysBounce}};
+  ArkUI_NumberValue value[] = {{.i32 = edgeEffect}, {.i32 = 1}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_SCROLL_EDGE_EFFECT, &item));
@@ -236,6 +236,17 @@ ScrollNode& ScrollNode::setCenterContent(bool centerContent) {
   ArkUI_AttributeItem item = {value.data(), value.size()};
   maybeThrow(NativeNodeApi::getInstance()->setAttribute(
       m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item));
+  return *this;
+}
+
+ScrollNode& ScrollNode::setFadingEdge(float length) {
+  ArkUI_NumberValue value[] = {{.i32 = length > 0}, {.f32 = length}};
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  float sdkVersion  = ArkTSBridge::getInstance()->getSDKApiVersion();
+  if (sdkVersion >= OH_SDK_API_LEVEL_14) {
+    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_SCROLL_FADING_EDGE, &item));
+  }
   return *this;
 }
 

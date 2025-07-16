@@ -17,6 +17,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  ScrollView
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {useState, useRef} from 'react';
@@ -219,6 +220,9 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Example itShould="render text input with maximally 10 characters">
         <TextInputWithText style={styles.textInput} maxLength={10} />
+      </TestCase.Example>
+      <TestCase.Example modal itShould="toggle between maxLength 5 and 0">
+        <SwitchBetweenDiffMaxLength />
       </TestCase.Example>
       <TestCase.Example
         modal
@@ -609,6 +613,11 @@ export function TextInputTest() {
         itShould="change the text input value programmatically when submitted">
         <TextInputValueSetProgrammaticallyWhenSubmitted />
       </TestCase.Example>
+      <TestCase.Example
+        modal
+        itShould="extended textContentType test (based on SDK API 16)">
+        <TextInputTextContentType />
+      </TestCase.Example>
     </TestSuite>
   );
 }
@@ -752,6 +761,17 @@ const AutoCapitalize = () => {
     </>
   );
 };
+const SwitchBetweenDiffMaxLength = () => {
+  const [state, setState] = useState(5)
+
+  return (
+    <>
+      <TextInputWithText style={styles.textInput} maxLength={state} />
+      <Button label="toggle return key type" onPress={() => {setState(state == 0 ? 5 : 0)}} />
+      <Text>maxLength: {state}</Text>
+    </>
+  );
+}
 const ReturnKeyTypeView = () => {
   const [state, setState] = useState<ReturnKeyType | ReturnKeyTypeAndroid>(
     'none',
@@ -935,6 +955,82 @@ const TextInputValueSetProgrammaticallyWhenSubmitted = () => {
     </>
   );
 };
+
+const TextInputTextContentType = () => {
+
+  return (
+    <ScrollView>
+      <Text>PassportNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="passPortNumber"
+      />
+
+      <Text>validity Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="validity"
+      />
+
+      <Text>issueAt Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="issueAt"
+      />
+    
+      <Text>organization Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="organization"
+      />
+
+      <Text>taxId Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="taxId"
+      />
+
+      <Text>addressCityAndState Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="addressCityAndState"
+      />
+
+      <Text>flightNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="flightNumber"
+      />
+
+      <Text>licenseNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseNumber"
+      />
+
+      <Text>licenseFileNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseFileNumber"
+
+      />
+
+      <Text>engineNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="engineNumber"
+
+      />  
+
+      <Text>licenseChassisNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseChassisNumber"
+
+      />
+    </ScrollView>
+  )
+}
 
 const styles = StyleSheet.create({
   container: {

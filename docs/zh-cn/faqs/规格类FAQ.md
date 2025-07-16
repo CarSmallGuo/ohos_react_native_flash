@@ -19,7 +19,7 @@ RN本身并不直接规定日期字符串的格式，而是依赖于JavaScript�
 - Date.parse("2024-11-20 14:00:00");//ISO 8601 格式
 - Date.parse('Mon, 20 Mar 2023 14:00:00 GMT');//RFC 2822 / IETF 标准
 
-`2024/10/24`是非标准的日期格式，可以考虑依赖[三方库Moment](https://gitee.com/react-native-oh-library/usage-docs/blob/master/zh-cn/moment.md)进行处理。比如：
+`2024/10/24`是非标准的日期格式，可以考虑依赖[三方库Moment](https://gitee.com/react-native-oh-library/usage-docs/blob/master/zh-cn/js/moment.md)进行处理。比如：
 - const date = moment('2024/10/24', 'YYYY/MM/DD').format('YYYY-MM-DD');
 
 ### RN setNativeProps只能生效一次问题
@@ -74,3 +74,11 @@ const styles = StyleSheet.create({
 
 export default App;
 ```
+
+### zIndex 问题说明
+
+1. **需要设置非 static 的 position 才能使 zIndex 生效**  
+   在启用 Fabric 渲染器的情况下，`zIndex` 必须与 `position` 一起使用（如 `relative` 或 `absolute`），否则设置了 `zIndex` 也不会生效。这一点与 Web 行为一致，是 Fabric 渲染机制的规范化体现。
+
+2. **元素的层级排列顺序发生了变化，zIndex 越大越靠上**  
+   与旧架构（非 Fabric）不同，Fabric 启用后，`zIndex` 的作用更加明确且优先级更高。元素的层级不再依赖组件声明顺序，而是严格按照 `zIndex` 数值来决定显示的上下关系，`zIndex` 数值越大，元素越靠上。

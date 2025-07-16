@@ -34,6 +34,8 @@ facebook::jsi::Value preparePromiseResolverResult(
 std::string preparePromiseRejectionResult(
     const std::vector<folly::dynamic> args);
 
+TurboModule::~TurboModule() {};
+
 ArkTSTurboModule::ArkTSTurboModule(Context ctx, std::string name)
     : m_ctx(ctx), TurboModule(ctx, name) {}
 
@@ -203,6 +205,9 @@ jsi::Value ArkTSTurboModule::callAsync(
                       });
                     });
               } catch (const std::exception& e) {
+                LOG(ERROR) << std::string("#RNOH::ArkTSTurboModule::callAsync (" + 
+                    name + "::" + methodName + ") failed.")
+                    .c_str();
                 jsInvoker->invokeAsync(
                     [message = std::string(e.what()), weakJsiPromise] {
                       auto jsiPromise = weakJsiPromise.lock();

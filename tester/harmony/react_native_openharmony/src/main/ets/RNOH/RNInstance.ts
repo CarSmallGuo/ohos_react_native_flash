@@ -411,7 +411,7 @@ export interface FrameNodeFactory {
 
 export class RNInstanceImpl implements RNInstance {
   private turboModuleProvider: TurboModuleProvider<UITurboModule | AnyThreadTurboModule>;
-  private surfaceCounter = 0;
+  private static surfaceCounter = 0;
   private lifecycleState: LifecycleState = LifecycleState.BEFORE_CREATE
   private bundleExecutionStatusByBundleURL: Map<string, BundleExecutionStatus> = new Map()
   private rnInstanceErrorEventEmitter: RNInstanceErrorEventEmitter = new EventEmitter();
@@ -755,7 +755,9 @@ export class RNInstanceImpl implements RNInstance {
     return this.bundleExecutionStatusByBundleURL.get(bundleURL)
   }
   public async runJSBundle(jsBundleProvider: JSBundleProvider, info?:string | null) {
-    let bundleURL: string
+    let bundleURL: string = "";
+    const bundleURLPre = jsBundleProvider.getURL();
+    const bundleURLPreList: string[] = [];
     const stopTracing = this.logger.clone("runJSBundle").startTracing()
     const isMetroServer = jsBundleProvider.getHotReloadConfig() !== null
     try {
@@ -767,14 +769,33 @@ export class RNInstanceImpl implements RNInstance {
           `${info.slice(0, 255)}`)
       }
 
-      this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
+      // 设置初始状态为 RUNNING
+      if (bundleURLPre) {
+        this.bundleExecutionStatusByBundleURL.set(bundleURLPre, "RUNNING");
+      }
       this.logMarker("DOWNLOAD_START");
+
       const jsBundle = await jsBundleProvider.getBundle((progress) => {
         this.devToolsController.eventEmitter.emit("SHOW_DEV_LOADING_VIEW", this.id,
           `Loading from ${jsBundleProvider.getHumanFriendlyURL()} (${Math.round(progress * 100)}%)`)
+      },(currentProvider) => {
+        const currentURL = currentProvider.getURL();
+        if (currentURL) {
+          bundleURL = currentURL; // 记录当前的 URL
+          bundleURLPreList.push(currentURL);
+          this.bundleExecutionStatusByBundleURL.set(currentURL, "RUNNING");
+        }
       })
       this.logMarker("DOWNLOAD_END");
-      bundleURL = jsBundleProvider.getURL()
+      const bundleURLCur = jsBundleProvider.getURL()
+      if(bundleURLCur !== bundleURLPre && bundleURLPreList.length){
+        for(const url of bundleURLPreList){
+          this.bundleExecutionStatusByBundleURL.delete(url)
+        }
+        this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
+      }else {
+        bundleURL = bundleURLCur
+      }
       this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
 
       await this.napiBridge.loadScript(this.id, jsBundle, bundleURL)
@@ -807,7 +828,7 @@ export class RNInstanceImpl implements RNInstance {
         }
         suggestions.push("Please revise your application code. It may contain syntax errors or unhandled exceptions at the top level that could be causing runtime failures.")
         this.reportRNOHError(new RNOHError({
-          whatHappened: "Couldn't run a JS bundle",
+          whatHappened: `Couldn't run a JS bundle: ${bundleURL}`,
           howCanItBeFixed: suggestions,
           extraData: err,
         }))
@@ -898,7 +919,7 @@ export class RNInstanceImpl implements RNInstance {
   private getNextSurfaceTag(): Tag {
     // NOTE: this is done to mirror the iOS implementation.
     // For details, see `RCTAllocateRootViewTag` in iOS implementation.
-    return (this.surfaceCounter++ * 10) + 1;
+    return (RNInstanceImpl.surfaceCounter++ * 10) + 1;
   }
 
   public shouldUIBeUpdated(): boolean {

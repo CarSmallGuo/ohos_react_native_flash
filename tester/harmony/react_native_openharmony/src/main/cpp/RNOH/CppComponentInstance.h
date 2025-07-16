@@ -108,6 +108,10 @@ class CppComponentInstance : public ComponentInstance,
   const std::string& getAccessibilityLabel() const override {
     return m_accessibilityLabel;
   }
+  
+  bool getAccessibilityGroup() const override {
+    return m_accessibilityGroup;
+  }
 
   /**
    * TODO: change to private — those methods are intended to be called
@@ -438,11 +442,11 @@ class CppComponentInstance : public ComponentInstance,
 
     if (!old) {
       if (static_cast<int32_t>(props->importantForAccessibility) != 0) {
-        this->getLocalRootArkUINode().setAccessibilityLevel(
+        this->getLocalRootArkUINode().setAccessibilityMode(
         props->importantForAccessibility);
       }
     } else if (props->importantForAccessibility != old->importantForAccessibility) {
-      this->getLocalRootArkUINode().setAccessibilityLevel(
+      this->getLocalRootArkUINode().setAccessibilityMode(
         props->importantForAccessibility);
     } else {
        // Do nothing here.
@@ -462,16 +466,12 @@ class CppComponentInstance : public ComponentInstance,
 
     if (!old) {
       if (static_cast<int32_t>(props->accessible) != 0) {
-          ArkUI_AccessibilityMode mode = props->accessible
-              ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
-              : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
-          this->getLocalRootArkUINode().setAccessibilityMode(mode); 
+        this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+        m_accessibilityGroup = props->accessible;
       }
     } else if (props->accessible != old->accessible) {
-        ArkUI_AccessibilityMode mode = props->accessible
-            ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
-            : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
-        this->getLocalRootArkUINode().setAccessibilityMode(mode);
+      this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+      m_accessibilityGroup = props->accessible;
     } else {
       // Do nothing here.
     }
@@ -539,25 +539,29 @@ class CppComponentInstance : public ComponentInstance,
           targetId = m_props->accessibilityLabelledBy.value[0];
         }
         if (!targetId.empty()) {
-          auto componentInstance =
-              m_deps->componentInstanceRegistry->findById(targetId);
-          if (componentInstance != nullptr) {
-            std::string newAccessibilityLabel = "";
-            if (m_props->accessibilityLabel != "") {
-              newAccessibilityLabel += m_props->accessibilityLabel;
+          auto componentInstanceRegistry =
+            m_deps->componentInstanceRegistry.lock();
+          if (componentInstanceRegistry != nullptr) {
+            auto componentInstance =
+                componentInstanceRegistry->findById(targetId);
+            if (componentInstance != nullptr) {
+              std::string newAccessibilityLabel = "";
+              if (m_props->accessibilityLabel != "") {
+                newAccessibilityLabel += m_props->accessibilityLabel;
+              }
+              auto targetAccessibilityLabel =
+                  componentInstance->getAccessibilityLabel();
+              if (!targetAccessibilityLabel.empty()) {
+                newAccessibilityLabel += " " + targetAccessibilityLabel;
+              }
+              if (!newAccessibilityLabel.empty()) {
+                this->getLocalRootArkUINode().setAccessibilityText(
+                    newAccessibilityLabel);
+              }
+            } else {
+              DLOG(WARNING) << "Couldn't find ComponentInstance with Id: "
+                            << targetId;
             }
-            auto targetAccessibilityLabel =
-                componentInstance->getAccessibilityLabel();
-            if (!targetAccessibilityLabel.empty()) {
-              newAccessibilityLabel += " " + targetAccessibilityLabel;
-            }
-            if (!newAccessibilityLabel.empty()) {
-              this->getLocalRootArkUINode().setAccessibilityText(
-                  newAccessibilityLabel);
-            }
-          } else {
-            DLOG(WARNING) << "Couldn't find ComponentInstance with Id: "
-                          << targetId;
           }
         }
       }
@@ -694,6 +698,7 @@ class CppComponentInstance : public ComponentInstance,
  private:
   std::vector<std::string> m_accessibilityLabelledBy{};
   std::string m_accessibilityLabel;
+  bool m_accessibilityGroup;
 };
 
 inline facebook::react::Rect transformRectAroundPoint(
