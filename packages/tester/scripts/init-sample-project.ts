@@ -31,7 +31,11 @@ async function exec(command: string) {
   });
 }
 
-async function findAndInstallTalBall(targetDir: string, projectDir: string) {
+async function findAndInstallTalBall(
+  projectDir: string,
+  targetDir: string,
+  dev: boolean = false,
+) {
   return new Promise((resolve, reject) => {
     fs.readdir(targetDir, (error, files) => {
       if (error) {
@@ -44,9 +48,10 @@ async function findAndInstallTalBall(targetDir: string, projectDir: string) {
       const talBall = tgzFiles[0];
 
       exec(
-        [`cd ${projectDir}`, `npm i --save-dev ${targetDir}/${talBall}`].join(
-          '&&',
-        ),
+        [
+          `cd ${projectDir}`,
+          `npm i ${dev ? '--save-dev' : ''} ${targetDir}/${talBall}`,
+        ].join(' && '),
       )
         .then(resolve)
         .catch(reject);
@@ -65,15 +70,13 @@ async function findAndInstallTalBall(targetDir: string, projectDir: string) {
       'cd ../../react-native-harmony-cli',
       'npx rimraf *.tgz',
       'pnpm pack',
+      'cd ../react-native-harmony',
+      'npx rimraf *.tgz',
+      'pnpm pack',
     ].join(' && '),
   );
-  await findAndInstallTalBall(cliDir, projectDir);
-  await exec(
-    ['cd ../react-native-harmony', 'npx rimraf *.tgz', 'pnpm pack'].join(
-      ' && ',
-    ),
-  );
-  await findAndInstallTalBall(rnHarmonyDir, projectDir);
+  await findAndInstallTalBall(projectDir, cliDir, true);
+  await findAndInstallTalBall(projectDir, rnHarmonyDir);
   await exec(
     [
       `cd ${projectDir}`,
