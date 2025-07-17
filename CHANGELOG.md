@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.1.601
+XXXXXX
+
 ## 5.1.1.600
 - fix：the uncaught exception of the getWindowDensityInfo interface call,([019dcf28](https://gitcode.com/openharmony-sig/ohos_react_native/commit/019dcf286a821514cfc87ff94aaa27cd9e7da72a))
 - fix: the issue where static resources placed outside the root directory are not bundled into the assets directory after packaging.,([01675fec](https://gitcode.com/openharmony-sig/ohos_react_native/commit/01675fec180b178c49633ed6fc03427ae8687615))
