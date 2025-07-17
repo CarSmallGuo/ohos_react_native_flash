@@ -39,7 +39,7 @@ export const commandRunHarmony: Command = {
     },
     {
       name: '--simulator <string>',
-      description: 'The ID of the emulator that are currently connected.',
+      description: 'The name of the simulator that are currently connected.',
       default: 'undefined',
     },
   ],
@@ -85,7 +85,7 @@ export const commandRunHarmony: Command = {
       const buildMode: string = rawArgs.buildMode;
       const moduleName: string = rawArgs.module;
       const abilityName: string = rawArgs.ability;
-      const simulatorId: string = rawArgs.simulator;
+      const simulatorName: string = rawArgs.simulator;
       const devEcoStudioToolsPath = new AbsolutePath(
         DEVECO_SDK_HOME
       ).copyWithNewSegment('..', 'tools');
@@ -100,9 +100,9 @@ export const commandRunHarmony: Command = {
         )
       ).app.bundleName;
 
-      const selectDevice = async (deviceInfos: string) => {
-        const lines = deviceInfos.trim().split('\n');
-        const deviceInfoList = lines.map((line) => {
+      const selectDevice = async (deviceAndSimulatorInfos: string) => {
+        const lines = deviceAndSimulatorInfos.trim().split('\n');
+        const availableDevices = lines.map((line) => {
           const parts = line.split(/\s+/);
           return {
             name: parts[0],
@@ -112,35 +112,42 @@ export const commandRunHarmony: Command = {
             connectTool: parts[4]
           };
         });
-        if (simulatorId !== 'undefined') {
-          const isExists = deviceInfoList.some((device) => device.name === simulatorId);
-          if (!isExists) {
+        if (simulatorName !== 'undefined') {
+          const isRequestedDeviceAvailable = availableDevices.some((deviceOrSimulator) => deviceOrSimulator.name === simulatorName);
+          if (!isRequestedDeviceAvailable) {
             throw new DescriptiveError({
-              whatHappened: `Simulator with ID "${simulatorId}" not found.`,
+              whatHappened: `Simulator with name "${simulatorName}" not found.`,
               whatCanUserDo: [
-                'Please confirm whether the entered emulator ID has been activated.',
+                'Please confirm whether the entered simulator name has been activated.',
               ]
             });
           }
-          return simulatorId;
+          return simulatorName;
         }
-        const connectedDevices = deviceInfoList.filter((device) => device.state === 'Connected');
+        const connectedDevices = availableDevices.filter((deviceOrSimulator) => deviceOrSimulator.state === 'Connected');
         if (connectedDevices.length > 1) {
           const answers = await inquirer.prompt([
             {
               type: 'list',
               name: 'selectedDeviceIndex',
               message: 'Please select a device:',
-              choices: connectedDevices.map((device, index) => `${index + 1}. ${device.name}`)
+              choices: connectedDevices.map((deviceOrSimulator, index) => `${index + 1}. ${deviceOrSimulator.name}`)
             }
           ])
           return connectedDevices[parseInt(answers.selectedDeviceIndex) - 1].name;
-        } else {
+        } else if (connectedDevices.length === 1) {
           return connectedDevices[0].name;
+        } else {
+          throw new DescriptiveError({
+            whatHappened: `No devices are connected in the current environment.`,
+            whatCanUserDo: [
+              'Please connect your HarmonyOS device or open the simulator.',
+            ]
+          });
         }
       };
 
-      const deviceInfo: string = await cli.run(
+      const deviceAndSimulatorInfo: string = await cli.run(
         sdkToolchainsPath.copyWithNewSegment('hdc').toString(),
         {
           args: ['list', 'targets', '-v'],
@@ -148,7 +155,7 @@ export const commandRunHarmony: Command = {
         }
       );
 
-      const deviceId = await selectDevice(deviceInfo)
+      const deviceOrSimulatorName = await selectDevice(deviceAndSimulatorInfo)
 
       const isForwardPortingEnabled = async () => {
         let fportInfo: string = '';
@@ -287,16 +294,16 @@ export const commandRunHarmony: Command = {
           .copyWithNewSegment('hdc')
           .toString();
         const hdcPathStr = process.platform === 'win32' ? `"${hdcPathStrRaw.toString()}"` : hdcPathStrRaw;
-        await exec(hdcPathStr, ['-t', deviceId, 'shell', 'aa', 'force-stop', bundleName]);
+        await exec(hdcPathStr, ['-t', deviceOrSimulatorName, 'shell', 'aa', 'force-stop', bundleName]);
         try {
-          await exec(hdcPathStr, ['-t', deviceId, 'shell', 'mkdir', ohosTmpDirPath]);
+          await exec(hdcPathStr, ['-t', deviceOrSimulatorName, 'shell', 'mkdir', ohosTmpDirPath]);
           let hapName = `${moduleName}-default-signed.hap`;
-          if (simulatorId !== 'undefined') {
+          if (simulatorName !== 'undefined') {
             hapName = `${moduleName}-default-unsigned.hap`;
           }
           await exec(hdcPathStr, [
             '-t',
-            deviceId,
+            deviceOrSimulatorName,
             'file',
             'send',
             harmonyProjectPath
@@ -313,7 +320,7 @@ export const commandRunHarmony: Command = {
           ]);
           const installationResult = await exec(hdcPathStr, [
             '-t',
-            deviceId,
+            deviceOrSimulatorName,
             'shell',
             'bm',
             'install',
@@ -329,11 +336,11 @@ export const commandRunHarmony: Command = {
             });
           }
         } finally {
-          await exec(hdcPathStr, ['-t', deviceId, 'shell', 'rm', '-rf', ohosTmpDirPath]);
+          await exec(hdcPathStr, ['-t', deviceOrSimulatorName, 'shell', 'rm', '-rf', ohosTmpDirPath]);
         }
         await exec(hdcPathStr, [
           '-t',
-          deviceId,
+          deviceOrSimulatorName,
           'shell',
           'aa',
           'start',
@@ -352,7 +359,7 @@ export const commandRunHarmony: Command = {
         }
         await exec(hdcPathStr, [
           '-t',
-          deviceId,
+          deviceOrSimulatorName,
           'rport',
           'tcp:8081',
           'tcp:8081'
