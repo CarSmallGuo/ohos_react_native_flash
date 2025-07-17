@@ -89,6 +89,45 @@ export function AlertTest() {
           expect(state).to.be.true;
         }}
       />
+      <TestCase.Manual
+        itShould="display buttons in correct order (primary, secondary, tertiary)"
+        initialState={false}
+        arrange={({setState, reset}) => (
+          <View style={{flexDirection: 'row', gap: 10}}>
+            <Button
+              label="Test button order"
+              onPress={() => {
+                Alert.alert(
+                  'Button Order Test',
+                  'Verify button positions: primary, secondary, tertiary',
+                  [
+                    {
+                      text: 'Primary Button',
+                      onPress: () => setState(true),
+                      style: 'default',
+                    },
+                    {
+                      text: 'Secondary Button',
+                      onPress: () => setState(true),
+                      style: 'cancel',
+                    },
+                    {
+                      text: 'Tertiary Button',
+                      onPress: () => setState(true),
+                      style: 'default',
+                    },
+                  ],
+                  {cancelable: false},
+                );
+              }}
+            />
+            <Button label="Reset" onPress={reset} />
+          </View>
+        )}
+        assert={({expect, state}) => {
+          expect(state).to.be.true;
+        }}
+      />
     </TestSuite>
   );
 }

@@ -231,6 +231,14 @@ export const ImageTest = () => {
           expect(result?.[WRONG_IMAGE_SRC]).to.be.undefined;
         }}
       />
+      <TestCase.Logical
+        itShould="the path prefix is 'assets://' when using resource js bundle"
+        fn={({expect}) => {
+          const uri = require('../assets/heliport-14.svg');
+          const source = Image.resolveAssetSource(uri);
+          expect(source.uri.startsWith('asset://')).to.be.true;
+        }}
+      />
       <TestCase.Example
         skip={{android: false, harmony: {arkTs: true, cAPI: true}}} // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/246
         itShould="render circular image on a red rectangle (overlayColor)">
