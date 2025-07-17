@@ -8,15 +8,18 @@
  * @format
  */
 
-import type {EventSubscription} from 'react-native/Libraries/vendor/emitter/EventEmitter';
-import type {EventConfig} from 'react-native/Libraries/Animated/AnimatedEvent';
-import type {AnimationConfig, EndCallback} from 'react-native/Libraries/Animated/animations/Animation';
+import type { EventSubscription } from 'react-native/Libraries/vendor/emitter/EventEmitter';
+import type { EventConfig } from 'react-native/Libraries/Animated/AnimatedEvent';
+import type {
+  AnimationConfig,
+  EndCallback,
+} from 'react-native/Libraries/Animated/animations/Animation';
 import type {
   AnimatedNodeConfig,
   AnimatingNodeConfig,
   EventMapping,
 } from 'react-native/Libraries/Animated/NativeAnimatedModule';
-import type {InterpolationConfigType} from 'react-native/Libraries/Animated/nodes/AnimatedInterpolation';
+import type { InterpolationConfigType } from 'react-native/Libraries/Animated/nodes/AnimatedInterpolation';
 
 import NativeEventEmitter from 'react-native/Libraries/EventEmitter/NativeEventEmitter';
 import RCTDeviceEventEmitter from 'react-native/Libraries/EventEmitter/RCTDeviceEventEmitter';
@@ -40,10 +43,10 @@ let queue: Array<() => void> = [];
 // $FlowFixMe
 let singleOpQueue: Array<any> = [];
 
-const useSingleOpBatching = true // RNOH patch
-  // Platform.OS === 'android' &&
-  // !!NativeAnimatedModule?.queueAndExecuteBatchedOperations &&
-  // ReactNativeFeatureFlags.animatedShouldUseSingleOp();
+const useSingleOpBatching = false; // RNOH patch
+// Platform.OS === 'android' &&
+// !!NativeAnimatedModule?.queueAndExecuteBatchedOperations &&
+// ReactNativeFeatureFlags.animatedShouldUseSingleOp();
 let flushQueueTimeout = null;
 
 const eventListenerGetValueCallbacks: {
@@ -80,7 +83,7 @@ const nativeOps: ?typeof NativeAnimatedModule = useSingleOpBatching
         'addListener', // 20
         'removeListener', // 21
       ];
-      return apis.reduce<{[string]: number}>((acc, functionName, i) => {
+      return apis.reduce<{ [string]: number }>((acc, functionName, i) => {
         // These indices need to be kept in sync with the indices in native (see NativeAnimatedModule in Java, or the equivalent for any other native platform).
         // $FlowFixMe[prop-missing]
         acc[functionName] = i + 1;
@@ -96,7 +99,7 @@ const nativeOps: ?typeof NativeAnimatedModule = useSingleOpBatching
 const API = {
   getValue: function (
     tag: number,
-    saveValueCallback: (value: number) => void,
+    saveValueCallback: (value: number) => void
   ): void {
     invariant(nativeOps, 'Native animated module is not available');
     if (useSingleOpBatching) {
@@ -142,7 +145,7 @@ const API = {
     // TODO: (T136971132)
     invariant(
       NativeAnimatedModule || process.env.NODE_ENV === 'test',
-      'Native animated module is not available',
+      'Native animated module is not available'
     );
     flushQueueTimeout = null;
 
@@ -169,15 +172,15 @@ const API = {
       NativeAnimatedModule?.queueAndExecuteBatchedOperations?.(singleOpQueue);
       singleOpQueue.length = 0;
     } else {
-      Platform.OS === 'android' &&
-        NativeAnimatedModule?.startOperationBatch?.();
+      // Platform.OS === 'android' &&
+      NativeAnimatedModule?.startOperationBatch?.();
 
       for (let q = 0, l = queue.length; q < l; q++) {
         queue[q]();
       }
       queue.length = 0;
-      Platform.OS === 'android' &&
-        NativeAnimatedModule?.finishOperationBatch?.();
+      // Platform.OS === 'android' &&
+      NativeAnimatedModule?.finishOperationBatch?.();
     }
   },
   queueOperation: <Args: $ReadOnlyArray<mixed>, Fn: (...Args) => void>(
@@ -206,7 +209,7 @@ const API = {
   },
   updateAnimatedNodeConfig: function (
     tag: number,
-    config: AnimatedNodeConfig,
+    config: AnimatedNodeConfig
   ): void {
     invariant(nativeOps, 'Native animated module is not available');
     if (nativeOps.updateAnimatedNodeConfig) {
@@ -227,7 +230,7 @@ const API = {
   },
   disconnectAnimatedNodes: function (
     parentTag: number,
-    childTag: number,
+    childTag: number
   ): void {
     invariant(nativeOps, 'Native animated module is not available');
     API.queueOperation(nativeOps.disconnectAnimatedNodes, parentTag, childTag);
@@ -236,7 +239,7 @@ const API = {
     animationId: number,
     nodeTag: number,
     config: AnimatingNodeConfig,
-    endCallback: EndCallback,
+    endCallback: EndCallback
   ): void {
     invariant(nativeOps, 'Native animated module is not available');
     if (useSingleOpBatching) {
@@ -249,7 +252,7 @@ const API = {
         nativeOps.startAnimatingNode,
         animationId,
         nodeTag,
-        config,
+        config
       );
     } else {
       API.queueOperation(
@@ -257,7 +260,7 @@ const API = {
         animationId,
         nodeTag,
         config,
-        endCallback,
+        endCallback
       );
     }
   },
@@ -287,13 +290,13 @@ const API = {
   },
   disconnectAnimatedNodeFromView: function (
     nodeTag: number,
-    viewTag: number,
+    viewTag: number
   ): void {
     invariant(nativeOps, 'Native animated module is not available');
     API.queueOperation(
       nativeOps.disconnectAnimatedNodeFromView,
       nodeTag,
-      viewTag,
+      viewTag
     );
   },
   restoreDefaultValues: function (nodeTag: number): void {
@@ -310,27 +313,27 @@ const API = {
   addAnimatedEventToView: function (
     viewTag: number,
     eventName: string,
-    eventMapping: EventMapping,
+    eventMapping: EventMapping
   ) {
     invariant(nativeOps, 'Native animated module is not available');
     API.queueOperation(
       nativeOps.addAnimatedEventToView,
       viewTag,
       eventName,
-      eventMapping,
+      eventMapping
     );
   },
   removeAnimatedEventFromView(
     viewTag: number,
     eventName: string,
-    animatedNodeTag: number,
+    animatedNodeTag: number
   ) {
     invariant(nativeOps, 'Native animated module is not available');
     API.queueOperation(
       nativeOps.removeAnimatedEventFromView,
       viewTag,
       eventName,
-      animatedNodeTag,
+      animatedNodeTag
     );
   },
 };
@@ -339,27 +342,27 @@ function setupGlobalEventEmitterListeners() {
   globalEventEmitterGetValueListener = RCTDeviceEventEmitter.addListener(
     'onNativeAnimatedModuleGetValue',
     function (params) {
-      const {tag} = params;
+      const { tag } = params;
       const callback = eventListenerGetValueCallbacks[tag];
       if (!callback) {
         return;
       }
       callback(params.value);
       delete eventListenerGetValueCallbacks[tag];
-    },
+    }
   );
   globalEventEmitterAnimationFinishedListener =
     RCTDeviceEventEmitter.addListener(
       'onNativeAnimatedModuleAnimationFinished',
       function (params) {
-        const {animationId} = params;
+        const { animationId } = params;
         const callback = eventListenerAnimationFinishedCallbacks[animationId];
         if (!callback) {
           return;
         }
         callback(params);
         delete eventListenerAnimationFinishedCallbacks[animationId];
-      },
+      }
     );
 }
 
@@ -476,35 +479,35 @@ function validateTransform(
         property: string,
         value: number | string,
         ...
-      },
-  >,
+      }
+  >
 ): void {
-  configs.forEach(config => {
+  configs.forEach((config) => {
     if (!isSupportedTransformProp(config.property)) {
       throw new Error(
-        `Property '${config.property}' is not supported by native animated module`,
+        `Property '${config.property}' is not supported by native animated module`
       );
     }
   });
 }
 
-function validateStyles(styles: {[key: string]: ?number, ...}): void {
+function validateStyles(styles: { [key: string]: ?number, ... }): void {
   for (const key in styles) {
     if (!isSupportedStyleProp(key)) {
       throw new Error(
-        `Style property '${key}' is not supported by native animated module`,
+        `Style property '${key}' is not supported by native animated module`
       );
     }
   }
 }
 
 function validateInterpolation<OutputT: number | string>(
-  config: InterpolationConfigType<OutputT>,
+  config: InterpolationConfigType<OutputT>
 ): void {
   for (const key in config) {
     if (!isSupportedInterpolationParam(key)) {
       throw new Error(
-        `Interpolation property '${key}' is not supported by native animated module`,
+        `Interpolation property '${key}' is not supported by native animated module`
       );
     }
   }
@@ -525,12 +528,12 @@ function assertNativeAnimatedModule(): void {
 let _warnedMissingNativeAnimated = false;
 
 function shouldUseNativeDriver(
-  config: $ReadOnly<{...AnimationConfig, ...}> | EventConfig,
+  config: $ReadOnly<{ ...AnimationConfig, ... }> | EventConfig
 ): boolean {
   if (config.useNativeDriver == null) {
     console.warn(
       'Animated: `useNativeDriver` was not specified. This is a required ' +
-        'option and must be explicitly set to `true` or `false`',
+        'option and must be explicitly set to `true` or `false`'
     );
   }
 
@@ -542,7 +545,7 @@ function shouldUseNativeDriver(
             'animated module is missing. Falling back to JS-based animation. To ' +
             'resolve this, add `RCTAnimation` module to this app, or remove ' +
             '`useNativeDriver`. ' +
-            'Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md',
+            'Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md'
         );
         _warnedMissingNativeAnimated = true;
       }
@@ -593,7 +596,7 @@ export default {
       nativeEventEmitter = new NativeEventEmitter(
         // T88715063: NativeEventEmitter only used this parameter on iOS. Now it uses it on all platforms, so this code was modified automatically to preserve its behavior
         // If you want to use the native module on other platforms, please remove this condition and test its behavior
-        Platform.OS !== 'ios' ? null : NativeAnimatedModule,
+        Platform.OS !== 'ios' ? null : NativeAnimatedModule
       );
     }
     return nativeEventEmitter;
