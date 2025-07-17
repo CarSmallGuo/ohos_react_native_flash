@@ -205,6 +205,39 @@ export function TextTest() {
         {textLineHeight(15)}
         {textLineHeight(30)}
       </TestCase.Example>
+      <TestCase.Example itShould="letterScaling changes automatically with the fontSize">
+        <View style={{width: '100%'}}>
+          <Text
+            style={{
+              fontSize: 10,
+              backgroundColor: 'lightgray',
+            }}>
+            letterSpacing with fontSize 10
+          </Text>
+          <Text
+            style={{
+              fontSize: 30,
+              backgroundColor: 'lightblue',
+            }}>
+            letterSpacing with fontSize 40
+          </Text>
+        </View>
+      </TestCase.Example>
+      <TestCase.Example itShould="double underline should not be clipped when textDecorationStyle is set to 'double'">
+        <View style={{width: '100%', padding: 8}}>
+          <Text
+            style={{
+              fontSize: 18,
+              color: 'black',
+              textDecorationLine: 'underline',
+              textDecorationStyle: 'double',
+              textDecorationColor: 'red',
+            }}>
+            double underline should not be clipped when textDecorationStyle is
+            set to 'double'
+          </Text>
+        </View>
+      </TestCase.Example>
     </TestSuite>
   );
 }
