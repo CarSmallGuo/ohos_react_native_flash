@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.72.80
-XXXXXX
+- fix: the issue where scrolling the ScrollView triggers the outer TouchableOpacity's onPress event.,([60851bb3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/60851bb3d92b19ecc8190bed4ddcf9d8036d668c))
 
 ## 0.72.75
 - fix：the uncaught exception of the getWindowDensityInfo interface call,([019dcf28](https://gitcode.com/openharmony-sig/ohos_react_native/commit/019dcf286a821514cfc87ff94aaa27cd9e7da72a))
