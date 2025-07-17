@@ -524,6 +524,7 @@ RootShadowNode::Unshared UIManager::shadowTreeWillCommit(
   std::shared_lock lock(commitHookMutex_);
 
   auto resultRootShadowNode = newRootShadowNode;
+    LOG(INFO) << "@@@UIManager::shadowTreeWillCommit";
   for (auto const *commitHook : commitHooks_) {
     resultRootShadowNode = commitHook->shadowTreeWillCommit(
         shadowTree, oldRootShadowNode, resultRootShadowNode);

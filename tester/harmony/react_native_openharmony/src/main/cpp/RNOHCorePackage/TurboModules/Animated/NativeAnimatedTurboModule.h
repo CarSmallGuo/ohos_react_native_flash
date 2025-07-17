@@ -13,6 +13,7 @@
 #include <react/renderer/core/EventListener.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include <mutex>
+#include <functional>
 
 #include "AnimatedNodesManager.h"
 #include "RNOH/EventEmitRequestHandler.h"
@@ -22,6 +23,7 @@ namespace rnoh {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
+      public facebook::react::UIManagerCommitHook,
       public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
@@ -56,6 +58,17 @@ class NativeAnimatedTurboModule
       const ArkTSTurboModule::Context ctx,
       const std::string name);
   ~NativeAnimatedTurboModule() override;
+
+  void commitHookWasRegistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+  void commitHookWasUnregistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+
+  facebook::react::RootShadowNode::Unshared shadowTreeWillCommit(
+      facebook::react::ShadowTree const& shadowTree,
+      facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
+      facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
+      const noexcept override;
 
   void startOperationBatch();
 
@@ -178,9 +191,10 @@ class NativeAnimatedTurboModule
   std::unique_ptr<OH_DisplaySoloist, decltype(&OH_DisplaySoloist_Destroy)>
       m_nativeDisplaySoloist;
   std::atomic<bool> m_isDisplaySoloistRegistered{false};
-  AnimatedNodesManager m_animatedNodesManager;
-  std::mutex m_nodesManagerLock;
+  mutable AnimatedNodesManager m_animatedNodesManager;
+  mutable std::mutex m_nodesManagerLock;
   bool m_initializedEventListener = false;
+  mutable std::vector<std::function<void(AnimatedNodesManager&)>> m_operations;
 };
 
 } // namespace rnoh
