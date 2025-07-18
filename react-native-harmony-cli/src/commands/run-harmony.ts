@@ -218,8 +218,6 @@ export const commandRunHarmony: Command = {
             args: [
               'install',
               '--all',
-              '--registry',
-              'https://ohpm.openharmony.cn/ohpm/',
               '--strict_ssl',
               'true',
             ],
