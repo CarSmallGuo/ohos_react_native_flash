@@ -187,6 +187,8 @@ class RNInstanceInternal
    */
   void removeArkTSMessageHandler(ArkTSMessageHandler::Shared handler);
   void unregisterFromInspector();
+  void initializeWeakSelf();
+  void markSelfAboutToDestroyed();
 
  protected:
   void initialize();
@@ -206,7 +208,8 @@ class RNInstanceInternal
   virtual void installJSBindings(facebook::jsi::Runtime& rt) = 0;
 
   int m_id;
-  TaskExecutor::Shared m_taskExecutor;
+  TaskExecutor::Shared m_taskExecutor;\
+  WeakRNInstance m_weakSelf;
   facebook::react::ContextContainer::Shared m_contextContainer;
   std::unique_ptr<rnoh::SchedulerDelegate> m_schedulerDelegate = nullptr;
   MountingManager::Shared m_mountingManager;
