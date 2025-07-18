@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, TextInput, View} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {Button, TestCase} from '../../components';
 import {createRef, forwardRef, useState} from 'react';
@@ -205,6 +205,24 @@ export function TextTest() {
         {textLineHeight(15)}
         {textLineHeight(30)}
       </TestCase.Example>
+      <TestCase.Example itShould="set letterScaling equals to fontSize">
+        <DynamicTextExample />
+      </TestCase.Example>
+      <TestCase.Example itShould="double underline should not be clipped when textDecorationStyle is set to 'double'">
+        <View style={{width: '100%', padding: 8}}>
+          <Text
+            style={{
+              fontSize: 18,
+              color: 'black',
+              textDecorationLine: 'underline',
+              textDecorationStyle: 'double',
+              textDecorationColor: 'red',
+            }}>
+            double underline should not be clipped when textDecorationStyle is
+            set to 'double'
+          </Text>
+        </View>
+      </TestCase.Example>
     </TestSuite>
   );
 }
@@ -234,7 +252,56 @@ type OnLayoutViewProps<T> = {
     done: () => void;
   };
 };
+const DynamicTextExample = () => {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
 
+  const handleChangeText = (text: string) => {
+    setValue(text);
+    setError('');
+
+    if (text === '') {
+      return;
+    }
+
+    const isValidInteger = /^\d+$/.test(text);
+    if (!isValidInteger) {
+      setError('please enter an integer');
+      return;
+    }
+
+    const num = parseInt(text, 10);
+    if (num < 5 || num > 30) {
+      setError('Please enter an integer between 5-30');
+    }
+  };
+
+  return (
+    <View>
+      <Text style={styles.label}>Please enter an integer between 5-30:</Text>
+      <TextInput
+        style={[styles.input, error ? styles.errorInput : null]}
+        onChangeText={handleChangeText}
+        value={value}
+        keyboardType="numeric"
+        placeholder="please enter a number"
+      />
+      {error && <Text style={styles.errorText}>{error}</Text>}
+      {value && !error && (
+        <Text
+          style={[
+            styles.validText,
+            {
+              fontSize: parseInt(value, 10),
+              letterSpacing: parseInt(value, 10),
+            },
+          ]}>
+          Current input: {value}
+        </Text>
+      )}
+    </View>
+  );
+};
 const OnLayoutView = forwardRef<
   View,
   OnLayoutViewProps<{innerRef: React.RefObject<View>}>
@@ -371,5 +438,27 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textDecorationColor: 'red',
     textDecorationLine: 'underline',
+  },
+  label: {
+    marginBottom: 10,
+    fontSize: 16,
+  },
+  input: {
+    height: 40,
+    borderColor: 'gray',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    marginBottom: 10,
+    borderRadius: 5,
+  },
+  errorInput: {
+    borderColor: 'red',
+  },
+  errorText: {
+    color: 'red',
+    marginBottom: 10,
+  },
+  validText: {
+    color: 'green',
   },
 });
