@@ -124,7 +124,7 @@ class ComponentInstance
     /**
      * @brief weak_ptr to the RNInstance.
      */
-    RNInstance::Weak rnInstance;
+    RNInstance::SafeWeak rnInstance;
 
     /**
      * @brief shared_ptr to the DisplayMetricsManager.
