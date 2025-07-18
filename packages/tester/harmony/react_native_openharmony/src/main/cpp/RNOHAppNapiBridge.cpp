@@ -33,6 +33,7 @@
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
 #include "RNOH/TaskExecutor/ThreadTaskRunner.h"
 #include "RNOH/UITicker.h"
+#include "RNOH/WeakRNInstance.h"
 
 #ifndef USE_HERMES
 #define USE_HERMES 1
@@ -400,7 +401,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         std::move(fontPathByFontFamily),
         std::move(jsEngineProvider),
         inspectorHostTarget);
-
+    rnInstance->initializeWeakSelf();
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
       LOG(FATAL) << "RNInstance with the following id "
@@ -431,6 +432,7 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       // and may cause crash when registering a new instance before the
       // destructor was executed.
       instance->unregisterFromInspector();
+      instance->markSelfAboutToDestroyed();
       taskExecutor->runTask(
           TaskThread::JS, [instance = std::move(instance)] {});
     }

@@ -538,6 +538,14 @@ std::string RNInstanceInternal::getBundlePath() const {
   return m_bundlePath;
 }
 
+void RNInstanceInternal::initializeWeakSelf() {
+  m_weakSelf = WeakRNInstance(shared_from_this());
+}
+
+void RNInstanceInternal::markSelfAboutToDestroyed() {
+  m_weakSelf.markAboutToBeDestroyed();
+}
+
 /**
  * @brief Get the path of the bundle
  * @return m_bundlePath

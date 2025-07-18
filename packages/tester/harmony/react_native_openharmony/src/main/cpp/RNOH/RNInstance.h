@@ -24,10 +24,10 @@
 #include "RNOH/DisplayMetricsManager.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TouchTarget.h"
-#include "RNOH/TurboModule.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 
 namespace rnoh {
+class TurboModule;
 using MutationsListener = std::function<void(
     MutationsToNapiConverter const&,
     facebook::react::ShadowViewMutationList const& mutations)>;
@@ -91,7 +91,8 @@ class RNInstance {
    * @param name The module name.
    * @return A shared pointer to the requested TurboModule.
    */
-  virtual TurboModule::Shared getTurboModule(const std::string& name) = 0;
+  virtual std::shared_ptr<TurboModule> getTurboModule(
+      const std::string& name) = 0;
 
   /**
    * @brief Retrieves a typed TurboModule by name.
