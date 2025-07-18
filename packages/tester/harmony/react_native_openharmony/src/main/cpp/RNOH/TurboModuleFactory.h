@@ -10,6 +10,7 @@
 #include <ReactCommon/TurboModule.h>
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/FeatureFlagRegistry.h"
+#include "RNOH/WeakRNInstance.h"
 
 namespace rnoh {
 
@@ -58,7 +59,7 @@ class TurboModuleFactory final {
       std::shared_ptr<EventDispatcher> eventDispatcher,
       std::shared_ptr<MessageQueueThread> jsQueue,
       std::shared_ptr<facebook::react::Scheduler> scheduler,
-      std::weak_ptr<RNInstance> instance) const;
+      WeakRNInstance instance) const;
 
  protected:
   std::optional<TaskThread> findArkTSTurboModuleThread(
