@@ -30,7 +30,7 @@ class UITicker : public ArkTSMessageHub::Observer {
     self->tick(std::chrono::steady_clock::now());
   }
 
-  UITicker(ArkTSMessageHub::Shared arkTsMessageHub)
+  explicit UITicker(ArkTSMessageHub::Shared arkTsMessageHub)
       : m_vsyncHandle("UITicker"),
         ArkTSMessageHub::Observer(std::move(arkTsMessageHub)) {}
 
