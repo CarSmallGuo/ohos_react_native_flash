@@ -12,6 +12,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  Image,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import React, {useState, useRef, createRef, forwardRef} from 'react';
@@ -593,7 +594,14 @@ export function TextInputTest() {
       <TestCase.Example modal itShould="toggle between different enter keys">
         <EnterKeyHintExample />
       </TestCase.Example>
-      <TestCase.Example itShould="render secure text input (text obscured)">
+      <TestCase.Example itShould="render secure text input with no password Icon (text obscured)">
+        <Text>Please pay attention to whether the style is correct</Text>
+        <Image
+          source={require('../assets/textinput_secure_style.png')}
+          style={{width: '100%'}}
+          resizeMode="contain"
+        />
+        <Text>e.g</Text>
         <TextInputWithText style={styles.textInput} secureTextEntry />
       </TestCase.Example>
       <TestCase.Automated
@@ -1213,6 +1221,10 @@ export function TextInputTest() {
         itShould="render multiline with different InputMode types">
         <TextAreaInputModeTest />
       </TestCase.Example>
+
+      <TestCase.Example itShould="when value is set and entering Chinese, the cursor position is at the correct position">
+        <ChineseInputExample />
+      </TestCase.Example>
       <TestCase.Manual
         itShould="not trigger backspace event after pressing any other key"
         initialState={''}
@@ -1242,7 +1254,43 @@ const createSingleAndMultilineTest = (
     </>
   );
 };
+const ChineseInputExample = () => {
+  const [state, setState] = useState({
+    value: 'Enter a piece of Chinese text at any position',
+    position: 0,
+  });
 
+  return (
+    <View>
+      <TextInput
+        value={state.value}
+        onChangeText={text => {
+          setState(prev => ({
+            ...prev,
+            value: text,
+          }));
+        }}
+        onSelectionChange={event => {
+          const selection = event.nativeEvent.selection;
+          setState(prev => ({
+            ...prev,
+            position: selection.end,
+          }));
+        }}
+        style={{
+          borderWidth: 1,
+          padding: 10,
+          fontSize: 16,
+        }}
+        multiline
+      />
+      <View style={{marginTop: 20}}>
+        <Text>Current cursor position: {state.position}</Text>
+        <Text>Text Length: {state.value.length}</Text>
+      </View>
+    </View>
+  );
+};
 const SetNativePropsTest = () => {
   const ref = useRef<TextInput>(null);
 
