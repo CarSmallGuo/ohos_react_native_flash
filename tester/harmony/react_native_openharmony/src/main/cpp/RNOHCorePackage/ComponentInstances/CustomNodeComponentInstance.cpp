@@ -58,6 +58,8 @@ void CustomNodeComponentInstance::onPropsChanged(SharedConcreteProps const& prop
     restoreClippedSubviews();
   }
   if (props->accessible) {
+    // On Android, the accessible={true} property of a React Native view is translated 
+    // into the corresponding focusable={true} property of the native view.
     m_customNode.setFocusable(props->accessible);
   } else if (props->rawProps.count("focusable") > 0) {
     if (!m_props || 
