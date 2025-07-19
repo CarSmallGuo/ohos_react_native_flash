@@ -1,6 +1,7 @@
 # Changelog
 
 ## Internal: v0.77.14
+- The subwindow affects the page rendering of the mainwindow,([796c5116](https://gitcode.com/openharmony-sig/ohos_react_native/commit/796c5116f4b7a55cc56f0037708ab14b15fe0d50))
 - feat: This is a template for creating the RNOH project.,([aec40537](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aec4053752af6ae4fca49a8346008646b4b712e5))
 - feat: Create a new RNOH project through the command npx @react-native-oh/react-native-harmony-cli init ProjectName,([2b8f185b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2b8f185b74a81adee3fc4b9761cd651ce69ebd87))
 - Add tester based on some PR,([9fc3f1bb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9fc3f1bb80ddaa4b1d5af91ab5544c835d8bcfd1))
