@@ -75,23 +75,17 @@ target_compile_options(glog_target PRIVATE
 )
 
 # BOOST
-set(boost_libs_dir "${third_party_dir}/boost/libs")
-file(GLOB boost_include_dirs "${boost_libs_dir}/*/include")
+set(boost_root_dir "${third_party_dir}/boost")
+set(boost_libs_dir "${boost_root_dir}/libs")
+set(boost_include_dirs  # 我裁剪的（名字最好改一下，因为不是全部include目录）
+    "${boost_libs_dir}/intrusive/include"
+    "${boost_libs_dir}/stacktrace/include"
+    "${boost_libs_dir}/locale/include"
+)
 set(BOOST_ENABLE_CMAKE On)
-add_subdirectory("${boost_libs_dir}/core")
-add_subdirectory("${boost_libs_dir}/config")
-add_subdirectory("${boost_libs_dir}/assert")
-add_subdirectory("${boost_libs_dir}/static_assert")
-add_subdirectory("${boost_libs_dir}/type_traits")
-add_subdirectory("${boost_libs_dir}/throw_exception")
-add_subdirectory("${boost_libs_dir}/move")
-add_subdirectory("${boost_libs_dir}/predef")
-add_subdirectory("${boost_libs_dir}/pool")
-add_subdirectory("${boost_libs_dir}/mp11")
-add_subdirectory("${boost_libs_dir}/smart_ptr")
-add_subdirectory("${boost_libs_dir}/winapi")
-add_subdirectory("${boost_libs_dir}/integer")
-add_subdirectory("${boost_libs_dir}/context")
+
+# 添加 boost 源码目录，EXCLUDE_FROM_ALL 是官方推荐的方式
+add_subdirectory("${boost_root_dir}" EXCLUDE_FROM_ALL)
 
 # LIBEVENT
 add_library(libevent)
@@ -132,6 +126,7 @@ target_sources(libevent PRIVATE
 set(folly_include_dir "${third_party_dir}/folly")
 set(folly_src_dir "${third_party_dir}/folly/folly")
 add_library(folly_target)
+target_link_libraries(folly_target PUBLIC Boost::algorithm)
 target_include_directories(folly_target PUBLIC
     "${folly_include_dir}"
     "${boost_include_dirs}"
@@ -179,6 +174,11 @@ target_link_libraries(folly_target PUBLIC
 
 # FOLLY FUTURES
 add_library(folly_futures)
+target_link_libraries(folly_futures PUBLIC
+    Boost::iterator
+    Boost::variant
+    Boost::context
+)
 target_include_directories(folly_futures PUBLIC
     "${folly_include_dir}"
     "${boost_include_dirs}"
@@ -286,7 +286,7 @@ target_sources(folly_futures PRIVATE
     "${folly_src_dir}/system/ThreadName.cpp"
     "${folly_src_dir}/tracing/AsyncStack.cpp"
 )
-target_link_libraries(folly_futures libevent)
+target_link_libraries(folly_futures PUBLIC libevent) # 我加了PUBLIC
 
 # -------- REACT COMMON --------
 set(REACT_COMMON_DIR "${RNOH_CPP_DIR}/third-party/rn/ReactCommon")

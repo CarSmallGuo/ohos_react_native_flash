@@ -17,7 +17,8 @@ add_compile_options(
 
 file(GLOB react_render_textlayourmanager_SRC CONFIGURE_DEPENDS
         *.cpp
-        platform/harmony/react/renderer/textlayoutmanager/*.cpp) # RNOH: patch
+        ) # 我改的
+#        platform/harmony/react/renderer/textlayoutmanager/*.cpp) # RNOH: patch
 
 add_library(react_render_textlayoutmanager
         SHARED
@@ -28,7 +29,8 @@ target_include_directories(react_render_textlayoutmanager
         PUBLIC
         ${REACT_COMMON_DIR}
         ${REACT_COMMON_DIR}/react/renderer/textlayoutmanager # RNOH: patch
-        ${CMAKE_CURRENT_SOURCE_DIR}/platform/harmony/ # RNOH: patch
+        ${CMAKE_CURRENT_SOURCE_DIR} #  我改的
+#        ${CMAKE_CURRENT_SOURCE_DIR}/platform/harmony/ # RNOH: patch  原来的
 )
 
 target_link_libraries(react_render_textlayoutmanager
