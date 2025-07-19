@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6.0.0.500
+- The subwindow affects the page rendering of the mainwindow,([c550cfd5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c550cfd5556efa5ed4bd8d932620559d65b7570b))
 - feat:  72 supports the command npx @react-native-oh/react-native-harmony-cli init.,([ab538e92](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ab538e9259c35c97afc10bfb4b098942e158b9fa))
 - feat: The project template of version 0.72.x,([33db41e7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/33db41e7b5d9879ac64888b111bf1228db0c8f41))
 - fix: the issue where scrolling the ScrollView triggers the outer TouchableOpacity's onPress event.,([a32720f0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a32720f07804c1c769f2cad8bf071535f1478fca))
