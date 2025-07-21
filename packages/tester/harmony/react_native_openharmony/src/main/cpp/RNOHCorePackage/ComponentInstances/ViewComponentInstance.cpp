@@ -58,8 +58,8 @@ void ViewComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
     restoreClippedSubviews();
   }
   if (props->accessible) {
-    // Refer to other plateform, accessible={true} property for a react-native View will
-    // be translated into native focusable={true}.
+    // Refer to other plateform, accessible={true} property for a react-native
+    // View will be translated into native focusable={true}.
     m_customNode.setFocusable(props->accessible);
   } else if (props->rawProps.count("focusable") > 0) {
     m_customNode.setFocusable(props->rawProps["focusable"].asBool());
