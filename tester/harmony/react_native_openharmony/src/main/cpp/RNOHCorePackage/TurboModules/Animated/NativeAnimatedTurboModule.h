@@ -12,6 +12,7 @@
 #include <native_display_soloist/native_display_soloist.h>
 #include <react/renderer/core/EventListener.h>
 #include <react/renderer/core/ReactPrimitives.h>
+#include <functional>
 #include <mutex>
 
 #include "AnimatedNodesManager.h"
@@ -25,14 +26,28 @@ namespace rnoh {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
+      public facebook::react::UIManagerCommitHook,
       public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
+
+  using EndCallback = AnimatedNodesManager::EndCallback;
 
   NativeAnimatedTurboModule(
       const ArkTSTurboModule::Context ctx,
       const std::string name);
   ~NativeAnimatedTurboModule() override;
+
+  void commitHookWasRegistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+  void commitHookWasUnregistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+
+  facebook::react::RootShadowNode::Unshared shadowTreeWillCommit(
+      facebook::react::ShadowTree const& shadowTree,
+      facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
+      facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
+      const noexcept override;
 
   void startOperationBatch();
 
@@ -66,7 +81,7 @@ class NativeAnimatedTurboModule
       facebook::react::Tag animationId,
       facebook::react::Tag nodeTag,
       folly::dynamic const& config,
-      std::function<void(bool)>&& endCallback);
+      EndCallback&& endCallback);
 
   void stopAnimation(facebook::react::Tag animationId);
 
@@ -122,7 +137,12 @@ class NativeAnimatedTurboModule
       std::string const& eventName,
       folly::dynamic payload);
 
- private:
+  std::weak_ptr<facebook::react::CallbackWrapper> createCallbackWrapper(
+      facebook::jsi::Function&& callback,
+      facebook::jsi::Runtime& runtime);
+
+  EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
+
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
   }
@@ -148,9 +168,10 @@ class NativeAnimatedTurboModule
   std::shared_ptr<VSyncListener> m_vsyncListener =
       std::make_shared<VSyncListener>();
   std::atomic<bool> m_isDisplaySoloistRegistered{false};
-  AnimatedNodesManager m_animatedNodesManager;
-  std::mutex m_nodesManagerLock;
+  mutable AnimatedNodesManager m_animatedNodesManager;
+  mutable std::mutex m_nodesManagerLock;
   bool m_initializedEventListener = false;
+  mutable std::vector<std::function<void(AnimatedNodesManager&)>> m_operations;
 };
 
 } // namespace rnoh
