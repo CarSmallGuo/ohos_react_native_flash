@@ -2,20 +2,71 @@
   "name": "@react-native-oh/react-native-harmony",
   "version": "0.77.13",
   "description": "",
-  "scripts": {
-    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build:har",
-    "build": "node ./scripts/build-har.js",
-    "build:hermes": "sh ./scripts/build-hermes.sh",
-    "build:har": "node ./scripts/build-har.js",
-    "verify": "npm run test",
-    "test": "jest"
-  },
-  "author": "",
   "license": "MIT",
-  "peerDependencies": {
-    "react-native": "0.77.1"
-  },
+  "author": "",
   "types": "types/index.harmony.d.ts",
+  "files": [
+    "./Libraries/**/*",
+    "./delegates/**/*",
+    "./src/**/*",
+    "./types/**/*",
+    "./*.js",
+    "./*.json",
+    "./LICENSE",
+    "./LICENSE-Meta",
+    "./NOTICE.md",
+    "./metro.config.d.ts",
+    "./react_native_openharmony.har"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build-har.js",
+    "build:har": "node ./scripts/build-har.js",
+    "build:hermes": "sh ./scripts/build-hermes.sh",
+    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build:har",
+    "test": "jest",
+    "verify": "npm run test"
+  },
+  "dependencies": {
+    "@jest/create-cache-key-function": "^29.6.3",
+    "@react-native/assets-registry": "0.77.1",
+    "@react-native/codegen": "0.77.1",
+    "@react-native/community-cli-plugin": "0.77.1",
+    "@react-native/gradle-plugin": "0.77.1",
+    "@react-native/js-polyfills": "0.77.1",
+    "@react-native/normalize-colors": "0.77.1",
+    "@react-native/virtualized-lists": "0.77.1",
+    "abort-controller": "^3.0.0",
+    "anser": "^1.4.9",
+    "ansi-regex": "^5.0.0",
+    "babel-jest": "^29.7.0",
+    "babel-plugin-syntax-hermes-parser": "0.25.1",
+    "base64-js": "^1.5.1",
+    "chalk": "^4.0.0",
+    "colors": "^1.4.0",
+    "commander": "^12.0.0",
+    "event-target-shim": "^5.0.1",
+    "flow-enums-runtime": "^0.0.6",
+    "fs-extra": "^11.1.1",
+    "glob": "^7.1.1",
+    "invariant": "^2.2.4",
+    "jest-environment-node": "^29.6.3",
+    "jsc-android": "^250231.0.0",
+    "memoize-one": "^5.0.0",
+    "metro-runtime": "^0.81.0",
+    "metro-source-map": "^0.81.0",
+    "nullthrows": "^1.1.1",
+    "pretty-format": "^29.7.0",
+    "promise": "^8.3.0",
+    "react-devtools-core": "^6.0.1",
+    "react-refresh": "^0.14.0",
+    "regenerator-runtime": "^0.13.2",
+    "scheduler": "0.24.0-canary-efb381bbf-20230505",
+    "semver": "^7.1.3",
+    "stacktrace-parser": "^0.1.10",
+    "whatwg-fetch": "^3.0.0",
+    "ws": "^6.2.3",
+    "yargs": "^17.6.2"
+  },
   "devDependencies": {
     "@react-native-community/cli-types": "^11.2.0",
     "@react-native/metro-config": "0.77.1",
@@ -34,31 +85,13 @@
     "ts-jest": "^29.1.2",
     "typescript": "^5.0.4"
   },
-  "files": [
-    "./Libraries/**/*",
-    "./delegates/**/*",
-    "./src/**/*",
-    "./types/**/*",
-    "./*.js",
-    "./*.json",
-    "./LICENSE",
-    "./LICENSE-Meta",
-    "./NOTICE.md",
-    "./metro.config.d.ts",
-    "./react_native_openharmony.har"
-  ],
-  "dependencies": {
-    "colors": "^1.4.0",
-    "fs-extra": "^11.1.1",
-    "invariant": "^2.2.4",
-    "metro-runtime": "0.80.12",
-    "metro-source-map": "0.80.12",
-    "pretty-format": "^29.7.0"
-  },
-  "harmony": {
-    "autolinking": null
+  "peerDependencies": {
+    "react-native": "0.77.1"
   },
   "engines": {
     "node": ">=18"
+  },
+  "harmony": {
+    "autolinking": null
   }
 }
