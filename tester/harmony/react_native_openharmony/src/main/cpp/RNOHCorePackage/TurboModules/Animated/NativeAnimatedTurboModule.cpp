@@ -115,26 +115,35 @@ jsi::Value startAnimatingNode(
     size_t count) {
   auto self = static_cast<NativeAnimatedTurboModule*>(&turboModule);
   auto animationId = args[0].getNumber();
+  auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
-  if (args[3].isUndefined()) {
+  // If the endCallback argument is not provided, Animated runs in
+  // single-operation mode, relying on RCTDeviceEventEmitter to handle events.
+  if (count < 4) {
     self->startAnimatingNode(
-        animationId,
-        args[1].getNumber(),
-        config,
-        [self, &rt, animationId](bool finished) {
+        animationId, tag, config, [self, &rt, animationId](bool finished) {
           self->emitAnimationEndedEvent(rt, animationId, finished);
         });
     return facebook::jsi::Value::undefined();
   }
-  auto callback = std::make_shared<jsi::Function>(
-      std::move(args[3].getObject(rt).getFunction(rt)));
-  auto endCallback = [&rt, callback = std::move(callback)](bool finished) {
-    auto result = jsi::Object(rt);
-    result.setProperty(rt, "finished", jsi::Value(finished));
-    callback->call(rt, {std::move(result)});
-  };
+  auto endCallbackWrapped = self->createCallbackWrapper(
+      std::move(args[3].getObject(rt).getFunction(rt)), rt);
   self->startAnimatingNode(
-      args[0].getNumber(), args[1].getNumber(), config, std::move(endCallback));
+      animationId,
+      tag,
+      config,
+      self->wrapEndCallbackWithJSInvoker(
+          [&rt,
+           endCallbackWrapped = std::move(endCallbackWrapped)](bool finished) {
+            auto endCallback = endCallbackWrapped.lock();
+            if (endCallback == nullptr) {
+              return;
+            }
+            auto result = jsi::Object(rt);
+            result.setProperty(rt, "finished", jsi::Value(finished));
+            endCallback->callback().call(rt, {std::move(result)});
+            endCallback->allowRelease();
+          }));
   return facebook::jsi::Value::undefined();
 }
 
@@ -348,14 +357,30 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::startListeningToAnimatedNodeValue}},
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
+  m_ctx.scheduler->getUIManager()->registerCommitHook(*this);
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   stopDisplaySoloist();
+  m_ctx.scheduler->getUIManager()->unregisterCommitHook(*this);
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
 }
+
+facebook::react::RootShadowNode::Unshared
+NativeAnimatedTurboModule::shadowTreeWillCommit(
+    facebook::react::ShadowTree const& shadowTree,
+    facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
+    facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
+    const noexcept {
+  auto lock = std::unique_lock(m_nodesManagerLock);
+  for (auto& operation : m_operations) {
+    operation(m_animatedNodesManager);
+  }
+  m_operations.clear();
+  return newRootShadowNode;
+};
 
 void NativeAnimatedTurboModule::startOperationBatch() {}
 
@@ -372,8 +397,17 @@ void NativeAnimatedTurboModule::updateAnimatedNodeConfig(
     react::Tag tag,
     const jsi::Value& config) {}
 
-double NativeAnimatedTurboModule::getValue(react::Tag tag) {
+void NativeAnimatedTurboModule::startAnimatingNode(
+    react::Tag animationId,
+    react::Tag nodeTag,
+    folly::dynamic const& config,
+    EndCallback&& endCallback) {
   auto lock = acquireLock();
+  m_animatedNodesManager.startAnimatingNode(
+      animationId, nodeTag, config, std::move(endCallback));
+}
+
+double NativeAnimatedTurboModule::getValue(react::Tag tag) {
   auto output = m_animatedNodesManager.getNodeOutput(tag);
   RNOH_ASSERT(output.isDouble());
   return output.asDouble();
@@ -382,7 +416,6 @@ double NativeAnimatedTurboModule::getValue(react::Tag tag) {
 void NativeAnimatedTurboModule::startListeningToAnimatedNodeValue(
     jsi::Runtime& rt,
     react::Tag tag) {
-  auto lock = acquireLock();
   m_animatedNodesManager.startListeningToAnimatedNodeValue(
       tag, [this, tag, &rt](double value) {
         this->emitDeviceEvent(
@@ -417,23 +450,23 @@ void NativeAnimatedTurboModule::disconnectAnimatedNodes(
   m_animatedNodesManager.disconnectNodes(parentNodeTag, childNodeTag);
 }
 
-void NativeAnimatedTurboModule::startAnimatingNode(
-    react::Tag animationId,
-    react::Tag nodeTag,
-    folly::dynamic const& config,
-    std::function<void(bool)>&& endCallback) {
-  auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback =
-                               std::move(endCallback)](bool finished) mutable {
-    // callbacks passed from JS need to be called through the jsInvoker
-    // to ensure proper handling by React
+std::weak_ptr<facebook::react::CallbackWrapper>
+NativeAnimatedTurboModule::createCallbackWrapper(
+    facebook::jsi::Function&& callback,
+    facebook::jsi::Runtime& runtime) {
+  return react::CallbackWrapper::createWeak(
+      std::move(callback), runtime, this->jsInvoker_);
+}
+
+NativeAnimatedTurboModule::EndCallback
+NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
+    EndCallback&& endCallback) {
+  return [jsInvoker = this->jsInvoker_,
+          endCallback = std::move(endCallback)](bool finished) mutable {
     jsInvoker->invokeAsync([finished, endCallback = std::move(endCallback)] {
       endCallback(finished);
     });
   };
-  auto lock = acquireLock();
-  m_animatedNodesManager.startAnimatingNode(
-      animationId, nodeTag, config, std::move(jsThreadCallback));
 }
 
 void NativeAnimatedTurboModule::stopAnimation(react::Tag animationId) {
@@ -492,8 +525,11 @@ void NativeAnimatedTurboModule::addAnimatedEventToView(
     folly::dynamic const& eventMapping) {
   auto lock = acquireLock();
   initializeEventListener();
-  m_animatedNodesManager.addAnimatedEventToView(
-      viewTag, eventName, eventMapping);
+  m_operations.push_back(
+      [viewTag, eventName, eventMapping](auto& animatedNodesManager) {
+        animatedNodesManager.addAnimatedEventToView(
+            viewTag, eventName, eventMapping);
+      });
 }
 
 void NativeAnimatedTurboModule::removeAnimatedEventFromView(
@@ -501,8 +537,11 @@ void NativeAnimatedTurboModule::removeAnimatedEventFromView(
     std::string const& eventName,
     facebook::react::Tag animatedValueTag) {
   auto lock = acquireLock();
-  m_animatedNodesManager.removeAnimatedEventFromView(
-      viewTag, eventName, animatedValueTag);
+  m_operations.push_back(
+      [viewTag, eventName, animatedValueTag](auto& animatedNodesManager) {
+        animatedNodesManager.removeAnimatedEventFromView(
+            viewTag, eventName, animatedValueTag);
+      });
 }
 
 void NativeAnimatedTurboModule::addListener(const std::string& eventName) {}
@@ -511,21 +550,31 @@ void NativeAnimatedTurboModule::removeListeners(double count) {}
 
 void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
   ArkJS arkJs(m_ctx.env);
-  auto lock = this->acquireLock();
   try {
-    auto tagsToUpdate = this->m_animatedNodesManager.runUpdates(frameTimeNanos);
-
     if (m_ctx.taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      auto lock = this->acquireLock();
+      auto tagsToUpdate =
+          this->m_animatedNodesManager.runUpdates(frameTimeNanos);
       this->setNativeProps(tagsToUpdate);
       return;
     }
     m_ctx.taskExecutor->runTask(
         TaskThread::MAIN,
-        [weakSelf = weak_from_this(), tagsToUpdate = std::move(tagsToUpdate)] {
+        [weakSelf = weak_from_this(),
+         frameTimeNanos,
+         taskScheduleTime = std::chrono::high_resolution_clock::now()] {
+          auto now = std::chrono::high_resolution_clock::now();
+          auto executionLagInNanos =
+              std::chrono::duration_cast<std::chrono::nanoseconds>(
+                  now - taskScheduleTime)
+                  .count();
           auto self = weakSelf.lock();
           if (!self) {
             return;
           }
+          auto lock = self->acquireLock();
+          auto tagsToUpdate = self->m_animatedNodesManager.runUpdates(
+              frameTimeNanos + executionLagInNanos);
           self->setNativeProps(tagsToUpdate);
         });
   } catch (std::exception& e) {
