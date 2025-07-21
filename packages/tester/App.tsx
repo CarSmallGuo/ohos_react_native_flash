@@ -13,6 +13,7 @@ import {PortalHost, PortalProvider} from '@gorhom/portal';
 import * as testSuiteByName from './tests';
 import {Tester} from '@rnoh/testerino';
 import {Environment} from './contexts';
+import BinaryTextTree from './benchmarks/BinaryTextTree';
 
 const {TesterExample, SequentialTester, ...remainingExampleByName} =
   exampleByName;
@@ -122,6 +123,9 @@ function App() {
                     />
                   )}
                 />
+              </Page>
+              <Page name="BENCHMARK: DEEP TEXT TREE">
+                <BinaryTextTree/>
               </Page>
               {Object.entries(remainingExampleByName).map(
                 ([exampleName, Example]) => {
