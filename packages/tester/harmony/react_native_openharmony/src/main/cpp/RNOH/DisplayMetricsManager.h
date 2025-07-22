@@ -6,18 +6,30 @@
  */
 
 #pragma once
+#include <folly/dynamic.h>
 #include <memory>
 #include <mutex>
 
 namespace rnoh {
 struct PhysicalPixels {
-  float width;
-  float height;
-  float scale;
-  float fontScale;
-  float densityDpi;
-  float xDpi;
-  float yDpi;
+  double width;
+  double height;
+  double scale;
+  double fontScale;
+  double densityDpi;
+  double xDpi;
+  double yDpi;
+
+  static PhysicalPixels fromDynamic(const folly::dynamic& payload) {
+    return {
+        .width = payload["width"].isDouble() ? payload["width"].asDouble() : 0.0f,
+        .height = payload["height"].isDouble() ? payload["height"].asDouble() : 0.0f,
+        .scale = payload["scale"].isDouble() ? payload["scale"].asDouble() : 1.0f,
+        .fontScale = payload["fontScale"].isDouble() ? payload["fontScale"].asDouble() : 1.0f,
+        .densityDpi = payload["densityDpi"].isDouble() ? payload["densityDpi"].asDouble() : 480.0f,
+        .xDpi = payload["xDpi"].isDouble() ? payload["xDpi"].asDouble() : 440.0f,
+        .yDpi = payload["yDpi"].isDouble() ? payload["yDpi"].asDouble() : 440.0f};
+  }
 };
 
 struct DisplayMetrics {
