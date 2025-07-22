@@ -134,6 +134,7 @@ class NativeAnimatedTurboModule
       std::string const& eventName,
       folly::dynamic payload);
 
+private:
   std::weak_ptr<facebook::react::CallbackWrapper> createCallbackWrapper(
       facebook::jsi::Function&& callback,
       facebook::jsi::Runtime& runtime);
