@@ -126,9 +126,12 @@ void SchedulerDelegate::performTransaction(
   mountingCoordinator->getTelemetryController().pullTransaction(
       [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
       [this](auto const& transaction, auto const& surfaceTelemetry) {
-        performOnMainThread(
-            [transaction](MountingManager::Shared const& mountingManager) {
-              mountingManager->doMount(transaction.getMutations());
+        m_taskExecutor->runTask(
+            TaskThread::MAIN,
+            [weakMountingManager = m_mountingManager, transaction] {
+              if (auto mountingManager = weakMountingManager.lock()) {
+                mountingManager->doMount(transaction.getMutations());
+              }
             });
       },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
@@ -163,22 +166,32 @@ void SchedulerDelegate::performTransaction(
                     std::min(sliceableMutationsSize, i + maxSliceSize));
           }
           for (const auto& mutations : slicesOfMutations) {
-            performOnMainThread(
-                [mutations, this, taskTrace](
-                    MountingManager::Shared const& mountingManager) {
-                  facebook::react::SystraceSection s(taskTrace.c_str());
-                  mountingManager->didMount(mutations);
-                  this->reportMount(mutations);
+            m_taskExecutor->runTask(
+                TaskThread::MAIN,
+                [weakMountingManager = m_mountingManager,
+                 mutations,
+                 this,
+                 taskTrace] {
+                  if (auto mountingManager = weakMountingManager.lock()) {
+                    facebook::react::SystraceSection s(taskTrace.c_str());
+                    mountingManager->didMount(mutations);
+                    this->reportMount(mutations);
+                  }
                 });
           }
         }
-        performOnMainThread(
-            [otherMutations, this, taskTrace](
-                MountingManager::Shared const& mountingManager) {
-              facebook::react::SystraceSection s(taskTrace.c_str());
-              mountingManager->didMount(otherMutations);
-              this->reportMount(otherMutations);
-              mountingManager->clearPreallocatedViews();
+        m_taskExecutor->runTask(
+            TaskThread::MAIN,
+            [weakMountingManager = m_mountingManager,
+             otherMutations,
+             this,
+             taskTrace] {
+              if (auto mountingManager = weakMountingManager.lock()) {
+                facebook::react::SystraceSection s(taskTrace.c_str());
+                mountingManager->didMount(otherMutations);
+                this->reportMount(otherMutations);
+                mountingManager->clearPreallocatedViews();
+              }
             });
         logTransactionTelemetryMarkers(transaction);
         facebook::react::SystraceSection s(
@@ -193,6 +206,9 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
   if (m_transactionState->transactionInFlight) {
     m_transactionState->followUpTransactionRequired = true;
+    if (auto storageProvider = m_weakStorageProvider.lock()) {
+      storageProvider->clear();
+    }
     return;
   }
 
@@ -202,6 +218,9 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     performTransaction(mountingCoordinator);
     m_transactionState->transactionInFlight = false;
   } while (m_transactionState->followUpTransactionRequired);
+  if (auto storageProvider = m_weakStorageProvider.lock()) {
+    storageProvider->clear();
+  }
 }
 
 void SchedulerDelegate::setScheduler(

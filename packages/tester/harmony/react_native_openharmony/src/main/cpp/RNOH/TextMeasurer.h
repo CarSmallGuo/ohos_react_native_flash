@@ -6,15 +6,11 @@
  */
 
 #pragma once
-#include <react/renderer/graphics/Size.h>
+
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
-#include <codecvt>
-#include <mutex>
-#include <string>
-#include "ArkUITypography.h"
 #include "FontRegistry.h"
-#include "Graphics.h"
-#include "RNOH/FeatureFlagRegistry.h"
+#include "TextStorage.h"
+#include "TextStorageProvider.h"
 
 namespace rnoh {
 
@@ -24,13 +20,28 @@ namespace rnoh {
 constexpr auto textStorageThreadSafeCacheSizeCap = size_t{2048};
 
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
- public:
+ private:
   class CacheKey final {
    public:
-    facebook::react::AttributedString attributedString{};
-    facebook::react::ParagraphAttributes paragraphAttributes{};
+    facebook::react::AttributedString attributedString;
+    facebook::react::ParagraphAttributes paragraphAttributes;
     facebook::react::TextLayoutContext layoutContext;
-    px ceiledWidth;
+    int ceiledPixelWidth;
+
+    static CacheKey create(
+        const facebook::react::AttributedString& attributedString,
+        const facebook::react::ParagraphAttributes& paragraphAttributes,
+        const facebook::react::TextLayoutContext& layoutContext,
+        const facebook::react::LayoutConstraints& layoutConstraints,
+        const facebook::react::Size& measurementSize) {
+      return {
+          attributedString,
+          paragraphAttributes,
+          layoutContext,
+          static_cast<int>(ceil(
+              layoutConstraints.clamp(measurementSize).width *
+              layoutContext.pointScaleFactor))};
+    }
 
     bool operator==(const CacheKey& other) const {
       auto& fragments = attributedString.getFragments();
@@ -58,7 +69,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       return paragraphAttributes == other.paragraphAttributes &&
           layoutContext.pointScaleFactor ==
           other.layoutContext.pointScaleFactor &&
-          ceiledWidth == other.ceiledWidth;
+          ceiledPixelWidth == other.ceiledPixelWidth;
     }
     struct Hasher {
       size_t operator()(const CacheKey& key) const {
@@ -73,52 +84,18 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
             seed,
             key.paragraphAttributes,
             key.layoutContext.pointScaleFactor,
-            key.ceiledWidth);
+            key.ceiledPixelWidth);
         return seed;
       }
     };
   };
-  /**
-   * @threadSafe
-   */
-  class TextStorage {
-    using AttributedString = facebook::react::AttributedString;
-    using ParagraphAttributes = facebook::react::ParagraphAttributes;
-    using LayoutConstraints = facebook::react::LayoutConstraints;
-    using LayoutContext = facebook::react::TextLayoutContext;
 
-   public:
-    using Shared = std::shared_ptr<TextStorage>;
-
-    StyledStringWrapper styledString;
-    ArkUITypography arkUITypography;
-    AttributedString attributedString;
-    ParagraphAttributes paragraphAttributes;
-    LayoutContext layoutContext;
-    LayoutConstraints layoutConstraints;
-
-    TextStorage(
-        StyledStringWrapper& styledString,
-        ArkUITypography arkUITypography,
-        const AttributedString& attributedString,
-        const ParagraphAttributes& paragraphAttributes,
-        const LayoutContext& layoutContext,
-        const LayoutConstraints& layoutConstraints)
-        : styledString(styledString),
-          arkUITypography(arkUITypography),
-          attributedString(attributedString),
-          paragraphAttributes(paragraphAttributes),
-          layoutContext(layoutContext),
-          layoutConstraints(layoutConstraints) {}
-  };
-
+ public:
+  using Weak = std::weak_ptr<TextMeasurer>;
   TextMeasurer(
-      FeatureFlagRegistry::Shared featureFlagManager,
       FontRegistry::Shared fontRegistry,
-      int id)
-      : m_featureFlagRegistry(featureFlagManager),
-        m_fontRegistry(std::move(fontRegistry)),
-        m_rnInstanceId(id) {}
+      TextStorageProvider::Shared storageProvider)
+      : m_fontRegistry(fontRegistry), m_storageProvider(storageProvider) {}
 
   ~TextMeasurer() {
     DLOG(INFO) << "~TextMeasurer";
@@ -135,50 +112,33 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::Size& size) override;
 
-  TextStorage::Shared createTextStorage(
-      facebook::react::AttributedString attributedString,
-      facebook::react::ParagraphAttributes paragraphAttributes,
-      facebook::react::TextLayoutContext layoutContext,
-      facebook::react::LayoutConstraints layoutConstraints) const;
+  TextStorageProvider::Shared getProvider() {
+    return m_storageProvider;
+  }
 
-  void setTextMeasureParams(float m_fontScale, float m_scale);
-
+ private:
   /**
    * @threadSafe
    */
   TextStorage::Shared getTextStorage(const CacheKey& key);
 
- private:
-  TextStorage::Shared findFitFontSize(
-      int maxFontSize,
-      facebook::react::AttributedString const& attributedString,
-      facebook::react::ParagraphAttributes const& paragraphAttributes,
-      facebook::react::TextLayoutContext const& layoutContext,
-      facebook::react::LayoutConstraints const& layoutConstraints) const;
-
-  StyledStringWrapper createStyledString(
-      facebook::react::AttributedString const& attributedString,
-      facebook::react::ParagraphAttributes const& paragraphAttributes) const;
-
-  facebook::react::LinesMeasurements getLinesMeasurements(
-      ArkUITypography& typography,
-      std::u16string& u16Text,
-      bool hasAttachmentCharacter);
-
   /**
    * @threadSafe
    */
-  void setTextStorage(const TextStorage::Shared textStorage);
+  void setTextStorage(
+      const facebook::react::AttributedString& attributedString,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::TextLayoutContext& layoutContext,
+      const facebook::react::LayoutConstraints& layoutConstraints,
+      const TextStorage::Shared textStorage);
 
-  FeatureFlagRegistry::Shared m_featureFlagRegistry;
+  TextStorageProvider::Shared m_storageProvider;
   FontRegistry::Shared m_fontRegistry;
   mutable folly::
       EvictingCacheMap<CacheKey, TextStorage::Shared, CacheKey::Hasher>
           m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
   std::mutex m_mutex;
-
-  float m_fontScale = 1.0f;
-  float m_scale = 1.0f;
-  int m_rnInstanceId = 0;
+  friend class TextComponentInstance;
 };
+
 } // namespace rnoh
