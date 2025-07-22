@@ -10,8 +10,7 @@
 
 namespace rnoh {
 ViewComponentInstance::ViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)),
-      m_customNode(context.arkUINodeContext) {
+    : CppComponentInstance(std::move(context)), m_customNode(m_arkUINodeCtx) {
   m_customNode.setCustomNodeDelegate(this);
 }
 
@@ -58,9 +57,7 @@ void ViewComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   if (!props->removeClippedSubviews && !m_childrenClippedState.empty()) {
     restoreClippedSubviews();
   }
-  if (props->accessible) {
-    m_customNode.setFocusable(props->accessible);
-  } else if (props->rawProps.count("focusable") > 0) {
+  if (props->rawProps.count("focusable") > 0) {
     m_customNode.setFocusable(props->rawProps["focusable"].asBool());
   }
 }
