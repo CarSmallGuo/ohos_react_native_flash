@@ -102,7 +102,7 @@ std::optional<facebook::react::Touch> convertTouchPointToReactTouch(
   return touch;
 }
 
-bool isAncestorHandlingTouches(
+bool isParentHandlingTouches(
     TouchTarget::Shared touchTarget,
     TouchTarget::Shared const& rootTarget) {
   auto tmpTouchTarget = touchTarget;
@@ -159,7 +159,7 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
       if (touchTarget == nullptr) {
         continue;
       }
-      if (isAncestorHandlingTouches(touchTarget, rootTarget)) {
+      if (isParentHandlingTouches(touchTarget, rootTarget)) {
         continue;
       }
       registerTargetForTouch(activeTouch, touchTarget);
@@ -170,20 +170,14 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
       if (touchTarget == nullptr) {
         continue;
       }
-      if (isAncestorHandlingTouches(touchTarget, rootTarget)) {
-        auto ancestorJSResponderTouchTarget =
-            touchTarget->getTouchTargetParent();
-        while (ancestorJSResponderTouchTarget != rootTarget &&
-               !ancestorJSResponderTouchTarget->isJSResponder()) {
-          ancestorJSResponderTouchTarget =
-              ancestorJSResponderTouchTarget->getTouchTargetParent();
-        }
+      if (isParentHandlingTouches(touchTarget, rootTarget)) {
         cancelPreviousTouchEvent(timestampSeconds, touchTarget);
-        if (ancestorJSResponderTouchTarget != rootTarget) {
+        auto parentTouchTarget = touchTarget->getTouchTargetParent();
+        if (parentTouchTarget && parentTouchTarget != rootTarget) {
           m_touchTargetByTouchId.insert_or_assign(
-              activeTouch.id, ancestorJSResponderTouchTarget);
+              activeTouch.id, parentTouchTarget);
           DLOG(INFO) << "TOUCH::DOWN";
-          ancestorJSResponderTouchTarget->getTouchEventEmitter()->onTouchStart(
+          parentTouchTarget->getTouchEventEmitter()->onTouchStart(
               m_previousEvent);
         } else {
           m_touchTargetByTouchId.erase(activeTouch.id);

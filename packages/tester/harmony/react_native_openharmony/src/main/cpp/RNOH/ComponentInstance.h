@@ -48,15 +48,6 @@ class ComponentInstance
  private:
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
-  bool m_isJSResponder = false;
-
-  /**
-   * @brief Mark whether the current component is a JS responder.
-   * @param isJSResponder
-   */
-  void setIsJSResponder(bool isJSResponder) {
-    m_isJSResponder = isJSResponder;
-  };
 
  protected:
   /**
@@ -185,7 +176,7 @@ class ComponentInstance
     /**
      * @brief the UIContext Of ArkUI.
      */
-    ArkUINode::Context arkUINodeContext;
+    ArkUINode::Context::Shared arkUINodeContext;
   };
 
   /**
@@ -451,17 +442,6 @@ class ComponentInstance
   }
 
   /**
-   * @brief The JSResponder is the view currently recognized by the JavaScript
-   * context as the "responder". It is part of the responder system and
-   * represents the view that exclusively handles touch interactions,
-   * responsible for receiving and processing user touch events.
-   * @return bool
-   */
-  bool isJSResponder() const override {
-    return m_isJSResponder;
-  };
-
-  /**
    * @brief Get the TouchTarget Tag
    * @return Tag
    */
@@ -584,6 +564,11 @@ class ComponentInstance
    * Stores the Dependencies data of the component.
    */
   Dependencies::Shared m_deps;
+  /**
+   * @actor RNOH_LIBRARY
+   * the UIContext Of ArkUI.
+   */
+  ArkUINode::Context::Shared m_arkUINodeCtx;
   /**
    * @internal
    * @deprecated Do not use it. It's an internal property. This property was
