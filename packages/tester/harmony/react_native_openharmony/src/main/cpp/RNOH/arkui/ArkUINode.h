@@ -74,12 +74,11 @@ class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
 
  public:
-  /**
-   * @brief Context class that encapsulates NodeApi and related functionality
-   * Used by non-singleton NativeNodeApi to provide context-aware operations
-   */
   struct Context {
-    NodeApi nodeApi;
+    Context() = default;
+    explicit Context(ArkUI_ContextHandle uiContext) : uiContext(uiContext) {}
+    using Shared = std::shared_ptr<Context>;
+    ArkUI_ContextHandle uiContext = nullptr;
   };
 
  protected:
@@ -117,10 +116,10 @@ class ArkUINode {
   /**
    * @brief Constructs an ArkUINode with Context and node type
    * Creates NodeApi and then creates the node handle internally
-   * @param context Context containing UI context and dependencies
+   * @param context Shared pointer to Context containing UI context and dependencies
    * @param nodeType Type of ArkUI node to create
    */
-  ArkUINode(Context context, ArkUI_NodeType nodeType);
+  ArkUINode(const Context::Shared& context, ArkUI_NodeType nodeType);
 
   /**
    * @brief Sets the delegate for handling node events and actions
@@ -622,7 +621,9 @@ class ArkUINode {
   }
 
   ArkUI_NodeHandle m_nodeHandle;
-  Context m_context;
+
+ protected:
+  NodeApi m_nodeApi;
 
  private:
   int32_t m_measuredWidth = 0;
