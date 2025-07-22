@@ -180,19 +180,7 @@ importers:
 
   packages/react-native-harmony:
     dependencies:
-      '@jest/create-cache-key-function':
-        specifier: ^29.6.3
-        version: 29.7.0
       '@react-native/assets-registry':
-        specifier: 0.77.1
-        version: 0.77.1
-      '@react-native/codegen':
-        specifier: 0.77.1
-        version: 0.77.1(@babel/preset-env@7.26.7(@babel/core@7.26.7))
-      '@react-native/community-cli-plugin':
-        specifier: 0.77.1
-        version: 0.77.1(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)
-      '@react-native/gradle-plugin':
         specifier: 0.77.1
         version: 0.77.1
       '@react-native/js-polyfills':
@@ -213,52 +201,25 @@ importers:
       ansi-regex:
         specifier: ^5.0.0
         version: 5.0.1
-      babel-jest:
-        specifier: ^29.7.0
-        version: 29.7.0(@babel/core@7.26.7)
-      babel-plugin-syntax-hermes-parser:
-        specifier: 0.25.1
-        version: 0.25.1
       base64-js:
         specifier: ^1.5.1
         version: 1.5.1
-      chalk:
-        specifier: ^4.0.0
-        version: 4.1.2
       colors:
         specifier: ^1.4.0
         version: 1.4.0
-      commander:
-        specifier: ^12.0.0
-        version: 12.1.0
       event-target-shim:
         specifier: ^5.0.1
         version: 5.0.1
-      flow-enums-runtime:
-        specifier: ^0.0.6
-        version: 0.0.6
-      fs-extra:
-        specifier: ^11.1.1
-        version: 11.3.0
       glob:
         specifier: ^7.1.1
         version: 7.2.3
       invariant:
         specifier: ^2.2.4
         version: 2.2.4
-      jest-environment-node:
-        specifier: ^29.6.3
-        version: 29.7.0
-      jsc-android:
-        specifier: ^250231.0.0
-        version: 250231.0.0
       memoize-one:
         specifier: ^5.0.0
         version: 5.2.1
       metro-runtime:
-        specifier: ^0.81.0
-        version: 0.81.1
-      metro-source-map:
         specifier: ^0.81.0
         version: 0.81.1
       nullthrows:
@@ -285,21 +246,12 @@ importers:
       scheduler:
         specifier: 0.24.0-canary-efb381bbf-20230505
         version: 0.24.0-canary-efb381bbf-20230505
-      semver:
-        specifier: ^7.1.3
-        version: 7.7.1
       stacktrace-parser:
         specifier: ^0.1.10
         version: 0.1.10
       whatwg-fetch:
         specifier: ^3.0.0
         version: 3.6.20
-      ws:
-        specifier: ^6.2.3
-        version: 6.2.3
-      yargs:
-        specifier: ^17.6.2
-        version: 17.7.2
     devDependencies:
       '@react-native-community/cli-types':
         specifier: ^11.2.0
@@ -310,9 +262,6 @@ importers:
       '@react-native/typescript-config':
         specifier: 0.77.1
         version: 0.77.1
-      '@types/fs-extra':
-        specifier: ^11.0.1
-        version: 11.0.4
       '@types/invariant':
         specifier: ^2.2.37
         version: 2.2.37
@@ -331,9 +280,6 @@ importers:
       jest:
         specifier: ^29.5.0
         version: 29.7.0(@types/node@22.13.1)(ts-node@10.9.2(@swc/core@1.11.10)(@types/node@22.13.1)(typescript@5.5.4))
-      json5:
-        specifier: ^2.2.3
-        version: 2.2.3
       metro:
         specifier: ^0.81.0
         version: 0.81.1
@@ -7372,6 +7318,7 @@ packages:
 
   react-native-randombytes@3.6.1:
     resolution: {integrity: sha512-qxkwMbOZ0Hff1V7VqpaWrR6ItkA+oF6bnI79Qp9F3Tk8WBsdKDi6m1mi3dEdFWePoRLrhJ2L03rU0yabst1tVw==}
+    deprecated: use react-native-get-random-values instead
 
   react-native-reanimated@3.17.5:
     resolution: {integrity: sha512-SxBK7wQfJ4UoWoJqQnmIC7ZjuNgVb9rcY5Xc67upXAFKftWg0rnkknTw6vgwnjRcvYThrjzUVti66XoZdDJGtw==}
