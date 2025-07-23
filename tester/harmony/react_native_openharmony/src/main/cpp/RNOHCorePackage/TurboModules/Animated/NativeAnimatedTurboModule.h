@@ -20,6 +20,28 @@
 
 namespace rnoh {
 
+class BatchedOperations {
+ public:
+  using Operation = std::function<void(AnimatedNodesManager&)>;
+
+  void addOperation(Operation operation) {
+    auto lock = std::unique_lock(m_operationLock);
+    m_operations.push_back(std::move(operation));
+  }
+
+  void flushOperations(AnimatedNodesManager& animatedNodesManager) {
+    auto lock = std::unique_lock(m_operationLock);
+    for (auto& operation : m_operations) {
+      operation(animatedNodesManager);
+    }
+    m_operations.clear();
+  }
+
+ private:
+  std::vector<Operation> m_operations;
+  std::mutex m_operationLock;
+};
+
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
@@ -27,7 +49,6 @@ class NativeAnimatedTurboModule
       public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
-
   using EndCallback = AnimatedNodesManager::EndCallback;
 
   NativeAnimatedTurboModule(
@@ -58,7 +79,10 @@ class NativeAnimatedTurboModule
       facebook::react::Tag tag,
       facebook::jsi::Value const& config);
 
-  double getValue(facebook::react::Tag tag);
+  void getValue(
+      facebook::jsi::Runtime& rt,
+      facebook::react::Tag tag,
+      std::weak_ptr<facebook::react::CallbackWrapper> saveCallback);
 
   void startListeningToAnimatedNodeValue(
       facebook::jsi::Runtime& rt,
@@ -140,7 +164,7 @@ class NativeAnimatedTurboModule
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
 
- private: 
+ private:
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
   }
@@ -165,7 +189,7 @@ class NativeAnimatedTurboModule
   mutable AnimatedNodesManager m_animatedNodesManager;
   mutable std::mutex m_nodesManagerLock;
   bool m_initializedEventListener = false;
-  mutable std::vector<std::function<void(AnimatedNodesManager&)>> m_operations;
+  mutable BatchedOperations m_operations;
 };
 
 } // namespace rnoh
