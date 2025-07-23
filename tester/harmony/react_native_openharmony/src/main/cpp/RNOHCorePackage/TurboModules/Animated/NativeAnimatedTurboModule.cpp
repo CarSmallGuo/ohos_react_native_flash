@@ -119,7 +119,8 @@ jsi::Value startAnimatingNode(
   auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
   // If the endCallback argument is not provided, Animated runs in
-  // single-operation mode, relying on RCTDeviceEventEmitter to handle events.
+  // single-operation mode, relying on RCTDeviceEventEmitter to handle events,
+  // but this is not supported on Harmony.
   if (count < 4) {
     self->startAnimatingNode(
         animationId, tag, config, [self, &rt, animationId](bool finished) {
@@ -359,6 +360,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
   m_ctx.scheduler->getUIManager()->registerCommitHook(*this);
+  auto rnInstant = ctx.instance.lock();
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
