@@ -233,5 +233,6 @@ export struct RNApp {
     .expandSafeArea([SafeAreaType.KEYBOARD])
     .width("100%")
     .height("100%")
+    .alignContent(Alignment.TopStart)
   }
 }
