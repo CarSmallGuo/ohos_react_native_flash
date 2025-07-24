@@ -376,27 +376,23 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::startListeningToAnimatedNodeValue}},
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
-  m_ctx.scheduler->getUIManager()->registerCommitHook(*this);
+
+  if (auto rnInstance = m_ctx.instance.lock()) {
+      rnInstance->addMountingComponentsListener(*this);  
+  }
+
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   stopDisplaySoloist();
-  m_ctx.scheduler->getUIManager()->unregisterCommitHook(*this);
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
+    
+  if (auto rnInstance = m_ctx.instance.lock()) {
+      rnInstance->removeMountingComponentsListener(*this);
+  }
 }
-
-facebook::react::RootShadowNode::Unshared
-NativeAnimatedTurboModule::shadowTreeWillCommit(
-    facebook::react::ShadowTree const& shadowTree,
-    facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
-    facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
-    const noexcept {
-  auto lock = std::unique_lock(m_nodesManagerLock);
-  m_operations.flushOperations(m_animatedNodesManager);
-  return newRootShadowNode;
-};
 
 void NativeAnimatedTurboModule::startOperationBatch() {}
 
@@ -726,4 +722,10 @@ void NativeAnimatedTurboModule::handleComponentEvent(
       m_animatedNodesManager.handleEvent(tag, eventName, payload);
   setNativeProps(propUpdates);
 }
+
+void NativeAnimatedTurboModule::onWillMountComponents() {
+  auto lock = acquireLock();
+  m_operations.flushOperations(m_animatedNodesManager);
+}
+
 } // namespace rnoh
