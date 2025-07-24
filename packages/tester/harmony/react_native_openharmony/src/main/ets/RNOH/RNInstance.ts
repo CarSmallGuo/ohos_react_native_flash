@@ -15,7 +15,7 @@ import { TurboModuleProvider } from './TurboModuleProvider'
 import { EventEmitter, EventEmitterOptions } from './EventEmitter'
 import type { RNOHLogger } from './RNOHLogger'
 import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
-import type { UITurboModuleContext } from './RNOHContext'
+import type { RNOHCoreContext, UITurboModuleContext } from './RNOHContext'
 import type { JSBundleProvider } from './JSBundleProvider'
 import { JSBundleProviderError } from './JSBundleProvider'
 import type { Tag } from './DescriptorBase'
@@ -355,6 +355,17 @@ export interface RNInstance {
     rootTouchTargetTag: number,
     touchEvent: TouchEvent,
   );
+
+  /**
+   * Sets the RNwindow for this RNInstance.
+   * @param rnOHWindow - The window to be set as the RNOH window.
+   */
+  setRNOHWindow(rnOHWindow: window.Window);
+
+  /**
+   * @returns The RNwindow associated with this RNInstance.
+  */
+  getRNOHWindow(): Promise<window.Window>;
 }
 
 /**
@@ -509,6 +520,7 @@ export class RNInstanceImpl implements RNInstance {
   private packages: RNPackage[] = [];
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
+  private rnOHWindow: window.Window;
 
 
   constructor(
@@ -539,6 +551,8 @@ export class RNInstanceImpl implements RNInstance {
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.rnOHWindow =
+      AppStorage.get<RNOHCoreContext>('RNOHCoreContext').uiAbilityContext.windowStage.getMainWindowSync();
     this.onCreate();
   }
 
@@ -1204,5 +1218,18 @@ export class RNInstanceImpl implements RNInstance {
           payload.timestamp
         )
     )
+  }
+
+  public setRNOHWindow(rnOHWindow: window.Window): void {
+    if (rnOHWindow) {
+      this.rnOHWindow = rnOHWindow;
+    }
+  }
+
+  public async getRNOHWindow(): Promise<window.Window> {
+    if (this.rnOHWindow) {
+      return this.rnOHWindow;
+    }
+    return await window.getLastWindow(AppStorage.get<RNOHCoreContext>('RNOHCoreContext').uiAbilityContext);
   }
 }
