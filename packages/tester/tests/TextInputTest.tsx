@@ -1668,7 +1668,7 @@ const TextInputInputModeTest = () => {
 const TextInputBankCardNumber = () => {
   const [value, setValue] = useState('');
 
-  const onChangeText = (text) => {
+  const handleChangeText = (text) => {
     let ruleArr = [3, 7]
     let newText = ""
     let ruleIndex = 0
@@ -1693,9 +1693,7 @@ const TextInputBankCardNumber = () => {
       <TextInput
         maxLength={21}
         style={styles.textInput}
-        onChangeText={(text) => {
-          onChangeText(text)
-        }}
+        onChangeText={handleChangeText}
         value={value}
       />
     </View>
