@@ -108,6 +108,7 @@ struct ContentAdaptiveSurface {
   private cleanUpCallbacks: (() => void)[] = [];
   private touchDispatcher!: TouchDispatcher;
   private shouldStopSurface: boolean = false;
+  private isRTL: boolean = false;
   private initialProps!: SurfaceProps;
   private logger!: RNOHLogger
   private rootViewNodeContent: NodeContent = new NodeContent();
@@ -192,7 +193,7 @@ struct ContentAdaptiveSurface {
   }
 
   updateSurfaceConstraints(constraints: Constraints): Size {
-    const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
+    this.isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
       .isRTL;
     const surfaceContext: SurfaceContext = {
       minWidth: this.constraints?.minWidth ?? constraints?.minWidth ?? 0,
@@ -202,7 +203,7 @@ struct ContentAdaptiveSurface {
       surfaceOffsetX: this.surfaceOffsetX,
       surfaceOffsetY: this.surfaceOffsetY,
       pixelRatio: vp2px(1),
-      isRTL,
+      isRTL: this.isRTL,
     }
     if (this.shouldStartSurface) {
       this.surfaceHandle.setDisplayMode(DisplayMode.Visible)
@@ -308,6 +309,14 @@ struct ContentAdaptiveSurface {
     .onAreaChange((oldArea, newArea) => {
       this.surfaceOffsetX = newArea.globalPosition.x as number
       this.surfaceOffsetY = newArea.globalPosition.y as number
+      this.surfaceHandle.updateConstraints({
+        width: newArea.width as number,
+        height: newArea.height as number,
+        surfaceOffsetX: this.surfaceOffsetX,
+        surfaceOffsetY: this.surfaceOffsetY,
+        pixelRatio: vp2px(1),
+        isRTL: this.isRTL,
+      });
     })
     .onTouch((e) => this.handleTouch(e))
   }
