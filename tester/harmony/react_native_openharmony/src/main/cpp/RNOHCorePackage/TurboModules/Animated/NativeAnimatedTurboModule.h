@@ -17,6 +17,7 @@
 
 #include "AnimatedNodesManager.h"
 #include "RNOH/EventEmitRequestHandler.h"
+#include "RNOH/SchedulerDelegate.h"
 
 namespace rnoh {
 
@@ -45,8 +46,8 @@ class BatchedOperations {
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
-      public facebook::react::UIManagerCommitHook,
-      public std::enable_shared_from_this<NativeAnimatedTurboModule> {
+      public std::enable_shared_from_this<NativeAnimatedTurboModule>,
+      public rnoh::SchedulerDelegateListener {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
@@ -55,17 +56,6 @@ class NativeAnimatedTurboModule
       const ArkTSTurboModule::Context ctx,
       const std::string name);
   ~NativeAnimatedTurboModule() override;
-
-  void commitHookWasRegistered(
-      facebook::react::UIManager const& uiManager) const noexcept override{};
-  void commitHookWasUnregistered(
-      facebook::react::UIManager const& uiManager) const noexcept override{};
-
-  facebook::react::RootShadowNode::Unshared shadowTreeWillCommit(
-      facebook::react::ShadowTree const& shadowTree,
-      facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
-      facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
-      const noexcept override;
 
   void startOperationBatch();
 
@@ -164,6 +154,8 @@ class NativeAnimatedTurboModule
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
 
+  void willMountComponents() override;
+
  private:
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
@@ -190,6 +182,7 @@ class NativeAnimatedTurboModule
   mutable std::mutex m_nodesManagerLock;
   bool m_initializedEventListener = false;
   mutable BatchedOperations m_operations;
+  std::weak_ptr<rnoh::SchedulerDelegate> m_schedulerDelegate;
 };
 
 } // namespace rnoh

@@ -22,7 +22,6 @@
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/TurboModuleProvider.h"
-#include "RNOH/SchedulerDelegate.h"
 
 using namespace facebook;
 using namespace rnoh;
@@ -107,8 +106,14 @@ void RNInstanceArkTS::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       this->instance->getRuntimeExecutor(), m_contextContainer, this);
-    m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
-      m_mountingManager, taskExecutor, ComponentInstancePreallocationRequestQueue::Weak());
+  auto schedulerDelegate = std::make_shared<rnoh::SchedulerDelegate>(
+      m_mountingManager,
+      taskExecutor,
+      ComponentInstancePreallocationRequestQueue::Weak());
+  m_contextContainer->insert(
+      "schedulerDelegate",
+      std::weak_ptr<rnoh::SchedulerDelegate>(schedulerDelegate));
+  m_schedulerDelegate = schedulerDelegate;
   this->scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
   turboModuleProvider->setScheduler(this->scheduler);

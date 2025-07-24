@@ -19,7 +19,9 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
   HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::
                                     FABRIC_FINISH_TRANSACTION_START);
   mountingCoordinator->getTelemetryController().pullTransaction(
-      [](auto const& transaction, auto const& surfaceTelemetry) {},
+      [this](auto const& transaction, auto const& surfaceTelemetry) {
+        this->onWillMountComponents();
+      },
       [this](auto const& transaction, auto const& surfaceTelemetry) {
         performOnMainThread(
             [transaction](MountingManager::Shared const& mountingManager) {
@@ -174,6 +176,22 @@ void SchedulerDelegate::schedulerDidSetIsJSResponder(
     mountingManager->setIsJsResponder(
         shadowView, isJSResponder, blockNativeResponder);
   });
+}
+
+void SchedulerDelegate::addListener(SchedulerDelegateListener& listener) {
+  m_listeners.push_back(&listener);
+}
+
+void SchedulerDelegate::removeListener(SchedulerDelegateListener& listener) {
+  m_listeners.erase(
+      std::remove(m_listeners.begin(), m_listeners.end(), &listener),
+      m_listeners.end());
+}
+
+void SchedulerDelegate::onWillMountComponents() {
+  for (auto listener : m_listeners) {
+    listener->willMountComponents();
+  }
 }
 
 } // namespace rnoh

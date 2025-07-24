@@ -23,6 +23,7 @@
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
+#include "RNOH/SchedulerDelegate.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "RNOH/TurboModule.h"
 #include "RNOH/TurboModuleProvider.h"
@@ -192,7 +193,7 @@ class RNInstanceInternal : public RNInstance,
 protected:
     int m_id;
     facebook::react::ContextContainer::Shared m_contextContainer;
-    std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
+    std::shared_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
     SharedNativeResourceManager m_nativeResourceManager;
     std::string m_bundlePath;
     /**

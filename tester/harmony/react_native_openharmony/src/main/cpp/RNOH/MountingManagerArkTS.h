@@ -17,6 +17,7 @@
 #include <react/renderer/mounting/MountingCoordinator.h>
 #include <react/renderer/mounting/TelemetryController.h>
 
+#include "RNOH/ArkTSChannel.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/ShadowViewRegistry.h"

@@ -15,6 +15,12 @@
 
 namespace rnoh {
 
+class SchedulerDelegateListener {
+ public:
+  virtual void willMountComponents() = 0;
+  virtual ~SchedulerDelegateListener() = default;
+};
+
 /**
  * @ThreadSafe
  *
@@ -61,6 +67,10 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       bool isJSResponder,
       bool blockNativeResponder) override;
 
+  void addListener(SchedulerDelegateListener& listener);
+
+  void removeListener(SchedulerDelegateListener& listener);
+
  private:
   template <typename Operation>
   void performOnMainThread(Operation operation) {
@@ -76,10 +86,13 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   static void logTransactionTelemetryMarkers(
       facebook::react::MountingTransaction const& transaction);
 
+  void onWillMountComponents();
+
   MountingManager::Weak m_mountingManager;
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
+  std::vector<SchedulerDelegateListener*> m_listeners;
 };
 
 }; // namespace rnoh

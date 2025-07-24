@@ -8,7 +8,6 @@
 #pragma once
 
 #include <react/renderer/mounting/ShadowViewMutation.h>
-#include "RNOH/ComponentInstance.h"
 
 namespace rnoh {
 

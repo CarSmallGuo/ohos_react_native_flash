@@ -11,6 +11,8 @@
 #include <jsi/jsi/JSIDynamic.h>
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
+#include "RNOH/SchedulerDelegate.h"
+#include "RNOH/TextMeasurer.h"
 
 using namespace facebook;
 
@@ -118,9 +120,9 @@ jsi::Value startAnimatingNode(
   auto animationId = args[0].getNumber();
   auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
-  // If the endCallback argument is omitted, Animated runs in single-operation mode,
-  // relying on RCTDeviceEventEmitter for event handling. However, this mode is not
-  // supported on Harmony.
+  // If the endCallback argument is omitted, Animated runs in single-operation
+  // mode, relying on RCTDeviceEventEmitter for event handling. However, this
+  // mode is not supported on Harmony.
   if (count < 4) {
     self->startAnimatingNode(
         animationId, tag, config, [self, &rt, animationId](bool finished) {
@@ -359,27 +361,29 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::startListeningToAnimatedNodeValue}},
       {"stopListeningToAnimatedNodeValue",
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
-  m_ctx.scheduler->getUIManager()->registerCommitHook(*this);
+
+  if (auto rnInstance = m_ctx.instance.lock()) {
+    m_schedulerDelegate =
+        rnInstance->getContextContainer()
+            .find<std::weak_ptr<rnoh::SchedulerDelegate>>("schedulerDelegate")
+            .value_or(std::weak_ptr<rnoh::SchedulerDelegate>{});
+  }
+
+  if (auto delegate = m_schedulerDelegate.lock()) {
+    delegate->addListener(*this);
+  }
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   stopDisplaySoloist();
-  m_ctx.scheduler->getUIManager()->unregisterCommitHook(*this);
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
-}
 
-facebook::react::RootShadowNode::Unshared
-NativeAnimatedTurboModule::shadowTreeWillCommit(
-    facebook::react::ShadowTree const& shadowTree,
-    facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
-    facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
-    const noexcept {
-  auto lock = std::unique_lock(m_nodesManagerLock);
-  m_operations.flushOperations(m_animatedNodesManager);
-  return newRootShadowNode;
-};
+  if (auto delegate = m_schedulerDelegate.lock()) {
+    delegate->removeListener(*this);
+  }
+}
 
 void NativeAnimatedTurboModule::startOperationBatch() {}
 
@@ -709,4 +713,10 @@ void NativeAnimatedTurboModule::handleComponentEvent(
       m_animatedNodesManager.handleEvent(tag, eventName, payload);
   setNativeProps(propUpdates);
 }
+
+void NativeAnimatedTurboModule::willMountComponents() {
+  auto lock = acquireLock();
+  m_operations.flushOperations(m_animatedNodesManager);
+}
+
 } // namespace rnoh
