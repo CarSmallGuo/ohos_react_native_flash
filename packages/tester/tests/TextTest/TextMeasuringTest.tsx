@@ -390,7 +390,7 @@ export function TextMeasuringTest() {
             </Text>
           </View>
         </TestCase>
-        <TestCase itShould="be aligned at right">
+        <TestCase itShould="be aligned at center">
           <View
             style={{
               alignItems: 'center',
@@ -399,7 +399,7 @@ export function TextMeasuringTest() {
               style={{
                 textAlign: 'right',
               }}>
-              Right
+              Center
             </Text>
           </View>
         </TestCase>

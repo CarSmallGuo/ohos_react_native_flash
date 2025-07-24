@@ -6,15 +6,12 @@
  */
 
 #pragma once
-#include <arkui/native_type.h>
+
 #include <arkui/styled_string.h>
-#include <native_drawing/drawing_brush.h>
-#include <native_drawing/drawing_font_collection.h>
-#include <native_drawing/drawing_text_typography.h>
-#include <react/renderer/graphics/Size.h>
-#include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <react/renderer/textlayoutmanager/TextMeasureCache.h>
+#include <codecvt>
 #include <memory>
-#include "RNOH/StyledStringWrapper.h"
+#include "Graphics.h"
 
 namespace rnoh {
 
@@ -58,12 +55,16 @@ class ArkUITypography final {
     return result;
   }
 
-  facebook::react::Float getHeight() const {
+  vp getHeight() const {
     return OH_Drawing_TypographyGetHeight(m_typography.get()) / m_scale;
   }
 
-  facebook::react::Float getLongestLineWidth() const {
+  vp getLongestLineWidth() const {
     return OH_Drawing_TypographyGetLongestLine(m_typography.get()) / m_scale;
+  }
+
+  size_t getLineCount() const {
+    return OH_Drawing_TypographyGetLineCount(m_typography.get());
   }
 
   bool didExceedMaxLines() const {
@@ -106,33 +107,27 @@ class ArkUITypography final {
   }
 
   facebook::react::TextMeasurement getMeasurement() const {
-    facebook::react::Size clampedSize = m_layoutConstraints.clamp({
-        .width = getLongestLineWidth(),
-        .height = getHeight(),
-    });
-    return {clampedSize, getAttachments()};
+    return {
+        {
+            .width = getLongestLineWidth(),
+            .height = getHeight(),
+        },
+        getAttachments()};
   }
 
- private:
   ArkUITypography(
       ArkUI_StyledString* styledString,
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
-      facebook::react::LayoutConstraints layoutConstraints,
+      vp maxWidth,
       float scale)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(styledString),
             OH_Drawing_DestroyTypography),
         m_attachmentCount(attachmentCount),
         m_fragmentLengths(std::move(fragmentLengths)),
-        m_layoutConstraints(
-            {layoutConstraints.minimumSize,
-             {layoutConstraints.maximumSize.width,
-              std::numeric_limits<facebook::react::Float>::infinity()},
-             layoutConstraints.layoutDirection}),
         m_scale(scale) {
-    facebook::react::Float scaledWidth =
-        m_layoutConstraints.maximumSize.width * m_scale;
+    px scaledWidth = maxWidth * m_scale;
     if (isnan(scaledWidth) || scaledWidth <= 0) {
       scaledWidth = std::numeric_limits<decltype(scaledWidth)>::max();
     }
@@ -145,14 +140,51 @@ class ArkUITypography final {
         OH_Drawing_TypographyGetLongestLine(m_typography.get()));
   }
 
+  OH_Drawing_Typography* get() const {
+    return m_typography.get();
+  }
+
+  facebook::react::LinesMeasurements getLinesMeasurements(
+      std::u16string& u16Text,
+      bool hasAttachmentCharacter) const {
+    auto metrics = OH_Drawing_TypographyGetLineMetrics(m_typography.get());
+    auto metricsSize = OH_Drawing_LineMetricsGetSize(metrics);
+    facebook::react::LinesMeasurements lineMetrics;
+    lineMetrics.reserve(metricsSize);
+    for (int i = 0; i < metricsSize; i++) {
+      OH_Drawing_TypographyGetLineMetricsAt(m_typography.get(), i, metrics);
+      auto u16LineText = u16Text.substr(
+          metrics->startIndex, metrics->endIndex - metrics->startIndex);
+      if (hasAttachmentCharacter) {
+        // NOTE: Use std::remove and erase to remove the placeholder character
+        // `\uFFFC` in the UTF-16 string (corresponding to `0xFFFC` in UTF-16)
+        u16LineText.erase(
+            std::remove(u16LineText.begin(), u16LineText.end(), 0xFFFC),
+            u16LineText.end());
+      }
+      std::string lineText =
+          std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
+              .to_bytes(u16LineText);
+      facebook::react::LineMeasurement measurement(
+          lineText,
+          {{metrics->x / m_scale, metrics->y / m_scale},
+           {metrics->width / m_scale, metrics->height / m_scale}},
+          metrics->descender / m_scale,
+          metrics->capHeight / m_scale,
+          metrics->ascender / m_scale,
+          metrics->xHeight / m_scale);
+      lineMetrics.push_back(std::move(measurement));
+    }
+    OH_Drawing_DestroyLineMetrics(metrics);
+    return lineMetrics;
+  }
+
+ private:
   std::shared_ptr<OH_Drawing_Typography> m_typography;
   size_t m_attachmentCount;
   std::vector<size_t> m_fragmentLengths;
-  facebook::react::LayoutConstraints m_layoutConstraints;
 
   float m_scale = 1.0;
-
-  friend class TextMeasurer;
 };
 
 } // namespace rnoh

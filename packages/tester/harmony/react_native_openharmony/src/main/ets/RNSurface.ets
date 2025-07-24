@@ -269,6 +269,7 @@ export struct RNSurface {
   updateSurfaceConstraints(constraints: Constraints): Size {
     const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
       .isRTL;
+    const screenPhysicalPixels = this.ctx.getDisplayMetrics().screenPhysicalPixels;
     const surfaceContext: SurfaceContext = {
       minWidth: this.constraints?.minWidth ?? constraints?.minWidth ?? 0,
       minHeight: this.constraints?.minHeight ?? constraints?.minHeight ?? 0,
@@ -276,8 +277,9 @@ export struct RNSurface {
       maxHeight: this.constraints?.maxHeight ?? constraints?.maxHeight ?? 0,
       surfaceOffsetX: this.surfaceOffsetX,
       surfaceOffsetY: this.surfaceOffsetY,
-      pixelRatio: vp2px(1),
+      pixelRatio: screenPhysicalPixels.scale,
       isRTL,
+      fontSizeMultiplier: screenPhysicalPixels.fontScale,
     }
     if (this.shouldStartSurface) {
       this.surfaceHandle.setDisplayMode(DisplayMode.Visible)

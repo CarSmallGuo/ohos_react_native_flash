@@ -8,5 +8,6 @@
 #pragma once
 
 namespace rnoh {
-using px = int;
+using px = double;
+using vp = double;
 } // namespace rnoh
