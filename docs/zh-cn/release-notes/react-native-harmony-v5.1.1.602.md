@@ -4,9 +4,9 @@
 
 | 名称                          | 版本号                            |
 | ----------------------------- | -------------------------------|
-| react-native-harmony.tgz        | 0.72.81 |
+| react-native-harmony.tgz        | 0.72.82 |
 | react-native-harmony-cli.tgz    | 0.0.30 |
-| react_native_openharmony-5.1.1.602.har              | 0.72.81 |
+| react_native_openharmony-5.1.1.602.har              | 0.72.82 |
 | react_native_openharmony_release-5.1.1.602.har      | 5.1.1.602 |
 
 配套IDE、SDK版本和手机ROM:

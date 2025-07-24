@@ -1,7 +1,9 @@
 # Changelog
 
 ## 5.1.1.602
-xxx
+- ​​fix: the issue where RNGH third-party library gestures are not working in RNSurface adaptive scenarios​.,([e39c4c2f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e39c4c2f69f0f30e0159c660f094b0b229f9758e))
+- ​​fix the componentInstance null pointer issue​.,([6da4712c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6da4712c528e4d115444996501e63a7499e33a35))
+- chore: updated to version 5.1.1.601(0.72.80),([ffbbcb1d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ffbbcb1d00dfdcea693123acbb66fabc5814733c))
 
 ## 5.1.1.601
 - fix: the issue where scrolling the ScrollView triggers the outer TouchableOpacity's onPress event.,([60851bb3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/60851bb3d92b19ecc8190bed4ddcf9d8036d668c))
