@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.72.81
+xxx
+
 ## 0.72.80
 - fix: the issue where scrolling the ScrollView triggers the outer TouchableOpacity's onPress event.,([60851bb3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/60851bb3d92b19ecc8190bed4ddcf9d8036d668c))
 
