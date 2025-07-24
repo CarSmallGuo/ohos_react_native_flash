@@ -1227,6 +1227,12 @@ export function TextInputTest() {
           expect(state).to.not.be.equal('Backspace');
         }}
       />
+      <TestCase.Example
+        modal
+        itShould="When entering a bank card number, the cursor should
+        automatically move past the space after encountering one.">
+        <TextInputBankCardNumber />
+      </TestCase.Example>
     </TestSuite>
   );
 }
@@ -1658,6 +1664,44 @@ const TextInputInputModeTest = () => {
     </View>
   );
 };
+
+const TextInputBankCardNumber = () => {
+  const [value, setValue] = useState('');
+
+  const onChangeText = (text) => {
+    let ruleArr = [3, 7]
+    let newText = ""
+    let ruleIndex = 0
+    if (text) {
+      text = text.replace(/\D/g, '')
+      text = text.split(" ").join("")
+      text = text.replace(/\s+/g, "")
+      for (let i = 0; i < text.length; i++) {
+        if (i % ruleArr[ruleIndex] == 0 && i != 0) {
+          ruleIndex++
+          newText += " " + text[i]
+        } else {
+          newText += text[i]
+        }
+      }
+    }
+    setValue(newText);
+  }
+
+  return (
+    <View>
+      <TextInput
+        maxLength={21}
+        style={styles.textInput}
+        onChangeText={(text) => {
+          onChangeText(text)
+        }}
+        value={value}
+      />
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
   container: {
     width: 80,
