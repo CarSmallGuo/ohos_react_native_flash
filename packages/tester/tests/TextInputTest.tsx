@@ -1235,7 +1235,7 @@ export function TextInputTest() {
       </TestCase.Example>
     </TestSuite>
   );
-}
+};
 
 const createSingleAndMultilineTest = (
   name: string,
@@ -1677,7 +1677,7 @@ const TextInputBankCardNumber = () => {
       text = text.split(' ').join('');
       text = text.replace(/\s+/g, '');
       for (let i = 0; i < text.length; i++) {
-        if (i % ruleArr[ruleIndex] == 0 && i != 0) {
+        if (i % ruleArr[ruleIndex] === 0 && i !== 0) {
           ruleIndex++;
           newText += ' ' + text[i];
         } else {
@@ -1697,7 +1697,7 @@ const TextInputBankCardNumber = () => {
         value={value}
       />
     </View>
-  )
+  );
 };
 
 const styles = StyleSheet.create({
