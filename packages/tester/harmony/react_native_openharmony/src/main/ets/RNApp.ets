@@ -23,6 +23,8 @@ import {
 import { RNSurface } from './RNSurface';
 import { LogBoxDialog } from "./LogBoxDialog"
 import { RNPauseInDebuggerDialog } from "./RNOH/RNPauseInDebuggerDialog"
+import { window } from '@kit.ArkUI';
+import { InternalRNInstance } from './RNOH/RNInstance';
 
 /**
  * Represents the configuration of RNInstance unmanaged by RNOH / managed by RN_APP_DEVELOPER.
@@ -282,6 +284,8 @@ export struct RNApp {
     try {
       await (async () => {
         this.rnInstance = await this.getOrCreateRNInstance()
+        const internalInstance = this.rnInstance as InternalRNInstance;
+        internalInstance.setRNAppWindow(window.findWindow(this.getUIContext().getWindowName()))
         this.setUpSurfaceAndContext()
       })()
       stopTracing()
