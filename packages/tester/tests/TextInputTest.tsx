@@ -1235,7 +1235,7 @@ export function TextInputTest() {
       </TestCase.Example>
     </TestSuite>
   );
-};
+}
 
 const createSingleAndMultilineTest = (
   name: string,
