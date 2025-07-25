@@ -39,11 +39,14 @@
     "react": "*",
     "react-native": "*"
   },
+  "dependencies": {
+    "metro": "^0.76.3",
+    "metro-config": "^0.76.3"
+  },
   "devDependencies": {
     "@rnoh/react-native-harmony-cli": "file:../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.32.tgz",
     "@types/react": "^18.2.47",
     "react": "18.2.0",
-    "react-native": "0.72.5",
-    "metro": "0.82.5"
+    "react-native": "0.72.5"
   }
 }
