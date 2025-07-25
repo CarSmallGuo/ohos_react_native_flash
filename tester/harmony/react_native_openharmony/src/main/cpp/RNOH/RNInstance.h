@@ -20,11 +20,9 @@
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/Assert.h"
 #include "RNOH/EventEmitRequestHandler.h"
-#include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
-#include "RNOH/TurboModuleProvider.h"
 #include "RNOH/TouchTarget.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 
