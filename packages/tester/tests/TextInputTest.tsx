@@ -1668,7 +1668,7 @@ const TextInputInputModeTest = () => {
 const TextInputBankCardNumber = () => {
   const [value, setValue] = useState('');
 
-  const handleChangeText = (text) => {
+  const handleChangeText = (text: string) => {
     let ruleArr = [3, 7]
     let newText = ""
     let ruleIndex = 0
