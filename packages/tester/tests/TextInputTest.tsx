@@ -1669,19 +1669,19 @@ const TextInputBankCardNumber = () => {
   const [value, setValue] = useState('');
 
   const handleChangeText = (text: string) => {
-    let ruleArr = [3, 7]
-    let newText = ""
-    let ruleIndex = 0
+    let ruleArr = [3, 7];
+    let newText = '';
+    let ruleIndex = 0;
     if (text) {
-      text = text.replace(/\D/g, '')
-      text = text.split(" ").join("")
-      text = text.replace(/\s+/g, "")
+      text = text.replace(/\D/g, '');
+      text = text.split(' ').join('');
+      text = text.replace(/\s+/g, '');
       for (let i = 0; i < text.length; i++) {
         if (i % ruleArr[ruleIndex] == 0 && i != 0) {
-          ruleIndex++
-          newText += " " + text[i]
+          ruleIndex++;
+          newText += ' ' + text[i];
         } else {
-          newText += text[i]
+          newText += text[i];
         }
       }
     }
