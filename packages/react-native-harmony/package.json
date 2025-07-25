@@ -12,9 +12,6 @@
   },
   "author": "",
   "license": "MIT",
-  "peerDependencies": {
-    "react-native": "0.77.1"
-  },
   "types": "types/index.harmony.d.ts",
   "devDependencies": {
     "@react-native-community/cli-types": "^11.2.0",
