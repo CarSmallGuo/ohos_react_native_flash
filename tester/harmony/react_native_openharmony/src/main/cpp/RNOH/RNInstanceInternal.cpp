@@ -138,4 +138,14 @@ NativeResourceManager const *RNInstanceInternal::getNativeResourceManager()
     return m_nativeResourceManager.get();
 }
 
+void RNInstanceInternal::onCreate() {
+  m_weakSelf = RNInstance::SafeWeak(shared_from_this(), m_isAboutToBeDestroyed);
+}
+
+ void RNInstanceInternal::markSelfAboutToDestroyed() {
+  if (m_isAboutToBeDestroyed) {
+    m_isAboutToBeDestroyed->store(true);
+  }
+}
+
 } // namespace rnoh

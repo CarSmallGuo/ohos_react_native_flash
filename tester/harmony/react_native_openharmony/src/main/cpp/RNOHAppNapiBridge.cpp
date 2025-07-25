@@ -343,6 +343,7 @@ static napi_value onDestroyRNInstance(
         if (auto it = RN_INSTANCE_BY_ID.find(rnInstanceId);
             it != RN_INSTANCE_BY_ID.end()) {
           std::swap(it->second, instance);
+          instance->markSelfAboutToDestroyed();
           RN_INSTANCE_BY_ID.erase(rnInstanceId);
         }
       }
