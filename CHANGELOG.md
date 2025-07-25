@@ -1,5 +1,8 @@
 # Changelog
 
+## 6.0.0.501
+xxxxxx
+
 ## 6.0.0.500
 - The subwindow affects the page rendering of the mainwindow,([c550cfd5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c550cfd5556efa5ed4bd8d932620559d65b7570b))
 - feat:  72 supports the command npx @react-native-oh/react-native-harmony-cli init.,([ab538e92](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ab538e9259c35c97afc10bfb4b098942e158b9fa))

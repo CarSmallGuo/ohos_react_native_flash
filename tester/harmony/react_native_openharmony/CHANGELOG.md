@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.72.83
+xxxxxx
+
 ## 0.72.81
 - The subwindow affects the page rendering of the mainwindow,([c550cfd5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c550cfd5556efa5ed4bd8d932620559d65b7570b))
 - fix: the issue where scrolling the ScrollView triggers the outer TouchableOpacity's onPress event.,([a32720f0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a32720f07804c1c769f2cad8bf071535f1478fca))
