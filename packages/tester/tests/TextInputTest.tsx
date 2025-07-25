@@ -1686,7 +1686,7 @@ const TextInputBankCardNumber = () => {
       }
     }
     setValue(newText);
-  }
+  };
 
   return (
     <View>
@@ -1698,7 +1698,7 @@ const TextInputBankCardNumber = () => {
       />
     </View>
   )
-}
+};
 
 const styles = StyleSheet.create({
   container: {
