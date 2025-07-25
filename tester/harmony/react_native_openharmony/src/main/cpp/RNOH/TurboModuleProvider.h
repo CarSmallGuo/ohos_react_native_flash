@@ -28,7 +28,7 @@ class TurboModuleProvider
       TurboModuleFactory&& turboModuleFactory,
       std::shared_ptr<EventDispatcher> eventDispatcher,
       std::shared_ptr<MessageQueueThread> jsQueue,
-      RNInstance::SafeWeak const& instance = nullptr);
+      RNInstance::SafeWeak const& instance);
 
   std::shared_ptr<facebook::react::TurboModule> getTurboModule(
       std::string const& moduleName);

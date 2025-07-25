@@ -24,6 +24,7 @@ RNInstanceInternal::RNInstanceInternal(
     :  m_id(id),
        m_contextContainer(std::move(contextContainer)),
        taskExecutor(std::move(taskExecutor)),
+       m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
        m_nativeResourceManager(std::move(nativeResourceManager))
 {
     instance = std::make_shared<facebook::react::Instance>();

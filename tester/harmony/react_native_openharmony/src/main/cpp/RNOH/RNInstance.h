@@ -20,11 +20,9 @@
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/Assert.h"
 #include "RNOH/EventEmitRequestHandler.h"
-#include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
-#include "RNOH/TurboModuleProvider.h"
 #include "RNOH/TouchTarget.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 
@@ -112,7 +110,8 @@ class RNInstance {
   virtual ~RNInstance();
 
   virtual ContextContainer const& getContextContainer() const = 0;
-  virtual TurboModule::Shared getTurboModule(const std::string& name) = 0;
+  virtual std::shared_ptr<TurboModule> getTurboModule(
+      const std::string& name) = 0;
   template <typename T>
   std::shared_ptr<T> getTurboModule(const std::string& name) {
     auto turboModule = getTurboModule(name);
