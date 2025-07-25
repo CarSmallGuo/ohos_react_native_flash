@@ -32,6 +32,7 @@ import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
+import { common } from '@kit.AbilityKit'
 
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
@@ -355,6 +356,11 @@ export interface RNInstance {
     rootTouchTargetTag: number,
     touchEvent: TouchEvent,
   );
+
+  /**
+   * @returns The RNAppWindow associated with this RNInstance.
+  */
+  getRNAppWindow(): Promise<window.Window>;
 }
 
 /**
@@ -509,7 +515,7 @@ export class RNInstanceImpl implements RNInstance {
   private packages: RNPackage[] = [];
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
-
+  private rnAppWindow: window.Window;
 
   constructor(
     private envId: number,
@@ -532,6 +538,7 @@ export class RNInstanceImpl implements RNInstance {
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
     private _httpClient: HttpClient,
+    private uiAbilityContext: common.UIAbilityContext,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
   ) {
@@ -539,6 +546,7 @@ export class RNInstanceImpl implements RNInstance {
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.rnAppWindow = this.uiAbilityContext.windowStage.getMainWindowSync();
     this.onCreate();
   }
 
@@ -1205,4 +1213,30 @@ export class RNInstanceImpl implements RNInstance {
         )
     )
   }
+
+  public setRNAppWindow(rnAppWindow: window.Window): void {
+    if (rnAppWindow) {
+      this.rnAppWindow = rnAppWindow;
+    }
+  }
+
+  public async getRNAppWindow(): Promise<window.Window> {
+    if (this.rnAppWindow) {
+      return this.rnAppWindow;
+    }
+    return await window.getLastWindow(this.uiAbilityContext);
+  }
+}
+
+/**
+ * @actor RNOH_APP
+ *
+ * Internal interface for RNInstance.
+ */
+export interface InternalRNInstance extends RNInstance {
+  /**
+   * @internal
+  * Sets the RNApp Window for this RNInstance. Should only be called by RNApp.
+   */
+  setRNAppWindow(rnAppWindow: window.Window): void;
 }
