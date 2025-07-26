@@ -1,6 +1,7 @@
 # Changelog
 
 ## Internal: v0.77.15
+- [doc]: improve 3 documents.,([2ff6e8fb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2ff6e8fb9030747d5772db81cb08aeb5c9e2d123))
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([884c8a85](https://gitcode.com/openharmony-sig/ohos_react_native/commit/884c8a8568ccb77b722a078590cb847f8114e02c))
 - fix: rnoh 0.77 package doesn't have all dependencies in package.json,([483f6519](https://gitcode.com/openharmony-sig/ohos_react_native/commit/483f65198cc4d7305b99b89553c8e9cd709a1084))
 - fix:crash due to destruction on main thread,([d113ce25](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d113ce259e730387e6935db15565463376c5fd4a))
