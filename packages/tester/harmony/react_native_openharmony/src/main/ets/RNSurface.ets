@@ -20,8 +20,9 @@ import {
 import { ViewBaseProps, ViewRawProps } from './RNOHCorePackage/components/RNViewBase';
 import { SurfaceHandle, SurfaceProps } from './RNOH/SurfaceHandle';
 import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
-import type { SurfaceContext } from './RNOH/RNInstance';
+import type { InternalRNInstance, SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
+import { window } from '@kit.ArkUI';
 
 interface RootViewState {}
 
@@ -230,6 +231,8 @@ export struct RNSurface {
     this.surfaceHandle.attachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag(),
       this.rootViewNodeContent);
     this.surfaceHandle.setUIContext(this.ctx.rnInstance.getId(), this.getUIContext())
+    const internalInstance = this.ctx.rnInstance as InternalRNInstance;
+    internalInstance.setMainWindow(window.findWindow(this.getUIContext().getWindowName()))
     stopTracing()
   }
 
