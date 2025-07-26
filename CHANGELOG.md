@@ -1,6 +1,7 @@
 # Changelog
 
 ## 6.0.0.501
+- [doc]: improve 3 documents.,([46f24236](https://gitcode.com/openharmony-sig/ohos_react_native/commit/46f242364140c6f949c3ab58a336c755de7957c0))
 - ​​fix: the issue where RNGH third-party library gestures are not working in RNSurface adaptive scenarios​.,([0531b718](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0531b718ec3cec2961d0bec8be5ea03cf51f1f48))
 - chore: modify metro version,([4680ee90](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4680ee906fbfde30f43af45c6b2634bf59fcf3d6))
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([0e12e352](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0e12e35222c54d03a96f2fed820c9d72916433b9))
