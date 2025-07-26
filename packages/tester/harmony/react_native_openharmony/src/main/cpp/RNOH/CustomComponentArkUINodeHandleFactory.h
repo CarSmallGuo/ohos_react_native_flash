@@ -12,15 +12,20 @@
 #include <glog/logging.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include "RNOH/ArkJS.h"
+#include "RNOH/RNArkTSComponentDelegate.h"
 #include "RNOH/ThreadGuard.h"
 #include "RNOH/arkui/NodeContentHandle.h"
 
 namespace rnoh {
 
+using ArkTSComponentDelegateGetter =
+    std::function<std::optional<std::shared_ptr<RNArkTSComponentDelegate>>()>;
+
 struct CustomComponentArkUINodeHandle {
   ArkUI_NodeHandle nodeHandle;
   NodeContentHandle nodeContent;
   folly::Function<void()> deleter;
+  ArkTSComponentDelegateGetter arkTSComponentDelegateGetter;
 };
 
 /**
@@ -58,7 +63,9 @@ class CustomComponentArkUINodeHandleFactory final {
                 {arkJS.createInt(tag), arkJS.createString(componentName)});
     auto n_arkTSNodeHandle = arkJS.getObjectProperty(n_result, "frameNode");
     auto n_disposeCallback = arkJS.getObjectProperty(n_result, "dispose");
+    auto n_getDelegateFun = arkJS.getObjectProperty(n_result, "getDelegate");
     auto n_disposeRef = arkJS.createNapiRef(n_disposeCallback);
+    auto n_delegateGetterRef = arkJS.createNapiRef(n_getDelegateFun);
     ArkUI_NodeHandle arkTSNodeHandle = nullptr;
     auto errorCode = OH_ArkUI_GetNodeHandleFromNapiValue(
         m_env, n_arkTSNodeHandle, &arkTSNodeHandle);
@@ -75,6 +82,18 @@ class CustomComponentArkUINodeHandleFactory final {
           ArkJS arkJS(env);
           auto disposeCallback = arkJS.getReferenceValue(disposeRef);
           arkJS.call(disposeCallback, {});
+        },
+        [env = m_env, delegateGetterRef = std::move(n_delegateGetterRef)]
+        -> std::optional<std::shared_ptr<RNArkTSComponentDelegate>> {
+          ArkJS arkJS(env);
+          auto getDelegateFun = arkJS.getReferenceValue(delegateGetterRef);
+          auto n_result = arkJS.call(getDelegateFun, {});
+          auto isUndefined = arkJS.isUndefined(n_result);
+          if (isUndefined) {
+            return std::nullopt;
+          } else {
+            return std::make_shared<RNArkTSComponentDelegate>(env, n_result);
+          }
         }};
   }
 
