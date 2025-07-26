@@ -1,6 +1,8 @@
 # Changelog
 
 ## 6.0.0.501
+- fix:crash due to destruction on main thread,([1298e437](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1298e4371589dc8431cebb1312263e5092859680))
+- Improve the stability and abstraction of the API（72）.,([07ba8fba](https://gitcode.com/openharmony-sig/ohos_react_native/commit/07ba8fbaf0e74700553cca87f3af5ea420ec1f4b))
 - [doc]: improve 3 documents.,([46f24236](https://gitcode.com/openharmony-sig/ohos_react_native/commit/46f242364140c6f949c3ab58a336c755de7957c0))
 - ​​fix: the issue where RNGH third-party library gestures are not working in RNSurface adaptive scenarios​.,([0531b718](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0531b718ec3cec2961d0bec8be5ea03cf51f1f48))
 - chore: modify metro version,([4680ee90](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4680ee906fbfde30f43af45c6b2634bf59fcf3d6))
