@@ -293,11 +293,20 @@ importers:
         specifier: ^5.0.4
         version: 5.5.4
 
+  packages/react-native-harmony-61-interop:
+    dependencies:
+      '@react-native-oh/react-native-harmony':
+        specifier: workspace:*
+        version: link:../react-native-harmony
+
   packages/react-native-harmony-61-interop-tester/rnoh-entry:
     dependencies:
       '@react-native-oh/react-native-harmony':
         specifier: workspace:*
         version: link:../../react-native-harmony
+      '@react-native-oh/react-native-harmony-61-interop':
+        specifier: workspace:*
+        version: link:../../react-native-harmony-61-interop
       '@react-native-oh/react-native-harmony-cli':
         specifier: workspace:*
         version: link:../../react-native-harmony-cli
