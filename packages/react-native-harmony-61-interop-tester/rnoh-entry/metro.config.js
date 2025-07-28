@@ -1,0 +1,53 @@
+const { mergeConfig, getDefaultConfig } = require('@react-native/metro-config');
+const {
+  createHarmonyMetroConfig,
+} = require('@react-native-oh/react-native-harmony/metro.config');
+const pathUtils = require('node:path');
+
+const rnoh61ProjectRoot = __dirname;
+const monorepoRoot = pathUtils.resolve(rnoh61ProjectRoot, '../../..');
+
+module.exports = mergeConfig(
+  getDefaultConfig(__dirname),
+  createHarmonyMetroConfig({
+    reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony',
+
+    /**
+     * INTERNAL: We do it because RNOH isn't in node_modules (it's symlinked).
+     */
+    __reactNativeHarmonyPattern:
+      pathUtils.sep + 'react-native-harmony' + pathUtils.sep,
+  }),
+  {
+    transformer: {
+      getTransformOptions: async () => ({
+        transform: {
+          experimentalImportSupport: false,
+          inlineRequires: true,
+        },
+      }),
+    },
+    watchFolders: [
+      /**
+       * RNOH_APP: By default, Metro doesn't see files above the project root. If you integrate RNOH 61 Interop package, you may need to add this file to your configuration.
+       */
+      pathUtils.resolve(__dirname, '..'),
+      /**
+       * INTERNAL: This is needed to make monorepo setup work.
+       */
+      monorepoRoot,
+    ],
+    resolver: {
+      nodeModulesPaths: [
+        /**
+         * RNOH_APP: This configuration tells Metro to use RNOH 0.77 dependencies for the code located outside this project.
+         */
+        pathUtils.resolve(rnoh61ProjectRoot, 'node_modules'),
+        /**
+         * INTERNAL: This is needed to make monorepo setup work.
+         */
+        pathUtils.resolve(monorepoRoot, 'node_modules'),
+      ],
+    },
+  }
+);
