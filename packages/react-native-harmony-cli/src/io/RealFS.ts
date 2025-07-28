@@ -3,7 +3,7 @@ import { Dirent, FS } from '../core/FileSystem';
 import fs, { Dirent as NodeFSDirent } from 'node:fs';
 
 class RealFSDirent extends Dirent {
-  constructor(private nodeFSDirent: NodeFSDirent, private parentPath: AbsolutePath) {
+  constructor(private nodeFSDirent: NodeFSDirent) {
     super();
   }
 
@@ -20,10 +20,7 @@ class RealFSDirent extends Dirent {
   }
 
   get path(): AbsolutePath {
-    /**
-     * This need to work in Node v14 to support RNOH 0.61 Interop Package and modern Node.
-     */
-    return this.parentPath.copyWithNewSegment(
+    return new AbsolutePath(this.nodeFSDirent.path).copyWithNewSegment(
       this.nodeFSDirent.name
     );
   }
@@ -63,7 +60,7 @@ export class RealFS extends FS {
         withFileTypes: true,
         recursive: options?.recursive,
       })
-      .map((rawDirent) => new RealFSDirent(rawDirent, path));
+      .map((rawDirent) => new RealFSDirent(rawDirent));
   }
 
   renameSync(oldPath: AbsolutePath, newPath: AbsolutePath) {
