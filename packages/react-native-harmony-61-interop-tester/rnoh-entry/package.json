@@ -3,11 +3,11 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "start": "react-native start"
+    "dev": "react-native start"
   },
   "dependencies": {
-    "@react-native-oh/react-native-harmony": "file:../../react-native-harmony",
-    "@react-native-oh/react-native-harmony-cli": "file:../../react-native-harmony-cli",
+    "@react-native-oh/react-native-harmony": "workspace:*",
+    "@react-native-oh/react-native-harmony-cli": "workspace:*",
     "react": "18.3.1",
     "react-native": "0.77.1"
   },
