@@ -13,4 +13,14 @@ This is an internal project for testing `react-native-harmony-61-interop` packag
 Similarly to the RNOH tester. Read [project-setup.md](../../docs/rnoh-maintainers/project-setup.md). 
 
 ### Android
-To run the legacy project on Android you need older environment that is older node.js and Android dependencies. You can use `asdf` to manage your node.js. `asdf` switches node version depending on the configuration in active `.tool-versions`.
+
+#### Preparation
+1. To run the legacy project on Android you need older environment that is older Node.js. You can use `asdf` to manage your node.js. `asdf` switches node version depending on the configuration in active `.tool-versions`.
+
+1. The legacy project isn't part of the monorepo because Metro used by react-native 61 doesn't support symlinks. Therefore, you need to install NPM dependencies explicitly by running `npm i` after navigating to that project (`pnpm i` in that project by default triggers the monorepo install). 
+
+1. Android native environment needs to be configured for RN 0.61. This step needs to be updated with instructions...
+
+#### Run
+1. `npm run dev`
+1. In new terminal, `npm run android`

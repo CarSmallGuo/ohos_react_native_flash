@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
-    "start": "react-native start",
-    "lint": "eslint ."
+    "dev": "react-native start"
   },
   "dependencies": {
     "react": "16.9.0",
