@@ -5,8 +5,11 @@ export default {
   system: hapTasks,
   plugins: [
     createRNOHModulePlugin({
-      autolinking: null,
-      nodeModulesPath: "../../../../node_modules",
+      nodeModulesPath: "../../../../node_modules", // needed due to monorepo setup
+      metro: {
+        port: 8085 // custom port to avoid collisions in global `pnpm dev`
+      },
+      autolinking: null, // disabled because it removes RNOH, bug probably caused by a symlink
       codegen: {
         rnohModulePath: './oh_modules/@rnoh/react-native-openharmony',
       },

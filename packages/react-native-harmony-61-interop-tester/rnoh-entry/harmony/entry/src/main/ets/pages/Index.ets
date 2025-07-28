@@ -1,5 +1,4 @@
 import {
-  AnyJSBundleProvider,
   MetroJSBundleProvider,
   RNApp,
   RNOHErrorDialog,
@@ -28,10 +27,7 @@ struct Index {
           },
           appKey: "tester61",
           jsBundleProvider: this.rnohCoreContext?.isDebugModeEnabled ?
-            new AnyJSBundleProvider([
-              new MetroJSBundleProvider(),
-              new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
-            ]) :
+          MetroJSBundleProvider.fromServerIp("localhost", 8085) :
             /**
              * NOTE: The HBC format is recommended for Hermes in a production environment. HBC provides better performance and loading times.
              */
