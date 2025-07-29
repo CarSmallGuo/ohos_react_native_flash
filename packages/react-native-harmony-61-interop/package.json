@@ -14,7 +14,6 @@
   },
   "license": "MIT",
   "harmony": {
-    "alias": "@react-native-oh/react-native-harmony",
-    "redirectInternalImports": true
+    "alias": "@react-native-oh/react-native-harmony"
   }
 }
