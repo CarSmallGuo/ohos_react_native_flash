@@ -15,7 +15,7 @@ import {
   Image,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import React, {useState, useRef, createRef, forwardRef} from 'react';
+import React, {useState, useRef, createRef, forwardRef, useEffect} from 'react';
 import {Button, Effect, StateKeeper, TestCase} from '../components';
 import {useEnvironment} from '../contexts';
 
@@ -124,9 +124,42 @@ export function TextInputTest() {
           expect(state.keyboardOpened).to.be.equal(true);
         }}
       />
-      <TestCase.Example itShould="render textinput with set content">
-        <TextInputWithTextContent style={styles.textInput} />
-      </TestCase.Example>
+      <TestCase.Automated
+        itShould="render textinput with set content"
+        tags={['sequential']}
+        initialState={{
+          collectedTexts: [] as string[],
+          buttonRef: createRef<View>(),
+        }}
+        arrange={({state, setState}) => (
+          <TextInputWithTextContent
+            style={styles.textInput}
+            buttonRef={state.buttonRef}
+            onTextChange={text =>
+              setState(prev => ({
+                ...prev,
+                collectedTexts: [...prev.collectedTexts, text],
+              }))
+            }
+          />
+        )}
+        act={async ({state, done}) => {
+          for (let i = 0; i < 3; i++) {
+            await driver?.click({ref: state.buttonRef});
+            await new Promise(res => setTimeout(res, 100));
+          }
+          done();
+        }}
+        assert={({expect, state}) => {
+          const expectedSequence = [
+            'Text content',
+            'Hello, World!',
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+            'Text content',
+          ];
+          expect(state.collectedTexts).to.deep.equal(expectedSequence);
+        }}
+      />
       <TestCase.Automated
         itShould="render non-editable textInput"
         tags={['sequential']}
@@ -1363,7 +1396,13 @@ const TextInputKeyboardType = (props: TextInputProps) => {
   );
 };
 
-const TextInputWithTextContent = (props: TextInputProps) => {
+const TextInputWithTextContent = (
+  props: TextInputProps & {
+    buttonRef?: React.Ref<View>;
+    onTextChange?: (text: string) => void;
+  },
+) => {
+  const {buttonRef, onTextChange, ...textInputProps} = props as any;
   const texts = [
     'Text content',
     'Hello, World!',
@@ -1371,12 +1410,17 @@ const TextInputWithTextContent = (props: TextInputProps) => {
   ];
   const [index, setIndex] = useState(0);
 
+  useEffect(() => {
+    onTextChange?.(texts[index]);
+  }, [index]);
+
   return (
     <>
-      <TextInput {...props}>{texts[index]}</TextInput>
+      <TextInput {...textInputProps}>{texts[index]}</TextInput>
       <Button
         label="Toggle text"
         onPress={() => setIndex(i => (i + 1) % texts.length)}
+        ref={buttonRef}
       />
     </>
   );
