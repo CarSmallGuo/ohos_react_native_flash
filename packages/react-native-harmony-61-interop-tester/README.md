@@ -15,7 +15,7 @@ Similarly to the RNOH tester. Read [project-setup.md](../../docs/rnoh-maintainer
 ### Android
 
 #### Preparation
-1. To run the legacy project on Android you need older environment that is older Node.js. You can use `asdf` to manage your node.js. `asdf` switches node version depending on the configuration in active `.tool-versions`.
+1. To run the legacy project on Android you need older environment that is older Node.js. This project uses `.node-version` files (https://github.com/shadowspawn/node-version-usage) to define which node version should be used in a given directory. On MacOS, you can use `asdf` tool to automatically switch node version based on the current working directory (by default asdf doesn't support .node-version files but you can enable this behavior by adding `legacy_version_file = yes` to `~/.asdfrc`).
 
 1. The legacy project isn't part of the monorepo because Metro used by react-native 61 doesn't support symlinks. Therefore, you need to install NPM dependencies explicitly by running `npm i` after navigating to that project (`pnpm i` in that project by default triggers the monorepo install). 
 
