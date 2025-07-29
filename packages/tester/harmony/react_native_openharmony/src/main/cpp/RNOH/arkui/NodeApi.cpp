@@ -9,6 +9,7 @@
 
 #include <deviceinfo.h>
 #include "DynamicArkUILoader.h"
+#include "NativeNodeApi.h"
 #include "glog/logging.h"
 
 namespace rnoh {
