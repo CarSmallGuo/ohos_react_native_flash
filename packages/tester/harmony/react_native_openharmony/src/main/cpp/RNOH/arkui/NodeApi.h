@@ -7,7 +7,6 @@
 
 #pragma once
 #include <arkui/native_node.h>
-#include "NativeNodeApi.h"
 
 namespace rnoh {
 
