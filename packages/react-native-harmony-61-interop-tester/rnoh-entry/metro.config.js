@@ -29,7 +29,8 @@ module.exports = mergeConfig(
     },
     watchFolders: [
       /**
-       * RNOH_APP: By default, Metro doesn't see files above the project root. If you integrate RNOH 61 Interop package, you may need to add this file to your configuration.
+       * RNOH_APP: By default, Metro doesn't see files above the project root.
+       * If you integrate RNOH 61 Interop package, you may need to add this file to your configuration.
        */
       pathUtils.resolve(__dirname, '..'),
       /**
