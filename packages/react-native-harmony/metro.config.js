@@ -457,10 +457,9 @@ function findHarmonyNodeModulePaths(searchPaths) {
         .readdirSync(searchPath, { withFileTypes: true })
         .map((dirent) => {
           const direntPath =
-            (dirent.parentPath ?? dirent.path) + pathUtils.sep + dirent.name;
-
+            (dirent.parentPath ?? dirent.path) + pathUtils.sep + dirent.name; 
           if (dirent.isSymbolicLink()) {
-            return pathUtils.resolve(fs.readlinkSync(direntPath));
+            return pathUtils.resolve((dirent.parentPath ?? dirent.path), fs.readlinkSync(direntPath));
           } else {
             return direntPath;
           }
@@ -481,7 +480,9 @@ function hasPackageJSON(nodeModulePath) {
   if (!fs.existsSync(nodeModulePath)) {
     return false;
   }
-  if (!fs.lstatSync(nodeModulePath).isDirectory()) return false;
+  if (!fs.lstatSync(nodeModulePath).isDirectory()) {
+    return false;
+  }
   const nodeModuleContentNames = fs.readdirSync(nodeModulePath);
   return nodeModuleContentNames.includes('package.json');
 }
