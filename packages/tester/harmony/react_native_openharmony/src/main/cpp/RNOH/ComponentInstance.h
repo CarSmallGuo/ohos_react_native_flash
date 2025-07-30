@@ -27,6 +27,7 @@
 #include "RNOH/arkui/ArkUINode.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 #include "TaskExecutor/TaskExecutor.h"
+#include "RNOH/ArkTSTurboModule.h"
 
 namespace rnoh {
 
