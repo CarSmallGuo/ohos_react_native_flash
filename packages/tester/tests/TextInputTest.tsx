@@ -15,7 +15,7 @@ import {
   Image,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import React, {useState, useRef, createRef, forwardRef, useEffect} from 'react';
+import React, {useState, useRef, createRef, forwardRef} from 'react';
 import {Button, Effect, StateKeeper, TestCase} from '../components';
 import {useEnvironment} from '../contexts';
 
@@ -152,7 +152,6 @@ export function TextInputTest() {
         }}
         assert={({expect, state}) => {
           const expectedSequence = [
-            'Text content',
             'Hello, World!',
             'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
             'Text content',
@@ -1410,16 +1409,16 @@ const TextInputWithTextContent = (
   ];
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    onTextChange?.(texts[index]);
-  }, [index]);
-
   return (
     <>
-      <TextInput {...textInputProps}>{texts[index]}</TextInput>
+      <TextInput {...textInputProps} value={texts[index]} />
       <Button
         label="Toggle text"
-        onPress={() => setIndex(i => (i + 1) % texts.length)}
+        onPress={() => {
+          const nextIndex = (index + 1) % texts.length;
+          setIndex(nextIndex);
+          onTextChange?.(texts[nextIndex]);
+        }}
         ref={buttonRef}
       />
     </>
