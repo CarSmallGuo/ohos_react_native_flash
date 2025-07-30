@@ -479,28 +479,24 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
     const std::string name)
     : rnoh::ArkTSTurboModule(ctx, name),
       m_nativeDisplaySoloist(
-          isFeatureEnabledVersion ? OH_DisplaySoloist_Create(false) : nullptr,
-          isFeatureEnabledVersion
+          IsAtLeastApi20() ? OH_DisplaySoloist_Create(false) : nullptr,
+          IsAtLeastApi20()
               ? [](OH_DisplaySoloist* d) { OH_DisplaySoloist_Destroy(d); }
               : [](OH_DisplaySoloist* d) {}),
       m_isDisplaySoloistRegistered(false),
       m_animatedNodesManager(
           [this](int frameRate) {
-            if (isFeatureEnabledVersion) {
               this->setDisplaySoloistFrameRate(frameRate);
-            }
           },
           [this]() {
-            if (isFeatureEnabledVersion) {
+            if (IsAtLeastApi20()) {
               this->startDisplaySoloist();
             } else {
               this->requestAnimationFrame();
             }
           },
           [this]() {
-            if (isFeatureEnabledVersion) {
               this->stopDisplaySoloist();
-            }
           },
           m_ctx.displayMetricsManager) {
   methodMap_ = {
@@ -533,9 +529,9 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
-  if (isFeatureEnabledVersion) {
+  if (IsAtLeastApi20()) {
     this->stopDisplaySoloist();
-  }  
+  }
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
@@ -704,9 +700,9 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
           }
           self->setNativeProps(tagsToUpdate);
         });
-  } catch (std::exception& e) {
+  } catch (const std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
-    if (!isFeatureEnabledVersion) {
+    if (!IsAtLeastApi20()) {
       this->requestAnimationFrame();
     }
   }

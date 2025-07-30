@@ -280,8 +280,9 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
   }
 
   auto propUpdatesList = updateNodes();
-  auto finalFrameRate = getMinAcceptableFrameRate(valueNodeTags);
-
+  if (IsAtLeastApi20()) {
+    auto finalFrameRate = getMinAcceptableFrameRate(valueNodeTags);
+  }
   for (auto animationId : finishedAnimations) {
     auto const& animation = m_animationById.at(animationId);
     animation->endCallback_(
@@ -299,9 +300,8 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
     m_isRunningAnimations = true;
     if (IsAtLeastApi20()) {
       m_scheduleUpdateFn(finalFrameRate);
-    } else {
-      m_scheduleStartFn();
     }
+    m_scheduleStartFn();
   }
   return propUpdatesList;
 }

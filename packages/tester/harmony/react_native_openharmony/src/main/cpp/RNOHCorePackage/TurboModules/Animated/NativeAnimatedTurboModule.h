@@ -28,7 +28,6 @@ class NativeAnimatedTurboModule
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
-  static constexpr bool isFeatureEnabledVersion = false;
 
   enum class BatchExecutionOpCodes {
     OP_CODE_CREATE_ANIMATED_NODE = 1,

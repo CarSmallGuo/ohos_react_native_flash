@@ -17,6 +17,7 @@
 #include "Drivers/EventAnimationDriver.h"
 #include "Nodes/AnimatedNode.h"
 #include "RNOH/DisplayMetricsManager.h"
+#include "RNOH/ApiVersionCheck.h"
 
 namespace rnoh {
 using PropUpdate = std::pair<facebook::react::Tag, folly::dynamic>;
@@ -30,7 +31,6 @@ class EventAnimationDriver;
 class AnimatedNodesManager {
  public:
   using EndCallback = AnimationDriver::AnimationEndCallback;
-  static constexpr bool isFeatureEnabledVersion = false;
 
   AnimatedNodesManager(
       const std::function<void(int)>& scheduleUpdateFn,
