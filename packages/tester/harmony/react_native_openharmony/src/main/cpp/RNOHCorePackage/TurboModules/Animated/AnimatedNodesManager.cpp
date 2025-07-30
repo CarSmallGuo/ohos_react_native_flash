@@ -131,7 +131,7 @@ void AnimatedNodesManager::addAnimatedEventToView(
   for (auto& key : dynamicNativeEventPath) {
     nativeEventPath.push_back(key.asString());
   }
-  m_eventDrivers.push_back(std::make_unique<EventAnimationDriver>(
+  m_eventDrivers.push_back(std::make_unique<EventAnimationDriver>(	
       eventName, viewTag, std::move(nativeEventPath), nodeTag, *this));
 }
 
