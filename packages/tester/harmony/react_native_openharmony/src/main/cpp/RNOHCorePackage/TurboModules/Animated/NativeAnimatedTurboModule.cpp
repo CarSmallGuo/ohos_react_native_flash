@@ -303,6 +303,15 @@ void NativeAnimatedTurboModule::stopDisplaySoloist() {
   }
 }
 
+void NativeAnimatedTurboModule::requestAnimationFrame() {
+  m_vsyncListener->requestFrame(
+      [weakSelf = weak_from_this()](long long _timestamp) {
+        if (auto self = weakSelf.lock()) {
+          self->runUpdates(_timestamp);
+        }
+      });
+}
+
 void NativeAnimatedTurboModule::startDisplaySoloist() {
   if (isDisplaySoloistRegistered()) {
     return;
@@ -470,15 +479,29 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
     const std::string name)
     : rnoh::ArkTSTurboModule(ctx, name),
       m_nativeDisplaySoloist(
-          OH_DisplaySoloist_Create(false),
-          &OH_DisplaySoloist_Destroy),
+          isFeatureEnabledVersion ? OH_DisplaySoloist_Create(false) : nullptr,
+          isFeatureEnabledVersion
+              ? [](OH_DisplaySoloist* d) { OH_DisplaySoloist_Destroy(d); }
+              : [](OH_DisplaySoloist* d) {}),
       m_isDisplaySoloistRegistered(false),
       m_animatedNodesManager(
           [this](int frameRate) {
-            this->setDisplaySoloistFrameRate(frameRate);
+            if (isFeatureEnabledVersion) {
+              this->setDisplaySoloistFrameRate(frameRate);
+            }
           },
-          [this]() { this->startDisplaySoloist(); },
-          [this]() { this->stopDisplaySoloist(); },
+          [this]() {
+            if (isFeatureEnabledVersion) {
+              this->startDisplaySoloist();
+            } else {
+              this->requestAnimationFrame();
+            }
+          },
+          [this]() {
+            if (isFeatureEnabledVersion) {
+              this->stopDisplaySoloist();
+            }
+          },
           m_ctx.displayMetricsManager) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
@@ -510,7 +533,9 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
-  stopDisplaySoloist();
+  if (isFeatureEnabledVersion) {
+    this->stopDisplaySoloist();
+  }  
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
@@ -681,6 +706,9 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
         });
   } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
+    if (!isFeatureEnabledVersion) {
+      this->requestAnimationFrame();
+    }
   }
 }
 

@@ -30,6 +30,7 @@ class EventAnimationDriver;
 class AnimatedNodesManager {
  public:
   using EndCallback = AnimationDriver::AnimationEndCallback;
+  static constexpr bool isFeatureEnabledVersion = false;
 
   AnimatedNodesManager(
       const std::function<void(int)>& scheduleUpdateFn,
