@@ -1,11 +1,9 @@
 module.exports = {
   get AccessibilityInfo() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/AccessibilityInfo/AccessibilityInfo')
-      .default;
+    return require('@react-native-oh/react-native-harmony/Libraries/Components/AccessibilityInfo/AccessibilityInfo').default;
   },
   get ActivityIndicator() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/ActivityIndicator/ActivityIndicator')
-      .default;
+    return require('@react-native-oh/react-native-harmony/Libraries/Components/ActivityIndicator/ActivityIndicator').default;
   },
   get Alert() {
     return require('@react-native-oh/react-native-harmony/Libraries/Alert/Alert');
@@ -74,8 +72,7 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/Keyboard/Keyboard');
   },
   get KeyboardAvoidingView() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Keyboard/KeyboardAvoidingView')
-      .default;
+    return require('@react-native-oh/react-native-harmony/Libraries/Components/Keyboard/KeyboardAvoidingView').default;
   },
   get NativeEventEmitter() {
     return require('@react-native-oh/react-native-harmony/Libraries/EventEmitter/NativeEventEmitter').default;
@@ -90,8 +87,7 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Utilities/Platform');
   },
   get PlatformColor() {
-    return require('@react-native-oh/react-native-harmony/Libraries/StyleSheet/PlatformColorValueTypes')
-      .PlatformColor;
+    return require('@react-native-oh/react-native-harmony/Libraries/StyleSheet/PlatformColorValueTypes').PlatformColor;
   },
   get Pressable() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/Pressable/Pressable').default;
@@ -160,8 +156,7 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/UIManager');
   },
   get unstable_batchedUpdates() {
-    return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/RendererProxy')
-      .unstable_batchedUpdates;
+    return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/RendererProxy').unstable_batchedUpdates;
   },
   get useAnimatedValue() {
     return require('@react-native-oh/react-native-harmony/Libraries/Animated/useAnimatedValue').default;
@@ -193,4 +188,15 @@ module.exports = {
   get VirtualizedList() {
     return require('@react-native-oh/react-native-harmony/Libraries/Lists/VirtualizedList');
   },
+    // BEGIN: react-native-harmony specific exports
+  get registerViewConfig() {
+    return require('@react-native-oh/react-native-harmony/Libraries/Renderer/shims/ReactNativeViewConfigRegistry').register;
+  },
+  get ReactNativeViewAttributes() {
+    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/ReactNativeViewAttributes');
+  },
+  get dispatchCommand() {
+    return require('@react-native-oh/react-native-harmony/Libraries/Renderer/shims/ReactNative').default.dispatchCommand;
+  },
+  // END: react-native-harmony specific exports
 };
