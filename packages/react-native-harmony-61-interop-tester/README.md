@@ -22,7 +22,7 @@ Similarly to the RNOH tester. Read [project-setup.md](../../docs/rnoh-maintainer
 
 1. The legacy project isn't part of the monorepo because Metro used by react-native 61 doesn't support symlinks. Therefore, you need to install NPM dependencies explicitly by running `npm i` after navigating to that project (`pnpm i` in that project by default triggers the monorepo install).
 
-1. Make sure you have the correct JDK version installed. RN 61 uses JDK 8. You can use `jenv` to manage multiple JDK versions on your machine. If you don't have it installed, you can follow the instructions in the [jenv documentation](https://www.jenv.be/). Jenv doesn't install JDKs, so you will have to install JDK 8 manually. After installing JDK 8, you can add it to jenv with `jenv add /path/to/jdk8`.
+1. Make sure you have the correct JDK version installed. RN 61 uses JDK 8. You can use `jenv` to manage multiple JDK versions on your machine. If you don't have it installed, you can follow the instructions in the [jenv documentation](https://www.jenv.be/). Jenv doesn't install JDKs, so you will have to install JDK 8 manually. You can do that with homebrew with `brew install openjdk@8` or with apt `sudo apt-get install openjdk-8-jre`. Other JDK distributions like Temurin can also be used. You can add it to jenv with `jenv add /path/to/jdk8`.
 
 NOTE: gradlew should install the correct android SDK version automatically.
 
