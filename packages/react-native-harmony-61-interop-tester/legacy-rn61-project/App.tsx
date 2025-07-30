@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-// @ts-check
 import React from 'react';
 import {SafeAreaView, Text, StatusBar, View} from 'react-native';
 
