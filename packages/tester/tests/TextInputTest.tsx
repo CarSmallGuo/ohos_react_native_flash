@@ -1402,7 +1402,7 @@ const TextInputWithTextContent = (
     onTextChange?: (text: string) => void;
   },
 ) => {
-  const {buttonRef, onTextChange, ...textInputProps} = props as any;
+  const {buttonRef, onTextChange, ...textInputProps} = props;
   const texts = [
     'Text content',
     'Hello, World!',
