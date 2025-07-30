@@ -9,7 +9,7 @@
 
 ### 前提条件
 
-#### 安装了HarmonyOS NEXT的模拟器或真机
+#### 安装了HarmonyOS NEXT的模拟器或真机1111
 
 该项目需要HarmonyOS NEXT上进行测试。
 
