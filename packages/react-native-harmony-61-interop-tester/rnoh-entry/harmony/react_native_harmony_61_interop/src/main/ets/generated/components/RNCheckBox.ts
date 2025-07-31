@@ -16,18 +16,10 @@ import {
 } from '@rnoh/react-native-openharmony/ts';
 
 
-export namespace RNCCheckbox {
-  export const NAME = "RNCCheckbox" as const
+export namespace RNCheckBox {
+  export const NAME = "RNCheckBox" as const
 
   export interface DirectRawProps {
-    value?: boolean;
-    disabled?: boolean;
-    onCheckColor?: ColorValue;
-    tintColor?: ColorValue;
-    markSize?: number;
-    strokeColor?: ColorValue;
-    boxType?: 'circle' | 'square';
-    lineWidth?: number;
   }
   
   export interface Props extends ViewBaseProps {}
@@ -37,51 +29,7 @@ export namespace RNCCheckbox {
   export interface RawProps extends ViewRawProps, DirectRawProps {}
   
   export class PropsSelector extends ViewPropsSelector<Props, RawProps> {
-    get value() {
-      return this.rawProps.value ?? false;
-    }
-    
-    get disabled() {
-      return this.rawProps.disabled ?? false;
-    }
-    
-    get markSize() {
-      return this.rawProps.markSize ?? -1;
-    }
-    
-    get boxType() {
-      return this.rawProps.boxType ?? 'circle';
-    }
-    
-    get lineWidth() {
-      return this.rawProps.lineWidth ?? -1;
-    }
-    
   
-    get onCheckColor() {
-        if (this.rawProps.onCheckColor) {
-          return Color.fromColorValue(this.rawProps.onCheckColor)
-        } else {
-          return new Color({ r: 0, g: 0, b: 0, a: 255})
-        }
-    }
-    
-    get tintColor() {
-        if (this.rawProps.tintColor) {
-          return Color.fromColorValue(this.rawProps.tintColor)
-        } else {
-          return new Color({ r: 0, g: 0, b: 0, a: 255})
-        }
-    }
-    
-    get strokeColor() {
-        if (this.rawProps.strokeColor) {
-          return Color.fromColorValue(this.rawProps.strokeColor)
-        } else {
-          return new Color({ r: 0, g: 0, b: 0, a: 255})
-        }
-    }
-    
   }
 
   export type Descriptor = ComponentDescriptor<
@@ -104,7 +52,6 @@ export namespace RNCCheckbox {
   }
   
   export interface EventPayloadByName {
-    "change": {target: number, value: boolean}
   }
   
   export class EventEmitter {

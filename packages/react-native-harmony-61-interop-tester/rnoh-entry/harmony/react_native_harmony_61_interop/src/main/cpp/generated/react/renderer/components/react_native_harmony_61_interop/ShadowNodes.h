@@ -18,15 +18,15 @@
 
 namespace facebook::react {
 
-JSI_EXPORT extern const char RNCCheckboxComponentName[];
+JSI_EXPORT extern const char RNCheckBoxComponentName[];
 
 /*
- * `ShadowNode` for <RNCCheckbox> component.
+ * `ShadowNode` for <RNCheckBox> component.
  */
-using RNCCheckboxShadowNode = ConcreteViewShadowNode<
-    RNCCheckboxComponentName,
-    RNCCheckboxProps,
-    RNCCheckboxEventEmitter,
-    RNCCheckboxState>;
+using RNCheckBoxShadowNode = ConcreteViewShadowNode<
+    RNCheckBoxComponentName,
+    RNCheckBoxProps,
+    RNCheckBoxEventEmitter,
+    RNCheckBoxState>;
 
 } // namespace facebook::react
