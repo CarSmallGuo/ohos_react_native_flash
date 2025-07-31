@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import {SafeAreaView, Text, StatusBar, View} from 'react-native';
+import {SafeAreaView, Text, StatusBar, View, CheckBox} from 'react-native';
 
 const App = () => {
   return (
@@ -14,6 +14,7 @@ const App = () => {
       <StatusBar barStyle="dark-content" />
       <SafeAreaView>
         <View style={{padding: 24}}>
+          <CheckBox value={true} onValueChange={() => {}} />
           <Text style={{fontSize: 24}}>TODO</Text>
           <Text>
             ✅ - switch to TypeScript and test it in the legacy project after
