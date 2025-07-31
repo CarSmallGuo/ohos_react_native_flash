@@ -5,7 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "codegen-lib": "react-native codegen-lib-harmony --no-safety-check --arkts-components-spec-paths ./private/specs/CheckboxNativeComponent.ts --npm-package-name react-native-harmony-61-interop --cpp-output-path ../react-native-harmony-61-interop-tester/rnoh-entry/harmony/react_native_harmony_61_interop/src/main/cpp/generated --ets-output-path ../react-native-harmony-61-interop-tester/rnoh-entry/harmony/react_native_harmony_61_interop/src/main/ets/generated"
   },
   "keywords": [],
   "author": "",
