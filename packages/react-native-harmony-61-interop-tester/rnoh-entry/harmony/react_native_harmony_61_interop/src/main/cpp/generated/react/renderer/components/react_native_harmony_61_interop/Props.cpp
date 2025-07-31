@@ -14,19 +14,12 @@
 
 namespace facebook::react {
 
-RNCCheckboxProps::RNCCheckboxProps(
+RNCheckBoxProps::RNCheckBoxProps(
     const PropsParserContext &context,
-    const RNCCheckboxProps &sourceProps,
-    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+    const RNCheckBoxProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
 
-    value(convertRawProp(context, rawProps, "value", sourceProps.value, {false})),
-    disabled(convertRawProp(context, rawProps, "disabled", sourceProps.disabled, {false})),
-    onCheckColor(convertRawProp(context, rawProps, "onCheckColor", sourceProps.onCheckColor, {})),
-    tintColor(convertRawProp(context, rawProps, "tintColor", sourceProps.tintColor, {})),
-    markSize(convertRawProp(context, rawProps, "markSize", sourceProps.markSize, {-1})),
-    strokeColor(convertRawProp(context, rawProps, "strokeColor", sourceProps.strokeColor, {})),
-    boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCCheckboxBoxType::Circle})),
-    lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
+    
       {}
 
 } // namespace facebook::react
