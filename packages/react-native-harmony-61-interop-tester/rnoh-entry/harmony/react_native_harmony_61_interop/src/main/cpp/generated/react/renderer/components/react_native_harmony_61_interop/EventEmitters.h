@@ -13,14 +13,11 @@
 
 
 namespace facebook::react {
-class RNCCheckboxEventEmitter : public ViewEventEmitter {
+class RNCheckBoxEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
-  struct OnChange {
-      int target;
-    bool value;
-    };
-  void onChange(OnChange value) const;
+  
+  
 };
 } // namespace facebook::react

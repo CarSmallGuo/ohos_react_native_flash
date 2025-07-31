@@ -6,18 +6,10 @@
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
 
 namespace rnoh {
-class RNCCheckboxJSIBinder : public ViewComponentJSIBinder {
+class RNCheckBoxJSIBinder : public ViewComponentJSIBinder {
   protected:
     facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
-        object.setProperty(rt, "value", true);
-        object.setProperty(rt, "disabled", true);
-        object.setProperty(rt, "onCheckColor", true);
-        object.setProperty(rt, "tintColor", true);
-        object.setProperty(rt, "markSize", true);
-        object.setProperty(rt, "strokeColor", true);
-        object.setProperty(rt, "boxType", true);
-        object.setProperty(rt, "lineWidth", true);
         return object;
     }
 
@@ -33,7 +25,6 @@ class RNCCheckboxJSIBinder : public ViewComponentJSIBinder {
 
     facebook::jsi::Object createDirectEventTypes(facebook::jsi::Runtime &rt) override {
         facebook::jsi::Object events(rt);
-        events.setProperty(rt, "topChange", createDirectEvent(rt, "onChange"));
         return events;
     }
 };
