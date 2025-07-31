@@ -32,6 +32,7 @@ import resourceManager from '@ohos.resourceManager'
 import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
+import { common } from '@kit.AbilityKit'
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -329,6 +330,10 @@ export interface RNInstance {
    * @example registerFont("Pacifico-Regular", "/data/storage/el2/base/files/Pacifico-Regular.ttf")
    */
   registerFont(fontFamily: string, fontResource: Resource | string)
+  /**
+   * @returns The RNWindow associated with this RNInstance.
+   */
+  getRNWindow(): Promise<window.Window>;
 }
 
 /**
@@ -458,6 +463,7 @@ export class RNInstanceImpl implements RNInstance {
   private unregisterWorkerMessageListener = () => {
   };
   private uiCtx: UIContext;
+  private rnWindow: window.Window = undefined;
 
   /**
    * @deprecated
@@ -492,6 +498,7 @@ export class RNInstanceImpl implements RNInstance {
     private fontPathByFontFamily: Record<string, string>,
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
+    private uiAbilityContext: common.UIAbilityContext,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
   ) {
@@ -500,6 +507,7 @@ export class RNInstanceImpl implements RNInstance {
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.rnWindow = this.uiAbilityContext.windowStage.getMainWindowSync();
     if (this.shouldUseNDKToMeasureText) {
       this.enableFeatureFlag("NDK_TEXT_MEASUREMENTS")
     }
@@ -1042,6 +1050,19 @@ export class RNInstanceImpl implements RNInstance {
     })()
     this.fontPathByFontFamily[fontFamily] = fontPath
     this.napiBridge.registerFont(this.id, fontFamily, fontPath)
+  }
+
+  public setRNWindow(rnWindow: window.Window): void {
+    if (rnWindow != undefined) {
+      this.rnWindow = rnWindow;
+    }
+  }
+
+  public async getRNWindow(): Promise<window.Window> {
+    if (this.rnWindow != undefined) {
+      return this.rnWindow;
+    }
+    return await window.getLastWindow(this.uiAbilityContext);
   }
 }
 
