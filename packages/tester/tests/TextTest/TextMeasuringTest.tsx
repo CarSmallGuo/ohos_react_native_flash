@@ -1,7 +1,8 @@
-import {Text, View, Button} from 'react-native';
-import {TestSuite, TestCase} from '@rnoh/testerino';
-import {SAMPLE_PARAGRAPH_TEXT} from './fixtures';
-import {useState} from 'react';
+import { Text, View, Button } from 'react-native';
+import { TestSuite, TestCase } from '@rnoh/testerino';
+import { SAMPLE_PARAGRAPH_TEXT } from './fixtures';
+import { Component, useState } from 'react';
+
 
 export function TextMeasuringTest() {
   return (
@@ -36,7 +37,7 @@ export function TextMeasuringTest() {
               },
             ].map((item, index) => (
               <View
-                style={{width: '20%', flexDirection: 'column'}}
+                style={{ width: '20%', flexDirection: 'column' }}
                 key={item.sortCode + '_' + index}>
                 <View
                   style={{
@@ -49,7 +50,7 @@ export function TextMeasuringTest() {
                   <Text
                     ellipsizeMode={'tail'}
                     numberOfLines={1}
-                    style={{fontSize: 14, lineHeight: 19}}>
+                    style={{ fontSize: 14, lineHeight: 19 }}>
                     {item.sortName}
                   </Text>
                 </View>
@@ -58,35 +59,35 @@ export function TextMeasuringTest() {
           </View>
         </TestCase>
         <TestCase itShould="display all texts in one line">
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'cyan'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'cyan' }}>
               {'0:12'}
               {'场'}
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'pink'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'pink' }}>
               {'0;12'}
               {'场'}
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'cyan'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'cyan' }}>
               {'0.12'}
               {'场'}
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'pink'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'pink' }}>
               {'0,12'}
               {'场'}
             </Text>
           </View>
         </TestCase>
         <TestCase itShould="display: 'FOO''BAR' next to each other">
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{height: '100%', backgroundColor: 'pink'}}>FOO</Text>
-            <Text style={{height: '100%', backgroundColor: 'cyan'}}>BAR</Text>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ height: '100%', backgroundColor: 'pink' }}>FOO</Text>
+            <Text style={{ height: '100%', backgroundColor: 'cyan' }}>BAR</Text>
           </View>
         </TestCase>
         <TestCase itShould="display: 'FOO''BAR' in two lines">
@@ -96,14 +97,14 @@ export function TextMeasuringTest() {
               flexDirection: 'row',
               borderWidth: 1,
             }}>
-            <Text style={{height: '100%', backgroundColor: 'pink'}}>
+            <Text style={{ height: '100%', backgroundColor: 'pink' }}>
               FOO BAR
             </Text>
           </View>
         </TestCase>
         <TestCase itShould="display: 'FOO''BAR' next to each other with different fonts">
           <View
-            style={{height: 32, alignSelf: 'flex-start', flexDirection: 'row'}}>
+            style={{ height: 32, alignSelf: 'flex-start', flexDirection: 'row' }}>
             <Text
               style={{
                 height: '100%',
@@ -123,7 +124,7 @@ export function TextMeasuringTest() {
           </View>
         </TestCase>
         <TestCase itShould="display: 'FOO''BAR' next to each other with different letterSpacing">
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
             <Text
               style={{
                 height: '100%',
@@ -143,51 +144,51 @@ export function TextMeasuringTest() {
           </View>
         </TestCase>
         <TestCase itShould="text should not exceed cyan background (measuring text on cpp side)">
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'silver'}}>FONT SIZE</Text>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'silver' }}>FONT SIZE</Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{fontSize: 20, backgroundColor: 'cyan'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ fontSize: 20, backgroundColor: 'cyan' }}>
               FONT SIZE
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'silver'}}>FONT WEIGHT</Text>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'silver' }}>FONT WEIGHT</Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{fontWeight: 'bold', backgroundColor: 'cyan'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ fontWeight: 'bold', backgroundColor: 'cyan' }}>
               FONT WEIGHT
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'silver'}}>LETTER SPACING!</Text>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'silver' }}>LETTER SPACING!</Text>
           </View>
           {/* On Android letter spacing may cause the bounding box to be full width (remove ! to see the problem) */}
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{letterSpacing: 1, backgroundColor: 'cyan'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ letterSpacing: 1, backgroundColor: 'cyan' }}>
               LETTER SPACING!
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'silver'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'silver' }}>
               NUMBER OF LINES @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @
               @ @ @
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
             <Text
-              style={{width: 256, backgroundColor: 'cyan'}}
+              style={{ width: 256, backgroundColor: 'cyan' }}
               numberOfLines={1}>
               NUMBER OF LINES @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @
               @ @ @
             </Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
-            <Text style={{backgroundColor: 'silver'}}>LINE HEIGHT</Text>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
+            <Text style={{ backgroundColor: 'silver' }}>LINE HEIGHT</Text>
           </View>
-          <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+          <View style={{ alignSelf: 'flex-start', flexDirection: 'row' }}>
             <Text
-              style={{lineHeight: 32, backgroundColor: 'cyan'}}
+              style={{ lineHeight: 32, backgroundColor: 'cyan' }}
               numberOfLines={1}>
               LINE HEIGHT
             </Text>
@@ -195,37 +196,37 @@ export function TextMeasuringTest() {
         </TestCase>
         <TestSuite name="views in text">
           <TestCase itShould="vertically align text and view">
-            <Text style={{color: 'red', lineHeight: 82}}>
+            <Text style={{ color: 'red', lineHeight: 82 }}>
               {'Hello World'}
-              <View style={{width: 12, height: 12, backgroundColor: 'blue'}} />
+              <View style={{ width: 12, height: 12, backgroundColor: 'blue' }} />
             </Text>
           </TestCase>
           <TestCase itShould="not crash when a view is trimmed by number of lines (#1)">
             <Text numberOfLines={1}>
               '中文测试中文测试中文测试中文测试中文测试中文测试中文测试中文测试'
-              {<View style={{width: 64, height: 64, backgroundColor: 'red'}} />}
+              {<View style={{ width: 64, height: 64, backgroundColor: 'red' }} />}
             </Text>
           </TestCase>
           <TestCase itShould="not crash when a view is trimmed by number of lines (#2)">
             <Text numberOfLines={1}>
               {'中文测试中文测试'}
-              {<View style={{width: 308, height: 5, backgroundColor: 'red'}} />}
+              {<View style={{ width: 308, height: 5, backgroundColor: 'red' }} />}
             </Text>
           </TestCase>
           <TestCase itShould="wrap first and second paragraph in the same way">
-            <View style={{width: 200, backgroundColor: 'silver'}}>
+            <View style={{ width: 200, backgroundColor: 'silver' }}>
               <Text>
                 天地玄黄 宇宙洪荒 日月盈昃 辰宿列张 寒来暑往 秋收冬藏 闰馀成岁
               </Text>
-              <Text style={{marginTop: 16}}>
-                <Text style={{fontWeight: 'bold'}}>天地玄黄</Text> 宇宙洪荒
+              <Text style={{ marginTop: 16 }}>
+                <Text style={{ fontWeight: 'bold' }}>天地玄黄</Text> 宇宙洪荒
                 日月盈昃 辰宿列张 寒来暑往 秋收冬藏 闰馀成岁
               </Text>
             </View>
           </TestCase>
           <TestCase itShould="not crash the app">
             <Text>
-              <View style={{width: 64, height: 64, backgroundColor: 'red'}} />
+              <View style={{ width: 64, height: 64, backgroundColor: 'red' }} />
             </Text>
           </TestCase>
           <TestCase itShould="render red rectangle after 'FOO'">
@@ -235,9 +236,9 @@ export function TextMeasuringTest() {
                 alignSelf: 'flex-start',
                 flexDirection: 'row',
               }}>
-              <Text style={{height: '100%', backgroundColor: 'pink'}}>
+              <Text style={{ height: '100%', backgroundColor: 'pink' }}>
                 FOO
-                <View style={{width: 32, height: 16, backgroundColor: 'red'}} />
+                <View style={{ width: 32, height: 16, backgroundColor: 'red' }} />
                 BAR
               </Text>
             </View>
@@ -274,7 +275,7 @@ export function TextMeasuringTest() {
                   flexDirection: 'row',
                 }}>
                 FOO
-                <View style={{flex: 1, height: 32, backgroundColor: 'red'}} />
+                <View style={{ flex: 1, height: 32, backgroundColor: 'red' }} />
                 BAR
               </Text>
             </View>
@@ -286,10 +287,10 @@ export function TextMeasuringTest() {
                 alignSelf: 'flex-start',
                 flexDirection: 'row',
               }}>
-              <Text style={{height: '100%', backgroundColor: 'pink'}}>
+              <Text style={{ height: '100%', backgroundColor: 'pink' }}>
                 FOO
                 <View
-                  style={{width: '50%', height: '50%', backgroundColor: 'red'}}
+                  style={{ width: '50%', height: '50%', backgroundColor: 'red' }}
                 />
                 BAR
               </Text>
@@ -302,9 +303,9 @@ export function TextMeasuringTest() {
                 alignSelf: 'flex-start',
                 flexDirection: 'row',
               }}>
-              <Text style={{height: '100%', backgroundColor: 'pink'}}>
+              <Text style={{ height: '100%', backgroundColor: 'pink' }}>
                 FOO
-                <View style={{backgroundColor: 'red'}}>
+                <View style={{ backgroundColor: 'red' }}>
                   <Text>BAZ</Text>
                 </View>
                 BAR
@@ -316,15 +317,15 @@ export function TextMeasuringTest() {
           <Text>{SAMPLE_PARAGRAPH_TEXT}</Text>
         </TestCase>
         <TestCase itShould="show a long text without a space below or above (fontFamily)">
-          <Text style={{fontFamily: 'StintUltraCondensed-Regular'}}>
+          <Text style={{ fontFamily: 'StintUltraCondensed-Regular' }}>
             {SAMPLE_PARAGRAPH_TEXT}
           </Text>
         </TestCase>
         <TestCase itShould="show a long text without a space below or above (font size)">
-          <Text style={{fontSize: 8}}>{SAMPLE_PARAGRAPH_TEXT}</Text>
+          <Text style={{ fontSize: 8 }}>{SAMPLE_PARAGRAPH_TEXT}</Text>
         </TestCase>
         <TestCase itShould="show a long text without a space below or above (line height)">
-          <Text style={{lineHeight: 21}}>{SAMPLE_PARAGRAPH_TEXT}</Text>
+          <Text style={{ lineHeight: 21 }}>{SAMPLE_PARAGRAPH_TEXT}</Text>
         </TestCase>
         <TestCase itShould="show 2 lines of text">
           <Text numberOfLines={2}>{SAMPLE_PARAGRAPH_TEXT}</Text>
@@ -332,13 +333,16 @@ export function TextMeasuringTest() {
         <TestCase itShould="click to update numberOfLines">
           <TextUpdateNumberOfLinesTest />
         </TestCase>
+        <TestCase itShould="<Text><Text></Text></Text> click to close and Open">
+          <TextStateUpdateNumberOfLinesTest content='' />
+        </TestCase>
         <TestCase itShould="show text without a space below or above (fragments)">
           <Text>
             <Text>
               Nostrud irure ex sunt dolor [\n]{'\n'}cillum irure laboris ex ut
               adipisicing magna reprehenderit Lorem.
             </Text>
-            <Text style={{fontSize: 24}}>
+            <Text style={{ fontSize: 24 }}>
               Do ullamco excepteur quis labore Lorem mollit tempor ex minim.
             </Text>
             <Text>
@@ -350,15 +354,15 @@ export function TextMeasuringTest() {
         <TestCase
           itShould="show text without a space below or above (fragments with different fonts)"
           skip
-          //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/564
-          //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/565
+        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/564
+        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/565
         >
           <Text>
-            <Text style={{fontFamily: 'StintUltraCondensed-Regular'}}>
+            <Text style={{ fontFamily: 'StintUltraCondensed-Regular' }}>
               Nostrud irure ex sunt dolor [\n]{'\n'}cillum irure laboris ex ut
               adipisicing magna reprehenderit Lorem.
             </Text>
-            <Text style={{fontSize: 24, fontFamily: 'Pacifico-Regular'}}>
+            <Text style={{ fontSize: 24, fontFamily: 'Pacifico-Regular' }}>
               Do ullamco excepteur quis labore Lorem mollit tempor ex minim.
             </Text>
             <Text>
@@ -368,9 +372,9 @@ export function TextMeasuringTest() {
           </Text>
         </TestCase>
         <TestCase itShould="show text clipped in half horizontally">
-          <View style={{backgroundColor: 'white'}}>
-            <View style={{height: 40, backgroundColor: 'orange'}}>
-              <Text style={{lineHeight: 80, fontSize: 40}}>文字111</Text>
+          <View style={{ backgroundColor: 'white' }}>
+            <View style={{ height: 40, backgroundColor: 'orange' }}>
+              <Text style={{ lineHeight: 80, fontSize: 40 }}>文字111</Text>
             </View>
           </View>
         </TestCase>
@@ -411,11 +415,11 @@ export function TextMeasuringTest() {
 const SmallLineHeightPressableTest = () => {
   const [presses, setPresses] = useState(0);
   return (
-    <View style={{backgroundColor: 'white'}}>
+    <View style={{ backgroundColor: 'white' }}>
       <Text>Number of presses: {presses}</Text>
-      <View style={{height: 40, backgroundColor: 'orange', marginBottom: 40}}>
+      <View style={{ height: 40, backgroundColor: 'orange', marginBottom: 40 }}>
         <Text
-          style={{lineHeight: 80, fontSize: 40}}
+          style={{ lineHeight: 80, fontSize: 40 }}
           onPress={() => {
             setPresses(presses + 1);
           }}>
@@ -434,7 +438,7 @@ const SmallLineHeightPressableTest = () => {
 
 const TextUpdateNumberOfLinesTest = () => {
   const [caseIndex, setCaseIndex] = useState(0);
-  const testCases = [...Array.from({length: 7}, (_, i) => i + 1), undefined];
+  const testCases = [...Array.from({ length: 7 }, (_, i) => i + 1), undefined];
   return (
     <View>
       <Button
@@ -447,3 +451,43 @@ const TextUpdateNumberOfLinesTest = () => {
     </View>
   );
 };
+
+
+class TextStateUpdateNumberOfLinesTest extends Component<{ content: string | undefined }> {
+  numberOfLines: number;
+  state: {
+    numberOfLines: any
+  };
+
+  constructor(props: { content: string }) {
+    super(props);
+    this.state = {
+      numberOfLines: null,
+    };
+    this.numberOfLines = 5;
+  }
+
+  setMumberOfLinesValue = () => {
+    if (this.state.numberOfLines == this.numberOfLines) {
+      this.setState({
+        numberOfLines: null,
+      });
+    } else {
+      this.setState({
+        numberOfLines: this.numberOfLines,
+      });
+    }
+  };
+
+  render() {
+    return (<View>
+      <Text style={{fontSize: 12, color: 'red', backgroundColor: 'yellow'}} numberOfLines={this.state.numberOfLines}>
+        <Text style={{fontSize: 12, color: 'green', backgroundColor: 'blue'}}>'111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'</Text>
+        <Text style={{fontSize: 12,color: 'red',backgroundColor: 'green'}}>'22222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222'</Text>
+        <Text style={{fontSize: 12,color: 'green',backgroundColor: 'red'}}>'33333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333'</Text>
+      </Text>
+      <Button title="closeAndOpen" onPress={this.setMumberOfLinesValue} />
+    </View>);
+  }
+}
+
