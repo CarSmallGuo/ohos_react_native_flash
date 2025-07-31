@@ -1,9 +1,10 @@
 {
-  "name": "react_native_harmony_61_interop",
+  "name": "@rnoh/react-native-openharmony-61-interop",
   "version": "0.0.0",
   "description": "",
-  "main": "",
+  "main": "./src/main/ets/ReactNativeHarmony61InteropPackage.ets",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+  }
 }
