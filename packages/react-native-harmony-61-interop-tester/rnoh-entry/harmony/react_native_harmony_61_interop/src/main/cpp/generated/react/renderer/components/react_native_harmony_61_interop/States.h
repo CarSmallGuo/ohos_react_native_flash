@@ -14,12 +14,12 @@
 
 namespace facebook::react {
 
-class RNCCheckboxState {
+class RNCheckBoxState {
 public:
-  RNCCheckboxState() = default;
+  RNCheckBoxState() = default;
 
 #ifdef ANDROID
-  RNCCheckboxState(RNCCheckboxState const &previousState, folly::dynamic data){};
+  RNCheckBoxState(RNCheckBoxState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

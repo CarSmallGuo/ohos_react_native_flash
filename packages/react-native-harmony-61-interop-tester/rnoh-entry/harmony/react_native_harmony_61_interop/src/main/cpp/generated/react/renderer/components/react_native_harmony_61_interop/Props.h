@@ -11,41 +11,17 @@
 
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/core/PropsParserContext.h>
-#include <react/renderer/graphics/Color.h>
 
 namespace facebook::react {
 
-enum class RNCCheckboxBoxType { Circle, Square };
-
-static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNCCheckboxBoxType &result) {
-  auto string = (std::string)value;
-  if (string == "circle") { result = RNCCheckboxBoxType::Circle; return; }
-  if (string == "square") { result = RNCCheckboxBoxType::Square; return; }
-  abort();
-}
-
-static inline std::string toString(const RNCCheckboxBoxType &value) {
-  switch (value) {
-    case RNCCheckboxBoxType::Circle: return "circle";
-    case RNCCheckboxBoxType::Square: return "square";
-  }
-}
-
-class RNCCheckboxProps final : public ViewProps {
+class RNCheckBoxProps final : public ViewProps {
  public:
-  RNCCheckboxProps() = default;
-  RNCCheckboxProps(const PropsParserContext& context, const RNCCheckboxProps &sourceProps, const RawProps &rawProps);
+  RNCheckBoxProps() = default;
+  RNCheckBoxProps(const PropsParserContext& context, const RNCheckBoxProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 
-  bool value{false};
-  bool disabled{false};
-  SharedColor onCheckColor{};
-  SharedColor tintColor{};
-  int markSize{-1};
-  SharedColor strokeColor{};
-  RNCCheckboxBoxType boxType{RNCCheckboxBoxType::Circle};
-  int lineWidth{-1};
+  
 };
 
 } // namespace facebook::react

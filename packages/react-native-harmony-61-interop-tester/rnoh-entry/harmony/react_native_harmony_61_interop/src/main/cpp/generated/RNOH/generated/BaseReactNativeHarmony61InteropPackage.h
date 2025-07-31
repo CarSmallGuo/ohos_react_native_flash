@@ -7,7 +7,7 @@
 #include <react/renderer/components/react_native_harmony_61_interop/ComponentDescriptors.h>
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
-#include "RNOH/generated/components/RNCCheckboxJSIBinder.h"
+#include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
 
 namespace rnoh {
 
@@ -29,11 +29,10 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
         }
 
         std::vector<std::string> supportedComponentNames = {
-            "RNCCheckbox",
+            "RNCheckBox",
         };
 
         std::vector<std::string> supportedEventNames = {
-            "change",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -54,13 +53,13 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
 
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
-            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCCheckboxComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
-            {"RNCCheckbox", std::make_shared<RNCCheckboxJSIBinder>()},
+            {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
         };
     };
 
