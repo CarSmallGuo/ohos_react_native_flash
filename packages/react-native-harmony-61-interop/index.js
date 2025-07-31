@@ -231,8 +231,8 @@ module.exports = {
   },
   // END: react-native-harmony specific exports
   // BEGIN: 61 specific exports
-  // get CheckBox() {
-  //   return require('./Libraries/Components/CheckBox/CheckBox.harmony');
-  // },
+  get CheckBox() {
+    return require('./Libraries/Components/CheckBox/CheckBox').default;
+  },
   // END: 61 specific exports
 };
