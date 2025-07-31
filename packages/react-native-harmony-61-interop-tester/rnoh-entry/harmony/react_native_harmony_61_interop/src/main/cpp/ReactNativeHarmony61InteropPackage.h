@@ -10,10 +10,11 @@
 
 namespace rnoh {
 
-class ReactNativeHarmony61InteropPackage : public BaseReactNativeHarmony61InteropPackage {
+class ReactNativeHarmony61InteropPackage
+    : public BaseReactNativeHarmony61InteropPackage {
   using Super = BaseReactNativeHarmony61InteropPackage;
 
-public:
+ public:
   ReactNativeHarmony61InteropPackage(Package::Context ctx) : Super(ctx) {}
 };
 } // namespace rnoh
