@@ -1,7 +1,4 @@
 {
-  "compilerOptions": {
-    "jsx": "react-native"
-  },
   "extends": "@tsconfig/recommended/tsconfig.json",
   "ts-node": {
     "swc": true,
