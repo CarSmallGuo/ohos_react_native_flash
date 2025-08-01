@@ -36,6 +36,7 @@ void ComponentInstance::insertChild(
 
 void ComponentInstance::removeChild(
     ComponentInstance::Shared childComponentInstance) {
+  int aaa = 2;
   facebook::react::SystraceSection s("#RNOH::ComponentInstance::removeChild");
 
   auto it =
