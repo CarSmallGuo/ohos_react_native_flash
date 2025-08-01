@@ -62,6 +62,7 @@ class ArkUINode {
   };
 
  protected:
+  int a = 0;
   ArkUINode(const ArkUINode& other) = delete;
   ArkUINode& operator=(const ArkUINode& other) = delete;
 
