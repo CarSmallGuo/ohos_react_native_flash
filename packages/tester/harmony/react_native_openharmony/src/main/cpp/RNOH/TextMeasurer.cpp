@@ -173,12 +173,15 @@ TextMeasurer::TextStorage::Shared TextMeasurer::createTextStorage(
   }
 
   auto styledString = createStyledString(attributedString, paragraphAttributes);
+  const auto& fragment = attributedString.getFragments()[0];
+  auto textAlign = fragment.textAttributes.alignment;
   auto typography = ArkUITypography(
       styledString.get(),
       styledString.m_attachmentCount,
       styledString.m_fragmentLengths,
       layoutConstraints,
-      m_scale);
+      m_scale,
+      textAlign);
   return std::make_shared<TextStorage>(
       styledString,
       std::move(typography),
@@ -269,12 +272,15 @@ auto TextMeasurer::findFitFontSize(
   // check if already fit
   auto finalStyledString =
       createStyledString(attributedString, paragraphAttributes);
+  const auto& finalFragment = attributedString.getFragments()[0];
+  auto finalTextAlign = finalFragment.textAttributes.alignment;
   auto finalTypography = ArkUITypography(
       finalStyledString.get(),
       finalStyledString.m_attachmentCount,
       finalStyledString.m_fragmentLengths,
       layoutConstraints,
-      m_scale);
+      m_scale,
+      finalTextAlign);
 
   if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
       (paragraphAttributes.maximumNumberOfLines == 0 ||
@@ -310,12 +316,15 @@ auto TextMeasurer::findFitFontSize(
 
     auto styledString =
         createStyledString(fittedAttributedString, paragraphAttributes);
+    const auto& fragment = fittedAttributedString.getFragments()[0];
+    auto textAlign = fragment.textAttributes.alignment;
     auto typography = ArkUITypography(
         styledString.get(),
         styledString.m_attachmentCount,
         styledString.m_fragmentLengths,
         layoutConstraints,
-        m_scale);
+        m_scale,
+        textAlign);
     if (typography.getHeight() <= layoutConstraints.maximumSize.height &&
         (paragraphAttributes.maximumNumberOfLines == 0 ||
          !typography.didExceedMaxLines())) {
