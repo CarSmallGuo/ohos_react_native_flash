@@ -11,7 +11,6 @@ export function SwitchTest() {
   return (
     <TestSuite name="Switch">
       <TestCase.Automated
-        tags={['sequential']}
         itShould="Render a working switch and display its state and SwitchChangeEvent details"
         initialState={{
           isSwitchEnabled: false,
