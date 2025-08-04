@@ -62,7 +62,7 @@ void AttributedString::appendFragment(Fragment&& fragment) {
     
 void AttributedString::appendEmptyFragment(Fragment&& fragment) {
   ensureUnsealed();
-    fragments_.push_back(std::move(fragment));
+  fragments_.push_back(std::move(fragment));
 }    
 
 void AttributedString::prependFragment(Fragment&& fragment) {
