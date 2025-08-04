@@ -10,7 +10,7 @@
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
-
+#include "RNOH/ArkTSBridge.h"
 namespace rnoh {
 
 const std::string RAWFILE_PREFIX = "resource://RAWFILE/assets/";
@@ -23,9 +23,34 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       ARKUI_IMAGE_INTERPOLATION_HIGH);
   this->getLocalRootArkUINode().setDraggable(false);
 }
+bool isVideoUri(const std::string& uri) {
+  // 定义需要检查的视频格式列表
+  std::vectorstd::string videoFormats = {
+      ".mp4", ".mpg", ".avi", ".mov", ".flv"};
+  // 去掉?及其后参数部分
+  std::string::size_type pos = uri.find('?');
+  std::string cleanUri = (pos == std::string::npos) ? uri : uri.substr(0, pos);
+  for (const auto& format : videoFormats) {
+    if (endsWithIgnoreCase(cleanUri, format)) {
+      return true;
+    }
+  }
+  return false;
+}
+std::string ImageComponentInstance::FindLocalCacheByUri(
+    std::string const& uri) {
+  auto rnInstance = m_deps->rnInstance.lock();
+  auto turboModule = rnInstance->getTurboModule("ImageLoader");
+  auto arkTsTurboModule =
+      std::dynamic_pointer_castrnoh::ArkTSTurboModule(turboModule);
 
-std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) {
-  if(uri.find("http", 0) != 0) {
+  if (isVideoUri(uri)) {
+    // 处理视频URI的逻辑
+    auto getImageUri = arkTsTurboModule->callSync("fetchVideoImage", {uri});
+    auto imageUri = getImageUri.asString();
+    return imageUri;
+  }
+  if (uri.find("http", 0) != 0) {
     return uri;
   }
 
@@ -33,17 +58,14 @@ std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) 
     return uri;
   }
 
-  auto rnInstance = m_deps->rnInstance.lock();
   if (!rnInstance) {
     return uri;
   }
 
-  auto turboModule = rnInstance->getTurboModule("ImageLoader");
   if (!turboModule) {
     return uri;
   }
 
-  auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
   if (!arkTsTurboModule) {
     return uri;
   }
@@ -66,7 +88,8 @@ std::string ImageComponentInstance::getBundlePath() {
     return INVALID_PATH_PREFIX;
   }
 
-  auto internalInstance = std::dynamic_pointer_cast<RNInstanceInternal>(rnInstance);
+  auto internalInstance =
+      std::dynamic_pointer_cast<RNInstanceInternal>(rnInstance);
   if (!internalInstance) {
     return INVALID_PATH_PREFIX;
   }
@@ -79,7 +102,8 @@ std::string ImageComponentInstance::getBundlePath() {
   return bundlePath;
 }
 
-std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bundlePath) {
+std::string ImageComponentInstance::getAbsolutePathPrefix(
+    std::string const& bundlePath) {
   if (bundlePath == INVALID_PATH_PREFIX) {
     return INVALID_PATH_PREFIX;
   }
@@ -96,7 +120,13 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
   std::string prefix = "file://" + bundlePath.substr(0, pos + 1);
   return prefix;
 }
-
+void ImageComponentInstance::onMessageReceived(ArkTSMessage const& message) {
+  if (message.name == "UPDATE_VIDEO_IMAGE") {
+    auto uri = message.payload["uri"].asString();
+    this->getLocalRootArkUINode().setSources(
+        uri, getAbsolutePathPrefix(getBundlePath()));
+  }
+}
 void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   CppComponentInstance::onPropsChanged(props);
 
@@ -104,7 +134,8 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
 
   if (!m_props || m_props->sources != props->sources) {
     std::string uri = FindLocalCacheByUri(props->sources[0].uri);
-    this->getLocalRootArkUINode().setSources(uri, getAbsolutePathPrefix(getBundlePath()));
+    this->getLocalRootArkUINode().setSources(
+        uri, getAbsolutePathPrefix(getBundlePath()));
     if (!this->getLocalRootArkUINode().getUri().empty()) {
       onLoadStart();
     }
@@ -124,12 +155,14 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   }
 
   if (!m_props || m_props->capInsets != props->capInsets) {
-    this->getLocalRootArkUINode().setCapInsets(props->capInsets, m_layoutMetrics.pointScaleFactor);
+    this->getLocalRootArkUINode().setCapInsets(
+        props->capInsets, m_layoutMetrics.pointScaleFactor);
   }
 
   if (!m_props || m_props->defaultSources != props->defaultSources) {
     if (!(props->defaultSources.empty())) {
-      this->getLocalRootArkUINode().setAlt(props->defaultSources[0].uri, getAbsolutePathPrefix(getBundlePath()));
+      this->getLocalRootArkUINode().setAlt(
+          props->defaultSources[0].uri, getAbsolutePathPrefix(getBundlePath()));
     }
   }
 
@@ -145,7 +178,8 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
     m_rawProps.loadingIndicatorSource = rawProps.loadingIndicatorSource;
     if (m_rawProps.loadingIndicatorSource.has_value()) {
       this->getLocalRootArkUINode().setAlt(
-          m_rawProps.loadingIndicatorSource.value(), getAbsolutePathPrefix(getBundlePath()));
+          m_rawProps.loadingIndicatorSource.value(),
+          getAbsolutePathPrefix(getBundlePath()));
     }
   }
 
@@ -182,7 +216,8 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
   auto source = state->getData().getImageSource();
-  this->getLocalRootArkUINode().setSources(FindLocalCacheByUri(source.uri), getAbsolutePathPrefix(getBundlePath()));
+  this->getLocalRootArkUINode().setSources(
+      FindLocalCacheByUri(source.uri), getAbsolutePathPrefix(getBundlePath()));
   this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
 }
 
@@ -237,12 +272,12 @@ void ImageComponentInstance::onProgress(uint32_t loaded, uint32_t total) {
   }
 
   m_eventEmitter->dispatchEvent(
-    "progress", [=](facebook::jsi::Runtime& runtime) {
-      auto payload = facebook::jsi::Object(runtime);
-      payload.setProperty(runtime, "loaded", (int32_t)loaded);
-      payload.setProperty(runtime, "total", (int32_t)total);
-      return payload;
-    });
+      "progress", [=](facebook::jsi::Runtime& runtime) {
+        auto payload = facebook::jsi::Object(runtime);
+        payload.setProperty(runtime, "loaded", (int32_t)loaded);
+        payload.setProperty(runtime, "total", (int32_t)total);
+        return payload;
+      });
 }
 
 void ImageComponentInstance::onLoadStart() {
@@ -261,7 +296,7 @@ ImageComponentInstance::ImageRawProps::getFromDynamic(folly::dynamic value) {
       : std::nullopt;
   auto alt = (value.count("alt") > 0) ? std::optional(value["alt"].asString())
                                       : std::nullopt;
-                        
+
   auto loadingIndicatorSource = (value.count("loadingIndicatorSource") > 0)
       ? std::optional(value["loadingIndicatorSource"].at("uri").getString())
       : std::nullopt;
