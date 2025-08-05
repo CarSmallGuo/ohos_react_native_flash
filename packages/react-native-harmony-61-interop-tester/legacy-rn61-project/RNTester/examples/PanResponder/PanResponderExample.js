@@ -16,8 +16,8 @@ const {PanResponder, StyleSheet, View} = require('react-native');
 import type {
   PanResponderInstance,
   GestureState,
-} from '../../../../Libraries/Interaction/PanResponder';
-import type {PressEvent} from '../../../../Libraries/Types/CoreEventTypes';
+} from 'react-native/Libraries/Interaction/PanResponder';
+import type {PressEvent} from 'react-native/Libraries/Types/CoreEventTypes';
 
 type CircleStyles = {
   backgroundColor?: string,
@@ -113,7 +113,7 @@ class PanResponderExample extends React.Component<Props> {
     return (
       <View style={styles.container}>
         <View
-          ref={circle => {
+          ref={(circle) => {
             this.circle = circle;
           }}
           style={styles.circle}
@@ -146,7 +146,7 @@ exports.description =
 exports.examples = [
   {
     title: 'Basic gesture handling',
-    render: function(): React.Element<typeof PanResponderExample> {
+    render: function (): React.Element<typeof PanResponderExample> {
       return <PanResponderExample />;
     },
   },

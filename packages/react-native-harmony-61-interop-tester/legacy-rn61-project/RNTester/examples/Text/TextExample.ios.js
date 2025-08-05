@@ -11,7 +11,7 @@
 'use strict';
 
 const React = require('react');
-const TextAncestor = require('../../../../Libraries/Text/TextAncestor');
+const TextAncestor = require('react-native/Libraries/Text/TextAncestor');
 const TextInlineView = require('../../components/TextInlineView');
 const TextLegend = require('../../components/TextLegend');
 
@@ -382,7 +382,7 @@ class TextRenderInfoExample extends React.Component<*, *> {
           />
           <Text
             style={{fontSize: this.state.fontSize}}
-            onTextLayout={event => {
+            onTextLayout={(event) => {
               const {lines} = event.nativeEvent;
               if (lines.length > 0) {
                 this.setState({textMetrics: lines[lines.length - 1]});
@@ -430,7 +430,7 @@ class TextWithCapBaseBox extends React.Component<*, *> {
   render() {
     return (
       <Text
-        onTextLayout={event => {
+        onTextLayout={(event) => {
           const {lines} = event.nativeEvent;
           if (lines.length > 0) {
             this.setState({textMetrics: lines[0]});
@@ -460,7 +460,7 @@ exports.displayName = 'TextExample';
 exports.examples = [
   {
     title: 'Wrap',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text>
           The text should wrap if it goes on multiple lines. See, this is going
@@ -471,13 +471,13 @@ exports.examples = [
   },
   {
     title: "Substring Emoji (should only see 'test')",
-    render: function(): React.Node {
+    render: function (): React.Node {
       return <Text>{'test🙃'.substring(0, 5)}</Text>;
     },
   },
   {
     title: 'Transparent Background Color',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text style={{backgroundColor: '#00000020', padding: 10}}>
           Text in a gray box!
@@ -490,7 +490,7 @@ exports.examples = [
   },
   {
     title: 'Text metrics',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return <TextRenderInfoExample />;
     },
   },
@@ -508,7 +508,7 @@ exports.examples = [
   },
   {
     title: 'Padding',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text style={{padding: 10}}>
           This text is indented by 10px padding on all sides.
@@ -518,7 +518,7 @@ exports.examples = [
   },
   {
     title: 'Font Family',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{fontFamily: Platform.isTV ? 'Times' : 'Cochin'}}>
@@ -551,7 +551,7 @@ exports.examples = [
   },
   {
     title: 'Font Size',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{fontSize: 23}}>Size 23</Text>
@@ -562,7 +562,7 @@ exports.examples = [
   },
   {
     title: 'Color',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{color: 'red'}}>Red color</Text>
@@ -573,7 +573,7 @@ exports.examples = [
   },
   {
     title: 'Font Weight',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{fontSize: 20, fontWeight: '100'}}>
@@ -597,7 +597,7 @@ exports.examples = [
   },
   {
     title: 'Font Style',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{fontStyle: 'normal'}}>Normal text</Text>
@@ -608,7 +608,7 @@ exports.examples = [
   },
   {
     title: 'Selectable',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text selectable={true}>
@@ -621,7 +621,7 @@ exports.examples = [
   },
   {
     title: 'Text Decoration',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text
@@ -699,7 +699,7 @@ exports.examples = [
     description: ('Nested text components will inherit the styles of their ' +
       'parents (only backgroundColor is inherited from non-Text parents).  ' +
       '<Text> only supports other <Text> and raw text (strings) as children.': string),
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text>
@@ -737,7 +737,7 @@ exports.examples = [
   },
   {
     title: 'Text Align',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text>auto (default) - english LTR</Text>
@@ -769,7 +769,7 @@ exports.examples = [
   },
   {
     title: 'Letter Spacing',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{letterSpacing: 0}}>letterSpacing = 0</Text>
@@ -813,7 +813,7 @@ exports.examples = [
   },
   {
     title: 'Spaces',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text>
           A {'generated'} {'string'} and some &nbsp;&nbsp;&nbsp; spaces
@@ -823,7 +823,7 @@ exports.examples = [
   },
   {
     title: 'Line Height',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text>
           <Text style={{lineHeight: 35}}>
@@ -837,20 +837,20 @@ exports.examples = [
   {
     title: 'Empty Text',
     description: "It's ok to have Text with zero or null children.",
-    render: function(): React.Node {
+    render: function (): React.Node {
       return <Text />;
     },
   },
   {
     title: 'Toggling Attributes',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <AttributeToggler />;
     },
   },
   {
     title: 'backgroundColor attribute',
     description: 'backgroundColor is inherited from all types of views.',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <Text style={{backgroundColor: 'yellow'}}>
           Yellow container background,
@@ -876,7 +876,7 @@ exports.examples = [
   },
   {
     title: 'numberOfLines attribute',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text numberOfLines={1}>
@@ -897,7 +897,7 @@ exports.examples = [
   },
   {
     title: 'Text highlighting (tap the link to see highlight)',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text>
@@ -923,7 +923,7 @@ exports.examples = [
   },
   {
     title: 'allowFontScaling attribute',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text>
@@ -971,7 +971,7 @@ exports.examples = [
   },
   {
     title: 'Text shadow',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text
@@ -989,7 +989,7 @@ exports.examples = [
   },
   {
     title: 'Ellipsize mode',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text numberOfLines={1}>
@@ -1010,7 +1010,7 @@ exports.examples = [
   },
   {
     title: 'Font variants',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{fontVariant: ['small-caps']}}>Small Caps{'\n'}</Text>
@@ -1044,7 +1044,7 @@ exports.examples = [
   },
   {
     title: 'Nested content',
-    render: function(): React.Node {
+    render: function (): React.Node {
       // iOS-only because it relies on inline views being able to size to content.
       // Android's implementation requires that a width and height be specified
       // on the inline view.
@@ -1072,25 +1072,25 @@ exports.examples = [
   },
   {
     title: 'Dynamic Font Size Adjustment',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <AdjustingFontSize />;
     },
   },
   {
     title: 'Text Align with RTL',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return <TextAlignRTLExample />;
     },
   },
   {
     title: "Text `alignItems: 'baseline'` style",
-    render: function(): React.Node {
+    render: function (): React.Node {
       return <TextBaseLineLayoutExample />;
     },
   },
   {
     title: 'Transform',
-    render: function(): React.Node {
+    render: function (): React.Node {
       return (
         <View>
           <Text style={{textTransform: 'uppercase'}}>

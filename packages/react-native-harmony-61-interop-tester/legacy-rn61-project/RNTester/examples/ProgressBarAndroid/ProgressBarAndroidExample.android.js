@@ -15,7 +15,7 @@ const {ProgressBarAndroid: ProgressBar} = require('react-native');
 const RNTesterBlock = require('../../components/RNTesterBlock');
 const RNTesterPage = require('../../components/RNTesterPage');
 
-import type {ProgressBarAndroidProps} from '../../../../Libraries/Components/ProgressBarAndroid/ProgressBarAndroid';
+import type {ProgressBarAndroidProps} from 'react-native/Libraries/Components/ProgressBarAndroid/ProgressBarAndroid';
 
 type MovingBarProps = $ReadOnly<{|
   ...$Diff<
@@ -93,7 +93,7 @@ exports.description = 'Horizontal bar to show the progress of some operation.';
 exports.examples = [
   {
     title: 'Simple progress bar',
-    render: function(): React.Element<typeof ProgressBarAndroidExample> {
+    render: function (): React.Element<typeof ProgressBarAndroidExample> {
       return <ProgressBarAndroidExample />;
     },
   },

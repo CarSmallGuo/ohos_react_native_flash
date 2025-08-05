@@ -23,7 +23,7 @@ const {
 import type {
   ViewLayout,
   ViewLayoutEvent,
-} from '../../../../Libraries/Components/View/ViewPropTypes';
+} from 'react-native/Libraries/Components/View/ViewPropTypes';
 
 type Props = $ReadOnly<{||}>;
 type State = {
@@ -101,16 +101,17 @@ class LayoutEventExample extends React.Component<Props, State> {
             onLayout={this.onImageLayout}
             style={styles.image}
             source={{
-              uri:
-                'https://fbcdn-dragon-a.akamaihd.net/hphotos-ak-prn1/t39.1997/p128x128/851561_767334496626293_1958532586_n.png',
+              uri: 'https://fbcdn-dragon-a.akamaihd.net/hphotos-ak-prn1/t39.1997/p128x128/851561_767334496626293_1958532586_n.png',
             }}
           />
           <Text>
             ViewLayout:{' '}
-            {/* $FlowFixMe(>=0.95.0 site=react_native_fb) This comment
-             * suppresses an error found when Flow v0.95 was deployed. To see
-             * the error, delete this comment and run Flow. */
-            JSON.stringify(this.state.viewLayout, null, '  ') + '\n\n'}
+            {
+              /* $FlowFixMe(>=0.95.0 site=react_native_fb) This comment
+               * suppresses an error found when Flow v0.95 was deployed. To see
+               * the error, delete this comment and run Flow. */
+              JSON.stringify(this.state.viewLayout, null, '  ') + '\n\n'
+            }
           </Text>
           <Text ref="txt" onLayout={this.onTextLayout} style={styles.text}>
             A simple piece of text.{this.state.extraText}
@@ -158,7 +159,7 @@ exports.description = ('Examples that show how Layout events can be used to ' +
 exports.examples = [
   {
     title: 'LayoutEventExample',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <LayoutEventExample />;
     },
   },

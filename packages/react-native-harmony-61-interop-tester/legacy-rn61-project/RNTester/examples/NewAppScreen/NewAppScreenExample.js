@@ -18,7 +18,7 @@ const {
   Colors,
   DebugInstructions,
   ReloadInstructions,
-} = require('../../../../Libraries/NewAppScreen');
+} = require('react-native/Libraries/NewAppScreen');
 
 exports.title = 'New App Screen';
 exports.description = 'Displays the content of the new app screen';
@@ -48,7 +48,7 @@ exports.examples = [
     render(): React.Element<any> {
       return (
         <View style={{flexDirection: 'row'}}>
-          {Object.keys(Colors).map(key => (
+          {Object.keys(Colors).map((key) => (
             <View
               style={{width: 50, height: 50, backgroundColor: Colors[key]}}
             />

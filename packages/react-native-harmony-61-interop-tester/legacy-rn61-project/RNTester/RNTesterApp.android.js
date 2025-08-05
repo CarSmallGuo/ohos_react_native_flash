@@ -33,7 +33,7 @@ const RNTesterList = require('./utils/RNTesterList');
 const RNTesterNavigationReducer = require('./utils/RNTesterNavigationReducer');
 const URIActionMap = require('./utils/URIActionMap');
 
-const nativeImageSource = require('../../Libraries/Image/nativeImageSource');
+// const nativeImageSource = require('../../Libraries/Image/nativeImageSource');
 
 import type {RNTesterNavigationState} from './utils/RNTesterNavigationReducer';
 
@@ -47,11 +47,11 @@ type Props = {
 
 const APP_STATE_KEY = 'RNTesterAppState.v2';
 
-const HEADER_NAV_ICON = nativeImageSource({
-  android: 'ic_menu_black_24dp',
-  width: 48,
-  height: 48,
-});
+// const HEADER_NAV_ICON = nativeImageSource({
+//   android: 'ic_menu_black_24dp',
+//   width: 48,
+//   height: 48,
+// });
 
 const Header = ({title, onPressDrawer}) => {
   return (
@@ -61,7 +61,7 @@ const Header = ({title, onPressDrawer}) => {
       </View>
       <View style={styles.toolbarLeft}>
         <TouchableWithoutFeedback onPress={onPressDrawer}>
-          <Image source={HEADER_NAV_ICON} />
+          {/* <Image source={HEADER_NAV_ICON} /> */}
         </TouchableWithoutFeedback>
       </View>
     </View>
@@ -77,7 +77,7 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
   }
 
   componentDidMount() {
-    Linking.getInitialURL().then(url => {
+    Linking.getInitialURL().then((url) => {
       AsyncStorage.getItem(APP_STATE_KEY, (err, storedString) => {
         const exampleAction = URIActionMap(
           this.props.exampleFromAppetizeParams,
@@ -118,7 +118,7 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
            * found when making Flow check .android.js files. */
           this._overrideBackPressForDrawerLayout = false;
         }}
-        ref={drawer => {
+        ref={(drawer) => {
           /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue was
            * found when making Flow check .android.js files. */
           this.drawer = drawer;
@@ -154,7 +154,7 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
             onExampleExit={() => {
               this._handleAction(RNTesterActions.Back());
             }}
-            ref={example => {
+            ref={(example) => {
               /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue
                * was found when making Flow check .android.js files. */
               this._exampleRef = example;
@@ -172,7 +172,7 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
             />
             <RNTesterExampleContainer
               module={ExampleModule}
-              ref={example => {
+              ref={(example) => {
                 /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue
                  * was found when making Flow check .android.js files. */
                 this._exampleRef = example;
