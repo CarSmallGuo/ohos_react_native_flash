@@ -33,7 +33,7 @@ const RNTesterList = require('./utils/RNTesterList');
 const RNTesterNavigationReducer = require('./utils/RNTesterNavigationReducer');
 const URIActionMap = require('./utils/URIActionMap');
 
-// const nativeImageSource = require('../../Libraries/Image/nativeImageSource');
+const nativeImageSource = require('react-native/Libraries/Image/nativeImageSource');
 
 import type {RNTesterNavigationState} from './utils/RNTesterNavigationReducer';
 
@@ -47,11 +47,11 @@ type Props = {
 
 const APP_STATE_KEY = 'RNTesterAppState.v2';
 
-// const HEADER_NAV_ICON = nativeImageSource({
-//   android: 'ic_menu_black_24dp',
-//   width: 48,
-//   height: 48,
-// });
+const HEADER_NAV_ICON = nativeImageSource({
+  android: 'ic_menu_black_24dp',
+  width: 48,
+  height: 48,
+});
 
 const Header = ({title, onPressDrawer}) => {
   return (
@@ -61,7 +61,7 @@ const Header = ({title, onPressDrawer}) => {
       </View>
       <View style={styles.toolbarLeft}>
         <TouchableWithoutFeedback onPress={onPressDrawer}>
-          {/* <Image source={HEADER_NAV_ICON} /> */}
+          <Image source={HEADER_NAV_ICON} />
         </TouchableWithoutFeedback>
       </View>
     </View>
