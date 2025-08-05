@@ -90,6 +90,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
 
   void layout(LayoutContext layoutContext) override;
 
+  YGDirection getYGDirection() const;
+
  protected:
   /*
    * Yoga config associated (only) with this particular node.
@@ -132,6 +134,22 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
    * valid child node satisfied requirements of the Concurrent Layout approach.
    */
   void adoptYogaChild(size_t index);
+
+  /**
+   * Applies contextual values to the ShadowNode's Yoga tree after the
+   * ShadowTree has been constructed, but before it has been is laid out or
+   * committed.
+   */
+  void configureYogaTree(
+      float fontSizeMultiplier,
+      float pointScaleFactor/* , */
+      /* YGErrata defaultErrata, */
+      /* bool swapLeftAndRight */);
+
+  /**
+   * Replcaes a child with a mutable clone of itself, returning the clone.
+   */
+  YogaLayoutableShadowNode& cloneChildInPlace(size_t layoutableChildIndex);
 
   static YGConfig &initializeYogaConfig(YGConfig &config);
   static YGNode *yogaNodeCloneCallbackConnector(
@@ -200,6 +218,11 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
    * List of children which derive from YogaLayoutableShadowNode
    */
   ListOfShared yogaLayoutableChildren_;
+
+  /*
+   * Whether the full Yoga subtree of this Node has been configured.
+   */
+  bool yogaTreeHasBeenConfigured_{false};
 };
 
 } // namespace react

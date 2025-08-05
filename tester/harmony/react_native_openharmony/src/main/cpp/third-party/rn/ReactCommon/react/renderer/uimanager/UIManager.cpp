@@ -16,6 +16,7 @@
 #include <react/renderer/uimanager/SurfaceRegistryBinding.h>
 #include <react/renderer/uimanager/UIManagerBinding.h>
 #include <react/renderer/uimanager/UIManagerCommitHook.h>
+#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
 
 #include <glog/logging.h>
 
@@ -98,6 +99,10 @@ ShadowNode::Shared UIManager::createNode(
     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
   }
 
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
+  }
+
   return shadowNode;
 }
 
@@ -141,6 +146,11 @@ ShadowNode::Shared UIManager::cloneNode(
           /* .children = */ children,
       });
 
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidCloneShadowNode(
+        shadowNode, *clonedShadowNode);
+  }
+
   return clonedShadowNode;
 }
 
@@ -151,6 +161,11 @@ void UIManager::appendChild(
 
   auto &componentDescriptor = parentShadowNode->getComponentDescriptor();
   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
+
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidAppendChildNode(
+        *parentShadowNode, *childShadowNode);
+  }
 }
 
 void UIManager::completeSurface(
@@ -513,6 +528,28 @@ void UIManager::unregisterCommitHook(
   react_native_assert(iterator != commitHooks_.end());
   commitHooks_.erase(iterator);
   commitHook.commitHookWasUnregistered(*this);
+}
+
+void UIManager::registerNodeOperationHook(
+    UIManagerNodeOperationHook& nodeOperationHook) {
+  std::unique_lock lock(nodeOperationHookMutex_);
+  react_native_assert(
+      std::find(
+          nodeOperationHooks_.begin(),
+          nodeOperationHooks_.end(),
+          &nodeOperationHook) == nodeOperationHooks_.end());
+  nodeOperationHooks_.push_back(&nodeOperationHook);
+}
+
+void UIManager::unregisterNodeOperationHook(
+    UIManagerNodeOperationHook& nodeOperationHook) {
+  std::unique_lock lock(nodeOperationHookMutex_);
+  auto iterator = std::find(
+      nodeOperationHooks_.begin(),
+      nodeOperationHooks_.end(),
+      &nodeOperationHook);
+  react_native_assert(iterator != nodeOperationHooks_.end());
+  nodeOperationHooks_.erase(iterator);
 }
 
 #pragma mark - ShadowTreeDelegate
