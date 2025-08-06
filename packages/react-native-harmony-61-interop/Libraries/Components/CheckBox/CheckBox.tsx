@@ -76,16 +76,18 @@ type Props = Readonly<
      */
     tintColors?: { true?: any; false?: any };
 
+    // BEGIN: @react-native-community/checkbox props
     /**
      * @deprecated: Use lineWidth instead
      */
-    strokeWidth?: number;
-    markSize?: number;
-    lineWidth?: number;
+    // strokeWidth?: number;
+    // markSize?: number;
+    // lineWidth?: number;
 
-    strokeColor: string;
-    onCheckColor: string;
-    tintColor: string;
+    // strokeColor: string;
+    // onCheckColor: string;
+    // tintColor: string;
+    // END: @react-native-community/checkbox props
   }
 >;
 
@@ -111,24 +113,10 @@ class CheckBox extends React.Component<Props> {
       this.props.onValueChange(event.nativeEvent.value);
   };
 
-  getTintColors(tintColors: { true?: any; false?: any } | undefined) {
-    return tintColors
-      ? {
-          true: processColor(tintColors.true),
-          false: processColor(tintColors.false),
-        }
-      : undefined;
-  }
-
   render() {
     const { tintColors, style, ...props } = this.props;
     const disabled = this.props.disabled || false;
     const value = this.props.value || false;
-
-    let lineWidth = this.props.lineWidth;
-    if (this.props.strokeWidth && !lineWidth) {
-      lineWidth = this.props.strokeWidth;
-    }
 
     const nativeProps = {
       ...props,
@@ -136,13 +124,23 @@ class CheckBox extends React.Component<Props> {
       onResponderTerminationRequest: () => false,
       enabled: !disabled,
       on: value,
-      tintColors: this.getTintColors(tintColors),
+      /**
+       * - gray to match behavior on Android
+       * - #317aff to be consistent with default button. It's not exactly the color used by the platform by default, but so is the case with button.
+       * The color used by button can't be changed because of strict breaking changes policy.
+       */
+      checkedColor: tintColors?.true !== undefined
+        ? processColor(tintColors.true)
+        : processColor(disabled ? 'gray' : '#317aff'),
+      /**
+       * #666666 — color used by Android
+       */
+      uncheckedColor: tintColors?.false !== undefined
+        ? processColor(tintColors.false)
+        : processColor('#666666'),
       style: [styles.rctCheckBox, style],
-      lineWidth,
       boxType: 'square',
-      strokeColor: processColor(this.props.strokeColor || '#ffffff')!,
-      onCheckColor: processColor(this.props.onCheckColor || '#317aff')!, // match Button for consistency
-      tintColor: processColor(this.props.tintColor || '#aaaaaa')!,
+      strokeColor: processColor('#ffffff')!,
     };
     return (
       <View style={styles.container}>

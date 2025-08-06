@@ -41,10 +41,11 @@ class RNCheckBoxProps final : public ViewProps {
   bool value{false};
   bool disabled{false};
   SharedColor onCheckColor{};
-  SharedColor tintColor{};
+  SharedColor checkedColor{};
+  SharedColor uncheckedColor{};
   int markSize{-1};
   SharedColor strokeColor{};
-  RNCheckBoxBoxType boxType{RNCheckBoxBoxType::Circle};
+  RNCheckBoxBoxType boxType{RNCheckBoxBoxType::Square};
   int lineWidth{-1};
 };
 

@@ -60,8 +60,8 @@ export struct RNCheckBox {
         .width('100%')
         .height('100%')
         .margin(0)
-        .selectedColor(this.descriptor.props.onCheckColor.toRGBAString())
-        .unselectedColor(this.descriptor.props.tintColor.toRGBAString())
+        .selectedColor(this.descriptor.props.checkedColor.toRGBAString())
+        .unselectedColor(this.descriptor.props.uncheckedColor.toRGBAString())
         .shape(this.descriptor.props.boxType === "circle" ? CheckBoxShape.CIRCLE : CheckBoxShape.ROUNDED_SQUARE)
         .onChange((e) => {
           this.handleCheckBoxChange(e)

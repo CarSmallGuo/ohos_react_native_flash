@@ -22,10 +22,11 @@ RNCheckBoxProps::RNCheckBoxProps(
     value(convertRawProp(context, rawProps, "value", sourceProps.value, {false})),
     disabled(convertRawProp(context, rawProps, "disabled", sourceProps.disabled, {false})),
     onCheckColor(convertRawProp(context, rawProps, "onCheckColor", sourceProps.onCheckColor, {})),
-    tintColor(convertRawProp(context, rawProps, "tintColor", sourceProps.tintColor, {})),
+    checkedColor(convertRawProp(context, rawProps, "checkedColor", sourceProps.checkedColor, {})),
+    uncheckedColor(convertRawProp(context, rawProps, "uncheckedColor", sourceProps.uncheckedColor, {})),
     markSize(convertRawProp(context, rawProps, "markSize", sourceProps.markSize, {-1})),
     strokeColor(convertRawProp(context, rawProps, "strokeColor", sourceProps.strokeColor, {})),
-    boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Circle})),
+    boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Square})),
     lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
       {}
 
