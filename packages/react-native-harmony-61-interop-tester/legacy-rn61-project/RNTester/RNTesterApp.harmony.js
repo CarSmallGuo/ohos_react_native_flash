@@ -175,26 +175,4 @@ const styles = StyleSheet.create({
   },
 });
 
-// Register suitable examples for snapshot tests
-RNTesterList.ComponentExamples.concat(RNTesterList.APIExamples).forEach(
-  (Example: RNTesterExample) => {
-    const ExampleModule = Example.module;
-    if (ExampleModule.displayName) {
-      class Snapshotter extends React.Component<{}> {
-        render() {
-          return (
-            <SnapshotViewIOS>
-              <RNTesterExampleContainer module={ExampleModule} />
-            </SnapshotViewIOS>
-          );
-        }
-      }
-      AppRegistry.registerComponent(
-        ExampleModule.displayName,
-        () => Snapshotter,
-      );
-    }
-  },
-);
-
 module.exports = RNTesterApp;
