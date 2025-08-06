@@ -124,7 +124,7 @@ class ArkUITypography final {
             // TextComponentInstance implements left margin by layoutConstraints
             // typography doesn't need to, also shouldn't, have left margin
             // do re-layout here using the longest line width as max width to eliminate the left margin
-            OH_Drawing_TypographyLayout(m_typography.get(), OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+            OH_Drawing_TypographyLayout(m_typography.get(), std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get())));
         }
 
   std::shared_ptr<OH_Drawing_Typography>
