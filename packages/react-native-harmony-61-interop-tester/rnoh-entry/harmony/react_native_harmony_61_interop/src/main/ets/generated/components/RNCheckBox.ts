@@ -23,7 +23,8 @@ export namespace RNCheckBox {
     value?: boolean;
     disabled?: boolean;
     onCheckColor?: ColorValue;
-    tintColor?: ColorValue;
+    checkedColor?: ColorValue;
+    uncheckedColor?: ColorValue;
     markSize?: number;
     strokeColor?: ColorValue;
     boxType?: 'circle' | 'square';
@@ -50,7 +51,7 @@ export namespace RNCheckBox {
     }
     
     get boxType() {
-      return this.rawProps.boxType ?? 'circle';
+      return this.rawProps.boxType ?? 'square';
     }
     
     get lineWidth() {
@@ -66,9 +67,17 @@ export namespace RNCheckBox {
         }
     }
     
-    get tintColor() {
-        if (this.rawProps.tintColor) {
-          return Color.fromColorValue(this.rawProps.tintColor)
+    get checkedColor() {
+        if (this.rawProps.checkedColor) {
+          return Color.fromColorValue(this.rawProps.checkedColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
+    get uncheckedColor() {
+        if (this.rawProps.uncheckedColor) {
+          return Color.fromColorValue(this.rawProps.uncheckedColor)
         } else {
           return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
