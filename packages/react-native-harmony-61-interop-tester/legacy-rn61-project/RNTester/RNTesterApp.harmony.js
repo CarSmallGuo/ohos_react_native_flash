@@ -7,7 +7,6 @@
  * @format
  * @flow
  */
-
 'use strict';
 
 const RNTesterActions = require('./utils/RNTesterActions');
@@ -18,10 +17,8 @@ const RNTesterNavigationReducer = require('./utils/RNTesterNavigationReducer');
 const React = require('react');
 // const SnapshotViewIOS = require('./examples/Snapshot/SnapshotViewIOS.ios');
 const URIActionMap = require('./utils/URIActionMap');
-
 const {
   AppRegistry,
-  AsyncStorage,
   BackHandler,
   Button,
   Linking,
@@ -44,10 +41,8 @@ type Props = {
 //   'Module RCTImagePickerManager requires main queue setup',
 // ]);
 
-const APP_STATE_KEY = 'RNTesterAppState.v2';
-
 const Header = ({onBack, title}: {onBack?: () => mixed, title: string}) => (
-  <SafeAreaView style={styles.headerContainer}>
+  <View style={styles.headerContainer}>
     <View style={styles.header}>
       <View style={styles.headerCenter}>
         <Text style={styles.title}>{title}</Text>
@@ -58,55 +53,62 @@ const Header = ({onBack, title}: {onBack?: () => mixed, title: string}) => (
         </View>
       )}
     </View>
-  </SafeAreaView>
+  </View>
 );
 
 class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
   _mounted: boolean;
 
-  UNSAFE_componentWillMount() {
-    BackHandler.addEventListener('hardwareBackPress', this._handleBack);
+  constructor(props: Props) {
+    super(props);
+    const exampleAction = URIActionMap(this.props.exampleFromAppetizeParams);
+    const initialAction = exampleAction || {type: 'InitialAction'};
+    this.state = RNTesterNavigationReducer(undefined, initialAction);
   }
 
   componentDidMount() {
     this._mounted = true;
+
     Linking.getInitialURL().then((url) => {
-      AsyncStorage.getItem(APP_STATE_KEY, (err, storedString) => {
-        if (!this._mounted) {
-          return;
-        }
-        const exampleAction = URIActionMap(
-          this.props.exampleFromAppetizeParams,
-        );
-        const urlAction = URIActionMap(url);
-        const launchAction = exampleAction || urlAction;
-        const initialAction = launchAction || {type: 'InitialAction'};
-        this.setState(RNTesterNavigationReducer(undefined, initialAction));
-      });
+      if (!this._mounted) {
+        return;
+      }
+
+      const urlAction = URIActionMap(url);
+      if (urlAction) {
+        this._handleAction(urlAction);
+      }
     });
 
-    Linking.addEventListener('url', (url) => {
-      this._handleAction(URIActionMap(url));
-    });
+    Linking.addEventListener('url', this._handleOpenURL);
+    BackHandler.addEventListener('hardwareBackPress', this._handleBack);
   }
 
   componentWillUnmount() {
     this._mounted = false;
+    Linking.removeEventListener('url', this._handleOpenURL);
+    BackHandler.removeEventListener('hardwareBackPress', this._handleBack);
   }
+
+  _handleOpenURL = (event: {url: string}) => {
+    const action = URIActionMap(event.url);
+    this._handleAction(action);
+  };
 
   _handleBack = () => {
     this._handleAction(RNTesterActions.Back());
+    return true;
   };
 
   _handleAction = (action: ?RNTesterAction) => {
     if (!action) {
       return;
     }
+
     const newState = RNTesterNavigationReducer(this.state, action);
+
     if (this.state !== newState) {
-      this.setState(newState, () =>
-        AsyncStorage.setItem(APP_STATE_KEY, JSON.stringify(this.state)),
-      );
+      this.setState(newState);
     }
   };
 
@@ -114,27 +116,29 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
     if (!this.state) {
       return null;
     }
+
     if (this.state.openExample) {
       const Component = RNTesterList.Modules[this.state.openExample];
       if (Component && Component.external) {
         return <Component onExampleExit={this._handleBack} />;
       } else {
         return (
-          <View style={styles.exampleContainer}>
+          <SafeAreaView style={styles.exampleContainer}>
             <Header onBack={this._handleBack} title={Component.title} />
             <RNTesterExampleContainer module={Component} />
-          </View>
+          </SafeAreaView>
         );
       }
     }
+
     return (
-      <View style={styles.exampleContainer}>
+      <SafeAreaView style={styles.exampleContainer}>
         <Header title="RNTester" />
         <RNTesterExampleList
           onNavigate={this._handleAction}
           list={RNTesterList}
         />
-      </View>
+      </SafeAreaView>
     );
   }
 }
@@ -164,39 +168,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   exampleContainer: {
-    flex: 1,
+    // flex: 1,
   },
 });
-
-AppRegistry.registerComponent('SetPropertiesExampleApp', () =>
-  require('./examples/SetPropertiesExample/SetPropertiesExampleApp'),
-);
-AppRegistry.registerComponent('RootViewSizeFlexibilityExampleApp', () =>
-  require('./examples/RootViewSizeFlexibilityExample/RootViewSizeFlexibilityExampleApp'),
-);
-AppRegistry.registerComponent('RNTesterApp', () => RNTesterApp);
-
-// Register suitable examples for snapshot tests
-RNTesterList.ComponentExamples.concat(RNTesterList.APIExamples).forEach(
-  (Example: RNTesterExample) => {
-    const ExampleModule = Example.module;
-    if (ExampleModule.displayName) {
-      class Snapshotter extends React.Component<{}> {
-        render() {
-          return (
-            <SnapshotViewIOS>
-              <RNTesterExampleContainer module={ExampleModule} />
-            </SnapshotViewIOS>
-          );
-        }
-      }
-
-      AppRegistry.registerComponent(
-        ExampleModule.displayName,
-        () => Snapshotter,
-      );
-    }
-  },
-);
 
 module.exports = RNTesterApp;
