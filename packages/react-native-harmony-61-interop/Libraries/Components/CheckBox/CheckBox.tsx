@@ -18,6 +18,7 @@
 import nullthrows from 'nullthrows';
 import React from 'react';
 import {
+  View,
   StyleSheet,
   processColor,
   ViewProps,
@@ -82,15 +83,6 @@ type Props = Readonly<
     markSize?: number;
     lineWidth?: number;
 
-    /**
-     * @deprecated: Use boxType instead
-     */
-    shape?: number;
-
-    /**
-     * Control circle or square
-     */
-    boxType: 'circle' | 'square';
     strokeColor: string;
     onCheckColor: string;
     tintColor: string;
@@ -133,11 +125,6 @@ class CheckBox extends React.Component<Props> {
     const disabled = this.props.disabled || false;
     const value = this.props.value || false;
 
-    let boxType = this.props.boxType;
-    if (this.props.shape && !boxType) {
-      boxType = this.props.shape === 0 ? 'circle' : 'square';
-    }
-
     let lineWidth = this.props.lineWidth;
     if (this.props.strokeWidth && !lineWidth) {
       lineWidth = this.props.strokeWidth;
@@ -152,25 +139,30 @@ class CheckBox extends React.Component<Props> {
       tintColors: this.getTintColors(tintColors),
       style: [styles.rctCheckBox, style],
       lineWidth,
-      boxType,
+      boxType: 'square',
       strokeColor: processColor(this.props.strokeColor || '#ffffff')!,
       onCheckColor: processColor(this.props.onCheckColor || '#317aff')!, // match Button for consistency
       tintColor: processColor(this.props.tintColor || '#aaaaaa')!,
     };
     return (
-      <CheckBoxNativeComponent
-        {...nativeProps}
-        ref={this._setNativeRef}
-        onValueChange={this._onChange}
-      />
+      <View style={styles.container}>
+        <CheckBoxNativeComponent
+          {...nativeProps}
+          ref={this._setNativeRef}
+          onValueChange={this._onChange}
+        />
+      </View>
     );
   }
 }
 
 const styles = StyleSheet.create({
+  container: {
+    padding: 7,
+  },
   rctCheckBox: {
-    height: 32,
-    width: 32,
+    height: 18,
+    width: 18,
   },
 });
 
