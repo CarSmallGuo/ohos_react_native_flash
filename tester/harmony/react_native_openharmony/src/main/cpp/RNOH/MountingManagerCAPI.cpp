@@ -256,46 +256,15 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
         break;
       }
       case facebook::react::ShadowViewMutation::Insert: {
-        auto parentComponentInstance = m_componentInstanceRegistry->findByTag(
+        const auto& parentComponentInstance = m_componentInstanceRegistry->findByTag(
             mutation.parentShadowView.tag);
-        auto newChildComponentInstance = m_componentInstanceRegistry->findByTag(
+        const auto& newChildComponentInstance = m_componentInstanceRegistry->findByTag(
             mutation.newChildShadowView.tag);
 
         if (parentComponentInstance != nullptr &&
             newChildComponentInstance != nullptr) {
-          // text need change stackNode
-          if (parentComponentInstance->checkUpdateBaseNode()) {
-            if (parentComponentInstance->getParent().lock() != nullptr) {
-              facebook::react::Tag grandParentTag = parentComponentInstance->getParent().lock()->getTag();
-              std::size_t parentIndex = parentComponentInstance->getIndex();
-              //  mutation.newChildShadowView is old data
-              facebook::react::ShadowView parentShadowView = parentComponentInstance->getShadowView();
-              DLOG(INFO) << "need update text node, parent tag=" << parentComponentInstance->getTag()
-                << ", grandParentTag tag=" << grandParentTag << ", parent index=" << parentIndex
-                << ", child index=" << mutation.index;
-              auto grandParentComponentInstance = m_componentInstanceRegistry->findByTag(grandParentTag);
-              if (grandParentComponentInstance != nullptr) {
-                grandParentComponentInstance->removeChild(parentComponentInstance);
-                m_componentInstanceRegistry->deleteByTag(parentComponentInstance->getTag());
-                auto newParentComponentInstance = m_componentInstanceFactory->create(
-                  parentShadowView.tag, parentShadowView.componentHandle, parentShadowView.componentName);
-                if (newParentComponentInstance != nullptr) {
-                  updateComponentWithShadowView(newParentComponentInstance, parentShadowView);
-                  m_componentInstanceRegistry->insert(newParentComponentInstance);
-                  newParentComponentInstance->insertChild(newChildComponentInstance, mutation.index);
-                  grandParentComponentInstance->insertChild(newParentComponentInstance, parentIndex);
-                }
-              } else {
-                LOG(FATAL) << "Couldn't find grandParentComponentInstance by tag=" << grandParentTag;
-              }
-            } else {
-              LOG(FATAL) << "Couldn't find grandParentComponentInstance";
-            }
-          } else {
-            parentComponentInstance->insertChild(
-                newChildComponentInstance, mutation.index);
-          }
-          
+          parentComponentInstance->insertChild(
+              newChildComponentInstance, mutation.index);
         }
         break;
       }

@@ -15,8 +15,10 @@
 #define HARMONY_TEXTCONVERSIONS_H
 
 #include <arkui/native_type.h>
+#include "react/renderer/attributedstring/AttributedString.h"
 #include "react/renderer/attributedstring/primitives.h"
 #include "react/renderer/components/text/ParagraphProps.h"
+#include "react/renderer/core/ShadowNode.h"
 
 namespace rnoh {
 constexpr static float DEFAULT_FONT_SIZE = 14.0f;
@@ -28,6 +30,20 @@ struct TextPaddingInfo {
   float left = 0.0;
   float right = 0.0;
 };
+
+// partial Fragment for better performance
+class Fragment {
+ public:
+  std::string string;
+  facebook::react::TextAttributes textAttributes;
+  facebook::react::Tag parentTag;
+};
+
+using Fragments = std::vector<Fragment>;
+
+// attachments' layout metrics are not ready yet
+// terminate pre-measuring if attachment exists
+class PreMeasureTerminated : public std::exception {};
 
 class TextConversions {
  public:
@@ -44,12 +60,20 @@ class TextConversions {
       std::shared_ptr<const facebook::react::ParagraphProps> props);
   static std::optional<float> getMaxFontSize(
       std::shared_ptr<const facebook::react::ParagraphProps> props);
-  static int32_t getStackAlign(
+  static ArkUI_Alignment getAlignment(
       const facebook::react::TextAlignment& alignHorizon,
       const std::string& alignVertical);
   static ArkUI_WordBreak getArkUIWordBreakStrategy(
       facebook::react::TextBreakStrategy textBreakStrategy);
   static ArkUI_Direction getArkUIDirection(std::string writingDirection);
+  static bool getArkUITextDataDetectorEnable(folly::dynamic dataDetectorType);
+  static std::optional<ArkUI_TextDataDetectorType>
+  getArkUITextDataDetectorTypes(folly::dynamic dataDetectorType);
+  static void getAttributedStringFragments(
+      const facebook::react::ShadowNode& shadowNode,
+      const facebook::react::TextAttributes& baseTextAttributes,
+      const facebook::react::ShadowNode& parentShadowNode,
+      Fragments& outFragments);
 
  private:
   static std::pair<std::optional<float>, std::optional<float>>
