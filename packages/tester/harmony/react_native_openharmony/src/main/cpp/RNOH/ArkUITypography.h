@@ -142,7 +142,7 @@ class ArkUITypography final {
     // from 'left'.
     OH_Drawing_TypographyLayout(
         m_typography.get(),
-        OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+        std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get())));
   }
 
   std::shared_ptr<OH_Drawing_Typography> m_typography;
