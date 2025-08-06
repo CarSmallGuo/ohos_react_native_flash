@@ -1,34 +1,53 @@
-# Generated from the private React Native Core repo. Branch: react-native-core/v0.77.1-2; Commit: 28dce0726058827d019a1326763e7f8cfcec61d3
 diff --git a/.gitignore b/.gitignore
-index 0c64f7e5c43..e107b9f0210 100644
+index fd1317f65c..91eabc4a0d 100644
 --- a/.gitignore
 +++ b/.gitignore
-@@ -1,3 +1,9 @@
+@@ -1,3 +1,6 @@
 +# RNOH patch - ignore the diff file
-+react-native.patch
++rnc.patch
 +
-+.yarn
-+**/*.tgz
-+
- # Xcode
- !**/*.xcodeproj
- !**/*.pbxproj
+ .yarn
+ **/*.tgz
+ 
+diff --git a/.npmrc b/.npmrc
+deleted file mode 100644
+index d69bbd7981..0000000000
+--- a/.npmrc
++++ /dev/null
+@@ -1,2 +0,0 @@
+-@rnoh:registry=https://gl.swmansion.com/api/v4/projects/458/packages/npm/
+-//gl.swmansion.com/api/v4/projects/458/packages/npm/:_authToken="${RNOH_NPM_TOKEN}"
+diff --git a/README.md b/README.md
+index a27007c97c..88dcca1ef1 100644
+--- a/README.md
++++ b/README.md
+@@ -12,4 +12,4 @@ Various files in ReactCommon that decouple them from Android/iOS platform.
+ 
+ ### `react-native/Libraries`
+ 
+-This directory includes new 'delegate' files intended to be overridden by other platforms. Some original RN files were modified to call delegate methods. 
++This directory includes new 'delegate' files intended to be overridden by other platforms. Some original RN files were modified to call delegate methods.
 diff --git a/package.json b/package.json
-index d31502fd820..f12a77908ab 100644
+index d31502fd82..dc4b876f44 100644
 --- a/package.json
 +++ b/package.json
-@@ -32,7 +32,8 @@
+@@ -32,11 +32,11 @@
      "test-typescript": "dtslint packages/react-native/types",
      "test": "jest",
      "trigger-react-native-release": "node ./scripts/releases-local/trigger-react-native-release.js",
 -    "update-lock": "npx yarn-deduplicate"
 +    "update-lock": "npx yarn-deduplicate",
-+    "generate-patch": "echo \"# Generated from the private React Native Core repo. Branch: $(git branch --show-current); Commit: $(git rev-parse HEAD)\" > react-native.patch && git diff --minimal -U0 cda796b88513b2be44a38ce6e2f3aff3e96436b1..HEAD >> react-native.patch && echo Created ./react-native.patch"
++    "generate-patch": "echo \"# last commit in this patch file is: $(git rev-parse HEAD)\" > rnc.patch && git diff cda796b88513b2be44a38ce6e2f3aff3e96436b1..HEAD >> rnc.patch"
    },
    "workspaces": [
-     "packages/*",
+-    "packages/*",
+-    "tools/*",
++    "packages/*",    "tools/*",
+     "!packages/helloworld"
+   ],
+   "devDependencies": {
 diff --git a/packages/react-native/Libraries/Alert/Alert.js b/packages/react-native/Libraries/Alert/Alert.js
-index a6b0585f786..d3cddbd39c6 100644
+index a6b0585f78..d3cddbd39c 100644
 --- a/packages/react-native/Libraries/Alert/Alert.js
 +++ b/packages/react-native/Libraries/Alert/Alert.js
 @@ -8,10 +8,12 @@
@@ -287,7 +306,7 @@ index a6b0585f786..d3cddbd39c6 100644
  
 diff --git a/packages/react-native/Libraries/Alert/delegates/AlertDelegate.ts b/packages/react-native/Libraries/Alert/delegates/AlertDelegate.ts
 new file mode 100644
-index 00000000000..7f113da1b98
+index 0000000000..7f113da1b9
 --- /dev/null
 +++ b/packages/react-native/Libraries/Alert/delegates/AlertDelegate.ts
 @@ -0,0 +1,33 @@
@@ -326,7 +345,7 @@ index 00000000000..7f113da1b98
 +}
 diff --git a/packages/react-native/Libraries/Alert/delegates/BaseAlertDelegate.ts b/packages/react-native/Libraries/Alert/delegates/BaseAlertDelegate.ts
 new file mode 100644
-index 00000000000..07f3fc1313e
+index 0000000000..07f3fc1313
 --- /dev/null
 +++ b/packages/react-native/Libraries/Alert/delegates/BaseAlertDelegate.ts
 @@ -0,0 +1,37 @@
@@ -368,7 +387,7 @@ index 00000000000..07f3fc1313e
 +  ): void;
 +}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
-index ccae5960ac2..0f21a97339a 100644
+index ccae5960ac..0f21a97339 100644
 --- a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 @@ -14,9 +14,10 @@ import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
@@ -848,7 +867,7 @@ index ccae5960ac2..0f21a97339a 100644
  
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts
 new file mode 100644
-index 00000000000..4d5b42fd791
+index 0000000000..4d5b42fd79
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts
 @@ -0,0 +1,28 @@
@@ -882,7 +901,7 @@ index 00000000000..4d5b42fd791
 +}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/BaseAccessibilityInfoDelegate.ts b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/BaseAccessibilityInfoDelegate.ts
 new file mode 100644
-index 00000000000..b65571189fe
+index 0000000000..b65571189f
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/BaseAccessibilityInfoDelegate.ts
 @@ -0,0 +1,69 @@
@@ -956,7 +975,7 @@ index 00000000000..b65571189fe
 +  ): Promise<number>;
 +}
 diff --git a/packages/react-native/Libraries/Components/Button.js b/packages/react-native/Libraries/Components/Button.js
-index 1b5c0b60278..7a530ee0cbf 100644
+index 1b5c0b6027..7a530ee0cb 100644
 --- a/packages/react-native/Libraries/Components/Button.js
 +++ b/packages/react-native/Libraries/Components/Button.js
 @@ -26,6 +26,7 @@ import TouchableOpacity from './Touchable/TouchableOpacity';
@@ -1027,7 +1046,7 @@ index 1b5c0b60278..7a530ee0cbf 100644
        color: '#cdcdcd',
      },
 diff --git a/packages/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js b/packages/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js
-index 77c81f04316..371979af8de 100644
+index 77c81f0431..371979af8d 100644
 --- a/packages/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js
 +++ b/packages/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js
 @@ -24,6 +24,7 @@ import Platform from '../../Utilities/Platform';
@@ -1107,7 +1126,7 @@ index 77c81f04316..371979af8de 100644
      }
 diff --git a/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
 new file mode 100644
-index 00000000000..ce4b6755d41
+index 0000000000..ce4b6755d4
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
 @@ -0,0 +1,28 @@
@@ -1141,7 +1160,7 @@ index 00000000000..ce4b6755d41
 +}
 diff --git a/packages/react-native/Libraries/Components/Keyboard/delegates/KeyboardAvoidingViewDelegate.ts b/packages/react-native/Libraries/Components/Keyboard/delegates/KeyboardAvoidingViewDelegate.ts
 new file mode 100644
-index 00000000000..c1cde588e26
+index 0000000000..c1cde588e2
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Keyboard/delegates/KeyboardAvoidingViewDelegate.ts
 @@ -0,0 +1,6 @@
@@ -1152,7 +1171,7 @@ index 00000000000..c1cde588e26
 +
 +export default class KeyboardAvoidingViewDelegate extends BaseKeyboardAvoidingViewDelegate {}
 diff --git a/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js b/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
-index 221df2405e2..36f4a39c613 100644
+index 221df2405e..36f4a39c61 100644
 --- a/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
 +++ b/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
 @@ -11,14 +11,16 @@
@@ -1276,7 +1295,7 @@ index 221df2405e2..36f4a39c613 100644
    _onRefresh = () => {
 diff --git a/packages/react-native/Libraries/Components/RefreshControl/delegates/BaseRefreshControlDelegate.ts b/packages/react-native/Libraries/Components/RefreshControl/delegates/BaseRefreshControlDelegate.ts
 new file mode 100644
-index 00000000000..c7004103ae6
+index 0000000000..c7004103ae
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/RefreshControl/delegates/BaseRefreshControlDelegate.ts
 @@ -0,0 +1,31 @@
@@ -1313,7 +1332,7 @@ index 00000000000..c7004103ae6
 +}
 diff --git a/packages/react-native/Libraries/Components/RefreshControl/delegates/RefreshControlDelegate.ts b/packages/react-native/Libraries/Components/RefreshControl/delegates/RefreshControlDelegate.ts
 new file mode 100644
-index 00000000000..2e833015402
+index 0000000000..2e83301540
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/RefreshControl/delegates/RefreshControlDelegate.ts
 @@ -0,0 +1,21 @@
@@ -1339,7 +1358,7 @@ index 00000000000..2e833015402
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-index f2dbf2646fb..4f4f4184162 100644
+index f2dbf2646f..4f4f418416 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 @@ -44,6 +44,7 @@ import dismissKeyboard from '../../Utilities/dismissKeyboard';
@@ -1528,7 +1547,7 @@ index f2dbf2646fb..4f4f4184162 100644
      return (
        // $FlowFixMe[incompatible-type] - Flow only knows element refs.
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js b/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js
-index 9e225c1dc21..5d9ec5f717a 100644
+index 9e225c1dc2..5d9ec5f717 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js
 @@ -15,163 +15,12 @@ import type {
@@ -1701,7 +1720,7 @@ index 9e225c1dc21..5d9ec5f717a 100644
    NativeComponentRegistry.get<Props>(
 diff --git a/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewDelegate.ts b/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewDelegate.ts
 new file mode 100644
-index 00000000000..e37a17d2435
+index 0000000000..e37a17d243
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewDelegate.ts
 @@ -0,0 +1,36 @@
@@ -1743,7 +1762,7 @@ index 00000000000..e37a17d2435
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewNativeComponentDelegate.ts b/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewNativeComponentDelegate.ts
 new file mode 100644
-index 00000000000..66415de3f1f
+index 0000000000..66415de3f1
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/ScrollView/delegates/BaseScrollViewNativeComponentDelegate.ts
 @@ -0,0 +1,12 @@
@@ -1761,7 +1780,7 @@ index 00000000000..66415de3f1f
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewDelegate.ts b/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewDelegate.ts
 new file mode 100644
-index 00000000000..32a6bfffad0
+index 0000000000..32a6bfffad
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewDelegate.ts
 @@ -0,0 +1,23 @@
@@ -1790,7 +1809,7 @@ index 00000000000..32a6bfffad0
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewNativeComponentDelegate.ts b/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewNativeComponentDelegate.ts
 new file mode 100644
-index 00000000000..3ebaf9a4e4c
+index 0000000000..3ebaf9a4e4
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/ScrollView/delegates/ScrollViewNativeComponentDelegate.ts
 @@ -0,0 +1,14 @@
@@ -1810,13 +1829,13 @@ index 00000000000..3ebaf9a4e4c
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/delegates/types.ts b/packages/react-native/Libraries/Components/ScrollView/delegates/types.ts
 new file mode 100644
-index 00000000000..411b69a92c9
+index 0000000000..411b69a92c
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/ScrollView/delegates/types.ts
 @@ -0,0 +1 @@
 +export type DecelerationRateType = 'fast' | 'normal' | number;
 diff --git a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
-index f3be5e02ad9..0ab29b737b8 100644
+index f3be5e02ad..0ab29b737b 100644
 --- a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 +++ b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 @@ -12,8 +12,7 @@ import type {ColorValue} from '../../StyleSheet/StyleSheet';
@@ -2086,7 +2105,7 @@ index f3be5e02ad9..0ab29b737b8 100644
      });
 diff --git a/packages/react-native/Libraries/Components/StatusBar/delegates/BaseStatusBarDelegate.ts b/packages/react-native/Libraries/Components/StatusBar/delegates/BaseStatusBarDelegate.ts
 new file mode 100644
-index 00000000000..cb7ba66fdd1
+index 0000000000..cb7ba66fdd
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/StatusBar/delegates/BaseStatusBarDelegate.ts
 @@ -0,0 +1,25 @@
@@ -2117,7 +2136,7 @@ index 00000000000..cb7ba66fdd1
 +}
 diff --git a/packages/react-native/Libraries/Components/StatusBar/delegates/StatusBarDelegate.ts b/packages/react-native/Libraries/Components/StatusBar/delegates/StatusBarDelegate.ts
 new file mode 100644
-index 00000000000..efc9b36f834
+index 0000000000..efc9b36f83
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/StatusBar/delegates/StatusBarDelegate.ts
 @@ -0,0 +1,44 @@
@@ -2166,7 +2185,7 @@ index 00000000000..efc9b36f834
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInput.js b/packages/react-native/Libraries/Components/TextInput/TextInput.js
-index dcf11237599..6fdb48bb250 100644
+index dcf1123759..6fdb48bb25 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInput.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInput.js
 @@ -30,12 +30,15 @@ import Text from '../../Text/Text';
@@ -2570,7 +2589,7 @@ index dcf11237599..6fdb48bb250 100644
        {...restProps}
        forwardedRef={forwardedRef}
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInputState.js b/packages/react-native/Libraries/Components/TextInput/TextInputState.js
-index b3dfd5c8ca0..5cd7581fd84 100644
+index b3dfd5c8ca..5cd7581fd8 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInputState.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInputState.js
 @@ -19,12 +19,14 @@ import type {
@@ -2648,7 +2667,7 @@ index b3dfd5c8ca0..5cd7581fd84 100644
  
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts
 new file mode 100644
-index 00000000000..8da1b58cedc
+index 0000000000..8da1b58ced
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputDelegate.ts
 @@ -0,0 +1,39 @@
@@ -2693,7 +2712,7 @@ index 00000000000..8da1b58cedc
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputStateDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputStateDelegate.ts
 new file mode 100644
-index 00000000000..8cc9d6c09a1
+index 0000000000..8cc9d6c09a
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/BaseTextInputStateDelegate.ts
 @@ -0,0 +1,12 @@
@@ -2711,7 +2730,7 @@ index 00000000000..8cc9d6c09a1
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts
 new file mode 100644
-index 00000000000..4d58d36d01a
+index 0000000000..4d58d36d01
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputDelegate.ts
 @@ -0,0 +1,40 @@
@@ -2757,7 +2776,7 @@ index 00000000000..4d58d36d01a
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/delegates/TextInputStateDelegate.ts b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputStateDelegate.ts
 new file mode 100644
-index 00000000000..81e10fc439d
+index 0000000000..81e10fc439
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/TextInput/delegates/TextInputStateDelegate.ts
 @@ -0,0 +1,15 @@
@@ -2777,7 +2796,7 @@ index 00000000000..81e10fc439d
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js b/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
-index e0aad9ca2e5..d5d5de96243 100644
+index e0aad9ca2e..d5d5de9624 100644
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
 @@ -18,8 +18,11 @@ import Pressability, {
@@ -2804,7 +2823,7 @@ index e0aad9ca2e5..d5d5de96243 100644
            style: StyleSheet.compose(
              child.props.style,
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js b/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
-index 0fb5f86702e..e804b9db79a 100644
+index 0fb5f86702..e804b9db79 100644
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
 @@ -20,9 +20,12 @@ import {findHostInstance_DEPRECATED} from '../../ReactNative/RendererProxy';
@@ -2829,7 +2848,7 @@ index 0fb5f86702e..e804b9db79a 100644
        ...children,
      );
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js b/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
-index d584a2f8623..dd164ea481e 100755
+index d584a2f862..dd164ea481 100755
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
 @@ -26,9 +26,12 @@ import type {
@@ -2855,7 +2874,7 @@ index d584a2f8623..dd164ea481e 100755
    for (const prop of PASSTHROUGH_PROPS) {
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableHighlightDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableHighlightDelegate.ts
 new file mode 100644
-index 00000000000..cc81932611a
+index 0000000000..cc81932611
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableHighlightDelegate.ts
 @@ -0,0 +1,13 @@
@@ -2874,7 +2893,7 @@ index 00000000000..cc81932611a
 +}
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableNativeFeedbackDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableNativeFeedbackDelegate.ts
 new file mode 100644
-index 00000000000..4afcdcb69ae
+index 0000000000..4afcdcb69a
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableNativeFeedbackDelegate.ts
 @@ -0,0 +1,13 @@
@@ -2893,7 +2912,7 @@ index 00000000000..4afcdcb69ae
 +}
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableWithoutFeedbackDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableWithoutFeedbackDelegate.ts
 new file mode 100644
-index 00000000000..9377e82a8a9
+index 0000000000..9377e82a8a
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/BaseTouchableWithoutFeedbackDelegate.ts
 @@ -0,0 +1,13 @@
@@ -2912,7 +2931,7 @@ index 00000000000..9377e82a8a9
 +}
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/TouchableHighlightDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableHighlightDelegate.ts
 new file mode 100644
-index 00000000000..c06f9b68bad
+index 0000000000..c06f9b68ba
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableHighlightDelegate.ts
 @@ -0,0 +1,6 @@
@@ -2924,7 +2943,7 @@ index 00000000000..c06f9b68bad
 +export default class TouchableHighlightDelegate extends BaseTouchableHighlightDelegate {}
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/TouchableNativeFeedbackDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableNativeFeedbackDelegate.ts
 new file mode 100644
-index 00000000000..c63d10f1728
+index 0000000000..c63d10f172
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableNativeFeedbackDelegate.ts
 @@ -0,0 +1,6 @@
@@ -2936,7 +2955,7 @@ index 00000000000..c63d10f1728
 +export default class TouchableNativeFeedbackDelegate extends BaseTouchableNativeFeedbackDelegate {}
 diff --git a/packages/react-native/Libraries/Components/Touchable/delegates/TouchableWithoutFeedbackDelegate.ts b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableWithoutFeedbackDelegate.ts
 new file mode 100644
-index 00000000000..03ce3468767
+index 0000000000..03ce346876
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Touchable/delegates/TouchableWithoutFeedbackDelegate.ts
 @@ -0,0 +1,6 @@
@@ -2948,7 +2967,7 @@ index 00000000000..03ce3468767
 +export default class TouchableWithoutFeedbackDelegate extends BaseTouchableWithoutFeedbackDelegate {}
 diff --git a/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts b/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts
 new file mode 100644
-index 00000000000..afe75c00299
+index 0000000000..afe75c0029
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts
 @@ -0,0 +1,15 @@
@@ -2969,7 +2988,7 @@ index 00000000000..afe75c00299
 +}
 diff --git a/packages/react-native/Libraries/Components/delegates/ButtonDelegate.ts b/packages/react-native/Libraries/Components/delegates/ButtonDelegate.ts
 new file mode 100644
-index 00000000000..085623b3ccd
+index 0000000000..085623b3cc
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/delegates/ButtonDelegate.ts
 @@ -0,0 +1,27 @@
@@ -3001,7 +3020,7 @@ index 00000000000..085623b3ccd
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Core/InitializeCore.js b/packages/react-native/Libraries/Core/InitializeCore.js
-index f01d96e0df1..d966ab06e8f 100644
+index f01d96e0df..d966ab06e8 100644
 --- a/packages/react-native/Libraries/Core/InitializeCore.js
 +++ b/packages/react-native/Libraries/Core/InitializeCore.js
 @@ -40,6 +40,7 @@ require('./setUpAlert');
@@ -3014,13 +3033,13 @@ index f01d96e0df1..d966ab06e8f 100644
    require('./setUpDeveloperTools');
 diff --git a/packages/react-native/Libraries/Core/setUpPlatform.js b/packages/react-native/Libraries/Core/setUpPlatform.js
 new file mode 100644
-index 00000000000..a5c71df932e
+index 0000000000..a5c71df932
 --- /dev/null
 +++ b/packages/react-native/Libraries/Core/setUpPlatform.js
 @@ -0,0 +1 @@
 +// This file is meant to be empty. Platforms are expected to "override" it by creating a new setUpPlatform file with a platform-specific extension.
 diff --git a/packages/react-native/Libraries/Core/setUpReactDevTools.js b/packages/react-native/Libraries/Core/setUpReactDevTools.js
-index 56c0228f834..c3f8816bc78 100644
+index 56c0228f83..c3f8816bc7 100644
 --- a/packages/react-native/Libraries/Core/setUpReactDevTools.js
 +++ b/packages/react-native/Libraries/Core/setUpReactDevTools.js
 @@ -123,6 +123,17 @@ if (__DEV__) {
@@ -3042,7 +3061,7 @@ index 56c0228f834..c3f8816bc78 100644
        const devServer = getDevServer();
        const host = devServer.bundleLoadedFromServer
 diff --git a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
-index 22ac430c219..c7646e6b7a8 100644
+index 22ac430c21..c7646e6b7a 100644
 --- a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
 +++ b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
 @@ -141,6 +141,7 @@ export const __INTERNAL_VIEW_CONFIG: PartialViewConfig =
@@ -3054,7 +3073,7 @@ index 22ac430c219..c7646e6b7a8 100644
            capInsets: {
              diff: require('../Utilities/differ/insetsDiffer'),
 diff --git a/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js b/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js
-index 99a067ec35d..d549fd2a07f 100644
+index 99a067ec35..d549fd2a07 100644
 --- a/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js
 +++ b/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js
 @@ -9,6 +9,9 @@
@@ -3085,7 +3104,7 @@ index 99a067ec35d..d549fd2a07f 100644
  export function isIgnored(value: mixed): boolean {
 diff --git a/packages/react-native/Libraries/NativeComponent/delegates/BaseViewConfigIgnoreDelegate.ts b/packages/react-native/Libraries/NativeComponent/delegates/BaseViewConfigIgnoreDelegate.ts
 new file mode 100644
-index 00000000000..aaba2afaa03
+index 0000000000..aaba2afaa0
 --- /dev/null
 +++ b/packages/react-native/Libraries/NativeComponent/delegates/BaseViewConfigIgnoreDelegate.ts
 @@ -0,0 +1,10 @@
@@ -3101,7 +3120,7 @@ index 00000000000..aaba2afaa03
 +}
 diff --git a/packages/react-native/Libraries/NativeComponent/delegates/ViewConfigIgnoreDelegate.ts b/packages/react-native/Libraries/NativeComponent/delegates/ViewConfigIgnoreDelegate.ts
 new file mode 100644
-index 00000000000..02783bc0ebc
+index 0000000000..02783bc0eb
 --- /dev/null
 +++ b/packages/react-native/Libraries/NativeComponent/delegates/ViewConfigIgnoreDelegate.ts
 @@ -0,0 +1,10 @@
@@ -3116,7 +3135,7 @@ index 00000000000..02783bc0ebc
 +  }
 +}
 diff --git a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js b/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
-index 6bed4989c53..db9652076ee 100644
+index 6bed4989c5..db9652076e 100644
 --- a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
 +++ b/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
 @@ -15,9 +15,20 @@ import type {UIManagerJSInterface} from '../Types/UIManagerJSInterface';
@@ -3151,7 +3170,7 @@ index 6bed4989c53..db9652076ee 100644
      getConstantsForViewManager: (viewManagerName: string): ?Object => {
        if (getConstantsForViewManager) {
 diff --git a/packages/react-native/Libraries/ReactNative/I18nManager.js b/packages/react-native/Libraries/ReactNative/I18nManager.js
-index 1c3225638e9..b10fe54bbdf 100644
+index 1c3225638e..b10fe54bbd 100644
 --- a/packages/react-native/Libraries/ReactNative/I18nManager.js
 +++ b/packages/react-native/Libraries/ReactNative/I18nManager.js
 @@ -10,10 +10,9 @@
@@ -3195,7 +3214,7 @@ index 1c3225638e9..b10fe54bbdf 100644
  };
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts
 new file mode 100644
-index 00000000000..378105fcd5f
+index 0000000000..378105fcd5
 --- /dev/null
 +++ b/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts
 @@ -0,0 +1,14 @@
@@ -3215,7 +3234,7 @@ index 00000000000..378105fcd5f
 +}
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
 new file mode 100644
-index 00000000000..91d68b59b51
+index 0000000000..91d68b59b5
 --- /dev/null
 +++ b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
 @@ -0,0 +1,18 @@
@@ -3239,7 +3258,7 @@ index 00000000000..91d68b59b51
 +}
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts
 new file mode 100644
-index 00000000000..73a752f4241
+index 0000000000..73a752f424
 --- /dev/null
 +++ b/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts
 @@ -0,0 +1,11 @@
@@ -3256,7 +3275,7 @@ index 00000000000..73a752f4241
 +}
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
 new file mode 100644
-index 00000000000..72015afc703
+index 0000000000..72015afc70
 --- /dev/null
 +++ b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
 @@ -0,0 +1,24 @@
@@ -3285,7 +3304,7 @@ index 00000000000..72015afc703
 +  doLeftAndRightSwapInRTL: boolean;
 +}
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
-index 0a21bbac142..fd7573aa2e9 100644
+index 0a21bbac14..fd7573aa2e 100644
 --- a/packages/react-native/Libraries/Share/Share.js
 +++ b/packages/react-native/Libraries/Share/Share.js
 @@ -9,12 +9,15 @@
@@ -3322,7 +3341,7 @@ index 0a21bbac142..fd7573aa2e9 100644
        return NativeShareModule.share(newContent, options.dialogTitle).then(
 diff --git a/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts b/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts
 new file mode 100644
-index 00000000000..f349349d6e7
+index 0000000000..f349349d6e
 --- /dev/null
 +++ b/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts
 @@ -0,0 +1,21 @@
@@ -3349,7 +3368,7 @@ index 00000000000..f349349d6e7
 +}
 diff --git a/packages/react-native/Libraries/Share/delegates/ShareDelegate.ts b/packages/react-native/Libraries/Share/delegates/ShareDelegate.ts
 new file mode 100644
-index 00000000000..e967e763410
+index 0000000000..e967e76341
 --- /dev/null
 +++ b/packages/react-native/Libraries/Share/delegates/ShareDelegate.ts
 @@ -0,0 +1,20 @@
@@ -3374,7 +3393,7 @@ index 00000000000..e967e763410
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Utilities/Platform.d.ts b/packages/react-native/Libraries/Utilities/Platform.d.ts
-index 7f7dc61c104..7850990f458 100644
+index 7f7dc61c10..7850990f45 100644
 --- a/packages/react-native/Libraries/Utilities/Platform.d.ts
 +++ b/packages/react-native/Libraries/Utilities/Platform.d.ts
 @@ -16,6 +16,7 @@ export type PlatformOSType =
@@ -3418,7 +3437,7 @@ index 7f7dc61c104..7850990f458 100644
  
  export const Platform: Platform;
 diff --git a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
-index fba6d7711ae..89e351d322a 100644
+index fba6d7711a..89e351d322 100644
 --- a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 +++ b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 @@ -20,7 +20,7 @@ import infoLog from './infoLog';
@@ -3431,7 +3450,7 @@ index fba6d7711ae..89e351d322a 100644
  class PerformanceLogger implements IPerformanceLogger {
    _timespans: {[key: string]: ?Timespan} = {};
 diff --git a/packages/react-native/Libraries/Vibration/Vibration.js b/packages/react-native/Libraries/Vibration/Vibration.js
-index db124c63235..23dac1bb718 100644
+index db124c6323..23dac1bb71 100644
 --- a/packages/react-native/Libraries/Vibration/Vibration.js
 +++ b/packages/react-native/Libraries/Vibration/Vibration.js
 @@ -9,9 +9,10 @@
@@ -3470,7 +3489,7 @@ index db124c63235..23dac1bb718 100644
    },
 diff --git a/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
 new file mode 100644
-index 00000000000..4840a463418
+index 0000000000..4840a46341
 --- /dev/null
 +++ b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
 @@ -0,0 +1,11 @@
@@ -3487,7 +3506,7 @@ index 00000000000..4840a463418
 +}
 diff --git a/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts
 new file mode 100644
-index 00000000000..9eb1887d930
+index 0000000000..9eb1887d93
 --- /dev/null
 +++ b/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts
 @@ -0,0 +1,11 @@
@@ -3503,7 +3522,7 @@ index 00000000000..9eb1887d930
 +  }
 +}
 diff --git a/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp b/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
-index 59cfe8d41e8..904e26695a0 100644
+index 59cfe8d41e..904e26695a 100644
 --- a/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
 +++ b/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
 @@ -38,7 +38,8 @@ JSBigFileString::JSBigFileString(int fd, size_t size, off_t offset /*= 0*/)
@@ -3517,7 +3536,7 @@ index 59cfe8d41e8..904e26695a0 100644
      m_size = size + m_pageOff;
    } else {
 diff --git a/packages/react-native/ReactCommon/cxxreact/SystraceSection.h b/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
-index f661be97142..4108530d6d3 100644
+index f661be9714..4108530d6d 100644
 --- a/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
 +++ b/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
 @@ -7,10 +7,16 @@
@@ -3549,7 +3568,7 @@ index f661be97142..4108530d6d3 100644
  struct DummySystraceSection {
   public:
 diff --git a/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt b/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt
-index b05009bd70b..b72eef700d7 100644
+index b05009bd70..b72eef700d 100644
 --- a/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt
 @@ -20,4 +20,5 @@ target_link_libraries(jserrorhandler
@@ -3559,7 +3578,7 @@ index b05009bd70b..b72eef700d7 100644
 +        react_cxxreact # RNC_patch: JsErrorHandler imports <cxxreact/ErrorUtils.h>
  )
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
-index 2b6db3cd6ec..6a68492c9e5 100644
+index 2b6db3cd6e..6a68492c9e 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 @@ -11,14 +11,14 @@ add_compile_options(
@@ -3580,7 +3599,7 @@ index 2b6db3cd6ec..6a68492c9e5 100644
  target_include_directories(jsinspector PUBLIC ${REACT_COMMON_DIR})
  
 diff --git a/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt b/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
-index 93289d66cdf..6a513f9838a 100644
+index 93289d66cd..6a513f9838 100644
 --- a/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
 @@ -14,20 +14,36 @@ add_compile_options(
@@ -3624,7 +3643,7 @@ index 93289d66cdf..6a513f9838a 100644
          fbjni
          folly_runtime
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
-index f2317ba080f..49a90d94088 100644
+index f2317ba080..49a90d9408 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
 @@ -21,6 +21,8 @@ bool ParagraphAttributes::operator==(const ParagraphAttributes& rhs) const {
@@ -3650,7 +3669,7 @@ index f2317ba080f..49a90d94088 100644
  }
  
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
-index d73f8632b84..dcd7502df8e 100644
+index d73f8632b8..dcd7502df8 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
 @@ -70,6 +70,13 @@ class ParagraphAttributes : public DebugStringConvertible {
@@ -3676,7 +3695,7 @@ index d73f8632b84..dcd7502df8e 100644
    }
  };
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-index de53360ce2f..b58b83179f7 100644
+index de53360ce2..b58b83179f 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
 @@ -827,6 +827,26 @@ inline ParagraphAttributes convertRawProp(
@@ -3707,7 +3726,7 @@ index de53360ce2f..b58b83179f7 100644
        context,
        rawProps,
 diff --git a/packages/react-native/ReactCommon/react/renderer/componentregistry/componentNameByReactViewName.cpp b/packages/react-native/ReactCommon/react/renderer/componentregistry/componentNameByReactViewName.cpp
-index de9e3200876..c08bd3a51ea 100644
+index de9e320087..c08bd3a51e 100644
 --- a/packages/react-native/ReactCommon/react/renderer/componentregistry/componentNameByReactViewName.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/componentregistry/componentNameByReactViewName.cpp
 @@ -7,6 +7,7 @@
@@ -3759,7 +3778,7 @@ index de9e3200876..c08bd3a51ea 100644
  
    // Fabric uses slightly new names for Text components because of differences
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
-index 08dadd11f95..5221882aa37 100644
+index 08dadd11f9..5221882aa3 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 @@ -44,6 +44,7 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
@@ -3771,7 +3790,7 @@ index 08dadd11f95..5221882aa37 100644
    return payload;
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-index 8eac9e879b5..0c927b927ca 100644
+index 8eac9e879b..0c927b927c 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 @@ -20,6 +20,7 @@ struct ScrollEvent : public EventPayload {
@@ -3783,7 +3802,7 @@ index 8eac9e879b5..0c927b927ca 100644
    /*
     * The time in seconds when the touch occurred or when it was last mutated.
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
-index 91839534d37..8d8d17582d9 100644
+index 91839534d3..8d8d17582d 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
 @@ -45,7 +45,7 @@ class ParagraphShadowNode final : public ConcreteViewShadowNode<
@@ -3796,7 +3815,7 @@ index 91839534d37..8d8d17582d9 100644
      // can't mount views inside `TextView`.
      traits.unset(ShadowNodeTraits::Trait::FormsStackingContext);
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
-index 6198066ac44..1a8d7607314 100644
+index 6198066ac4..1a8d760731 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
 @@ -16,14 +16,14 @@ add_compile_options(
@@ -3817,7 +3836,7 @@ index 6198066ac44..1a8d7607314 100644
  
  target_link_libraries(rrc_view
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
-index 1aec3ac18ac..8ba05dd2f14 100644
+index 1aec3ac18a..8ba05dd2f1 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
 @@ -45,12 +45,14 @@ static inline void interpolateViewProps(
@@ -3836,8 +3855,105 @@ index 1aec3ac18ac..8ba05dd2f14 100644
    }
  #endif
  }
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+index 20b92e97ac..41f4652e5b 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+@@ -456,6 +456,7 @@ void YogaLayoutableShadowNode::updateYogaProps() {
+ }
+ 
+ void YogaLayoutableShadowNode::configureYogaTree(
++    float fontSizeMultiplier,
+     float pointScaleFactor,
+     YGErrata defaultErrata,
+     bool swapLeftAndRight) {
+@@ -465,6 +466,7 @@ void YogaLayoutableShadowNode::configureYogaTree(
+   YGErrata errata = resolveErrata(defaultErrata);
+   YGConfigSetErrata(&yogaConfig_, errata);
+   YGConfigSetPointScaleFactor(&yogaConfig_, pointScaleFactor);
++  YGConfigSetFontSizeMultiplier(&yogaConfig_, fontSizeMultiplier);
+ 
+   // TODO: `swapLeftAndRight` modified backing props and cannot be undone
+   if (swapLeftAndRight) {
+@@ -481,8 +483,11 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     const auto& child = *yogaLayoutableChildren_[i];
+     auto childLayoutMetrics = child.getLayoutMetrics();
+     auto childErrata = YGConfigGetErrata(&child.yogaConfig_);
++    auto childFontSizeMultiplier =
++        YGConfigGetFontSizeMultiplier(&child.yogaConfig_);
+ 
+     if (child.yogaTreeHasBeenConfigured_ &&
++        childFontSizeMultiplier == fontSizeMultiplier &&
+         childLayoutMetrics.pointScaleFactor == pointScaleFactor &&
+         childLayoutMetrics.wasLeftAndRightSwapped == swapLeftAndRight &&
+         childErrata == child.resolveErrata(errata)) {
+@@ -492,10 +497,13 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     if (doesOwn(child)) {
+       auto& mutableChild = const_cast<YogaLayoutableShadowNode&>(child);
+       mutableChild.configureYogaTree(
+-          pointScaleFactor, child.resolveErrata(errata), swapLeftAndRight);
++          fontSizeMultiplier,
++          pointScaleFactor,
++          child.resolveErrata(errata),
++          swapLeftAndRight);
+     } else {
+       cloneChildInPlace(i).configureYogaTree(
+-          pointScaleFactor, errata, swapLeftAndRight);
++          fontSizeMultiplier, pointScaleFactor, errata, swapLeftAndRight);
+     }
+   }
+ }
+@@ -593,6 +601,7 @@ void YogaLayoutableShadowNode::layoutTree(
+   {
+     SystraceSection s2("YogaLayoutableShadowNode::configureYogaTree");
+     configureYogaTree(
++        layoutContext.fontSizeMultiplier,
+         layoutContext.pointScaleFactor,
+         YGErrataAll /*defaultErrata*/,
+         swapLeftAndRight);
+@@ -784,6 +793,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
+   return contentBounds;
+ }
+ 
++YGDirection YogaLayoutableShadowNode::getYGDirection() const {
++  return YGNodeLayoutGetDirection(&yogaNode_);
++}
++
+ /*static*/ void YogaLayoutableShadowNode::filterRawProps(RawProps& rawProps) {
+   if (ReactNativeFeatureFlags::excludeYogaFromRawProps()) {
+     // TODO: this shouldn't live in RawProps
+@@ -878,6 +891,8 @@ yoga::Config& YogaLayoutableShadowNode::initializeYogaConfig(
+   YGConfigSetCloneNodeFunc(
+       &config, YogaLayoutableShadowNode::yogaNodeCloneCallbackConnector);
+   if (previousConfig != nullptr) {
++    YGConfigSetFontSizeMultiplier(
++        &config, YGConfigGetFontSizeMultiplier(previousConfig));
+     YGConfigSetPointScaleFactor(
+         &config, YGConfigGetPointScaleFactor(previousConfig));
+     YGConfigSetErrata(&config, YGConfigGetErrata(previousConfig));
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+index 4c1c5a02a2..953c36bb25 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+@@ -85,6 +85,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+ 
+   Rect getContentBounds() const;
+ 
++  YGDirection getYGDirection() const;
++
+   static void filterRawProps(RawProps& rawProps);
+ 
+  protected:
+@@ -136,6 +138,7 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+    * committed.
+    */
+   void configureYogaTree(
++      float fontSizeMultiplier,
+       float pointScaleFactor,
+       YGErrata defaultErrata,
+       bool swapLeftAndRight);
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp b/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
-index 2e494ba7d2f..c7040c12283 100644
+index 2e494ba7d2..c7040c1228 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
 @@ -28,7 +28,7 @@ void Props::initialize(
@@ -3850,7 +3966,7 @@ index 2e494ba7d2f..c7040c12283 100644
  #endif
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.h b/packages/react-native/ReactCommon/react/renderer/core/Props.h
-index 144cc8a039d..b7766cc765b 100644
+index 144cc8a039..b7766cc765 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.h
 +++ b/packages/react-native/ReactCommon/react/renderer/core/Props.h
 @@ -57,7 +57,8 @@ class Props : public virtual Sealable, public virtual DebugStringConvertible {
@@ -3863,8 +3979,67 @@ index 144cc8a039d..b7766cc765b 100644
    folly::dynamic rawProps = folly::dynamic::object();
  
    virtual folly::dynamic getDiffProps(const Props* prevProps) const {
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/ShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/core/ShadowNode.cpp
+index a9ca4d71c9..893bfd6aa5 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/ShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/core/ShadowNode.cpp
+@@ -135,27 +135,27 @@ ShadowNode::Unshared ShadowNode::clone(
+     const ShadowNodeFragment& fragment) const {
+   const auto& family = *family_;
+   const auto& componentDescriptor = family.componentDescriptor_;
+-  if (family.nativeProps_DEPRECATED != nullptr) {
+-    auto propsParserContext = PropsParserContext{family_->getSurfaceId(), {}};
+-    if (fragment.props == ShadowNodeFragment::propsPlaceholder()) {
++
++  
++  if (family.nativeProps_DEPRECATED != nullptr && fragment.props == ShadowNodeFragment::propsPlaceholder()) {
++    std::shared_lock<std::shared_mutex> lock(
++        family.nativeProps_DEPRECATED_Mutex_, std::try_to_lock);
++    if (lock.owns_lock()) {
+       // Clone existing `props_` with `family.nativeProps_DEPRECATED` to apply
+       // previously set props via `setNativeProps` API.
++      auto propsParserContext = PropsParserContext{family_->getSurfaceId(), {}};
+       auto props = componentDescriptor.cloneProps(
+           propsParserContext, props_, RawProps(*family.nativeProps_DEPRECATED));
+-      auto clonedNode = componentDescriptor.cloneShadowNode(
++      return componentDescriptor.cloneShadowNode(
+           *this,
+           {.props = props,
+            .children = fragment.children,
+            .state = fragment.state});
+-      return clonedNode;
+-    } else {
+-      // TODO: We might need to merge fragment.priops with
+-      // `family.nativeProps_DEPRECATED`.
+-      return componentDescriptor.cloneShadowNode(*this, fragment);
+     }
+-  } else {
+-    return componentDescriptor.cloneShadowNode(*this, fragment);
+   }
++  // TODO: We might need to merge fragment.props with
++  // `family.nativeProps_DEPRECATED`.
++  return componentDescriptor.cloneShadowNode(*this, fragment);
+ }
+ 
+ ContextContainer::Shared ShadowNode::getContextContainer() const {
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/ShadowNodeFamily.h b/packages/react-native/ReactCommon/react/renderer/core/ShadowNodeFamily.h
+index 44453ccd49..461a8701c9 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/ShadowNodeFamily.h
++++ b/packages/react-native/ReactCommon/react/renderer/core/ShadowNodeFamily.h
+@@ -117,6 +117,11 @@ class ShadowNodeFamily final {
+    */
+   mutable std::unique_ptr<folly::dynamic> nativeProps_DEPRECATED;
+ 
++  /*
++   * Mutex for `nativeProps_DEPRECATED`.
++   */
++  mutable std::shared_mutex nativeProps_DEPRECATED_Mutex_;
++
+   /**
+    * @return tag for the ShadowNodeFamily.
+    */
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
-index c849f3ed741..bd93b509205 100644
+index c849f3ed74..bd93b50920 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
 @@ -20,7 +20,7 @@ add_library(react_render_graphics OBJECT ${react_render_graphics_SRC})
@@ -3877,7 +4052,7 @@ index c849f3ed741..bd93b509205 100644
  
  target_link_libraries(react_render_graphics glog fb fbjni folly_runtime react_debug react_utils)
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h b/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
-index ee0ee3e6a37..0abacea1a32 100644
+index ee0ee3e6a3..0abacea1a3 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
 +++ b/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
 @@ -15,6 +15,10 @@ namespace facebook::react {
@@ -3891,9 +4066,334 @@ index ee0ee3e6a37..0abacea1a32 100644
 +#endif
  
  } // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+index 9b9fe24cbe..56092eba0d 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+@@ -18,6 +18,7 @@
+ #include <react/renderer/uimanager/UIManagerBinding.h>
+ #include <react/renderer/uimanager/UIManagerCommitHook.h>
+ #include <react/renderer/uimanager/UIManagerMountHook.h>
++#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
+ 
+ #include <glog/logging.h>
+ 
+@@ -107,6 +108,10 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
+     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
+   }
+ 
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
++  }
++
+   return shadowNode;
+ }
+ 
+@@ -175,6 +180,11 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
+           .runtimeShadowNodeReference = false,
+       });
+ 
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCloneShadowNode(
++        shadowNode, *clonedShadowNode);
++  }
++
+   return clonedShadowNode;
+ }
+ 
+@@ -185,6 +195,11 @@ void UIManager::appendChild(
+ 
+   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
+   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
++
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidAppendChildNode(
++        *parentShadowNode, *childShadowNode);
++  }
+ }
+ 
+ void UIManager::completeSurface(
+@@ -430,7 +445,9 @@ void UIManager::setNativeProps_DEPRECATED(
+     const ShadowNode::Shared& shadowNode,
+     RawProps rawProps) const {
+   auto& family = shadowNode->getFamily();
+-  if (family.nativeProps_DEPRECATED) {
++  {
++    std::unique_lock lock(family.nativeProps_DEPRECATED_Mutex_);
++    if (family.nativeProps_DEPRECATED) {
+     // Values in `rawProps` patch (take precedence over)
+     // `nativeProps_DEPRECATED`. For example, if both `nativeProps_DEPRECATED`
+     // and `rawProps` contain key 'A'. Value from `rawProps` overrides what was
+@@ -440,9 +457,10 @@ void UIManager::setNativeProps_DEPRECATED(
+             *family.nativeProps_DEPRECATED,
+             (folly::dynamic)rawProps,
+             NullValueStrategy::Override));
+-  } else {
+-    family.nativeProps_DEPRECATED =
+-        std::make_unique<folly::dynamic>((folly::dynamic)rawProps);
++    } else {
++      family.nativeProps_DEPRECATED =
++          std::make_unique<folly::dynamic>((folly::dynamic)rawProps);
++    }
+   }
+ 
+   shadowTreeRegistry_.visit(
+@@ -608,6 +626,28 @@ void UIManager::unregisterMountHook(UIManagerMountHook& mountHook) {
+   mountHooks_.erase(iterator);
+ }
+ 
++void UIManager::registerNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  react_native_assert(
++      std::find(
++          nodeOperationHooks_.begin(),
++          nodeOperationHooks_.end(),
++          &nodeOperationHook) == nodeOperationHooks_.end());
++  nodeOperationHooks_.push_back(&nodeOperationHook);
++}
++
++void UIManager::unregisterNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  auto iterator = std::find(
++      nodeOperationHooks_.begin(),
++      nodeOperationHooks_.end(),
++      &nodeOperationHook);
++  react_native_assert(iterator != nodeOperationHooks_.end());
++  nodeOperationHooks_.erase(iterator);
++}
++
+ #pragma mark - ShadowTreeDelegate
+ 
+ RootShadowNode::Unshared UIManager::shadowTreeWillCommit(
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+index a84845d9a0..14c78edffc 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+@@ -36,6 +36,7 @@ namespace facebook::react {
+ class UIManagerBinding;
+ class UIManagerCommitHook;
+ class UIManagerMountHook;
++class UIManagerNodeOperationHook;
+ 
+ class UIManager final : public ShadowTreeDelegate {
+  public:
+@@ -93,6 +94,13 @@ class UIManager final : public ShadowTreeDelegate {
+   void registerMountHook(UIManagerMountHook& mountHook);
+   void unregisterMountHook(UIManagerMountHook& mountHook);
+ 
++  /*
++   * Registers and unregisters a node operation hook.
++   */
++  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
++  void unregisterNodeOperationHook(
++      UIManagerNodeOperationHook& nodeOperationHook);
++
+   ShadowNode::Shared getNewestCloneOfShadowNode(
+       const ShadowNode& shadowNode) const;
+ 
+@@ -230,6 +238,9 @@ class UIManager final : public ShadowTreeDelegate {
+   mutable std::shared_mutex mountHookMutex_;
+   mutable std::vector<UIManagerMountHook*> mountHooks_;
+ 
++  mutable std::shared_mutex nodeOperationHookMutex_;
++  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
++
+   std::unique_ptr<LeakChecker> leakChecker_;
+ 
+   std::unique_ptr<LazyShadowTreeRevisionConsistencyManager>
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+new file mode 100644
+index 0000000000..85ce7d2faa
+--- /dev/null
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+@@ -0,0 +1,43 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#pragma once
++
++#include <react/renderer/core/ShadowNode.h>
++
++namespace facebook::react {
++
++/*
++ * Implementing a node operation hook allows to observe nodes operations in the
++ * host platform.
++ */
++class UIManagerNodeOperationHook {
++ public:
++  /*
++   * Called right after a new shadow node was created.
++   */
++  virtual void uiManagerDidCreateShadowNode(
++      const ShadowNode& shadowNode) noexcept = 0;
++
++  /*
++   * Called right after a shadow node was cloned.
++   */
++  virtual void uiManagerDidCloneShadowNode(
++      const ShadowNode& shadowNode,
++      const ShadowNode& clonedShadowNode) noexcept = 0;
++
++  /*
++   * Called right after a new child node was inserted to a parent shadow node.
++   */
++  virtual void uiManagerDidAppendChildNode(
++      const ShadowNode& parentShadowNode,
++      const ShadowNode& childShadowNode) noexcept = 0;
++
++  virtual ~UIManagerNodeOperationHook() noexcept = default;
++};
++
++} // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+index b3a82e1adb..5456f25d7a 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+@@ -47,6 +47,21 @@ float YGConfigGetPointScaleFactor(const YGConfigConstRef config) {
+   return resolveRef(config)->getPointScaleFactor();
+ }
+ 
++void YGConfigSetFontSizeMultiplier(
++    const YGConfigRef config,
++    const float fontSizeMultiplier) {
++  yoga::assertFatalWithConfig(
++      resolveRef(config),
++      fontSizeMultiplier >= 0.0f,
++      "Size multiplier should not be less than zero");
++
++  resolveRef(config)->setFontSizeMultiplier(fontSizeMultiplier);
++}
++
++float YGConfigGetFontSizeMultiplier(const YGConfigConstRef config) {
++  return resolveRef(config)->getFontSizeMultiplier();
++}
++
+ void YGConfigSetErrata(YGConfigRef config, YGErrata errata) {
+   resolveRef(config)->setErrata(scopedEnum(errata));
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+index 12f6e204ad..c7d3c7764d 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+@@ -59,6 +59,18 @@ YG_EXPORT void YGConfigSetUseWebDefaults(YGConfigRef config, bool enabled);
+  */
+ YG_EXPORT bool YGConfigGetUseWebDefaults(YGConfigConstRef config);
+ 
++/**
++ * Set the font size multiplier.
++ */
++YG_EXPORT void YGConfigSetFontSizeMultiplier(
++    YGConfigRef config,
++    float fontSizeMultiplier);
++
++/**
++ * Get the currently set font size multiplier.
++ */
++YG_EXPORT float YGConfigGetFontSizeMultiplier(YGConfigConstRef config);
++
+ /**
+  * Yoga will by default round final layout positions and dimensions to the
+  * nearst point. `pointScaleFactor` controls the density of the grid used for
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+index 0f5fb019cb..ca2d2c7d5a 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+@@ -12,12 +12,15 @@
+ namespace facebook::yoga {
+ 
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig) {
+   return oldConfig.getErrata() != newConfig.getErrata() ||
+       oldConfig.getEnabledExperiments() != newConfig.getEnabledExperiments() ||
+       oldConfig.getPointScaleFactor() != newConfig.getPointScaleFactor() ||
+-      oldConfig.useWebDefaults() != newConfig.useWebDefaults();
++      oldConfig.useWebDefaults() != newConfig.useWebDefaults() ||
++      (nodeType == NodeType::Text &&
++       oldConfig.getFontSizeMultiplier() != newConfig.getFontSizeMultiplier());
+ }
+ 
+ void Config::setUseWebDefaults(bool useWebDefaults) {
+@@ -85,6 +88,17 @@ float Config::getPointScaleFactor() const {
+   return pointScaleFactor_;
+ }
+ 
++void Config::setFontSizeMultiplier(float fontSizeMultiplier) {
++  if (fontSizeMultiplier_ != fontSizeMultiplier) {
++    fontSizeMultiplier_ = fontSizeMultiplier;
++    version_++;
++  }
++}
++
++float Config::getFontSizeMultiplier() const {
++  return fontSizeMultiplier_;
++}
++
+ void Config::setContext(void* context) {
+   context_ = context;
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+index 7bcffd1484..135dec3b53 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+@@ -13,6 +13,7 @@
+ #include <yoga/enums/Errata.h>
+ #include <yoga/enums/ExperimentalFeature.h>
+ #include <yoga/enums/LogLevel.h>
++#include <yoga/enums/NodeType.h>
+ 
+ // Tag struct used to form the opaque YGConfigRef for the public C API
+ struct YGConfig {};
+@@ -27,6 +28,7 @@ using ExperimentalFeatureSet = std::bitset<ordinalCount<ExperimentalFeature>()>;
+ // Whether moving a node from an old to new config should dirty previously
+ // calculated layout results.
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig);
+ 
+@@ -50,6 +52,9 @@ class YG_EXPORT Config : public ::YGConfig {
+   void setPointScaleFactor(float pointScaleFactor);
+   float getPointScaleFactor() const;
+ 
++  void setFontSizeMultiplier(float fontSizeMultiplier);
++  float getFontSizeMultiplier() const;
++
+   void setContext(void* context);
+   void* getContext() const;
+ 
+@@ -78,6 +83,7 @@ class YG_EXPORT Config : public ::YGConfig {
+   ExperimentalFeatureSet experimentalFeatures_{};
+   Errata errata_ = Errata::None;
+   float pointScaleFactor_ = 1.0f;
++  float fontSizeMultiplier_ = 1.0f;
+   void* context_ = nullptr;
+ };
+ 
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+index cf36ab09a4..aa0892de5e 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+@@ -159,7 +159,7 @@ void Node::setConfig(yoga::Config* config) {
+       config->useWebDefaults() == config_->useWebDefaults(),
+       "UseWebDefaults may not be changed after constructing a Node");
+ 
+-  if (yoga::configUpdateInvalidatesLayout(*config_, *config)) {
++  if (yoga::configUpdateInvalidatesLayout(nodeType_, *config_, *config)) {
+     markDirtyAndPropagate();
+     layout_.configVersion = 0;
+   } else {
 diff --git a/packages/react-native/delegates/DelegateError.ts b/packages/react-native/delegates/DelegateError.ts
 new file mode 100644
-index 00000000000..15ef685ee68
+index 0000000000..15ef685ee6
 --- /dev/null
 +++ b/packages/react-native/delegates/DelegateError.ts
 @@ -0,0 +1,10 @@
@@ -3908,18 +4408,40 @@ index 00000000000..15ef685ee68
 +  }
 +}
 diff --git a/packages/react-native/package.json b/packages/react-native/package.json
-index bc8a3584880..a070d7523ff 100644
+index 222ec5544e..a2e5d6668c 100644
 --- a/packages/react-native/package.json
 +++ b/packages/react-native/package.json
-@@ -163,4 +163,4 @@
-       }
-     ]
+@@ -1,6 +1,6 @@
+ {
+   "name": "@rnoh/react-native-core",
+-  "version": "0.77.1+unreleased-rn.0.77.1",
++  "version": "0.77.4",
+   "description": "Unofficial, platform independent core of React Native.",
+   "license": "MIT",
+   "keywords": [],
+@@ -16,7 +16,12 @@
+   "files": [
+     "ReactCommon",
+     "Libraries",
+-    "types"
++    "types",
++    "delegates",
++    "src",
++    "index.js",
++    "react-native.config.js",
++    "LICENSE"
+   ],
+   "scripts": {
+     "_prepack": "node ./scripts/prepack.js",
+@@ -70,4 +75,4 @@
+     "ws": "^6.2.3",
+     "yargs": "^17.6.2"
    }
 -}
 +}
 \ No newline at end of file
 diff --git a/packages/react-native/react-native.config.js b/packages/react-native/react-native.config.js
-index 3b572bb1e9c..460645b513f 100644
+index 3b572bb1e9..460645b513 100644
 --- a/packages/react-native/react-native.config.js
 +++ b/packages/react-native/react-native.config.js
 @@ -1,119 +1,15 @@
