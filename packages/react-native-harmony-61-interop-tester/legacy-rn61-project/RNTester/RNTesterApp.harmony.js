@@ -27,6 +27,7 @@ const {
   Text,
   View,
   YellowBox,
+  StatusBar,
 } = require('react-native');
 
 import type {RNTesterExample} from './types/RNTesterTypes';
@@ -86,8 +87,8 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
 
   componentWillUnmount() {
     this._mounted = false;
-    Linking.removeEventListener('url', this._handleOpenURL);
-    BackHandler.removeEventListener('hardwareBackPress', this._handleBack);
+    // Linking.removeEventListener('url', this._handleOpenURL);
+    // BackHandler.removeEventListener('hardwareBackPress', this._handleBack);
   }
 
   _handleOpenURL = (event: {url: string}) => {
@@ -123,22 +124,22 @@ class RNTesterApp extends React.Component<Props, RNTesterNavigationState> {
         return <Component onExampleExit={this._handleBack} />;
       } else {
         return (
-          <SafeAreaView style={styles.exampleContainer}>
+          <View style={styles.exampleContainer}>
             <Header onBack={this._handleBack} title={Component.title} />
             <RNTesterExampleContainer module={Component} />
-          </SafeAreaView>
+          </View>
         );
       }
     }
 
     return (
-      <SafeAreaView style={styles.exampleContainer}>
+      <View style={styles.exampleContainer}>
         <Header title="RNTester" />
         <RNTesterExampleList
           onNavigate={this._handleAction}
           list={RNTesterList}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 }
@@ -168,8 +169,32 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   exampleContainer: {
-    // flex: 1,
+    width: '100%',
+    height: '100%',
+    paddingTop: StatusBar.currentHeight || 0,
   },
 });
+
+// Register suitable examples for snapshot tests
+RNTesterList.ComponentExamples.concat(RNTesterList.APIExamples).forEach(
+  (Example: RNTesterExample) => {
+    const ExampleModule = Example.module;
+    if (ExampleModule.displayName) {
+      class Snapshotter extends React.Component<{}> {
+        render() {
+          return (
+            <SnapshotViewIOS>
+              <RNTesterExampleContainer module={ExampleModule} />
+            </SnapshotViewIOS>
+          );
+        }
+      }
+      AppRegistry.registerComponent(
+        ExampleModule.displayName,
+        () => Snapshotter,
+      );
+    }
+  },
+);
 
 module.exports = RNTesterApp;
