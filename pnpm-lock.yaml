@@ -298,6 +298,9 @@ importers:
       '@react-native-oh/react-native-harmony':
         specifier: workspace:*
         version: link:../react-native-harmony
+      nullthrows:
+        specifier: ^1.1.1
+        version: 1.1.1
 
   packages/react-native-harmony-61-interop-tester/rnoh-entry:
     dependencies:
@@ -381,8 +384,8 @@ importers:
         specifier: ^2.2.3
         version: 2.2.3
       memfs:
-        specifier: ^4.12.0
-        version: 4.17.0
+        specifier: 4.12.0
+        version: 4.12.0
       metro:
         specifier: ^0.81.0
         version: 0.81.1
@@ -6325,8 +6328,8 @@ packages:
     resolution: {integrity: sha512-qvwipnozMohxLXG1pOqoLiZKNkC4r4qqRucSoDwXowsNGDSULiqFTRUF05vcZWnwJSG22qTsynQhxbaMtnX9gw==}
     engines: {node: '>=8'}
 
-  memfs@4.17.0:
-    resolution: {integrity: sha512-4eirfZ7thblFmqFjywlTmuWVSvccHAJbn1r8qQLzmTO11qcqpohOjmY2mFce6x7x7WtskzRqApPD0hv+Oa74jg==}
+  memfs@4.12.0:
+    resolution: {integrity: sha512-74wDsex5tQDSClVkeK1vtxqYCAgCoXxx+K4NSHzgU/muYVYByFqa+0RnrPO9NM6naWm1+G9JmZ0p6QHhXmeYfA==}
     engines: {node: '>= 4.0.0'}
 
   memoize-one@5.2.1:
@@ -11535,7 +11538,7 @@ snapshots:
       fs-extra: 11.3.0
       inquirer: 12.8.2(@types/node@22.13.1)
       json5: 2.2.3
-      memfs: 4.17.0
+      memfs: 4.12.0
       metro: 0.81.1
       mustache: 4.2.0
       tar: 6.2.1
@@ -16189,7 +16192,7 @@ snapshots:
       mimic-fn: 2.1.0
       p-is-promise: 2.1.0
 
-  memfs@4.17.0:
+  memfs@4.12.0:
     dependencies:
       '@jsonjoy.com/json-pack': 1.1.1(tslib@2.8.1)
       '@jsonjoy.com/util': 1.5.0(tslib@2.8.1)

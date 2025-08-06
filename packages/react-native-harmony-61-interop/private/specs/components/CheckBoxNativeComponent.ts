@@ -6,9 +6,28 @@
  */
 
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
-import type { ViewProps, HostComponent } from 'react-native';
+import type { ViewProps, HostComponent, ProcessedColorValue } from 'react-native';
+import type {
+  WithDefault,
+  DirectEventHandler,
+  Int32,
+} from 'react-native/Libraries/Types/CodegenTypes';
 
-export interface RNCheckBoxProps extends ViewProps {}
+type RNCheckBoxOnChangeEvent = Readonly<{
+  target: Int32;
+  value: boolean;
+}>;
+interface RNCheckBoxProps extends ViewProps {
+  value?: WithDefault<boolean, false>;
+  disabled?: WithDefault<boolean, false>;
+  onValueChange?: DirectEventHandler<RNCheckBoxOnChangeEvent>;
+  onCheckColor?: ProcessedColorValue;
+  tintColor?: ProcessedColorValue;
+  markSize?: WithDefault<Int32, -1>;
+  strokeColor?: ProcessedColorValue;
+  boxType?: WithDefault<'circle' | 'square', 'circle'>;
+  lineWidth?: WithDefault<Int32, -1>;
+}
 
 export default codegenNativeComponent<RNCheckBoxProps>(
   'RNCheckBox'
