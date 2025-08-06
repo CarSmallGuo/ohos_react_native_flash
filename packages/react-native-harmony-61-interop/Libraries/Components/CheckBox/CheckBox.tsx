@@ -6,11 +6,12 @@
  *
  */
 /**
- * NOTICE: CheckBox was initially part of the RN hence this copyright header is used.
- * However, it was extracted and moved to a separate library copyright.
+ * NOTICE: This file is copied from @react-native-oh-tpl/checkbox and adapted.
+ *
+ * CheckBox was initially part of the RN hence such copyright header is used.
+ * This component was later extracted and moved to a separate library.
  * The copyright header above is also used in the react-native-community version, but the community version is converted to TypeScript.
- * @react-native-oh-tpl/checkbox copied from react-native-community and adapted it for OHOS needs.
- * This file is copied from @react-native-oh-tpl/checkbox and adapted.
+ * @react-native-oh-tpl/checkbox is based on from react-native-community and slightly adapted for OHOS.
  */
 
 //@ts-check
@@ -51,11 +52,6 @@ type CommonProps = Readonly<
      * Default value is false.
      */
     disabled?: boolean;
-
-    /**
-     * Used to locate this view in end-to-end tests.
-     */
-    testID?: string;
   }
 >;
 
@@ -158,7 +154,7 @@ class CheckBox extends React.Component<Props> {
       lineWidth,
       boxType,
       strokeColor: processColor(this.props.strokeColor || '#ffffff')!,
-      onCheckColor: processColor(this.props.onCheckColor || '#007aff')!,
+      onCheckColor: processColor(this.props.onCheckColor || '#317aff')!, // match Button for consistency
       tintColor: processColor(this.props.tintColor || '#aaaaaa')!,
     };
     return (

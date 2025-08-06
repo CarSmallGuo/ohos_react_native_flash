@@ -11,8 +11,10 @@ import { RNCheckBox as GENERATED } from "../generated/components/RNCheckBox"
 @Component
 export struct RNCheckBox {
   public static NAME: string = GENERATED.NAME
+  // ----------------------------------------
   public ctx!: RNComponentContext
   public tag: number = 0
+  // ----------------------------------------
   @State private descriptor: GENERATED.DescriptorWrapper =
     {} as GENERATED.DescriptorWrapper
   @State isSelected: boolean = false;
@@ -25,7 +27,9 @@ export struct RNCheckBox {
     this.isSelected = this.descriptor.props.value
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (_descriptor, newDescriptorWrapper) => {
-        this.onDescriptorWrapperChange(newDescriptorWrapper! as GENERATED.DescriptorWrapper)
+        if (newDescriptorWrapper instanceof GENERATED.DescriptorWrapper) {
+          this.onDescriptorWrapperChange(newDescriptorWrapper)
+        }
       }
     ))
   }
