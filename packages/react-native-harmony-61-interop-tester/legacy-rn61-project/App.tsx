@@ -5,28 +5,38 @@
  * LICENSE file in the root directory of this source tree.
  */
 import React from 'react';
-import { SafeAreaView, Text, Image, StatusBar, View, CheckBox } from 'react-native';
-// import View from 'react-native/Libraries/Components/View/View';
+import {SafeAreaView, Text, StatusBar, View} from 'react-native';
+import {Environment} from './contexts';
+import {NavigationContainer, Page} from './components';
 
-function App() {
+const App = () => {
   return (
-    <View>
-      <StatusBar barStyle="dark-content" />
-      <SafeAreaView>
-        <View style={{ padding: 24 }} newProp="active">
-          <CheckBox style={{width: 64, height: 64, backgroundColor: "red"}} value={true} onValueChange={() => { }} />
-          <Text style={{ fontSize: 24 }}>TODO</Text>
-          <Text>
+    <Environment>
+      <SafeAreaView style={{flex: 1, backgroundColor: 'black'}}>
+        <View>
+          <Text style={{fontSize: 24, color: 'white'}}>TODO</Text>
+          <Text style={{color: 'white'}}>
             ✅ - switch to TypeScript and test it in the legacy project after
             validating Android build
           </Text>
-          <Text>- copy simple navigation simple from tester project</Text>
-          <Text>- integrate testerino and custom components from tester</Text>
-          <Image source={{uri: 'https://picsum.photos/100'}} width={100} height={100} /> 
+          <Text style={{color: 'white'}}>
+            ✅ - copy simple navigation from tester project
+          </Text>
+          <Text style={{color: 'white'}}>
+            - integrate testerino and custom components from tester
+          </Text>
+        </View>
+
+        <View style={{flex: 1}}>
+          <NavigationContainer>
+            <Page name="Test Section w/o test">
+              <View></View>
+            </Page>
+          </NavigationContainer>
         </View>
       </SafeAreaView>
-    </View>
+    </Environment>
   );
-}
+};
 
 export default App;
