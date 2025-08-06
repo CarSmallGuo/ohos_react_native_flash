@@ -66,6 +66,7 @@
                 <filteritem type="filepath" name="packages/template/template/index.js" desc="Upstream community code, no need to check." />
                 <filteritem type="filepath" name="packages/template/template/jest.config.js" desc="Upstream community code, no need to check." />
                 <filteritem type="filepath" name="packages/template/template/__tests__/App.test.tsx" desc="Upstream community code, no need to check." />
+                <filteritem type="filepath" name="LICENSE-Facebook" desc="Upstream license file" />
             </filefilter>
             <filefilter name="binaryFileTypePolicyFilter" desc="">
                 <filteritem type="filename" name="rnoh-testerino-.*.tgz" desc="Testing dependency" />
