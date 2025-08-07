@@ -200,7 +200,7 @@ module.exports = {
       .default;
   },
   get View() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/View');
+    return require('./Libraries/Components/View/View').default;
   },
   get InteractionManager() {
     return require('@react-native-oh/react-native-harmony/Libraries/Interaction/InteractionManager');
