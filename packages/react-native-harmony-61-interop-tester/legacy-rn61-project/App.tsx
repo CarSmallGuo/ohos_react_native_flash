@@ -5,14 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 import React from 'react';
-import { SafeAreaView, Text, StatusBar, View, CheckBox } from 'react-native';
+import { SafeAreaView, Text, Image, StatusBar, View, CheckBox } from 'react-native';
+// import View from 'react-native/Libraries/Components/View/View';
 
 const App = () => {
   return (
     <View>
       <StatusBar barStyle="dark-content" />
       <SafeAreaView>
-        <View style={{ padding: 24 }}>
+        <View style={{ padding: 24 }} newProp="active">
           <CheckBox style={{width: 64, height: 64, backgroundColor: "red"}} value={true} onValueChange={() => { }} />
           <Text style={{ fontSize: 24 }}>TODO</Text>
           <Text>
@@ -21,6 +22,7 @@ const App = () => {
           </Text>
           <Text>- copy simple navigation simple from tester project</Text>
           <Text>- integrate testerino and custom components from tester</Text>
+          <Image source={{uri: 'https://picsum.photos/100'}} width={100} height={100} /> 
         </View>
       </SafeAreaView>
     </View>
