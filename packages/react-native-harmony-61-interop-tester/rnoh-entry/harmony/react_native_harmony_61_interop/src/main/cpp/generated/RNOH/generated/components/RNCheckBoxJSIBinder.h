@@ -12,7 +12,6 @@ class RNCheckBoxJSIBinder : public ViewComponentJSIBinder {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
         object.setProperty(rt, "value", true);
         object.setProperty(rt, "disabled", true);
-        object.setProperty(rt, "onCheckColor", true);
         object.setProperty(rt, "checkedColor", true);
         object.setProperty(rt, "uncheckedColor", true);
         object.setProperty(rt, "markSize", true);

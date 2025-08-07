@@ -27,7 +27,7 @@ import {
 } from 'react-native';
 // @ts-ignore
 import setAndForwardRef from '../../Utilities/setAndForwardRef';
-import CheckBoxNativeComponent from '../../../private/specs/components/CheckBoxNativeComponent';
+import CheckBoxNativeComponent from '../../../src/private/specs/components/CheckBoxNativeComponent';
 
 type CheckBoxEvent = NativeSyntheticEvent<
   Readonly<{

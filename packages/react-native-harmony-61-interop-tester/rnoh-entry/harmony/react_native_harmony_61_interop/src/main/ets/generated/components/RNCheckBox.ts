@@ -22,7 +22,6 @@ export namespace RNCheckBox {
   export interface DirectRawProps {
     value?: boolean;
     disabled?: boolean;
-    onCheckColor?: ColorValue;
     checkedColor?: ColorValue;
     uncheckedColor?: ColorValue;
     markSize?: number;
@@ -59,14 +58,6 @@ export namespace RNCheckBox {
     }
     
   
-    get onCheckColor() {
-        if (this.rawProps.onCheckColor) {
-          return Color.fromColorValue(this.rawProps.onCheckColor)
-        } else {
-          return new Color({ r: 0, g: 0, b: 0, a: 255})
-        }
-    }
-    
     get checkedColor() {
         if (this.rawProps.checkedColor) {
           return Color.fromColorValue(this.rawProps.checkedColor)

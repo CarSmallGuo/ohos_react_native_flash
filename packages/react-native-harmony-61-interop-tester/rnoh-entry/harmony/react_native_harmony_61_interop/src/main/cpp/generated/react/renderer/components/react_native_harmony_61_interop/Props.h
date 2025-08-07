@@ -40,7 +40,6 @@ class RNCheckBoxProps final : public ViewProps {
 
   bool value{false};
   bool disabled{false};
-  SharedColor onCheckColor{};
   SharedColor checkedColor{};
   SharedColor uncheckedColor{};
   int markSize{-1};
