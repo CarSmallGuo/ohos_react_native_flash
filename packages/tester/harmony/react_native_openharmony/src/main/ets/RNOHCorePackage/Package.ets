@@ -40,8 +40,19 @@ import {
 } from './turboModules';
 import { ViewDescriptorWrapper } from './components/ts';
 import { AppearanceTurboModule } from './turboModules/AppearanceTurboModule';
+import { ComponentBuilderContext, RNOHPackage } from '../RNOH';
+import { CustomTextInput } from './components/TextInput/CustomTextInput';
 
-export class RNOHCorePackage extends RNPackage {
+@Builder
+export function buildCustomTextInput(ctx: ComponentBuilderContext) {
+  CustomTextInput({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+
+export class RNOHCorePackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(): DescriptorWrapperFactoryByDescriptorType {
     return { View: ctx => new ViewDescriptorWrapper(ctx.descriptor) };
   }
@@ -90,6 +101,11 @@ export class RNOHCorePackage extends RNPackage {
       .set(WebSocketTurboModule.NAME, (ctx) => new WebSocketTurboModule(ctx))
       .set(BlobTurboModule.NAME, (ctx) => new BlobTurboModule(ctx))
       .set(FileReaderTurboModule.NAME, (ctx) => new FileReaderTurboModule(ctx))
+  }
+
+  override createWrappedCustomRNComponentBuilderByComponentNameMap(): Map<string, WrappedBuilder<[ComponentBuilderContext]>> {
+    return new Map()
+      .set(CustomTextInput.NAME, wrapBuilder(buildCustomTextInput))
   }
 
   override getDebugName() {
