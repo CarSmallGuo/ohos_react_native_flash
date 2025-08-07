@@ -274,30 +274,18 @@ target_link_libraries(xxx PUBLIC ${folly_compile_options})
         ```
 
 ## RN前端工程编译报错"error: unknown command 'codegen-lib-harmony'"
-- 错误提示1
+- 错误提示
 ```
  error: unknown command 'codegen-lib-harmony'
-```
-
-- 错误提示2
-```
-src/io/fixtures.ts:11:26 - error TS2307: Cannot find module 'memfs/lib/node/Dirent' or its corresponding type declarations.
-
-11 import RawMemDirent from 'memfs/lib/node/Dirent';
-~~~~~~~~~~~~~~~~~~~~~~~
-src/io/fsUtils.ts:11:23 - error TS2307: Cannot find module 'memfs/lib/node/Dirent' or its corresponding type declarations.
-
-11 import MemDirent from 'memfs/lib/node/Dirent';
-~~~~~~~~~~~~~~~~~~~~~~~
 ```
 
 - 原因
 社区metro库版本更新及memfs库版本更新导致不兼容
 
 - 解决
-1、更新及固定metro版本为0.82.5及memfs版本为4.12.0，参考以下两个PR，对react-native-harmony-cli文件中的代码进行修改:
-  https://gitcode.com/openharmony-sig/ohos_react_native/pull/1376
-  https://gitcode.com/openharmony-sig/ohos_react_native/pull/1371
-2、删除react-native-harmony-cli文件中的node_modules文件和package-lock.json文件
-3、重新在react-native-harmony-cli文件下执行npm i和npm pack命令打包.tgz产物
-4、删除前端工程级目录下的node_modules和package-lock.json，然后执行npm i命令重新下载依赖后，再进行编译打包即可。
+在前端工程目录中的package.json文件新增下面两个依赖，然后执行npm i命令，再重新编译即可。
+"dependencies": {
+  ...
+  "metro": "0.82.5",
+  "memfs": "4.17.2"
+}
