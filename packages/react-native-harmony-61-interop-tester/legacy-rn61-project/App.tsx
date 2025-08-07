@@ -5,17 +5,26 @@
  * LICENSE file in the root directory of this source tree.
  */
 import React from 'react';
-import {View, Platform, StatusBar} from 'react-native';
-import {OfficialRNTester} from './src/OfficialRNTester';
+import { SafeAreaView, Text, Image, StatusBar, View, CheckBox } from 'react-native';
+// import View from 'react-native/Libraries/Components/View/View';
 
 function App() {
   return (
-    <View
-      style={{
-        flex: 1,
-        paddingTop: Platform.OS === 'harmony' ? StatusBar.currentHeight : 0,
-      }}>
-      <OfficialRNTester />
+    <View>
+      <StatusBar barStyle="dark-content" />
+      <SafeAreaView>
+        <View style={{ padding: 24 }} newProp="active">
+          <CheckBox style={{width: 64, height: 64, backgroundColor: "red"}} value={true} onValueChange={() => { }} />
+          <Text style={{ fontSize: 24 }}>TODO</Text>
+          <Text>
+            ✅ - switch to TypeScript and test it in the legacy project after
+            validating Android build
+          </Text>
+          <Text>- copy simple navigation simple from tester project</Text>
+          <Text>- integrate testerino and custom components from tester</Text>
+          <Image source={{uri: 'https://picsum.photos/100'}} width={100} height={100} /> 
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
