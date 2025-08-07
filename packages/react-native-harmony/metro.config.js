@@ -109,7 +109,19 @@ function createHarmonyMetroConfig(options) {
                 getHarmonyPackageByAliasMap(nodeModulesPaths)[
                   reactNativeHarmonyPackageName
                 ]?.name;
-              if (rnInteropLibraryPackageName) {
+
+              // We have to check if the module is not resolved from interop package
+              // to prevent an infinite resolution loop caused by a circular dependency.
+              // e.g.
+              // origin module: react-native-harmony/Libraries/Image/ImageSourceUtils.js
+              // redirected to module: react-native-harmony-61-interop/Libraries/Image/ImageSourceUtils.js
+              // and react-native-harmony-61-interop/Libraries/Image/ImageSourceUtils.js imports react-native-harmony/Libraries/Image/ImageSourceUtils.js
+              // This creates a circular dependency, causing an infinite resolution loop.
+              // We are passing `true` to the second argument, as we are not replacing the path, but checking only the pattern
+              const isRequestFromInteropPackage = ctx.originModulePath.includes(getRnInteropLibraryPackagePattern(rnInteropLibraryPackageName, true))
+              if (
+                rnInteropLibraryPackageName && !isRequestFromInteropPackage
+              ) {
                 /**
                  * A special case for a react-native-harmony-interop-61 library.
                  */
@@ -136,6 +148,33 @@ function createHarmonyMetroConfig(options) {
               );
             }
           } else if (ctx.originModulePath.includes(reactNativeHarmonyPattern)) {
+            const rnInteropLibraryPackage =
+                getHarmonyPackageByAliasMap(nodeModulesPaths)[
+                  reactNativeHarmonyPackageName
+                ];
+            // Redirect internal react-native-harmony imports to the interop package
+            if (rnInteropLibraryPackage && moduleName.startsWith(".")) {
+              const rnInteropLibraryPackageName = rnInteropLibraryPackage.name
+              const redirectInternalImports = rnInteropLibraryPackage.redirectInternalImports
+              if (redirectInternalImports) {
+                const moduleAbsPath = pathUtils.resolve(
+                  pathUtils.dirname(ctx.originModulePath),
+                  moduleName
+                );
+
+                try {
+                  // We have to replace either /react-native-harmony/ or /@react-native-oh/react-native-harmony/ with the interop package name.
+                  const newModuleName =
+                    moduleAbsPath.replace(reactNativeHarmonyPattern, getRnInteropLibraryPackagePattern(rnInteropLibraryPackageName, reactNativeHarmonyPattern === "/react-native-harmony/"))
+
+                  return ctx.resolveRequest(
+                    ctx,
+                    newModuleName,
+                    HARMONY_PLATFORM_NAME
+                  );
+                } catch {}
+              }
+            }
             // Internal RN imports
             const maybeResult = resolveRequestOnlyForHarmony(ctx, moduleName);
             if (maybeResult) {
@@ -540,4 +579,17 @@ function hasPackageJSON(nodeModulePath) {
  */
 function readHarmonyModulePackageJSON(packageJSONPath) {
   return JSON.parse(fs.readFileSync(packageJSONPath).toString());
+}
+
+
+/**
+ * @param rnInteropLibraryPackageName {string}
+ * @param isInMonorepo {boolean} 
+ * @returns {string} - Either package name without the scope or the full package name with platform specific separator
+ */
+function getRnInteropLibraryPackagePattern(rnInteropLibraryPackageName, isInMonorepo) {
+  const packageNameWithoutScope = rnInteropLibraryPackageName.substring(rnInteropLibraryPackageName.lastIndexOf(pathUtils.sep) + 1)
+
+  const rnInteropLibraryPackagePattern = isInMonorepo ? packageNameWithoutScope : rnInteropLibraryPackageName.replace('/', pathUtils.sep)
+  return `${pathUtils.sep}${rnInteropLibraryPackagePattern}${pathUtils.sep}`
 }
