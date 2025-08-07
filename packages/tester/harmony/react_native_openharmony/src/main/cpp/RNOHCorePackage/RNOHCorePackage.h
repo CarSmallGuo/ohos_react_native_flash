@@ -67,6 +67,7 @@
 #include "RNOHCorePackage/TurboModules/ToastAndroidTurboModule.h"
 #include "RNOHCorePackage/TurboModules/VibrationTurboModule.h"
 #include "RNOHCorePackage/TurboModules/WebSocketTurboModule.h"
+#include "RNOH/TextInputComponentNapiBinder.h"
 
 namespace rnoh {
 
@@ -159,9 +160,9 @@ class RNOHCorePackage : public Package {
     if (ctx.componentName == "Paragraph") {
       return std::make_shared<TextComponentInstance>(std::move(ctx));
     }
-    if (ctx.componentName == "TextInput") {
-      return std::make_shared<TextInputComponentInstance>(std::move(ctx));
-    }
+  //  if (ctx.componentName == "TextInput") {
+  //    return std::make_shared<TextInputComponentInstance>(std::move(ctx));
+  //  }
     if (ctx.componentName == "ScrollView") {
       return std::make_shared<ScrollViewComponentInstance>(std::move(ctx));
     }
@@ -229,6 +230,13 @@ class RNOHCorePackage : public Package {
         {"RCTActivityIndicatorView",
          std::make_shared<ActivityIndicatorComponentJSIBinder>()}};
   };
+
+
+  ComponentNapiBinderByString createComponentNapiBinderByName() override {   
+    return {
+      {"TextInput", std::make_shared<TextInputComponentNapiBinder>()}
+    };
+  }
 
   GlobalJSIBinders createGlobalJSIBinders(
       const GlobalJSIBinder::Context& ctx) override {
