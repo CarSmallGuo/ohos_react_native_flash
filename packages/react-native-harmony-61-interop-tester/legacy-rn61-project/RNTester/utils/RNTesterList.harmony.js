@@ -128,10 +128,10 @@ const APIExamples: Array<RNTesterExample> = [
   //   key: 'AnimatedExample',
   //   module: require('../examples/Animated/AnimatedExample'),
   // },
-  // {
-  //   key: 'AppStateExample',
-  //   module: require('../examples/AppState/AppStateExample'),
-  // },
+  {
+    key: 'AppStateExample',
+    module: require('../examples/AppState/AppStateExample'),
+  },
   // {
   //   key: 'BorderExample',
   //   module: require('../examples/Border/BorderExample'),
@@ -148,10 +148,10 @@ const APIExamples: Array<RNTesterExample> = [
   //   key: 'DatePickerAndroidExample',
   //   module: require('../examples/DatePicker/DatePickerAndroidExample'),
   // },
-  // {
-  //   key: 'Dimensions',
-  //   module: require('../examples/Dimensions/DimensionsExample'),
-  // },
+  {
+    key: 'Dimensions',
+    module: require('../examples/Dimensions/DimensionsExample'),
+  },
   // {
   //   key: 'LayoutEventsExample',
   //   module: require('../examples/Layout/LayoutEventsExample'),
