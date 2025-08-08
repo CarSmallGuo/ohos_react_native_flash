@@ -103,6 +103,11 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
         attributedString, paragraphAttributes, {m_scale}, {size, size});
   }
   auto& typography = textStorage->arkUITypography;
+  auto originalParagraphAttributes = paragraphAttributes;
+  originalParagraphAttributes.maximumNumberOfLines = 0;
+  auto originalTextStorage = createTextStorage(
+      attributedString, originalParagraphAttributes, {m_scale}, {size, size});
+  
   std::stringstream ss;
   bool hasAttachmentCharacter = false;
   for (auto const& fragment : attributedString.getFragments()) {
@@ -114,22 +119,29 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
   std::u16string u16Text =
       std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
           .from_bytes(ss.str());
-  return getLinesMeasurements(typography, u16Text, hasAttachmentCharacter);
+  return getLinesMeasurements(typography, originalTextStorage->arkUITypography, u16Text, hasAttachmentCharacter, paragraphAttributes.maximumNumberOfLines);
 };
 facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
-    ArkUITypography& typography,
+    ArkUITypography& layoutTypography,
+    ArkUITypography& originalTypography,
     std::u16string& u16Text,
-    bool hasAttachmentCharacter) {
-  auto metrics =
-      OH_Drawing_TypographyGetLineMetrics(typography.m_typography.get());
-  auto metricsSize = OH_Drawing_LineMetricsGetSize(metrics);
+    bool hasAttachmentCharacter,
+    int maxLines) {
+  auto originalMetrics =
+      OH_Drawing_TypographyGetLineMetrics(originalTypography.m_typography.get());
+  auto originalMetricsSize = OH_Drawing_LineMetricsGetSize(originalMetrics);
+  auto layoutMetrics =
+      OH_Drawing_TypographyGetLineMetrics(layoutTypography.m_typography.get());
+  auto layoutMetricsSize = OH_Drawing_LineMetricsGetSize(layoutMetrics);
+  
   facebook::react::LinesMeasurements lineMetrics;
-  lineMetrics.reserve(metricsSize);
-  for (int i = 0; i < metricsSize; i++) {
+  lineMetrics.reserve(originalMetricsSize);
+  
+  for (int i = 0; i < originalMetricsSize; i++) {
     OH_Drawing_TypographyGetLineMetricsAt(
-        typography.m_typography.get(), i, metrics);
+        originalTypography.m_typography.get(), i, originalMetrics);
     auto u16LineText = u16Text.substr(
-        metrics->startIndex, metrics->endIndex - metrics->startIndex);
+        originalMetrics->startIndex, originalMetrics->endIndex - originalMetrics->startIndex);
     if (hasAttachmentCharacter) {
       // NOTE: Use std::remove and erase to remove the placeholder character
       // `\uFFFC` in the UTF-16 string (corresponding to `0xFFFC` in UTF-16)
@@ -140,17 +152,34 @@ facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
     std::string lineText =
         std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
             .to_bytes(u16LineText);
-    facebook::react::LineMeasurement measurement(
-        lineText,
-        {{metrics->x / m_scale, metrics->y / m_scale},
-         {metrics->width / m_scale, metrics->height / m_scale}},
-        metrics->descender / m_scale,
-        metrics->capHeight / m_scale,
-        metrics->ascender / m_scale,
-        metrics->xHeight / m_scale);
-    lineMetrics.push_back(std::move(measurement));
+    
+    if (i < layoutMetricsSize) {
+      OH_Drawing_TypographyGetLineMetricsAt(
+          layoutTypography.m_typography.get(), i, layoutMetrics);
+      facebook::react::LineMeasurement measurement(
+          lineText,
+          {{layoutMetrics->x / m_scale, layoutMetrics->y / m_scale},
+           {layoutMetrics->width / m_scale, layoutMetrics->height / m_scale}},
+          layoutMetrics->descender / m_scale,
+          layoutMetrics->capHeight / m_scale,
+          layoutMetrics->ascender / m_scale,
+          layoutMetrics->xHeight / m_scale);
+      lineMetrics.push_back(std::move(measurement));
+    } else {
+      facebook::react::LineMeasurement measurement(
+          lineText,
+          {{originalMetrics->x / m_scale, originalMetrics->y / m_scale},
+           {originalMetrics->width / m_scale, originalMetrics->height / m_scale}},
+          originalMetrics->descender / m_scale,
+          originalMetrics->capHeight / m_scale,
+          originalMetrics->ascender / m_scale,
+          originalMetrics->xHeight / m_scale);
+      lineMetrics.push_back(std::move(measurement));
+    }
   }
-  OH_Drawing_DestroyLineMetrics(metrics);
+  
+  OH_Drawing_DestroyLineMetrics(originalMetrics);
+  OH_Drawing_DestroyLineMetrics(layoutMetrics);
   return lineMetrics;
 }
 TextMeasurer::TextStorage::Shared TextMeasurer::createTextStorage(
@@ -173,18 +202,12 @@ TextMeasurer::TextStorage::Shared TextMeasurer::createTextStorage(
   }
 
   auto styledString = createStyledString(attributedString, paragraphAttributes);
-  std::optional<facebook::react::TextAlignment> textAlign{};
-  if (!attributedString.getFragments().empty()) {
-    const auto& fragment = attributedString.getFragments()[0];
-    textAlign = fragment.textAttributes.alignment;
-  }
   auto typography = ArkUITypography(
       styledString.get(),
       styledString.m_attachmentCount,
       styledString.m_fragmentLengths,
       layoutConstraints,
-      m_scale,
-      textAlign);
+      m_scale);
   return std::make_shared<TextStorage>(
       styledString,
       std::move(typography),
@@ -275,18 +298,12 @@ auto TextMeasurer::findFitFontSize(
   // check if already fit
   auto finalStyledString =
       createStyledString(attributedString, paragraphAttributes);
-  std::optional<facebook::react::TextAlignment> finalTextAlign{};
-  if (!attributedString.getFragments().empty()) {
-    const auto& fragment = attributedString.getFragments()[0];
-    finalTextAlign = fragment.textAttributes.alignment;
-  }
   auto finalTypography = ArkUITypography(
       finalStyledString.get(),
       finalStyledString.m_attachmentCount,
       finalStyledString.m_fragmentLengths,
       layoutConstraints,
-      m_scale,
-      finalTextAlign);
+      m_scale);
 
   if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
       (paragraphAttributes.maximumNumberOfLines == 0 ||
@@ -322,18 +339,12 @@ auto TextMeasurer::findFitFontSize(
 
     auto styledString =
         createStyledString(fittedAttributedString, paragraphAttributes);
-    std::optional<facebook::react::TextAlignment> textAlign{};
-    if (!fittedAttributedString.getFragments().empty()) {
-      const auto& fragment = fittedAttributedString.getFragments()[0];
-      textAlign = fragment.textAttributes.alignment;
-    }
     auto typography = ArkUITypography(
         styledString.get(),
         styledString.m_attachmentCount,
         styledString.m_fragmentLengths,
         layoutConstraints,
-        m_scale,
-        textAlign);
+        m_scale);
     if (typography.getHeight() <= layoutConstraints.maximumSize.height &&
         (paragraphAttributes.maximumNumberOfLines == 0 ||
          !typography.didExceedMaxLines())) {
