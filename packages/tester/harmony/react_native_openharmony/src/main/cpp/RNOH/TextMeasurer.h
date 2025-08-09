@@ -160,10 +160,15 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::AttributedString const& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes) const;
 
+  std::optional<facebook::react::TextAlignment> getTextAlignment(
+      facebook::react::AttributedString const& attributedString) const;
+
   facebook::react::LinesMeasurements getLinesMeasurements(
-      ArkUITypography& typography,
+      ArkUITypography& layoutTypography,
+      ArkUITypography& originalTypography,
       std::u16string& u16Text,
-      bool hasAttachmentCharacter);
+      bool hasAttachmentCharacter,
+      int maxLines);
 
   /**
    * @threadSafe
