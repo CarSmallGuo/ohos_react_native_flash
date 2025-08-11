@@ -93,14 +93,16 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::ParagraphAttributes& paragraphAttributes,
     const facebook::react::Size& size) {
   auto& attributedString = attributedStringBox.getValue();
+  auto originalParagraphAttributes = paragraphAttributes;
+  originalParagraphAttributes.maximumNumberOfLines = {};
   auto textStorage = getTextStorage(
       {attributedString,
-       paragraphAttributes,
+       originalParagraphAttributes,
        {m_scale},
        static_cast<int>(ceil(size.width * m_scale))});
   if (!textStorage) {
     textStorage = createTextStorage(
-        attributedString, paragraphAttributes, {m_scale}, {size, size});
+        attributedString, originalParagraphAttributes, {m_scale}, {size, size});
   }
   auto& typography = textStorage->arkUITypography;
   std::stringstream ss;
