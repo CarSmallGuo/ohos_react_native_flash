@@ -610,6 +610,92 @@ getTurboModule<T extends TurboModule>(name: string): T
 | ------ | ------ | ---- | ------------------- |
 | name   | string | 是   | TurboModule对应名称。 |
 
+#### ~~createTurboModulesFactory(ctx)~~ 
+
+```typescript
+createTurboModulesFactory(ctx: UITurboModuleContext): TurboModulesFactory
+```
+
+创建TurboModule工厂，已经废弃，createUITurboModuleFactory代替
+
+##### 参数
+
+| 参数名 | 类型                  | 必填 | 说明                |
+| ------ | -------------------- | ---- | ------------------- |
+|  ctx   | UITurboModuleContext | 是   | UITurboModule上下文对象 |
+
+#### ~~createUITurboModuleFactory~~
+
+```typescript
+createUITurboModuleFactory(ctx: UITurboModuleContext): UITurboModuleFactory
+```
+
+创建TurboModule工厂，已经废弃，getUITurboModuleFactoryByNameMap 和 createEagerUITurboModuleByNameMap代替
+
+##### 参数
+
+| 参数名 | 类型                  | 必填 | 说明                |
+| ------ | -------------------- | ---- | ------------------- |
+|  ctx   | UITurboModuleContext | 是   | UITurboModule上下文对象 |
+
+#### ~~createWorkerTurboModuleFactory~~
+
+```typescript
+createWorkerTurboModuleFactory(ctx: WorkerTurboModuleContext): WorkerTurboModuleFactory | null
+```
+
+创建worker线程TurboModule工厂，已经废弃，getAnyThreadTurboModuleFactoryByNameMap 和 createEagerAnyThreadTurboModuleByNameMap代替
+
+##### 参数
+
+| 参数名 | 类型                      | 必填 | 说明                     |
+| ------ | -------------------------| ---- | ------------------------- |
+|  ctx   | WorkerTurboModuleContext | 是   | WorkerTurboModule上下文对象 |
+
+#### getUITurboModuleFactoryByNameMap
+
+```typescript
+getUITurboModuleFactoryByNameMap(): Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>
+```
+
+通过此方法获取工厂函数创建的TurboModule，返回一个模块工厂映射表（UI Thread）
+
+#### getAnyThreadTurboModuleFactoryByNameMap
+
+```typescript
+getAnyThreadTurboModuleFactoryByNameMap(): Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule | null>
+```
+
+通过此方法获取工厂函数创建的TurboModule，返回一个模块工厂映射表（WorkerThread）
+
+#### createEagerUITurboModuleByNameMap
+
+```typescript
+createEagerUITurboModuleByNameMap(ctx: UITurboModuleContext): Promise<Map<string, UITurboModule>>
+```
+
+创建“立即加载”的TurboModule 映射表，注册需要在应用启动时立即创建的 UI 线程 TurboModule。
+
+##### 参数
+
+| 参数名 | 类型                  | 必填 | 说明                |
+| ------ | -------------------- | ---- | ------------------- |
+|  ctx   | UITurboModuleContext | 是   | UITurboModule上下文对象 |
+
+#### createEagerAnyThreadTurboModuleByNameMap
+
+```typescript
+createEagerAnyThreadTurboModuleByNameMap(ctx: AnyThreadTurboModuleContext): Promise<Map<string, AnyThreadTurboModule>>
+```
+
+创建“立即加载”的TurboModule 映射表，注册需要在应用启动时立即创建的 worker 线程 TurboModule。
+
+##### 参数
+
+| 参数名 | 类型    | 必填  | 说明                |
+| ------| ------ | ---- | ----------------------------- |
+| ctx   | string | 是   | AnyThreadTurboModule上下文对象 |
+
 #### createSurface
 
 ```typescript
