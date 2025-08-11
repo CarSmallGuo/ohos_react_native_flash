@@ -330,10 +330,12 @@ export interface RNInstance {
    * @example registerFont("Pacifico-Regular", "/data/storage/el2/base/files/Pacifico-Regular.ttf")
    */
   registerFont(fontFamily: string, fontResource: Resource | string)
+
   /**
+   * @param uiAbilityContext The context of an ability. It allows access to ability-specific resources.
    * @returns The RNWindow associated with this RNInstance.
    */
-  getRNWindow(): Promise<window.Window>;
+  getRNWindow(uiAbilityContext: common.UIAbilityContext): Promise<window.Window>;
 }
 
 /**
@@ -463,8 +465,6 @@ export class RNInstanceImpl implements RNInstance {
   private unregisterWorkerMessageListener = () => {
   };
   private uiCtx: UIContext;
-  private uiAbilityContext: common.UIAbilityContext = undefined;
-  private rnWindow: window.Window = undefined;
 
   /**
    * @deprecated
@@ -1051,28 +1051,14 @@ export class RNInstanceImpl implements RNInstance {
     this.napiBridge.registerFont(this.id, fontFamily, fontPath)
   }
 
-  public setUIAbilityContext(uiAbilityContext: common.UIAbilityContext): void {
-    if (uiAbilityContext != undefined) {
-      this.uiAbilityContext = uiAbilityContext;
+  public async getRNWindow(uiAbilityContext: common.UIAbilityContext): Promise<window.Window> {
+    try {
+      return window.findWindow(this.uiCtx.getWindowName());
+    } catch (exception) {
+      this.logger.warn(`Failed to get the window where RN is located., falling back to main window.
+      This is usually not a problem and the application should continue to work normally.`, exception);
+      return uiAbilityContext.windowStage.getMainWindowSync();
     }
-  }
-
-  public setRNWindow(rnWindow: window.Window): void {
-    if (rnWindow != undefined) {
-      this.rnWindow = rnWindow;
-      return;
-    }
-
-    if (this.uiAbilityContext != undefined) {
-      this.rnWindow = this.uiAbilityContext.windowStage.getMainWindowSync();
-    }
-  }
-
-  public async getRNWindow(): Promise<window.Window> {
-    if (this.rnWindow != undefined) {
-      return this.rnWindow;
-    }
-    return await window.getLastWindow(this.uiAbilityContext);
   }
 }
 
