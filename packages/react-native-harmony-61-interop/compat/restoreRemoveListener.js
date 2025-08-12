@@ -40,28 +40,31 @@ function restoreRemoveListener(target, addName, removeName) {
     return;
   }
 
-  const subscriptionMap = new Map(); // event -> Map(handler -> subscription)
+  /** Map<event, Map<handler, subscription>> */
+  const subscriptionsByEvent = new Map();
 
   // Patch add* so that we can later find the subscription.
   const originalAdd = target[addName].bind(target);
   target[addName] = function patchedAdd(event, handler, ...rest) {
     const subscription = originalAdd(event, handler, ...rest);
-    let handlers = subscriptionMap.get(event);
-    if (!handlers) {
-      handlers = new Map();
-      subscriptionMap.set(event, handlers);
+    let subscriptionsByHandler = subscriptionsByEvent.get(event);
+    if (!subscriptionsByHandler) {
+      subscriptionsByHandler = new Map();
+      subscriptionsByEvent.set(event, subscriptionsByHandler);
     }
-    handlers.set(handler, subscription);
+    subscriptionsByHandler.set(handler, subscription);
     return subscription;
   };
 
   // Define legacy remove* API.
   target[removeName] = function legacyRemove(event, handler) {
-    const handlers = subscriptionMap.get(event);
-    const subscription = handlers ? handlers.get(handler) : undefined;
+    const subscriptionsByHandler = subscriptionsByEvent.get(event);
+    const subscription = subscriptionsByHandler
+      ? subscriptionsByHandler.get(handler)
+      : undefined;
     if (subscription && typeof subscription.remove === 'function') {
       subscription.remove();
-      handlers.delete(handler);
+      subscriptionsByHandler.delete(handler);
     }
   };
 }
