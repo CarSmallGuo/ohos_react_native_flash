@@ -358,9 +358,10 @@ export interface RNInstance {
   );
 
   /**
-   * @returns The RN Window associated with this RNInstance.
-  */
-  getRNWindow(): Promise<window.Window>;
+   * @param uiAbilityContext The context of an ability. It allows access to ability-specific resources.
+   * @returns The RNWindow associated with this RNInstance.
+   */
+  getRNWindow(uiAbilityContext: common.UIAbilityContext): Promise<window.Window>;
 }
 
 /**
@@ -515,8 +516,6 @@ export class RNInstanceImpl implements RNInstance {
   private packages: RNPackage[] = [];
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
-  private uiAbilityContext: common.UIAbilityContext = undefined;
-  private rnWindow: window.Window = undefined;
 
   constructor(
     private envId: number,
@@ -1213,27 +1212,12 @@ export class RNInstanceImpl implements RNInstance {
     )
   }
 
-  public setUIAbilityContext(uiAbilityContext: common.UIAbilityContext): void {
-    if (uiAbilityContext != undefined) {
-      this.uiAbilityContext = uiAbilityContext;
+  public async getRNWindow(uiAbilityContext: common.UIAbilityContext): Promise<window.Window> {
+    try {
+      return window.findWindow(this.uiCtx.getWindowName());
+    } catch (exception) {
+      this.logger.error("findWindow is failed, the uiContext is error.");
+      return uiAbilityContext.windowStage.getMainWindowSync();
     }
-  }
-
-  public setRNWindow(rnWindow: window.Window): void {
-    if (rnWindow != undefined) {
-      this.rnWindow = rnWindow;
-      return;
-    }
-
-    if (this.uiAbilityContext != undefined) {
-      this.rnWindow = this.uiAbilityContext.windowStage.getMainWindowSync();
-    }
-  }
-
-  public async getRNWindow(): Promise<window.Window> {
-    if (this.rnWindow != undefined) {
-      return this.rnWindow;
-    }
-    return await window.getLastWindow(this.uiAbilityContext);
   }
 }
