@@ -7,13 +7,13 @@
 
 /**
  * Polyfill helper that restores legacy listener-removal APIs that were removed
- * in React Native >=0.65. Older RN 0.61 code expects methods like
+ * in React Native >= 0.65. Older React Native 0.61 code expects methods like
  *   `Module.removeEventListener(event, handler)` or
  *   `Module.removeListener(event, handler)`.
- * 
- * In modern RN versions listeners should be removed by calling `remove()` on the
- * subscription returned from `addEventListener` / `addListener`.  This helper
- * bridges the gap by:
+ *
+ * In modern React Native versions listeners should be removed by calling `remove()`
+ * on the subscription returned from `addEventListener` / `addListener`.
+ * This helper bridges the gap by:
  *   1. Monkey-patching the original `add*` method so that it remembers the
  *      subscription object returned for every `(event, handler)` pair.
  *   2. Defining the legacy `remove*` method that looks up that subscription and
@@ -28,15 +28,15 @@
  * @param {string} removeName  Legacy method name to recreate
  */
 function restoreRemoveListener(target, addName, removeName) {
-  if (!target || typeof target[addName] !== 'function') {
+  if (!target || typeof target[addName] !== "function") {
     console.warn(
-      `[restoreRemoveListener] Cannot patch. '${addName}' is missing on target`,
+      `[restoreRemoveListener] Cannot patch. '${addName}' is missing on target`
     );
     return;
   }
 
   // If legacy method already exists – do nothing.
-  if (typeof target[removeName] === 'function') {
+  if (typeof target[removeName] === "function") {
     return;
   }
 
@@ -62,7 +62,7 @@ function restoreRemoveListener(target, addName, removeName) {
     const subscription = subscriptionsByHandler
       ? subscriptionsByHandler.get(handler)
       : undefined;
-    if (subscription && typeof subscription.remove === 'function') {
+    if (subscription && typeof subscription.remove === "function") {
       subscription.remove();
       subscriptionsByHandler.delete(handler);
     }
