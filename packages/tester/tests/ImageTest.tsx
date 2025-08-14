@@ -244,6 +244,7 @@ export const ImageTest = () => {
           for (let i = 0; i < scales.length; i++) {
             if (scales[i] >= deviceScale) {
               scale = scales[i];
+              break;
             }
           }
           if (!scale) {
