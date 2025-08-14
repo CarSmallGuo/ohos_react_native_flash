@@ -37,19 +37,22 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
       m_customNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
   registerNodeEvent(NODE_ON_HOVER);
-  maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
-      m_nodeHandle, receiveCustomEvent));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
-      ON_MEASURE_TARGET_ID,
-      this));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
-      ON_LAYOUT_TARGET_ID,
-      this));
-  
+  maybeThrow(
+      NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
+          m_nodeHandle, receiveCustomEvent));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeCustomEvent(
+          m_nodeHandle,
+          ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
+          ON_MEASURE_TARGET_ID,
+          this));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeCustomEvent(
+          m_nodeHandle,
+          ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
+          ON_LAYOUT_TARGET_ID,
+          this));
+
   /**
    * This is for 2in1 CustomNode focusing problem, we want to mark
    * custom node focusable, so that when using keyboard tab to switch
@@ -79,8 +82,9 @@ void CustomNode::addChild(ArkUINode& child) {
   m_nodeApi->addChild(m_nodeHandle, child.getArkUINodeHandle());
 }
 void CustomNode::removeChild(ArkUINode& child) {
-  maybeThrow(NativeNodeApi::getInstance()->removeChild(
-      m_nodeHandle, child.getArkUINodeHandle()));
+  maybeThrow(
+      NativeNodeApi::getInstance()->removeChild(
+          m_nodeHandle, child.getArkUINodeHandle()));
 }
 
 void CustomNode::setCustomNodeDelegate(CustomNodeDelegate* customNodeDelegate) {
