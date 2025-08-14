@@ -1,7 +1,7 @@
 import {Text, View, Button} from 'react-native';
 import {TestSuite, TestCase} from '@rnoh/testerino';
 import {SAMPLE_PARAGRAPH_TEXT} from './fixtures';
-import {useState, useRef} from 'react';
+import {Component, useState, useRef} from 'react';
 
 export function TextMeasuringTest() {
   return (
