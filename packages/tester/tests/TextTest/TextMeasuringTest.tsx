@@ -409,7 +409,7 @@ export function TextMeasuringTest() {
         <TestCase
           itShould="auto pass when onTextLayout provides complete text information"
           initialState={null}
-          arrange={({setState, state, done}: any) => {
+          arrange={({setState, done}: any) => {
             const safeDone = typeof done === 'function' ? done : () => {};
             return (
               <TextLayoutAutoPassTestWithCallback
@@ -469,9 +469,11 @@ const TextUpdateNumberOfLinesTest = () => {
   );
 };
 
-const TextLayoutAutoPassTestWithCallback = (
-  { onLayoutComplete }: { onLayoutComplete: (isValid: boolean) => void }
-) => {
+const TextLayoutAutoPassTestWithCallback = ({
+  onLayoutComplete,
+}: {
+  onLayoutComplete: (isValid: boolean) => void;
+}) => {
   const [textInfo, setTextInfo] = useState<{
     text: string;
     lines: number;
@@ -484,7 +486,7 @@ const TextLayoutAutoPassTestWithCallback = (
     '这是一段示例文本，用于演示onTextLayout回调的使用。你可以通过这个回调获取文本的布局信息，例如行数、宽度和高度。';
 
   const handleTextLayout = (event: any) => {
-    const { lines } = event.nativeEvent;
+    const {lines} = event.nativeEvent;
     if (lines && lines.length > 0) {
       const allText = lines.map((line: any) => line.text ?? '').join('');
       const firstLine = lines[0];
@@ -507,13 +509,12 @@ const TextLayoutAutoPassTestWithCallback = (
   };
 
   return (
-    <View style={{ padding: 10 }}>
+    <View style={{padding: 10}}>
       <Text
         ref={testCaseRef}
         onTextLayout={handleTextLayout}
         numberOfLines={2}
-        style={{ fontSize: 16, marginBottom: 10 }}
-      >
+        style={{fontSize: 16, marginBottom: 10}}>
         {expectedText}
       </Text>
       {textInfo && (
@@ -523,9 +524,8 @@ const TextLayoutAutoPassTestWithCallback = (
             padding: 8,
             backgroundColor: '#e7f3ff',
             borderRadius: 4,
-          }}
-        >
-          <Text style={{ fontWeight: 'bold', marginBottom: 4 }}>
+          }}>
+          <Text style={{fontWeight: 'bold', marginBottom: 4}}>
             文本布局信息:
           </Text>
           <Text>行数: {textInfo.lines}</Text>
