@@ -277,6 +277,8 @@ target_link_libraries(xxx PUBLIC ${folly_compile_options})
 - 错误提示
 ```
  error: unknown command 'codegen-lib-harmony'
+ 或者
+ error: unknown command 'bundle-harmony'
 ```
 
 - 原因
