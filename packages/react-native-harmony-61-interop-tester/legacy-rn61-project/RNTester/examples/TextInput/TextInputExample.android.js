@@ -730,8 +730,7 @@ exports.examples = [
     },
   },
   {
-    title: 'Fixed number of lines',
-    platform: 'android',
+    title: 'Fixed number of lines (android only)',
     render: function() {
       return (
         <View>
