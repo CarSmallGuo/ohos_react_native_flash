@@ -1,14 +1,14 @@
-# RN应用鸿蒙化开发指南
+# RN应用OpenHarmony适配指南
 
 ## 概述
 
-本文档专注于RN应用鸿蒙化适配改造，针对准备新使用RN技术构建应用，或已有RN应用新增适配鸿蒙端。文档以开发者视角，以鸿蒙化适配完整链路过锚点，逐一剖析RN应用鸿蒙化适配的改造点，旨在帮助开发者对鸿蒙化适配有一个整体的了解。
+本文档专注于RN应用OpenHarmony适配改造，针对准备新使用RN技术构建应用，或已有RN应用新增适配OpenHarmony。文档以开发者视角，以OpenHarmony适配完整链路过锚点，逐一剖析RN应用OpenHarmony适配的改造点，旨在帮助开发者对OpenHarmony适配有一个整体的了解。
 
 RN原始社区信息：[https://reactnative.dev/home](https://reactnative.dev/home)
 
-鸿蒙RN社区信息：[https://gitcode.com/openharmony-sig/ohos\_react\_native](https://gitcode.com/openharmony-sig/ohos_react_native)
+OpenHarmony的RN社区信息：[https://gitcode.com/openharmony-sig/ohos\_react\_native](https://gitcode.com/openharmony-sig/ohos_react_native)
 
-RN三方库鸿蒙化信息：[https://gitee.com/react-native-oh-library/usage-docs](https://gitee.com/react-native-oh-library/usage-docs)
+RN三方库OpenHarmony适配信息：[https://gitee.com/react-native-oh-library/usage-docs](https://gitee.com/react-native-oh-library/usage-docs)
 
 业界根据bundle的集成模式将开发RN App主要分为集成模式和分离模式，可参考：[React Native ](https://docs.taro.zone/docs/react-native/)[端开发流程 ](https://docs.taro.zone/docs/react-native/)[| Taro ](https://docs.taro.zone/docs/react-native/)[文档](https://docs.taro.zone/docs/react-native/)。
 
@@ -16,17 +16,17 @@ RN三方库鸿蒙化信息：[https://gitee.com/react-native-oh-library/usage-do
 
 分离模式：JS工程与壳工程分别在两个工程中，JS编译出bundle后，再将bundle集成到壳工程中，再编译整个应用包。
 
-本文档以分离模式举例讲解鸿蒙RN工程构建，这种方式的主要流程图如下：
+本文档以分离模式举例讲解OpenHarmony的RN工程构建，这种方式的主要流程图如下：
 
 ![](figures/image-bundlemode.png)
 
 ## React-Native工程创建
 
-RN项目的开发主要分为原生端工程开发和JS侧工程开发。原生工程开发的开发环境跟纯原生应用开发一致，具体可参考  [Android/iOS环境搭建](https://reactnative.dev/docs/set-up-your-environment)和[鸿蒙环境搭建](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA.md)。JS工程开发的开发环境跟大部分前端项目类似，安装NodeJS进行包管理等；安装VSCode进行代码开发。本章主要讲解如何从零开始搭建一个鸿蒙RN工程。一个完整得工程包含了RNJS工程和与之对应得Native原生工程，RNJS工程最后会编译出bundle包，Native工程通过加载并运行bundle，最终呈现出页面。接下来分别介绍如何创建RNJS工程和鸿蒙Native工程，也可以参考[RN开发环境搭建](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA.md)。。
+RN项目的开发主要分为原生端工程开发和JS侧工程开发。原生工程开发的开发环境跟纯原生应用开发一致，具体可参考  [Android/iOS环境搭建](https://reactnative.dev/docs/set-up-your-environment)和[OpenHarmony环境搭建](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA.md)。JS工程开发的开发环境跟大部分前端项目类似，安装NodeJS进行包管理等；安装VSCode进行代码开发。本章主要讲解如何从零开始搭建一个OpenHarmony的RN工程。一个完整得工程包含了RNJS工程和与之对应得Native原生工程，RNJS工程最后会编译出bundle包，Native工程通过加载并运行bundle，最终呈现出页面。接下来分别介绍如何创建RNJS工程和OpenHarmony的Native工程，也可以参考[RN开发环境搭建](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA.md)。。
 
 -   **[创建RNJS新项目](#创建rnjs新项目)**
 
--   **[鸿蒙依赖包安装](#鸿蒙依赖包安装)**
+-   **[OpenHarmony依赖包安装](#OpenHarmony依赖包安装)**
 
 -   **[RNJS工程生成bundle](#rnjs工程生成bundle)**
 
@@ -44,17 +44,17 @@ npx react-native@0.72.5 init GuidePro --version 0.72.5
 
 ![](figures/image-init.png)
 
-该命令在 mac 环境下初始化 React Native 项目时会下载 iOS 依赖库，耗时较长，开发者可以选择执行以下命令跳过该过程，后续根据需要自行下载，不影响鸿蒙项目开发：
+该命令在 mac 环境下初始化 React Native 项目时会下载 iOS 依赖库，耗时较长，开发者可以选择执行以下命令跳过该过程，后续根据需要自行下载，不影响OpenHarmony项目开发：
 
 ```
 npx react-native@0.72.5 init GuidePro --version 0.72.5 --skip-install
 ```
 
-上面的操作将得到一个基本的RNJS工程，这就是一个传统的android和ios对应的RN工程，在android和ios目录中存放了其对应native工程，为了扩展使其支持鸿蒙工程，在根目录下新建一个harmony目录用于存放鸿蒙native工程，然后可以得到如下文件：
+上面的操作将得到一个基本的RNJS工程，这就是一个传统的android和ios对应的RN工程，在android和ios目录中存放了其对应native工程，为了扩展使其支持OpenHarmony工程，在根目录下新建一个harmony目录用于存放OpenHarmony的native工程，然后可以得到如下文件：
 
 ![](figures/image-filestructure.png)
 
-### 鸿蒙依赖包安装
+### OpenHarmony依赖包安装
 
 1. 打开 GuidePro 目录下的 package.json，在 scripts 下新增 OpenHarmony 的依赖：
 
@@ -99,7 +99,7 @@ npx react-native@0.72.5 init GuidePro --version 0.72.5 --skip-install
 
 2. 在 GuidePro 目录下运行安装依赖包命令：
 
-通过下面命令可以下载鸿蒙版本RN依赖包,此命令会在package.json文件中
+通过下面命令可以下载OpenHarmony版本RN依赖包,此命令会在package.json文件中
 
 ```
 npm i @react-native-oh/react-native-harmony@x.x.x
@@ -111,7 +111,7 @@ npm i @react-native-oh/react-native-harmony@x.x.x
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
 >1.  指令中@x.x.x用于指定下载的版本，不指定时默认下载最新版本。
->2.  本地安装鸿蒙化依赖,请参考[如何使用本地安装鸿蒙化依赖](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%89%88%E6%9C%AC%E5%8D%87%E7%BA%A7%E6%8C%87%E5%AF%BC.md/#%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E5%AE%89%E8%A3%85%E9%B8%BF%E8%92%99%E5%8C%96%E4%BE%9D%E8%B5%96)。
+>2.  本地安装OpenHarmony依赖,请参考[如何使用本地安装OpenHarmony依赖](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%89%88%E6%9C%AC%E5%8D%87%E7%BA%A7%E6%8C%87%E5%AF%BC.md/#%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E5%AE%89%E8%A3%85%E9%B8%BF%E8%92%99%E5%8C%96%E4%BE%9D%E8%B5%96)。
 >3.  如何从本地依赖切换至远程依赖,请参考[如何从本地依赖切换至远程依赖](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E7%89%88%E6%9C%AC%E5%8D%87%E7%BA%A7%E6%8C%87%E5%AF%BC.md/#%E5%A6%82%E4%BD%95%E4%BB%8E%E6%9C%AC%E5%9C%B0%E4%BE%9D%E8%B5%96%E5%88%87%E6%8D%A2%E8%87%B3%E8%BF%9C%E7%A8%8B%E4%BE%9D%E8%B5%96)。
 
 ### RNJS工程生成bundle
@@ -212,11 +212,11 @@ npm run harmony
 
 可以将上述相关工程工具作为一个基础设施构建，业务工程直接接入公共能力即可。
 
-## 创建RN鸿蒙壳工程
+## 创建RNOpenHarmony壳工程
 
-本章节主要介绍了鸿蒙工程的创建，并加载 React Native 相关的依赖包和 bundle 包，最终完成鸿蒙工程的运行的过程。
+本章节主要介绍了OpenHarmony工程的创建，并加载 React Native 相关的依赖包和 bundle 包，最终完成OpenHarmony工程的运行的过程。
 
--   **[初始化鸿蒙工程](#初始化鸿蒙工程)**
+-   **[初始化OpenHarmony工程](#初始化OpenHarmony工程)**
 
 -   **[RN依赖配置](#rn依赖配置)**
 
@@ -228,13 +228,13 @@ npm run harmony
 
 -   **[release包使用](#release包使用)**
 
-### 初始化鸿蒙工程
+### 初始化OpenHarmony工程
 
 下面演示在新建工程中集成。点击 File \> New \> Create Project，选择创建 Empty Ability 工程，点击 Next 按钮，并在 Compile SDK 中选择 API14\(这里按照需要以及RNOH支持的api版本选择\)，创建一个名为 GuidePro \(这个可以自己定义，不一定需要和RNJS同名\)的项目。注意项目路径不要太长.
 
 ![](figures/image-nativeproject.png)
 
-推荐鸿蒙工程路径选择为上文创建的 harmony 文件夹。若创建 Empty Ability 工程时出现 `The folder "harmony" is not empty` 的提示，需先清空 harmony 文件夹再进行创建，随后重新执行 `npm run harmony` 命令生成 bundle 文件。
+推荐OpenHarmony工程路径选择为上文创建的 openharmony 文件夹。若创建 Empty Ability 工程时出现 `The folder "harmony" is not empty` 的提示，需先清空 harmony 文件夹再进行创建，随后重新执行 `npm run harmony` 命令生成 bundle 文件。
 
 ![](figures/folder_harmony_is_not_empty.png)
 
@@ -325,7 +325,7 @@ PackageProvider::getPackages(Package::Context ctx) {
 }
 ```
 
-4. 打开GuidePro\\entry\\build-profile.json5，将 cpp 中的代码添加到鸿蒙的编译构建任务中，详细介绍可以参考[模块级build-profile.json5](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/ide-hvigor-build-profile-V5)
+4. 打开GuidePro\\entry\\build-profile.json5，将 cpp 中的代码添加到OpenHarmony的编译构建任务中，详细介绍可以参考[模块级build-profile.json5](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/ide-hvigor-build-profile-V5)
 
 ```
 {
@@ -915,7 +915,7 @@ const ErrorScreen = ({navigation, route}: {navigation: any; route: any}) => {
 
 7、确保应用遵循相关指南：
 
-（1）开发服务指南参考：[鸿蒙应用开发指南](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/application-dev-guide-V5?catalogVersion=V5)
+（1）开发服务指南参考：[OpenHarmony应用开发指南](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/application-dev-guide-V5?catalogVersion=V5)
 
 （2）测试服务指南参考：[云测操作指南](https://developer.huawei.com/consumer/cn/doc/AppGallery-connect-Guides/agc-cloudtest-introduction-0000001083002880)
 
@@ -925,17 +925,17 @@ const ErrorScreen = ({navigation, route}: {navigation: any; route: any}) => {
 
 （5）游戏中心接入指南参考：[游戏接入](https://developer.huawei.com/consumer/cn/doc/distribution/app/game-center-preparation-work-0000001194305246)
 
-（6）鸿蒙应用受限开放权限参考：[受限开放权限](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/restricted-permissions-V5)
+（6）OpenHarmony应用受限开放权限参考：[受限开放权限](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/restricted-permissions-V5)
 
-（7）鸿蒙应用体验指南参考：[应用体验建议](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/experience-suggestions-overview-V5)
+（7）OpenHarmony应用体验指南参考：[应用体验建议](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/experience-suggestions-overview-V5)
 
-8、其他常见问题请参考：[应用审核](https://developer.huawei.com/consumer/cn/doc/distribution/app/50106)[FAQ](https://developer.huawei.com/consumer/cn/doc/distribution/app/50106)、[游戏审核](https://developer.huawei.com/consumer/cn/doc/distribution/app/50118)[FAQ](https://developer.huawei.com/consumer/cn/doc/distribution/app/50118)、[APP](https://developer.huawei.com/consumer/cn/doc/App/50130)[备案](https://developer.huawei.com/consumer/cn/doc/App/50130)[FAQ](https://developer.huawei.com/consumer/cn/doc/App/50130)、[鸿蒙应用审核](https://developer.huawei.com/consumer/cn/doc/50180)[FAQ](https://developer.huawei.com/consumer/cn/doc/50180)。
+8、其他常见问题请参考：[应用审核](https://developer.huawei.com/consumer/cn/doc/distribution/app/50106)[FAQ](https://developer.huawei.com/consumer/cn/doc/distribution/app/50106)、[游戏审核](https://developer.huawei.com/consumer/cn/doc/distribution/app/50118)[FAQ](https://developer.huawei.com/consumer/cn/doc/distribution/app/50118)、[APP](https://developer.huawei.com/consumer/cn/doc/App/50130)[备案](https://developer.huawei.com/consumer/cn/doc/App/50130)[FAQ](https://developer.huawei.com/consumer/cn/doc/App/50130)、[OpenHarmony应用审核](https://developer.huawei.com/consumer/cn/doc/50180)[FAQ](https://developer.huawei.com/consumer/cn/doc/50180)。
 
 详见[《应用审核指南》](https://developer.huawei.com/consumer/cn/doc/app/50104)
 
 ## 三方库使用说明
 
-之前的章节中创建一个鸿蒙RN工程，里面还没有集成三方库，本章节将介绍如何在工程中集成三方库，下面以react-native-fast-image为例:
+之前的章节中创建一个OpenHarmony的RN工程，里面还没有集成三方库，本章节将介绍如何在工程中集成三方库，下面以react-native-fast-image为例:
 
 -   **[RNJS工程引入三方库](#rnjs工程引入三方库)**
 
@@ -1044,35 +1044,35 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 </td>
 <td class="cellrowborder" valign="top" width="23.77237723772377%" headers="mcps1.1.4.1.2 "><p id="p1395011166424"><a name="p1395011166424"></a><a name="p1395011166424"></a>Codegen</p>
 </td>
-<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p12950316164211"><a name="p12950316164211"></a><a name="p12950316164211"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">鸿蒙化仓库</a></p>
+<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p12950316164211"><a name="p12950316164211"></a><a name="p12950316164211"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/Codegen.md" target="_blank" rel="noopener noreferrer">OpenHarmony仓库</a></p>
 </td>
 </tr>
 <tr id="row119503166421"><td class="cellrowborder" valign="top" width="10.531053105310532%" headers="mcps1.1.4.1.1 "><p id="p1895014167422"><a name="p1895014167422"></a><a name="p1895014167422"></a>2</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.77237723772377%" headers="mcps1.1.4.1.2 "><p id="p895015163425"><a name="p895015163425"></a><a name="p895015163425"></a>Fabric 自定义组件开发指导</p>
 </td>
-<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p895011164424"><a name="p895011164424"></a><a name="p895011164424"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">鸿蒙化仓库</a></p>
+<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p895011164424"><a name="p895011164424"></a><a name="p895011164424"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/自定义组件.md" target="_blank" rel="noopener noreferrer">OpenHarmony仓库</a></p>
 </td>
 </tr>
 <tr id="row139507168423"><td class="cellrowborder" valign="top" width="10.531053105310532%" headers="mcps1.1.4.1.1 "><p id="p199501716104217"><a name="p199501716104217"></a><a name="p199501716104217"></a>3</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.77237723772377%" headers="mcps1.1.4.1.2 "><p id="p189501916184220"><a name="p189501916184220"></a><a name="p189501916184220"></a>自定义TurboModule的实现</p>
 </td>
-<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p4950151624219"><a name="p4950151624219"></a><a name="p4950151624219"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">鸿蒙化仓库</a></p>
+<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p4950151624219"><a name="p4950151624219"></a><a name="p4950151624219"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/TurboModule.md" target="_blank" rel="noopener noreferrer">OpenHarmony仓库</a></p>
 </td>
 </tr>
 <tr id="row1695021644216"><td class="cellrowborder" valign="top" width="10.531053105310532%" headers="mcps1.1.4.1.1 "><p id="p8950161612429"><a name="p8950161612429"></a><a name="p8950161612429"></a>4</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.77237723772377%" headers="mcps1.1.4.1.2 "><p id="p5950191624218"><a name="p5950191624218"></a><a name="p5950191624218"></a>JS与原生端通信</p>
 </td>
-<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p1795091616425"><a name="p1795091616425"></a><a name="p1795091616425"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">鸿蒙化仓库</a></p>
+<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p1795091616425"><a name="p1795091616425"></a><a name="p1795091616425"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/两端通讯.md" target="_blank" rel="noopener noreferrer">OpenHarmony仓库</a></p>
 </td>
 </tr>
 <tr id="row1695015161428"><td class="cellrowborder" valign="top" width="10.531053105310532%" headers="mcps1.1.4.1.1 "><p id="p8950101619421"><a name="p8950101619421"></a><a name="p8950101619421"></a>5</p>
 </td>
 <td class="cellrowborder" valign="top" width="23.77237723772377%" headers="mcps1.1.4.1.2 "><p id="p0950151617428"><a name="p0950151617428"></a><a name="p0950151617428"></a>API说明</p>
 </td>
-<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p995051612421"><a name="p995051612421"></a><a name="p995051612421"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">鸿蒙化仓库</a></p>
+<td class="cellrowborder" valign="top" width="65.69656965696569%" headers="mcps1.1.4.1.3 "><p id="p995051612421"><a name="p995051612421"></a><a name="p995051612421"></a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">项目文件预览 </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">- </a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">ohos_react_native:React</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer"> Native</a><a href="https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/API接口说明.md" target="_blank" rel="noopener noreferrer">OpenHarmony仓库</a></p>
 </td>
 </tr>
 </tbody>
@@ -1086,7 +1086,7 @@ ohpm insatll @react-native-oh-tpl/react-native-fast-image@x.x.x
 
 ### 虚拟机选择与适配
 
-鸿蒙版本RN框架提供了虚拟机的选择接口，默认情况框架使用的Hermes engine作为RN框架的引擎。下面介绍如何选择JSVM引擎：
+OpenHarmony版本RN框架提供了虚拟机的选择接口，默认情况框架使用的Hermes engine作为RN框架的引擎。下面介绍如何选择JSVM引擎：
 
 在RNOH的源码中可知，通过USE\_HERMES宏变量控制选择哪个引擎，其中USE\_HERMES默认值为1。
 
@@ -1387,13 +1387,13 @@ export default function App()
 
 ![](figures/screenshot_tm.jpg)
 
-## 鸿蒙特性
+## OpenHarmony特性
 
 -   **[一镜到底](#一镜到底)**
 
 ### 一镜到底
 
-一镜到底动效，也称共享元素转场，是一种界面切换时对相同或者相似的两个元素做位置和大小匹配的过渡动画效果。一镜到底动效能够让内容在不同页面之间产生联动，使得切换过程显得灵动自然而不生硬。鸿蒙RN侧的一镜到底实现原理：对需要添加一镜到底动效的两个组件绑定同一id，这样在其中一个组件消失同时另一个组件创建出现的时候，系统会对二者添加一镜到底动效。鸿蒙端的RN应用可以使用三方库实现一镜到底动效：[react\_native\_geometry\_transition](https://gitcode.com/openharmony-sig/rn_ohfeatures/tree/master/packages/react_native_geometry_transition)
+一镜到底动效，也称共享元素转场，是一种界面切换时对相同或者相似的两个元素做位置和大小匹配的过渡动画效果。一镜到底动效能够让内容在不同页面之间产生联动，使得切换过程显得灵动自然而不生硬。OpenHarmony端RN侧的一镜到底实现原理：对需要添加一镜到底动效的两个组件绑定同一id，这样在其中一个组件消失同时另一个组件创建出现的时候，系统会对二者添加一镜到底动效。OpenHarmony端的RN应用可以使用三方库实现一镜到底动效：[react\_native\_geometry\_transition](https://gitcode.com/openharmony-sig/rn_ohfeatures/tree/master/packages/react_native_geometry_transition)
 
 示例代码：页面A中对目标组件使用GeometryTransitionView组件进行包裹，并设置页面内唯一标识的geometryViewID：
 
@@ -1444,7 +1444,7 @@ export default function App()
 
 ### RN页面内存优化
 
-合理的内存管理，可以减少内存使用量，避免内存泄漏和溢出，是应用稳定流畅的一项重要指标。在鸿蒙RN页面，可以通过如下方式进行内存优化：
+合理的内存管理，可以减少内存使用量，避免内存泄漏和溢出，是应用稳定流畅的一项重要指标。在OpenHarmony的RN页面，可以通过如下方式进行内存优化：
 
 1.  按需加载，不一次加载完所有组件，根据屏幕可视区按需加载数据。
 2.  组件复用，将滚动出界面的视图回收缓存起来，当用户继续滚动列表时，缓存中的视图可以被重新绑定新的数据，而不是每次都创建新的视图，这样可以显著减少内存的消耗和创建视图的开销。
