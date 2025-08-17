@@ -150,6 +150,8 @@ npm run harmony
 >如果运行时报错 “'react-native'不是内部或外部命令，也不是可运行的程序或批处理文件。”，请重新运行 npm install 命令。
 >如果运行时提示”error: unknown command 'bundle-harmony' “,请确认一下上一步npm i @react-native-oh/react-native-harmony是否执行成功。
 
+>如果运行时提示”error: unknown command 'bundle-harmony' “,可能是使用了最新版本有bug导致，可以尝试使用0.72.48版本。
+
 3. 您也可以使用 Metro 服务来加载 bundle 包。具体使用方式，可以参考[Metro热加载](https://gitcode.com/openharmony-sig/ohos_react_native/blob/master/docs/zh-cn/%E8%B0%83%E8%AF%95%E8%B0%83%E6%B5%8B.md#metro%E7%83%AD%E5%8A%A0%E8%BD%BD)。
 
 ### JS侧工程组织实践
