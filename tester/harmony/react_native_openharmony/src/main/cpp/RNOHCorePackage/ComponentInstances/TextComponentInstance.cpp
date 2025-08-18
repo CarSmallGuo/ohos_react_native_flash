@@ -204,6 +204,30 @@ void TextComponentInstance::onStateChanged(
         m_layoutMetrics.pointScaleFactor,
         layoutConstraints,
         m_textStorage);
+  } else if (
+      std::fabs(
+          m_textStorage->constraintWidth * m_layoutMetrics.pointScaleFactor -
+          layoutConstraints.maximumSize.width *
+              m_layoutMetrics.pointScaleFactor) > 1) {
+    if (stateData.attributedString.getFragments().empty() ||
+        !stateData.attributedString.getFragments()[0]
+             .textAttributes.alignment.has_value() ||
+        stateData.attributedString.getFragments()[0]
+                .textAttributes.alignment.value() ==
+            facebook::react::TextAlignment::Left) {
+    } else {
+      m_textStorage = std::static_pointer_cast<TextStorage>(
+          textMeasurer->getHostTextStorage(
+              stateData.attributedString,
+              stateData.paragraphAttributes,
+              layoutConstraints));
+      textMeasurer->setTextStorage(
+          stateData.attributedString,
+          stateData.paragraphAttributes,
+          m_layoutMetrics.pointScaleFactor,
+          layoutConstraints,
+          m_textStorage);
+    }
   }
 
   RNOH_ASSERT(m_textStorage);
@@ -243,7 +267,10 @@ class TextFragmentTouchTarget : public TouchTarget {
     m_rects.clear();
   }
 
-  void insertRects(std::vector<facebook::react::Rect> const& rects) {
+  void insertRects(
+      std::vector<facebook::react::Rect> const& rects,
+      facebook::react::Point offset) {
+    m_offset = offset;
     m_rects.insert(m_rects.end(), rects.begin(), rects.end());
   }
 
@@ -260,7 +287,7 @@ class TextFragmentTouchTarget : public TouchTarget {
 
   bool containsPoint(facebook::react::Point const& point) const override {
     for (auto rect : m_rects) {
-      if (rect.containsPoint(point)) {
+      if (rect.containsPoint(point - m_offset)) {
         return true;
       }
     }
@@ -317,6 +344,7 @@ class TextFragmentTouchTarget : public TouchTarget {
  private:
   facebook::react::Tag m_tag;
   facebook::react::SharedTouchEventEmitter m_touchEventEmitter;
+  facebook::react::Point m_offset{};
   std::vector<facebook::react::Rect> m_rects{};
   TouchTarget::Weak m_parentTouchTarget;
 };
@@ -396,7 +424,8 @@ void TextComponentInstance::updateFragmentTouchTargets(
     auto fragmentTouchTarget =
         std::static_pointer_cast<TextFragmentTouchTarget>(
             touchTargetEntry->second);
-    fragmentTouchTarget->insertRects(rects.at(index));
+    fragmentTouchTarget->insertRects(
+        rects.at(index), m_layoutMetrics.getContentFrame().origin);
     textFragmentCount++;
   }
   m_fragmentTouchTargetByTag = std::move(touchTargetByTag);

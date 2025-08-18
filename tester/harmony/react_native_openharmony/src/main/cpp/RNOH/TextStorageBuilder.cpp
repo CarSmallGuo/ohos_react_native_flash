@@ -60,7 +60,7 @@ TextStorage::Shared TextStorageBuilder::build() {
   ensureUnsealed();
   seal();
   return std::make_shared<TextStorage>(
-      std::move(m_styledString).value(), std::move(m_typography).value());
+      std::move(m_styledString).value(), std::move(m_typography).value(), facebook::react::LayoutConstraints{});
 }
 
 } // namespace rnoh
