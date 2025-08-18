@@ -23,7 +23,7 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::LayoutConstraints& layoutConstraints,
     std::shared_ptr<void> hostTextStorage) const {
   facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
-  auto& attributedString = attributedStringBox.getValue();
+  const auto& attributedString = attributedStringBox.getValue();
   facebook::react::TextMeasureCacheKey key{
       attributedString, paragraphAttributes, layoutConstraints};
   auto measurement = m_measureCache.get(key);

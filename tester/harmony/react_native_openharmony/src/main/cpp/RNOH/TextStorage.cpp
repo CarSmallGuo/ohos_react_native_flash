@@ -39,7 +39,7 @@ TextStorage::Shared TextStorage::create(
       layoutConstraints.maximumSize.width,
       pointScaleFactor);
   return std::make_shared<TextStorage>(
-      std::move(styledString), std::move(typography));
+      std::move(styledString), std::move(typography), layoutConstraints);
 }
 
 auto TextStorage::findFitFontSize(
@@ -63,7 +63,7 @@ auto TextStorage::findFitFontSize(
       (paragraphAttributes.maximumNumberOfLines == 0 ||
        !finalTypography.didExceedMaxLines())) {
     return std::make_shared<TextStorage>(
-        std::move(finalStyledString), std::move(finalTypography));
+        std::move(finalStyledString), std::move(finalTypography), layoutConstraints);
   }
 
   auto fittedAttributedString = attributedString;
@@ -107,11 +107,11 @@ auto TextStorage::findFitFontSize(
     }
     if (minFontSize > maxFontSize) {
       return std::make_shared<TextStorage>(
-          std::move(styledString), std::move(typography));
+          std::move(styledString), std::move(typography), layoutConstraints);
     }
   }
   return std::make_shared<TextStorage>(
-      std::move(finalStyledString), std::move(finalTypography));
+      std::move(finalStyledString), std::move(finalTypography), layoutConstraints);
 }
 
 } // namespace rnoh
