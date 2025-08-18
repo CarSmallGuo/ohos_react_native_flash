@@ -586,7 +586,7 @@ void TextInputComponentInstance::setTextContentAndSelection(
     // swap to match behavior on Android
     std::swap(selectionStart, selectionEnd);
   }
-  
+
   m_textInputNode.setTextContent(content);
   m_textAreaNode.setTextContent(content);
   m_textInputNode.setTextSelection(selectionStart, selectionEnd);
