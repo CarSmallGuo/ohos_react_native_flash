@@ -14,6 +14,7 @@
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 #include <memory>
+#include <codecvt>
 #include "react/renderer/attributedstring/primitives.h"
 
 namespace rnoh {
@@ -231,13 +232,8 @@ class ArkUITypographyBuilder final {
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
   size_t utf8Length(const std::string& str) {
-    size_t length = 0;
-    for (auto c : str) {
-      if ((c & 0x80) == 0 || (c & 0xc0) == 0xc0) {
-        length++;
-      }
-    }
-    return length;
+   std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
+    return converter.from_bytes(str).length();
   }
   
     void addTextFragment(
