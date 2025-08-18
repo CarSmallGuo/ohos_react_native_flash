@@ -64,18 +64,28 @@ export const TouchableOpacityTest = () => {
         </TouchableOpacity>
       </TestCase.Example>
       <TestCase.Automated
-        itShould="Pressing and dragging on the gray square does not trigger the onPress event."
+        itShould="Gray square does not trigger onPress when pressed and dragged; yellow square does not trigger onScroll."
         tags={['sequential']}
         initialState={{
-          pressed: false,
+          pressIn: 0,
+          pressed: 0,
+          scrolled: 0,
           ref: createRef<React.ElementRef<typeof ScrollView>>(),
         }}
         arrange={({state, setState, done}) => {
           return (
             <ScrollViewNestedInTouchableOpacity
               ref={state.ref}
-              setState={setState}
-              done={done}
+              onPressIn={() => {
+                setState(prev => ({...prev, pressIn: prev.pressIn + 1}));
+              }}
+              onPress={() => {
+                setState(prev => ({...prev, pressed: prev.pressed + 1}));
+                done();
+              }}
+              onScrollEndDrag={() => {
+                setState(prev => ({...prev, scrolled: prev.scrolled + 1}));
+              }}
             />
           );
         }}
@@ -85,9 +95,16 @@ export const TouchableOpacityTest = () => {
             fromOffset: {x: 120, y: 40},
             toOffset: {x: 40, y: 40},
           });
+          await driver?.swipe({
+            ref: state.ref,
+            fromOffset: {x: 90, y: 40},
+            toOffset: {x: 40, y: 40},
+          });
         }}
         assert={({expect, state}) => {
-          expect(state.pressed).to.be.false;
+          expect(state.pressIn).to.be.eq(1);
+          expect(state.pressed).to.be.eq(1);
+          expect(state.scrolled).to.be.eq(1);
         }}
       />
     </TestSuite>
@@ -107,24 +124,19 @@ function PressMe(props: ViewProps & {endLabel?: string | number}) {
 const ScrollViewNestedInTouchableOpacity = forwardRef<
   ScrollView,
   {
-    setState: React.Dispatch<
-      React.SetStateAction<{
-        ref: React.RefObject<ScrollView>;
-        pressed: boolean;
-      }>
-    >;
-    done: () => void;
+    onPress: () => void;
+    onPressIn: () => void;
+    onScrollEndDrag: () => void;
   }
 >((props, ref) => {
   return (
-    <TouchableOpacity
-      onPress={() => props.setState((prev: any) => ({...prev, pressed: true}))}>
+    <TouchableOpacity onPress={() => props.onPress()}>
       <ScrollView
         ref={ref}
         horizontal
         showsHorizontalScrollIndicator={false}
         onScrollEndDrag={() => {
-          props.done();
+          props.onScrollEndDrag();
         }}>
         <View
           style={{
@@ -134,9 +146,21 @@ const ScrollViewNestedInTouchableOpacity = forwardRef<
             paddingHorizontal: 8,
           }}>
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(value => {
-            return (
+            return value % 2 ? (
+              <View
+                key={value}
+                style={{
+                  width: 88,
+                  height: 88,
+                  marginRight: 8,
+                  backgroundColor: '#dddd0' + value,
+                }}>
+                <Text>{value}</Text>
+              </View>
+            ) : (
               <TouchableOpacity
                 key={value}
+                onPressIn={() => props.onPressIn()}
                 style={{
                   width: 88,
                   height: 88,
