@@ -19,6 +19,7 @@ class ViewComponentInstance
   CustomNode m_customNode;
   std::unordered_map<facebook::react::Tag, bool> m_childrenClippedState;
   facebook::react::Point m_previousOffset;
+  bool m_isJSResponder = false;
 
   bool isViewClipped(
       const ComponentInstance::Shared& child,
@@ -44,6 +45,8 @@ class ViewComponentInstance
   void onClick() override;
   void onHoverIn() override;
   void onHoverOut() override;
+  void setIsJSResponder(bool isJSResponder) override;
+  bool isJSResponder() const override;
   CustomNode& getLocalRootArkUINode() override;
 };
 } // namespace rnoh
