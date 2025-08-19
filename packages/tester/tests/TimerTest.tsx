@@ -9,6 +9,11 @@ async function wait(ms: number) {
   });
 }
 
+function burnCPU(ms: number) {
+  const start = Date.now();
+  while (Date.now() < start + ms) {}
+}
+
 const PRECISION_IN_MS = 100;
 
 export function TimerTest() {
@@ -30,11 +35,26 @@ export function TimerTest() {
             await new Promise<void>(resolve => {
               // @ts-ignore
               requestIdleCallback(deadline => {
-                expect(deadline.didTimeout).not.be.undefined;
+                expect(deadline.didTimeout).to.be.false;
                 expect(deadline.timeRemaining()).greaterThanOrEqual(0);
                 return resolve();
               });
             });
+          }}
+        />
+        <TestCase.Logical
+          tags={['sequential']}
+          itShould="did timeout"
+          fn={async ({expect}) => {
+            // @ts-ignore
+            requestIdleCallback(
+              // @ts-ignore
+              deadline => {
+                expect(deadline.didTimeout).to.be.true;
+              },
+              {timeout: 50},
+            );
+            burnCPU(100);
           }}
         />
       </TestSuite>

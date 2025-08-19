@@ -22,11 +22,15 @@ jsi::Value requestIdleCallback(
     const facebook::jsi::Value* args,
     size_t count) {
   auto self = static_cast<IdleCallbacksCxxTurboModule*>(&turboModule);
-
+  std::optional<IdleCallbacksCxxTurboModule::RequestIdleCallbackOptions>
+      options = std::nullopt;
+  if (count > 1 && args[1].isObject() &&
+      args[1].getObject(rt).hasProperty(rt, "timeout")) {
+    auto timeout = args[1].getObject(rt).getProperty(rt, "timeout").asNumber();
+    options = {.timeout = timeout};
+  }
   return self->requestIdleCallback(
-      rt,
-      std::move(args[0].getObject(rt).getFunction(rt)),
-      std::nullopt); // TODO: connect params
+      rt, std::move(args[0].getObject(rt).getFunction(rt)), options);
 }
 
 jsi::Value cancelIdleCallback(
@@ -108,7 +112,8 @@ IdleCallbacksCxxTurboModule::requestIdleCallback(
   react::SyncCallback<void(jsi::Object)> userCallback(
       runtime, std::move(userCallback_), jsInvoker_);
   /**
-   * NOTE: Code below is copied from React Native and slightly adapted by using namespaces explicitly.
+   * NOTE: Code below is copied from React Native and slightly adapted by using
+   * namespaces explicitly.
    * <react-native>/packages/react-native/ReactCommon/react/nativemodule/idlecallbacks/NativeIdleCallbacks.cpp
    */
   auto binding = react::RuntimeSchedulerBinding::getBinding(runtime);
@@ -121,6 +126,7 @@ IdleCallbacksCxxTurboModule::requestIdleCallback(
   if (options.has_value() && options.value().timeout.has_value()) {
     auto userTimeout = (options.value().timeout.value());
     if (userTimeout > 0) {
+      LOG(INFO) << "@@@userTimeout: " << userTimeout;
       timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
           std::chrono::duration<double, std::milli>(userTimeout));
       expirationTime = runtimeScheduler->now() + timeout.value();
@@ -180,7 +186,7 @@ void IdleCallbacksCxxTurboModule::cancelIdleCallback(
     jsi::Runtime& runtime,
     jsi::Object handle) {
   /**
-   * NOTE: This implementation was copied from React Native. 
+   * NOTE: This implementation was copied from React Native.
    * <react-native>/packages/react-native/ReactCommon/react/nativemodule/idlecallbacks/NativeIdleCallbacks.cpp
    */
   auto binding = react::RuntimeSchedulerBinding::getBinding(runtime);
