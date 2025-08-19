@@ -14,6 +14,30 @@ const PRECISION_IN_MS = 100;
 export function TimerTest() {
   return (
     <TestSuite name="Timer">
+      <TestSuite name="requestIdleCallback">
+        <TestCase.Logical
+          tags={['sequential']}
+          itShould="not crash"
+          fn={async () => {
+            // @ts-ignore
+            cancelIdleCallback(requestIdleCallback(() => {}));
+          }}
+        />
+        <TestCase.Logical
+          tags={['sequential']}
+          itShould="eventually execute idle callback"
+          fn={async ({expect}) => {
+            await new Promise<void>(resolve => {
+              // @ts-ignore
+              requestIdleCallback(deadline => {
+                expect(deadline.didTimeout).not.be.undefined;
+                expect(deadline.timeRemaining()).greaterThanOrEqual(0);
+                return resolve();
+              });
+            });
+          }}
+        />
+      </TestSuite>
       <TestCase.Logical
         itShould="take one second to finish this test (setTimeout, 1s)"
         tags={['sequential']}
