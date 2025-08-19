@@ -37,15 +37,6 @@ class ComponentInstance
  private:
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
-  bool m_isJSResponder = false;
-
-  /**
-   * @brief Mark whether the current component is a JS responder.
-   * @param isJSResponder
-   */
-  void setIsJSResponder(bool isJSResponder) {
-    m_isJSResponder = isJSResponder;
-  };
 
  protected:
   using Tag = facebook::react::Tag;
@@ -221,6 +212,12 @@ class ComponentInstance
   virtual facebook::react::ShadowView& getShadowView() {
     return m_shadowView;
   }
+  
+  /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJSResponder
+   */
+  virtual void setIsJSResponder(bool isJSResponder){};
 
   void setNativeResponderBlocked(
       bool blocked,
@@ -243,7 +240,8 @@ class ComponentInstance
    * @return bool
    */
   bool isJSResponder() const override {
-    return m_isJSResponder;
+    // Default implementation always returns false.
+    return false;
   };
   
   // TouchTarget implementation
