@@ -11,6 +11,7 @@
 // especially around Animated.event where the second options argument
 // used to be optional or a listener function.
 
+const React = require('react');
 const HarmonyAnimatedModule = require('@react-native-oh/react-native-harmony/Libraries/Animated/Animated');
 const Animated77 =
   HarmonyAnimatedModule && HarmonyAnimatedModule.default
@@ -44,6 +45,30 @@ function wrapAnimationConfig(baseFn) {
   };
 }
 
+// Attach legacy `_component` access to refs returned from Animated components.
+function withRefShim(Component) {
+  if (!Component) return Component;
+  return React.forwardRef((props, ref) => {
+    const setRef = node => {
+      if (node && typeof node === 'object') {
+        try {
+          if (!('_component' in node)) {
+            Object.defineProperty(node, '_component', {
+              configurable: true,
+              get: () => node,
+            });
+          }
+        } catch (_e) {
+          // ignore if defineProperty fails
+        }
+      }
+      if (typeof ref === 'function') ref(node);
+      else if (ref && typeof ref === 'object') ref.current = node;
+    };
+    return React.createElement(Component, {...props, ref: setRef});
+  });
+}
+
 const baseEvent =
   Animated77 && typeof Animated77.event === 'function'
     ? Animated77.event
@@ -71,6 +96,21 @@ const AnimatedWrapped = {
   spring: baseSpring ? wrapAnimationConfig(baseSpring) : Animated77 && Animated77.spring,
   decay: baseDecay ? wrapAnimationConfig(baseDecay) : Animated77 && Animated77.decay,
 };
+
+// Ensure legacy `_component` is available on common Animated components
+// and any user-created animated components via createAnimatedComponent.
+AnimatedWrapped.createAnimatedComponent = function(Component) {
+  const Base = (Animated77 && Animated77.createAnimatedComponent)
+    ? Animated77.createAnimatedComponent(Component)
+    : null;
+  return withRefShim(Base || Component);
+};
+
+['View', 'Image', 'ScrollView', 'SectionList', 'FlatList', 'Text'].forEach(key => {
+  if (AnimatedWrapped[key]) {
+    AnimatedWrapped[key] = withRefShim(AnimatedWrapped[key]);
+  }
+});
 
 // Export in both CommonJS and compat default form.
 module.exports = AnimatedWrapped;
