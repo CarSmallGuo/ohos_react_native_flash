@@ -34,15 +34,42 @@ function wrapAnimatedEvent(baseEvent) {
   };
 }
 
+function wrapAnimationConfig(baseFn) {
+  return function wrappedAnimation(value, config) {
+    const cfg = config == null ? {} : config;
+    if (typeof cfg.useNativeDriver === 'undefined') {
+      cfg.useNativeDriver = false;
+    }
+    return baseFn(value, cfg);
+  };
+}
+
 const baseEvent =
   Animated77 && typeof Animated77.event === 'function'
     ? Animated77.event
+    : null;
+const baseTiming =
+  Animated77 && typeof Animated77.timing === 'function'
+    ? Animated77.timing
+    : null;
+const baseSpring =
+  Animated77 && typeof Animated77.spring === 'function'
+    ? Animated77.spring
+    : null;
+const baseDecay =
+  Animated77 && typeof Animated77.decay === 'function'
+    ? Animated77.decay
     : null;
 
 const AnimatedWrapped = {
   // Spread base surface and override only `event`.
   ...Animated77,
   event: baseEvent ? wrapAnimatedEvent(baseEvent) : undefined,
+  // RN 0.61 compatibility: default missing useNativeDriver to false
+  // to avoid warnings in legacy code paths.
+  timing: baseTiming ? wrapAnimationConfig(baseTiming) : Animated77 && Animated77.timing,
+  spring: baseSpring ? wrapAnimationConfig(baseSpring) : Animated77 && Animated77.spring,
+  decay: baseDecay ? wrapAnimationConfig(baseDecay) : Animated77 && Animated77.decay,
 };
 
 // Export in both CommonJS and compat default form.
