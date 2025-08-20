@@ -18,7 +18,7 @@ export function PlatformConstantsTest() {
         }}
       />
       <TestCase.Logical
-        skip={{android: true, harmony: !driver}}
+        skip={{android: true, harmony: false}}
         itShould="specify platform version"
         fn={async ({expect}) => {
           expect(Platform.Version.toString()).to.match(
