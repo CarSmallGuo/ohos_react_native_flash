@@ -11,6 +11,7 @@
     "@react-native-oh/react-native-harmony": "workspace:*",
     "@react-native-oh/react-native-harmony-61-interop": "workspace:*",
     "@react-native-oh/react-native-harmony-cli": "workspace:*",
+    "create-react-class": "^15.7.0",
     "react": "18.3.1",
     "react-native": "0.77.1"
   },
