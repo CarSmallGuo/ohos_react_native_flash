@@ -241,7 +241,8 @@ export class RNInstancesCoordinator {
       }),
       options?.defaultHttpClient ?? new DefaultHttpClient(),
       this.uiAbilityContext.resourceManager,
-      workerThreadPromise
+      workerThreadPromise,
+      this.options?.launchURI
     )
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.77.1",

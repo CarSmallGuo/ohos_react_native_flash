@@ -314,6 +314,7 @@ export interface AnyThreadTurboModuleContext {
   rnInstance: AnyThreadRNInstance;
   httpClient: HttpClient;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
+  launchUri?: string;
 }
 
 /**
@@ -347,6 +348,7 @@ export type WorkerTurboModuleContextDependencies = {
   rnInstance: WorkerRNInstance;
   httpClient: HttpClient;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
+  launchUri?: string;
 };
 
 /**
@@ -395,5 +397,9 @@ export class WorkerTurboModuleContext implements AnyThreadTurboModuleContext {
    */
   get safeAreaInsetsProvider() {
     return this._workerTurboModuleContextDeps.safeAreaInsetsProvider;
+  }
+  
+  get launchUri(): string | undefined {
+    return this._workerTurboModuleContextDeps.launchUri;
   }
 }
