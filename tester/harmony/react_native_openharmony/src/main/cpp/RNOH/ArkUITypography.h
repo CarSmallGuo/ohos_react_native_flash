@@ -79,24 +79,29 @@ class ArkUITypography final {
     size_t fragmentBegin = 0;
     for (size_t i = 0; i < m_fragmentLengths.size(); i++) {
       auto fragmentEnd = fragmentBegin + m_fragmentLengths[i];
-      auto textBoxes = OH_Drawing_TypographyGetRectsForRange(
-          m_typography.get(),
-          fragmentBegin,
-          fragmentEnd,
-          RECT_HEIGHT_STYLE_MAX,
-          RECT_WIDTH_STYLE_MAX);
-      auto textBoxCount = OH_Drawing_GetSizeOfTextBox(textBoxes);
+      std::shared_ptr<OH_Drawing_TextBox> textBoxes(
+          OH_Drawing_TypographyGetRectsForRange(
+              m_typography.get(),
+              fragmentBegin,
+              fragmentEnd,
+              RECT_HEIGHT_STYLE_MAX,
+              RECT_WIDTH_STYLE_MAX),
+          OH_Drawing_TypographyDestroyTextBox);
+      auto textBoxCount = OH_Drawing_GetSizeOfTextBox(textBoxes.get());
       Rects rects;
       rects.reserve(textBoxCount);
       for (size_t j = 0; j < textBoxCount; j++) {
         facebook::react::Rect rect;
-        rect.origin.x = OH_Drawing_GetLeftFromTextBox(textBoxes, j) / m_scale;
-        rect.origin.y = OH_Drawing_GetTopFromTextBox(textBoxes, j) / m_scale;
-        rect.size.width = (OH_Drawing_GetRightFromTextBox(textBoxes, j) -
-                           OH_Drawing_GetLeftFromTextBox(textBoxes, j)) /
+        rect.origin.x =
+            OH_Drawing_GetLeftFromTextBox(textBoxes.get(), j) / m_scale;
+        rect.origin.y =
+            OH_Drawing_GetTopFromTextBox(textBoxes.get(), j) / m_scale;
+        rect.size.width = (OH_Drawing_GetRightFromTextBox(textBoxes.get(), j) -
+                           OH_Drawing_GetLeftFromTextBox(textBoxes.get(), j)) /
             m_scale;
-        rect.size.height = (OH_Drawing_GetBottomFromTextBox(textBoxes, j) -
-                            OH_Drawing_GetTopFromTextBox(textBoxes, j)) /
+        rect.size.height =
+            (OH_Drawing_GetBottomFromTextBox(textBoxes.get(), j) -
+             OH_Drawing_GetTopFromTextBox(textBoxes.get(), j)) /
             m_scale;
         rects.emplace_back(std::move(rect));
       }
@@ -132,16 +137,6 @@ class ArkUITypography final {
               scaledWidth = std::numeric_limits<decltype(scaledWidth)>::max();
             }
             OH_Drawing_TypographyLayout(m_typography.get(), scaledWidth);
-            // When TextComponentInstance reuses TextStorage from TextMeasurer, the text
-            // has incorrect position (platform bug?) if text alignement is different
-            // from 'left'.
-            //
-            // The return value of the OH_Drawing_TypographyGetLongestLine ()
-            // interface needs to be rounded up; otherwise, abnormal text line
-            // breaks may occur on some devices, such as mate 70 pro.
-            OH_Drawing_TypographyLayout(
-                m_typography.get(),
-                std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get())));
   }
 
   OH_Drawing_Typography* get() const {

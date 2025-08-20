@@ -27,6 +27,7 @@ class TextStorage {
   const StyledStringWrapper styledString;
   const ArkUITypography arkUITypography;
   const facebook::react::TextMeasurement measurement;
+  const vp constraintWidth;
 
   static TextStorage::Shared create(
       AttributedString const& attributedString,
@@ -37,10 +38,12 @@ class TextStorage {
 
   TextStorage(
       StyledStringWrapper&& styledString,
-      ArkUITypography&& arkUITypography)
+      ArkUITypography&& arkUITypography,
+      LayoutConstraints const& layoutConstraints)
       : styledString(styledString),
         arkUITypography(arkUITypography),
-        measurement(arkUITypography.getMeasurement()) {}
+        measurement(arkUITypography.getMeasurement()),
+        constraintWidth(layoutConstraints.maximumSize.width) {}
 
  private:
   static TextStorage::Shared findFitFontSize(
