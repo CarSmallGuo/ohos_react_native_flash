@@ -6,7 +6,7 @@ import {
   ViewProps,
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import {createRef, forwardRef, useState} from 'react';
+import {createRef, useState} from 'react';
 import {TestCase} from '../components';
 import {useEnvironment} from '../contexts';
 
