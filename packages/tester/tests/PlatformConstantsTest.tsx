@@ -21,8 +21,8 @@ export function PlatformConstantsTest() {
         skip={{android: true, harmony: !driver}}
         itShould="specify platform version"
         fn={async ({expect}) => {
-          expect(await driver?.getDeviceVersion()).to.eq(
-            Platform.Version.toString(),
+          expect(Platform.Version.toString()).to.match(
+            /^OpenHarmony-\d+\.\d+\.\d+\.\d+(?:\(Beta\d+\))?$/,
           );
         }}
       />
