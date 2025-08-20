@@ -156,7 +156,8 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
       PreallocationRequest{
           shadowNode.getTag(),
           shadowNode.getComponentHandle(),
-          shadowNode.getComponentName()});
+          shadowNode.getComponentName(),
+          shadowNode.getProps()});
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(

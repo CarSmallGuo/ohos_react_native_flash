@@ -30,6 +30,7 @@
 #include "RNOH/TurboModuleProvider.h"
 #include "RNOHCorePackage/TurboModules/DeviceInfoTurboModule.h"
 #include "TaskExecutor/TaskExecutor.h"
+#include "extras/ApiVersionCheck.h"
 
 using namespace facebook;
 namespace rnoh {
@@ -574,6 +575,7 @@ void RNInstanceCAPI::handleArkTSMessage(
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
   }
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);
   for (auto& arkTSMessageHandler : m_arkTSMessageHandlers) {
     arkTSMessageHandler->handleArkTSMessage(
         {.messageName = name,
@@ -584,11 +586,13 @@ void RNInstanceCAPI::handleArkTSMessage(
 
 void RNInstanceCAPI::addArkTSMessageHandler(
     ArkTSMessageHandler::Shared handler) {
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);    
   m_arkTSMessageHandlers.push_back(handler);
 }
 
 void RNInstanceCAPI::removeArkTSMessageHandler(
     ArkTSMessageHandler::Shared handler) {
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);    
   for (auto it = m_arkTSMessageHandlers.begin();
        it != m_arkTSMessageHandlers.end();
        it++) {
