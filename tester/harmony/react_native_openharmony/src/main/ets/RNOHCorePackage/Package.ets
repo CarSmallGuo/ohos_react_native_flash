@@ -51,7 +51,6 @@ export class RNOHCorePackage extends RNPackage {
     return new Map<string, ((ctx: UITurboModuleContext) => UITurboModule)>()
       .set(AccessibilityInfoTurboModule.NAME, (ctx) => new AccessibilityInfoTurboModule(ctx))
       .set(AlertManagerTurboModule.NAME, (ctx) => new AlertManagerTurboModule(ctx))
-      .set(AppStateTurboModule.NAME, (ctx) => new AppStateTurboModule(ctx))
       .set(DeviceEventManagerTurboModule.NAME, (ctx) => new DeviceEventManagerTurboModule(ctx))
       .set(DevSettingsTurboModule.NAME, (ctx) => new DevSettingsTurboModule(ctx))
       .set(DevMenuTurboModule.NAME, (ctx) => new DevMenuTurboModule(ctx))
@@ -92,6 +91,7 @@ export class RNOHCorePackage extends RNPackage {
       .set(FileReaderTurboModule.NAME, (ctx) => new FileReaderTurboModule(ctx))
       .set(LinkingManagerTurboModule.NAME, (ctx) => new LinkingManagerTurboModule(ctx))
       .set(I18nManagerTurboModule.NAME, (ctx) => new I18nManagerTurboModule(ctx))
+      .set(AppStateTurboModule.NAME, (ctx) => new AppStateTurboModule(ctx))
   }
 
   override getDebugName() {
