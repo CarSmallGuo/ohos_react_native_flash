@@ -33,6 +33,7 @@ import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
 import { common } from '@kit.AbilityKit'
+import { emitter } from '@kit.BasicServicesKit';
 
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
@@ -1077,8 +1078,10 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {
     if (windowStageEvent == window.WindowStageEventType.ACTIVE) {
       this.stageEventEmitter.emit('APP_STATE_FOCUS');
+      emitter.emit("APP_STATE_FOCUS");
     } else if (windowStageEvent == window.WindowStageEventType.INACTIVE) {
       this.stageEventEmitter.emit('APP_STATE_BLUR');
+      emitter.emit("APP_STATE_BLUR");
     }
   }
 
