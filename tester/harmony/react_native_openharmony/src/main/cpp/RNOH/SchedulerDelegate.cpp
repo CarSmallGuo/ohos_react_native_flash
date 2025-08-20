@@ -8,6 +8,7 @@
 #include "SchedulerDelegate.h"
 #include <react/renderer/debug/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
+#include "extras/ApiVersionCheck.h"
 
 
 namespace rnoh {
@@ -20,17 +21,28 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                                     FABRIC_FINISH_TRANSACTION_START);
   mountingCoordinator->getTelemetryController().pullTransaction(
       [](auto const& transaction, auto const& surfaceTelemetry) {},
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [this](auto transaction, auto const& surfaceTelemetry) {
         performOnMainThread(
             [transaction](MountingManager::Shared const& mountingManager) {
-              mountingManager->doMount(transaction.getMutations());
+              mountingManager->doMount(transaction->getMutations());
             });
       },
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [this](auto transaction, auto const& surfaceTelemetry) {
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
-        auto mutationVecs = transaction.getMutations();
+        if (IsAtLeastApi20()) {
+          performOnMainThread(
+              [transaction,
+               this](MountingManager::Shared const& mountingManager) {
+                mountingManager->didMount(transaction->getMutations());
+                mountingManager->finalizeMutationUpdates(
+                    transaction->getMutations());
+              });
+          logTransactionTelemetryMarkers(*transaction);
+          return;
+        }
+        auto mutationVecs = transaction->getMutations();
         facebook::react::ShadowViewMutationList mutationVec;
         facebook::react::ShadowViewMutationList otherMutation;
         // The reason for using 70 here is that the average time for each mutation 
@@ -62,6 +74,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                         MountingManager::Shared const &mountingManager) {
                     facebook::react::SystraceSection s(taskTrace.c_str());
                     mountingManager->didMount(mutations);
+                    mountingManager->clearPreallocatedViews(mutations);
                 });
             }
         }
@@ -77,7 +90,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                 MountingManager::Shared const& mountingManager) {
                 mountingManager->clearPreallocatedViews();
             });
-        logTransactionTelemetryMarkers(transaction);
+        logTransactionTelemetryMarkers(*transaction);
         facebook::react::SystraceSection s(
             "#RNOH::TaskExecutor::runTask t", taskId);
       });

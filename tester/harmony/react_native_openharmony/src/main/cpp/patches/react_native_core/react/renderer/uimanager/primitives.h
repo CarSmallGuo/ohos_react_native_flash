@@ -59,15 +59,15 @@ inline static ShadowNode::Shared shadowNodeFromValue(
   }
 
   if (CoreFeatures::useNativeState) {
-    return value.getObject(runtime).getNativeState(runtime);
+    return value.getObject(runtime).getNativeState<ShadowNode>(runtime);
   } else {
     auto obj = value.getObject(runtime);
-    if (obj.isHostObject(runtime)) {
-      return obj.getHostObject(runtime)->shadowNode;
+    if (obj.isHostObject<ShadowNodeWrapper>(runtime)) {
+      return obj.getHostObject<ShadowNodeWrapper>(runtime)->shadowNode;
     } else {
       return obj.getProperty(runtime, "cobj")
           .getObject(runtime)
-          .getHostObject(runtime)
+          .getHostObject<ShadowNodeWrapper>(runtime)
           ->shadowNode;
     }
   }

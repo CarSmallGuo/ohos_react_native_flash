@@ -218,10 +218,10 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager, this](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           auto nodeParamsArray =
               arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = nodeParamsArray.length(runtime);
@@ -442,14 +442,14 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           SystraceSection s("UIManagerBinding::batchCloneNode");
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
-          std::vectorjsi::Object nodes;
+          std::vector<jsi::Object> nodes;
           nodes.reserve(arrayLength);
           auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
           auto pnode = jsi::String::createFromAscii(runtime, "node");
@@ -545,14 +545,14 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           SystraceSection s("UIManagerBinding::batchCloneNodeWithNewChildren");    
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
-          std::vectorjsi::Object nodes;
+          std::vector<jsi::Object> nodes;
           nodes.reserve(arrayLength);
           auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
           auto pnode = jsi::String::createFromAscii(runtime, "node");
@@ -602,14 +602,14 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           SystraceSection s("UIManagerBinding::batchCloneNodeWithNewProps");
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
-          std::vectorjsi::Object nodes;
+          std::vector<jsi::Object> nodes;
           nodes.reserve(arrayLength);
           auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
           auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
@@ -661,15 +661,15 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           SystraceSection s(
               "UIManagerBinding::batchCloneNodeWithNewChildrenAndProps");
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
-          std::vectorjsi::Object nodes;
+          std::vector<jsi::Object> nodes;
           nodes.reserve(arrayLength);
           auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
           auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
@@ -720,10 +720,10 @@ jsi::Value UIManagerBinding::get(
         1,
         [uiManager](
             jsi::Runtime& runtime,
-            jsi::Value const& / thisValue /
+            jsi::Value const& /*thisValue*/
             ,
             jsi::Value const* arguments,
-            size_t / count /) noexcept -> jsi::Value {
+            size_t /*count*/) noexcept -> jsi::Value {
           SystraceSection s("UIManagerBinding::batchAppendChild");
           auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
           size_t arrayLength = tagPairsArray.length(runtime);
