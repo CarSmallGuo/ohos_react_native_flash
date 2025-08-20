@@ -15,7 +15,7 @@
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 #include <memory>
 #include "react/renderer/attributedstring/primitives.h"
-
+#include <codecvt>
 namespace rnoh {
 
 using UniqueTypographyStyle = std::unique_ptr<
