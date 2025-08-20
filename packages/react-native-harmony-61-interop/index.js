@@ -137,7 +137,8 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Share/Share');
   },
   get ScrollView() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/ScrollView/ScrollView');
+    return require('./Libraries/Components/ScrollView/ScrollView').default;
+    // return require('@react-native-oh/react-native-harmony/Libraries/Components/ScrollView/ScrollView');
   },
   get StatusBar() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/StatusBar/StatusBar');

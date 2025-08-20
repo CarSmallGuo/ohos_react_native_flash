@@ -65,18 +65,22 @@ const ComponentExamples: Array<RNTesterExample> = [
   //   key: 'RefreshControlExample',
   //   module: require('../examples/RefreshControl/RefreshControlExample'),
   // },
-  // {
-  //   key: 'ScrollViewExample',
-  //   module: require('../examples/ScrollView/ScrollViewExample'),
-  // },
-  // {
-  //   key: 'ScrollViewSimpleExample',
-  //   module: require('../examples/ScrollView/ScrollViewSimpleExample'),
-  // },
-  // {
-  //   key: 'ScrollViewAnimatedExample',
-  //   module: require('../examples/ScrollView/ScrollViewAnimatedExample'),
-  // },
+  {
+    key: 'ScrollViewExample',
+    module: require('../examples/ScrollView/ScrollViewExample'),
+  },
+  {
+    key: 'ScrollViewSimpleExample',
+    module: require('../examples/ScrollView/ScrollViewSimpleExample'),
+  },
+  {
+    key: 'ScrollViewAnimatedExample',
+    module: require('../examples/ScrollView/ScrollViewAnimatedExample'),
+  },
+  {
+    key: 'ScrollView61Example',
+    module: require('../examples/ScrollView/ScrollView61Example'),
+  },
   // {
   //   key: 'SectionListExample',
   //   module: require('../examples/SectionList/SectionListExample'),
