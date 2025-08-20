@@ -30,6 +30,7 @@ import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
 import { window } from '@kit.ArkUI';
+import I18n from '@ohos.i18n';
 
 interface RootViewState {}
 
@@ -194,8 +195,9 @@ struct ContentAdaptiveSurface {
   }
 
   updateSurfaceConstraints(constraints: Constraints): Size {
-    const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
-      .isRTL;
+    let RTLAllowed = true;
+    let RTLForced = false;
+    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.uiAbilityContext.config.language))
     this.surfaceContext = {
       minWidth: this.constraints?.minWidth ?? constraints?.minWidth ?? 0,
       minHeight: this.constraints?.minHeight ?? constraints?.minHeight ?? 0,
