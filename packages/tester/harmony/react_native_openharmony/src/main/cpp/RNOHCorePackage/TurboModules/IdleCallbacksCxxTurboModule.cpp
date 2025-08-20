@@ -126,7 +126,6 @@ IdleCallbacksCxxTurboModule::requestIdleCallback(
   if (options.has_value() && options.value().timeout.has_value()) {
     auto userTimeout = (options.value().timeout.value());
     if (userTimeout > 0) {
-      LOG(INFO) << "@@@userTimeout: " << userTimeout;
       timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
           std::chrono::duration<double, std::milli>(userTimeout));
       expirationTime = runtimeScheduler->now() + timeout.value();
