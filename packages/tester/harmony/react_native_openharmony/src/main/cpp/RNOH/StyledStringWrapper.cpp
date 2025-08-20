@@ -11,7 +11,7 @@
 #include <native_drawing/drawing_types.h>
 #include "react/renderer/graphics/Color.h"
 #include "react/renderer/graphics/Size.h"
-
+#include <codecvt>
 namespace rnoh {
 
 OH_Drawing_FontWeight mapValueToFontWeight(int value) {
@@ -40,14 +40,9 @@ OH_Drawing_FontWeight mapValueToFontWeight(int value) {
 }
 
 size_t utf8Length(const std::string& str) {
-  size_t length = 0;
-  for (auto c : str) {
-    if ((c & 0x80) == 0 || (c & 0xc0) == 0xc0) {
-      length++;
+        std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
+        return converter.from_bytes(str).length();
     }
-  }
-  return length;
-}
 
 std::string stringCapitalize(const std::string& strInput) {
   if (strInput.empty()) {
