@@ -77,7 +77,7 @@ export class DisplayMetricsManager {
     this.displayMetrics.windowPhysicalPixels.top = (windowSize as window.Rect).top || 0;
     this.displayMetrics.windowPhysicalPixels.left = (windowSize as window.Rect).left || 0;
     try {
-      if (this.mainWindow.getWindowProperties().isLayoutFullScreen) {
+      if (this.mainWindow.getWindowProperties().isLayoutFullScreen && !this.mainWindow.getWindowDecorVisible()) {
         this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
       } else {
         this.displayMetrics.windowPhysicalPixels.decorHeight =
