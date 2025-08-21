@@ -344,8 +344,8 @@ add_react_common_subdir(react/renderer/components/root)
 add_react_common_subdir(react/renderer/components/image)
 # add_react_common_subdir(react/renderer/components/legacyviewmanagerinterop)
 # add_react_common_subdir(react/renderer/componentregistry/native)
-#add_react_common_subdir(react/renderer/components/text)
-add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/text)
+add_react_common_subdir(react/renderer/components/text)
+#add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/text)
 # add_react_common_subdir(react/renderer/components/unimplementedview)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/rncore)
 add_react_common_subdir(react/renderer/components/modal)
@@ -391,8 +391,14 @@ set(RNOH_SOURCE
     "${RNOH_CPP_DIR}/RNOH/UIManagerModule.cpp"
     "${RNOH_CPP_DIR}/RNOH/VSyncListener.cpp"
     "${RNOH_CPP_DIR}/RNOH/TouchTarget.cpp"
+    "${RNOH_CPP_DIR}/RNOH/FontRegistry.cpp"
+    "${RNOH_CPP_DIR}/RNOH/StyledStringWrapper.cpp"
+    "${RNOH_CPP_DIR}/RNOH/TextConversions.cpp"
     "${RNOH_CPP_DIR}/RNOH/TextMeasurer.cpp"
-    "${RNOH_CPP_DIR}/RNOH/TextMeasureRegistry.cpp"
+    "${RNOH_CPP_DIR}/RNOH/TextStorage.cpp"
+    "${RNOH_CPP_DIR}/RNOH/TextStorageBuilder.cpp"
+    "${RNOH_CPP_DIR}/RNOH/TextStorageProvider.cpp"
+    "${RNOH_CPP_DIR}/RNOH/TypographyStyleWrapper.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/TaskExecutor.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/NapiTaskRunner.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/EventLoopTaskRunner.cpp"
@@ -469,7 +475,6 @@ set(RNOH_SOURCE
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/ImageComponentInstance.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/ViewComponentInstance.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/TextComponentInstance.cpp"
-    "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/TextConversions.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/TextInputComponentInstance.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/ScrollViewComponentInstance.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/ComponentInstances/ActivityIndicatorComponentInstance.cpp"

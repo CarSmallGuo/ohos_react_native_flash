@@ -50,11 +50,6 @@ class ParagraphLayoutManager {
    */
   std::shared_ptr<void> getHostTextStorage() const;
 
-  /*
-   * Reset cache compare parameters, it can be call when caller destructed.
-   */
-  void resetCache() const;
-
  private:
   std::shared_ptr<TextLayoutManager const> mutable textLayoutManager_{};
   std::shared_ptr<void> mutable hostTextStorage_{};
@@ -70,9 +65,7 @@ class ParagraphLayoutManager {
    */
   Float mutable availableWidth_{};
   TextMeasurement mutable cachedTextMeasurement_{};
-    Float mutable cachedScale_{};
 
   size_t mutable hash_{};
-  bool mutable isCacheChanged = true;
 };
 } // namespace facebook::react

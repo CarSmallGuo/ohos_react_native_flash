@@ -20,6 +20,7 @@ import {
   DeepTree,
   SierpinskiTriangle,
   StressTest,
+  BinaryTextTree,
 } from './benchmarks';
 import {PortalHost, PortalProvider} from '@gorhom/portal';
 import * as testSuiteByName from './tests';
@@ -107,6 +108,9 @@ function App() {
                   />
                 )}
               />
+            </Page>
+            <Page name="BENCHMARK: DEEP TEXT TREE">
+                <BinaryTextTree />
             </Page>
             {Object.entries(remainingExampleByName).map(
               ([exampleName, Example]) => {
