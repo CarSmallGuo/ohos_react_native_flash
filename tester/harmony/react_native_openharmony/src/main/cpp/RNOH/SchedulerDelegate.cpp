@@ -84,9 +84,12 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
         facebook::react::SystraceSection s(
             "#RNOH::TaskExecutor::runTask t", taskId);
       });
-        if (auto mountingManager = m_mountingManager.lock()) {
-            mountingManager->clearPreallocationRequestQueue();
-        }
+  if (auto mountingManager = m_mountingManager.lock()) {
+    mountingManager->clearPreallocationRequestQueue();
+  }
+  if (auto textStorageProvider = m_weakStorageProvider.lock()) {
+    textStorageProvider->clear();
+  }
 }
 
 void SchedulerDelegate::logTransactionTelemetryMarkers(

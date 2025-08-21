@@ -84,12 +84,10 @@ void RNInstanceCAPI::start() {
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
-  m_densityDpi = displayMetrics.densityDpi;
-
-  auto halfLeading =
-      ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
-  textMeasurer->setTextMeasureParams(
-      fontScale, scale, m_densityDpi, halfLeading);
+  textMeasurer->setParams(scale);
+  textMeasurer->getTextStorageProvider()->setParams(
+      scale, fontScale);
+  m_fontRegistry->updateThemeFont();
 }
 
 void RNInstanceCAPI::setJavaScriptExecutorFactory(
@@ -160,13 +158,19 @@ void RNInstanceCAPI::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       this->instance->getRuntimeExecutor(), m_contextContainer, this);
+  auto textStorageProvider =
+      m_contextContainer
+          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
+          ->getTextStorageProvider();
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       this->taskExecutor,
       m_componentInstancePreallocationRequestQueue,
-      shared_from_this());
+      shared_from_this(),
+      textStorageProvider);
   this->scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
+  this->scheduler->getUIManager()->registerNodeOperationHook(*textStorageProvider);
   turboModuleProvider->setScheduler(this->scheduler);
   DLOG(INFO) << "RNInstanceCAPI::initializeScheduler::end";
 }
@@ -396,6 +400,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
   auto it = m_surfaceById.find(surfaceId);
@@ -410,6 +415,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -422,6 +428,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
   auto it = m_surfaceById.find(surfaceId);
@@ -436,6 +443,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -448,6 +456,7 @@ void RNInstanceCAPI::startSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL,
     folly::dynamic&& initialProps) {
   DLOG(INFO) << "RNInstanceCAPI::startSurface";
@@ -463,6 +472,7 @@ void RNInstanceCAPI::startSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
       std::move(initialProps),
       m_animationDriver);
@@ -533,39 +543,39 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
   if (payload.isNull()) {
     return;
   }
-  folly::dynamic windowPhysicalPixels = payload["windowPhysicalPixels"];
-  if (windowPhysicalPixels.isNull() ||
-      !windowPhysicalPixels["densityDpi"].isDouble()) {
+
+  if (!payload.count("windowPhysicalPixels") ||
+      !payload.count("screenPhysicalPixels")) {              
     return;
   }
-  float densityDpi = windowPhysicalPixels["densityDpi"].asDouble();
-  if (densityDpi == m_densityDpi) {
+
+  auto screenPhysicalPixels =
+      PhysicalPixels::fromDynamic(payload["screenPhysicalPixels"]);
+
+  for (const auto& [_, surface] : m_surfaceById) {
+    surface->setDisplayMetrics(
+        screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
+  }
+
+  auto textMeasurer =
+      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
+          "textLayoutManagerDelegate");
+  if (!textMeasurer) {
     return;
   }
-  m_densityDpi = densityDpi;
-  if (windowPhysicalPixels["scale"].isDouble() &&
-      windowPhysicalPixels["fontScale"].isDouble()) {
-    float scale = windowPhysicalPixels["scale"].asDouble();
-    float fontScale = windowPhysicalPixels["fontScale"].asDouble();
-    auto halfLeading =
-        ArkTSBridge::getInstance()->getMetadata("half_leading") == "true";
-    auto textMeasurer =
-        m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-            "textLayoutManagerDelegate");
-    if (textMeasurer) {
-      textMeasurer->setTextMeasureParams(
-          fontScale, scale, densityDpi, halfLeading);
-    }
-    float xDpi = windowPhysicalPixels["xDpi"].asDouble();
-    float yDpi = windowPhysicalPixels["yDpi"].asDouble();
-    if (xDpi == 0.0f || yDpi == 0.0f) {
-      return;
-    }
-    float scaleRatioDpiX = scale / xDpi;
-    float scaleRatioDpiY = scale / yDpi;
+  textMeasurer->setParams(screenPhysicalPixels.scale);
+  textMeasurer->getTextStorageProvider()->setParams(
+      screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
+  m_fontRegistry->updateThemeFont();
+
+  auto windowPhysicalPixels =
+      PhysicalPixels::fromDynamic(payload["windowPhysicalPixels"]);
+  const double scaleRatioDpiX =
+      windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
+  const double scaleRatioDpiY =
+      windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
     ArkTSBridge::getInstance()->setScaleRatioDpi(
         scaleRatioDpiX, scaleRatioDpiY);
-  }
 }
 
 void RNInstanceCAPI::handleArkTSMessage(
@@ -608,9 +618,7 @@ void RNInstanceCAPI::postMessageToArkTS(
 void RNInstanceCAPI::registerFont(
     std::string const& fontFamily,
     std::string const& fontFilePath) {
-  m_contextContainer
-      ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
-      ->registerFont(m_nativeResourceManager, fontFamily, fontFilePath);
+  m_fontRegistry->registerFont(fontFamily, fontFilePath);
 }
-
+// TODO：Clean
 } // namespace rnoh

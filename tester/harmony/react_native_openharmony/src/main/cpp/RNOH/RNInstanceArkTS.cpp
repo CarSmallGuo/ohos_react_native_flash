@@ -111,7 +111,7 @@ void RNInstanceArkTS::initializeScheduler(
       m_mountingManager,
       taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak(),
-      shared_from_this());
+      shared_from_this(), TextStorageProvider::Weak());
   this->scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
   turboModuleProvider->setScheduler(this->scheduler);
@@ -154,6 +154,7 @@ facebook::react::Size RNInstanceArkTS::measureSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
     throw std::runtime_error("Not implemented");
 }
@@ -167,6 +168,7 @@ void RNInstanceArkTS::startSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL,
     folly::dynamic&& initialProps) {
   taskExecutor->runTask(TaskThread::JS, [=] {
@@ -274,6 +276,7 @@ void RNInstanceArkTS::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   taskExecutor->runTask(
       TaskThread::JS,

@@ -20,12 +20,14 @@ RNInstanceInternal::RNInstanceInternal(
     int id,
     std::shared_ptr<facebook::react::ContextContainer> contextContainer,
     std::shared_ptr<TaskExecutor> taskExecutor,
-    SharedNativeResourceManager nativeResourceManager)
+    SharedNativeResourceManager nativeResourceManager,
+    FontRegistry::Shared fontRegistry)
     :  m_id(id),
        m_contextContainer(std::move(contextContainer)),
        taskExecutor(std::move(taskExecutor)),
        m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
-       m_nativeResourceManager(std::move(nativeResourceManager))
+       m_nativeResourceManager(std::move(nativeResourceManager)),
+       m_fontRegistry(std::move(fontRegistry))
 {
     instance = std::make_shared<facebook::react::Instance>();
     scheduler = nullptr;

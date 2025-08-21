@@ -2,100 +2,154 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
+ * LICENSE file in the root directory of this source tree.
  */
 
 #pragma once
-#include <react/renderer/graphics/Size.h>
+
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
-#include <native_drawing/drawing_font_collection.h>
-#include <native_drawing/drawing_text_typography.h>
-#include <string>
-#include "ArkUITypography.h"
-#include <rawfile/raw_file_manager.h>
-#include "RNOH/FeatureFlagRegistry.h"
-#include "RNOH/TaskExecutor/TaskExecutor.h"
-#include "napi/native_api.h"
-#include "TextMeasureRegistry.h"
+#include "FontRegistry.h"
+#include "TextStorage.h"
+#include "TextStorageProvider.h"
 
 namespace rnoh {
 
-class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
+/*
+ * Maximum size of the textStorageCache.
+ */
+constexpr auto textStorageThreadSafeCacheSizeCap = size_t{2048};
+
+class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
+ private:
+  class CacheKey final {
+   public:
+    const facebook::react::AttributedString attributedString;
+    const facebook::react::ParagraphAttributes paragraphAttributes;
+    const facebook::react::Float pointScaleFactor;
+    const int ceiledPixelWidth;
+
+    static CacheKey create(
+        const facebook::react::AttributedString& attributedString,
+        const facebook::react::ParagraphAttributes& paragraphAttributes,
+        const facebook::react::Float& pointScaleFactor,
+        const facebook::react::LayoutConstraints& layoutConstraints,
+        const facebook::react::Size& measurementSize) {
+      return {
+          attributedString,
+          paragraphAttributes,
+          pointScaleFactor,
+          static_cast<int>(ceil(
+              layoutConstraints.clamp(measurementSize).width *
+              pointScaleFactor))};
+    }
+
+    bool operator==(const CacheKey& other) const {
+      auto& fragments = attributedString.getFragments();
+      auto& otherFragments = other.attributedString.getFragments();
+
+      if (fragments.size() != otherFragments.size()) {
+        return false;
+      }
+
+      auto size = fragments.size();
+      for (auto i = size_t{0}; i < size; i++) {
+        auto& fragment = fragments.at(i);
+        auto& otherFragment = otherFragments.at(i);
+        if (!(fragment.string == otherFragment.string &&
+              fragment.textAttributes == otherFragment.textAttributes &&
+              // LayoutMetrics of an attachment fragment affects the size of a
+              // measured attributed string.
+              (!fragment.isAttachment() ||
+               (fragment.parentShadowView.layoutMetrics ==
+                otherFragment.parentShadowView.layoutMetrics)))) {
+          return false;
+        }
+      }
+
+      return paragraphAttributes == other.paragraphAttributes &&
+          pointScaleFactor == other.pointScaleFactor &&
+          ceiledPixelWidth == other.ceiledPixelWidth;
+    }
+    struct Hasher {
+      size_t operator()(const CacheKey& key) const {
+        auto seed = size_t{0};
+
+        for (const auto& fragment : key.attributedString.getFragments()) {
+          seed = folly::hash::hash_combine(
+              seed, fragment.string, fragment.textAttributes);
+        }
+
+        seed = folly::hash::hash_combine(
+            seed,
+            key.paragraphAttributes,
+            key.pointScaleFactor,
+            key.ceiledPixelWidth);
+        return seed;
+      }
+    };
+  };
+
  public:
+  using Weak = std::weak_ptr<TextMeasurer>;
   TextMeasurer(
-      napi_env env,
-      napi_ref measureTextFnRef,
-      std::shared_ptr<TaskExecutor> taskExecutor,
-      FeatureFlagRegistry::Shared featureFlagManager,
-      int id)
-      : m_env(env),
-        m_measureTextFnRef(measureTextFnRef),
-        m_taskExecutor(taskExecutor),
-        m_featureFlagRegistry(featureFlagManager),
-        m_rnInstanceId(id) {}
+      FontRegistry::Shared fontRegistry,
+      TextStorageProvider::Shared textStorageProvider)
+      : m_fontRegistry(fontRegistry), m_storageProvider(textStorageProvider) {}
+
+  ~TextMeasurer() {
+    DLOG(INFO) << "~TextMeasurer";
+  };
+
   facebook::react::TextMeasurement measure(
-      facebook::react::AttributedString attributedString,
-      facebook::react::ParagraphAttributes paragraphAttributes,
-      facebook::react::LayoutConstraints layoutConstraints) override;
+      const facebook::react::AttributedStringBox& attributedStringBox,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::LayoutConstraints& layoutConstraints,
+      std::shared_ptr<void> hostTextStorage) const override;
 
-  void dealTextCase(
-      facebook::react::AttributedString& attributedString,
-      facebook::react::ParagraphAttributes const& paragraphAttributes);
+  facebook::react::LinesMeasurements measureLines(
+      const facebook::react::AttributedString& attributedString,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::Size& size) const override;
 
-  ArkUITypographyBuilder measureTypography(
-      facebook::react::AttributedString const& attributedString,
-      facebook::react::ParagraphAttributes const& paragraphAttributes,
-      facebook::react::LayoutConstraints const& layoutConstraints);
+  std::shared_ptr<void> getHostTextStorage(
+      const facebook::react::AttributedString& attributedString,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::LayoutConstraints& layoutConstraints)
+      const override;
 
-  std::vector<OH_Drawing_LineMetrics> getLineMetrics(
-      facebook::react::AttributedString const& attributedString,
-      facebook::react::ParagraphAttributes const& paragraphAttributes,
-      facebook::react::LayoutConstraints const& layoutConstraints) override;
-  
-    void setTextMeasureParams(float m_fontScale, float m_scale, float DPI, bool m_halfleading);
-    
-    float getDPI(){ return m_DPI; };
+  TextStorageProvider::Shared getTextStorageProvider() {
+    return m_storageProvider;
+  }
 
-    float getScale(){ return m_scale; };
-
-    void registerFont(
-    std::weak_ptr<NativeResourceManager> weakResourceManager,
-    const std::string name,
-    const std::string fontFilePath
-  );
-  SharedFontCollection getFontCollection();
-  std::string getDefaultFontFamilyName();
+  void setParams(float scale) {
+    m_scale = scale;
+  }
 
  private:
-  
-  std::pair<ArkUITypographyBuilder, ArkUITypography> findFitFontSize(int maxFontSize,
-    facebook::react::AttributedString& attributedString,
-    facebook::react::ParagraphAttributes& paragraphAttributes,
-    facebook::react::LayoutConstraints& layoutConstraints);
-  
-  std::string stringCapitalize(const std::string& strInput);
-  void textCaseTransform(std::string& textContent, facebook::react::TextTransform type);
-  bool existDefaultFont(std::string path);
-  void updateDefaultFont();
-  
-  napi_env m_env;
-  napi_ref m_measureTextFnRef;
-  std::shared_ptr<TaskExecutor> m_taskExecutor;
-  FeatureFlagRegistry::Shared m_featureFlagRegistry;
-  int32_t getOHDrawingTextAlign(
-      const facebook::react::TextAlignment& textAlign);
-  float m_fontScale = 1.0;
-  float m_scale = 1.0;
-  int m_rnInstanceId = 0;
-  float m_DPI = 306;
-  bool m_halfleading = false;
-  std::mutex m_fontCollectionMtx;
-  SharedFontCollection m_fontCollection;
-  std::mutex m_fontFileContentByFontFamilyMtx;
-  std::unordered_map<std::string, std::vector<uint8_t>>
-    m_fontFileContentByFontFamily;
+  /**
+   * @threadSafe
+   */
+  TextStorage::Shared getTextStorage(const CacheKey& key);
 
-  std::mutex m_defaultFontFamilyNameMtx;
-  std::string m_defaultFontFamilyName;
+  /**
+   * @threadSafe
+   */
+  void setTextStorage(
+      const facebook::react::AttributedString& attributedString,
+      const facebook::react::ParagraphAttributes& paragraphAttributes,
+      const facebook::react::Float& pointScaleFactor,
+      const facebook::react::LayoutConstraints& layoutConstraints,
+      const TextStorage::Shared textStorage) const;
+
+  TextStorageProvider::Shared m_storageProvider;
+  FontRegistry::Shared m_fontRegistry;
+  mutable folly::
+      EvictingCacheMap<CacheKey, TextStorage::Shared, CacheKey::Hasher>
+          m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
+  mutable std::mutex m_mutex;
+  facebook::react::TextMeasureCache m_measureCache{};
+  float m_scale{1.0f};
+  friend class TextComponentInstance;
 };
+
 } // namespace rnoh

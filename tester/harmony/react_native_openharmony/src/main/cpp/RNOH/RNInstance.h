@@ -17,9 +17,11 @@
 #include <react/renderer/animations/LayoutAnimationDriver.h>
 #include <react/renderer/scheduler/Scheduler.h>
 
+#include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/Assert.h"
 #include "RNOH/EventEmitRequestHandler.h"
+#include "RNOH/FontRegistry.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
@@ -149,7 +151,8 @@ class RNInstanceInternal : public RNInstance,
         int id,
         std::shared_ptr<facebook::react::ContextContainer> contextContainer,
         std::shared_ptr<TaskExecutor> taskExecutor,
-        SharedNativeResourceManager nativeResourceManager);
+        SharedNativeResourceManager nativeResourceManager,
+        FontRegistry::Shared fontRegistry);
 
   virtual ~RNInstanceInternal() = default;
 
@@ -167,6 +170,7 @@ class RNInstanceInternal : public RNInstance,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) = 0;
   virtual void updateSurfaceConstraints(
       facebook::react::Tag surfaceId,
@@ -177,6 +181,7 @@ class RNInstanceInternal : public RNInstance,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) = 0;
   virtual void startSurface(
       facebook::react::Tag surfaceId,
@@ -187,6 +192,7 @@ class RNInstanceInternal : public RNInstance,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps) = 0;
   virtual void setSurfaceProps(
@@ -250,6 +256,7 @@ protected:
     facebook::react::ContextContainer::Shared m_contextContainer;
     std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate;
     SharedNativeResourceManager m_nativeResourceManager;
+    FontRegistry::Shared m_fontRegistry;
     std::string m_bundlePath;
     /**
      * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.

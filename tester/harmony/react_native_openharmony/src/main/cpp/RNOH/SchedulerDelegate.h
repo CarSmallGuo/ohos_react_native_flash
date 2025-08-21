@@ -8,10 +8,10 @@
 #pragma once
 
 #include <react/renderer/scheduler/SchedulerDelegate.h>
-#include <react/utils/Telemetry.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
+#include "TextStorageProvider.h"
 
 namespace rnoh {
 
@@ -37,11 +37,13 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       TaskExecutor::Shared taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak
           weakPreallocationRequestQueue,
-      std::weak_ptr<RNInstanceInternal> weakRNInstance)
+      std::weak_ptr<RNInstanceInternal> weakRNInstance,
+      TextStorageProvider::Weak weakStorageProvider)
       : m_mountingManager(mountingManager), m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
             std::move(weakPreallocationRequestQueue)),
-        m_weakRNInstance(weakRNInstance){};
+        m_weakRNInstance(weakRNInstance),
+        m_weakStorageProvider(std::move(weakStorageProvider)){};
     
   void schedulerDidRequestPreliminaryViewAllocation(
       SurfaceId /*surfaceId*/,
@@ -87,6 +89,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
   std::weak_ptr<RNInstanceInternal> m_weakRNInstance;  
+  TextStorageProvider::Weak m_weakStorageProvider;
 };
 
 }; // namespace rnoh
