@@ -80,7 +80,7 @@ export class DisplayMetricsManager {
       if (this.mainWindow.getWindowProperties().isLayoutFullScreen) {
         this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
       } else {
-        this.displayMetrics.windowPhysicalPixels.decorHeight = 
+        this.displayMetrics.windowPhysicalPixels.decorHeight =
           this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
       }
     } catch (err) {
@@ -136,6 +136,7 @@ export class DisplayMetricsManager {
           left: this.displayMetrics.windowPhysicalPixels.left,
           width: this.displayMetrics.windowPhysicalPixels.width,
           height: this.displayMetrics.windowPhysicalPixels.height,
+          decorHeight: this.displayMetrics.windowPhysicalPixels.decorHeight,
           scale: customDensity,
           fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
           densityDpi: customDensityDpi,
