@@ -56,7 +56,7 @@ void ModalHostViewComponentInstance::updateDisplaySize(
   }
   facebook::react::Size screenSize = {
       .width = windowMetrics.width / windowMetrics.scale,
-      .height = windowMetrics.height / windowMetrics.scale};
+      .height = (windowMetrics.height - windowMetrics.decorHeight) / windowMetrics.scale};
   state->updateState({screenSize});
   if (m_props != nullptr &&
       m_props->animationType ==
@@ -79,6 +79,10 @@ void ModalHostViewComponentInstance::resetModalPosition(
         auto y = windowMetrics.top / windowMetrics.scale;
         m_rootCustomNode.setPosition({x, y});
     }
+    auto width = displayMetrics.windowPhysicalPixels.width / displayMetrics.windowPhysicalPixels.scale;
+    auto height = (displayMetrics.windowPhysicalPixels.height - displayMetrics.windowPhysicalPixels.decorHeight)
+                    / displayMetrics.windowPhysicalPixels.scale;
+    m_rootStackNode.setSize(facebook::react::Size{width, height});
 }
 
 void ModalHostViewComponentInstance::updateSlideTransition(
@@ -108,8 +112,9 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
         auto y = displayMetrics.windowPhysicalPixels.top / displayMetrics.windowPhysicalPixels.scale;
         m_rootCustomNode.setPosition({x, y});
     }
-    auto width = displayMetrics.screenPhysicalPixels.width / displayMetrics.windowPhysicalPixels.scale;
-    auto height = displayMetrics.screenPhysicalPixels.height / displayMetrics.windowPhysicalPixels.scale;
+    auto width = displayMetrics.windowPhysicalPixels.width / displayMetrics.windowPhysicalPixels.scale;
+    auto height = (displayMetrics.windowPhysicalPixels.height - displayMetrics.windowPhysicalPixels.decorHeight)
+                    / displayMetrics.windowPhysicalPixels.scale;
     m_rootStackNode.setSize(facebook::react::Size{width, height});
     m_rootStackNode.insertChild(m_rootCustomNode, 0);
 }
