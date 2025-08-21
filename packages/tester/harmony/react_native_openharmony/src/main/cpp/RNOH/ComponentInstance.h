@@ -50,6 +50,12 @@ class ComponentInstance
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
 
+  /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJSResponder
+   */
+  virtual void setIsJSResponder(bool isJSResponder){};
+
  protected:
   /**
    * @brief React Tag of the component instance.
@@ -443,12 +449,6 @@ class ComponentInstance
   }
 
   /**
-   * @brief Mark whether the current component is a JS responder.
-   * @param isJSResponder
-   */
-  virtual void setIsJSResponder(bool isJSResponder){};
-
-  /**
    * @brief The JSResponder is the view currently recognized by the JavaScript
    * context as the "responder". It is part of the responder system and
    * represents the view that exclusively handles touch interactions,
@@ -456,7 +456,6 @@ class ComponentInstance
    * @return bool
    */
   bool isJSResponder() const override {
-    // Default implementation always returns false.
     return false;
   };
 

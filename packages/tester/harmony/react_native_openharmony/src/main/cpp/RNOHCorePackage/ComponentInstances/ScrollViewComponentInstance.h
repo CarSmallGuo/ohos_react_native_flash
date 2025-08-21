@@ -15,7 +15,7 @@
 #include "RNOHCorePackage/TurboModules/Animated/NativeAnimatedTurboModule.h"
 
 namespace rnoh {
-enum ScrollNodeState : int32_t { IDLE, DRAGGING, SETTLING, CANCEL };
+enum ScrollNodeState : int32_t { IDLE, DRAGGING, SETTLING, CANCELING };
 
 class ScrollViewComponentInstance;
 
@@ -78,16 +78,16 @@ class IdleScrollViewInternalState : public ScrollViewInternalState {
   void onScroll() override;
 };
 
-class CancelScrollViewInternalState : public ScrollViewInternalState {
+class CancelingScrollViewInternalState : public ScrollViewInternalState {
  public:
   using ScrollViewInternalState::ScrollViewInternalState;
 
   std::string getDebugName() override {
-    return "CANCEL";
+    return "CANCELING";
   }
 
   ScrollNodeState asScrollNodeState() override {
-    return ScrollNodeState::CANCEL;
+    return ScrollNodeState::CANCELING;
   }
 
   void onScrollStop() override;
@@ -253,7 +253,7 @@ class ScrollViewComponentInstance
   friend IdleScrollViewInternalState;
   friend DraggingScrollViewInternalState;
   friend SettlingScrollViewInternalState;
-  friend CancelScrollViewInternalState;
+  friend CancelingScrollViewInternalState;
 
   ScrollViewComponentInstance(Context context);
 

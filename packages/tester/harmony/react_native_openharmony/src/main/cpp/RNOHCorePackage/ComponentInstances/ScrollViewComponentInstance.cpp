@@ -103,7 +103,7 @@ void SettlingScrollViewInternalState::onScrollStop() {
       std::make_unique<IdleScrollViewInternalState>(m_instance));
 };
 
-void CancelScrollViewInternalState::onScrollStop() {
+void CancelingScrollViewInternalState::onScrollStop() {
   m_instance->resetScrollInteraction();
   m_instance->onChangeInternalState(
       std::make_unique<IdleScrollViewInternalState>(m_instance));
@@ -199,13 +199,12 @@ void ScrollViewComponentInstance::onScroll() {
 }
 
 bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
-  auto ancestorJSResponderTouchTarget = getTouchTargetParent();
-  while (ancestorJSResponderTouchTarget) {
-    if (ancestorJSResponderTouchTarget->isJSResponder()) {
+  auto ancestorTouchTarget = getTouchTargetParent();
+  while (ancestorTouchTarget) {
+    if (ancestorTouchTarget->isJSResponder()) {
       return true;
     }
-    ancestorJSResponderTouchTarget =
-        ancestorJSResponderTouchTarget->getTouchTargetParent();
+    ancestorTouchTarget = ancestorTouchTarget->getTouchTargetParent();
   }
   return false;
 }
@@ -216,7 +215,7 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
   m_onScrollCallsAfterFrameBeginCallCounter = 0;
   if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
-    m_internalState = std::make_unique<CancelScrollViewInternalState>(this);
+    m_internalState = std::make_unique<CancelingScrollViewInternalState>(this);
     m_scrollNode.setEnableScrollInteraction(false);
     return 0;
   }

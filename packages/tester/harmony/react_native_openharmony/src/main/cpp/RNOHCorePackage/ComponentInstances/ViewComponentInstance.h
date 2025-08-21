@@ -25,6 +25,7 @@ class ViewComponentInstance
       const ComponentInstance::Shared& child,
       facebook::react::Point currentOffset,
       facebook::react::Rect parentBoundingBox);
+  void setIsJSResponder(bool isJSResponder) override;
 
  public:
   ViewComponentInstance(Context context);
@@ -45,7 +46,6 @@ class ViewComponentInstance
   void onClick() override;
   void onHoverIn() override;
   void onHoverOut() override;
-  void setIsJSResponder(bool isJSResponder) override;
   bool isJSResponder() const override;
   CustomNode& getLocalRootArkUINode() override;
 };
