@@ -19,7 +19,7 @@ class ScrollViewComponentInstance
     : public CppComponentInstance<facebook::react::ScrollViewShadowNode>,
       public ScrollNodeDelegate {
  private:
-  enum ScrollState : int32_t { IDLE, SCROLL, FLING, CANCEL };
+  enum ScrollState : int32_t { IDLE, SCROLL, FLING, CANCELING };
   struct ChildTagWithOffset {
     facebook::react::Tag tag;
     facebook::react::Float offset;

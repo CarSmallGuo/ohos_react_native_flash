@@ -279,13 +279,13 @@ bool rnoh::ScrollViewComponentInstance::isEnableScrollInteraction(bool scrollEna
 }
 
 bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
-  auto ancestorJSResponderTouchTarget = getTouchTargetParent();
-  while (ancestorJSResponderTouchTarget) {
-    if (ancestorJSResponderTouchTarget->isJSResponder()) {
+  auto ancestorTouchTarget = getTouchTargetParent();
+  while (ancestorTouchTarget) {
+    if (ancestorTouchTarget->isJSResponder()) {
       return true;
     }
-    ancestorJSResponderTouchTarget =
-        ancestorJSResponderTouchTarget->getTouchTargetParent();
+    ancestorTouchTarget =
+        ancestorTouchTarget->getTouchTargetParent();
   }
   return false;
 }
@@ -392,7 +392,7 @@ void ScrollViewComponentInstance::onScrollStop() {
     emitOnMomentumScrollEndEvent();
   } else if (m_scrollState == ScrollState::SCROLL) {
     emitOnScrollEndDragEvent();
-  } else if (m_scrollState == ScrollState::CANCEL) {
+  } else if (m_scrollState == ScrollState::CANCELING) {
     m_scrollNode.setEnableScrollInteraction(m_enableScrollInteraction);
   }
   m_scrollState = ScrollState::IDLE;
@@ -416,7 +416,7 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
     int32_t scrollState) {
   if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
-    m_scrollState = ScrollState::CANCEL;
+    m_scrollState = ScrollState::CANCELING;
     m_scrollNode.setEnableScrollInteraction(false);
     return 0;
   }

@@ -37,6 +37,12 @@ class ComponentInstance
  private:
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
+  
+  /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJSResponder
+   */
+  virtual void setIsJSResponder(bool isJSResponder){};
 
  protected:
   using Tag = facebook::react::Tag;
@@ -212,12 +218,6 @@ class ComponentInstance
   virtual facebook::react::ShadowView& getShadowView() {
     return m_shadowView;
   }
-  
-  /**
-   * @brief Mark whether the current component is a JS responder.
-   * @param isJSResponder
-   */
-  virtual void setIsJSResponder(bool isJSResponder){};
 
   void setNativeResponderBlocked(
       bool blocked,
@@ -240,7 +240,6 @@ class ComponentInstance
    * @return bool
    */
   bool isJSResponder() const override {
-    // Default implementation always returns false.
     return false;
   };
   
