@@ -89,9 +89,11 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::AttributedString& attributedString,
     const facebook::react::ParagraphAttributes& paragraphAttributes,
     const facebook::react::Size& size) const {
+  auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
+  paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
   auto textStorage = TextStorage::create(
       attributedString,
-      paragraphAttributes,
+      paragraphAttributesWithoutMaxLines,
       1.0,
       {size, size},
       *m_fontRegistry);
