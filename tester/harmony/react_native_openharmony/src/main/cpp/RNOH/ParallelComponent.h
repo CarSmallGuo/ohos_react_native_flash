@@ -20,7 +20,7 @@
 
 namespace rnoh {
 
-std::unordered_set<facebook::react::ComponentHandle> parallelComponentHandles = {
+const std::unordered_set<facebook::react::ComponentHandle> parallelComponentHandles = {
     facebook::react::ParagraphShadowNode::Handle(),
     facebook::react::ImageShadowNode::Handle(),
     facebook::react::ScrollViewShadowNode::Handle(),

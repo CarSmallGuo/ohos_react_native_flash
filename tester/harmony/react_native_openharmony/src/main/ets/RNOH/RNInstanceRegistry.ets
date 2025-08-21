@@ -62,7 +62,7 @@ export class RNInstanceRegistry {
     resourceManager: resourceManager.ResourceManager,
     displayMetricsManager: DisplayMetricsManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
-    launchUri?: string | undefined,
+    launchUri: string | undefined,
     cacheDir: string
   ) {
     this.uiAbilityContext = uiAbilityContext
