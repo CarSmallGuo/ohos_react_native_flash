@@ -26,7 +26,7 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
              parallelComponentHandles.end() ||
          ComponentNameManager::getInstance().hasComponentName(
              request.componentName))) {
-      auto job_partner = ffrt::job_partner<1> get_main_partner(
+      auto job_partner = ffrt::job_partner<1>::get_main_partner(
           ffrt::job_partner_attr().max_parallelism(2).qos(5));
       job_partner->submit<true>([delegate, request = std::move(request)] {
         delegate->processPreallocationRequest(request);

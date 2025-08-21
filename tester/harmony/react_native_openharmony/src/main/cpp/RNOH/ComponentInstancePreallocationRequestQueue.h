@@ -34,7 +34,7 @@ class ComponentInstancePreallocationRequestQueue {
 
    protected:
     virtual void onPushPreallocationRequest() = 0;
-    virtual void processPreallocationRequest() = 0;
+    virtual void processPreallocationRequest(Request const& shadowView) = 0;
   };
 
   using Shared = std::shared_ptr<ComponentInstancePreallocationRequestQueue>;

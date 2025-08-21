@@ -60,7 +60,7 @@ class ComponentInstanceProvider
 
   void clearPreallocationRequestQueue();
 
-  void clearPreallocationViews(facebook::react::ShadowViewMutationList mutations);
+  void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations);
 
   void clearPreallocatedViews();
 

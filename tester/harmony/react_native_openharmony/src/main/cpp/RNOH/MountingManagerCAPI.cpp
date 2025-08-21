@@ -81,10 +81,10 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
     auto const& mutation = mutations[i];
     if (mutation.type == facebook::react::ShadowViewMutation::Create) {
       if (IsAtLeastApi20() &&
-          (parallelComponentHandles.find(request.componentHandle) !=
+          (parallelComponentHandles.find(mutation.newChildShadowView.componentHandle) !=
                parallelComponentHandles.end() ||
            ComponentNameManager::getInstance().hasComponentName(
-               request.componentName))) {
+               mutation.newChildShadowView.componentName))) {
         agent->submit([this, &mutation] {
           try {
             this->handleMutation(mutation);

@@ -8,7 +8,7 @@
  #pragma once
 
 #include <string>
-#include "third-party/rn/ReactCommon/react/renderer/components/text/ParagraghShadowNode.h"
+#include "third-party/rn/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h"
 #include "third-party/rn/ReactCommon/react/renderer/components/text/TextShadowNode.h"
 #include "third-party/rn/ReactCommon/react/renderer/components/text/RawTextShadowNode.h"
 #include "third-party/rn/ReactCommon/react/renderer/components/image/ImageShadowNode.h"
@@ -21,7 +21,7 @@
 namespace rnoh {
 
 std::unordered_set<facebook::react::ComponentHandle> parallelComponentHandles = {
-    facebook::react::ParagraghShadowNode::Handle(),
+    facebook::react::ParagraphShadowNode::Handle(),
     facebook::react::ImageShadowNode::Handle(),
     facebook::react::ScrollViewShadowNode::Handle(),
     facebook::react::ViewShadowNode::Handle(),

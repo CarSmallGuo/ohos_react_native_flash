@@ -267,7 +267,8 @@ export class RNInstancesCoordinator {
       this.uiAbilityContext.resourceManager,
       displayMetricsManager,
       workerThreadPromise,
-      this.options?.launchURI
+      this.options?.launchURI,
+      this.uiAbilityContext.cacheDir
     )
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.72.5",

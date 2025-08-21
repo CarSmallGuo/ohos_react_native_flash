@@ -72,7 +72,7 @@ ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(
       const_iterator componentInstanceIt;
   {
     std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag)
+    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
     isComponentInstanceNotHit =
         componentInstanceIt == m_preallocatedComponentInstanceByTag.end();
   }
@@ -102,7 +102,7 @@ void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
 void rnoh::ComponentInstanceProvider::clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations) {
   for (auto const& mutation : mutations) {
    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-   m_preallocatedComponentInstanceByTag.erase(mutations.newChildShadowView.tag);
+   m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);
   }
 }
 
