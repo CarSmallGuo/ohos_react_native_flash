@@ -197,7 +197,7 @@ struct ContentAdaptiveSurface {
   updateSurfaceConstraints(constraints: Constraints): Size {
     let RTLAllowed = true;
     let RTLForced = false;
-    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.uiAbilityContext.config.language))
+    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.ctx.uiAbilityContext.config.language))
     this.surfaceContext = {
       minWidth: this.constraints?.minWidth ?? constraints?.minWidth ?? 0,
       minHeight: this.constraints?.minHeight ?? constraints?.minHeight ?? 0,
@@ -450,8 +450,9 @@ struct ParentBoundSurface {
   }
 
   updateSurfaceConstraints() {
-    let isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
-      .isRTL;
+    let RTLAllowed = true;
+    let RTLForced = false;
+    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.ctx.uiAbilityContext.config.language))
     if (this.shouldStartSurface) {
       this.surfaceHandle.setDisplayMode(DisplayMode.Visible)
       this.surfaceHandle.start(	
