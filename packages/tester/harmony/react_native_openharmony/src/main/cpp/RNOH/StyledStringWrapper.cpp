@@ -40,9 +40,9 @@ OH_Drawing_FontWeight mapValueToFontWeight(int value) {
 }
 
 size_t utf8Length(const std::string& str) {
-        std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
-        return converter.from_bytes(str).length();
-    }
+  std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;
+  return converter.from_bytes(str).length();
+  }
 
 std::string stringCapitalize(const std::string& strInput) {
   if (strInput.empty()) {
