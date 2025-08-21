@@ -49,6 +49,7 @@ struct TransparentPage {
         RNApp({
           rnInstanceConfig: {
             createRNPackages,
+            enablePartialSyncOfDescriptorRegistryInCAPI: true,
           },
           initialProps: { "foo": "bar" },
           appKey: "transparent",
