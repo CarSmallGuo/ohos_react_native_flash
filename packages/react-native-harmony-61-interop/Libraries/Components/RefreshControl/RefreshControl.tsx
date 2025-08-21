@@ -10,16 +10,21 @@
 import React from "react";
 import RNOHRefreshControl from "@react-native-oh/react-native-harmony/Libraries/Components/RefreshControl/RefreshControl";
 
+const RefreshLayoutSize = {
+  LARGE: 0,
+  DEFAULT: 1,
+} as const;
+
 // Exact enum values taken from RN 0.64 docs, see file doc for link
-enum RefreshLayoutSize {
-  DEFAULT = 1,
-  LARGE = 0,
-}
-type Size61 = RefreshLayoutSize | null | undefined;
+type Size61 =
+  | RefreshLayoutSize.LARGE
+  | RefreshLayoutSize.DEFAULT
+  | null
+  | undefined;
 
-type Size77 = "default" | "large" | null | undefined;
+type RNOHRefreshControlSize = "default" | "large" | null | undefined;
 
-function Size61To77(old: Size61): Size77 {
+function adaptSize61(old: Size61): RNOHRefreshControlSize {
   switch (old) {
     case RefreshLayoutSize.LARGE:
       return "large";
@@ -30,12 +35,11 @@ function Size61To77(old: Size61): Size77 {
 }
 
 const RefreshControl = React.forwardRef(({ size, ...props }, ref) => {
-  return <RNOHRefreshControl ref={ref} size={Size61To77(size)} {...props} />;
+  return <RNOHRefreshControl ref={ref} size={adaptSize61(size)} {...props} />;
 });
+
 // Export the enum to the user
-RefreshControl.SIZE = {
-  LARGE: RefreshLayoutSize.LARGE,
-  DEFAULT: RefreshLayoutSize.DEFAULT,
-};
+RefreshControl.SIZE = RefreshLayoutSize;
+RefreshControl.displayName = "RefreshControl";
 
 export default RefreshControl;

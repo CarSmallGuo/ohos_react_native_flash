@@ -110,7 +110,7 @@ const ComponentExamples: Array<RNTesterExample> = [
     module: require('../examples/View/ViewExample'),
   },
   {
-    key: 'RefreshControl:size',
+    key: '[RNOH] RefreshControl:size',
     module: require('../examples/RefreshControl/RefreshControlSizeExample'),
   },
 ];
