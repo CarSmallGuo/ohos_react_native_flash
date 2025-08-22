@@ -271,11 +271,23 @@ ArkUINode& ArkUINode::setLayoutRect(
     facebook::react::Point const& position,
     facebook::react::Size const& size,
     facebook::react::Float pointScaleFactor) {
+  constexpr double HALF = 0.5;
   ArkUI_NumberValue value[] = {
-      {.i32 = static_cast<int32_t>(position.x * pointScaleFactor + 0.5)},
-      {.i32 = static_cast<int32_t>(position.y * pointScaleFactor + 0.5)},
-      {.i32 = static_cast<int32_t>(size.width * pointScaleFactor + 0.5)},
-      {.i32 = static_cast<int32_t>(size.height * pointScaleFactor + 0.5)}};
+      {.i32 = (position.x * pointScaleFactor >= 0)
+           ? static_cast<int32_t>(position.x * pointScaleFactor + HALF)
+           : -static_cast<int32_t>(-(position.x * pointScaleFactor) + HALF)},
+
+      {.i32 = (position.y * pointScaleFactor >= 0)
+           ? static_cast<int32_t>(position.y * pointScaleFactor + HALF)
+           : -static_cast<int32_t>(-(position.y * pointScaleFactor) + HALF)},
+
+      {.i32 = (size.width * pointScaleFactor >= 0)
+           ? static_cast<int32_t>(size.width * pointScaleFactor + HALF)
+           : -static_cast<int32_t>(-(size.width * pointScaleFactor) + HALF)},
+
+      {.i32 = (size.height * pointScaleFactor >= 0)
+           ? static_cast<int32_t>(size.height * pointScaleFactor + HALF)
+           : -static_cast<int32_t>(-(size.height * pointScaleFactor) + HALF)}};
   this->saveSize(value[2].i32, value[3].i32);
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_LAYOUT_RECT, &item);
