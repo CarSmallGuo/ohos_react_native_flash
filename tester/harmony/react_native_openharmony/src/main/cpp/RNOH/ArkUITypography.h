@@ -236,19 +236,42 @@ class ArkUITypographyBuilder final {
     const unsigned char* p   = reinterpret_cast<const unsigned char*>(str.data());
     const unsigned char* end = p + str.size();
     while (p < end)
-{
+  {
     uint32_t cp = 0;
     int extra = 0;
-    if (*p < 0x80) { cp = *p++; }
-    else if ((*p >> 5) == 0x6)  { cp = *p & 0x1F;  extra = 1; ++p; }
-    else if ((*p >> 4) == 0xE)  { cp = *p & 0x0F;  extra = 2; ++p; }
-    else if ((*p >> 3) == 0x1E) { cp = *p & 0x07;  extra = 3; ++p; }
-    else { ++p; continue; }
+    if (*p < 0x80) 
+    { 
+      cp = *p++;
+    }
+    else if ((*p >> 5) == 0x06)
+    { 
+      cp = *p & 0x1F;  
+      extra = 1; 
+      ++p; 
+    }
+    else if ((*p >> 4) == 0x0E)  
+    { 
+      cp = *p & 0x0F;  
+      extra = 2; 
+      ++p; 
+    }
+    else if ((*p >> 3) == 0x1E) 
+    { 
+      cp = *p & 0x07;  
+      extra = 3; 
+      ++p; 
+    }
+    else 
+    { 
+      ++p; 
+      continue; 
+    }
 
     while (extra-- && p < end && ((*p & 0xC0) == 0x80))
         cp = (cp << 6) | (*p++ & 0x3F);
 
-    if (cp < 0x10000) {
+    if (cp < 0x10000) 
+    {
         len += 1;
     } else {
         len += 2;
