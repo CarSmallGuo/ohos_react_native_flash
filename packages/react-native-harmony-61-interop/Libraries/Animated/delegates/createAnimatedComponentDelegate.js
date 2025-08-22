@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
 import setAndForwardRef from '../../Utilities/setAndForwardRef';
 
 export function processRef(ref) {
@@ -9,12 +15,6 @@ export function processRef(ref) {
     setLocalRef: (localRef) => {
       if (localRef != null && localRef.getNode == null) {
         localRef.getNode = () => {
-          console.warn(
-            '%s: Calling `getNode()` on the ref of an Animated component ' +
-              'is no longer necessary. You can now directly use the ref ' +
-              'instead. This method will be removed in a future release.',
-            localRef.constructor.name ?? '<<anonymous>>'
-          );
           return localRef;
         };
       }
