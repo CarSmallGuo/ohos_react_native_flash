@@ -16,13 +16,7 @@
  */
 
 const React = require('react');
-const {
-  Text,
-  TextInput,
-  View,
-  StyleSheet,
-  Switch,
-} = require('react-native');
+const {Text, TextInput, View, StyleSheet, Switch} = require('react-native');
 
 class TextEventsExample extends React.Component<{}, $FlowFixMeState> {
   state = {
@@ -32,8 +26,8 @@ class TextEventsExample extends React.Component<{}, $FlowFixMeState> {
     prev3Text: '<No Event>',
   };
 
-  updateText = text => {
-    this.setState(state => {
+  updateText = (text) => {
+    this.setState((state) => {
       return {
         curText: text,
         prevText: state.curText,
@@ -53,22 +47,22 @@ class TextEventsExample extends React.Component<{}, $FlowFixMeState> {
           multiline
           onFocus={() => this.updateText('onFocus')}
           onBlur={() => this.updateText('onBlur')}
-          onChange={event =>
+          onChange={(event) =>
             this.updateText('onChange text: ' + event.nativeEvent.text)
           }
-          onContentSizeChange={event =>
+          onContentSizeChange={(event) =>
             this.updateText(
               'onContentSizeChange size: ' +
                 JSON.stringify(event.nativeEvent.contentSize),
             )
           }
-          onEndEditing={event =>
+          onEndEditing={(event) =>
             this.updateText('onEndEditing text: ' + event.nativeEvent.text)
           }
-          onSubmitEditing={event =>
+          onSubmitEditing={(event) =>
             this.updateText('onSubmitEditing text: ' + event.nativeEvent.text)
           }
-          onKeyPress={event =>
+          onKeyPress={(event) =>
             this.updateText('onKeyPress key: ' + event.nativeEvent.key)
           }
           style={styles.singleLine}
@@ -104,7 +98,7 @@ class RewriteExample extends React.Component<$FlowFixMeProps, $FlowFixMeState> {
         <TextInput
           multiline={false}
           maxLength={limit}
-          onChangeText={text => {
+          onChangeText={(text) => {
             text = text.replace(/ /g, '_');
             this.setState({text});
           }}
@@ -161,7 +155,7 @@ class TokenizedTextExample extends React.Component<
     parts.push(_text);
 
     //highlight hashtags
-    parts = parts.map(text => {
+    parts = parts.map((text) => {
       if (/^#/.test(text)) {
         return (
           <Text key={text} style={styles.hashtag}>
@@ -178,7 +172,7 @@ class TokenizedTextExample extends React.Component<
         <TextInput
           multiline={true}
           style={styles.multiline}
-          onChangeText={text => {
+          onChangeText={(text) => {
             this.setState({text});
           }}>
           <Text>{parts}</Text>
@@ -189,7 +183,7 @@ class TokenizedTextExample extends React.Component<
 }
 
 class BlurOnSubmitExample extends React.Component<{}> {
-  focusNextField = nextField => {
+  focusNextField = (nextField) => {
     this.refs[nextField].focus();
   };
 
@@ -322,9 +316,9 @@ class SelectionExample extends React.Component<
       <View>
         <TextInput
           multiline={this.props.multiline}
-          onChangeText={value => this.setState({value})}
+          onChangeText={(value) => this.setState({value})}
           onSelectionChange={this.onSelectionChange.bind(this)}
-          ref={textInput => (this._textInput = textInput)}
+          ref={(textInput) => (this._textInput = textInput)}
           selection={this.state.selection}
           style={this.props.style}
           value={this.state.value}
@@ -394,7 +388,7 @@ class AutogrowingTextInputExample extends React.Component<{}> {
           value={this.state.multiline}
           /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue was
            * found when making Flow check .android.js files. */
-          onValueChange={value => this.setState({multiline: value})}
+          onValueChange={(value) => this.setState({multiline: value})}
         />
         <Text>TextInput:</Text>
         <TextInput
@@ -406,8 +400,8 @@ class AutogrowingTextInputExample extends React.Component<{}> {
           style={[style, {width: this.state.width + '%'}]}
           /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue was
            * found when making Flow check .android.js files. */
-          onChangeText={value => this.setState({text: value})}
-          onContentSizeChange={event =>
+          onChangeText={(value) => this.setState({text: value})}
+          onContentSizeChange={(event) =>
             /* $FlowFixMe(>=0.78.0 site=react_native_android_fb) This issue was
              * found when making Flow check .android.js files. */
             this.setState({contentSize: event.nativeEvent.contentSize})
@@ -452,7 +446,7 @@ exports.description = 'Single and multi-line text inputs.';
 exports.examples = [
   {
     title: 'Auto-focus',
-    render: function() {
+    render: function () {
       return (
         <TextInput
           autoFocus={true}
@@ -467,15 +461,15 @@ exports.examples = [
   },
   {
     title: "Live Re-Write (<sp>  ->  '_')",
-    render: function() {
+    render: function () {
       return <RewriteExample />;
     },
   },
   {
     title: 'Auto-capitalize',
-    render: function() {
+    render: function () {
       const autoCapitalizeTypes = ['none', 'sentences', 'words', 'characters'];
-      const examples = autoCapitalizeTypes.map(type => {
+      const examples = autoCapitalizeTypes.map((type) => {
         return (
           <TextInput
             key={type}
@@ -490,7 +484,7 @@ exports.examples = [
   },
   {
     title: 'Auto-correct',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -509,14 +503,14 @@ exports.examples = [
   },
   {
     title: 'Keyboard types',
-    render: function() {
+    render: function () {
       const keyboardTypes = [
         'default',
         'email-address',
         'numeric',
         'phone-pad',
       ];
-      const examples = keyboardTypes.map(type => {
+      const examples = keyboardTypes.map((type) => {
         return (
           <TextInput
             key={type}
@@ -531,19 +525,19 @@ exports.examples = [
   },
   {
     title: 'Blur on submit',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <BlurOnSubmitExample />;
     },
   },
   {
     title: 'Event handling',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <TextEventsExample />;
     },
   },
   {
     title: 'Colors and text inputs',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -593,7 +587,7 @@ exports.examples = [
   },
   {
     title: 'Text input, themes and heights',
-    render: function() {
+    render: function () {
       return (
         <TextInput
           placeholder="If you set height, beware of padding set from themes"
@@ -604,7 +598,7 @@ exports.examples = [
   },
   {
     title: 'fontFamily, fontWeight and fontStyle',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -635,7 +629,7 @@ exports.examples = [
   },
   {
     title: 'letterSpacing',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -660,7 +654,7 @@ exports.examples = [
   },
   {
     title: 'Passwords',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -680,7 +674,7 @@ exports.examples = [
   },
   {
     title: 'Editable',
-    render: function() {
+    render: function () {
       return (
         <TextInput
           defaultValue="Can't touch this! (>'-')> ^(' - ')^ <('-'<) (>'-')> ^(' - ')^"
@@ -692,7 +686,7 @@ exports.examples = [
   },
   {
     title: 'Multiline',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -733,7 +727,7 @@ exports.examples = [
   },
   {
     title: 'Fixed number of lines (android only)',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -752,7 +746,7 @@ exports.examples = [
   },
   {
     title: 'Auto-expanding (skip it, this example depends on Slider)',
-    render: function() {
+    render: function () {
       return (
         <View>
           <AutogrowingTextInputExample
@@ -776,13 +770,13 @@ exports.examples = [
   },
   {
     title: 'Attributed text',
-    render: function() {
+    render: function () {
       return <TokenizedTextExample />;
     },
   },
   {
     title: 'Return key',
-    render: function() {
+    render: function () {
       const returnKeyTypes = [
         'none',
         'go',
@@ -793,7 +787,7 @@ exports.examples = [
         'next',
       ];
       const returnKeyLabels = ['Compile', 'React Native'];
-      const examples = returnKeyTypes.map(type => {
+      const examples = returnKeyTypes.map((type) => {
         return (
           <TextInput
             key={type}
@@ -803,7 +797,7 @@ exports.examples = [
           />
         );
       });
-      const types = returnKeyLabels.map(type => {
+      const types = returnKeyLabels.map((type) => {
         return (
           <TextInput
             key={type}
@@ -823,7 +817,7 @@ exports.examples = [
   },
   {
     title: 'Inline Images',
-    render: function() {
+    render: function () {
       return (
         <View>
           <TextInput
@@ -847,13 +841,13 @@ exports.examples = [
   },
   {
     title: 'Toggle Default Padding',
-    render: function(): React.Element<any> {
+    render: function (): React.Element<any> {
       return <ToggleDefaultPaddingExample />;
     },
   },
   {
     title: 'Text selection & cursor placement',
-    render: function() {
+    render: function () {
       return (
         <View>
           <SelectionExample
@@ -866,6 +860,27 @@ exports.examples = [
             multiline
             style={styles.multiline}
             value={'multiline text selection\ncan also be changed'}
+          />
+        </View>
+      );
+    },
+  },
+  // RNOH PATCH: Add autoCompleteType example
+  {
+    title: 'Auto Complete Type',
+    render: function () {
+      return (
+        <View>
+          <TextInput
+            autoCompleteType="email"
+            placeholder="Email"
+            style={styles.singleLine}
+          />
+          <TextInput
+            autoCompleteType="password"
+            placeholder="Password"
+            secureTextEntry={true}
+            style={styles.singleLine}
           />
         </View>
       );
