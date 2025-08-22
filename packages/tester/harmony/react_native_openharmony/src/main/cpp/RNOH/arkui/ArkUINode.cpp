@@ -272,8 +272,24 @@ ArkUINode& ArkUINode::setLayoutRect(
     facebook::react::Size const& size,
     facebook::react::Float pointScaleFactor) {
   ArkUI_NumberValue value[] = {
-      {.i32 = static_cast<int32_t>(position.x * pointScaleFactor + 0.5)},
-      {.i32 = static_cast<int32_t>(position.y * pointScaleFactor + 0.5)},
+      {.i32 =
+           [&]() {
+             double rawValue = position.x * pointScaleFactor;
+             if (rawValue >= 0) {
+               return static_cast<int32_t>(rawValue + 0.5);
+             } else {
+               return -static_cast<int32_t>(-rawValue + 0.5);
+             }
+           }()},
+      {.i32 =
+           [&]() {
+             double rawValue = position.y * pointScaleFactor;
+             if (rawValue >= 0) {
+               return static_cast<int32_t>(rawValue + 0.5);
+             } else {
+               return -static_cast<int32_t>(-rawValue + 0.5);
+             }
+           }()},
       {.i32 = static_cast<int32_t>(size.width * pointScaleFactor + 0.5)},
       {.i32 = static_cast<int32_t>(size.height * pointScaleFactor + 0.5)}};
   this->saveSize(value[2].i32, value[3].i32);
@@ -871,7 +887,7 @@ ArkUI_IntOffset ArkUINode::getLayoutPosition() {
 }
 
 void ArkUINode::registerNodeEvent(ArkUI_NodeEventType eventType) {
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(	
       m_nodeHandle, eventType, eventType, this));
 }
 
