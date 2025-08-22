@@ -12,6 +12,7 @@ import { AbilityConstant } from '@kit.AbilityKit';
 
 export class AppStateTurboModule extends TurboModule {
   public static readonly NAME = 'AppState';
+  envCallbackId: number;
 
   constructor(protected ctx: TurboModuleContext) {
     super(ctx);
@@ -43,7 +44,13 @@ export class AppStateTurboModule extends TurboModule {
     };
 
     const applicationContext = this.ctx.uiAbilityContext.getApplicationContext();
-    applicationContext.on('environment', envCallback);
+    this.envCallbackId = applicationContext.on('environment', envCallback);
+  }
+
+  public __onDestroy__() {
+    super.__onDestroy__();
+    const applicationContext = this.ctx.uiAbilityContext.getApplicationContext();
+    applicationContext?.off('environment', this.envCallbackId);
   }
 
   private getAppState() {

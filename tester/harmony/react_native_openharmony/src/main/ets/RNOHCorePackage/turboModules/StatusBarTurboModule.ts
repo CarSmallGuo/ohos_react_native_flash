@@ -81,6 +81,8 @@ export class StatusBarTurboModule extends UITurboModule {
   private eventEmitter = new EventEmitter<StatusBarEventNameByListenerArgs>()
   private _isStatusBarHidden = false;
   private _currentColor = "#00000000";
+  private windowInstance: window.Window;
+  private listener: (avoidAreaOptions: window.AvoidAreaOptions) => void;
 
   constructor(protected ctx: UITurboModuleContext) {
     super(ctx);
@@ -104,8 +106,8 @@ export class StatusBarTurboModule extends UITurboModule {
   }
 
   private async onWindowAvoidAreaChange(){
-    const windowInstance = await this.ctx.rnInstance.getRNWindow();
-    windowInstance.on('avoidAreaChange',(data) => {
+    this.windowInstance = await this.ctx.rnInstance.getRNWindow();
+    this.listener = (data) => {
       if(data.type === window.AvoidAreaType.TYPE_SYSTEM){
         const scaledStatusBarHeight = px2vp(data.area.topRect.height);
         this.constants = {
@@ -113,7 +115,13 @@ export class StatusBarTurboModule extends UITurboModule {
           HEIGHT: scaledStatusBarHeight,
         }
       }
-    })
+    };
+    this.windowInstance.on('avoidAreaChange', this.listener);
+  }
+
+  public __onDestroy__() {
+    super.__onDestroy__();
+    this.windowInstance?.off('avoidAreaChange', this.listener);
   }
 
   getConstants(): StatusBarConstants {

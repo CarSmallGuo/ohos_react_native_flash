@@ -14,6 +14,9 @@ declare function px2vp(px: number): number;
 export class KeyboardObserverTurboModule extends TurboModule {
   public static readonly NAME = 'KeyboardObserver';
   private static keyboardHeight:number;
+  private windowInstance: window.Window;
+  private listener: (keyboardHeight: number) => Promise<void>;
+
   constructor(protected ctx: TurboModuleContext) {
     super(ctx);
     this.subscribeListeners();
@@ -39,24 +42,30 @@ export class KeyboardObserverTurboModule extends TurboModule {
   }
 
   private async subscribeListeners() {
-    const windowInstance = await this.ctx.rnInstance.getRNWindow();
-    // using inputMethodEngine.on('keyboardShow') and .on('keyboardHide') would be preferable, but it doesn't work at the time of writing.
-    windowInstance.on('keyboardHeightChange', async (keyboardHeight) => {
+    this.windowInstance = await this.ctx.rnInstance.getRNWindow();
+    this.listener = async (keyboardHeight) => {
       if (keyboardHeight > 0) {
-        const windowRect = windowInstance.getWindowProperties().windowRect;
-        const keyboardAvoidArea = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
+        const windowRect = this.windowInstance.getWindowProperties().windowRect;
+        const keyboardAvoidArea = this.windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
         KeyboardObserverTurboModule.keyboardHeight = keyboardAvoidArea.height;
         this.ctx.rnInstance.emitDeviceEvent('keyboardDidShow',
           this.createKeyboardEvent(keyboardAvoidArea.left, windowRect.height, keyboardAvoidArea.top, windowRect.width, 0, keyboardHeight));
         this.ctx.rnInstance.postMessageToCpp("KEYBOARD_VISIBLE", {keyboardHeight: px2vp(keyboardAvoidArea.height)});
       } else {
-        const windowRect = windowInstance.getWindowProperties().windowRect;
-        const keyboardAvoidArea = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
+        const windowRect = this.windowInstance.getWindowProperties().windowRect;
+        const keyboardAvoidArea = this.windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
         this.ctx.rnInstance.emitDeviceEvent('keyboardDidHide',
           this.createKeyboardEvent(keyboardAvoidArea.left, windowRect.height-KeyboardObserverTurboModule.keyboardHeight, windowRect.height, windowRect.width, KeyboardObserverTurboModule.keyboardHeight, 0));
       }
-    })
+    };
+    // using inputMethodEngine.on('keyboardShow') and .on('keyboardHide') would be preferable, but it doesn't work at the time of writing.
+    this.windowInstance.on('keyboardHeightChange',  this.listener);
 
+  }
+
+  public __onDestroy__() {
+    super.__onDestroy__();
+    this.windowInstance?.off('keyboardHeightChange', this.listener);
   }
 }
 
