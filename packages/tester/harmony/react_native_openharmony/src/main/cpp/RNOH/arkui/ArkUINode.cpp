@@ -266,14 +266,21 @@ ArkUINode& ArkUINode::setHeight(float height) {
   m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
   return *this;
 }
+inline int32_t roundToInt(double value) {
+    if (value >= 0) {
+        return static_cast<int32_t>(value + 0.5);
+    } else {
+        return -static_cast<int32_t>(-value + 0.5);
+    }
+}
 
 ArkUINode& ArkUINode::setLayoutRect(
     facebook::react::Point const& position,
     facebook::react::Size const& size,
     facebook::react::Float pointScaleFactor) {
   ArkUI_NumberValue value[] = {
-      {.i32 = static_cast<int32_t>(position.x * pointScaleFactor + 0.5)},
-      {.i32 = static_cast<int32_t>(position.y * pointScaleFactor + 0.5)},
+      {.i32 = roundToInt(position.x * pointScaleFactor)},
+      {.i32 = roundToInt(position.y * pointScaleFactor)},
       {.i32 = static_cast<int32_t>(size.width * pointScaleFactor + 0.5)},
       {.i32 = static_cast<int32_t>(size.height * pointScaleFactor + 0.5)}};
   this->saveSize(value[2].i32, value[3].i32);
