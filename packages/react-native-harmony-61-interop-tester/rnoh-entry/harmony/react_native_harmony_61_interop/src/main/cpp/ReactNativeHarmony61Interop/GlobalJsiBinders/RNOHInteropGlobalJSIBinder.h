@@ -4,12 +4,14 @@
 namespace rnoh {
 
 class RNOHInteropGlobalJSIBinder : public GlobalJSIBinder {
-public:
+ public:
   using GlobalJSIBinder::GlobalJSIBinder;
 
-  void createBindings(facebook::jsi::Runtime &rt, std::shared_ptr<TurboModuleProvider> _) override {
+  void createBindings(
+      facebook::jsi::Runtime& rt,
+      std::shared_ptr<TurboModuleProvider> _) override {
     rt.global().setProperty(rt, "__RNOH_INTEROP_TARGET_VERSION__", 61);
   };
 };
 
-}
+} // namespace rnoh

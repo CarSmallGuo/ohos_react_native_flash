@@ -624,50 +624,35 @@ index 0000000000000000000000000000000000000000..07f3fc1313ea7920ee76e64b52a77d8a
 +  ): void;
 +}
 diff --git a/packages/react-native/Libraries/Animated/createAnimatedComponent.js b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
-index cef22cd810f..a1b4ba1b777 100644
+index cef22cd810f..1fd7516cece 100644
 --- a/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 +++ b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 @@ -16,6 +16,7 @@ import useMergeRefs from '../Utilities/useMergeRefs';
  import useAnimatedProps from './useAnimatedProps';
  import * as React from 'react';
  import {useMemo} from 'react';
-+import setAndForwardRef from '../Utilities/setAndForwardRef'
++import * as DELEGATE from './delegates/createAnimatedComponentDelegate'
  
  export type AnimatedProps<Props: {...}> = {
    // eslint-disable-next-line no-unused-vars
-@@ -69,6 +70,23 @@ export function unstable_createAnimatedComponentWithAllowlist<
-     );
-     const ref = useMergeRefs<TInstance>(callbackRef, forwardedRef);
- 
-+    const setComponentRef = setAndForwardRef({
-+      getForwardedRef: () => ref,
-+      setLocalRef: localRef => {
-+        if (localRef != null && localRef.getNode == null) {
-+          localRef.getNode = () => {
-+            console.warn(
-+              '%s: Calling `getNode()` on the ref of an Animated component ' +
-+                'is no longer necessary. You can now directly use the ref ' +
-+                'instead. This method will be removed in a future release.',
-+              localRef.constructor.name ?? '<<anonymous>>',
-+            );
-+            return localRef;
-+          };
-+        }
-+      },
-+    });
-+
-     // Some components require explicit passthrough values for animation
-     // to work properly. For example, if an animated component is
-     // transformed and Pressable, onPress will not work after transform
-@@ -88,7 +106,7 @@ export function unstable_createAnimatedComponentWithAllowlist<
+@@ -88,7 +89,7 @@ export function unstable_createAnimatedComponentWithAllowlist<
          {...reducedProps}
          {...passthroughAnimatedPropExplicitValues}
          style={mergedStyle}
 -        ref={ref}
-+        ref={global.__RNOH_INTEROP_TARGET_VERSION__ === 61 ? setComponentRef : ref}
++        ref={DELEGATE.processRef(ref)}
        />
      );
    });
+diff --git a/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js b/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js
+new file mode 100644
+index 00000000000..da064b989c8
+--- /dev/null
++++ b/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js
+@@ -0,0 +1,3 @@
++export function processRef(ref) {
++  return ref;
++}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 index ccae5960ac2106fe2d6c711525cb72643ad70687..0f21a97339a27f84ca3a8f73eeac3a3fec3c19a4 100644
 --- a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
