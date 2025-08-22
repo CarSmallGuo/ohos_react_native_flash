@@ -57,8 +57,8 @@ add_react_common_subdir(react/renderer/componentregistry)
 add_react_common_subdir(react/renderer/mounting)
 add_react_common_subdir(react/renderer/scheduler)
 add_react_common_subdir(react/renderer/telemetry)
-add_react_common_subdir(react/renderer/uimanager)
-add_react_common_subdir(react/renderer/core)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/uimanager "react_uimanager_harmony")
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/core "react_core_harmony")
 add_react_common_subdir(react/renderer/consistency)
 add_react_common_subdir(react/renderer/uimanager/consistency)
 add_react_common_subdir(react/renderer/dom)
@@ -261,7 +261,7 @@ target_include_directories(reactnative
         $<TARGET_PROPERTY:yoga,INTERFACE_INCLUDE_DIRECTORIES>
 )
 
-set(REACTNATIVE_LIBRARIES glog folly jsi)
+set(REACTNATIVE_LIBRARIES glog folly jsi libffrt.z.so libdeviceinfo_ndk.z.so)
 
 # add hitrace systrace implementation
 if(WITH_HITRACE_SYSTRACE OR WITH_HITRACE_REACT_MARKER)
