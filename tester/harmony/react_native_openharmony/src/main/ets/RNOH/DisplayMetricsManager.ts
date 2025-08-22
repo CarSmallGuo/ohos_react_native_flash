@@ -77,11 +77,11 @@ export class DisplayMetricsManager {
     this.displayMetrics.windowPhysicalPixels.top = (windowSize as window.Rect).top || 0;
     this.displayMetrics.windowPhysicalPixels.left = (windowSize as window.Rect).left || 0;
     try {
-      if (this.mainWindow.getWindowProperties().isLayoutFullScreen && !this.mainWindow.getWindowDecorVisible()) {
-        this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
-      } else {
+      if (this.mainWindow.getWindowDecorVisible()) {
         this.displayMetrics.windowPhysicalPixels.decorHeight =
           this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
+      } else {
+        this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
       }
     } catch (err) {
       this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
