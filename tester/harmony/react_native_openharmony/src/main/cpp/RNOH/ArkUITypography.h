@@ -230,59 +230,44 @@ class ArkUITypographyBuilder final {
   std::string m_defaultFontFamilyName;
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
-  size_t utf8Length(const std::string& inputString)
-{
-    size_t characterCount = 0;
-    const unsigned char* currentByte = reinterpret_cast<const unsigned char*>(inputString.data());
-    const unsigned char* endOfBytes = currentByte + inputString.size();
-
-    while (currentByte < endOfBytes)
-    {
-        uint32_t codePoint = 0;
-        int continuationBytes = 0;
-
-        if (*currentByte < 0x80) 
-        { 
-            codePoint = *currentByte++;
-        }
-        else if ((static_cast<unsigned int>(*currentByte) >> 5) == 0x06)
-        { 
-            codePoint = *currentByte & 0x1F;  
-            continuationBytes = 1; 
-            ++currentByte; 
-        }
-        else if ((static_cast<unsigned int>(*currentByte) >> 4) == 0x0E)  
-        { 
-            codePoint = *currentByte & 0x0F;  
-            continuationBytes = 2; 
-            ++currentByte; 
-        }
-        else if ((static_cast<unsigned int>(*currentByte) >> 3) == 0x1E) 
-        { 
-            codePoint = *currentByte & 0x07;  
-            continuationBytes = 3; 
-            ++currentByte; 
-        }
-        else 
-        { 
-            ++currentByte; 
-            continue; 
-        }
-
-        while (continuationBytes-- && currentByte < endOfBytes && ((static_cast<unsigned int>(*currentByte) & 0xC0) == 0x80))
-            codePoint = (codePoint << 6) | (*currentByte++ & 0x3F);
-
-        if (codePoint < 0x10000) 
-        {
-            characterCount += 1;
-        } 
-        else 
-        {
-            characterCount += 2;
-        }
+  size_t utf8Length(const std::string& str) {
+  size_t len = 0;
+  const unsigned char* currentByte =
+      reinterpret_cast<const unsigned char*>(str.data());
+  const unsigned char* endOfBytes = currentByte + str.size();
+  while (currentByte < endOfBytes) {
+    uint32_t codePoint = 0;
+    int continuationBytes = 0;
+    if (*currentByte < 0x80) {
+      codePoint = *currentByte++;
+    } else if ((*currentByte >> 5) == 0x6) {
+      codePoint = *currentByte & 0x1F;
+      continuationBytes = 1;
+      ++currentByte;
+    } else if ((*currentByte >> 4) == 0xE) {
+      codePoint = *currentByte & 0x0F;
+      continuationBytes = 2;
+      ++currentByte;
+    } else if ((*currentByte >> 3) == 0x1E) {
+      codePoint = *currentByte & 0x07;
+      continuationBytes = 3;
+      ++currentByte;
+    } else {
+      ++currentByte;
+      continue;
     }
 
-    return characterCount;
+    while (continuationBytes-- && currentByte < endOfBytes &&
+           ((*currentByte & 0xC0) == 0x80))
+      codePoint = (codePoint << 6) | (*currentByte++ & 0x3F);
+
+    if (codePoint < 0x10000) {
+      len += 1;
+    } else {
+      len += 2;
+    }
+  }
+  return len;
 }
     void addTextFragment(
         const facebook::react::AttributedString::Fragment& fragment) {
