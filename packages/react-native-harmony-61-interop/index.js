@@ -218,9 +218,6 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Utilities/useWindowDimensions')
       .default;
   },
-  get View() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/View');
-  },
   get InteractionManager() {
     return require('@react-native-oh/react-native-harmony/Libraries/Interaction/InteractionManager');
   },
@@ -258,6 +255,9 @@ module.exports = {
   // BEGIN: 61 specific exports
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
+  },
+  get View() {
+    return require('./Libraries/Components/View/View');
   },
   // END: 61 specific exports
 };
