@@ -7,7 +7,6 @@
 
 #include <RNOH/Package.h>
 #include "RNOH/generated/BaseReactNativeHarmony61InteropPackage.h"
-#include "ReactNativeHarmony61Interop/GlobalJsiBinders/RNOHInteropGlobalJSIBinder.h"
 
 namespace rnoh {
 
@@ -17,10 +16,5 @@ class ReactNativeHarmony61InteropPackage
 
  public:
   ReactNativeHarmony61InteropPackage(Package::Context ctx) : Super(ctx) {}
-
-  GlobalJSIBinders createGlobalJSIBinders(
-      const GlobalJSIBinder::Context& ctx) override {
-    return {std::make_shared<RNOHInteropGlobalJSIBinder>(ctx)};
-  };
 };
 } // namespace rnoh

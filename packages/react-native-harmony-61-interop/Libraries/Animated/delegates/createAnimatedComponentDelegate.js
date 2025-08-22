@@ -7,9 +7,6 @@
 import setAndForwardRef from '../../Utilities/setAndForwardRef';
 
 export function processRef(ref) {
-  if (global.__RNOH_INTEROP_TARGET_VERSION__ !== 61) {
-    return ref;
-  }
   return setAndForwardRef({
     getForwardedRef: () => ref,
     setLocalRef: (localRef) => {
