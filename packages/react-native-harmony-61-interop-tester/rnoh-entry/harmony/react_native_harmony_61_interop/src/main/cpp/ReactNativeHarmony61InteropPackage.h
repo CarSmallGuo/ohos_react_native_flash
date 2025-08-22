@@ -5,16 +5,21 @@
  */
 #pragma once
 
-#include <RNOH/Package.h>
 #include "RNOH/generated/BaseReactNativeHarmony61InteropPackage.h"
+#include "ReactNativeHarmony61Interop/GlobalJsiBinders/RNOHInteropGlobalJSIBinder.h"
+#include <RNOH/Package.h>
+
 
 namespace rnoh {
 
-class ReactNativeHarmony61InteropPackage
-    : public BaseReactNativeHarmony61InteropPackage {
+class ReactNativeHarmony61InteropPackage : public BaseReactNativeHarmony61InteropPackage {
   using Super = BaseReactNativeHarmony61InteropPackage;
 
- public:
+public:
   ReactNativeHarmony61InteropPackage(Package::Context ctx) : Super(ctx) {}
+
+  GlobalJSIBinders createGlobalJSIBinders(const GlobalJSIBinder::Context &ctx) override {
+    return {std::make_shared<RNOHInteropGlobalJSIBinder>(ctx)};
+  };
 };
 } // namespace rnoh
