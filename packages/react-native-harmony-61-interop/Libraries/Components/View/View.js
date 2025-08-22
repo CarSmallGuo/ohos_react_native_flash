@@ -14,5 +14,6 @@ const View = forwardRef(function View(props, ref) {
   const convertedProps = convertAccessibilityStates(props);
   return createElement(RNView, { ...convertedProps, ref });
 });
+View.displayName = "View";
 
 module.exports = View;
