@@ -230,15 +230,32 @@ class ArkUITypographyBuilder final {
   std::string m_defaultFontFamilyName;
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
-  size_t utf8Length(const std::string& str) {
-    size_t length = 0;
-    for (auto c : str) {
-      if ((c & 0x80) == 0 || (c & 0xc0) == 0xc0) {
-        length++;
-      }
+  size_t utf8Length(const std::string& str)
+{
+    size_t len = 0;
+    const unsigned char* p   = reinterpret_cast<const unsigned char*>(str.data());
+    const unsigned char* end = p + str.size();
+    while (p < end)
+{
+    uint32_t cp = 0;
+    int extra = 0;
+    if (*p < 0x80) { cp = *p++; }
+    else if ((*p >> 5) == 0x6)  { cp = *p & 0x1F;  extra = 1; ++p; }
+    else if ((*p >> 4) == 0xE)  { cp = *p & 0x0F;  extra = 2; ++p; }
+    else if ((*p >> 3) == 0x1E) { cp = *p & 0x07;  extra = 3; ++p; }
+    else { ++p; continue; }
+
+    while (extra-- && p < end && ((*p & 0xC0) == 0x80))
+        cp = (cp << 6) | (*p++ & 0x3F);
+
+    if (cp < 0x10000) {
+        len += 1;
+    } else {
+        len += 2;
     }
-    return length;
-  }
+}
+    return len;
+}
   
     void addTextFragment(
         const facebook::react::AttributedString::Fragment& fragment) {
