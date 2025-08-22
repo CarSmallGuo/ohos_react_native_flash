@@ -686,10 +686,7 @@ void ArkUINode::onTouchIntercept(const ArkUI_UIInputEvent* event) {
 }
 
 bool ArkUINode::isFocused() {
-  return NativeNodeApi::getInstance()
-      ->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)
-      ->value[0]
-      .i32;
+  return m_nodeApi->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)->value[0].i32;
 }
 
 void ArkUINode::onNodeEvent(
