@@ -432,11 +432,13 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
 
 void RNInstanceInternal::addArkTSMessageHandler(
     ArkTSMessageHandler::Shared handler) {
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);    
   m_arkTSMessageHandlers.push_back(handler);
 }
 
 void RNInstanceInternal::removeArkTSMessageHandler(
     ArkTSMessageHandler::Shared handler) {
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);    
   for (auto it = m_arkTSMessageHandlers.begin();
        it != m_arkTSMessageHandlers.end();
        it++) {
@@ -458,7 +460,7 @@ void RNInstanceInternal::handleArkTSMessage(
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
   }
-
+  std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {
     arkTSMessageHandler->handleArkTSMessage(
         {.messageName = name,

@@ -149,7 +149,7 @@ void ComponentInstanceProvider::processPreallocationRequest(
       request.tag, request.componentHandle, request.componentName);
   if (componentInstance != nullptr) {
     if (IsAtLeastApi20()) {
-      componentInstance->setProps(shadowView.props);
+      componentInstance->setProps(request.props);
     }
     std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
     m_preallocatedComponentInstanceByTag.emplace(

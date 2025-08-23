@@ -2,7 +2,7 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
+ * LICENSE file in the root directory of this source tree.
  */
 
 #pragma once
@@ -15,6 +15,10 @@
 #include "RNOH/RNInstance.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "RNOHCorePackage/TurboModules/ImageLoaderTurboModule.h"
+#include <regex>
+#include <filesystem>
+
+
 
 namespace rnoh {
 
@@ -28,8 +32,8 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       ArkTSMessageHub::Shared const& subject,
       RNInstance::Weak rnInstance,
       std::string cacheDir)
-      : ArkTSMessageHub::Observer(subject), m_rnInstance(rnInstance), m_cacheDir(std::move(cacheDir)) {
-        try {
+      : ArkTSMessageHub::Observer(subject), m_rnInstance(rnInstance),m_cacheDir(std::move(cacheDir)) {
+            try {
             for (const auto& entry : std::filesystem::directory_iterator(m_cacheDir)) {
                 if (entry.is_regular_file()) {
                     std::string filename = entry.path().filename().string();
@@ -45,6 +49,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
             LOG(ERROR) << "Error reading directory: " << e.what();
         }
       }
+      
 
   class ImageSourceUpdateListener {
    public:
@@ -63,18 +68,18 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
    private:
     ImageSourceResolver::Shared const& m_imageSourceResolver;
   };
-    
-  //@thread_safe
+
   std::string resolveImageSource(
       ImageSourceUpdateListener& listener,
       facebook::react::LayoutMetrics const& layoutMetrics,
       facebook::react::ImageSources const& newSourcesCandidates) {
+
     auto imageCandidate = getBestSourceForSize(
         layoutMetrics.frame.size.width,
         layoutMetrics.frame.size.height,
         layoutMetrics.pointScaleFactor,
         newSourcesCandidates);
-    
+
     const std::string& imageUri = imageCandidate.uri;   
     if (imageCandidate.type != facebook::react::ImageSource::Type::Remote) {
       return imageUri;
@@ -88,7 +93,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         addListenerForURI(imageUri, &listener);
       }           
     }    
-        
+
     {
       std::shared_lock sharedLock(m_remoteImageSourceMapSharedMutex);
       auto it = remoteImageSourceMap.find(imageUri);
@@ -144,7 +149,6 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     return sources[bestSourceIndex];
   }
-    
 
   void addListenerForURI(
       const std::string& uri,
@@ -219,7 +223,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         m_mainThreadId == std::this_thread::get_id(),
         "ImageSourceResolver must only be accessed on the main thread");
   }
-    
+  
   void updateImageDiskCacheMap(const std::string& cacheKey) {
     //Disk cache updates are performed only in the main thread
     std::lock_guard lock(m_imageDiskCacheMapMutex);   
@@ -229,8 +233,9 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       imageDiskCacheMap.erase(imageDiskCacheMap.begin());
     }
   }  
-    
-  std::string getPrefetchedImageFileUri(const std::string &imageUri) {
+
+  std::string getPrefetchedImageFileUri(
+      const std::string &imageUri) {
     if(imageUri.empty()) {
       return {};     
     }    
@@ -246,8 +251,8 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       }
     }
     return imageUri;    
-  }      
-        
+  }
+
   std::string getFilePath(const std::string &key) {
     return m_cacheDir + '/' + key;
   }  

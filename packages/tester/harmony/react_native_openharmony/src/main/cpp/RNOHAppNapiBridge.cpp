@@ -292,7 +292,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     auto jsResourceManager = args[8];
     int envId = arkJS.getDouble(args[9]);
     auto fontPathByFontFamilyEntries = arkJS.getObjectProperties(args[10]);
-    std::string cacheDir = arkJs.getString(args[12]);
+    std::string cacheDir = arkJS.getString(args[12]);
     std::unordered_map<std::string, std::string> fontPathByFontFamily;
     for (auto& [fontFamily, fontPathRelativeToRawfileDir] :
          fontPathByFontFamilyEntries) {

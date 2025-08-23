@@ -294,17 +294,17 @@ jsi::Value UIManagerBinding::get(
                 std::string&& name,
                 SurfaceId surfaceId,
                 std::shared_ptr<RawProps>&& rawProps,
-                instanceHandle::Shared&& instanceHandle)
+                InstanceHandle::Shared&& instanceHandle)
                 : tag(tag),
                   name(std::forward<std::string>(name)),
                   surfaceId(surfaceId),
                   rawProps(std::forward<std::shared_ptr<RawProps>>(rawProps)),
-                  instanceHandle(std::forward<instanceHandle::Shared>(instanceHandle)) {}
+                  instanceHandle(std::forward<InstanceHandle::Shared>(instanceHandle)) {}
             Tag tag;
             std::string name;
             SurfaceId surfaceId;
             std::shared_ptr<RawProps> rawProps;
-            instanceHandle::Shared instanceHandle;
+            InstanceHandle::Shared instanceHandle;
           };
 
           std::vector<jsi::Object> nodes;

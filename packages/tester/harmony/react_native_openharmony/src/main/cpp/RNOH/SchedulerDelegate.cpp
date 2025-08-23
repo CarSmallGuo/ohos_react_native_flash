@@ -81,7 +81,7 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
       shadowNode.getTag(),
       shadowNode.getComponentHandle(),
       shadowNode.getComponentName(),
-  });
+      shadowNode.getProps()});
 }
 
 void SchedulerDelegate::schedulerDidDispatchCommand(
@@ -146,7 +146,7 @@ void SchedulerDelegate::performTransaction(
           logTransactionTelemetryMarkers(transaction);
           return;
         }
-        auto mutationVecs = transaction.getMutations();
+        auto allMutations = transaction.getMutations();
         facebook::react::ShadowViewMutationList sliceableMutations;
         facebook::react::ShadowViewMutationList otherMutations;
         // The reason for using 70 here is that the average time for each

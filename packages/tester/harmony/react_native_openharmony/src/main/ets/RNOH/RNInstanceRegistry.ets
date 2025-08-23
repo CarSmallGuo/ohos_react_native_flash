@@ -49,6 +49,7 @@ export class RNInstanceRegistry {
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private launchUri?: string
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
+  private cacheDir: string
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,

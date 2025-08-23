@@ -43,10 +43,9 @@ void ImageComponentInstance::setSources(
     return;
   }
 
-  auto newSource = m_deps->imageSourceResolver->resolveImageSource(
+  auto imageSource = m_deps->imageSourceResolver->resolveImageSource(
       *this, m_layoutMetrics, sources);
 
-  auto imageSource = newSource.uri;
   if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
