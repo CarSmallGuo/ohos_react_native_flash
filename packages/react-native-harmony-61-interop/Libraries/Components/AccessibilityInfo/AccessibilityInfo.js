@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import OriginalAccessibilityInfo from "@react-native-oh/react-native-harmony/Libraries/Components/AccessibilityInfo/AccessibilityInfo";
+import OriginalAccessibilityInfo from '@react-native-oh/react-native-harmony/Libraries/Components/AccessibilityInfo/AccessibilityInfo';
 
 const AccessibilityInfoWrapper = {
   ...OriginalAccessibilityInfo,

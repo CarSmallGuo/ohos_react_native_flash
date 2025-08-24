@@ -12,7 +12,7 @@
 
 const {
   polyfillGlobal,
-} = require("@react-native-oh/react-native-harmony/Libraries/Utilities/PolyfillFunctions");
+} = require('@react-native-oh/react-native-harmony/Libraries/Utilities/PolyfillFunctions');
 
 /**
  * Set up Promise. The native Promise implementation throws the following error:
@@ -39,5 +39,5 @@ const {
 //     );
 //   }
 // } else {
-polyfillGlobal("Promise", () => require("../Promise"));
+polyfillGlobal('Promise', () => require('../Promise'));
 // }
