@@ -16,7 +16,7 @@ const Item = (props) => {
 
 const createItemRow = (msg, index) => <Item key={index} msg={msg} />;
 
-const MyScrollViewComponent = () => {
+const SimpleScrollViewComponent = () => {
   let _scrollView;
 
   const ITEMS = [...Array(12)].map((_, i) => `Item ${i}`);
@@ -67,15 +67,15 @@ const styles = StyleSheet.create({
   },
 });
 
-exports.displayName = 'ScrollViewExample61';
-exports.title = '<ScrollView61>';
-exports.description = "A simple example of a ScrollView component with buttons to scroll to the top and bottom.";
+exports.displayName = 'ScrollViewScrollWithoutAnimationToExample';
+exports.title = '<ScrollViewScrollWithoutAnimationToExample>';
+exports.description = "A simple example of a ScrollView component with buttons to scroll to the top with scrollWithoutAnimationTo";
 exports.examples = [
   {
-    title: 'Default ScrollView Example',
+    title: 'SccrollView with scrollWithoutAnimationTo',
     description: 'This example demonstrates a simple scrollable view with buttons to scroll to the top and bottom of the content.',
     render: function() {
-      return <MyScrollViewComponent />;
+      return <SimpleScrollViewComponent />;
     },
   },
 ];
