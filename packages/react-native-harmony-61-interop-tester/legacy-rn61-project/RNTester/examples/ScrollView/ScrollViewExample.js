@@ -20,7 +20,7 @@ const {
   View,
 } = require('react-native');
 
-// ScrollView = require('@react-native-oh/react-native-harmony/Libraries/Components/ScrollView/ScrollView');
+import type {ViewStyleProp} from 'react-native/Libraries/StyleSheet/StyleSheet';
 
 exports.displayName = 'ScrollViewExample';
 exports.title = '<ScrollView>';
@@ -42,7 +42,6 @@ exports.examples = [
             }}
             automaticallyAdjustContentInsets={false}
             onScroll={() => {
-              // console.log(ScrollView);
               console.log('onScroll!');
             }}
             scrollEventThrottle={200}
@@ -52,7 +51,6 @@ exports.examples = [
           <Button
             label="Scroll to top"
             onPress={() => {
-              // console.log(_scrollView);
               _scrollView.scrollTo({y: 0});
             }}
           />
