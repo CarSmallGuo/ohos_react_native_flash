@@ -1,6 +1,6 @@
 import {TestSuite} from '@rnoh/testerino';
 import React, {useState, useEffect} from 'react';
-import {Text, StyleSheet, Dimensions} from 'react-native';
+import {Text, StyleSheet, Dimensions, View} from 'react-native';
 import {TestCase} from '../components';
 
 export function DimensionsTest() {
@@ -57,9 +57,37 @@ export function DimensionsTest() {
           Screen dimensions: {JSON.stringify(screenDimensions)}
         </Text>
       </TestCase.Example>
+      <TestCase.Example itShould="prevent continuous triggering of Dimensions.change/onLayout during window drag.">
+        <WindowSizeChangeExample />
+      </TestCase.Example>
     </TestSuite>
   );
 }
+
+const WindowSizeChangeExample = () => {
+  const [time, setTime] = useState(0);
+  const [layout, setLayout] = useState(0);
+
+  useEffect(() => {
+    const subscription = Dimensions.addEventListener('change', () => {
+      setTime(prev => prev + 1);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+  return (
+    <View
+      style={{width: '100%', height: 36}}
+      onLayout={() => {
+        setLayout(prev => prev + 1);
+      }}>
+      <Text>DimensionsChange: {time}</Text>
+      <Text>onLayout: {layout}</Text>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
   text: {
     fontSize: 14,
