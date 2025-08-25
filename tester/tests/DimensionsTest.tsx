@@ -7,7 +7,7 @@
 
 import {TestSuite} from '@rnoh/testerino';
 import React, {useState, useEffect} from 'react';
-import {Text, StyleSheet, Dimensions} from 'react-native';
+import {Text, StyleSheet, Dimensions, View} from 'react-native';
 import {TestCase} from '../components';
 
 export function DimensionsTest() {
@@ -64,9 +64,37 @@ export function DimensionsTest() {
           Screen dimensions: {JSON.stringify(screenDimensions)}
         </Text>
       </TestCase.Example>
+      <TestCase.Example itShould="在拖动窗口过程中，窗口尺寸和onLayout不应不断地更新">
+        <WindowSizeChangeExample />
+      </TestCase.Example>
     </TestSuite>
   );
 }
+
+const WindowSizeChangeExample = () => {
+  const [time, setTime] = useState(0);
+  const [layout, setLayout] = useState(0);
+
+  useEffect(() => {
+    const subscription = Dimensions.addEventListener('change', () => {
+      setTime(prev => prev + 1);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+  return (
+    <View
+      style={{width: '100%', height: 36, backgroundColor: 'lightyellow', alignItems: 'flex-end'}}
+      onLayout={() => {
+        setLayout(prev => prev + 1);
+      }}>
+      <Text>DimensionsChange: {time}</Text>
+      <Text>onLayout: {layout}</Text>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
   text: {
     fontSize: 14,
