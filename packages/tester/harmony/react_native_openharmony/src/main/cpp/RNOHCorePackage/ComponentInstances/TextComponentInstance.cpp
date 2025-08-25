@@ -155,53 +155,81 @@ void TextComponentInstance::onFinalizeUpdates() {
     m_textNode.setAccessibilityMode(
         ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
   }
+
+  auto const& stateData = m_state->getData();
+  m_isTextContentDirty = m_isTextContentDirty ||
+      (stateData.paragraphAttributes.adjustsFontSizeToFit &&
+       m_contentHeightChanged);
+  m_contentHeightChanged = false;
+
+  if (m_isTextContentDirty) {
+    auto const& fragments = stateData.attributedString.getFragments();
+    if (fragments.empty()) {
+      m_textNode.resetTextContentWithStyledString();
+      this->disposeTextStorage();
+      return;
+    }
+    auto const& paragraphLayoutManager = stateData.layoutManager.lock();
+
+    auto textMeasurer = static_cast<TextMeasurer*>(
+        paragraphLayoutManager->getNativeTextLayoutManager());
+    RNOH_ASSERT(textMeasurer);
+
+    this->disposeTextStorage();
+
+    facebook::react::Size measurementSize{
+        m_layoutMetrics.getContentFrame().size};
+    facebook::react::TextLayoutContext layoutContext{
+        m_layoutMetrics.pointScaleFactor};
+    facebook::react::LayoutConstraints layoutConstraints{
+        measurementSize, measurementSize};
+    m_textStorage = textMeasurer->getTextStorage(TextMeasurer::CacheKey::create(
+        stateData.attributedString,
+        stateData.paragraphAttributes,
+        layoutContext,
+        layoutConstraints,
+        measurementSize));
+    if (m_textStorage == nullptr) {
+      m_textStorage = TextStorage::create(
+          stateData.attributedString,
+          stateData.paragraphAttributes,
+          layoutContext,
+          layoutConstraints,
+          *textMeasurer->m_fontRegistry);
+      textMeasurer->setTextStorage(
+          stateData.attributedString,
+          stateData.paragraphAttributes,
+          layoutContext,
+          layoutConstraints,
+          m_textStorage);
+    }
+
+    RNOH_ASSERT(m_textStorage);
+    m_textNode.setTextContentWithStyledString(
+        m_textStorage->styledString.get());
+    m_textContent = stateData.attributedString.getString();
+    m_textNode.setTextContent(m_textContent);
+
+    this->setTextAttributes(fragments[0].textAttributes);
+    m_isTextContentDirty = false;
+  }
 }
 
 void TextComponentInstance::onStateChanged(
     SharedConcreteState const& textState) {
   CppComponentInstance::onStateChanged(textState);
   m_touchTargetChildrenNeedUpdate = true;
-  auto const& stateData = textState->getData();
-  auto const& fragments = stateData.attributedString.getFragments();
-  if (fragments.empty()) {
-    m_textNode.resetTextContentWithStyledString();
-    this->disposeTextStorage();
-    return;
-  }
-  auto const& paragraphLayoutManager = stateData.layoutManager.lock();
+  m_isTextContentDirty = true;
+}
 
-  auto textMeasurer = static_cast<TextMeasurer*>(
-      paragraphLayoutManager->getNativeTextLayoutManager());
-  RNOH_ASSERT(textMeasurer);
-
-  this->disposeTextStorage();
-
-  m_textStorage = textMeasurer->getTextStorage(
-      {stateData.attributedString,
-       stateData.paragraphAttributes,
-       {m_layoutMetrics.pointScaleFactor},
-       static_cast<int>(ceil(
-           m_layoutMetrics.getContentFrame().size.width *
-           m_layoutMetrics.pointScaleFactor))});
-  if (m_textStorage == nullptr) {
-    m_textStorage = textMeasurer->createTextStorage(
-        stateData.attributedString,
-        stateData.paragraphAttributes,
-        {m_layoutMetrics.pointScaleFactor},
-        {m_layoutMetrics.getContentFrame().size,
-         m_layoutMetrics.getContentFrame().size});
-  }
-
-  RNOH_ASSERT(m_textStorage);
-  m_textNode.setTextContentWithStyledString(m_textStorage->styledString.get());
-  std::stringstream ss;
-  for (auto const& fragment : fragments) {
-    ss << fragment.string;
-  }
-  m_textContent = ss.str();
-  m_textNode.setTextContent(m_textContent);
-
-  this->setTextAttributes(fragments[0].textAttributes);
+void TextComponentInstance::onLayoutChanged(
+    facebook::react::LayoutMetrics const& layoutMetrics) {
+  CppComponentInstance::onLayoutChanged(layoutMetrics);
+  facebook::react::Size m_contentSize{m_layoutMetrics.getContentFrame().size};
+  facebook::react::Size contentSize{layoutMetrics.getContentFrame().size};
+  m_contentHeightChanged = m_contentSize.height != contentSize.height;
+  m_isTextContentDirty =
+      m_isTextContentDirty || m_contentSize.width != contentSize.width;
 }
 
 void TextComponentInstance::setTextAttributes(

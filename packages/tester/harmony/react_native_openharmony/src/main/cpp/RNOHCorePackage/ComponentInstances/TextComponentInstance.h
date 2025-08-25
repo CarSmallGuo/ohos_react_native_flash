@@ -8,9 +8,9 @@
 #pragma once
 
 #include <react/renderer/components/text/ParagraphShadowNode.h>
-#include <optional>
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/TextMeasurer.h"
+#include "RNOH/TextStorage.h"
 #include "RNOH/arkui/TextNode.h"
 
 namespace rnoh {
@@ -23,7 +23,9 @@ class TextComponentInstance
   TextNode m_textNode{};
   FragmentTouchTargetByTag m_fragmentTouchTargetByTag{};
   bool m_touchTargetChildrenNeedUpdate = false;
-  TextMeasurer::TextStorage::Shared m_textStorage = nullptr;
+  bool m_contentHeightChanged = true;
+  bool m_isTextContentDirty = true;
+  TextStorage::Shared m_textStorage = nullptr;
   std::string m_textContent = "";
 
  public:
@@ -40,6 +42,8 @@ class TextComponentInstance
       ComponentInstance::Shared const& childComponentInstance) override;
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& textState) override;
+  void onLayoutChanged(
+      facebook::react::LayoutMetrics const& layoutMetrics) override;
   const std::string& getAccessibilityLabel() const override;
   void onFinalizeUpdates() override;
 

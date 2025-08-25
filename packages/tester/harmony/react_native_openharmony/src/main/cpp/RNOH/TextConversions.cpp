@@ -5,7 +5,9 @@
 // interface cannot be found, please include "napi/native_api.h".
 
 #include "TextConversions.h"
-#include <yoga/Yoga.h>
+
+#include "react/renderer/components/text/RawTextShadowNode.h"
+#include "react/renderer/components/text/TextShadowNode.h"
 #include "react/renderer/components/view/conversions.h"
 
 using namespace rnoh;
@@ -287,6 +289,7 @@ ArkUI_WordBreak TextConversions::getArkUIWordBreakStrategy(
     case facebook::react::TextBreakStrategy::Simple:
       return ArkUI_WordBreak::ARKUI_WORD_BREAK_BREAK_ALL;
     case facebook::react::TextBreakStrategy::HighQuality:
+      return ArkUI_WordBreak::ARKUI_WORD_BREAK_NORMAL;
     case facebook::react::TextBreakStrategy::Balanced:
       return ArkUI_WordBreak::ARKUI_WORD_BREAK_BREAK_WORD;
   }
@@ -313,4 +316,35 @@ TextConversions::getArkUITextDataDetectorTypes(
   } else {
     return std::nullopt;
   }
+}
+
+void TextConversions::getAttributedStringFragments(
+    const facebook::react::ShadowNode& shadowNode,
+    const facebook::react::TextAttributes& baseTextAttributes,
+    const facebook::react::ShadowNode& parentShadowNode,
+    Fragments& outFragments) {
+  if (auto rawTextShadowNode =
+          dynamic_cast<const facebook::react::RawTextShadowNode*>(
+              &shadowNode)) {
+    outFragments.emplace_back(Fragment{
+        .string = rawTextShadowNode->getConcreteProps().text,
+        .textAttributes = baseTextAttributes,
+        .parentTag = parentShadowNode.getTag()});
+    return;
+  }
+
+  if (auto textShadowNode =
+          dynamic_cast<const facebook::react::TextShadowNode*>(&shadowNode)) {
+    auto localTextAttributes = baseTextAttributes;
+    localTextAttributes.apply(
+        textShadowNode->getConcreteProps().textAttributes);
+    for (const auto& childNode : textShadowNode->getChildren()) {
+      getAttributedStringFragments(
+          *childNode, localTextAttributes, *textShadowNode, outFragments);
+    }
+    return;
+  }
+
+  // Any *other* kind of ShadowNode
+  throw PreMeasureTerminated();
 }

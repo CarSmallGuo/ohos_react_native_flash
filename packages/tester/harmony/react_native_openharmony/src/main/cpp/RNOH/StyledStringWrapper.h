@@ -6,16 +6,16 @@
  */
 
 #pragma once
-#include <arkui/native_type.h>
+
 #include <arkui/styled_string.h>
-#include <native_drawing/drawing_brush.h>
-#include <native_drawing/drawing_font_collection.h>
-#include <native_drawing/drawing_text_typography.h>
+#include <react/renderer/attributedstring/AttributedString.h>
+#include <react/renderer/attributedstring/ParagraphAttributes.h>
+#include <react/renderer/attributedstring/primitives.h>
+#include <react/renderer/core/Sealable.h>
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
-#include <memory>
 #include "FontRegistry.h"
-#include "react/renderer/attributedstring/primitives.h"
+
 namespace rnoh {
 
 using SharedStyledString = std::shared_ptr<ArkUI_StyledString>;
@@ -23,55 +23,67 @@ using SharedStyledString = std::shared_ptr<ArkUI_StyledString>;
 using UniqueTextStyle = std::
     unique_ptr<OH_Drawing_TextStyle, decltype(&OH_Drawing_DestroyTextStyle)>;
 
+double getOHDrawingFontSize(
+    const facebook::react::TextAttributes& textAttributes,
+    float pointScaleFactor);
+
 /**
  * @internal
  */
-class StyledStringWrapper final {
+class StyledStringWrapper final : public facebook::react::Sealable {
  public:
+  static StyledStringWrapper createStyledString(
+      facebook::react::AttributedString const& attributedString,
+      facebook::react::ParagraphAttributes const& paragraphAttributes,
+      facebook::react::TextLayoutContext const& layoutContext,
+      FontRegistry const& fontRegistry);
   StyledStringWrapper(
       OH_Drawing_TypographyStyle* typographyStyle,
       SharedFontCollection fontCollection,
       const std::string& themeFontFamily,
-      float scale,
-      float fontMultiplier)
+      float scale)
       : m_styledString(
             OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()),
             OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
-        m_fontMultiplier(fontMultiplier),
         m_fontCollection(std::move(fontCollection)),
         m_themeFontFamilyName(themeFontFamily) {}
 
   ArkUI_StyledString* get() const {
+    seal();
     return m_styledString.get();
   }
 
   void addFragment(
       const facebook::react::AttributedString::Fragment& fragment) {
+    m_threadGuard.assertThread();
+    ensureUnsealed();
     if (!fragment.isAttachment()) {
-      addTextFragment(fragment);
+      addText(fragment.string, fragment.textAttributes);
     } else {
-      addAttachment(fragment);
+      addAttachment(fragment.parentShadowView.layoutMetrics.frame.size);
     }
   }
 
+  void addText(
+      const std::string& text,
+      const facebook::react::TextAttributes& textAttributes);
+
+  void addAttachment(const facebook::react::Size& size);
+
  private:
   using FontVariant = facebook::react::FontVariant;
-
-  void addTextFragment(
-      const facebook::react::AttributedString::Fragment& fragment);
-
-  void addAttachment(
-      const facebook::react::AttributedString::Fragment& fragment);
 
   SharedStyledString m_styledString;
   size_t m_attachmentCount = 0;
   std::vector<size_t> m_fragmentLengths{};
   SharedFontCollection m_fontCollection;
   float m_scale;
-  float m_fontMultiplier;
   std::string m_themeFontFamilyName;
+  ThreadGuard m_threadGuard;
 
-  friend class TextMeasurer;
+  friend class TextStorage;
+  friend class TextStorageBuilder;
+  friend class TextStorageProvider;
 };
 } // namespace rnoh

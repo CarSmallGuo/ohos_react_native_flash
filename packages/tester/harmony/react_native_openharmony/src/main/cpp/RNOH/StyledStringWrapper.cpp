@@ -6,13 +6,53 @@
  */
 
 #include "StyledStringWrapper.h"
+#include <native_drawing/drawing_brush.h>
 #include <native_drawing/drawing_point.h>
-#include <native_drawing/drawing_text_typography.h>
 #include <native_drawing/drawing_types.h>
+#include "TextConversions.h"
+#include "TypographyStyleWrapper.h"
 #include "react/renderer/graphics/Color.h"
 #include "react/renderer/graphics/Size.h"
 
 namespace rnoh {
+
+facebook::react::Float normalizeFontSize(facebook::react::Float fontSize) {
+  if (fontSize > 0) {
+    return fontSize;
+  }
+  // set fontSize to default for negative values(same as iOS)
+  return DEFAULT_FONT_SIZE;
+}
+
+double getOHDrawingFontSize(
+    const facebook::react::TextAttributes& textAttributes,
+    float pointScaleFactor) {
+  if (textAttributes.allowFontScaling.has_value() &&
+      !textAttributes.allowFontScaling.value()) {
+    return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor;
+  }
+  if (!isnan(textAttributes.maxFontSizeMultiplier) &&
+      textAttributes.maxFontSizeMultiplier >= 1) {
+    return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
+        std::min(
+               textAttributes.fontSizeMultiplier,
+               textAttributes.maxFontSizeMultiplier);
+  }
+  return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
+      textAttributes.fontSizeMultiplier;
+}
+
+bool getOHDrawingHalfLeading(
+    const facebook::react::TextAttributes& textAttributes) {
+  return textAttributes.lineHeight > normalizeFontSize(textAttributes.fontSize);
+}
+
+double getOHDrawingFontHeight(
+    const facebook::react::TextAttributes& textAttributes) {
+  // fontSize * fontHeight = lineHeight, no direct ndk for setting
+  // lineHeight so do it in this weird way
+  return textAttributes.lineHeight / normalizeFontSize(textAttributes.fontSize);
+}
 
 OH_Drawing_FontWeight mapValueToFontWeight(int value) {
   switch (value) {
@@ -113,51 +153,68 @@ void textCaseTransform(
       break;
   }
 }
-void StyledStringWrapper::addTextFragment(
-    const facebook::react::AttributedString::Fragment& fragment) {
+
+StyledStringWrapper StyledStringWrapper::createStyledString(
+    facebook::react::AttributedString const& attributedString,
+    facebook::react::ParagraphAttributes const& paragraphAttributes,
+    facebook::react::TextLayoutContext const& layoutContext,
+    FontRegistry const& fontRegistry) {
+  TypographyStyleWrapper typographyStyle(paragraphAttributes);
+
+  if (!attributedString.getFragments().empty()) {
+    typographyStyle.apply(attributedString.getFragments()[0].textAttributes);
+  }
+
+  StyledStringWrapper styledStringWrapper(
+      typographyStyle.get(),
+      fontRegistry.getFontCollection(),
+      fontRegistry.getThemeFontFamily(),
+      layoutContext.pointScaleFactor);
+  for (auto const& fragment : attributedString.getFragments()) {
+    styledStringWrapper.addFragment(fragment);
+  }
+  return styledStringWrapper;
+}
+
+void StyledStringWrapper::addText(
+    const std::string& text,
+    const facebook::react::TextAttributes& textAttributes) {
+  m_threadGuard.assertThread();
+  ensureUnsealed();
   UniqueTextStyle textStyle(
       OH_Drawing_CreateTextStyle(), OH_Drawing_DestroyTextStyle);
 
-  auto fontSize = fragment.textAttributes.fontSize;
-  if (fontSize <= 0) {
-    // set fontSize to default for negative values(same as iOS)
-    fontSize = 14;
-  }
-
   OH_Drawing_SetTextStyleFontSize(
-      textStyle.get(), fontSize * m_scale * m_fontMultiplier);
+      textStyle.get(), getOHDrawingFontSize(textAttributes, m_scale));
 
   // halfLeading
-  if (!isnan(fragment.textAttributes.lineHeight)) {
+  if (!isnan(textAttributes.lineHeight)) {
     OH_Drawing_SetTextStyleHalfLeading(
-        textStyle.get(), fragment.textAttributes.lineHeight > fontSize);
+        textStyle.get(), getOHDrawingHalfLeading(textAttributes));
   }
 
   // fontStyle
-  if (fragment.textAttributes.fontStyle.has_value()) {
+  if (textAttributes.fontStyle.has_value()) {
     OH_Drawing_SetTextStyleFontStyle(
-        textStyle.get(), (int)fragment.textAttributes.fontStyle.value());
+        textStyle.get(), (int)textAttributes.fontStyle.value());
   }
 
   // fontColor
-  if (fragment.textAttributes.foregroundColor) {
+  if (textAttributes.foregroundColor) {
     OH_Drawing_SetTextStyleColor(
-        textStyle.get(), (uint32_t)(*fragment.textAttributes.foregroundColor));
+        textStyle.get(), (uint32_t)(*textAttributes.foregroundColor));
   }
 
   // textDecoration
   int32_t textDecorationType = TEXT_DECORATION_NONE;
   uint32_t textDecorationColor = 0xFF000000;
   int32_t textDecorationStyle = TEXT_DECORATION_STYLE_SOLID;
-  if (fragment.textAttributes.textDecorationLineType.has_value()) {
-    textDecorationType =
-        (int32_t)fragment.textAttributes.textDecorationLineType.value();
-    if (fragment.textAttributes.textDecorationColor) {
-      textDecorationColor =
-          (uint32_t)(*fragment.textAttributes.textDecorationColor);
-    } else if (fragment.textAttributes.foregroundColor) {
-      textDecorationColor =
-          (uint32_t)(*fragment.textAttributes.foregroundColor);
+  if (textAttributes.textDecorationLineType.has_value()) {
+    textDecorationType = (int32_t)textAttributes.textDecorationLineType.value();
+    if (textAttributes.textDecorationColor) {
+      textDecorationColor = (uint32_t)(*textAttributes.textDecorationColor);
+    } else if (textAttributes.foregroundColor) {
+      textDecorationColor = (uint32_t)(*textAttributes.foregroundColor);
     }
     if (textDecorationType ==
             (int32_t)facebook::react::TextDecorationLineType::Strikethrough ||
@@ -167,9 +224,8 @@ void StyledStringWrapper::addTextFragment(
       textDecorationType = TEXT_DECORATION_LINE_THROUGH;
     }
   }
-  if (fragment.textAttributes.textDecorationStyle.has_value()) {
-    textDecorationStyle =
-        (int32_t)fragment.textAttributes.textDecorationStyle.value();
+  if (textAttributes.textDecorationStyle.has_value()) {
+    textDecorationStyle = (int32_t)textAttributes.textDecorationStyle.value();
   }
   OH_Drawing_SetTextStyleDecoration(textStyle.get(), textDecorationType);
   OH_Drawing_SetTextStyleDecorationColor(textStyle.get(), textDecorationColor);
@@ -178,27 +234,26 @@ void StyledStringWrapper::addTextFragment(
   // backgroundColor
   std::unique_ptr<OH_Drawing_Brush, decltype(&OH_Drawing_BrushDestroy)> brush(
       OH_Drawing_BrushCreate(), OH_Drawing_BrushDestroy);
-  if (fragment.textAttributes.isHighlighted.has_value() &&
-      fragment.textAttributes.isHighlighted.value()) {
+  if (textAttributes.isHighlighted.has_value() &&
+      textAttributes.isHighlighted.value()) {
     OH_Drawing_BrushSetColor(brush.get(), (uint32_t)0xFF80808080);
     OH_Drawing_SetTextStyleBackgroundBrush(textStyle.get(), brush.get());
-  } else if (fragment.textAttributes.backgroundColor) {
+  } else if (textAttributes.backgroundColor) {
     OH_Drawing_BrushSetColor(
-        brush.get(), (uint32_t)(*fragment.textAttributes.backgroundColor));
+        brush.get(), (uint32_t)(*textAttributes.backgroundColor));
     OH_Drawing_SetTextStyleBackgroundBrush(textStyle.get(), brush.get());
   }
 
   // shadow
-  if (facebook::react::isColorMeaningful(
-          fragment.textAttributes.textShadowColor)) {
+  if (facebook::react::isColorMeaningful(textAttributes.textShadowColor)) {
     std::unique_ptr<
         OH_Drawing_TextShadow,
         decltype(&OH_Drawing_DestroyTextShadow)>
         shadow(OH_Drawing_CreateTextShadow(), OH_Drawing_DestroyTextShadow);
-    auto color = *fragment.textAttributes.textShadowColor;
-    auto radius = fragment.textAttributes.textShadowRadius;
-    auto offset = fragment.textAttributes.textShadowOffset.value_or(
-        facebook::react::Size{0., 0.});
+    auto color = *textAttributes.textShadowColor;
+    auto radius = textAttributes.textShadowRadius;
+    auto offset =
+        textAttributes.textShadowOffset.value_or(facebook::react::Size{0., 0.});
     std::unique_ptr<OH_Drawing_Point, decltype(&OH_Drawing_PointDestroy)>
         offsetPoint(
             OH_Drawing_PointCreate(
@@ -210,21 +265,18 @@ void StyledStringWrapper::addTextFragment(
   }
 
   // new NDK for setting letterSpacing
-  if (!isnan(fragment.textAttributes.letterSpacing)) {
+  if (!isnan(textAttributes.letterSpacing)) {
     OH_Drawing_SetTextStyleLetterSpacing(
-        textStyle.get(), m_scale * fragment.textAttributes.letterSpacing);
+        textStyle.get(), m_scale * textAttributes.letterSpacing);
   }
-  if (!isnan(fragment.textAttributes.lineHeight) &&
-      fragment.textAttributes.lineHeight > 0) {
-    // fontSize * fontHeight = lineHeight, no direct ndk for setting
-    // lineHeight so do it in this weird way
-    double fontHeight = fragment.textAttributes.lineHeight / fontSize;
-    OH_Drawing_SetTextStyleFontHeight(textStyle.get(), fontHeight);
+  if (!isnan(textAttributes.lineHeight) && textAttributes.lineHeight > 0) {
+    OH_Drawing_SetTextStyleFontHeight(
+        textStyle.get(), getOHDrawingFontHeight(textAttributes));
   }
-  if (fragment.textAttributes.fontWeight.has_value()) {
+  if (textAttributes.fontWeight.has_value()) {
     OH_Drawing_SetTextStyleFontWeight(
         textStyle.get(),
-        mapValueToFontWeight(int(fragment.textAttributes.fontWeight.value())));
+        mapValueToFontWeight(int(textAttributes.fontWeight.value())));
   }
 
   // fontFamily
@@ -232,16 +284,16 @@ void StyledStringWrapper::addTextFragment(
   if (!m_themeFontFamilyName.empty()) {
     fontFamilies.emplace_back(m_themeFontFamilyName.c_str());
   }
-  if (!fragment.textAttributes.fontFamily.empty()) {
-    fontFamilies.emplace_back(fragment.textAttributes.fontFamily.c_str());
+  if (!textAttributes.fontFamily.empty()) {
+    fontFamilies.emplace_back(textAttributes.fontFamily.c_str());
   }
-  if (fontFamilies.size() > 0) {
+  if (!fontFamilies.empty()) {
     OH_Drawing_SetTextStyleFontFamilies(
         textStyle.get(), fontFamilies.size(), fontFamilies.data());
   }
 
-  if (fragment.textAttributes.fontVariant.has_value()) {
-    auto fontVariant = int(fragment.textAttributes.fontVariant.value());
+  if (textAttributes.fontVariant.has_value()) {
+    auto fontVariant = int(textAttributes.fontVariant.value());
 
     OH_Drawing_TextStyleAddFontFeature(
         textStyle.get(),
@@ -267,23 +319,23 @@ void StyledStringWrapper::addTextFragment(
             (fontVariant & (int)FontVariant::ProportionalNums) != 0));
   }
 
-  auto fragmentContent = fragment.string;
-  if (fragment.textAttributes.textTransform.has_value()) {
-    textCaseTransform(
-        fragmentContent, fragment.textAttributes.textTransform.value());
+  auto fragmentContent = text;
+  if (textAttributes.textTransform.has_value()) {
+    textCaseTransform(fragmentContent, textAttributes.textTransform.value());
   }
 
   // push text and corresponding textStyle to handler
   OH_ArkUI_StyledString_PushTextStyle(m_styledString.get(), textStyle.get());
   OH_ArkUI_StyledString_AddText(m_styledString.get(), fragmentContent.c_str());
-  m_fragmentLengths.emplace_back(utf8Length(fragment.string));
+  m_fragmentLengths.emplace_back(utf8Length(text));
 }
-void StyledStringWrapper::addAttachment(
-    const facebook::react::AttributedString::Fragment& fragment) {
+void StyledStringWrapper::addAttachment(const facebook::react::Size& size) {
+  m_threadGuard.assertThread();
+  ensureUnsealed();
   // using placeholder span for inline views
   OH_Drawing_PlaceholderSpan inlineView = {
-      fragment.parentShadowView.layoutMetrics.frame.size.width * m_scale,
-      fragment.parentShadowView.layoutMetrics.frame.size.height * m_scale,
+      size.width * m_scale,
+      size.height * m_scale,
       // align to the line's baseline
       ALIGNMENT_ABOVE_BASELINE,
       TEXT_BASELINE_ALPHABETIC,
