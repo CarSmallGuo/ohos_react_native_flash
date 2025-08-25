@@ -139,8 +139,8 @@ jsi::Value startAnimatingNode(
       tag,
       config,
       self->wrapEndCallbackWithJSInvoker(
-          [&rt,
-           endCallbackWrapped = std::move(endCallbackWrapped)](bool finished) {
+          [&rt, endCallbackWrapped = std::move(endCallbackWrapped)](
+              bool finished, double value) {
             auto endCallback = endCallbackWrapped.lock();
             if (endCallback == nullptr) {
               return;
@@ -431,22 +431,6 @@ void NativeAnimatedTurboModule::startAnimatingNode(
   m_operations.flushOperations(m_animatedNodesManager);
 }
 
-void NativeAnimatedTurboModule::startAnimatingNode(
-    react::Tag animationId,
-    react::Tag nodeTag,
-    folly::dynamic const& config,
-    EndCallback&& endCallback) {
-  auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback = std::move(endCallback)](
-                              bool finished, double value) mutable {
-    // callbacks passed from JS need to be called through the jsInvoker
-    // to ensure proper handling by React
-    jsInvoker->invokeAsync([finished,
-                            endCallback = std::move(endCallback),
-                            value] { endCallback(finished, value); });
-  };
-}
-
 void NativeAnimatedTurboModule::getValue(
     jsi::Runtime& rt,
     react::Tag tag,
@@ -522,11 +506,12 @@ NativeAnimatedTurboModule::createCallbackWrapper(
 NativeAnimatedTurboModule::EndCallback
 NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     EndCallback&& endCallback) {
-  return [jsInvoker = this->jsInvoker_,
-          endCallback = std::move(endCallback)](bool finished) mutable {
-    jsInvoker->invokeAsync([finished, endCallback = std::move(endCallback)] {
-      endCallback(finished);
-    });
+  return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
+             bool finished, double value) mutable {
+    jsInvoker->invokeAsync(
+        [finished, value, endCallback = std::move(endCallback)] {
+          endCallback(finished, value);
+        });
   };
 }
 
