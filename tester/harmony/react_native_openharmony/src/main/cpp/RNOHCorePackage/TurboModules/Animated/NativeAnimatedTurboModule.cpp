@@ -119,9 +119,9 @@ jsi::Value startAnimatingNode(
   auto animationId = args[0].getNumber();
   auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
-  // If the endCallback argument is omitted, Animated runs in single-operation mode,
-  // relying on RCTDeviceEventEmitter for event handling. However, this mode is not
-  // supported on Harmony.
+  // If the endCallback argument is omitted, Animated runs in single-operation
+  // mode, relying on RCTDeviceEventEmitter for event handling. However, this
+  // mode is not supported on Harmony.
   if (count < 4) {
     self->startAnimatingNode(
         animationId,
@@ -132,15 +132,8 @@ jsi::Value startAnimatingNode(
         });
     return facebook::jsi::Value::undefined();
   }
-  auto callback = std::make_shared<jsi::Function>(
-      std::move(args[3].getObject(rt).getFunction(rt)));
-  auto endCallback = [&rt, callback = std::move(callback)](
-                         bool finished, double value) {
-    auto result = jsi::Object(rt);
-    result.setProperty(rt, "finished", jsi::Value(finished));
-    result.setProperty(rt, "value", value);
-    callback->call(rt, {std::move(result)});
-  };
+  auto endCallbackWrapped = self->createCallbackWrapper(
+      std::move(args[3].getObject(rt).getFunction(rt)), rt);
   self->startAnimatingNode(
       animationId,
       tag,
@@ -154,6 +147,7 @@ jsi::Value startAnimatingNode(
             }
             auto result = jsi::Object(rt);
             result.setProperty(rt, "finished", jsi::Value(finished));
+            result.setProperty(rt, "value", value);
             endCallback->callback().call(rt, {std::move(result)});
             endCallback->allowRelease();
           }));
@@ -389,9 +383,8 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
        {1, rnoh::stopListeningToAnimatedNodeValue}}};
 
   if (auto rnInstance = m_ctx.instance.lock()) {
-      rnInstance->addMountingComponentsListener(*this);  
+    rnInstance->addMountingComponentsListener(*this);
   }
-
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
@@ -399,9 +392,9 @@ NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
-    
+
   if (auto rnInstance = m_ctx.instance.lock()) {
-      rnInstance->removeMountingComponentsListener(*this);
+    rnInstance->removeMountingComponentsListener(*this);
   }
 }
 
@@ -436,6 +429,22 @@ void NativeAnimatedTurboModule::startAnimatingNode(
 
   auto lock = acquireLock();
   m_operations.flushOperations(m_animatedNodesManager);
+}
+
+void NativeAnimatedTurboModule::startAnimatingNode(
+    react::Tag animationId,
+    react::Tag nodeTag,
+    folly::dynamic const& config,
+    EndCallback&& endCallback) {
+  auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
+                           endCallback = std::move(endCallback)](
+                              bool finished, double value) mutable {
+    // callbacks passed from JS need to be called through the jsInvoker
+    // to ensure proper handling by React
+    jsInvoker->invokeAsync([finished,
+                            endCallback = std::move(endCallback),
+                            value] { endCallback(finished, value); });
+  };
 }
 
 void NativeAnimatedTurboModule::getValue(
@@ -518,21 +527,6 @@ NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     jsInvoker->invokeAsync([finished, endCallback = std::move(endCallback)] {
       endCallback(finished);
     });
-    };
-}
-void NativeAnimatedTurboModule::startAnimatingNode(
-    react::Tag animationId,
-    react::Tag nodeTag,
-    folly::dynamic const& config,
-    EndCallback&& endCallback) {
-  auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback = std::move(endCallback)](
-                              bool finished, double value) mutable {
-    // callbacks passed from JS need to be called through the jsInvoker
-    // to ensure proper handling by React
-    jsInvoker->invokeAsync([finished,
-                            endCallback = std::move(endCallback),
-                            value] { endCallback(finished, value); });
   };
 }
 
