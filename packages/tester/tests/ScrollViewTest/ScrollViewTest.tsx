@@ -29,7 +29,7 @@ export function ScrollViewTest() {
       <TestSuite name="scrolling">
         <TestCase.Automated
           skip={{android: true, harmony: !driver}}
-          tags={['dev', 'sequential']}
+          tags={['sequential']}
           itShould="scroll when padding is set"
           initialState={{
             scrollViewRef: createRef<ScrollView>(),
