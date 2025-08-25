@@ -157,7 +157,6 @@ module.exports = {
   },
   get ScrollView() {
     return require('./Libraries/Components/ScrollView/ScrollView').default;
-    // return require('@react-native-oh/react-native-harmony/Libraries/Components/ScrollView/ScrollView');
   },
   get StatusBar() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/StatusBar/StatusBar');

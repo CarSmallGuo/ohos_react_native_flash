@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
 
 exports.displayName = 'ScrollViewScrollWithoutAnimationToExample';
 exports.title = '<ScrollViewScrollWithoutAnimationToExample>';
-exports.description = "A simple example of a ScrollView component with buttons to scroll to the top with scrollWithoutAnimationTo";
+exports.description = 'A simple example of a ScrollView component with buttons to scroll to the top with scrollWithoutAnimationTo';
 exports.examples = [
   {
     title: 'SccrollView with scrollWithoutAnimationTo',
