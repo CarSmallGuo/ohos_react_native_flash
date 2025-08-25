@@ -16,6 +16,13 @@
 #include <memory>
 #include "react/renderer/attributedstring/primitives.h"
 
+#define UTF8_ONE_BYTE_HEADER_SHIFT 6
+#define UTF8_TWO_BYTE_HEADER_SHIFT 5
+#define UTF8_THREE_BYTE_HEADER_SHIFT 4
+#define UTF8_FOUR_BYTE_HEADER_SHIFT 3
+#define UTF8_FIVE_BYTE_HEADER_SHIFT 2
+#define UTF8_SIX_BYTE_HEADER_SHIFT 1
+
 namespace rnoh {
 
 using UniqueTypographyStyle = std::unique_ptr<
@@ -240,17 +247,17 @@ class ArkUITypographyBuilder final {
     int continuationBytes = 0;
     if (*currentByte < 0x80) {
       codePoint = *currentByte++;
-    } else if ((*currentByte >> 5) == 0x6) {
+    } else if ((*currentByte >> UTF8_TWO_BYTE_HEADER_SHIFT) == 0x6) {
       codePoint = *currentByte & 0x1F;
-      continuationBytes = 1;
+      continuationBytes = UTF8_SIX_BYTE_HEADER_SHIFT;
       ++currentByte;
-    } else if ((*currentByte >> 4) == 0xE) {
+    } else if ((*currentByte >> UTF8_THREE_BYTE_HEADER_SHIFT) == 0xE) {
       codePoint = *currentByte & 0x0F;
-      continuationBytes = 2;
+      continuationBytes = UTF8_FIVE_BYTE_HEADER_SHIFT;
       ++currentByte;
-    } else if ((*currentByte >> 3) == 0x1E) {
+    } else if ((*currentByte >> UTF8_FOUR_BYTE_HEADER_SHIFT) == 0x1E) {
       codePoint = *currentByte & 0x07;
-      continuationBytes = 3;
+      continuationBytes = UTF8_FOUR_BYTE_HEADER_SHIFT;
       ++currentByte;
     } else {
       ++currentByte;
@@ -259,12 +266,13 @@ class ArkUITypographyBuilder final {
 
     while (continuationBytes-- && currentByte < endOfBytes &&
            ((*currentByte & 0xC0) == 0x80))
-      codePoint = (codePoint << 6) | (*currentByte++ & 0x3F);
+      codePoint =
+          (codePoint << UTF8_ONE_BYTE_HEADER_SHIFT) | (*currentByte++ & 0x3F);
 
     if (codePoint < 0x10000) {
-      len += 1;
+      len += UTF8_SIX_BYTE_HEADER_SHIFT;
     } else {
-      len += 2;
+      len += UTF8_FIVE_BYTE_HEADER_SHIFT;
     }
   }
   return len;
