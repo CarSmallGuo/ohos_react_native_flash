@@ -74,11 +74,10 @@ size_t utf8Length(const std::string& str) {
     }
 
     while (continuationBytes-- && currentByte < endOfBytes &&
-           ((*currentByte & 0xC0) == 0x80))
-           {
+           ((*currentByte & 0xC0) == 0x80)) {
       codePoint =
           (codePoint << UTF8_ONE_BYTE_HEADER_SHIFT) | (*currentByte++ & 0x3F);
-           }
+    }
 
     if (codePoint < 0x10000) {
       len += UTF8_SIX_BYTE_HEADER_SHIFT;
