@@ -17,31 +17,27 @@ TextMeasurement ParagraphLayoutManager::measure(
     LayoutConstraints layoutConstraints) const {
   bool cacheLastTextMeasurement = CoreFeatures::cacheLastTextMeasurement;
   if (cacheLastTextMeasurement &&
-    // Value 0.5f is too small to judge, so 0.8f is a better number.
-      ((std::abs(layoutConstraints.maximumSize.width - availableWidth_) <= 0.8f) ||
-       (std::abs(layoutConstraints.maximumSize.width -
-           cachedTextMeasurement_.size.width) <= 0.8f))) {
+      (layoutConstraints.maximumSize.width == availableWidth_ ||
+       layoutConstraints.maximumSize.width ==
+           cachedTextMeasurement_.size.width)) {
     /* Yoga has requested measurement for this size before. Let's use cached
      * value. `TextLayoutManager` might not have cached this because it could be
      * using different width to generate cache key. This happens because Yoga
      * switches between available width and exact width but since we already
      * know exact width, it is wasteful to calculate it again.
      */
-    isCacheChanged = false;
-  } else {
-    isCacheChanged = true;
+    return cachedTextMeasurement_;
   }
   if (CoreFeatures::cacheNSTextStorage) {
     size_t newHash = folly::hash::hash_combine(
         0,
         textAttributedStringHashLayoutWise(attributedString),
         paragraphAttributes);
-    if (hash_ == 0 || newHash != hash_) {
+
+    if (!hostTextStorage_ || newHash != hash_) {
+      hostTextStorage_ = textLayoutManager_->getHostTextStorage(
+          attributedString, paragraphAttributes, layoutConstraints);
       hash_ = newHash;
-    } else {
-      if (isCacheChanged == false) {
-        return cachedTextMeasurement_;
-      }
     }
   }
 
@@ -75,12 +71,6 @@ LinesMeasurements ParagraphLayoutManager::measureLines(
 void ParagraphLayoutManager::setTextLayoutManager(
     std::shared_ptr<TextLayoutManager const> textLayoutManager) const {
   textLayoutManager_ = std::move(textLayoutManager);
-}
-
-void ParagraphLayoutManager::resetCache() const {
-  // Reset compare parameters
-  hash_ = 0;
-  availableWidth_ = 0.0f;
 }
 
 std::shared_ptr<TextLayoutManager const>

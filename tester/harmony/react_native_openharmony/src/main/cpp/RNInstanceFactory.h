@@ -109,8 +109,18 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       });
 
   auto contextContainer = std::make_shared<facebook::react::ContextContainer>();
-  auto textMeasurer = std::make_shared<TextMeasurer>(
-      env, measureTextFnRef, taskExecutor, featureFlagRegistry, id);
+    SharedNativeResourceManager nativeResourceManager(
+      OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
+      OH_ResourceManager_ReleaseNativeResourceManager);
+  auto fontRegistry = std::make_shared<FontRegistry>(nativeResourceManager);
+  for (auto& [fontFamilyName, fontPathRelativeToRawfileDir] :
+       fontPathByFontFamily) {
+    fontRegistry->registerFont(fontFamilyName, fontPathRelativeToRawfileDir);
+  }
+  auto textStorageProvider =
+      std::make_shared<TextStorageProvider>(fontRegistry);
+  auto textMeasurer =
+      std::make_shared<TextMeasurer>(fontRegistry, textStorageProvider);
   auto shadowViewRegistry = std::make_shared<ShadowViewRegistry>();
   contextContainer->insert("textLayoutManagerDelegate", textMeasurer);
   HarmonyReactMarker::logMarker(
@@ -258,13 +268,6 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         arkTsComponentNames,
         featureFlagRegistry,
         arkTSChannel);
-    SharedNativeResourceManager nativeResourceManager(
-      OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
-      OH_ResourceManager_ReleaseNativeResourceManager);
-    for (auto& [fontFamilyName, fontPathRelativeToRawfileDir] :
-       fontPathByFontFamily) {
-      textMeasurer->registerFont(nativeResourceManager, fontFamilyName, fontPathRelativeToRawfileDir);
-    }
     auto rnInstance = std::make_shared<RNInstanceCAPI>(
         id,
         contextContainer,
@@ -285,6 +288,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         componentInstancePreallocationRequestQueue,
         std::move(nativeResourceManager),
         shouldEnableDebugger,
+        std::move(fontRegistry),
         shouldEnableBackgroundExecutor,
         cacheDir);
     rnInstance->onCreate();
