@@ -76,7 +76,7 @@ export const RefreshControlExample = () => {
 // This needs to be set to allow pull-to-refresh
 export const simpleExampleContainer = true;
 
-export const title = '<RefreshControl>:size';
+export const title = '[RNOH] <RefreshControl>:size';
 export const description =
   "Test 0.61 interop handling of RefreshControl's size prop";
 export const examples = [
