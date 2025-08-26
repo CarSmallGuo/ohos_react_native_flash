@@ -7,8 +7,24 @@
 
 #include "TextStorageProvider.h"
 #include "react/renderer/components/text/ParagraphShadowNode.h"
+#include "ffrt/cpp/pattern/job_partner.h"
+#include "ffrt/cpp/pattern/job_ring.h"
 
 namespace rnoh {
+
+static auto job_ring0  = ffrt::job_ring<true>::make(ffrt::job_ring_attr().qos(5));
+static auto job_ring1  = ffrt::job_ring<true>::make(ffrt::job_ring_attr().qos(5));
+
+inline decltype(job_ring0)& getJobRing(facebook::react::Tag tag) {
+    switch (tag % 4) {
+    case 0:
+    case 1:
+        return job_ring0;
+    case 2:
+    case 3:
+        return job_ring1;        
+    }
+}
 
 using TextMeasurement = facebook::react::TextMeasurement;
 using AttributedString = facebook::react::AttributedString;
@@ -52,7 +68,7 @@ void TextStorageProvider::uiManagerDidCreateShadowNode(
         static_cast<const ParagraphShadowNode&>(shadowNode);
     const auto& concreteProps = paragraphShadowNode.getConcreteProps();
     if (!concreteProps.paragraphAttributes.adjustsFontSizeToFit) {
-      m_taskRunners[shadowNode.getTag() % MAX_TASK_RUNNERS_COUNT]->runAsyncTask(
+      getJobRing(shadowNode.getTag())->submit(
           [tag = shadowNode.getTag(),
            paragraphAttributes = concreteProps.paragraphAttributes,
            textAttributes = concreteProps.textAttributes,
@@ -75,34 +91,37 @@ void TextStorageProvider::uiManagerDidAppendChildNode(
       Fragments rawFragments;
       TextConversions::getAttributedStringFragments(
           childShadowNode, {}, parentShadowNode, rawFragments);
-      m_taskRunners[parentShadowNode.getTag() % MAX_TASK_RUNNERS_COUNT]
-          ->runAsyncTask([tag = parentShadowNode.getTag(),
+      getJobRing(parentShadowNode.getTag())->submit(
+          [tag = parentShadowNode.getTag(),
                           rawFragments = std::move(rawFragments),
                           weakStorageProvider = weak_from_this()]() {
             if (auto textStorageProvider = weakStorageProvider.lock()) {
               textStorageProvider->updateBuilder(tag, rawFragments);
             }
-          });
+          }                                              
+      );
       return;
     } catch (PreMeasureTerminated e) {
-      m_taskRunners[parentShadowNode.getTag() % MAX_TASK_RUNNERS_COUNT]
-          ->runAsyncTask([tag = parentShadowNode.getTag(),
+      getJobRing(parentShadowNode.getTag())->submit(
+          [tag = parentShadowNode.getTag(),
                           weakStorageProvider = weak_from_this()]() {
             if (auto textStorageProvider = weakStorageProvider.lock()) {
               textStorageProvider->eraseBuilder(tag);
             }
-          });
+          }
+      );
       return;
     }
   }
   if (childShadowNode.getComponentHandle() == ParagraphShadowNode::Handle()) {
-    m_taskRunners[childShadowNode.getTag() % MAX_TASK_RUNNERS_COUNT]
-        ->runAsyncTask([tag = childShadowNode.getTag(),
+    getJobRing(childShadowNode.getTag())->submit(
+        [tag = childShadowNode.getTag(),
                         weakStorageProvider = weak_from_this()]() {
           if (auto textStorageProvider = weakStorageProvider.lock()) {
             textStorageProvider->completeBuilder(tag);
           }
-        });
+        }                                         
+    );
   }
 }
 

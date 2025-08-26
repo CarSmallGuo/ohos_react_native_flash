@@ -10,7 +10,9 @@
   },
   type: 'module',
   version: '0.72.87',
-  dependencies: {},
+  dependencies: {
+    "@ppd/ffrt": "^1.1.3"
+  },
   main: 'index.ets',
   repository: 'https://gitee.com/openharmony-sig/ohos_react_native/tree/master/'
 }

@@ -22,17 +22,10 @@ class TextStorageProvider
   using ShadowNode = facebook::react::ShadowNode;
 
  public:
-  static constexpr auto MAX_TASK_RUNNERS_COUNT = 4;
   using Weak = std::weak_ptr<TextStorageProvider>;
   using Shared = std::shared_ptr<TextStorageProvider>;
   TextStorageProvider(FontRegistry::Shared fontRegistry)
-      : m_fontRegistry(std::move(fontRegistry)) {
-    m_taskRunners.reserve(MAX_TASK_RUNNERS_COUNT);
-    for (int i = 0; i < MAX_TASK_RUNNERS_COUNT; i++) {
-      m_taskRunners.emplace_back(
-          std::make_shared<ThreadTaskRunner>("RNOH_TEXT_" + std::to_string(i)));
-    }
-  }
+      : m_fontRegistry(std::move(fontRegistry)) {}
 
   ~TextStorageProvider() {
     DLOG(INFO) << "~TextStorageProvider";
@@ -101,7 +94,6 @@ class TextStorageProvider
   std::mutex m_visitedTagsMutex;
 
   FontRegistry::Shared m_fontRegistry;
-  std::vector<ThreadTaskRunner::Shared> m_taskRunners;
   float m_fontScale{1.0f};
   float m_scale{1.0f};
 };

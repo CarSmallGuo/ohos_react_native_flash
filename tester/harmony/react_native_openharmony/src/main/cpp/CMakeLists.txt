@@ -18,7 +18,8 @@ message("USE_HERMES is set to: ${USE_HERMES}")
 add_compile_options("-Wno-error=unused-command-line-argument")
 
 include_directories(${NATIVERENDER_ROOT_PATH}
-                    ${NATIVERENDER_ROOT_PATH}/include)
+                    ${NATIVERENDER_ROOT_PATH}/include
+                    ${NATIVERENDER_ROOT_PATH}/../../../oh_modules/@ppd/ffrt/include)
 
 # FMT
 set(fmt_include_dir "${third_party_dir}/fmt/include")
