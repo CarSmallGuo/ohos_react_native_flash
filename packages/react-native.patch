@@ -624,7 +624,7 @@ index 0000000000000000000000000000000000000000..07f3fc1313ea7920ee76e64b52a77d8a
 +  ): void;
 +}
 diff --git a/packages/react-native/Libraries/Animated/createAnimatedComponent.js b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
-index cef22cd810f..1fd7516cece 100644
+index cef22cd810fd4575fc8b67723a15f741038f215a..1fd7516cece3de45a6cefebf1badbbbe1d974872 100644
 --- a/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 +++ b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 @@ -16,6 +16,7 @@ import useMergeRefs from '../Utilities/useMergeRefs';
@@ -646,7 +646,7 @@ index cef22cd810f..1fd7516cece 100644
    });
 diff --git a/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js b/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js
 new file mode 100644
-index 00000000000..da064b989c8
+index 0000000000000000000000000000000000000000..da064b989c8c8baf1b8245fca87641dfd42a761d
 --- /dev/null
 +++ b/packages/react-native/Libraries/Animated/delegates/createAnimatedComponentDelegate.js
 @@ -0,0 +1,3 @@
