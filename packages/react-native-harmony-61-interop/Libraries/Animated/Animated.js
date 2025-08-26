@@ -19,18 +19,18 @@ const Animated77 =
     : HarmonyAnimatedModule;
 
 function wrapAnimatedEvent(baseEvent) {
-  return function wrappedEvent(mapping, arg2, arg3) {
+  return function wrappedEvent(mapping, optionsOrListener, legacyThirdOptions) {
     // RN 0.61 often called Animated.event(mapping) without options.
     // Ensure options exist to avoid warnings and keep semantics.
-    if (typeof arg2 === 'function') {
+    if (typeof optionsOrListener === 'function') {
       // Animated.event(mapping, listener)
-      return baseEvent(mapping, {useNativeDriver: false, listener: arg2});
+      return baseEvent(mapping, {useNativeDriver: false, listener: optionsOrListener});
     }
-    if (arg2 == null && arg3 && typeof arg3 === 'object') {
+    if (optionsOrListener == null && legacyThirdOptions && typeof legacyThirdOptions === 'object') {
       // Tolerate historical signatures with a third config arg.
-      return baseEvent(mapping, arg3);
+      return baseEvent(mapping, legacyThirdOptions);
     }
-    const config = arg2 ?? {useNativeDriver: false};
+    const config = optionsOrListener ?? {useNativeDriver: false};
     return baseEvent(mapping, config);
   };
 }
