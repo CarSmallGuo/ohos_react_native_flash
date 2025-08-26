@@ -72,7 +72,7 @@ exports.title = '<ScrollViewScrollWithoutAnimationToExample>';
 exports.description = 'A simple example of a ScrollView component with buttons to scroll to the top with scrollWithoutAnimationTo';
 exports.examples = [
   {
-    title: 'SccrollView with scrollWithoutAnimationTo',
+    title: 'ScrollView with scrollWithoutAnimationTo',
     description: 'This example demonstrates a simple scrollable view with buttons to scroll to the top and bottom of the content.',
     render: function() {
       return <SimpleScrollViewComponent />;
