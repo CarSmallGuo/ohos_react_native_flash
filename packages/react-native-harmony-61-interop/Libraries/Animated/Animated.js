@@ -58,7 +58,9 @@ function attachLegacyComponentGetter(node) {
 }
 
 function withRefShim(Component) {
-  if (!Component) return Component;
+  if (!Component) {
+    return Component;
+  }
   return React.forwardRef((props, ref) => {
     const setRef = node => {
       const finalNode = attachLegacyComponentGetter(node);
