@@ -11,17 +11,19 @@
  */
 export default function convertAccessibilityStates(props) {
   const statesSupportedIn61 = [
-    "selected",
-    "disabled",
-    "checked",
-    "unchecked",
-    "busy",
-    "expanded",
-    "collapsed",
-    "hasPopup",
+    'selected',
+    'disabled',
+    'checked',
+    'unchecked',
+    'busy',
+    'expanded',
+    'collapsed',
+    'hasPopup',
   ];
 
-  if (!props) return props;
+  if (!props) {
+    return props;
+  }
 
   const { accessibilityStates, accessibilityState, ...rest } = props;
   const isActivatedByStateName =
