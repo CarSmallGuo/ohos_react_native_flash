@@ -3203,14 +3203,14 @@ index 0000000000000000000000000000000000000000..03ce3468767e4f3f554aa7bd04233475
 +
 +export default class TouchableWithoutFeedbackDelegate extends BaseTouchableWithoutFeedbackDelegate {}
 diff --git a/packages/react-native/Libraries/Components/View/View.js b/packages/react-native/Libraries/Components/View/View.js
-index f1522cf7a857f352d1f416ef455e640e99bb8040..b19440ccc9f0884a6a79642ce8d63995842260f6 100644
+index f1522cf7a857f352d1f416ef455e640e99bb8040..4f253f1994070032f8c8c60b8dbb8b3ca331150f 100644
 --- a/packages/react-native/Libraries/Components/View/View.js
 +++ b/packages/react-native/Libraries/Components/View/View.js
 @@ -12,6 +12,7 @@ import type {ViewProps} from './ViewPropTypes';
  
  import TextAncestor from '../../Text/TextAncestor';
  import ViewNativeComponent from './ViewNativeComponent';
-+import convertAccessibilityStates from './convertAccessibilityStates';
++import * as DELEGATE from './delegates/ViewDelegate'
  import * as React from 'react';
  
  export type Props = ViewProps;
@@ -3219,7 +3219,7 @@ index f1522cf7a857f352d1f416ef455e640e99bb8040..b19440ccc9f0884a6a79642ce8d63995
      }
  
 +    // Interop-61: map legacy accessibilityStates -> accessibilityState
-+    const convertedProps = convertAccessibilityStates(otherProps);
++    const convertedProps = DELEGATE.convertAccessibilityStates(otherProps);
 +
      const actualView = (
        <ViewNativeComponent
@@ -3238,16 +3238,15 @@ index f1522cf7a857f352d1f416ef455e640e99bb8040..b19440ccc9f0884a6a79642ce8d63995
          accessibilityElementsHidden={ariaHidden ?? accessibilityElementsHidden}
          accessibilityLabelledBy={_accessibilityLabelledBy}
          accessibilityValue={_accessibilityValue}
-diff --git a/packages/react-native/Libraries/Components/View/convertAccessibilityStates.js b/packages/react-native/Libraries/Components/View/convertAccessibilityStates.js
+diff --git a/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js b/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1d3fdbb1666f91317611e87b1e3a231afde2b89
+index 0000000000000000000000000000000000000000..a9a2a5eed45ed51ce31c3999d5de15ab45ea3c18
 --- /dev/null
-+++ b/packages/react-native/Libraries/Components/View/convertAccessibilityStates.js
++++ b/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js
 @@ -0,0 +1,3 @@
 +export default function convertAccessibilityStates(props) {
 +    return props;
 +}
-\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts b/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..afe75c002996f93cd8818cd10fcb94635d4ba419
