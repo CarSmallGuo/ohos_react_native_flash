@@ -24,20 +24,21 @@ export default function convertAccessibilityStates(props) {
   if (!props) return props;
 
   const { accessibilityStates, accessibilityState, ...rest } = props;
-  const legacyState =
+  const isActivatedByStateName =
     Array.isArray(accessibilityStates) && accessibilityStates.length
-      ? Object.fromEntries(
-          accessibilityStates
-            .filter((state) => statesSupportedIn61.includes(state))
-            .map((state) => [state, true])
-        )
+      ? accessibilityStates
+          .filter((state) => statesSupportedIn61.includes(state))
+          .reduce((acc, state) => {
+            acc[state] = true;
+            return acc;
+          }, {})
       : undefined;
 
-  if (legacyState || accessibilityState) {
+  if (isActivatedByStateName || accessibilityState) {
     return {
       ...rest,
       accessibilityState: {
-        ...(legacyState || {}),
+        ...(isActivatedByStateName || {}),
         ...(accessibilityState || {}),
       },
     };
