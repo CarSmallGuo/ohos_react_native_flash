@@ -3,7 +3,7 @@
  * If both are provided, values from accessibilityState take precedence.
  */
 export default function convertAccessibilityStates(props) {
-  const states = [
+  const statesSupportedIn61 = [
     "selected",
     "disabled",
     "checked",
@@ -21,7 +21,7 @@ export default function convertAccessibilityStates(props) {
     Array.isArray(accessibilityStates) && accessibilityStates.length
       ? Object.fromEntries(
           accessibilityStates
-            .filter((state) => states.includes(state))
+            .filter((state) => statesSupportedIn61.includes(state))
             .map((state) => [state, true])
         )
       : undefined;
