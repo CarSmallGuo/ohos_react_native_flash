@@ -37,7 +37,7 @@ function withAnimatedEventShim(baseEvent) {
 
 function withAnimationConfigShim(baseFn) {
   return function wrappedAnimation(value, config) {
-    const cfg = config == null ? {} : config;
+    const cfg = config ?? {};
     if (typeof cfg.useNativeDriver === 'undefined') {
       cfg.useNativeDriver = false;
     }
