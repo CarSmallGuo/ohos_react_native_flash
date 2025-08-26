@@ -1,4 +1,11 @@
 /**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
  * [RNOH] Animated Shims Warning Test
  * Verifies that legacy Animated APIs used by RN 0.61 do not produce warnings:
  * - Animated.event([...]) without options
