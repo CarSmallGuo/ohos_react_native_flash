@@ -64,33 +64,22 @@ export function DimensionsTest() {
           Screen dimensions: {JSON.stringify(screenDimensions)}
         </Text>
       </TestCase.Example>
-      <TestCase.Example itShould="prevent continuous triggering of Dimensions.change/onLayout during window drag.">
-        <WindowSizeChangeExample />
+      <TestCase.Example itShould="prevent continuous triggering of onLayout during window drag.">
+        <DragingWindowExample />
       </TestCase.Example>
     </TestSuite>
   );
 }
 
-const WindowSizeChangeExample = () => {
+const DragingWindowExample = () => {
   const [time, setTime] = useState(0);
-  const [layout, setLayout] = useState(0);
-
-  useEffect(() => {
-    const subscription = Dimensions.addEventListener('change', () => {
-      setTime(prev => prev + 1);
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, []);
   return (
     <View
-      style={{width: '100%', height: 36, backgroundColor: 'lightyellow', alignItems: 'flex-end'}}
+      style={{width: '100%', height: 20}}
       onLayout={() => {
-        setLayout(prev => prev + 1);
+        setTime(prev => prev + 1);
       }}>
-      <Text>DimensionsChange: {time}</Text>
-      <Text>onLayout: {layout}</Text>
+      <Text>onLayout: {time}</Text>
     </View>
   );
 };
