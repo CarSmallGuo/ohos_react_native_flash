@@ -3,7 +3,17 @@
  * If both are provided, values from accessibilityState take precedence.
  */
 export default function convertAccessibilityStates(props) {
-  const states = ["selected", "disabled"];
+  const states = [
+    "selected",
+    "disabled",
+    "checked",
+    "unchecked",
+    "busy",
+    "expanded",
+    "collapsed",
+    "hasPopup",
+  ];
+
   if (!props) return props;
 
   const { accessibilityStates, accessibilityState, ...rest } = props;
