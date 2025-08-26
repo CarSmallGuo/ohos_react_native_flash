@@ -46,24 +46,31 @@ function wrapAnimationConfig(baseFn) {
 }
 
 // Attach legacy `_component` access to refs returned from Animated components.
+function attachLegacyComponentGetter(node) {
+  if (!node || typeof node !== 'object' || ('_component' in node)) {
+    return node;
+  }
+  try {
+    Object.defineProperty(node, '_component', {
+      configurable: true,
+      get: () => node,
+    });
+  } catch (_e) {
+    // ignore if defineProperty fails
+  }
+  return node;
+}
+
 function withRefShim(Component) {
   if (!Component) return Component;
   return React.forwardRef((props, ref) => {
     const setRef = node => {
-      if (node && typeof node === 'object') {
-        try {
-          if (!('_component' in node)) {
-            Object.defineProperty(node, '_component', {
-              configurable: true,
-              get: () => node,
-            });
-          }
-        } catch (_e) {
-          // ignore if defineProperty fails
-        }
+      const finalNode = attachLegacyComponentGetter(node);
+      if (typeof ref === 'function') {
+        ref(finalNode);
+      } else if (ref && typeof ref === 'object') {
+        ref.current = finalNode;
       }
-      if (typeof ref === 'function') ref(node);
-      else if (ref && typeof ref === 'object') ref.current = node;
     };
     return React.createElement(Component, {...props, ref: setRef});
   });

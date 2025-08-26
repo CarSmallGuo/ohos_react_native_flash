@@ -145,7 +145,7 @@ class AnimatedShimsWarningTest extends React.Component {
         </View>
 
         {/* Hidden animated view to test ref._component shim */}
-        <AnimatedTestView ref={ref => { this._animatedRef = ref; }} style={{width: 1, height: 1}} />
+        <AnimatedTestView ref={ref => { this._animatedRef = ref }} style={{width: 1, height: 1}} />
       </View>
     );
   }
