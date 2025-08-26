@@ -18,7 +18,7 @@ const Animated77 =
     ? HarmonyAnimatedModule.default
     : HarmonyAnimatedModule;
 
-function wrapAnimatedEvent(baseEvent) {
+function withAnimatedEventShim(baseEvent) {
   return function wrappedEvent(mapping, optionsOrListener, legacyThirdOptions) {
     // RN 0.61 often called Animated.event(mapping) without options.
     // Ensure options exist to avoid warnings and keep semantics.
@@ -35,7 +35,7 @@ function wrapAnimatedEvent(baseEvent) {
   };
 }
 
-function wrapAnimationConfig(baseFn) {
+function withAnimationConfigShim(baseFn) {
   return function wrappedAnimation(value, config) {
     const cfg = config == null ? {} : config;
     if (typeof cfg.useNativeDriver === 'undefined') {
@@ -96,12 +96,12 @@ const baseDecay =
 const AnimatedWrapped = {
   // Spread base surface and override only `event`.
   ...Animated77,
-  event: baseEvent ? wrapAnimatedEvent(baseEvent) : undefined,
+  event: baseEvent ? withAnimatedEventShim(baseEvent) : undefined,
   // RN 0.61 compatibility: default missing useNativeDriver to false
   // to avoid warnings in legacy code paths.
-  timing: baseTiming ? wrapAnimationConfig(baseTiming) : Animated77 && Animated77.timing,
-  spring: baseSpring ? wrapAnimationConfig(baseSpring) : Animated77 && Animated77.spring,
-  decay: baseDecay ? wrapAnimationConfig(baseDecay) : Animated77 && Animated77.decay,
+  timing: baseTiming ? withAnimationConfigShim(baseTiming) : Animated77 && Animated77.timing,
+  spring: baseSpring ? withAnimationConfigShim(baseSpring) : Animated77 && Animated77.spring,
+  decay: baseDecay ? withAnimationConfigShim(baseDecay) : Animated77 && Animated77.decay,
 };
 
 // Ensure legacy `_component` is available on common Animated components
