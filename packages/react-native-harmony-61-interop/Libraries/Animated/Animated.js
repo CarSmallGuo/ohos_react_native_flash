@@ -12,11 +12,7 @@
 // used to be optional or a listener function.
 
 const React = require('react');
-const HarmonyAnimatedModule = require('@react-native-oh/react-native-harmony/Libraries/Animated/Animated');
-const Animated77 =
-  HarmonyAnimatedModule && HarmonyAnimatedModule.default
-    ? HarmonyAnimatedModule.default
-    : HarmonyAnimatedModule;
+const Animated77 = require('@react-native-oh/react-native-harmony/Libraries/Animated/Animated').default;
 
 function withAnimatedEventShim(baseEvent) {
   return function wrappedEvent(mapping, optionsOrListener, legacyThirdOptions) {
