@@ -30,6 +30,7 @@ namespace facebook::react {
 
 class UIManagerBinding;
 class UIManagerCommitHook;
+class UIManagerNodeOperationHook;
 
 class UIManager final : public ShadowTreeDelegate {
  public:
@@ -81,6 +82,13 @@ class UIManager final : public ShadowTreeDelegate {
    */
   void registerCommitHook(UIManagerCommitHook const &commitHook) const;
   void unregisterCommitHook(UIManagerCommitHook const &commitHook) const;
+
+  /*
+   * Registers and unregisters a node operation hook.
+   */
+  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
+  void unregisterNodeOperationHook(
+      UIManagerNodeOperationHook& nodeOperationHook);
 
   ShadowNode::Shared getNewestCloneOfShadowNode(
       ShadowNode const &shadowNode) const;
@@ -206,6 +214,9 @@ class UIManager final : public ShadowTreeDelegate {
 
   mutable std::shared_mutex commitHookMutex_;
   mutable std::vector<UIManagerCommitHook const *> commitHooks_;
+
+  mutable std::shared_mutex nodeOperationHookMutex_;
+  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
 
   std::unique_ptr<LeakChecker> leakChecker_;
 };

@@ -12,6 +12,9 @@
 // interface cannot be found, please include "napi/native_api.h".
 
 #include "TextConversions.h"
+
+#include "react/renderer/components/text/RawTextShadowNode.h"
+#include "react/renderer/components/text/TextShadowNode.h"
 #include "react/renderer/components/view/conversions.h"
 
 using namespace rnoh;
@@ -237,7 +240,7 @@ std::optional<float> TextConversions::getMaxFontSize(
   return fontSize;
 }
 
-int32_t TextConversions::getStackAlign(
+ArkUI_Alignment TextConversions::getAlignment(
     const facebook::react::TextAlignment& alignHorizon,
     const std::string& alignVertical) {
   const static std::map<
@@ -322,4 +325,58 @@ ArkUI_Direction TextConversions::getArkUIDirection(std::string writingDirection)
   } else {
     return ArkUI_Direction::ARKUI_DIRECTION_AUTO;
   }
+}
+
+bool TextConversions::getArkUITextDataDetectorEnable(
+    folly::dynamic dataDetectorType) {
+  return dataDetectorType == "all" || dataDetectorType == "phoneNumber" ||
+      dataDetectorType == "link" || dataDetectorType == "email" ||
+      dataDetectorType == "address";
+}
+
+std::optional<ArkUI_TextDataDetectorType>
+TextConversions::getArkUITextDataDetectorTypes(
+    folly::dynamic dataDetectorType) {
+  if (dataDetectorType == "phoneNumber") {
+    return ARKUI_TEXT_DATA_DETECTOR_TYPE_PHONE_NUMBER;
+  } else if (dataDetectorType == "link") {
+    return ARKUI_TEXT_DATA_DETECTOR_TYPE_URL;
+  } else if (dataDetectorType == "email") {
+    return ARKUI_TEXT_DATA_DETECTOR_TYPE_EMAIL;
+  } else if (dataDetectorType == "address") {
+    return ARKUI_TEXT_DATA_DETECTOR_TYPE_ADDRESS;
+  } else {
+    return std::nullopt;
+  }
+}
+
+void TextConversions::getAttributedStringFragments(
+    const facebook::react::ShadowNode& shadowNode,
+    const facebook::react::TextAttributes& baseTextAttributes,
+    const facebook::react::ShadowNode& parentShadowNode,
+    Fragments& outFragments) {
+  if (auto rawTextShadowNode =
+          dynamic_cast<const facebook::react::RawTextShadowNode*>(
+              &shadowNode)) {
+    outFragments.emplace_back(Fragment{
+        .string = rawTextShadowNode->getConcreteProps().text,
+        .textAttributes = baseTextAttributes,
+        .parentTag = parentShadowNode.getTag()});
+    return;
+  }
+
+  if (auto textShadowNode =
+          dynamic_cast<const facebook::react::TextShadowNode*>(&shadowNode)) {
+    auto localTextAttributes = baseTextAttributes;
+    localTextAttributes.apply(
+        textShadowNode->getConcreteProps().textAttributes);
+    for (const auto& childNode : textShadowNode->getChildren()) {
+      getAttributedStringFragments(
+          *childNode, localTextAttributes, *textShadowNode, outFragments);
+    }
+    return;
+  }
+
+  // Any *other* kind of ShadowNode
+  throw PreMeasureTerminated();
 }
