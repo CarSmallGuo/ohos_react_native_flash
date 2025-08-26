@@ -36,7 +36,9 @@ function App() {
             }}
             placeholder="sss"
             placeholderTextColor="red">
-            <Text>gdfgfdgdfs</Text>
+            fragment 0  
+            <Text style={{color: 'green'}}> fragment 1 </Text>
+            <Text style={{color: 'blue'}}> fragment 2 </Text>
           </TextInput>
         </SafeAreaView>
       </View>
