@@ -100,6 +100,16 @@ export function LinkingTest() {
           label="Bad URL"
         />
       </TestCase.Example>
+      <TestCase.Example itShould="throw error that the scheme isn't in querySchemes">
+        <Button
+          onPress={() =>
+            Linking.canOpenURL('unsupportedscheme://url').catch(e =>
+              console.warn(e),
+            )
+          }
+          label="Unsupported scheme"
+        />
+      </TestCase.Example>
     </TestSuite>
   );
 }
