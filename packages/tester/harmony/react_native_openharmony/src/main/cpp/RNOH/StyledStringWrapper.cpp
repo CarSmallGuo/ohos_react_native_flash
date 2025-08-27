@@ -12,13 +12,6 @@
 #include "react/renderer/graphics/Color.h"
 #include "react/renderer/graphics/Size.h"
 
-#define UTF8_ONE_BYTE_HEADER_SHIFT 6
-#define UTF8_TWO_BYTE_HEADER_SHIFT 5
-#define UTF8_THREE_BYTE_HEADER_SHIFT 4
-#define UTF8_FOUR_BYTE_HEADER_SHIFT 3
-#define UTF8_FIVE_BYTE_HEADER_SHIFT 2
-#define UTF8_SIX_BYTE_HEADER_SHIFT 1
-
 namespace rnoh {
 
 OH_Drawing_FontWeight mapValueToFontWeight(int value) {
@@ -46,7 +39,7 @@ OH_Drawing_FontWeight mapValueToFontWeight(int value) {
   }
 }
 
-size_t utf8Length(const std::string& str) {
+size_t utf16Length(const std::string& str) {
   size_t len = 0;
   const unsigned char* currentByte =
       reinterpret_cast<const unsigned char*>(str.data());
@@ -56,17 +49,17 @@ size_t utf8Length(const std::string& str) {
     int continuationBytes = 0;
     if (*currentByte < 0x80) {
       codePoint = *currentByte++;
-    } else if ((*currentByte >> UTF8_TWO_BYTE_HEADER_SHIFT) == 0x6) {
+    } else if ((*currentByte >> 5) == 0x6) {
       codePoint = *currentByte & 0x1F;
-      continuationBytes = UTF8_SIX_BYTE_HEADER_SHIFT;
+      continuationBytes = 1;
       ++currentByte;
-    } else if ((*currentByte >> UTF8_THREE_BYTE_HEADER_SHIFT) == 0xE) {
+    } else if ((*currentByte >> 4) == 0xE) {
       codePoint = *currentByte & 0x0F;
-      continuationBytes = UTF8_FIVE_BYTE_HEADER_SHIFT;
+      continuationBytes = 2;
       ++currentByte;
-    } else if ((*currentByte >> UTF8_FOUR_BYTE_HEADER_SHIFT) == 0x1E) {
+    } else if ((*currentByte >> 3) == 0x1E) {
       codePoint = *currentByte & 0x07;
-      continuationBytes = UTF8_FOUR_BYTE_HEADER_SHIFT;
+      continuationBytes = 3;
       ++currentByte;
     } else {
       ++currentByte;
@@ -76,13 +69,13 @@ size_t utf8Length(const std::string& str) {
     while (continuationBytes-- && currentByte < endOfBytes &&
            ((*currentByte & 0xC0) == 0x80)) {
       codePoint =
-          (codePoint << UTF8_ONE_BYTE_HEADER_SHIFT) | (*currentByte++ & 0x3F);
+          (codePoint << 6) | (*currentByte++ & 0x3F);
     }
 
     if (codePoint < 0x10000) {
-      len += UTF8_SIX_BYTE_HEADER_SHIFT;
+      len += 1;
     } else {
-      len += UTF8_FIVE_BYTE_HEADER_SHIFT;
+      len += 2;
     }
   }
   return len;
