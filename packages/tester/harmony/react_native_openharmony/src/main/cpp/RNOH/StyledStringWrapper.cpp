@@ -308,7 +308,7 @@ void StyledStringWrapper::addTextFragment(
   // push text and corresponding textStyle to handler
   OH_ArkUI_StyledString_PushTextStyle(m_styledString.get(), textStyle.get());
   OH_ArkUI_StyledString_AddText(m_styledString.get(), fragmentContent.c_str());
-  m_fragmentLengths.emplace_back(utf8Length(fragment.string));
+  m_fragmentLengths.emplace_back(utf16Length(fragment.string));
 }
 void StyledStringWrapper::addAttachment(
     const facebook::react::AttributedString::Fragment& fragment) {
