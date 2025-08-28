@@ -237,9 +237,10 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       const response =
         await fetchDataFromUrl(this.bundleUrl, { headers: { 'Content-Type': 'text/javascript' } }, onProgress);
       /**
-       * When the responseCode is 500, instead of building a bundle, Metro will report an error which should be thrown and displayed on the phone.
+       * When the responseCode is not 200 (including 4xx client errors or 5xx server errors),
+       * instead of building a bundle, Metro will report an error which should be thrown and displayed on the phone.
        */
-      if (response.responseCode === 500) {
+      if (response.responseCode !== 200) {
         this.throwMetroError(response.result)
       }
       return response.result;
