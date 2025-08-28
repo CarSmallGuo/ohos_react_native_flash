@@ -14,6 +14,7 @@ import type {
 } from './TurboModule';
 import type {DescriptorWrapperFactory} from './DescriptorRegistry';
 import {AnyThreadTurboModuleContext} from './RNOHContext';
+import { RNOHError } from "./RNOHError"
 
 /**
  * @internal
