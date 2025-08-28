@@ -88,7 +88,7 @@ export function TextTest() {
           <Text>gggggggg{'\n'}</Text>
         </Text>
       </View>
-</TestCase.Example>
+      </TestCase.Example>
       <TestCase.Example itShould="render text in one line">
         <View style={{flexDirection: 'row'}}>
           <Text style={{fontSize: 10}}>/ {'100'}</Text>
