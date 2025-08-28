@@ -80,6 +80,7 @@ export class DisplayMetricsManager {
       if (this.mainWindow.getWindowDecorVisible()) {
         this.displayMetrics.windowPhysicalPixels.decorHeight =
           this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
+        this.logger.debug(`Window decor height: ${this.displayMetrics.windowPhysicalPixels.decorHeight}`);
       } else {
         this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
       }

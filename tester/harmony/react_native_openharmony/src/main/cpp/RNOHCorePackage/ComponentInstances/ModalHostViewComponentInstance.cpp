@@ -83,10 +83,11 @@ void ModalHostViewComponentInstance::resetModalPosition(
     auto y = windowMetrics.top / windowMetrics.scale;
     m_rootCustomNode.setPosition({x, y});
   }
-  auto width = displayMetrics.windowPhysicalPixels.width /
+  auto width = (displayMetrics.windowPhysicalPixels.width +
+                displayMetrics.windowPhysicalPixels.left) /
       displayMetrics.windowPhysicalPixels.scale;
-  auto height = (displayMetrics.windowPhysicalPixels.height -
-                 displayMetrics.windowPhysicalPixels.decorHeight) /
+  auto height = (displayMetrics.windowPhysicalPixels.height +
+                 displayMetrics.windowPhysicalPixels.top) /
       displayMetrics.windowPhysicalPixels.scale;
   m_rootStackNode.setSize(facebook::react::Size{width, height});
 }
@@ -123,10 +124,11 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
         displayMetrics.windowPhysicalPixels.scale;
     m_rootCustomNode.setPosition({x, y});
   }
-  auto width = displayMetrics.windowPhysicalPixels.width /
+  auto width = (displayMetrics.windowPhysicalPixels.width +
+                displayMetrics.windowPhysicalPixels.left) /
       displayMetrics.windowPhysicalPixels.scale;
-  auto height = (displayMetrics.windowPhysicalPixels.height -
-                 displayMetrics.windowPhysicalPixels.decorHeight) /
+  auto height = (displayMetrics.windowPhysicalPixels.height +
+                 displayMetrics.windowPhysicalPixels.top) /
       displayMetrics.windowPhysicalPixels.scale;
   m_rootStackNode.setSize(facebook::react::Size{width, height});
   m_rootStackNode.insertChild(m_rootCustomNode, 0);
