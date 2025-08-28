@@ -33,12 +33,16 @@ export abstract class TurboModulesFactory<
   }
 
   abstract hasTurboModule(name: string): boolean;
+
+  onDestroy(): void {}
 }
 
 class TurboModulesFactoryFromPackageAdapter<
   TTurboModule,
   TTurboModuleContext,
 > extends TurboModulesFactory<TTurboModule, TTurboModuleContext> {
+  private eagerTurboModules: Map<string, TTurboModule> = new Map();
+
   constructor(
     ctx: TTurboModuleContext,
     private factoriesByName: Map<
@@ -64,8 +68,18 @@ class TurboModulesFactoryFromPackageAdapter<
   async prepareEagerTurboModules(): Promise<void> {
     const turboModules = await this.prepareEagerTurboModulesImpl();
     for (const [name, turboModule] of turboModules.entries()) {
+      this.eagerTurboModules.set(name, turboModule);
       this.factoriesByName.set(name, () => turboModule);
     }
+  }
+
+  onDestroy(): void {
+    for (const [name, turboModule] of this.eagerTurboModules.entries()) {
+      try {
+        (turboModule as any).__onDestroy__();
+      } catch (error) {}
+    }
+    this.eagerTurboModules.clear();
   }
 }
 
