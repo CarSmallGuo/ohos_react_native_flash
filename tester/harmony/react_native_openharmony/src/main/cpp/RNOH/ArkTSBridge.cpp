@@ -19,7 +19,7 @@ std::shared_ptr<ArkTSBridge> ArkTSBridge::instance = nullptr;
 std::once_flag ArkTSBridge::initFlag;
 
 ArkTSBridge::ArkTSBridge(napi_env env, NapiRef napiBridgeRef)
-    : m_arkJs(ArkJS(env)),m_arkTSBridgeRef(std::move(napiBridgeRef)) {
+    : m_arkJs(ArkJS(env)), m_arkTSBridgeRef(std::move(napiBridgeRef)) {
   DLOG(INFO) << "ArkTSBridge::ArkTSBridge";
 }
 
@@ -27,7 +27,7 @@ void ArkTSBridge::initializeInstance(
     napi_env env,
     NapiRef napiBridgeRef) {
    std::call_once(initFlag, [&] {
-        instance = std::shared_ptr<ArkTSBridge>(new ArkTSBridge(env, napiBridgeRef));
+        instance = std::make_shared<ArkTSBridge>(env, napiBridgeRef);
     });
 }
 
