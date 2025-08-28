@@ -38,7 +38,7 @@ export abstract class TurboModulesFactory<
 }
 
 class TurboModulesFactoryFromPackageAdapter<
-  TTurboModule,
+  TTurboModule extends UITurboModule | AnyThreadTurboModule,
   TTurboModuleContext,
 > extends TurboModulesFactory<TTurboModule, TTurboModuleContext> {
   private eagerTurboModules: Map<string, TTurboModule> = new Map();
@@ -76,7 +76,7 @@ class TurboModulesFactoryFromPackageAdapter<
   onDestroy(): void {
     for (const [name, turboModule] of this.eagerTurboModules.entries()) {
       try {
-        (turboModule as any).__onDestroy__();
+        turboModule.__onDestroy__();
       } catch (error) {}
     }
     this.eagerTurboModules.clear();
