@@ -38,7 +38,6 @@ OH_Drawing_FontWeight mapValueToFontWeight(int value) {
       return OH_Drawing_FontWeight::FONT_WEIGHT_400;
   }
 }
-
 size_t utf16Length(const std::string& str) {
   size_t len = 0;
   const unsigned char* currentByte =
@@ -81,7 +80,6 @@ size_t utf16Length(const std::string& str) {
   }
   return len;
 }
-
 std::string stringCapitalize(const std::string& strInput) {
   if (strInput.empty()) {
     return strInput;
