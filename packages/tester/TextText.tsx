@@ -65,11 +65,6 @@ export function TextTest() {
     <TestCase.Example itShould = "render text in one line">
     <View style = {{flexDirection : 'row'}}><Text style = {{fontSize : 10}}> /
     {'100'}</ Text></ View></ TestCase.Example>
-      <TestCase.Example itShould="render text in one line">
-        <View style={{flexDirection: 'row'}}>
-          <Text style={{fontSize: 10}}>/ {'100'}</Text>
-        </View>
-      </TestCase.Example>
       <TestCase.Example itShould="show 3 texts each with a different text break startegy">
         <View style={styles.bigContainer}>
           <Text style={styles.smallTextWidth} textBreakStrategy="simple">
