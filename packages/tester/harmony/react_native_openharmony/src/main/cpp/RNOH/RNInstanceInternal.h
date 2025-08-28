@@ -244,6 +244,7 @@ class RNInstanceInternal
   SharedNativeResourceManager m_nativeResourceManager;
   bool m_shouldEnableDebugger;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
+  std::mutex m_arkTSMessageHandlersMtx;
   ArkTSChannel::Shared m_arkTSChannel;
   ComponentInstancePreallocationRequestQueue::Shared
       m_componentInstancePreallocationRequestQueue;

@@ -7,15 +7,31 @@
 
 #include "ComponentInstancePreallocationRequestQueue.h"
 #include "RNOH/RNOHError.h"
+#include "ffrt/cpp/pattern/job_partner.h"
+#include "RNOH/ParallelComponent.h"
+#include "extras/ApiVersionCheck.h"
 
 namespace rnoh {
 
 void ComponentInstancePreallocationRequestQueue::push(Request request) {
-  auto lock = std::lock_guard(m_mtx);
-  m_queue.push(std::move(request));
+  if (!IsAtLeastApi20()) {
+    auto lock = std::lock_guard(m_mtx);
+    m_queue.push(std::move(request));
+  }
   auto delegate = m_weakDelegate.lock();
   if (delegate != nullptr) {
-    delegate->onPushPreallocationRequest();
+    if (IsAtLeastApi20() &&
+        (parallelComponentHandles.find(request.componentHandle) !=
+             parallelComponentHandles.end() ||
+         ComponentNameManager::getInstance().hasComponentName(
+             request.componentName))) {
+      auto job_partner = ffrt::job_partner<1>::get_main_partner(
+          ffrt::job_partner_attr().max_parallelism(2).qos(5));
+      job_partner->submit<true>([delegate, request = std::move(request)] {
+        delegate->processPreallocationRequest(request);
+      });
+    } else
+      delegate->onPushPreallocationRequest();
   }
 }
 

@@ -49,6 +49,7 @@ export class RNInstanceRegistry {
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private launchUri?: string
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
+  private cacheDir: string
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -63,7 +64,8 @@ export class RNInstanceRegistry {
     defaultHttpClient: HttpClient,
     resourceManager: resourceManager.ResourceManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
-    launchUri?: string | undefined
+    launchUri: string | undefined,
+    cacheDir: string
   ) {
     this.uiAbilityContext = uiAbilityContext
     this.envId = envId
@@ -78,6 +80,7 @@ export class RNInstanceRegistry {
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
     this.launchUri = launchUri
+    this.cacheDir = cacheDir
   }
 
   private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
@@ -116,6 +119,7 @@ export class RNInstanceRegistry {
       this.resourceManager,
       fontPathByFontFamily,
       options?.httpClient ?? this.defaultHttpClient,
+      this.cacheDir,
       options.backPressHandler,
       options.jsvmInitOptions,
     );

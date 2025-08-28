@@ -53,7 +53,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       RNOHMarker::RNOHMarkerListener::Unique markerListener,
       ComponentJSIBinderByString componentJSIBinderByName,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-      std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
+      std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+      std::string cacheDir)
       : RNInstanceInternal(
             id,
             contextContainer,
@@ -79,7 +80,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
         m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
         m_componentInstanceFactory(std::move(componentInstanceFactory)),
         m_componentJSIBinderByName(std::move(componentJSIBinderByName)),
-        m_markerListener(std::move(markerListener)) {}
+        m_markerListener(std::move(markerListener)),
+        m_cacheDir(cacheDir) {}
 
   ~RNInstanceCAPI() noexcept override;
 
@@ -149,6 +151,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::optional<std::string> getNativeNodeIdByTag(
       facebook::react::Tag tag) const;
 
+  std::string getCacheDir() {return m_cacheDir;}
+  
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
 
@@ -173,6 +177,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   ArkTSMessageHub::Shared m_arkTSMessageHub;
   ComponentJSIBinderByString m_componentJSIBinderByName;
   RNOHMarker::RNOHMarkerListener::Unique m_markerListener;
+  std::string m_cacheDir;
 };
 
 } // namespace rnoh

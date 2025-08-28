@@ -37,6 +37,8 @@
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/UITicker.h"
 #include "RNOHCorePackage/RNOHCorePackage.h"
+#include "RNOH/ImageSourceResolver.h"
+#include "RNOH/ParallelComponent.h"
 
 using namespace rnoh;
 
@@ -73,7 +75,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableDebugger,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<InspectorHostTarget> inspectorHostTarget) {
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+    std::string cacheDir) {
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_START, id);
 
@@ -148,6 +151,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
          package->createComponentNapiBinderByName()) {
       componentNapiBinderByName.insert({name, componentNapiBinder});
     };
+    for (auto& componentName : package->getComponentCreateInSubThread()) {
+        ComponentNameManager::getInstance().addComponentName(componentName);
+    };
     auto deprecatedGlobalJSIBinders = package->createGlobalJSIBinders();
     auto packageGlobalJSIBinders = package->createGlobalJSIBinders({});
     globalJSIBinders.insert(
@@ -197,7 +203,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       shadowViewRegistry,
       [mutationsListener = std::move(mutationsListener),
        mutationsToNapiConverter](
-          facebook::react::ShadowViewMutationList mutations) {
+          facebook::react::ShadowViewMutationList const& mutations) {
         mutationsListener(*mutationsToNapiConverter, mutations);
       },
       [weakExecutor = std::weak_ptr(taskExecutor),
@@ -274,11 +280,12 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(markerListener),
       std::move(componentJSIBinderByName),
       std::move(jsEngineProvider),
-      std::move(inspectorHostTarget));
+      std::move(inspectorHostTarget),
+      cacheDir);
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver =
-      std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance);
+      std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance, cacheDir);
   componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_STOP, id);
   return rnInstance;

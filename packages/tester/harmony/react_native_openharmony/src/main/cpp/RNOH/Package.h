@@ -162,6 +162,10 @@ class Package {
     return {};
   };
 
+  virtual std::vector<std::string> getComponentCreateInSubThread() {
+    return {};
+  }
+
   /**
    * @actor RNOH_LIBRARY
    * Provide GlobalJSIBinders, when Turbo Modules are too limiting for your use
