@@ -43,7 +43,9 @@ size_t utf16Length(const std::string& str) {
   const unsigned char* currentByte =
       reinterpret_cast<const unsigned char*>(str.data());
   const unsigned char* endOfBytes = currentByte + str.size();
-  //Judge the length of UTF-8 characters based on the number of bits higher than the first byte, take out the significant bits, and record the number of continuation bytes that need to be read
+  // Judge the length of UTF-8 characters based on the number of bits higher
+  // than the first byte, take out the significant bits, and record the number
+  // of continuation bytes that need to be read
   while (currentByte < endOfBytes) {
     uint32_t codePoint = 0;
     int continuationBytes = 0;
@@ -65,13 +67,13 @@ size_t utf16Length(const std::string& str) {
       ++currentByte;
       continue;
     }
-    //The remaining bytes are taken and the length is calculated
+    // The remaining bytes are taken and the length is calculated
     while (continuationBytes-- && currentByte < endOfBytes &&
            ((*currentByte & 0xC0) == 0x80)) {
-      codePoint =
-          (codePoint << 6) | (*currentByte++ & 0x3F);
+      codePoint = (codePoint << 6) | (*currentByte++ & 0x3F);
     }
-    //The number of code elements is calculated according to the hexadecimal format
+    // The number of code elements is calculated according to the hexadecimal
+    // format
     if (codePoint < 0x10000) {
       len += 1;
     } else {
