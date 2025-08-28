@@ -74,12 +74,27 @@ class TurboModulesFactoryFromPackageAdapter<
   }
 
   onDestroy(): void {
+    const errors: RNOHError[] = [];
     for (const [name, turboModule] of this.eagerTurboModules.entries()) {
       try {
         turboModule.__onDestroy__();
-      } catch (error) {}
+      } catch (error) {
+        if (error instanceof RNOHError) {
+          errors.push(error);
+        } else {
+          errors.push(new RNOHError({
+            whatHappened: error?.message || String(error),
+            howCanItBeFixed: ['Check __onDestroy__ of ', name],
+            extraData: error
+          }));
+        }
+      }
     }
     this.eagerTurboModules.clear();
+    
+    if (errors.length > 0) {
+      throw RNOHError.fromMultipleRNOHErrors(errors);
+    }
   }
 }
 
