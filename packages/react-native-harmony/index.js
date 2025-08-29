@@ -1,3 +1,7 @@
+if (global.window === undefined) {
+  require("./Libraries/Core/InitializeCore")
+}
+
 module.exports = {
   get AccessibilityInfo() {
     return require('./Libraries/Components/AccessibilityInfo/AccessibilityInfo')
