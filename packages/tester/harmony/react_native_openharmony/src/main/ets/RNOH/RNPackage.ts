@@ -39,9 +39,11 @@ export abstract class TurboModulesFactory<
 }
 
 class TurboModulesFactoryFromPackageAdapter<
-  TTurboModule,
+  TTurboModule extends UITurboModule | AnyThreadTurboModule,
   TTurboModuleContext,
 > extends TurboModulesFactory<TTurboModule, TTurboModuleContext> {
+    private eagerTurboModules: Map<string, TTurboModule> = new Map();
+
   constructor(
     ctx: TTurboModuleContext,
     private factoriesByName: Map<
@@ -69,6 +71,15 @@ class TurboModulesFactoryFromPackageAdapter<
     for (const [name, turboModule] of turboModules.entries()) {
       this.factoriesByName.set(name, () => turboModule);
     }
+  }
+
+  onDestroy(): void {
+    for (const [name, turboModule] of this.eagerTurboModules.entries()) {
+      try {
+        turboModule.__onDestroy__();
+      } catch (error) {}
+    }
+    this.eagerTurboModules.clear();
   }
 }
 
