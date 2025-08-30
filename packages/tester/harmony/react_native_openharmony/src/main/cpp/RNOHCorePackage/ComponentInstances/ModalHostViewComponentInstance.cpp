@@ -82,6 +82,7 @@ ModalHostViewComponentInstance::ModalHostViewComponentInstance(Context context)
       m_rootCustomNode(m_arkUINodeCtx) {
   m_virtualNode.setSize(facebook::react::Size{0, 0});
   m_dialogHandler.setDialogDelegate(this);
+  m_rootCustomNode.setFocusable(true);
 }
 
 void ModalHostViewComponentInstance::setLayout(
