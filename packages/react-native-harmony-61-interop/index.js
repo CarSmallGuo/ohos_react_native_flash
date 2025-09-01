@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 const restoreRemoveListener = require('./compat/restoreRemoveListener');
+const ensurePropTypes = require('./compat/ensurePropTypes');
 
 module.exports = {
   get AccessibilityInfo() {
@@ -72,8 +73,10 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Lists/FlatList');
   },
   get Image() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
+    const mod = require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
       .default;
+    ensurePropTypes(mod);
+    return mod;
   },
   get ImageBackground() {
     return require('@react-native-oh/react-native-harmony/Libraries/Image/ImageBackground');
@@ -183,7 +186,9 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Performance/Systrace');
   },
   get Text() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Text/Text');
+    const mod = require('@react-native-oh/react-native-harmony/Libraries/Text/Text');
+    ensurePropTypes(mod);
+    return mod;
   },
   get TextInput() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput');
@@ -196,7 +201,9 @@ module.exports = {
       .default;
   },
   get TouchableHighlight() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight');
+    const mod = require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight');
+    ensurePropTypes(mod);
+    return mod;
   },
   get TouchableNativeFeedback() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableNativeFeedback');
@@ -269,6 +276,19 @@ module.exports = {
   // BEGIN: 61 specific exports
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
+  },
+  // Top-level legacy RN61 PropTypes exports
+  get ColorPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
+  },
+  get EdgeInsetsPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedEdgeInsetsPropType');
+  },
+  get PointPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedPointPropType');
+  },
+  get ViewPropTypes() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedViewPropTypes');
   },
   // END: 61 specific exports
 };
