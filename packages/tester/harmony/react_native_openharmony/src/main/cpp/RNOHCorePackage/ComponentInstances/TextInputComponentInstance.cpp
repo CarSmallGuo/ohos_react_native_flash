@@ -136,7 +136,8 @@ void TextInputComponentInstance::onTextSelectionChange(
       m_hasLatestControlledValueChangeBeenProcessed) {
     m_caretPositionForControlledInput = m_selectionStart.value();
     /**
-     * `m_valueChanged` is used here because "setTextAndSelection" command is emitted only if value has changed. 
+     * `m_valueChanged` is used here because "setTextAndSelection" command is
+     * emitted only if value has changed.
      */
     if (m_valueChanged) {
       m_hasLatestControlledValueChangeBeenProcessed = false;
