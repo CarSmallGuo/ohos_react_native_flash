@@ -51,6 +51,7 @@ export interface TextInputProps extends ViewBaseProps {
   placeholderTextColor?: ColorSegments
   returnKeyType?: string
   textAlign?: string
+  autoFocus?: boolean
 }
 
 export type TextInputState = {
@@ -62,4 +63,13 @@ export enum EllipsizeMode {
   Head,
   Tail,
   Middle,
+}
+
+export interface TextInputEvent {
+  text: string,
+  eventCount: number,
+  selectionRange: {
+    location: number,
+    length: number,
+  }
 }

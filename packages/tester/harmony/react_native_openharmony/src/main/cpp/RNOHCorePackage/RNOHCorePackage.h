@@ -67,7 +67,9 @@
 #include "RNOHCorePackage/TurboModules/ToastAndroidTurboModule.h"
 #include "RNOHCorePackage/TurboModules/VibrationTurboModule.h"
 #include "RNOHCorePackage/TurboModules/WebSocketTurboModule.h"
+#include "RNOHCorePackage/EventEmitRequestHandlers/TextInputEventEmitRequestHandler.h"
 #include "RNOH/TextInputComponentNapiBinder.h"
+
 
 namespace rnoh {
 
@@ -237,6 +239,10 @@ class RNOHCorePackage : public Package {
       {"TextInput", std::make_shared<TextInputComponentNapiBinder>()}
     };
   }
+
+  EventEmitRequestHandlers createEventEmitRequestHandlers() override {
+    return {std::make_shared<TextInputEventEmitRequestHandler>()};
+  }  
 
   GlobalJSIBinders createGlobalJSIBinders(
       const GlobalJSIBinder::Context& ctx) override {

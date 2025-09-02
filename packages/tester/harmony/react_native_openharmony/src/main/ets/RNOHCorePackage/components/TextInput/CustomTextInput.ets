@@ -24,7 +24,7 @@ import {
 } from './conversions'
 
 
-import { TextInputState, TextInputProps } from './types'
+import { TextInputState, TextInputProps, TextInputEvent } from './types'
 import { LengthMetrics } from '@kit.ArkUI';
 
 const DEFAULT_LINE_SPACING = 0.15;
@@ -42,13 +42,29 @@ export struct CustomTextInput {
   options: RichEditorStyledStringOptions = { controller: this.new_controller };
   styledString: MutableStyledString = new MutableStyledString("");
 
+
+
   @State descriptor: CustomTextInputDescriptor = {} as CustomTextInputDescriptor
   private cleanUpCallbacks: (() => void)[] = []
+
+  private wasAlreadyRendered: boolean = false;
 
   handleChangeEvent(value: string) {
     // this.new_control
     // this.value = value
     // this.ctx.rnInstanceManager.emitComponentEvent(this.descriptor.tag, RNOHEventEmitRequestHandlerName.TextInputChange, value)
+  }
+
+  createTextInputEvent(): TextInputEvent {
+    const event: TextInputEvent = {
+      text: "",
+      eventCount: 0,
+      selectionRange: {
+        location: 0,
+        length: 0,
+      }
+    };
+    return event;
   }
 
   aboutToAppear() {
@@ -106,6 +122,19 @@ export struct CustomTextInput {
     ))
   }
 
+  onSubmitEditing(): void {
+    console.log("[MYLOG] on sumbit here...");
+    this.ctx.rnInstance.emitComponentEvent(this.descriptor.tag, "onSubmitEditing", this.createTextInputEvent());
+  }
+
+  // autofocus
+  maybeFocusOnAppear(): void {
+    if (this.descriptor.props.autoFocus && !this.wasAlreadyRendered) {
+      focusControl.requestFocus(`TextInput@${this.tag}`);
+    }
+    this.wasAlreadyRendered = true
+  }
+
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
@@ -114,18 +143,21 @@ export struct CustomTextInput {
     Stack() {
       RNViewBase({ tag: this.tag, ctx: this.ctx }) {
         RichEditor(this.options)
+          .id(`TextInput@${this.tag}`)
           .width("100%")
           .height("100%")
           .enabled(this.descriptor.props.editable)
           .defaultFocus(true)
           .placeholder(this.descriptor.props.placeholder)
-          .defaultFocus(true)
+          .onAppear(() => this.maybeFocusOnAppear())
+          .onSubmit(() => this.onSubmitEditing())
+          // .maxLength(this.descriptor.props.)
+          // .focusable(this.descripto)
+          // .selection
           // .aboutToIMEInput()
           // .style
           // .enterKeyType()
           // .bindSelectionMenu()
-
-
           // .maxLength()
           // .menu
         }

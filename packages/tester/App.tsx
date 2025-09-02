@@ -82,7 +82,9 @@ function App() {
 
             }]}
             placeholder="sss"
-            placeholderTextColor="red">
+            placeholderTextColor="red"
+            autoFocus={false}
+            onSubmitEditing={() => console.log("[MYLOG] submittedd...")}> 
             fragment 0  
           </TextInput>
           <ScrollView style={{padding: 12}}>

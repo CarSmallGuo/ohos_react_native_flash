@@ -27,6 +27,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
             if (textAlign.has_value()) {
                 alignment = textAlignmentToString(textAlign.value());
             }
+            LOG(INFO) << "[MYLOG] whats autofocus: " << props->autoFocus;
             return ArkJS(env)
                 .getObjectBuilder(napiViewProps)
                 .addProperty("text", "TEST...")
@@ -41,6 +42,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
                 .addProperty("selectionColor", props->selectionColor)
                 .addProperty("returnKeyType", returnKeyTypeToString(props->traits.returnKeyType))
                 .addProperty("textAlign", alignment)
+                .addProperty("autoFocus", props->autoFocus)
                 .build();
         }
         return napiViewProps;
