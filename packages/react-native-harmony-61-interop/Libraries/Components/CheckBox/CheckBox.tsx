@@ -131,7 +131,7 @@ class CheckBox extends React.Component<Props> {
        */
       checkedColor: tintColors?.true !== undefined
         ? processColor(tintColors.true)
-        : processColor(disabled ? 'gray' : '#317aff'),
+        : processColor(disabled ? '#9DBDFC' : '#317aff'),
       /**
        * #666666 — color used by Android
        */
