@@ -77,10 +77,7 @@ export function getTextShadow(textShadowProps: TextShadowProps | undefined): Sha
   return result
 }
 
-export function capitalizeTextIfNecessary(text: string, textTransform: string): string {
-  if (textTransform != 'capitalize') {
-    return text
-  }
+function capitalize(text: string): string {
   let words = text.split(' ');
   let transformedWords = words.map(word => {
     if (word && Number.isNaN(Number(word[0]))) {
@@ -90,6 +87,20 @@ export function capitalizeTextIfNecessary(text: string, textTransform: string): 
   });
 
   return transformedWords.join(' ');
+}
+
+export function applyTransformIfNecessary(text: string, textTransform: string): string {
+  if (textTransform == 'uppercase') {
+    return text.toUpperCase();
+  }
+  else if (textTransform == 'lowercase') {
+    return text.toLowerCase();
+  }
+  else if (textTransform == 'capitalize') {
+    return capitalize(text)
+  }
+
+  return text;
 }
 
 /*

@@ -20,11 +20,12 @@ import {
   getMaxLines,
   ellipsizeModeToTextOverflow,
   getTextShadow,
-  capitalizeTextIfNecessary
+  applyTransformIfNecessary
 } from './conversions'
 
 
 import { TextInputState, TextInputProps } from './types'
+import { LengthMetrics } from '@kit.ArkUI';
 
 const DEFAULT_LINE_SPACING = 0.15;
 
@@ -37,16 +38,70 @@ export struct CustomTextInput {
   public tag: number = 0
 
   controller: RichEditorController = new RichEditorController();
-  options: RichEditorOptions = { controller: this.controller };
+  new_controller: RichEditorStyledStringController = new RichEditorStyledStringController();
+  options: RichEditorStyledStringOptions = { controller: this.new_controller };
+  styledString: MutableStyledString = new MutableStyledString("");
 
   @State descriptor: CustomTextInputDescriptor = {} as CustomTextInputDescriptor
   private cleanUpCallbacks: (() => void)[] = []
+
+  handleChangeEvent(value: string) {
+    // this.new_control
+    // this.value = value
+    // this.ctx.rnInstanceManager.emitComponentEvent(this.descriptor.tag, RNOHEventEmitRequestHandlerName.TextInputChange, value)
+  }
 
   aboutToAppear() {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<CustomTextInputDescriptor>(this.tag)
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
         this.descriptor = (newDescriptor as CustomTextInputDescriptor)
+
+        this.styledString = new MutableStyledString("")
+        for (const fragment of this.descriptor.state.fragments) {
+          this.styledString.appendStyledString(new MutableStyledString(applyTransformIfNecessary(fragment.text, fragment.textTransform), [
+            {
+              styledKey: StyledStringKey.FONT,
+              styledValue: new TextStyle({
+                fontColor: convertColorSegmentsToString(fragment.fontColor),
+                fontSize: new LengthMetrics(fragment.fontSize),
+                fontStyle: stringToFontStyle(fragment.fontStyle),
+                fontWeight: fragment.fontWeight,
+              })
+            },
+            {
+              styledKey: StyledStringKey.LINE_HEIGHT,
+              styledValue: new LineHeightStyle(new LengthMetrics(fragment.lineHeight))
+            },
+            {
+              styledKey: StyledStringKey.DECORATION,
+              styledValue: new DecorationStyle({type: getTextDecorationLine(fragment.textDecorationLine)})
+            },
+            {
+              styledKey: StyledStringKey.LETTER_SPACING,
+              styledValue: new LetterSpacingStyle(new LengthMetrics(fragment.letterSpacing))
+            },
+            {
+              styledKey: StyledStringKey.TEXT_SHADOW,
+              styledValue: new TextShadowStyle(
+                {
+                  color: convertColorSegmentsToString(fragment.textShadowProps?.textShadowColor),
+                  radius: fragment.textShadowProps?.textShadowRadius,
+                  offsetX: fragment.textShadowProps?.textShadowOffset?.width,
+                  offsetY: fragment.textShadowProps?.textShadowOffset?.height,
+                })
+            },
+            ]));
+
+          this.styledString.setStyle(
+            {
+              start: 0,
+              length: this.styledString.length,
+              styledKey: StyledStringKey.PARAGRAPH_STYLE,
+              styledValue: new ParagraphStyle({textAlign: stringToAlignment(this.descriptor.props.textAlign)})
+            })
+        }
+        this.new_controller.setStyledString(this.styledString)
       }
     ))
   }
@@ -59,47 +114,20 @@ export struct CustomTextInput {
     Stack() {
       RNViewBase({ tag: this.tag, ctx: this.ctx }) {
         RichEditor(this.options)
-          .onReady(() => {
-            for (const fragment of this.descriptor.state.fragments) {
-              this.controller.addTextSpan(capitalizeTextIfNecessary(fragment.text ?? "", fragment.textTransform ?? ""),
-                {
-                  style:
-                  {
-                    fontColor: convertColorSegmentsToString(fragment.fontColor),
-                    fontWeight: fragment.fontWeight,
-                    fontSize: fragment.fontSize,
-                    fontStyle: stringToFontStyle(fragment.fontStyle),
-                    decoration: {
-                      type: getTextDecorationLine(fragment.textDecorationLine),
-                      color: convertColorSegmentsToString(fragment.textDecorationColor)
-                    },
-                    lineHeight: fragment.lineHeight ?? (fragment.fontSize ?? 16) * DEFAULT_LINE_SPACING,
-                    textBackgroundStyle: {color: convertColorSegmentsToString(fragment.backgroundColor)},
-                    letterSpacing: getLetterSpacing(fragment.letterSpacing),
-                    // text case???
-                  },
-                  paragraphStyle:
-                  {
-                    // textAlign:
-                  }
-                }
-              )
-            }
-          })
           .width("100%")
           .height("100%")
-          .maxLines(1)
-          // .maxLength(this.descriptor.props.)
-          // .backgroundColor
-          // .padding(this.descriptor.pro)
-          // .maxLines(getMaxLines(this.descriptor.props.))
-          // .textshadow()
-          // text overflow
-          // text align
-          // .align(stringToVerticalAlign(this.descriptor.props.textAlign))
-          // .padding(this.descriptor.props.)
-          // .copyOptions(this.descriptor.props.sec)
-          //enabled
+          .enabled(this.descriptor.props.editable)
+          .defaultFocus(true)
+          .placeholder(this.descriptor.props.placeholder)
+          .defaultFocus(true)
+          // .aboutToIMEInput()
+          // .style
+          // .enterKeyType()
+          // .bindSelectionMenu()
+
+
+          // .maxLength()
+          // .menu
         }
       }
     }

@@ -50,6 +50,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
       napi_env env,
       facebook::react::ShadowView const shadowView) {
         napi_value napiState = ViewComponentNapiBinder::createState(env, shadowView);
+        LOG(INFO) << "[MYLOG] setting new state here...";
         if (auto state = std::dynamic_pointer_cast<const facebook::react::ConcreteState<facebook::react::TextInputState>>(shadowView.state)) {
             auto data = state->getData();
             ArkJS arkJs(env);
@@ -79,6 +80,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
                     .addProperty("fontSize", textAttributes.fontSize)
                     .addProperty("textDecorationColor", textAttributes.textDecorationColor)
                     .addProperty("letterSpacing", textAttributes.letterSpacing);
+                LOG(INFO) << "[MYLOG] FONT SIZE: " << textAttributes.fontSize;
                 auto fontWeight = textAttributes.fontWeight;
                 if (fontWeight.has_value()) {
                     fragmentObjBuilder.addProperty("fontWeight", static_cast<int>(fontWeight.value()));
@@ -93,18 +95,18 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
                 if (textDecorationLine.has_value()) {
                     fragmentObjBuilder.addProperty("textDecorationLine", static_cast<int>(textDecorationLine.value()));
                 }
-                if (fragment.isAttachment())
-                    fragmentObjBuilder.addProperty("parentShadowView", arkJs.createObjectBuilder()
-                                                                           .addProperty("tag", fragment.parentShadowView.tag)
-                                                                           .addProperty("layoutMetrics", arkJs.createObjectBuilder()
-                                                                                                             .addProperty("frame", arkJs.createObjectBuilder()
-                                                                                                                                       .addProperty("size", arkJs.createObjectBuilder()
-                                                                                                                                                                .addProperty("width", fragment.parentShadowView.layoutMetrics.frame.size.width)
-                                                                                                                                                                .addProperty("height", fragment.parentShadowView.layoutMetrics.frame.size.height)
-                                                                                                                                                                .build())
-                                                                                                                                       .build())
-                                                                                                             .build())
-                                                                           .build());
+//                if (fragment.isAttachment())
+//                    fragmentObjBuilder.addProperty("parentShadowView", arkJs.createObjectBuilder()
+//                                                                           .addProperty("tag", fragment.parentShadowView.tag)
+//                                                                           .addProperty("layoutMetrics", arkJs.createObjectBuilder()
+//                                                                                                             .addProperty("frame", arkJs.createObjectBuilder()
+//                                                                                                                                       .addProperty("size", arkJs.createObjectBuilder()
+//                                                                                                                                                                .addProperty("width", fragment.parentShadowView.layoutMetrics.frame.size.width)
+//                                                                                                                                                                .addProperty("height", fragment.parentShadowView.layoutMetrics.frame.size.height)
+//                                                                                                                                                                .build())
+//                                                                                                                                       .build())
+//                                                                                                             .build())
+//                                                                           .build());
                 fragmentsPayload.push_back(fragmentObjBuilder.build());
             }
             auto fragmentsArray = arkJs.createArray(fragmentsPayload);
