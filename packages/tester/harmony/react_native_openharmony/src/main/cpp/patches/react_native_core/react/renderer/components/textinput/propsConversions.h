@@ -33,6 +33,12 @@ static TextInputTraits convertRawProp(
       "autoCapitalize",
       sourceTraits.autocapitalizationType,
       defaultTraits.autocapitalizationType);
+  traits.autocompletionType = convertRawProp(
+      context,
+      rawProps,
+      "autoComplete",
+      sourceTraits.autocompletionType,
+      defaultTraits.autocompletionType);
   traits.autoCorrect = convertRawProp(
       context,
       rawProps,
