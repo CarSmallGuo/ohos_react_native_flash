@@ -28,4 +28,5 @@ export * from './SimpleSectionListExample';
 export * from './SimpleVirtualizedListExample';
 export * from './RemoveClippedSubviewsRTLExample';
 export * from './TestTextsExample';
+export * from './TextInputAutoCompleteExample';
 export * from './TransparentExample';
