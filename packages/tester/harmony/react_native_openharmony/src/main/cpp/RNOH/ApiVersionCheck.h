@@ -42,8 +42,8 @@ inline bool IsAtLeastApi20() {
 /**
  * @ThreadSafe
  *
- * Check if current API level is at least 20.
- * @return true if API level >= 20, false otherwise.
+ * Check if current API level is at least 15.
+ * @return true if API level >= 15, false otherwise.
  */
 inline bool IsAtLeastApi15() {
   return IsAtLeastApi<API_LEVEL_15>();
