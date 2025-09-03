@@ -63,9 +63,8 @@ jsi::Value getValue(
     const facebook::jsi::Value* args,
     size_t count) {
   auto self = static_cast<NativeAnimatedTurboModule*>(&turboModule);
-  auto saveCallbackWrapped = self->createCallbackWrapper(
-      std::move(args[1].getObject(rt).getFunction(rt)), rt);
-  self->getValue(rt, args[0].getNumber(), saveCallbackWrapped);
+  auto value = self->getValue(args[0].getNumber());
+  args[1].getObject(rt).getFunction(rt).call(rt, value);
   return facebook::jsi::Value::undefined();
 }
 
@@ -392,8 +391,11 @@ NativeAnimatedTurboModule::shadowTreeWillCommit(
     facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
     facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
     const noexcept {
-  auto lock = acquireLock();
-  m_operations.flushOperations(m_animatedNodesManager);
+  auto lock = std::unique_lock(m_nodesManagerLock);
+  for (auto& operation : m_operations) {
+    operation(m_animatedNodesManager);
+  }
+  m_operations.clear();
   return newRootShadowNode;
 };
 
@@ -404,10 +406,8 @@ void NativeAnimatedTurboModule::finishOperationBatch() {}
 void NativeAnimatedTurboModule::createAnimatedNode(
     react::Tag tag,
     folly::dynamic const& config) {
-  m_operations.addOperation(
-      [tag, config](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.createNode(tag, config);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.createNode(tag, config);
 }
 
 void NativeAnimatedTurboModule::updateAnimatedNodeConfig(
@@ -419,79 +419,52 @@ void NativeAnimatedTurboModule::startAnimatingNode(
     react::Tag nodeTag,
     folly::dynamic const& config,
     EndCallback&& endCallback) {
-  m_operations.addOperation(
-      [animationId, nodeTag, config, endCallback = std::move(endCallback)](
-          AnimatedNodesManager& animatedNodesManager) mutable {
-        animatedNodesManager.startAnimatingNode(
-            animationId, nodeTag, config, std::move(endCallback));
-      });
-
   auto lock = acquireLock();
-  m_operations.flushOperations(m_animatedNodesManager);
+  m_animatedNodesManager.startAnimatingNode(
+      animationId, nodeTag, config, std::move(endCallback));
 }
 
-void NativeAnimatedTurboModule::getValue(
-    jsi::Runtime& rt,
-    react::Tag tag,
-    std::weak_ptr<facebook::react::CallbackWrapper> saveCallbackWrapped) {
-  m_operations.addOperation(
-      [&rt, tag, saveCallbackWrapped](
-          AnimatedNodesManager& animatedNodesManager) mutable {
-        auto output = animatedNodesManager.getNodeOutput(tag);
-        RNOH_ASSERT(output.isDouble());
-
-        auto saveCallback = saveCallbackWrapped.lock();
-        if (saveCallback == nullptr) {
-          return;
-        }
-        saveCallback->callback().call(rt, output.asDouble());
-        saveCallback->allowRelease();
-      });
+double NativeAnimatedTurboModule::getValue(react::Tag tag) {
+  auto output = m_animatedNodesManager.getNodeOutput(tag);
+  RNOH_ASSERT(output.isDouble());
+  return output.asDouble();
 }
 
 void NativeAnimatedTurboModule::startListeningToAnimatedNodeValue(
     jsi::Runtime& rt,
     react::Tag tag) {
-  m_operations.addOperation([this, &rt, tag](
-                                AnimatedNodesManager& animatedNodesManager) {
-    m_animatedNodesManager.startListeningToAnimatedNodeValue(
-        tag, [this, tag, &rt](double value) {
-          this->emitDeviceEvent(
-              rt,
-              "onAnimatedValueUpdate",
-              [tag, value](jsi::Runtime& rt, std::vector<jsi::Value>& args) {
-                auto payload = jsi::Object(rt);
-                payload.setProperty(rt, "tag", tag);
-                payload.setProperty(rt, "value", value);
-                args.push_back(std::move(payload));
-              });
-        });
-  });
+  m_animatedNodesManager.startListeningToAnimatedNodeValue(
+      tag, [this, tag, &rt](double value) {
+        this->emitDeviceEvent(
+            rt,
+            "onAnimatedValueUpdate",
+            [tag, value](jsi::Runtime& rt, std::vector<jsi::Value>& args) {
+              auto payload = jsi::Object(rt);
+              payload.setProperty(rt, "tag", tag);
+              payload.setProperty(rt, "value", value);
+              args.push_back(std::move(payload));
+            });
+      });
 }
 
 void NativeAnimatedTurboModule::stopListeningToAnimatedNodeValue(
     react::Tag tag) {
-  m_operations.addOperation([tag](AnimatedNodesManager& animatedNodesManager) {
-    animatedNodesManager.stopListeningToAnimatedNodeValue(tag);
-  });
+  auto lock = acquireLock();
+  m_animatedNodesManager.stopListeningToAnimatedNodeValue(tag);
 }
 
 void NativeAnimatedTurboModule::connectAnimatedNodes(
     react::Tag parentNodeTag,
     react::Tag childNodeTag) {
-  m_operations.addOperation([parentNodeTag, childNodeTag](
-                                AnimatedNodesManager& animatedNodesManager) {
-    animatedNodesManager.connectNodes(parentNodeTag, childNodeTag);
-  });
+  auto lock = acquireLock();
+  m_animatedNodesManager.connectNodes(parentNodeTag, childNodeTag);
 }
 
 void NativeAnimatedTurboModule::disconnectAnimatedNodes(
     react::Tag parentNodeTag,
     react::Tag childNodeTag) {
-  m_operations.addOperation([parentNodeTag, childNodeTag](
-                                AnimatedNodesManager& animatedNodesManager) {
-    animatedNodesManager.disconnectNodes(parentNodeTag, childNodeTag);
-  });
+  auto lock = acquireLock();
+  m_animatedNodesManager.disconnectNodes(parentNodeTag, childNodeTag);
 }
 
 std::weak_ptr<facebook::react::CallbackWrapper>
@@ -514,80 +487,62 @@ NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
 }
 
 void NativeAnimatedTurboModule::stopAnimation(react::Tag animationId) {
-  m_operations.addOperation(
-      [animationId](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.stopAnimation(animationId);
-      });
-
   auto lock = acquireLock();
-  m_operations.flushOperations(m_animatedNodesManager);
+  m_animatedNodesManager.stopAnimation(animationId);
 }
 
 void NativeAnimatedTurboModule::setAnimatedNodeValue(
     react::Tag nodeTag,
     double value) {
-  m_operations.addOperation(
-      [nodeTag, value](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.setValue(nodeTag, value);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.setValue(nodeTag, value);
 }
 
 void NativeAnimatedTurboModule::setAnimatedNodeOffset(
     react::Tag nodeTag,
     double offset) {
-  m_operations.addOperation(
-      [nodeTag, offset](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.setOffset(nodeTag, offset);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.setOffset(nodeTag, offset);
 }
 
 void NativeAnimatedTurboModule::flattenAnimatedNodeOffset(react::Tag nodeTag) {
-  m_operations.addOperation(
-      [nodeTag](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.flattenOffset(nodeTag);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.flattenOffset(nodeTag);
 }
 
 void NativeAnimatedTurboModule::extractAnimatedNodeOffset(react::Tag nodeTag) {
-  m_operations.addOperation(
-      [nodeTag](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.extractOffset(nodeTag);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.extractOffset(nodeTag);
 }
 
 void NativeAnimatedTurboModule::connectAnimatedNodeToView(
     react::Tag nodeTag,
     react::Tag viewTag) {
-  m_operations.addOperation(
-      [nodeTag, viewTag](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.connectNodeToView(nodeTag, viewTag);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.connectNodeToView(nodeTag, viewTag);
 }
 
 void NativeAnimatedTurboModule::disconnectAnimatedNodeFromView(
     react::Tag nodeTag,
     react::Tag viewTag) {
-  m_operations.addOperation(
-      [nodeTag, viewTag](AnimatedNodesManager& animatedNodesManager) {
-        animatedNodesManager.disconnectNodeFromView(nodeTag, viewTag);
-      });
+  auto lock = acquireLock();
+  m_animatedNodesManager.disconnectNodeFromView(nodeTag, viewTag);
 }
 
 void NativeAnimatedTurboModule::restoreDefaultValues(react::Tag nodeTag) {}
 
 void NativeAnimatedTurboModule::dropAnimatedNode(react::Tag tag) {
-  m_operations.addOperation([tag](AnimatedNodesManager& animatedNodesManager) {
-    animatedNodesManager.dropNode(tag);
-  });
+  auto lock = acquireLock();
+  m_animatedNodesManager.dropNode(tag);
 }
 
 void NativeAnimatedTurboModule::addAnimatedEventToView(
     react::Tag viewTag,
     std::string const& eventName,
     folly::dynamic const& eventMapping) {
+  auto lock = acquireLock();
   initializeEventListener();
-
-  m_operations.addOperation(
+  m_operations.push_back(
       [viewTag, eventName, eventMapping](auto& animatedNodesManager) {
         animatedNodesManager.addAnimatedEventToView(
             viewTag, eventName, eventMapping);
@@ -598,7 +553,8 @@ void NativeAnimatedTurboModule::removeAnimatedEventFromView(
     facebook::react::Tag viewTag,
     std::string const& eventName,
     facebook::react::Tag animatedValueTag) {
-  m_operations.addOperation(
+  auto lock = acquireLock();
+  m_operations.push_back(
       [viewTag, eventName, animatedValueTag](auto& animatedNodesManager) {
         animatedNodesManager.removeAnimatedEventFromView(
             viewTag, eventName, animatedValueTag);
