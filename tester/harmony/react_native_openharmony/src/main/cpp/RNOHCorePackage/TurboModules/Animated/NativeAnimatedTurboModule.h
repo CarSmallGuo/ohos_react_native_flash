@@ -20,26 +20,20 @@
 #include "RNOH/ApiVersionCheck.h"
 #include "RNOH/NativeVsyncHandle.h"
 #include "RNOH/VSyncListener.h"
-#include "RNOH/SchedulerDelegate.h"
-#include "RNOH/RNInstance.h"
 
 namespace rnoh {
 
-/**
-* @internal
-* @ThreadSafe
-*/
 class BatchedOperations {
  public:
   using Operation = std::function<void(AnimatedNodesManager&)>;
 
   void addOperation(Operation operation) {
-    auto lock = std::unique_lock(m_operationsMutex);
+    auto lock = std::unique_lock(m_operationLock);
     m_operations.push_back(std::move(operation));
   }
 
   void flushOperations(AnimatedNodesManager& animatedNodesManager) {
-    auto lock = std::unique_lock(m_operationsMutex);
+    auto lock = std::unique_lock(m_operationLock);
     for (auto& operation : m_operations) {
       operation(animatedNodesManager);
     }
@@ -48,14 +42,14 @@ class BatchedOperations {
 
  private:
   std::vector<Operation> m_operations;
-  std::mutex m_operationsMutex;
+  std::mutex m_operationLock;
 };
 
 class NativeAnimatedTurboModule
     : public rnoh::ArkTSTurboModule,
       public rnoh::EventEmitRequestHandler,
-      public std::enable_shared_from_this<NativeAnimatedTurboModule>,
-      public rnoh::MountingComponentsListener {
+      public facebook::react::UIManagerCommitHook,
+      public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
   using EndCallback = AnimatedNodesManager::EndCallback;
@@ -64,6 +58,17 @@ class NativeAnimatedTurboModule
       const ArkTSTurboModule::Context ctx,
       const std::string name);
   ~NativeAnimatedTurboModule() override;
+
+  void commitHookWasRegistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+  void commitHookWasUnregistered(
+      facebook::react::UIManager const& uiManager) const noexcept override{};
+
+  facebook::react::RootShadowNode::Unshared shadowTreeWillCommit(
+      facebook::react::ShadowTree const& shadowTree,
+      facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
+      facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
+      const noexcept override;
 
   void startOperationBatch();
 
@@ -162,8 +167,6 @@ class NativeAnimatedTurboModule
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
 
-  void onWillMountComponents() override;
-
  private:
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
@@ -190,10 +193,10 @@ class NativeAnimatedTurboModule
   std::shared_ptr<VSyncListener> m_vsyncListener =
       std::make_shared<VSyncListener>();
   std::atomic<bool> m_isDisplaySoloistRegistered{false};
-  AnimatedNodesManager m_animatedNodesManager;
-  std::mutex m_nodesManagerLock;
+  mutable AnimatedNodesManager m_animatedNodesManager;
+  mutable std::mutex m_nodesManagerLock;
   bool m_initializedEventListener = false;
-  BatchedOperations m_operations;
+  mutable BatchedOperations m_operations;
 };
 
 } // namespace rnoh
