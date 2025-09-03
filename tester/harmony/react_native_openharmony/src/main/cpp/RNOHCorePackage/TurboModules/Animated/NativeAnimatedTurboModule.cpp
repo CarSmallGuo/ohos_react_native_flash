@@ -118,9 +118,8 @@ jsi::Value startAnimatingNode(
   auto animationId = args[0].getNumber();
   auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
-  // If the endCallback argument is omitted, Animated runs in single-operation mode,
-  // relying on RCTDeviceEventEmitter for event handling. However, this mode is not
-  // supported on Harmony.
+  // If the endCallback argument is not provided, Animated runs in
+  // single-operation mode, relying on RCTDeviceEventEmitter to handle events.
   if (count < 4) {
     self->startAnimatingNode(
         animationId, tag, config, [self, &rt, animationId](bool finished) {
@@ -393,7 +392,7 @@ NativeAnimatedTurboModule::shadowTreeWillCommit(
     facebook::react::RootShadowNode::Shared const& oldRootShadowNode,
     facebook::react::RootShadowNode::Unshared const& newRootShadowNode)
     const noexcept {
-  auto lock = std::unique_lock(m_nodesManagerLock);
+  auto lock = acquireLock();
   m_operations.flushOperations(m_animatedNodesManager);
   return newRootShadowNode;
 };
