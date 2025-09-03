@@ -270,9 +270,9 @@ export async function launchHarmonySimulator(opt: LaunchOptions): Promise<void> 
 
   if (!isSupportedVersion(devEcoVersion)) {
     throw new DescriptiveError({
-      whatHappened: `Current DevEco SDK version (${devEcoVersion}) does not support launching the simulator via command line (requires >= 6.0.0.828).`,
+      whatHappened: `Current DevEco SDK version (${devEcoVersion}) does not support launching the simulator via command line (requires >= ${MIN_SUPPORTED_VERSION.join('.')}).`,
       whatCanUserDo: [
-        'Update DevEco Studio to version 6.0.0.828 or higher.',
+        `Update DevEco Studio to version ${MIN_SUPPORTED_VERSION.join('.')} or higher.`,
         'Check the official DevEco Studio website for the latest version.',
         'Launch the simulator manually from DevEco Studio IDE.'
       ]

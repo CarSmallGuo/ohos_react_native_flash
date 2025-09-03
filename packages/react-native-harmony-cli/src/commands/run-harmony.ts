@@ -19,9 +19,11 @@ import {
   startServerInNewWindow,
   findDevServerPort,
 } from '@react-native-community/cli-tools';
-import { launchHarmonySimulator } from '../runharmony/index';
+import { launchHarmonySimulator } from '../simulator';
 
 const COMMAND_NAME = 'run-harmony';
+const LOOPBACK_IP = '127.0.0.1';
+const DEFAULT_SIMULATOR_NAME = `${LOOPBACK_IP}:5555`;
 
 export const commandRunHarmony: Command = {
   name: COMMAND_NAME,
@@ -177,6 +179,11 @@ export const commandRunHarmony: Command = {
           return simulatorName;
         }
         const connectedDevices = availableDevices.filter((deviceOrSimulator) => deviceOrSimulator.state === 'Connected');
+
+        if (connectedDevices.length === 1) {
+          return connectedDevices[0].name;
+        }
+
         if (connectedDevices.length > 1) {
           const answers = await inquirer.prompt([
             {
@@ -187,38 +194,34 @@ export const commandRunHarmony: Command = {
             }
           ])
           return connectedDevices[parseInt(answers.selectedDeviceIndex) - 1].name;
-        } else if (connectedDevices.length === 1) {
-          return connectedDevices[0].name;
-        } else {
-          try {
-            await launchHarmonySimulator({
-              devEcoStudioToolsPath,
-              sdkToolchainsPath,
-              cli,
-              logger,
-              env: process.env,
-            });
-            simulatorName = '127.0.0.1:5555';
-            return simulatorName;
-          } catch (e) {
-            if (e instanceof DescriptiveError) {
-              throw new DescriptiveError({
-                whatHappened: `${e.getMessage()} \n No devices are connected. Failed to auto-launch simulator.`,
-                whatCanUserDo: [
-                  ...e.getSuggestions(),
-                ],
-                extraData: e.getRawData().extraData,
-              });
-            }
+        }
+
+        try {
+          await launchHarmonySimulator({
+            devEcoStudioToolsPath,
+            sdkToolchainsPath,
+            cli,
+            logger,
+            env: process.env,
+          });
+          simulatorName = DEFAULT_SIMULATOR_NAME;
+          return simulatorName;
+        } catch (e) {
+          if (e instanceof DescriptiveError) {
             throw new DescriptiveError({
-              whatHappened: `No devices are connected in the current environment (auto-launch attempt failed).`,
-              whatCanUserDo: [
-                'Connect a HarmonyOS device via USB or start the simulator manually.',
-                'Re-run the command after a device is listed by: hdc list targets -v',
-              ],
-              extraData: e,
+              whatHappened: `${e.getMessage()} \n No devices are connected. Failed to auto-launch simulator.`,
+              whatCanUserDo: [...e.getSuggestions()],
+              extraData: e.getRawData().extraData,
             });
           }
+          throw new DescriptiveError({
+            whatHappened: `No devices are connected in the current environment (auto-launch attempt failed).`,
+            whatCanUserDo: [
+              'Connect a HarmonyOS device via USB or start the simulator manually.',
+              'Re-run the command after a device is listed by: hdc list targets -v',
+            ],
+            extraData: e,
+          });
         }
       };
 
@@ -231,7 +234,7 @@ export const commandRunHarmony: Command = {
       );
 
       const deviceOrSimulatorName = await selectDevice(deviceAndSimulatorInfo);
-      if (deviceOrSimulatorName.includes('127.0.0.1:')) {
+      if (deviceOrSimulatorName.includes(`${LOOPBACK_IP}:`)) {
         simulatorName = deviceOrSimulatorName;
       }
 
