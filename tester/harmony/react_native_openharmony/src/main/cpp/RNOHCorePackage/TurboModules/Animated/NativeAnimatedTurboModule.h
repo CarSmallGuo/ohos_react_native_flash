@@ -143,7 +143,6 @@ class NativeAnimatedTurboModule
 
   EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
 
- private: 
   std::unique_lock<std::mutex> acquireLock() {
     return std::unique_lock(m_nodesManagerLock);
   }
