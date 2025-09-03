@@ -18,9 +18,17 @@ EventBeat::EventBeat(
       m_uiTicker(std::move(uiTicker)) {}
 
 EventBeat::~EventBeat() {
-  if (m_unsubscribeUITickerListener != nullptr) {
-    m_unsubscribeUITickerListener();
+  try {   
+    if (m_unsubscribeUITickerListener != nullptr) {
+      m_unsubscribeUITickerListener();
+    }
   }
+  catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in EventBeat::~EventBeat() destructor: " << ex.what();
+  }
+  catch (...) {
+    LOG(ERROR) << "Unknown exception in EventBeat::~EventBeat() destructor";
+  }     
 }
 
 void EventBeat::request() const {

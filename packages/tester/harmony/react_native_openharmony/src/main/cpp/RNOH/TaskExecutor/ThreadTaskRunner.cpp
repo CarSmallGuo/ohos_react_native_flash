@@ -32,13 +32,21 @@ ThreadTaskRunner::ThreadTaskRunner(
 }
 
 ThreadTaskRunner::~ThreadTaskRunner() {
-  RNOH_ASSERT(!isOnCurrentThread());
-  DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::start";
-  // drop the wrapped task runner to stop the event loop
-  m_wrappedTaskRunner->cleanup();
-  m_wrappedTaskRunner.reset();
-  m_thread.join();
-  DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::stop";
+  try {
+    RNOH_ASSERT(!isOnCurrentThread());
+    DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::start";
+    // drop the wrapped task runner to stop the event loop
+    m_wrappedTaskRunner->cleanup();
+    m_wrappedTaskRunner.reset();
+    m_thread.join();
+    DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::stop";
+  }
+  catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in ThreadTaskRunner::~ThreadTaskRunner() destructor: " << ex.what();
+  }
+  catch (...) {
+    LOG(ERROR) << "Unknown exception in ThreadTaskRunner::~ThreadTaskRunner() destructor";
+  }    
 }
 
 void ThreadTaskRunner::runAsyncTask(Task&& task) {

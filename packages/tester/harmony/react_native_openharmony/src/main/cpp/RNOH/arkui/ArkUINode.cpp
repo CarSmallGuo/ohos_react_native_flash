@@ -184,19 +184,27 @@ ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
 }
 
 ArkUINode::~ArkUINode() noexcept {
-  for (auto eventType : NODE_EVENT_TYPES) {
-    this->unregisterNodeEvent(eventType);
+  try {  
+    for (auto eventType : NODE_EVENT_TYPES) {
+      this->unregisterNodeEvent(eventType);
+    }
+    if (m_arkUINodeDelegate != nullptr) {
+      m_arkUINodeDelegate->onArkUINodeDestroy(this);
+    }
+    auto it = NODE_BY_HANDLE.find(m_nodeHandle);
+    if (it != NODE_BY_HANDLE.end()) {
+      NODE_BY_HANDLE.erase(it);
+    }
+    NativeNodeApi::getInstance()->removeNodeEventReceiver(
+        m_nodeHandle, receiveEvent);
+    NativeNodeApi::getInstance()->disposeNode(m_nodeHandle);
   }
-  if (m_arkUINodeDelegate != nullptr) {
-    m_arkUINodeDelegate->onArkUINodeDestroy(this);
+  catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in ArkUINode::~ArkUINode() destructor: " << ex.what();
   }
-  auto it = NODE_BY_HANDLE.find(m_nodeHandle);
-  if (it != NODE_BY_HANDLE.end()) {
-    NODE_BY_HANDLE.erase(it);
-  }
-  NativeNodeApi::getInstance()->removeNodeEventReceiver(
-      m_nodeHandle, receiveEvent);
-  NativeNodeApi::getInstance()->disposeNode(m_nodeHandle);
+  catch (...) {
+    LOG(ERROR) << "Unknown exception in ArkUINode::~ArkUINode() destructor";
+  }      
 }
 
 void ArkUINode::setArkUINodeDelegate(ArkUINodeDelegate* delegate) {
