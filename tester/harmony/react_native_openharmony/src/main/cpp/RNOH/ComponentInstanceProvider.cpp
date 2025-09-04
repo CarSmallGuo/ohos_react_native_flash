@@ -28,7 +28,7 @@ void ComponentInstanceProvider::initialize() {
 }
 
 ComponentInstanceProvider::~ComponentInstanceProvider() {
-  try { 
+  try {
     m_threadGuard.assertThread();
     LOG(INFO) << "~ComponentInstanceProvider";
     std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
@@ -42,12 +42,6 @@ ComponentInstanceProvider::~ComponentInstanceProvider() {
   catch (...) {
     LOG(ERROR) << "Unknown exception in ComponentInstanceProvider::~ComponentInstanceProvider() destructor";
   }
-  catch (const std::exception& ex) {
-    LOG(ERROR) << "Exception in ComponentInstanceProvider::~ComponentInstanceProvider() destructor: " << ex.what();
-  }
-  catch (...) {
-    LOG(ERROR) << "Unknown exception in ComponentInstanceProvider::~ComponentInstanceProvider() destructor";
-  }     
 }
 
 /**
