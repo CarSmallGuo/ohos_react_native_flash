@@ -40,9 +40,17 @@ InspectorHostTarget::InspectorHostTarget(
 }
 
 InspectorHostTarget::~InspectorHostTarget() {
-  if (m_inspectorPageId.has_value()) {
-    facebook::react::jsinspector_modern::getInspectorInstance().removePage(
-        m_inspectorPageId.value());
+  try {
+    if (m_inspectorPageId.has_value()) {
+      facebook::react::jsinspector_modern::getInspectorInstance().removePage(
+          m_inspectorPageId.value());
+    }
+  }
+  catch (const std::exception& ex) {
+      LOG(ERROR) << "Exception in EventBeat destructor: " << ex.what();
+  }
+  catch (...) {
+      LOG(ERROR) << "Unknown exception in EventBeat destructor";
   }
 }
 

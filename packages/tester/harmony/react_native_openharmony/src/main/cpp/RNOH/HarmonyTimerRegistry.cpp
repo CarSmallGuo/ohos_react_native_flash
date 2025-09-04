@@ -51,12 +51,20 @@ void HarmonyTimerRegistry::createRecurringTimer(
 };
 
 HarmonyTimerRegistry::~HarmonyTimerRegistry() noexcept {
-  if (m_wakeUpTask.has_value()) {
-    m_taskExecutor->cancelDelayedTask(m_wakeUpTask.value());
+  try {
+    if (m_wakeUpTask.has_value()) {
+      m_taskExecutor->cancelDelayedTask(m_wakeUpTask.value());
+    }
+    m_taskExecutor->runTask(
+        TaskThread::MAIN,
+        [lifecycleObserver = std::move(m_lifecycleObserver)] {});
   }
-  m_taskExecutor->runTask(
-      TaskThread::MAIN,
-      [lifecycleObserver = std::move(m_lifecycleObserver)] {});
+  catch (const std::exception& ex) {
+      LOG(ERROR) << "Exception in EventBeat destructor: " << ex.what();
+  }
+  catch (...) {
+      LOG(ERROR) << "Unknown exception in EventBeat destructor";
+  }
 }
 
 void HarmonyTimerRegistry::onForeground() {
