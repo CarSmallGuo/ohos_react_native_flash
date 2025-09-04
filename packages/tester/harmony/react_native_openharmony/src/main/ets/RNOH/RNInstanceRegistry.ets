@@ -48,6 +48,8 @@ export class RNInstanceRegistry {
   private resourceManager: resourceManager.ResourceManager
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
+  // Concept of 'active instance' is related to the navigation events (see RNSurface.ts)
+  private m_activeRNInstanceId:  number | null = null;
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -115,7 +117,14 @@ export class RNInstanceRegistry {
       options?.httpClient ?? this.defaultHttpClient,
       options.backPressHandler,
       options.jsvmInitOptions,
-    );
+      (newInstanceId: number) => {
+      // Stop the current working PerfMonitor
+        if (this.m_activeRNInstanceId !== null) {
+          this.devToolsController.togglePerfMonitor()
+        }
+        this.m_activeRNInstanceId = newInstanceId;
+      },
+  );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})
     packages.unshift(new RNOHCorePackage({}));
@@ -149,6 +158,10 @@ export class RNInstanceRegistry {
 
     const newRNInstance = await this.createAndInitRNInstanceImpl(id, options);
     return newRNInstance;
+  }
+
+  public getActiveRNInstanceId(): number | null {
+    return this.m_activeRNInstanceId;
   }
 
   public async createInstance(options: RNInstanceOptions): Promise<RNInstance> {

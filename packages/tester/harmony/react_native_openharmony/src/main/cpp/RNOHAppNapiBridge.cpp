@@ -689,6 +689,59 @@ static napi_value onMemoryLevel(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value startJsFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 2);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.getNull();
+    }
+    auto cbRef = arkJS.createNapiRef(args[1]);
+    auto taskExecutor = rnInstance->getTaskExecutor();
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstance->startJsFpsMonitor(env, std::move(cbRef));
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceInternal>(rnInstance),
+           env,
+           cbRef = std::move(cbRef)]() mutable {
+            if (auto inst = weak.lock()) {
+              inst->startJsFpsMonitor(env, std::move(cbRef));
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
+static napi_value stopJsFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.getNull();
+    }
+    auto taskExecutor = rnInstance->getTaskExecutor();
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstance->stopJsFpsMonitor();
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceInternal>(rnInstance)]() {
+            if (auto instance = weak.lock()) {
+              instance->stopJsFpsMonitor();
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
 static napi_value updateState(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -1026,6 +1079,22 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"onMemoryLevel",
        nullptr,
        onMemoryLevel,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"startJsFpsMonitor",
+       nullptr,
+       startJsFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"stopJsFpsMonitor",
+       nullptr,
+       stopJsFpsMonitor,
        nullptr,
        nullptr,
        nullptr,
