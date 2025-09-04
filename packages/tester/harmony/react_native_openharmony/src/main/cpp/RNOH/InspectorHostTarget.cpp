@@ -40,10 +40,18 @@ InspectorHostTarget::InspectorHostTarget(
 }
 
 InspectorHostTarget::~InspectorHostTarget() {
-  if (m_inspectorPageId.has_value()) {
-    facebook::react::jsinspector_modern::getInspectorInstance().removePage(
-        m_inspectorPageId.value());
+  try {    
+    if (m_inspectorPageId.has_value()) {
+      facebook::react::jsinspector_modern::getInspectorInstance().removePage(
+          m_inspectorPageId.value());
+    }
   }
+  catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in InspectorHostTarget::~InspectorHostTarget() destructor: " << ex.what();
+  }
+  catch (...) {
+    LOG(ERROR) << "Unknown exception in InspectorHostTarget::~InspectorHostTarget() destructor";
+  }      
 }
 
 const std::shared_ptr<facebook::react::jsinspector_modern::HostTarget>
