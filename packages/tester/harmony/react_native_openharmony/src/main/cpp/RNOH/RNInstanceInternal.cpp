@@ -24,6 +24,7 @@
 #include "JSInspectorHostTargetDelegate.h"
 #include "RNOH/EventBeat.h"
 #include "RNOH/MessageQueueThread.h"
+#include "RNOH/Performance/JSFPSMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -646,5 +647,43 @@ RNInstanceInternal::RNInstanceInternal(
 RNInstanceInternal::~RNInstanceInternal() noexcept {
   m_reactInstance->unregisterFromInspector();
 };
+
+void RNInstanceInternal::startJsFpsMonitor(napi_env env, NapiRef callback) {
+  // Stop existing monitor if present
+  if (m_JSFPSMonitor) {
+    m_JSFPSMonitor->stop();
+    m_JSFPSMonitor.reset();
+  }
+
+  m_JSFPSMonitor = std::make_shared<JSFPSMonitor>(m_uiTicker, m_taskExecutor);
+
+  if (env && callback) {
+    std::weak_ptr<RNInstanceInternal> weakSelf =
+        std::dynamic_pointer_cast<RNInstanceInternal>(shared_from_this());
+    m_JSFPSMonitor->setPublishCallback(
+        [weakSelf, env, callback = std::move(callback)](double fps) {
+          auto self = weakSelf.lock();
+          if (!self)
+            return;
+
+          auto executor = self->getTaskExecutor();
+          executor->runTask(TaskThread::MAIN, [env, callback, fps]() {
+            ArkJS arkJS(env);
+            auto fn = arkJS.getReferenceValue(callback);
+            std::array<napi_value, 1> args{arkJS.createDouble(fps)};
+            arkJS.call<1>(fn, args);
+          });
+        });
+  }
+  m_JSFPSMonitor->start();
+}
+
+void RNInstanceInternal::stopJsFpsMonitor() {
+  if (m_JSFPSMonitor) {
+    m_JSFPSMonitor->stop();
+    m_JSFPSMonitor->setPublishCallback(nullptr);
+    m_JSFPSMonitor.reset();
+  }
+}
 
 } // namespace rnoh

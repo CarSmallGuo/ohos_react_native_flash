@@ -10,6 +10,7 @@
 #include <react/renderer/runtimescheduler/RuntimeScheduler.h>
 #include <react/runtime/ReactInstance.h>
 #include <string_view>
+#include "RNOH/ArkJS.h"
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSMessageHandler.h"
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
@@ -17,6 +18,7 @@
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/InspectorHostTarget.h"
 #include "RNOH/MountingManager.h"
+#include "RNOH/Performance/JSFPSMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -78,6 +80,9 @@ class RNInstanceInternal
       std::shared_ptr<InspectorHostTarget> inspectorHostTarget);
 
   virtual ~RNInstanceInternal() noexcept;
+  // Performance monitor (JS FPS)
+  void startJsFpsMonitor(napi_env env, NapiRef callback);
+  void stopJsFpsMonitor();
 
   facebook::react::ContextContainer const& getContextContainer() const override;
   TurboModule::Shared getTurboModule(const std::string& name) override;
@@ -255,5 +260,6 @@ class RNInstanceInternal
       m_inspectorHostDelegate;
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
+  std::shared_ptr<JSFPSMonitor> m_JSFPSMonitor;
 };
 } // namespace rnoh

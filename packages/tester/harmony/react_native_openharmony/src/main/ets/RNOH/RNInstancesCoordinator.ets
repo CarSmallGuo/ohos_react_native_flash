@@ -28,6 +28,7 @@ import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from './EtsRNOHContext';
 import { RNSettingDialog } from './RNSettingDialog';
 import { JSEngineName } from './types';
+import { PerfMonitorController } from './PerfMonitorController';
 
 /**
  * This interface allows providing dependencies in any order.
@@ -178,6 +179,7 @@ export class RNInstancesCoordinator {
   private jsEngineName: JSEngineName
   private uiAbilityContext: common.UIAbilityContext
   private devToolsController: InternalDevToolsController
+  private perfMonitorController: PerfMonitorController
   private devMenu: DevMenu
   private jsPackagerClient: JSPackagerClient
   private options: RNInstancesCoordinatorOptions | undefined
@@ -251,6 +253,14 @@ export class RNInstancesCoordinator {
       this.uiAbilityContext.resourceManager,
       workerThreadPromise
     )
+
+    // Create PerfMonitorController after rnInstanceRegistry to capture startup markers
+    this.perfMonitorController = new PerfMonitorController(
+      this.rawLogger,
+      this.rnInstanceRegistry,
+      napiBridge
+    );
+    
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.77.1",
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
@@ -267,7 +277,8 @@ export class RNInstancesCoordinator {
       devMenu: this.devMenu,
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
       erasedWorkerTaskRunner: this.workerTaskRunner,
-      napiBridge: napiBridge
+      napiBridge: napiBridge,
+      perfMonitorController: this.perfMonitorController
     });
     this.onDestroyCallbacks = onDestoryCallbacks ?? []
   }

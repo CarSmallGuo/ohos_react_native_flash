@@ -33,6 +33,7 @@ import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
 import { common } from '@kit.AbilityKit'
+import { DisplayMode } from './CppBridgeUtils'
 
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
@@ -516,6 +517,7 @@ export class RNInstanceImpl implements RNInstance {
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
+  private onActiveInstanceChanged?: (instanceId: number) => void;
 
   constructor(
     private envId: number,
@@ -540,11 +542,13 @@ export class RNInstanceImpl implements RNInstance {
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
+    onActiveInstanceChanged?: (instanceId: number) => void,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.onActiveInstanceChanged = onActiveInstanceChanged;
     this.onCreate();
   }
 
@@ -1053,6 +1057,44 @@ export class RNInstanceImpl implements RNInstance {
     this.lifecycleState = LifecycleState.PAUSED;
     this.lifecycleEventEmitter.emit('BACKGROUND');
     this.postMessageToCpp('BACKGROUND', {});
+  }
+
+
+  /**
+ * @internal
+ * Called by SurfaceHandle when its DisplayMode changes.
+ * This method is used to track the number of visible surfaces and trigger
+ * the callback when all surfaces are not visible.
+ */
+  public onSurfaceDisplayModeChanged(
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void {
+    if (this.surfaceHandleByAppKey.size === 0) {
+      return;
+    }
+
+    const wasVisible = oldDisplayMode === DisplayMode.Visible;
+    const isVisible = newDisplayMode === DisplayMode.Visible;
+    if (wasVisible === isVisible) {
+      return;
+    }
+
+    let visibleCount = 0;
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
+      if (surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
+        visibleCount++;
+      }
+    }
+
+
+    // it will work only for navigation events, not lifecycle foreground/background
+    if (visibleCount === 0 && wasVisible && !isVisible) {
+      this.onBackground()
+    } else if (visibleCount === 1 && !wasVisible && isVisible) {
+      this.onForeground()
+      this.onActiveInstanceChanged?.(this.id);
+    }
   }
 
   public onNewWant(url: string) {
