@@ -33,6 +33,7 @@ import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
 import { common } from '@kit.AbilityKit'
+import { DisplayMode } from './CppBridgeUtils'
 
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
@@ -1077,6 +1078,43 @@ export class RNInstanceImpl implements RNInstance {
     this.lifecycleState = LifecycleState.PAUSED;
     this.lifecycleEventEmitter.emit('BACKGROUND');
     this.postMessageToCpp('BACKGROUND', {});
+  }
+
+
+  /**
+ * @internal
+ * Called by SurfaceHandle when its DisplayMode changes.
+ * This method is used to track the number of visible surfaces and trigger
+ * the callback when all surfaces are not visible.
+ */
+  public onSurfaceDisplayModeChanged(
+    oldDisplayMode: DisplayMode,
+    newDisplayMode: DisplayMode,
+  ): void {
+    if (this.surfaceHandleByAppKey.size === 0) {
+      return;
+    }
+
+    const wasVisible = oldDisplayMode === DisplayMode.Visible;
+    const isVisible = newDisplayMode === DisplayMode.Visible;
+    if (wasVisible === isVisible) {
+      return;
+    }
+
+    let visibleCount = 0;
+    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
+      if (surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
+        visibleCount++;
+      }
+    }
+
+
+    // it will work only for navigation events, not lifecycle foreground/background
+    if (visibleCount === 0 && wasVisible && !isVisible) {
+      this.onBackground()
+    } else if (visibleCount === 1 && !wasVisible && isVisible) {
+      this.onForeground()
+    }
   }
 
   public onNewWant(url: string) {

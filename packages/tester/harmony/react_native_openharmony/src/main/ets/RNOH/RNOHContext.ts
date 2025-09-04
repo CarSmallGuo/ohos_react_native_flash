@@ -47,6 +47,13 @@ type RNOHCoreContextDependencies = {
   launchUri?: string;
   erasedWorkerTaskRunner: unknown;
   napiBridge: NapiBridge;
+  perfMonitorController: {
+    getActiveInstanceId(): number | null;
+    start(instanceId?: number): void;
+    stop(instanceId?: number): void;
+    getFpsMetrics(): { uiFPS: number, jsFPS: number }
+    getMarkerMetrics(): Record<number, number>
+  }
 };
 
 /**
@@ -171,6 +178,10 @@ export class RNOHCoreContext {
 
   get safeAreaInsetsProvider() {
     return this._rnohCoreContextDeps.safeAreaInsetsProvider;
+  }
+
+  get perfMonitorController() {
+    return this._rnohCoreContextDeps.perfMonitorController;
   }
 
   protected get erasedWorkerTaskRunner() {
