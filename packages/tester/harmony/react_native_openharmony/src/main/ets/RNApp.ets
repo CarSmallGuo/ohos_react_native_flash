@@ -21,6 +21,7 @@ import {
   ComponentBuilderContext,
 } from './RNOH';
 import { RNSurface } from './RNSurface';
+import { PerfMonitorView } from './RNOH/PerfMonitorView';
 import { LogBoxDialog } from "./LogBoxDialog"
 import { RNPauseInDebuggerDialog } from "./RNOH/RNPauseInDebuggerDialog"
 
@@ -330,11 +331,14 @@ export struct RNApp {
    * Automatically inserts debugger overlays when in debug mode.
    */
   build() {
-    Stack() {
-      if (this.shouldShow && this.rnohCoreContext!.isDebugModeEnabled) {
-        RNPauseInDebuggerDialog({ ctx: this.ctx })
-      }
-      if (this.shouldShow) {
+    if (this.shouldShow) {
+      Stack() {
+        if (this.rnohCoreContext!.isDebugModeEnabled) {
+          RNPauseInDebuggerDialog({ ctx: this.ctx })
+        }
+        if (this.rnohCoreContext!.isDebugModeEnabled) {
+          PerfMonitorView({ ctx: this.rnohCoreContext, instanceId: this.rnInstance.getId() });
+        }
         RNSurface({
           ctx: this.ctx,
           surfaceConfig: {
@@ -342,14 +346,14 @@ export struct RNApp {
             appKey: this.appKey,
           },
         })
-      }
       if (this.rnohCoreContext!.isDebugModeEnabled) {
         RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })
       }
+      }
+      .expandSafeArea([SafeAreaType.KEYBOARD])
+      .hitTestBehavior(HitTestMode.Transparent)
+      .width("100%")
+      .height("100%")
     }
-    .expandSafeArea([SafeAreaType.KEYBOARD])
-    .hitTestBehavior(HitTestMode.Transparent)
-    .width("100%")
-    .height("100%")
   }
 }
