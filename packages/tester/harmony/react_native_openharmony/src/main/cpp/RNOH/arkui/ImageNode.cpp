@@ -93,9 +93,9 @@ ImageNode& ImageNode::setResizeMode(
       val = ARKUI_OBJECT_FIT_COVER;
       break;
     case facebook::react::ImageResizeMode::Contain:
-    [[fallthrough]];
+      [[fallthrough]];
     case facebook::react::ImageResizeMode::Center:
-    [[fallthrough]];
+      [[fallthrough]];
     case facebook::react::ImageResizeMode::Repeat:
       val = ARKUI_OBJECT_FIT_CONTAIN;
       break;
