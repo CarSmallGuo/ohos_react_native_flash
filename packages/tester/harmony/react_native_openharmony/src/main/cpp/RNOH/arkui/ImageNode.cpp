@@ -85,14 +85,17 @@ ImageNode& ImageNode::setSource(std::string const& imageSource) {
 
 ImageNode& ImageNode::setResizeMode(
     facebook::react::ImageResizeMode const& mode) {
-  // Based on: https://github.com/facebook/react-native/blob/main/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/image/ImageResizeMode.kt
+  // Based on:
+  // https://github.com/facebook/react-native/blob/main/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/image/ImageResizeMode.kt
   int32_t val = ARKUI_OBJECT_FIT_COVER;
   switch (mode) {
     case facebook::react::ImageResizeMode::Cover:
       val = ARKUI_OBJECT_FIT_COVER;
       break;
     case facebook::react::ImageResizeMode::Contain:
+    [[fallthrough]];
     case facebook::react::ImageResizeMode::Center:
+    [[fallthrough]];
     case facebook::react::ImageResizeMode::Repeat:
       val = ARKUI_OBJECT_FIT_CONTAIN;
       break;
