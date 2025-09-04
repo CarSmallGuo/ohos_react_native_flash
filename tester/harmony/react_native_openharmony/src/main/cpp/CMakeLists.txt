@@ -526,6 +526,7 @@ target_link_libraries(rnoh PUBLIC
     react_nativemodule_core
     react_bridging
     react_render_animations
+    c++_shared
 )
 
 if(USE_JSVM_ONLY AND NOT USE_HERMES)
