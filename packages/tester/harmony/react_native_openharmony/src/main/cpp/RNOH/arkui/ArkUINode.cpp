@@ -169,17 +169,25 @@ ArkUINode::ArkUINode(ArkUI_NodeHandle nodeHandle) : m_nodeHandle(nodeHandle) {
 }
 
 ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
-  if (context != nullptr) {
-    RNOH_ASSERT(context->nodeApi != nullptr);
-    m_nodeApi = context->nodeApi;
+  try {
+    if (context != nullptr) {
+      RNOH_ASSERT(context->nodeApi != nullptr);
+      m_nodeApi = context->nodeApi;
+    }
+    m_nodeHandle = m_nodeApi->createNode(nodeType);
+    RNOH_ASSERT(m_nodeHandle != nullptr);
+    maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
+        m_nodeHandle, receiveEvent));
+    NODE_BY_HANDLE.emplace(m_nodeHandle, this);
+    for (auto eventType : NODE_EVENT_TYPES) {
+      this->registerNodeEvent(eventType);
+    }
   }
-  m_nodeHandle = m_nodeApi->createNode(nodeType);
-  RNOH_ASSERT(m_nodeHandle != nullptr);
-  maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
-      m_nodeHandle, receiveEvent));
-  NODE_BY_HANDLE.emplace(m_nodeHandle, this);
-  for (auto eventType : NODE_EVENT_TYPES) {
-    this->registerNodeEvent(eventType);
+  catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in ArkUINode::~ArkUINode() destructor: " << ex.what();
+  }
+  catch (...) {
+    LOG(ERROR) << "Unknown exception in ArkUINode::~ArkUINode() destructor";
   }
 }
 
