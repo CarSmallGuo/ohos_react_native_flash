@@ -282,7 +282,7 @@ SliderWithRef.defaultProps = {
   value: 0,
   minimumValue: 0,
   maximumValue: 1,
-  step: 0,
+  step: 0.01,
   inverted: false,
   tapToSeek: false,
   lowerLimit: LIMIT_MIN_VALUE,
