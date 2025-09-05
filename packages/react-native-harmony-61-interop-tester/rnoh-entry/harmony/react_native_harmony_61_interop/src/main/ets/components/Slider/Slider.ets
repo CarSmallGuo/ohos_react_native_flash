@@ -31,7 +31,7 @@ import {
   ColorValue,
 } from '@rnoh/react-native-openharmony'
 import { SliderDescriptorWrapper } from './SliderDescriptorWrapper'
-import { RNCSlider as GENERATED } from "../generated/components/RNCSlider"
+import { RNCSlider as GENERATED } from "../../generated/components/RNCSlider"
 
 const DEFAULT_LIMIT_VALUE = -9007199254740991;
 const DEFAULT_MAX_VALUE = 9007199254740991;
