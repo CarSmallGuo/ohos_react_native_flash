@@ -164,19 +164,6 @@ void TextInputComponentInstance::onTextSelectionChange(
   if (m_eventEmitter != NULL) {
     m_eventEmitter->onSelectionChange(getTextInputMetrics());
   }
-  if (m_multiline == true) {
-    if (m_props->text.size() != m_textAreaNode.getTextContent().size()
-      && m_selectionStart == 0 && m_selectionEnd == 0) {
-      m_textAreaNode.setTextContent(m_props->text);
-      m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
-    }
-  } else {
-    if (m_props->text.size() != m_textInputNode.getTextContent().size()
-      && m_selectionStart == 0 && m_selectionEnd == 0) {
-      m_textInputNode.setTextContent(m_props->text);
-      m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
-    }
-  }
 }
 
 facebook::react::TextInputMetrics
