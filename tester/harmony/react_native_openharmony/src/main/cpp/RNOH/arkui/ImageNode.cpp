@@ -6,7 +6,7 @@
  */
 
 #include "ImageNode.h"
-
+#include <native_drawing/drawing_color_filter.h>
 #include <string_view>
 #include "NativeNodeApi.h"
 
@@ -105,14 +105,9 @@ ImageNode& ImageNode::setTintColor(
     return *this;
   }
 
-  facebook::react::ColorComponents com = colorComponentsFromColor(sharedColor);
-  ArkUI_NumberValue value[] = {
-      {.f32 = 0}, {.f32 = 0}, {.f32 = 0}, {.f32 = com.red},   {.f32 = 0},
-      {.f32 = 0}, {.f32 = 0}, {.f32 = 0}, {.f32 = com.green}, {.f32 = 0},
-      {.f32 = 0}, {.f32 = 0}, {.f32 = 0}, {.f32 = com.blue},  {.f32 = 0},
-      {.f32 = 0}, {.f32 = 0}, {.f32 = 0}, {.f32 = com.alpha}, {.f32 = 0}};
-
-  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  auto* colorFilter =
+      OH_Drawing_ColorFilterCreateBlendMode(*sharedColor, BLEND_MODE_SRC_IN);
+  ArkUI_AttributeItem item = {.size = 0, .object = colorFilter};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_IMAGE_COLOR_FILTER, &item);
   return *this;
 }
@@ -176,17 +171,23 @@ ImageNode& ImageNode::setAlt(std::string const& uri, std::string prefix) {
   return *this;
 }
 
-ImageNode& ImageNode::setCapInsets(facebook::react::EdgeInsets const& capInsets, float dpi)
-{
+ImageNode& ImageNode::setCapInsets(
+    facebook::react::EdgeInsets const& capInsets,
+    float dpi) {
   if (capInsets == facebook::react::EdgeInsets::ZERO) {
     return *this;
   }
 
   float left = capInsets.left / (dpi * 2);
-  float right = capInsets.right < 1 ? 1 : capInsets.right / (dpi * 2); // arkui need right >= 1 if wants capInsets works
+  float right = capInsets.right < 1 ? 1
+                                    : capInsets.right /
+          (dpi * 2); // arkui need right >= 1 if wants capInsets works
   float top = capInsets.top / (dpi * 2);
-  float bottom =  capInsets.bottom < 1 ? 1 : capInsets.bottom / (dpi * 2); // arkui need bottom >= 1 if wants capInsets works
-  ArkUI_NumberValue value[] = {{.f32 = left}, {.f32 = top}, {.f32 = right}, {.f32 = bottom}};
+  float bottom = capInsets.bottom < 1 ? 1
+                                      : capInsets.bottom /
+          (dpi * 2); // arkui need bottom >= 1 if wants capInsets works
+  ArkUI_NumberValue value[] = {
+      {.f32 = left}, {.f32 = top}, {.f32 = right}, {.f32 = bottom}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_IMAGE_RESIZABLE, &item);
   return *this;
@@ -194,14 +195,15 @@ ImageNode& ImageNode::setCapInsets(facebook::react::EdgeInsets const& capInsets,
 
 ImageNode& ImageNode::setFadeDuration(int32_t duration) {
   // TODO: duration should have a range and maybe need to be checked here.
-  ArkUI_NumberValue value[] = {{ .f32 = 0.0 }, { .i32 = duration }, { .i32 = ARKUI_CURVE_LINEAR }};
+  ArkUI_NumberValue value[] = {
+      {.f32 = 0.0}, {.i32 = duration}, {.i32 = ARKUI_CURVE_LINEAR}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_OPACITY_TRANSITION, &item);
   return *this;
 }
 
 ImageNode& ImageNode::setAccessibilityMode(
-  facebook::react::ImportantForAccessibility importance) {
+    facebook::react::ImportantForAccessibility importance) {
   if (importance == facebook::react::ImportantForAccessibility::Auto) {
     ArkUINode::setAccessibilityMode(
         ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
