@@ -330,5 +330,8 @@ module.exports = {
   get ViewPropTypes() {
     return require('./Libraries/DeprecatedPropTypes/DeprecatedViewPropTypes');
   },
+  get Slider() {
+    return require('./Libraries/Components/Slider/Slider').default;
+  },
   // END: 61 specific exports
 };
