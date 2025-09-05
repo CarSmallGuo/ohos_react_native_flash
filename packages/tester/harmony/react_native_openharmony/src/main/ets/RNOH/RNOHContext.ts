@@ -8,7 +8,7 @@
 import { RNInstanceImpl } from './RNInstance';
 import { RNInstanceError, RNOHError, RNOHErrorEventEmitter } from './RNOHError';
 import type common from '@ohos.app.ability.common';
-import { UIContext } from '@kit.ArkUI';
+import { display, UIContext } from '@kit.ArkUI';
 import type { DescriptorRegistry } from './DescriptorRegistry';
 import type { RNComponentCommandReceiver } from './RNComponentCommandHub';
 import type { RNInstance } from './RNInstance';
@@ -35,6 +35,7 @@ type RNOHCoreContextDependencies = {
     forEach(cb: (rnInstance: RNInstanceImpl) => void);
   };
   displayMetricsProvider: () => DisplayMetrics;
+  displayInstanceProvider: () => display.Display | undefined;
   uiAbilityStateProvider: () => UIAbilityState;
   rnohErrorEventEmitter: RNOHErrorEventEmitter;
   logger: RNOHLogger;
@@ -118,6 +119,10 @@ export class RNOHCoreContext {
 
   getDisplayMetrics(): DisplayMetrics {
     return this._rnohCoreContextDeps.displayMetricsProvider();
+  }
+
+  getDisplayInstance(): display.Display | undefined {
+    return this._rnohCoreContextDeps.displayInstanceProvider();
   }
 
   getUIAbilityState(): UIAbilityState {
@@ -351,7 +356,8 @@ implements AnyThreadTurboModuleContext {
  * @actor RNOH_LIBRARY
  * @deprecated: Use UITurboModuleContext or WorkerTurboModuleContext instead (latestRNOHVersion: 0.72.30)
  */
-export class TurboModuleContext extends UITurboModuleContext {}
+export class TurboModuleContext extends UITurboModuleContext {
+}
 
 /**
  * @internal

@@ -71,22 +71,31 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
-  public updateDisplayMetrics() {
-    let displayInstance: display.Display | undefined = undefined;
-    const errors: Object[] = []
+  public getDisplayInstance(): display.Display | undefined {
+    const errors: unknown[] = [];
+    let displayInstance: display.Display | undefined;
+
     try {
-      // displayId can be "-1" on older ROMs. In that case, fallback to getDefaultDisplaySync.
       displayInstance = display.getDisplayByIdSync(this.displayId);
     } catch (err) {
-      errors.push(err)
+      errors.push(err);
       try {
-        displayInstance = display.getDefaultDisplaySync()
+        displayInstance = display.getDefaultDisplaySync();
       } catch (err2) {
-        errors.push(err2)
+        errors.push(err2);
       }
     }
+
     if (!displayInstance) {
-      this.logger.error('Failed to update display size: ' + JSON.stringify(errors));
+      this.logger.error('Failed to get display instance: ' + JSON.stringify(errors));
+    }
+
+    return displayInstance;
+  }
+
+  public updateDisplayMetrics() {
+    const displayInstance = this.getDisplayInstance();
+    if (!displayInstance) {
       return;
     }
     this.displayMetrics = {
