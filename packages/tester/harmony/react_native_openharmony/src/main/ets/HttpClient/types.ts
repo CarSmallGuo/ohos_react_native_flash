@@ -54,3 +54,16 @@ export type RequestOptions = http.HttpRequestOptions & {
 }
 
 export type CancelRequestCallback = () => void
+
+export interface RequestHandle {
+  cancel: CancelRequestCallback;
+  promise: Promise<HttpResponse>;
+}
+
+export interface HttpClient {
+  addResponseInterceptor(interceptor: ResponseInterceptor): void;
+  addRequestInterceptor(interceptor: RequestInterceptor): void;
+  sendRequest(url: string, requestOptions: RequestOptions): RequestHandle;
+  clearCookies(): Promise<boolean>;
+}
+

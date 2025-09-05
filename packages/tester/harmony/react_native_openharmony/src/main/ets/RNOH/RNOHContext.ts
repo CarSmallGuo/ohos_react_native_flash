@@ -13,7 +13,7 @@ import type { DescriptorRegistry } from './DescriptorRegistry';
 import type { RNComponentCommandReceiver } from './RNComponentCommandHub';
 import type { RNInstance } from './RNInstance';
 import type { ComponentManagerRegistry } from './ComponentManagerRegistry';
-import type { HttpClient } from '../HttpClient/HttpClient';
+import type { HttpClient } from '../HttpClient/ts';
 import type { RNOHLogger } from './RNOHLogger';
 import type { WorkerRNInstance } from './WorkerRNInstance';
 import type { DevMenu } from './DevMenu';

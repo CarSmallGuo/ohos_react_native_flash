@@ -6,79 +6,76 @@
  */
 
 import http from '@ohos.net.http';
+import { process } from '@kit.ArkTS';
+import { webview } from '@kit.ArkWeb';
+import type { RNOHLogger } from '../RNOH/RNOHLogger';
+import type { UITaskRunnable, UITaskRunner } from '../RNOH/UITaskRunner';
+import { mergeObjects } from './utils'
 import {
-  CancelRequestCallback,
   HttpErrorResponse,
   HttpResponse,
   RequestInterceptor,
   RequestOptions,
-  ResponseInterceptor
+  ResponseInterceptor,
+  RequestHandle,
+  HttpClient,
 } from './types';
-import { webview } from '@kit.ArkWeb';
-import type { RNOHLogger } from '../RNOH/RNOHLogger';
 
-export interface HttpClient {
-  addResponseInterceptor(interceptor: ResponseInterceptor);
-
-  addRequestInterceptor(interceptor: RequestInterceptor)
-
-  sendRequest(url: string, requestOptions: RequestOptions): {
-    cancel: CancelRequestCallback,
-    promise: Promise<HttpResponse>
-  },
-
-  clearCookies(): Promise<boolean>;
+interface DefaultHttpClientDependencies {
+  baseRequestOptions?: RequestOptions;
+  responseInterceptors?: ResponseInterceptor[];
+  requestInterceptors?: RequestInterceptor[];
+  logger?: RNOHLogger;
+  uiTaskRunner?: UITaskRunner;
 }
 
-function mergeObjects<T>(baseObject: Partial<T>, overridingObject: Partial<T>): T {
-  const mergedObject: Partial<Record<keyof T, any>> = {};
+type Headers = Record<string, Object>;
 
-  const allKeys = new Set([
-    ...Object.keys(baseObject),
-    ...Object.keys(overridingObject)
-  ]);
-
-  allKeys.forEach((value: string) => {
-    const key = value as keyof T;
-    mergedObject[key] = overridingObject[key] !== null && overridingObject[key] !== undefined
-      ? overridingObject[key]
-      : baseObject[key];
-  });
-
-  return mergedObject as T;
+@Sendable class InitializeWebEngineRunnable implements UITaskRunnable {
+  run() {
+    webview.WebviewController.initializeWebEngine();
+  }
 }
-
 
 export class DefaultHttpClient implements HttpClient {
   protected responseInterceptors: ResponseInterceptor[];
   protected requestInterceptors: RequestInterceptor[];
   protected baseRequestOptions: RequestOptions;
-  private logger: RNOHLogger;
+  private logger: RNOHLogger | undefined;
+  private uiTaskRunner: UITaskRunner | undefined;
+  private static isWebEngineInit: boolean = false;
 
-  constructor({ baseRequestOptions, responseInterceptors, requestInterceptors, logger }: {
-    baseRequestOptions?: RequestOptions
-    responseInterceptors?: ResponseInterceptor[],
-    requestInterceptors?: RequestInterceptor[],
-    logger?: RNOHLogger,
-  }={}) {
-    this.baseRequestOptions = baseRequestOptions ?? {};
-    this.responseInterceptors = responseInterceptors ?? [];
-    this.requestInterceptors = requestInterceptors ?? [];
-    this.logger = logger?.clone('DefaultHttpClient') ?? undefined;
+  constructor(deps: DefaultHttpClientDependencies = {}) {
+    this.baseRequestOptions = deps.baseRequestOptions ?? {};
+    this.responseInterceptors = deps.responseInterceptors ?? [];
+    this.requestInterceptors = deps.requestInterceptors ?? [];
+    this.logger = deps.logger?.clone('DefaultHttpClient') ?? undefined;
+    this.uiTaskRunner = deps.uiTaskRunner ?? undefined;
   }
 
+  private async maybeInitWebEngine() {
+    if (DefaultHttpClient.isWebEngineInit) {
+      return;
+    }
+    if (process.pid !== process.tid && this.uiTaskRunner) {
+      await this.uiTaskRunner.run(this.uiTaskRunner.createTask(new InitializeWebEngineRunnable(), undefined));
+    }
+    DefaultHttpClient.isWebEngineInit = true;
+  }
 
-  private fetchCookies(url: string,): string {
+  private async fetchCookies(url: string): Promise<string> {
+    await this.maybeInitWebEngine();
     const cookies = webview.WebCookieManager.fetchCookieSync(url);
     return cookies;
   }
 
-  private setCookiesFromHeaders(url: string, headers: Object) {
+  private async setCookiesFromHeaders(url: string, headers: Headers) {
     const cookieHeaders = headers['set-cookie'] as Array<string>;
     if (!cookieHeaders) {
       return;
     }
-    //each cookie has to be set separately because of a bug which happens when setting multiple cookies at once
+    await this.maybeInitWebEngine();
+    // each cookie has to be set separately because of a bug which happens when setting multiple cookies at once
     for (const cookie of cookieHeaders) {
       try {
         webview.WebCookieManager.configCookieSync(url, cookie)
@@ -90,6 +87,7 @@ export class DefaultHttpClient implements HttpClient {
   }
 
   async clearCookies(): Promise<boolean> {
+    await this.maybeInitWebEngine();
     const didDeleteAnyCookies = webview.WebCookieManager.existCookie();
     await webview.WebCookieManager.clearAllCookies();
     return didDeleteAnyCookies;
@@ -103,25 +101,21 @@ export class DefaultHttpClient implements HttpClient {
     this.requestInterceptors.push(interceptor);
   }
 
-
-  sendRequest(url: string, requestOptions: RequestOptions): {
-    cancel: CancelRequestCallback,
-    promise: Promise<HttpResponse>
-  } {
+  sendRequest(url: string, requestOptions: RequestOptions): RequestHandle {
     const httpRequest = http.createHttp();
-    let timeoutId: number = null;
+    let timeoutId: number = 0;
     const cleanup = () => {
       httpRequest.destroy();
       clearTimeout(timeoutId);
     }
-    const promise: Promise<HttpResponse> = new Promise((resolve, reject) => {
+    const promise: Promise<HttpResponse> = new Promise(async (resolve, reject) => {
 
-      let headers: Object | undefined;
+      let headers: Headers;
       let resultBody: ArrayBuffer;
       let responseCode: number;
 
       let currentLength = 0;
-      let totalLength = null;
+      let totalLength: null | number = null;
       const dataChunks: ArrayBuffer[] = [];
 
       const maybeResolve = () => {
@@ -151,14 +145,17 @@ export class DefaultHttpClient implements HttpClient {
 
       for (const interceptor of this.requestInterceptors) {
         if (interceptor.shouldIntercept(url, finalRequestOptions)) {
-          ({ url, requestOptions } = interceptor.intercept(url, finalRequestOptions))
-          finalRequestOptions = requestOptions;
+          const result = interceptor.intercept(url, finalRequestOptions);
+          finalRequestOptions = result.requestOptions;
         }
       }
 
       if (requestOptions.handleCookies) {
-        const cookies = this.fetchCookies(url);
+        const cookies = await this.fetchCookies(url);
         const cookiesForHeader = cookies.replace(/,/g, ';');
+        if (!requestOptions.header) {
+          return;
+        }
         if (requestOptions.header["cookie"]) {
           requestOptions.header["cookie"] += "; " + cookiesForHeader;
         } else {
@@ -166,9 +163,9 @@ export class DefaultHttpClient implements HttpClient {
         }
       }
 
-      httpRequest.once('headersReceive', (data) => {
-        headers = data;
-        totalLength = headers['content-length'] ?? -1;
+      httpRequest.once('headersReceive', (data: Object) => {
+        headers = data as Headers;
+        totalLength = (headers['content-length'] as number) ?? -1;
         this.setCookiesFromHeaders(url, headers);
         maybeResolve();
       })
@@ -205,7 +202,7 @@ export class DefaultHttpClient implements HttpClient {
           data.set(chunkArray, offset);
           offset += chunk.byteLength;
         }
-        resultBody = data.buffer;
+        resultBody = data.buffer as ArrayBuffer;
         maybeResolve();
       })
 

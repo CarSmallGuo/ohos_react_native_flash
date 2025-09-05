@@ -6,7 +6,7 @@
  */
 
 import { lang, worker, MessageEvents } from '@kit.ArkTS';
-import { HttpClient, DefaultHttpClient } from "./HttpClient/HttpClient"
+import { HttpClient, DefaultHttpClient } from "./HttpClient"
 import {
   RNPackage,
   StandardRNOHLogger,
@@ -193,7 +193,7 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
                   logger: workerLogger,
                   uiAbilityContext,
                   rnInstance,
-                  httpClient: rnInstanceConfig.httpClient ?? new DefaultHttpClient({ logger: workerLogger }),
+                  httpClient: rnInstanceConfig.httpClient ?? new DefaultHttpClient({ logger: workerLogger, uiTaskRunner: uiTaskRunner }),
                   safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
                 },
                 uiTaskRunner: uiTaskRunner
