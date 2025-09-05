@@ -13,5 +13,6 @@
 namespace facebook::react {
 
 extern const char RNCheckBoxComponentName[] = "RNCheckBox";
+extern const char RNCSliderComponentName[] = "RNCSlider";
 
 } // namespace facebook::react

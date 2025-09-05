@@ -262,5 +262,8 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get Slider() {
+    return require('./Libraries/Components/Slider/Slider').default;
+  },
   // END: 61 specific exports
 };

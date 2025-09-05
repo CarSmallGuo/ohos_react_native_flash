@@ -26,4 +26,16 @@ public:
 #endif
 };
 
+class RNCSliderState {
+public:
+  RNCSliderState() = default;
+
+#ifdef ANDROID
+  RNCSliderState(RNCSliderState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 } // namespace facebook::react
