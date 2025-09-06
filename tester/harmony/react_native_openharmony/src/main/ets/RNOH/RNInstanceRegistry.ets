@@ -13,7 +13,7 @@ import type { UITurboModuleContext } from './TurboModule'
 import type { RNOHLogger } from './RNOHLogger';
 import type { DevToolsController } from './DevToolsController';
 import { HttpClientProvider } from './HttpClientProvider';
-import { HttpClient } from '../HttpClient/ts';
+import { HttpClient, CaPathCallBack } from '../HttpClient/ts';
 import { DisplayMetricsManager } from "./DisplayMetricsManager"
 import resourceManager from '@ohos.resourceManager';
 import { WorkerThread } from "./WorkerThread"
@@ -122,6 +122,7 @@ export class RNInstanceRegistry {
       fontPathByFontFamily,
       this.httpClientProvider,
       options?.httpClient ?? this.defaultHttpClient,
+      options?.caPathCallBack ?? ((url?: string) => ''),
       options.backPressHandler,
       options.jsvmInitOptions,
     );
