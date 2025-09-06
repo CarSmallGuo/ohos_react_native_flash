@@ -26,7 +26,7 @@ import { DevToolsController } from './DevToolsController'
 import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
-import { HttpClient } from '../HttpClient/HttpClient'
+import { HttpClient, CaPathCallBack } from '../HttpClient/HttpClient'
 import type { HttpClientProvider } from './HttpClientProvider'
 import resourceManager from '@ohos.resourceManager'
 import { DisplayMetricsManager } from './DisplayMetricsManager'
@@ -269,6 +269,8 @@ export interface RNInstance {
    */
   get httpClient(): HttpClient,
 
+  get caPathCallBack(): CaPathCallBack,
+
   /**
    * @returns base path specifying where to look for bundled assets
    */
@@ -407,7 +409,9 @@ export type RNInstanceOptions = {
   /**
    * If not provided, the defaultHttpClient created by `RNAbility::onCreateDefaultHttpClient` will be used.
    */
-  httpClient?: HttpClient
+  httpClient?: HttpClient,
+
+  caPathCallBack?: CaPathCallBack,
   /**
    * Disables advanced React 18 features, such as Automatic Batching.
    * Setting this to `true` will revert to the behavior of React 17,
@@ -451,6 +455,7 @@ export class RNInstanceImpl implements RNInstance {
   public stageEventEmitter = new EventEmitter<StageChangeEventArgsByEventName>();
   public cppEventEmitter = new EventEmitter<Record<string, unknown[]>>()
   public httpClient: HttpClient;
+  public caPathCallBack: CaPathCallBack;
   public backPressHandler: () => void | undefined;
   private componentNameByDescriptorType = new Map<string, string>();
   private logger: RNOHLogger;
@@ -500,11 +505,13 @@ export class RNInstanceImpl implements RNInstance {
     private fontPathByFontFamily: Record<string, string>,
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
+    caPathCallBack: CaPathCallBack,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
+    this.caPathCallBack = caPathCallBack ?? ((url?:string) => '');
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
