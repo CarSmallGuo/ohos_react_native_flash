@@ -9,7 +9,8 @@
 
 static constexpr ArkUI_NodeEventType REFRESH_NODE_EVENT_TYPES[] = {
     NODE_REFRESH_ON_REFRESH,
-    NODE_REFRESH_STATE_CHANGE};
+    NODE_REFRESH_STATE_CHANGE,
+    NODE_REFRESH_ON_OFFSET_CHANGE};
 
 namespace rnoh {
 RefreshNode::RefreshNode(const ArkUINode::Context::Shared& context)
@@ -79,5 +80,10 @@ void RefreshNode::onNodeEvent(
     auto state = static_cast<RefreshNodeDelegate::RefreshStatus>(eventArgs[0].i32);
     m_refreshNodeDelegate->onRefreshStateChanged(state);
   }
+  if (eventType == ArkUI_NodeEventType::NODE_REFRESH_ON_OFFSET_CHANGE &&
+      m_refreshNodeDelegate) {
+    auto offset = eventArgs[0].f32;
+    m_refreshNodeDelegate->onRefreshOffsetChange(offset);
+  }   
 }
 } // namespace rnoh

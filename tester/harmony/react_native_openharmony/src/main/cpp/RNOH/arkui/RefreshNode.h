@@ -22,6 +22,7 @@ class RefreshNodeDelegate {
     REFRESH_STATUS_DONE = 4,
   };
   virtual void onRefreshStateChanged(RefreshStatus state) {};
+  virtual void onRefreshOffsetChange(facebook::react::Float offset) {};
 };
 
 namespace rnoh {

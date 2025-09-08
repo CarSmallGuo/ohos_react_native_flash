@@ -27,6 +27,7 @@ class ScrollViewComponentInstance
   ScrollNode m_scrollNode;
   StackNode m_contentContainerNode;
   bool m_horizontal = false;
+  bool m_isRefreshVisible = false;
   facebook::react::Size m_contentSize;
   facebook::react::Size m_containerSize;
   ScrollState m_scrollState = IDLE;
@@ -136,6 +137,13 @@ class ScrollViewComponentInstance
    * @internal
    */
   void setNestedScrollMode(ArkUI_ScrollNestedMode scrollForward, ArkUI_ScrollNestedMode scrollBackward);
+
+  /**
+   * This method is provided for PullToRefreshViewComponentInstance use.
+   * 
+   * @internal
+   */
+  void handlePullToRefreshOffset(facebook::react::Float offset, bool isRefreshVisible);
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;

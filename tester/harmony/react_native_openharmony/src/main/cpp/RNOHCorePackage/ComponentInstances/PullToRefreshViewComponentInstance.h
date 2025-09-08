@@ -53,6 +53,7 @@ class PullToRefreshViewComponentInstance
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onRefresh() override;
   void onRefreshStateChanged(RefreshStatus state) override;
+  void onRefreshOffsetChange(facebook::react::Float offset) override;
   facebook::react::Point getCurrentOffset() const override;
 
   bool isRefreshControlComponentInstance() const override {

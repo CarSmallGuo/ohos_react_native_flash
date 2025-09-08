@@ -6,6 +6,7 @@
  */
 
 #include "PullToRefreshViewComponentInstance.h"
+#include "ScrollViewComponentInstance.h"
 #include <react/renderer/components/rncore/Props.h>
 
 using namespace rnoh;
@@ -188,6 +189,20 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(RefreshStatus sta
 
     default:
       break;
+  }
+}
+
+void PullToRefreshViewComponentInstance::onRefreshOffsetChange(
+    facebook::react::Float offset) {
+  if (!this->getChildren().empty() && this->getChildren()[0] != nullptr &&
+      this->getChildren()[0]->getComponentName() == "ScrollView") {
+    auto scrollComponent = std::dynamic_pointer_cast<rnoh::ScrollViewComponentInstance>(this->getChildren()[0]);
+    bool isRefreshVisible = true;
+    if (std::abs(offset) < std::numeric_limits<facebook::react::Float>::epsilon()) {
+        isRefreshVisible = false;
+    }
+    offset = -offset;
+    scrollComponent->handlePullToRefreshOffset(offset, isRefreshVisible);
   }
 }
 

@@ -345,9 +345,18 @@ void ScrollViewComponentInstance::setNestedScrollMode(
   m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
 }
 
+void ScrollViewComponentInstance::handlePullToRefreshOffset(facebook::react::Float offset, bool isRefreshVisible) {
+    m_isRefreshVisible = isRefreshVisible;
+    auto scrollViewMetrics = getScrollViewMetrics();
+    scrollViewMetrics.contentOffset.y = offset;
+    sendEventForNativeAnimations(scrollViewMetrics);
+}
+
 void ScrollViewComponentInstance::onScroll() {
   auto scrollViewMetrics = getScrollViewMetrics();
-  sendEventForNativeAnimations(scrollViewMetrics);
+  if (!m_isRefreshVisible) {
+    sendEventForNativeAnimations(scrollViewMetrics);
+  }
   if (!isContentSmallerThanContainer(m_props) && m_allowScrollPropagation &&
       !m_scrollNestedModeFromOutside && !isAtEnd(scrollViewMetrics.contentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
@@ -406,7 +415,9 @@ void ScrollViewComponentInstance::onScrollStop() {
     if(m_eventEmitter != nullptr){
         m_eventEmitter->onScroll(scrollViewMetrics);    
     }
-    sendEventForNativeAnimations(scrollViewMetrics);
+    if (!m_isRefreshVisible) {
+        sendEventForNativeAnimations(scrollViewMetrics);
+    }
   }
     updateContentClippedSubviews();
 }
