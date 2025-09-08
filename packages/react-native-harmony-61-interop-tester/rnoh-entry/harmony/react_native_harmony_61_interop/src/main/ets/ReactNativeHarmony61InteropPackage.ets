@@ -8,8 +8,11 @@ import {
   RNOHPackage,
   ComponentBuilderContext,
   DescriptorWrapperFactoryByDescriptorTypeCtx,
-  DescriptorWrapperFactoryByDescriptorType
+  DescriptorWrapperFactoryByDescriptorType,
+  AnyThreadTurboModule,
+  AnyThreadTurboModuleContext
 } from "@rnoh/react-native-openharmony"
+import { AsyncStorageTurboModule, NAME as ASYNC_STORAGE_NAME } from "./async_storage/AsyncStorageTurboModule"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNC } from "./generated"
 
@@ -24,6 +27,11 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx2) => new RNC.RNCheckBox.DescriptorWrapper(ctx2.descriptor)
     return result;
+  }
+
+  override getAnyThreadTurboModuleFactoryByNameMap(): Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule | null> {
+    return new Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule>()
+      .set(AsyncStorageTurboModule.NAME, (ctx) => new AsyncStorageTurboModule(ctx))
   }
 }
 

@@ -259,6 +259,9 @@ module.exports = {
   },
   // END: react-native-harmony specific exports
   // BEGIN: 61 specific exports
+  get AsyncStorage() {
+    return require('./Libraries/Storage').default;
+  },
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
