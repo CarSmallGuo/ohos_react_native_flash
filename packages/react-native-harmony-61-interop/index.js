@@ -203,7 +203,7 @@ module.exports = {
   },
   get TextInput() {
     return withPropTypes(
-      require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput')
+      require('./Libraries/Components/TextInput/TextInput').default
     );
   },
   get ToastAndroid() {
