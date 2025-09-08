@@ -9,9 +9,12 @@ import {
   ComponentBuilderContext,
   DescriptorWrapperFactoryByDescriptorTypeCtx,
   DescriptorWrapperFactoryByDescriptorType,
+  AnyThreadTurboModule,
+  AnyThreadTurboModuleContext,
   UITurboModuleContext,
   UITurboModule,
 } from "@rnoh/react-native-openharmony"
+import { AsyncStorageTurboModule, NAME as ASYNC_STORAGE_NAME } from "./async_storage/AsyncStorageTurboModule"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNTimePickerNative } from "./components/RNTimePickerNative"
 import { RNDatePickerNative } from "./components/RNDatePickerNative"
@@ -28,7 +31,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNDatePickerNative.NAME, wrapBuilder(buildRNDatePicker))
     result.set(RNTimePickerNative.NAME, wrapBuilder(buildRNTestTimePicker))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
-    
+
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
   }
@@ -47,6 +50,11 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNMaskedView.NAME] = (ctx) => new RNC.RNMaskedView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
     return result;
+  }
+
+  override getAnyThreadTurboModuleFactoryByNameMap(): Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule | null> {
+    return new Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule>()
+      .set(AsyncStorageTurboModule.NAME, (ctx) => new AsyncStorageTurboModule(ctx))
   }
 }
 

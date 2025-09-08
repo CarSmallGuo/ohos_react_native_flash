@@ -8,8 +8,21 @@
 #include <RNOH/Package.h>
 #include "RNOH/generated/BaseReactNativeHarmony61InteropPackage.h"
 #include "components/masked_view/MaskedViewComponentInstance.h"
+#include "async_storage/RNCAsyncStorage.h"
 
 namespace rnoh {
+
+class RNOH61InteropTurboModuleFactoryDelegate
+    : public TurboModuleFactoryDelegate {
+ public:
+  SharedTurboModule createTurboModule(Context ctx, const std::string& name)
+      const override {
+    if (name == "RNCAsyncStorage") {
+      return std::make_shared<RNCAsyncStorage>(ctx, name);
+    }
+    return nullptr;
+  };
+};
 
 class ReactNativeHarmony61InteropPackage
     : public BaseReactNativeHarmony61InteropPackage {
@@ -34,6 +47,11 @@ class ReactNativeHarmony61InteropPackage
       }
     };
     return std::make_shared<InteropComponentInstanceFactoryDelegate>();
+  }
+
+  std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate()
+      override {
+    return std::make_unique<RNOH61InteropTurboModuleFactoryDelegate>();
   }
 };
 } // namespace rnoh

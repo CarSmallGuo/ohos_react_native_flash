@@ -10,5 +10,6 @@ target_link_libraries(rnoh_interop_61 PUBLIC rnoh)
 
 target_include_directories(rnoh_interop_61 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/async_storage
     ${rnoh_interop_61_generated_dir}
 )
