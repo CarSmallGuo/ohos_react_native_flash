@@ -700,14 +700,14 @@ static napi_value startJsFpsMonitor(napi_env env, napi_callback_info info) {
     }
     auto cbRef = arkJS.createNapiRef(args[1]);
     auto taskExecutor = rnInstance->getTaskExecutor();
-    
+
     auto fpsCallback = [env, cbRef = std::move(cbRef)](double fps) {
       ArkJS arkJS(env);
       auto fn = arkJS.getReferenceValue(cbRef);
       std::array<napi_value, 1> args{arkJS.createDouble(fps)};
       arkJS.call<1>(fn, args);
     };
-    
+
     if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
       rnInstance->startJsFpsMonitor(std::move(fpsCallback));
     } else {

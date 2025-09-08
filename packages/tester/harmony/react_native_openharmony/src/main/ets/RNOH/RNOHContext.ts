@@ -49,9 +49,9 @@ type RNOHCoreContextDependencies = {
   napiBridge: NapiBridge;
   perfMonitorController: {
     getActiveInstanceId(): number | null;
-    start(instanceId?: number): void;
-    stop(instanceId?: number): void;
-    getFpsMetrics(): { uiFPS: number, jsFPS: number }
+    start(rnInstanceId?: number): void;
+    stop(rnInstanceId?: number): void;
+    getFpsMetrics(): { uiFps: number, jsFps: number }
     getMarkerMetrics(): Record<number, number>
   }
 };

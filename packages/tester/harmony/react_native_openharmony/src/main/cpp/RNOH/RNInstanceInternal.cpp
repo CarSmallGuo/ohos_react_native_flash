@@ -648,7 +648,8 @@ RNInstanceInternal::~RNInstanceInternal() noexcept {
   m_reactInstance->unregisterFromInspector();
 };
 
-void RNInstanceInternal::startJsFpsMonitor(std::function<void(double)> callback) {
+void RNInstanceInternal::startJsFpsMonitor(
+    std::function<void(double)> callback) {
   // Stop existing monitor if present
   if (m_JSFpsMonitor) {
     m_JSFpsMonitor->stop();
@@ -667,9 +668,8 @@ void RNInstanceInternal::startJsFpsMonitor(std::function<void(double)> callback)
             return;
 
           auto taskExecutor = self->getTaskExecutor();
-          taskExecutor->runTask(TaskThread::MAIN, [callback, fps]() {
-            callback(fps);
-          });
+          taskExecutor->runTask(
+              TaskThread::MAIN, [callback, fps]() { callback(fps); });
         });
   }
   m_JSFpsMonitor->start();
