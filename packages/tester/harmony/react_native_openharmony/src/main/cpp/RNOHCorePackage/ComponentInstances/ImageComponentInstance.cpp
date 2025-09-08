@@ -7,6 +7,7 @@
 
 #include "ImageComponentInstance.h"
 #include <RNOH/RNInstanceInternal.h>
+#include <folly/json.h>
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
@@ -19,6 +20,7 @@ using namespace std::literals;
 constexpr std::string_view ASSET_PREFIX = "asset://"sv;
 constexpr std::string_view RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 constexpr std::string_view FILE_PREFIX = "file://";
+constexpr char* IMAGE_MAP_PATH = "image_map.json"; // TODO
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
@@ -33,6 +35,8 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
+
+  resolveLegacyImageMap();
 }
 
 void ImageComponentInstance::setSources(
@@ -47,7 +51,9 @@ void ImageComponentInstance::setSources(
       *this, m_layoutMetrics, sources);
 
   auto imageSource = newSource.uri;
-  if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
+  if (legacyImageMap.find(imageSource) != legacyImageMap.end()) {
+    imageSource = legacyImageMap[imageSource];
+  } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
   }
@@ -287,6 +293,39 @@ ImageComponentInstance::ImageRawProps::getFromDynamic(folly::dynamic value) {
       : std::nullopt;
 
   return {resizeMethod, focusable, alt, loadingIndicatorSource, fadeDuration};
+}
+
+void ImageComponentInstance::resolveLegacyImageMap() {
+  auto rnInstance = m_deps->rnInstance.lock();
+  RNOH_ASSERT(rnInstance != nullptr);
+  auto* resourceManager = rnInstance->getNativeResourceManager();
+
+  auto imageMapFile =
+      std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
+          OH_ResourceManager_OpenRawFile(resourceManager, IMAGE_MAP_PATH),
+          OH_ResourceManager_CloseRawFile);
+  if (!imageMapFile) {
+    LOG(ERROR) << "[URI]: " << "file not found " << IMAGE_MAP_PATH;
+  }
+
+  auto length = OH_ResourceManager_GetRawFileSize(imageMapFile.get());
+  std::vector<uint8_t> buffer(length);
+  if (OH_ResourceManager_ReadRawFile(
+          imageMapFile.get(), buffer.data(), length) != length) {
+    LOG(ERROR) << "[URI]: " << "failed to read " << IMAGE_MAP_PATH;
+  }
+
+  std::string jsonString(buffer.begin(), buffer.end());
+  try {
+    folly::dynamic json = folly::parseJson(jsonString);
+    for (const auto& kv : json.items()) {
+      const auto key = kv.first.asString();
+      const auto val = kv.second.asString();
+      legacyImageMap[key] = val;
+    }
+  } catch (const folly::json::parse_error& e) {
+    LOG(ERROR) << "[URI]: " << "failed to parse " << IMAGE_MAP_PATH;
+  }
 }
 
 } // namespace rnoh
