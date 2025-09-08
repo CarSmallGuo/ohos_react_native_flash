@@ -1,7 +1,6 @@
 import type { RNOHLogger } from './RNOHLogger'
 import { displaySync } from '@kit.ArkGraphics2D'
 
-const UI_FPS_LOG_TAG = 'UIFPSMonitor'
 
 /**
  * UI FPS Monitor using displaySync API
@@ -9,7 +8,7 @@ const UI_FPS_LOG_TAG = 'UIFPSMonitor'
  * Measures UI FPS via HarmonyOS displaySync. Keeps responsibility focused on
  * UI timing only; higher-level coordination is handled elsewhere.
  */
-export class UIFPSMonitor {
+export class UIFpsMonitor {
   private logger: RNOHLogger
   private isRunning: boolean = false
   private displaySync: displaySync.DisplaySync
@@ -17,7 +16,7 @@ export class UIFPSMonitor {
   private onFpsUpdateCallback?: (fps: number) => void
 
   constructor(parentLogger: RNOHLogger) {
-    this.logger = parentLogger.clone(UI_FPS_LOG_TAG)
+    this.logger = parentLogger.clone('UIFPSMonitor')
     this.displaySync = displaySync.create()
   }
 
@@ -31,7 +30,7 @@ export class UIFPSMonitor {
       return
     }
     try {
-      this.displaySync.on('frame', (frameInfo: displaySync.IntervalInfo) => this.handleFrame(frameInfo));
+      this.displaySync.on('frame', this.onFrame);
       this.displaySync.start();
       this.isRunning = true
       this.logger.info('UIFPSMonitor started successfully')
@@ -45,6 +44,7 @@ export class UIFPSMonitor {
       return
     }
     try {
+      this.displaySync.off('frame', this.onFrame)
       this.displaySync.stop()
       this.frameInfoBuffer = []
       this.isRunning = false
@@ -54,7 +54,7 @@ export class UIFPSMonitor {
     }
   }
 
-  private handleFrame(frameInfo: displaySync.IntervalInfo) {
+  private onFrame = (frameInfo: displaySync.IntervalInfo) => {
     this.frameInfoBuffer.push(frameInfo)
     // Calculate FPS using the last two frames
     if (this.frameInfoBuffer.length >= 2) {
