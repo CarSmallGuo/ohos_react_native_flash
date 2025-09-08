@@ -648,7 +648,7 @@ RNInstanceInternal::~RNInstanceInternal() noexcept {
   m_reactInstance->unregisterFromInspector();
 };
 
-void RNInstanceInternal::startJsFpsMonitor(napi_env env, NapiRef callback) {
+void RNInstanceInternal::startJsFpsMonitor(std::function<void(double)> callback) {
   // Stop existing monitor if present
   if (m_JSFpsMonitor) {
     m_JSFpsMonitor->stop();
@@ -657,21 +657,18 @@ void RNInstanceInternal::startJsFpsMonitor(napi_env env, NapiRef callback) {
 
   m_JSFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
 
-  if (env && callback) {
+  if (callback) {
     std::weak_ptr<RNInstanceInternal> weakSelf =
         std::dynamic_pointer_cast<RNInstanceInternal>(shared_from_this());
     m_JSFpsMonitor->setPublishCallback(
-        [weakSelf, env, callback = std::move(callback)](double fps) {
+        [weakSelf, callback = std::move(callback)](double fps) {
           auto self = weakSelf.lock();
           if (!self)
             return;
 
-          auto executor = self->getTaskExecutor();
-          executor->runTask(TaskThread::MAIN, [env, callback, fps]() {
-            ArkJS arkJS(env);
-            auto fn = arkJS.getReferenceValue(callback);
-            std::array<napi_value, 1> args{arkJS.createDouble(fps)};
-            arkJS.call<1>(fn, args);
+          auto taskExecutor = self->getTaskExecutor();
+          taskExecutor->runTask(TaskThread::MAIN, [callback, fps]() {
+            callback(fps);
           });
         });
   }
