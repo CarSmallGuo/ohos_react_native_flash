@@ -8,11 +8,13 @@
 #include "ImageComponentInstance.h"
 #include <RNOH/RNInstanceInternal.h>
 #include <folly/json.h>
+#include <rawfile/raw_file_manager.h>
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
+#include "RNOH/RNOHError.h"
 
 namespace rnoh {
 
@@ -20,7 +22,7 @@ using namespace std::literals;
 constexpr std::string_view ASSET_PREFIX = "asset://"sv;
 constexpr std::string_view RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 constexpr std::string_view FILE_PREFIX = "file://";
-constexpr char* IMAGE_MAP_PATH = "image_map.json"; // TODO
+constexpr std::string_view LEGACY_IMAGE_MAP = "legacy_image_map.json";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
@@ -296,23 +298,28 @@ ImageComponentInstance::ImageRawProps::getFromDynamic(folly::dynamic value) {
 }
 
 void ImageComponentInstance::resolveLegacyImageMap() {
+  const auto legacyImageMapPath = std::string(LEGACY_IMAGE_MAP);
+
   auto rnInstance = m_deps->rnInstance.lock();
   RNOH_ASSERT(rnInstance != nullptr);
   auto* resourceManager = rnInstance->getNativeResourceManager();
 
   auto imageMapFile =
       std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
-          OH_ResourceManager_OpenRawFile(resourceManager, IMAGE_MAP_PATH),
+          OH_ResourceManager_OpenRawFile(
+              resourceManager, legacyImageMapPath.c_str()),
           OH_ResourceManager_CloseRawFile);
   if (!imageMapFile) {
-    LOG(ERROR) << "[URI]: " << "file not found " << IMAGE_MAP_PATH;
+    throw RNOHError(
+        "Failed to open legacy_image_map file: " + legacyImageMapPath);
   }
 
   auto length = OH_ResourceManager_GetRawFileSize(imageMapFile.get());
   std::vector<uint8_t> buffer(length);
   if (OH_ResourceManager_ReadRawFile(
           imageMapFile.get(), buffer.data(), length) != length) {
-    LOG(ERROR) << "[URI]: " << "failed to read " << IMAGE_MAP_PATH;
+    throw RNOHError(
+        "Failed to read legacy_image_map file: " + legacyImageMapPath);
   }
 
   std::string jsonString(buffer.begin(), buffer.end());
@@ -324,7 +331,8 @@ void ImageComponentInstance::resolveLegacyImageMap() {
       legacyImageMap[key] = val;
     }
   } catch (const folly::json::parse_error& e) {
-    LOG(ERROR) << "[URI]: " << "failed to parse " << IMAGE_MAP_PATH;
+    throw RNOHError(
+        "Failed to parse legacy_image_map file: " + legacyImageMapPath);
   }
 }
 
