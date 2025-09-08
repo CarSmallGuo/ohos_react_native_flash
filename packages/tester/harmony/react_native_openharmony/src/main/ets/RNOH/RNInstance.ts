@@ -26,7 +26,7 @@ import { DevToolsController } from './DevToolsController'
 import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
-import { HttpClient } from '../HttpClient/HttpClient'
+import { HttpClient, CaPathCallBack } from '../HttpClient/HttpClient'
 import resourceManager from '@ohos.resourceManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
@@ -289,6 +289,12 @@ export interface RNInstance {
   get httpClient(): HttpClient;
 
   /**
+   * (Almost) all network requests support a custom caPath callback function, which can be used to define custom caPath rules
+   * in network requests for flexible caCallPath support.
+   */
+  get caPathCallBack(): CaPathCallBack;
+
+  /**
    * @returns base path specifying where to look for bundled assets
    */
   getAssetsDest(): string;
@@ -431,6 +437,10 @@ export type RNInstanceOptions = {
    */
   httpClient?: HttpClient;
   /**
+   * If not provided, a default value will be used. Typically, an empty string is returned.
+   */
+  caPathCallBack?: CaPathCallBack;
+  /**
    * Specifies custom fonts used by RN application.
    * NOTE: Due to ArkUI limitations, fonts from the application sandbox can only be used by the <Text> component.
    * @example {
@@ -538,6 +548,7 @@ export class RNInstanceImpl implements RNInstance {
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
     private _httpClient: HttpClient,
+    private _caPathCallBack: CaPathCallBack,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
   ) {
@@ -556,6 +567,10 @@ export class RNInstanceImpl implements RNInstance {
     return this._httpClient;
   }
 
+  public get caPathCallBack() {
+    return this._caPathCallBack;
+  }
+  
   public getAssetsDest(): string {
     return this.assetsDest;
   }

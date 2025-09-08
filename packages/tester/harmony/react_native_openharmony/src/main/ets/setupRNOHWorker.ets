@@ -6,7 +6,7 @@
  */
 
 import { lang, worker, MessageEvents } from '@kit.ArkTS';
-import { HttpClient, DefaultHttpClient } from "./HttpClient/HttpClient"
+import { HttpClient, DefaultHttpClient, CaPathCallBack } from "./HttpClient/HttpClient"
 import {
   RNPackage,
   StandardRNOHLogger,
@@ -35,6 +35,7 @@ import common from '@ohos.app.ability.common'
 export interface WorkerRNInstanceConfig {
   thirdPartyPackagesFactory: (ctx: RNPackageContext) => RNPackage[]
   httpClient?: HttpClient
+  caPathCallBack?: CaPathCallBack
 }
 
 /**
@@ -194,6 +195,7 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
                   uiAbilityContext,
                   rnInstance,
                   httpClient: rnInstanceConfig.httpClient ?? new DefaultHttpClient({ logger: workerLogger }),
+                  caPathCallBack: rnInstanceConfig.caPathCallBack ?? ((url?: string) => ''),
                   safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
                 },
                 uiTaskRunner: uiTaskRunner
