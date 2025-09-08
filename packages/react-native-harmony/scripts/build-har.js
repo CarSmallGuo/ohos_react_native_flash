@@ -1,8 +1,13 @@
 // @ts-check
 const { execSync } = require("node:child_process");
 const fs = require("node:fs");
+const fse = require('fs-extra')
 const { glob } = require("glob");
 const pathUtils = require("node:path");
+
+const HARMONY_PATH = '../tester/harmony';
+const RNOH_PATH = `${HARMONY_PATH}/react_native_openharmony`;
+const MAIN_PATH = `${RNOH_PATH}/src/main`;
 
 /**
  * @param {string} directory
@@ -16,6 +21,64 @@ async function findFirstFile(directory, filename) {
     console.error(`Error searching for ${filename}: ${err}`);
     return null;
   }
+}
+
+/**
+ * Filters files in a specified directory based on their extensions.
+ * @param {string} dir
+ * @param {string[]} exts e.g., ['.h', '.hpp']
+ * @param {string} target
+ */
+function filterFileByExt(dir, exts = [], target) {
+  const files = fs.readdirSync(dir)
+  for (let i = 0, len = files.length; i < len; i++) {
+    const item = files[i]
+    const stat = fs.lstatSync(`${dir}/${item}`)
+    if (stat.isDirectory()) {
+      filterFileByExt(`${dir}/${item}`, exts, `${target}/${item}`)
+    } else {
+      for (let j = 0; j < exts.length; j++) {
+        let ext = exts[j]
+        if (item.split('.').pop()?.toLowerCase() === ext.trim().toLowerCase()) {
+          const source = `${dir}/${item}`
+          const dest = `${target}/${item}`
+          try {
+            fse.copySync(source, dest)
+          } catch (err) {
+            console.error(`[failed!]: copy ${source} -> ${dest}\n\n${err}`)
+          }
+          break
+        }
+      }
+    }
+  }
+}
+
+function prepareBuildHar() {
+  // [1] Replace build-profile.
+  fse.copySync('./scripts/resources/build-profile_project.json5', `${HARMONY_PATH}/build-profile.json5`);
+  fse.copySync('./scripts/resources/build-profile_module.json5', `${RNOH_PATH}/build-profile.json5`);
+  // [2] Extract all header files.
+  filterFileByExt(`${MAIN_PATH}/cpp`, ['h', 'hpp', 'ipp'], `${MAIN_PATH}/include`);
+  // [3] Copy other files.
+  const otherFiles = [
+    'third-party/folly/folly/folly-config.h',
+    'third-party/glog/src/glog/logging.h',
+    'third-party/glog/src/glog/raw_logging.h',
+    'third-party/glog/src/glog/stl_logging.h',
+    'third-party/glog/src/glog/vlog_is_on.h',
+    'react-native-harmony.cmake',
+  ]
+  otherFiles.forEach(filePath => {
+    try {
+      fse.copySync(`./scripts/resources/${filePath}`, `${MAIN_PATH}/include/${filePath}`)
+    } catch (err) {
+      console.log(`[failed!]: copy ${MAIN_PATH}/cpp/${filePath} -> ${MAIN_PATH}/include/${filePath}`)
+      console.error(err)
+    }
+  })
+  // [4] Copy RNOHAppNapiBridge.cpp
+  fse.copySync(`${MAIN_PATH}/cpp/RNOHAppNapiBridge.cpp`, `${MAIN_PATH}/include/RNOHAppNapiBridge.cpp`)
 }
 
 (async () => {
@@ -34,11 +97,32 @@ async function findFirstFile(directory, filename) {
   const hvigorwPath = await findFirstFile(basePath, "hvigorw.js");
 
   try {
-    const buildHarCommand = `"${nodePath}" "${hvigorwPath}" --mode module -p product=default -p module=react_native_openharmony@default -p buildMode=debug assembleHar --analyze=false --parallel --incremental --no-daemon`;
-    execSync(buildHarCommand, { stdio: "inherit", cwd: "../tester/harmony" });
+    prepareBuildHar();
+    // build source har
+    const buildSourceHarCommand = `"${nodePath}" "${hvigorwPath}" --mode module -p product=default -p module=react_native_openharmony@default -p buildMode=debug assembleHar --analyze=false --parallel --incremental --no-daemon`;
+    execSync(buildSourceHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
     fs.copyFileSync(
-      "../tester/harmony/react_native_openharmony/build/default/outputs/default/react_native_openharmony.har",
+      `${RNOH_PATH}/build/default/outputs/default/react_native_openharmony.har`,
       "./react_native_openharmony.har"
+    );
+    // clean build directory
+    const cleanBuildCommand = `"${nodePath}" "${hvigorwPath}" clean --mode module -p module=react_native_openharmony`;
+    execSync(cleanBuildCommand, { stdio: "inherit", cwd: HARMONY_PATH });
+    // build release har
+    const buildReleaseHarCommand = `"${nodePath}" "${hvigorwPath}" --mode module -p product=default -p module=react_native_openharmony@default -p buildMode=release -p debuggable=false assembleHar --analyze=false --parallel --incremental --no-daemon`;
+    execSync(buildReleaseHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
+    fs.copyFileSync(
+      `${RNOH_PATH}/build/default/outputs/default/react_native_openharmony.har`,
+      "./react_native_openharmony_release.har"
+    );
+    // clean build directory
+    execSync(cleanBuildCommand, { stdio: "inherit", cwd: HARMONY_PATH });
+    // build bytecode har
+    const buildByteCodeHarCommand = `"${nodePath}" "${hvigorwPath}" --mode module -p product=byteCode -p module=react_native_openharmony@default -p buildMode=release -p debuggable=false assembleHar --analyze=false --parallel --incremental --no-daemon`;
+    execSync(buildByteCodeHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
+    fs.copyFileSync(
+      `${RNOH_PATH}/build/byteCode/outputs/default/react_native_openharmony.har`,
+      "./react_native_openharmony_bytecode.har"
     );
     process.exit(0);
   } catch (error) {
