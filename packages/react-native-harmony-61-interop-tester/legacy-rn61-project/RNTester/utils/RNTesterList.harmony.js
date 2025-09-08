@@ -141,7 +141,7 @@ const ComponentExamples: Array<RNTesterExample> = [
     key: 'TextInputExample',
     module: require('../examples/TextInput/TextInputExample'),
   },
-    {
+  {
     key: '[RNOH] TextInput:autoCompleteTypeExample',
     module: require('../examples/TextInput/AutoCompleteTypeExample'),
   },
