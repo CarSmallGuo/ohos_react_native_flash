@@ -6,12 +6,12 @@ const METRICS_POLLING_INTERVAL_MS = 500;
 
 @Component
 export struct RNPerfMonitorView {
-  @Require public ctx: RNOHCoreContext | undefined
+  @Require public ctx: RNOHCoreContext
   @Require public instanceId: number| undefined
   @State private visible: boolean = false;
   @State private showDetails: boolean = false;
-  @State private jsFPS: number = 0;
-  @State private uiFPS: number = 0;
+  @State private jsFps: number = 0;
+  @State private uiFps: number = 0;
   @State private safeAreaInsets: SafeAreaInsets | undefined = undefined
   @State private markerMetrics: MarkerMetrics = {}
   private cleanUpCallbacks: (() => void)[] = []
@@ -19,9 +19,6 @@ export struct RNPerfMonitorView {
 
 
   aboutToAppear() {
-    if (!this.ctx) {
-      this.ctx = AppStorage.get('RNOHCoreContext')
-    }
     this.setupSafeAreaInsets()
     this.setupPerfMonitorSubscriptions()
   }
@@ -77,8 +74,8 @@ export struct RNPerfMonitorView {
     const controller = this.ctx!.perfMonitorController;
     this.metricsPollingInterval = setInterval(() => {
       const metrics = controller.getFpsMetrics()
-      this.uiFPS = Math.round(metrics.uiFPS)
-      this.jsFPS = Math.round(metrics.jsFPS)
+      this.uiFps = Math.round(metrics.uiFps)
+      this.jsFps = Math.round(metrics.jsFps)
       this.markerMetrics = controller.getMarkerMetrics()
     }, METRICS_POLLING_INTERVAL_MS)
   }
@@ -113,11 +110,11 @@ export struct RNPerfMonitorView {
       Column() {
         // Always visible FPS metrics
         Row() {
-          Text(`JS: ${this.jsFPS}`)
+          Text(`JS: ${this.jsFps}`)
             .fontColor(Color.White)
             .fontSize(16)
 
-          Text(`UI: ${this.uiFPS}`)
+          Text(`UI: ${this.uiFps}`)
             .fontColor(Color.White)
             .fontSize(16)
             .margin({ left: 16 })
