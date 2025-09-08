@@ -24,7 +24,7 @@
 #include "JSInspectorHostTargetDelegate.h"
 #include "RNOH/EventBeat.h"
 #include "RNOH/MessageQueueThread.h"
-#include "RNOH/Performance/JSFPSMonitor.h"
+#include "RNOH/Performance/JSFpsMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -656,17 +656,17 @@ RNInstanceInternal::~RNInstanceInternal() noexcept {
 
 void RNInstanceInternal::startJsFpsMonitor(napi_env env, NapiRef callback) {
   // Stop existing monitor if present
-  if (m_JSFPSMonitor) {
-    m_JSFPSMonitor->stop();
-    m_JSFPSMonitor.reset();
+  if (m_JSFpsMonitor) {
+    m_JSFpsMonitor->stop();
+    m_JSFpsMonitor.reset();
   }
 
-  m_JSFPSMonitor = std::make_shared<JSFPSMonitor>(m_uiTicker, m_taskExecutor);
+  m_JSFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
 
   if (env && callback) {
     std::weak_ptr<RNInstanceInternal> weakSelf =
         std::dynamic_pointer_cast<RNInstanceInternal>(shared_from_this());
-    m_JSFPSMonitor->setPublishCallback(
+    m_JSFpsMonitor->setPublishCallback(
         [weakSelf, env, callback = std::move(callback)](double fps) {
           auto self = weakSelf.lock();
           if (!self)
@@ -681,14 +681,14 @@ void RNInstanceInternal::startJsFpsMonitor(napi_env env, NapiRef callback) {
           });
         });
   }
-  m_JSFPSMonitor->start();
+  m_JSFpsMonitor->start();
 }
 
 void RNInstanceInternal::stopJsFpsMonitor() {
-  if (m_JSFPSMonitor) {
-    m_JSFPSMonitor->stop();
-    m_JSFPSMonitor->setPublishCallback(nullptr);
-    m_JSFPSMonitor.reset();
+  if (m_JSFpsMonitor) {
+    m_JSFpsMonitor->stop();
+    m_JSFpsMonitor->setPublishCallback(nullptr);
+    m_JSFpsMonitor.reset();
   }
 }
 
