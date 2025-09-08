@@ -21,7 +21,7 @@ import {
   ComponentBuilderContext,
 } from './RNOH';
 import { RNSurface } from './RNSurface';
-import { PerfMonitorView } from './RNOH/PerfMonitorView';
+import { RNPerfMonitorView } from './RNOH/RNPerfMonitorView';
 import { LogBoxDialog } from "./LogBoxDialog"
 import { RNPauseInDebuggerDialog } from "./RNOH/RNPauseInDebuggerDialog"
 
@@ -337,7 +337,7 @@ export struct RNApp {
           RNPauseInDebuggerDialog({ ctx: this.ctx })
         }
         if (this.rnohCoreContext!.isDebugModeEnabled) {
-          PerfMonitorView({ ctx: this.rnohCoreContext, instanceId: this.rnInstance.getId() });
+          RNPerfMonitorView({ ctx: this.rnohCoreContext, instanceId: this.rnInstance.getId() });
         }
         RNSurface({
           ctx: this.ctx,

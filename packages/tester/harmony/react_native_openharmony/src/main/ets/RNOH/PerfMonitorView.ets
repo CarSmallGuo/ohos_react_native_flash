@@ -5,7 +5,7 @@ import {MarkerMetrics} from "./PerfMonitorController"
 const METRICS_POLLING_INTERVAL_MS = 500;
 
 @Component
-export struct PerfMonitorView {
+export struct RNPerfMonitorView {
   @Require public ctx: RNOHCoreContext | undefined
   @Require public instanceId: number| undefined
   @State private visible: boolean = false;
