@@ -10,7 +10,6 @@
 #include <react/renderer/runtimescheduler/RuntimeScheduler.h>
 #include <react/runtime/ReactInstance.h>
 #include <string_view>
-#include "RNOH/ArkJS.h"
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSMessageHandler.h"
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
@@ -82,7 +81,7 @@ class RNInstanceInternal
 
   virtual ~RNInstanceInternal() noexcept;
   // Performance monitor (JS FPS)
-  void startJsFpsMonitor(napi_env env, NapiRef callback);
+  void startJsFpsMonitor(std::function<void(double)> callback);
   void stopJsFpsMonitor();
 
   facebook::react::ContextContainer const& getContextContainer() const override;
