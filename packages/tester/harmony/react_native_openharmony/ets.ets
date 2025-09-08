@@ -6,7 +6,7 @@ export { LogBoxDialog } from './src/main/ets/LogBoxDialog'
 
 export { RNOHErrorDialog } from './src/main/ets/RNOHErrorDialog'
 
-export { PerfMonitorView } from './src/main/ets/RNOH/PerfMonitorView'
+export { RNPerfMonitorView } from './src/main/ets/RNOH/RNPerfMonitorView'
 
 export { RNComponentContext,
   ComponentBuilderContext,
