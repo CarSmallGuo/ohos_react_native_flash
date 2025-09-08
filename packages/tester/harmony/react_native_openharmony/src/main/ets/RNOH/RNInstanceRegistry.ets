@@ -113,6 +113,7 @@ export class RNInstanceRegistry {
       this.resourceManager,
       fontPathByFontFamily,
       options?.httpClient ?? this.defaultHttpClient,
+      options?.cAPathProvider ?? (() => ''),
       options.backPressHandler,
       options.jsvmInitOptions,
     );
