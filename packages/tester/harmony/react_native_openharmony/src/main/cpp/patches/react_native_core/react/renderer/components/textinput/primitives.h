@@ -20,71 +20,6 @@ enum class AutocapitalizationType {
   Characters,
 };
 
-enum class AutocompleteType {
-    Off,
-    Username,
-    Email,
-    Name,
-    Tel,
-    StreetAddress,
-    PostalCode,
-    CreditCardNumber,
-    AdditionalName,
-    AddressLine1,
-    AddressLine2,
-    BirthdateDay,
-    BirthdateFull,
-    BirthdateMonth,
-    BirthdateYear,
-    CcCsc,
-    CcExp,
-    CcExpDay,
-    CcExpMonth,
-    CcExpYear,
-    CcNumber,
-    Country,
-    CurrentPassword,
-    FamilyName,
-    GivenName,
-    HonorificPrefix,
-    HonorificSuffix,
-    NewPassword,
-    OneTimeCode,
-    StreetAddressExtended,
-    Telephone,
-    // iOS-only
-    CcFamilyName,
-    CcGivenName,
-    CcMiddleName,
-    CcName,
-    CcType,
-    Nickname,
-    Organization,
-    OrganizationTitle,
-    Url,
-    // Android-only
-    Gender,
-    NameFamily,
-    NameGiven,
-    NameMiddle,
-    NameMiddleInitial,
-    NamePrefix,
-    NameSuffix,
-    Password,
-    PasswordNew,
-    PostalAddress,
-    PostalAddressCountry,
-    PostalAddressExtended,
-    PostalAddressExtendedPostalCode,
-    PostalAddressLocality,
-    PostalAddressRegion,
-    SmsOtp,
-    TelCountryCode,
-    TelDevice,
-    TelNational,
-    UsernameNew
-};
-
 // iOS-only
 enum class KeyboardAppearance {
   Default,
@@ -171,14 +106,6 @@ class TextInputTraits final {
    */
   AutocapitalizationType autocapitalizationType{
       AutocapitalizationType::Sentences};
-
-  /*
-    * Controls whether the system should suggest completions for the text being
-    * entered.
-    * iOS & Android
-    * Default value: `empty` (`null`).
-  */
- AutocompleteType autocompletionType{};
 
   /*
    * Can be empty (`null` in JavaScript) which means `default`.
