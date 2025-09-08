@@ -178,7 +178,7 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Text/Text');
   },
   get TextInput() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput');
+    return require('./Libraries/Components/TextInput/TextInput').default;
   },
   get ToastAndroid() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/ToastAndroid/ToastAndroid.android');
