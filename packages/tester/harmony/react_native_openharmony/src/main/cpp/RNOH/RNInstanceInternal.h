@@ -18,7 +18,7 @@
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/InspectorHostTarget.h"
 #include "RNOH/MountingManager.h"
-#include "RNOH/Performance/JSFPSMonitor.h"
+#include "RNOH/Performance/JSFpsMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -260,6 +260,6 @@ class RNInstanceInternal
       m_inspectorHostDelegate;
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
-  std::shared_ptr<JSFPSMonitor> m_JSFPSMonitor;
+  std::shared_ptr<JSFpsMonitor> m_JSFpsMonitor;
 };
 } // namespace rnoh

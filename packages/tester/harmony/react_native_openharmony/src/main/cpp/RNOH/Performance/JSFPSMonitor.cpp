@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "JSFPSMonitor.h"
+#include "JSFpsMonitor.h"
 #include <glog/logging.h>
 #include <iomanip>
 
@@ -14,18 +14,18 @@ namespace rnoh {
 static constexpr double MS_TO_NS = 1e6; // 1ms = 1,000,000ns
 static constexpr double SEC_TO_NS = 1e9; // 1s = 1,000,000,000ns
 
-JSFPSMonitor::JSFPSMonitor(
+JSFpsMonitor::JSFpsMonitor(
     UITicker::Shared ticker,
     std::shared_ptr<TaskExecutor> taskExecutorParam)
     : uiTicker(ticker), taskExecutor(taskExecutorParam) {
   m_markerListener = std::make_unique<JSProductivityMarkerListener>(*this);
 }
 
-JSFPSMonitor::~JSFPSMonitor() {
+JSFpsMonitor::~JSFpsMonitor() {
   stop();
 }
 
-void JSFPSMonitor::start() {
+void JSFpsMonitor::start() {
   if (tickerUnsubscribe || !uiTicker || !taskExecutor) {
     return; // Already started or missing dependencies
   }
@@ -40,10 +40,10 @@ void JSFPSMonitor::start() {
       });
 
   isMonitoring.store(true);
-  LOG(INFO) << "JSFPSMonitor started";
+  LOG(INFO) << "JSFpsMonitor started";
 }
 
-void JSFPSMonitor::stop() {
+void JSFpsMonitor::stop() {
   isMonitoring.store(false);
 
   if (tickerUnsubscribe) {
@@ -51,18 +51,18 @@ void JSFPSMonitor::stop() {
     tickerUnsubscribe = nullptr;
   }
 
-  LOG(INFO) << "JSFPSMonitor stopped";
+  LOG(INFO) << "JSFpsMonitor stopped";
 }
 
-void JSFPSMonitor::onJSWorkCompleted(double timestampMs) {
+void JSFpsMonitor::onJSWorkCompleted(double timestampMs) {
   addTimestampAndCleanup(jsCompletionNs, timestampMs);
 }
 
-void JSFPSMonitor::onJSWorkEnqueued(double timestampMs) {
+void JSFpsMonitor::onJSWorkEnqueued(double timestampMs) {
   addTimestampAndCleanup(jsEnqueuedNs, timestampMs);
 }
 
-void JSFPSMonitor::processVSyncFrame(
+void JSFpsMonitor::processVSyncFrame(
     std::chrono::steady_clock::time_point timestamp) {
   if (!isMonitoring.load()) {
     return;
@@ -100,13 +100,13 @@ void JSFPSMonitor::processVSyncFrame(
           windowDurationSec > 0 ? jsHitFrames / windowDurationSec : 0.0;
 
       // NOTE: Calling onFps while holding mutex could cause deadlocks if the
-      // callback tries to call back into JSFPSMonitor methods.
+      // callback tries to call back into JSFpsMonitor methods.
       onFps(jsFps);
     }
   }
 }
 
-void JSFPSMonitor::correlateJSWorkWithFrame(FrameWindow& frame) {
+void JSFpsMonitor::correlateJSWorkWithFrame(FrameWindow& frame) {
   // If JS didn't run in time, this frame cannot be counted as a hit
   if (!frame.jsTickOnTime) {
     return;
@@ -132,11 +132,11 @@ void JSFPSMonitor::correlateJSWorkWithFrame(FrameWindow& frame) {
   }
 }
 
-JSFPSMonitor::JSProductivityMarkerListener::JSProductivityMarkerListener(
-    JSFPSMonitor& monitor)
+JSFpsMonitor::JSProductivityMarkerListener::JSProductivityMarkerListener(
+    JSFpsMonitor& monitor)
     : RNOHMarker::RNOHMarkerListener(true), parentMonitor(monitor) {}
 
-void JSFPSMonitor::JSProductivityMarkerListener::logMarker(
+void JSFpsMonitor::JSProductivityMarkerListener::logMarker(
     RNOHMarker::RNOHMarkerId markerId,
     const std::string& tag,
     double timestamp) {
@@ -179,12 +179,12 @@ void JSFPSMonitor::JSProductivityMarkerListener::logMarker(
   }
 }
 
-void JSFPSMonitor::setPublishCallback(std::function<void(double)> cb) {
+void JSFpsMonitor::setPublishCallback(std::function<void(double)> cb) {
   onFps = std::move(cb);
 }
 
 // VSyncPeriod can be automatically adjusted by the system based on the workload
-int64_t JSFPSMonitor::getVSyncPeriod() {
+int64_t JSFpsMonitor::getVSyncPeriod() {
   int64_t vsyncPeriodNs = DEFAULT_VSYNC_PERIOD_NS;
   if (uiTicker) {
     if (auto period = uiTicker->getPeriodNs()) {
@@ -194,7 +194,7 @@ int64_t JSFPSMonitor::getVSyncPeriod() {
   return vsyncPeriodNs;
 }
 
-JSFPSMonitor::FrameWindow JSFPSMonitor::createFrameWindow(
+JSFpsMonitor::FrameWindow JSFpsMonitor::createFrameWindow(
     int64_t vsyncNs,
     int64_t vsyncPeriodNs) {
   int64_t windowStartNs = frameWindows.empty() ? (vsyncNs - vsyncPeriodNs)
@@ -202,14 +202,14 @@ JSFPSMonitor::FrameWindow JSFPSMonitor::createFrameWindow(
   return FrameWindow(windowStartNs, vsyncNs);
 }
 
-void JSFPSMonitor::cleanupOldFrameWindows(int64_t cutoffNs) {
+void JSFpsMonitor::cleanupOldFrameWindows(int64_t cutoffNs) {
   auto cutoff = cutoffNs - WINDOW_DURATION_NS;
   cleanupOldEntries(frameWindows, cutoff, [](const FrameWindow& frame) {
     return frame.endNs;
   });
 }
 
-void JSFPSMonitor::correlateCurrentFrame(
+void JSFpsMonitor::correlateCurrentFrame(
     FrameWindow& frame,
     int64_t execNs,
     int64_t vsyncNs,
@@ -219,7 +219,7 @@ void JSFPSMonitor::correlateCurrentFrame(
   correlateJSWorkWithFrame(frame);
 }
 
-void JSFPSMonitor::addTimestampAndCleanup(
+void JSFpsMonitor::addTimestampAndCleanup(
     std::deque<int64_t>& container,
     double timestampMs) {
   std::lock_guard<std::mutex> lock(dataMutex);
@@ -233,7 +233,7 @@ void JSFPSMonitor::addTimestampAndCleanup(
 }
 
 template <typename T, typename GetTimestampFunc>
-void JSFPSMonitor::cleanupOldEntries(
+void JSFpsMonitor::cleanupOldEntries(
     std::deque<T>& container,
     int64_t cutoffTime,
     GetTimestampFunc getTimestamp) {

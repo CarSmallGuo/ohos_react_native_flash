@@ -21,12 +21,12 @@
 
 namespace rnoh {
 
-class JSFPSMonitor {
+class JSFpsMonitor {
  public:
-  JSFPSMonitor(
+  JSFpsMonitor(
       UITicker::Shared ticker,
       std::shared_ptr<TaskExecutor> taskExecutor);
-  ~JSFPSMonitor();
+  ~JSFpsMonitor();
 
   void start();
   void stop();
@@ -35,14 +35,14 @@ class JSFPSMonitor {
  private:
   class JSProductivityMarkerListener : public RNOHMarker::RNOHMarkerListener {
    public:
-    JSProductivityMarkerListener(JSFPSMonitor& monitor);
+    JSProductivityMarkerListener(JSFpsMonitor& monitor);
     void logMarker(
         RNOHMarker::RNOHMarkerId markerId,
         const std::string& tag,
         double timestamp) override;
 
    private:
-    JSFPSMonitor& parentMonitor;
+    JSFpsMonitor& parentMonitor;
   };
   struct FrameWindow {
     int64_t startNs;
@@ -83,7 +83,7 @@ class JSFPSMonitor {
   void correlateJSWorkWithFrame(FrameWindow& frame);
 
   int64_t getVSyncPeriod();
-  JSFPSMonitor::FrameWindow createFrameWindow(
+  JSFpsMonitor::FrameWindow createFrameWindow(
       int64_t vsyncNs,
       int64_t vsyncPeriodNs);
   void cleanupOldFrameWindows(int64_t cutoffNs);
