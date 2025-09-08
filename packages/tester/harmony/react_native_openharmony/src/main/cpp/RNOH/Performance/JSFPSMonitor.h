@@ -44,23 +44,21 @@ class JSFpsMonitor {
    private:
     JSFpsMonitor& parentMonitor;
   };
-  struct FrameWindow {
+  struct UIFrame {
     int64_t startNs;
     int64_t endNs;
-    bool jsHit{false};
-    bool jsTickOnTime{false};
-    FrameWindow(int64_t start, int64_t end) : startNs(start), endNs(end) {}
+    bool hasJSHit{false};
+    bool didJSTickOnTime{false};
+    UIFrame(int64_t start, int64_t end) : startNs(start), endNs(end) {}
   };
 
-  /// Duration of the sliding window for FPS calculations in nanoseconds (1.0
-  /// second)
-  static constexpr int64_t WINDOW_DURATION_NS = 1'000'000'000;
+  /// Duration of the sliding window for FPS calculations in nanoseconds
+  static constexpr int64_t FPS_CALCULATION_ON_PERIOD_NS = 1'000'000'000;
 
-  /// Default VSync period for 60Hz displays (1,000,000,000ns / 60fps)
-  static constexpr int64_t DEFAULT_VSYNC_PERIOD_NS = 16'666'667;
+  static constexpr int64_t VSYNC_60HZ_PERIOD_NS = 1'000'000'000 / 60;
 
-  UITicker::Shared uiTicker;
-  std::shared_ptr<TaskExecutor> taskExecutor;
+  UITicker::Shared m_uiTicker;
+  std::shared_ptr<TaskExecutor> m_taskExecutor;
 
   std::function<void()> tickerUnsubscribe{nullptr};
 
@@ -68,8 +66,8 @@ class JSFpsMonitor {
   std::deque<int64_t> jsEnqueuedNs;
   std::deque<int64_t> bridgeBusyTransitions;
   std::deque<int64_t> bridgeIdleTransitions;
-  std::deque<FrameWindow> frameWindows;
-  mutable std::mutex dataMutex;
+  std::deque<UIFrame> uiFrames;
+  mutable std::mutex m_dataMutex;
 
   std::atomic<bool> isMonitoring{false};
 
@@ -78,17 +76,20 @@ class JSFpsMonitor {
   void onJSWorkCompleted(double timestampMs);
   void onJSWorkEnqueued(double timestampMs);
 
-  void processVSyncFrame(std::chrono::steady_clock::time_point timestamp);
+  void onVSyncFrame(std::chrono::steady_clock::time_point timestamp);
 
-  void correlateJSWorkWithFrame(FrameWindow& frame);
+  void correlateJSWorkWithUIFrame(UIFrame& frame);
 
+  /**
+   * Method to get the VSync period, which can be automatically adjusted by the
+   * system based on the workload
+   * @return The VSync period.
+   */
   int64_t getVSyncPeriod();
-  JSFpsMonitor::FrameWindow createFrameWindow(
-      int64_t vsyncNs,
-      int64_t vsyncPeriodNs);
-  void cleanupOldFrameWindows(int64_t cutoffNs);
-  void correlateCurrentFrame(
-      FrameWindow& frame,
+  JSFpsMonitor::UIFrame createUIFrame(int64_t vsyncNs, int64_t vsyncPeriodNs);
+  void cleanUpOldUIFrames(int64_t cutoffNs);
+  void correlateCurrentUIFrame(
+      UIFrame& frame,
       int64_t execNs,
       int64_t vsyncNs,
       int64_t vsyncPeriodNs);
@@ -97,7 +98,7 @@ class JSFpsMonitor {
       std::deque<int64_t>& container,
       double timestampMs);
   template <typename T, typename GetTimestampFunc>
-  void cleanupOldEntries(
+  void cleanUpOldEntries(
       std::deque<T>& container,
       int64_t cutoffTime,
       GetTimestampFunc getTimestamp);

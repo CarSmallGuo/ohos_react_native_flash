@@ -17,7 +17,7 @@ static constexpr double SEC_TO_NS = 1e9; // 1s = 1,000,000,000ns
 JSFpsMonitor::JSFpsMonitor(
     UITicker::Shared ticker,
     std::shared_ptr<TaskExecutor> taskExecutorParam)
-    : uiTicker(ticker), taskExecutor(taskExecutorParam) {
+    : m_uiTicker(ticker), m_taskExecutor(taskExecutorParam) {
   m_markerListener = std::make_unique<JSProductivityMarkerListener>(*this);
 }
 
@@ -26,17 +26,14 @@ JSFpsMonitor::~JSFpsMonitor() {
 }
 
 void JSFpsMonitor::start() {
-  if (tickerUnsubscribe || !uiTicker || !taskExecutor) {
+  if (tickerUnsubscribe) {
     return; // Already started or missing dependencies
   }
 
-  // Subscribe to UI ticker for VSync-based frame windows
-  tickerUnsubscribe = uiTicker->subscribe(
+  tickerUnsubscribe = m_uiTicker->subscribe(
       [this](std::chrono::steady_clock::time_point timestamp) {
-        // Execute VSync callback on JS thread using TaskExecutor
-        this->taskExecutor->runTask(TaskThread::JS, [this, timestamp]() {
-        processVSyncFrame(timestamp);
-        });
+        this->m_taskExecutor->runTask(
+            TaskThread::JS, [this, timestamp]() { onVSyncFrame(timestamp); });
       });
 
   isMonitoring.store(true);
@@ -62,7 +59,7 @@ void JSFpsMonitor::onJSWorkEnqueued(double timestampMs) {
   addTimestampAndCleanup(jsEnqueuedNs, timestampMs);
 }
 
-void JSFpsMonitor::processVSyncFrame(
+void JSFpsMonitor::onVSyncFrame(
     std::chrono::steady_clock::time_point timestamp) {
   if (!isMonitoring.load()) {
     return;
@@ -79,23 +76,22 @@ void JSFpsMonitor::processVSyncFrame(
   int64_t vsyncPeriodNs = getVSyncPeriod();
 
   {
-    std::lock_guard<std::mutex> lock(dataMutex);
+    std::lock_guard<std::mutex> lock(m_dataMutex);
 
-    FrameWindow currentFrame = createFrameWindow(vsyncNs, vsyncPeriodNs);
-    frameWindows.push_back(currentFrame);
+    UIFrame currentFrame = createUIFrame(vsyncNs, vsyncPeriodNs);
+    uiFrames.push_back(currentFrame);
 
-    cleanupOldFrameWindows(vsyncNs);
-    correlateCurrentFrame(frameWindows.back(), execNs, vsyncNs, vsyncPeriodNs);
+    cleanUpOldUIFrames(vsyncNs);
+    correlateCurrentUIFrame(uiFrames.back(), execNs, vsyncNs, vsyncPeriodNs);
 
     // Compute and publish FPS
-    if (!frameWindows.empty() && onFps) {
-      int jsHitFrames = std::count_if(
-          frameWindows.begin(), frameWindows.end(), [](const FrameWindow& f) {
-            return f.jsHit;
+    if (!uiFrames.empty() && onFps) {
+      int jsHitFrames =
+          std::count_if(uiFrames.begin(), uiFrames.end(), [](const UIFrame& f) {
+            return f.hasJSHit;
           });
       double windowDurationSec =
-          (frameWindows.back().endNs - frameWindows.front().startNs) /
-          SEC_TO_NS;
+          (uiFrames.back().endNs - uiFrames.front().startNs) / SEC_TO_NS;
       double jsFps =
           windowDurationSec > 0 ? jsHitFrames / windowDurationSec : 0.0;
 
@@ -106,16 +102,16 @@ void JSFpsMonitor::processVSyncFrame(
   }
 }
 
-void JSFpsMonitor::correlateJSWorkWithFrame(FrameWindow& frame) {
+void JSFpsMonitor::correlateJSWorkWithUIFrame(UIFrame& frame) {
   // If JS didn't run in time, this frame cannot be counted as a hit
-  if (!frame.jsTickOnTime) {
+  if (!frame.didJSTickOnTime) {
     return;
   }
   // Case 1: Check if any actual JS work completion falls within this frame
   // window
   for (auto it = jsCompletionNs.begin(); it != jsCompletionNs.end(); ++it) {
     if (*it >= frame.startNs && *it < frame.endNs) {
-      frame.jsHit = true;
+      frame.hasJSHit = true;
       return;
     }
   }
@@ -128,7 +124,7 @@ void JSFpsMonitor::correlateJSWorkWithFrame(FrameWindow& frame) {
     }
   }
   if (!workEnqueuedInFrame) {
-    frame.jsHit = true;
+    frame.hasJSHit = true;
   }
 }
 
@@ -183,57 +179,55 @@ void JSFpsMonitor::setPublishCallback(std::function<void(double)> cb) {
   onFps = std::move(cb);
 }
 
-// VSyncPeriod can be automatically adjusted by the system based on the workload
 int64_t JSFpsMonitor::getVSyncPeriod() {
-  int64_t vsyncPeriodNs = DEFAULT_VSYNC_PERIOD_NS;
-  if (uiTicker) {
-    if (auto period = uiTicker->getPeriodNs()) {
+  int64_t vsyncPeriodNs = VSYNC_60HZ_PERIOD_NS;
+  if (m_uiTicker) {
+    if (auto period = m_uiTicker->getPeriodNs()) {
       vsyncPeriodNs = *period;
     }
   }
   return vsyncPeriodNs;
 }
 
-JSFpsMonitor::FrameWindow JSFpsMonitor::createFrameWindow(
+JSFpsMonitor::UIFrame JSFpsMonitor::createUIFrame(
     int64_t vsyncNs,
     int64_t vsyncPeriodNs) {
-  int64_t windowStartNs = frameWindows.empty() ? (vsyncNs - vsyncPeriodNs)
-                                               : frameWindows.back().endNs;
-  return FrameWindow(windowStartNs, vsyncNs);
+  int64_t windowStartNs =
+      uiFrames.empty() ? (vsyncNs - vsyncPeriodNs) : uiFrames.back().endNs;
+  return UIFrame(windowStartNs, vsyncNs);
 }
 
-void JSFpsMonitor::cleanupOldFrameWindows(int64_t cutoffNs) {
-  auto cutoff = cutoffNs - WINDOW_DURATION_NS;
-  cleanupOldEntries(frameWindows, cutoff, [](const FrameWindow& frame) {
-    return frame.endNs;
-  });
+void JSFpsMonitor::cleanUpOldUIFrames(int64_t cutoffNs) {
+  auto cutoff = cutoffNs - FPS_CALCULATION_ON_PERIOD_NS;
+  cleanUpOldEntries(
+      uiFrames, cutoff, [](const UIFrame& frame) { return frame.endNs; });
 }
 
-void JSFpsMonitor::correlateCurrentFrame(
-    FrameWindow& frame,
+void JSFpsMonitor::correlateCurrentUIFrame(
+    UIFrame& frame,
     int64_t execNs,
     int64_t vsyncNs,
     int64_t vsyncPeriodNs) {
   const int64_t onTimeToleranceNs = vsyncPeriodNs + (vsyncPeriodNs / 2);
-  frame.jsTickOnTime = (execNs - vsyncNs) <= onTimeToleranceNs;
-  correlateJSWorkWithFrame(frame);
+  frame.didJSTickOnTime = (execNs - vsyncNs) <= onTimeToleranceNs;
+  correlateJSWorkWithUIFrame(frame);
 }
 
 void JSFpsMonitor::addTimestampAndCleanup(
     std::deque<int64_t>& container,
     double timestampMs) {
-  std::lock_guard<std::mutex> lock(dataMutex);
+  std::lock_guard<std::mutex> lock(m_dataMutex);
   auto timestampNs = static_cast<int64_t>(timestampMs * MS_TO_NS);
   container.push_back(timestampNs);
 
   // Clean old entries outside window
-  auto cutoffNs = timestampNs - WINDOW_DURATION_NS;
-  cleanupOldEntries(
+  auto cutoffNs = timestampNs - FPS_CALCULATION_ON_PERIOD_NS;
+  cleanUpOldEntries(
       container, cutoffNs, [](const int64_t& timestamp) { return timestamp; });
 }
 
 template <typename T, typename GetTimestampFunc>
-void JSFpsMonitor::cleanupOldEntries(
+void JSFpsMonitor::cleanUpOldEntries(
     std::deque<T>& container,
     int64_t cutoffTime,
     GetTimestampFunc getTimestamp) {
