@@ -28,4 +28,3 @@ export * from './SimpleVirtualizedListExample';
 export * from './RemoveClippedSubviewsRTLExample';
 export * from './TestTextsExample';
 export * from './TransparentExample';
-export * from './TintColorExample';
