@@ -141,6 +141,10 @@ const APIExamples: Array<RNTesterExample> = [
     module: require('../examples/AppState/AppStateExample'),
   },
   {
+    key: 'AsyncStorageExample',
+    module: require('../examples/AsyncStorage/AsyncStorageExample'),
+  },
+  {
     key: 'BorderExample',
     module: require('../examples/Border/BorderExample'),
   },
