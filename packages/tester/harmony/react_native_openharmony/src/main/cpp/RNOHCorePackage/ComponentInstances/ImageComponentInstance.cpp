@@ -53,7 +53,7 @@ void ImageComponentInstance::setSources(
       *this, m_layoutMetrics, sources);
 
   auto imageSource = newSource.uri;
-  if (legacyImageMap.find(imageSource) != legacyImageMap.end()) {
+  if (legacyImageMap.contains(imageSource)) {
     imageSource = legacyImageMap[imageSource];
   } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
@@ -325,10 +325,8 @@ void ImageComponentInstance::resolveLegacyImageMap() {
   std::string jsonString(buffer.begin(), buffer.end());
   try {
     folly::dynamic json = folly::parseJson(jsonString);
-    for (const auto& kv : json.items()) {
-      const auto key = kv.first.asString();
-      const auto val = kv.second.asString();
-      legacyImageMap[key] = val;
+    for (const auto& [k, v] : json.items()) {
+      legacyImageMap[k.asString()] = v.asString();
     }
   } catch (const folly::json::parse_error& e) {
     throw RNOHError(
