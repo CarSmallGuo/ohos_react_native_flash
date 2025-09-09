@@ -22,6 +22,7 @@ import type { DisplayMetrics, JSEngineName } from './types';
 import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
 import { NapiBridge } from './NapiBridge';
+import { UIFpsMonitor } from './UIFpsMonitor';
 
 export type UIAbilityState = 'FOREGROUND' | 'BACKGROUND';
 
@@ -47,13 +48,7 @@ type RNOHCoreContextDependencies = {
   launchUri?: string;
   erasedWorkerTaskRunner: unknown;
   napiBridge: NapiBridge;
-  perfMonitorController: {
-    getActiveInstanceId(): number | null;
-    start(rnInstanceId?: number): void;
-    stop(rnInstanceId?: number): void;
-    getFpsMetrics(): { uiFps: number, jsFps: number }
-    getMarkerMetrics(): Record<number, number>
-  }
+  uiFpsMonitor: UIFpsMonitor;
 };
 
 /**
@@ -180,10 +175,6 @@ export class RNOHCoreContext {
     return this._rnohCoreContextDeps.safeAreaInsetsProvider;
   }
 
-  get perfMonitorController() {
-    return this._rnohCoreContextDeps.perfMonitorController;
-  }
-
   protected get erasedWorkerTaskRunner() {
     return this._rnohCoreContextDeps.erasedWorkerTaskRunner;
   }
@@ -195,6 +186,10 @@ export class RNOHCoreContext {
 export class InternalRNOHCoreContext extends RNOHCoreContext {
   get jsEngineName(): JSEngineName {
     return this._rnohCoreContextDeps.jsEngineName;
+  }
+
+  get uiFpsMonitor(): UIFpsMonitor {
+    return this._rnohCoreContextDeps.uiFpsMonitor;
   }
 
   onDestroy() {}

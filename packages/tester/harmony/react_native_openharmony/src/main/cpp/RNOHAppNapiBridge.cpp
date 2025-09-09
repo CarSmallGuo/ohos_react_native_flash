@@ -689,7 +689,7 @@ static napi_value onMemoryLevel(napi_env env, napi_callback_info info) {
   });
 }
 
-static napi_value startJsFpsMonitor(napi_env env, napi_callback_info info) {
+static napi_value startJSFpsMonitor(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
     auto args = arkJS.getCallbackArgs(info, 2);
@@ -709,14 +709,14 @@ static napi_value startJsFpsMonitor(napi_env env, napi_callback_info info) {
     };
 
     if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
-      rnInstance->startJsFpsMonitor(std::move(fpsCallback));
+      rnInstance->startJSFpsMonitor(std::move(fpsCallback));
     } else {
       taskExecutor->runTask(
           TaskThread::MAIN,
           [weak = std::weak_ptr<RNInstanceInternal>(rnInstance),
            fpsCallback = std::move(fpsCallback)]() mutable {
             if (auto inst = weak.lock()) {
-              inst->startJsFpsMonitor(std::move(fpsCallback));
+              inst->startJSFpsMonitor(std::move(fpsCallback));
             }
           });
     }
@@ -1091,9 +1091,9 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-      {"startJsFpsMonitor",
+      {"startJSFpsMonitor",
        nullptr,
-       startJsFpsMonitor,
+       startJSFpsMonitor,
        nullptr,
        nullptr,
        nullptr,

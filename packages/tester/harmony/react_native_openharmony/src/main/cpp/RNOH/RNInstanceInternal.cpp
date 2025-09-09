@@ -648,38 +648,30 @@ RNInstanceInternal::~RNInstanceInternal() noexcept {
   m_reactInstance->unregisterFromInspector();
 };
 
-void RNInstanceInternal::startJsFpsMonitor(
+void RNInstanceInternal::startJSFpsMonitor(
     std::function<void(double)> callback) {
   // Stop existing monitor if present
-  if (m_JSFpsMonitor) {
-    m_JSFpsMonitor->stop();
-    m_JSFpsMonitor.reset();
+  if (ms_jsFpsMonitor) {
+    ms_jsFpsMonitor->stop();
+    ms_jsFpsMonitor.reset();
   }
 
-  m_JSFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
+  ms_jsFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
 
   if (callback) {
-    std::weak_ptr<RNInstanceInternal> weakSelf =
-        std::dynamic_pointer_cast<RNInstanceInternal>(shared_from_this());
-    m_JSFpsMonitor->setPublishCallback(
-        [weakSelf, callback = std::move(callback)](double fps) {
-          auto self = weakSelf.lock();
-          if (!self)
-            return;
-
-          auto taskExecutor = self->getTaskExecutor();
-          taskExecutor->runTask(
-              TaskThread::MAIN, [callback, fps]() { callback(fps); });
+    ms_jsFpsMonitor->setPublishCallback(
+        [exec = m_taskExecutor, callback = std::move(callback)](double fps) {
+          exec->runTask(TaskThread::MAIN, [callback, fps]() { callback(fps); });
         });
   }
-  m_JSFpsMonitor->start();
+  ms_jsFpsMonitor->start();
 }
 
 void RNInstanceInternal::stopJsFpsMonitor() {
-  if (m_JSFpsMonitor) {
-    m_JSFpsMonitor->stop();
-    m_JSFpsMonitor->setPublishCallback(nullptr);
-    m_JSFpsMonitor.reset();
+  if (ms_jsFpsMonitor) {
+    ms_jsFpsMonitor->stop();
+    ms_jsFpsMonitor->setPublishCallback(nullptr);
+    ms_jsFpsMonitor.reset();
   }
 }
 
