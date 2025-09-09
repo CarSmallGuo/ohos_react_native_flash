@@ -35,7 +35,7 @@ class JSFpsMonitor {
  private:
   class JSProductivityMarkerListener : public RNOHMarker::RNOHMarkerListener {
    public:
-    JSProductivityMarkerListener(JSFpsMonitor& monitor);
+    explicit JSProductivityMarkerListener(JSFpsMonitor& monitor);
     void logMarker(
         RNOHMarker::RNOHMarkerId markerId,
         const std::string& tag,
@@ -49,7 +49,8 @@ class JSFpsMonitor {
     int64_t endNs;
     bool hasJSHit{false};
     bool didJSTickOnTime{false};
-    UIFrame(int64_t start, int64_t end) : startNs(start), endNs(end) {}
+    explicit UIFrame(int64_t start, int64_t end) noexcept
+        : startNs(start), endNs(end) {}
   };
 
   /// Duration of the sliding window for FPS calculations in nanoseconds

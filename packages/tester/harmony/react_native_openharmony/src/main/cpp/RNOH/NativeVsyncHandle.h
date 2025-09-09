@@ -8,8 +8,8 @@
 #pragma once
 
 #include <native_vsync/native_vsync.h>
-#include <string>
 #include <optional>
+#include <string>
 
 namespace rnoh {
 
@@ -49,7 +49,9 @@ class NativeVsyncHandle {
   }
 
   std::optional<int64_t> getPeriodNs() const {
-    if (m_nativeVSync == nullptr) { return std::nullopt; }
+    if (m_nativeVSync == nullptr) {
+      return std::nullopt;
+    }
     long long periodNs = 0; // API expects long long*
     auto ret = OH_NativeVSync_GetPeriod(m_nativeVSync, &periodNs);
     if (ret == 0 && periodNs > 0) {

@@ -33,7 +33,6 @@ import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
 import { common } from '@kit.AbilityKit'
-import { DisplayMode } from './CppBridgeUtils'
 
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
@@ -1080,43 +1079,6 @@ export class RNInstanceImpl implements RNInstance {
     this.postMessageToCpp('BACKGROUND', {});
   }
 
-
-  /**
- * @internal
- * Called by SurfaceHandle when its DisplayMode changes.
- * This method is used to track the number of visible surfaces and trigger
- * the callback when all surfaces are not visible.
- */
-  public onSurfaceDisplayModeChanged(
-    oldDisplayMode: DisplayMode,
-    newDisplayMode: DisplayMode,
-  ): void {
-    if (this.surfaceHandleByAppKey.size === 0) {
-      return;
-    }
-
-    const wasVisible = oldDisplayMode === DisplayMode.Visible;
-    const isVisible = newDisplayMode === DisplayMode.Visible;
-    if (wasVisible === isVisible) {
-      return;
-    }
-
-    let visibleCount = 0;
-    for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
-      if (surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
-        visibleCount++;
-      }
-    }
-
-
-    // it will work only for navigation events, not lifecycle foreground/background
-    if (visibleCount === 0 && wasVisible && !isVisible) {
-      this.onBackground()
-    } else if (visibleCount === 1 && !wasVisible && isVisible) {
-      this.onForeground()
-    }
-  }
-
   public onNewWant(url: string) {
     this.emitDeviceEvent('url', { url: url });
   }
@@ -1288,5 +1250,20 @@ export class RNInstanceImpl implements RNInstance {
       This is usually not a problem and the application should continue to work normally.`, exception);
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
+  }
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public startJSFpsMonitor(callback: (fps: number) => void): void {
+    this.napiBridge.startJSFpsMonitor(this.id, callback);
+  }
+
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public stopJsFpsMonitor(): void {
+    this.napiBridge.stopJsFpsMonitor(this.id);
   }
 }
