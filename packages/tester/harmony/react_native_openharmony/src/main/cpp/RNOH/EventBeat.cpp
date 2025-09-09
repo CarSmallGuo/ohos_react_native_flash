@@ -21,9 +21,16 @@ EventBeat::EventBeat(
  * @thread MAIN
  */
 EventBeat::~EventBeat() {
-  std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
-  if (m_unsubscribeUITickerListener != nullptr) {
-    m_unsubscribeUITickerListener();
+  try {
+    std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
+    if (m_unsubscribeUITickerListener != nullptr) {
+      m_unsubscribeUITickerListener();
+    }
+  } catch (const std::exception& ex) {
+    LOG(ERROR) << "Exception in EventBeat::~EventBeat() destructor: "
+               << ex.what();
+  } catch (...) {
+    LOG(ERROR) << "Unknown exception in EventBeat::~EventBeat() destructor";
   }
 }
 
