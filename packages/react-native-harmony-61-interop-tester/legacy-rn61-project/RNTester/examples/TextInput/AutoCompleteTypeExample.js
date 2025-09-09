@@ -1,8 +1,9 @@
 const { useState } = require('react');
 const { View, TextInput, StyleSheet, Text, Button } = require('react-native');
 
-export const TextInputAutoCompleteExample = () => {
+const TextInputAutoCompleteTypeExample = () => {
   const [password, setPassword] = useState('');
+  const [streetAddress, setStreetAddress] = useState('');
 
   return (
     <View style={styles.container}>
@@ -12,17 +13,25 @@ export const TextInputAutoCompleteExample = () => {
         Then, run the following example, and touch the text input field. You should see
         a suggestion to autofill the password.
       </Text>
-      <Text style={styles.label}>Password:</Text>
       <TextInput
         style={styles.input}
         onChangeText={setPassword}
         value={password}
-        autoCompleteType="password-new" 
+        autoCompleteType="new-password"
         placeholder="Enter your password"
-        secureTextEntry={true}
-        textContentType="password"
+        textContentType="newPassword"
       />
-      <Button title="Submit" onPress={() => console.log("Password submitted")} />
+
+      {/* Do not remove textinput below, autofill for password works only if at least two provided */}
+      <Text style={styles.label}>Street Address:</Text>
+      <TextInput
+        style={styles.input}
+        onChangeText={setStreetAddress}
+        value={streetAddress}
+        placeholder="Enter your street address"
+      />
+
+      <Button title="Submit" onPress={() => console.log('Submit pressed')} />
     </View>
   );
 };
@@ -51,3 +60,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
 });
+
+
+exports.displayName = 'TextInputAutoCompleteTypeExample';
+exports.title = '<TextInputAutoCompleteTypeExample>';
+exports.description = 'A simple example of TextInput with autoCompleteType prop for a password field.';
+exports.examples = [
+  {
+    title: 'TextInput with AutoCompleteType',
+    description: 'This example demonstrates the use of autoCompleteType prop in TextInput for password autofill.',
+    render: function() {
+      return <TextInputAutoCompleteTypeExample />;
+    },
+  },
+];
