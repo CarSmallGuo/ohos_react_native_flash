@@ -31,6 +31,7 @@ class TextInputComponentJSIBinder : public ViewComponentJSIBinder {
     nativeProps.setProperty(rt, "clearTextOnFocus", "boolean");
     nativeProps.setProperty(rt, "mostRecentEventCount", "number");
     nativeProps.setProperty(rt, "clearButtonMode", "string");
+    nativeProps.setProperty(rt, "value", "string");
     nativeProps.setProperty(rt, "defaultValue", "string");
     nativeProps.setProperty(rt, "selectTextOnFocus", "boolean");
     nativeProps.setProperty(rt, "contextMenuHidden", "boolean");

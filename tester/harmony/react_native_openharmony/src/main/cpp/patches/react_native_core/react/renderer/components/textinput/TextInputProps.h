@@ -42,6 +42,7 @@ class TextInputProps final : public ViewProps, public BaseTextProps {
   TextInputTraits const traits{};
   ParagraphAttributes const paragraphAttributes{};
 
+  std::string const value{};
   std::string const defaultValue{};
 
   std::string const placeholder{};

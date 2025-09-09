@@ -26,6 +26,12 @@ TextInputProps::TextInputProps(
           rawProps,
           sourceProps.paragraphAttributes,
           {})),
+      value(convertRawProp(
+          context,
+          rawProps,
+          "value",
+          sourceProps.value,
+          {})),
       defaultValue(convertRawProp(
           context,
           rawProps,
