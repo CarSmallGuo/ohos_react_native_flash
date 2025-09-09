@@ -1,5 +1,5 @@
-const { useState } = require('react');
-const { View, TextInput, StyleSheet, Text, Button } = require('react-native');
+const {useState} = require('react');
+const {View, TextInput, StyleSheet, Text, Button} = require('react-native');
 
 const TextInputAutoCompleteTypeExample = () => {
   const [password, setPassword] = useState('');
@@ -8,10 +8,10 @@ const TextInputAutoCompleteTypeExample = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.description}>
-        To test autoCompleteType prop, please setup password autofill on your device.
-        Firstly, go to to Password Vault, setup password and enable autofill for it.
-        Then, run the following example, and touch the text input field. You should see
-        a suggestion to autofill the password.
+        To test autoCompleteType prop, please setup password autofill on your
+        device. Firstly, go to to Password Vault, setup password and enable
+        autofill for it. Then, run the following example, and touch the text
+        input field. You should see a suggestion to autofill the password.
       </Text>
       <TextInput
         style={styles.input}
@@ -61,15 +61,16 @@ const styles = StyleSheet.create({
   },
 });
 
-
 exports.displayName = 'TextInputAutoCompleteTypeExample';
 exports.title = '<TextInputAutoCompleteTypeExample>';
-exports.description = 'A simple example of TextInput with autoCompleteType prop for a password field.';
+exports.description =
+  'A simple example of TextInput with autoCompleteType prop for a password field.';
 exports.examples = [
   {
     title: 'TextInput with AutoCompleteType',
-    description: 'This example demonstrates the use of autoCompleteType prop in TextInput for password autofill.',
-    render: function() {
+    description:
+      'This example demonstrates the use of autoCompleteType prop in TextInput for password autofill.',
+    render: function () {
       return <TextInputAutoCompleteTypeExample />;
     },
   },
