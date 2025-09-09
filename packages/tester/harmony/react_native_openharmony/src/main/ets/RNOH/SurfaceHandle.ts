@@ -8,10 +8,9 @@
 import { DisplayMode } from './CppBridgeUtils';
 import type { Tag } from './DescriptorBase';
 import type { NapiBridge } from './NapiBridge';
-import type { RNInstance, SurfaceContext } from './RNInstance';
+import type { RNInstance, SurfaceContext} from './RNInstance';
 import { NodeContent } from '@ohos.arkui.node';
 import { UIContext } from '@kit.ArkUI';
-import { RNInstanceImpl } from './RNInstance';
 
 export type SurfaceProps = Record<string, any>;
 
@@ -253,18 +252,7 @@ export class SurfaceHandle {
     if (this.destroyed) {
       throw new Error("setDisplayMode called on a destroyed surface");
     }
-    if (this.displayMode === displayMode) {
-      return;
-    }
-    const oldDisplayMode = this.displayMode;
-    this.displayMode = displayMode;
-    this.napiBridge.setSurfaceDisplayMode(
-      this.rnInstance.getId(),
-      this.tag,
-      displayMode,
-    );
-
-    (this.rnInstance as RNInstanceImpl).onSurfaceDisplayModeChanged(oldDisplayMode, displayMode);
+    this.napiBridge.setSurfaceDisplayMode(this.rnInstance.getId(), this.tag, displayMode);
   }
 
   /**
