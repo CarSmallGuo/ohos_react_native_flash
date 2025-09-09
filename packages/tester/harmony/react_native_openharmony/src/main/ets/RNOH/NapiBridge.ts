@@ -400,8 +400,8 @@ export class NapiBridge {
     return this.unwrapResult(result);
   }
 
-  startJsFpsMonitor(instanceId: number, cb: (fps: number) => void): void {
-    const result = this.libRNOHApp?.startJsFpsMonitor(instanceId, cb)
+  startJSFpsMonitor(instanceId: number, cb: (fps: number) => void): void {
+    const result = this.libRNOHApp?.startJSFpsMonitor(instanceId, cb)
     return this.unwrapResult(result)
   }
 

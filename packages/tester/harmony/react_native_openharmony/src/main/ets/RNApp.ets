@@ -15,13 +15,13 @@ import {
   RNOHLogger,
   RNDevLoadingView,
   RNComponentContext,
+  RNPerfMonitorView,
   WrappedCustomRNComponentBuilder,
   RNOHCoreContext,
   RNOHContext,
   ComponentBuilderContext,
 } from './RNOH';
 import { RNSurface } from './RNSurface';
-import { RNPerfMonitorView } from './RNOH/RNPerfMonitorView';
 import { LogBoxDialog } from "./LogBoxDialog"
 import { RNPauseInDebuggerDialog } from "./RNOH/RNPauseInDebuggerDialog"
 
@@ -337,7 +337,7 @@ export struct RNApp {
           RNPauseInDebuggerDialog({ ctx: this.ctx })
         }
         if (this.rnohCoreContext!.isDebugModeEnabled) {
-          RNPerfMonitorView({ ctx: this.rnohCoreContext, instanceId: this.rnInstance.getId() });
+          RNPerfMonitorView({ ctx: this.rnohCoreContext, rnInstance: this.rnInstance });
         }
         RNSurface({
           ctx: this.ctx,
