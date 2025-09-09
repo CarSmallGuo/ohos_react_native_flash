@@ -9,7 +9,6 @@ import type { TurboModuleContext } from '../../RNOH/TurboModule';
 import { TurboModule } from '../../RNOH/TurboModule';
 import { DisplayMetrics } from '../../RNOH/types';
 import { display } from '@kit.ArkUI';
-import { InternalRNOHCoreContext } from '../../RNOH/RNOHContext';
 
 export class DeviceInfoTurboModule extends TurboModule {
   public static readonly NAME = 'DeviceInfo';
