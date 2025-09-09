@@ -1,24 +1,33 @@
-import { RNOHCoreContext } from './RNOHContext'
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+import { InternalRNOHCoreContext, RNOHCoreContext } from './RNOHContext'
 import { SafeAreaInsets } from "./SafeAreaInsetsProvider"
-import {MarkerMetrics} from "./PerfMonitorController"
+import { PerfMonitorController } from "./PerfMonitorController"
+import { RNInstance } from "./RNInstance"
 
 const METRICS_POLLING_INTERVAL_MS = 500;
 
 @Component
 export struct RNPerfMonitorView {
   @Require public ctx: RNOHCoreContext
-  @Require public instanceId: number| undefined
+  @Require public rnInstance: RNInstance
   @State private visible: boolean = false;
   @State private showDetails: boolean = false;
   @State private jsFps: number = 0;
   @State private uiFps: number = 0;
   @State private safeAreaInsets: SafeAreaInsets | undefined = undefined
-  @State private markerMetrics: MarkerMetrics = {}
   private cleanUpCallbacks: (() => void)[] = []
   private metricsPollingInterval: number | null = null
+  private perfMonitorController!: PerfMonitorController;
 
 
   aboutToAppear() {
+    this.perfMonitorController = new PerfMonitorController(this.ctx.logger, this.rnInstance, (this.ctx as InternalRNOHCoreContext).uiFpsMonitor);
     this.setupSafeAreaInsets()
     this.setupPerfMonitorSubscriptions()
   }
@@ -38,31 +47,25 @@ export struct RNPerfMonitorView {
   }
 
   private setupPerfMonitorSubscriptions() {
-    const controller = this.ctx!.perfMonitorController;
     const emitter = this.ctx!.devToolsController.eventEmitter;
 
-    this.cleanUpCallbacks.push(emitter.subscribe('STOP_PERF_MONITOR', (targetInstanceId) => {
-      if (this.instanceId !== targetInstanceId || !this.visible) {
+    this.cleanUpCallbacks.push(emitter.subscribe('STOP_PERF_MONITOR', () => {
+      if (!this.visible) {
         return
       }
       this.stopMetricsPolling()
-      controller.stop(this.instanceId)
+      this.perfMonitorController.stop();
       this.visible = false
     }))
 
     this.cleanUpCallbacks.push(emitter.subscribe('TOGGLE_PERF_MONITOR', () => {
-      const activeInstanceId = controller.getActiveInstanceId();
-      if (activeInstanceId !== this.instanceId) {
-        return;
-      }
       this.handleVisibilityToggle()
     }))
   }
 
   aboutToDisappear() {
     this.stopMetricsPolling();
-    const controller = this.ctx!.perfMonitorController;
-    controller.stop()
+    this.perfMonitorController.stop()
     this.cleanUpCallbacks.forEach(cb => cb())
   }
 
@@ -71,12 +74,10 @@ export struct RNPerfMonitorView {
       return; // Already polling, prevent duplicate intervals
     }
 
-    const controller = this.ctx!.perfMonitorController;
     this.metricsPollingInterval = setInterval(() => {
-      const metrics = controller.getFpsMetrics()
+      const metrics = this.perfMonitorController.getFpsMetrics()
       this.uiFps = Math.round(metrics.uiFps)
       this.jsFps = Math.round(metrics.jsFps)
-      this.markerMetrics = controller.getMarkerMetrics()
     }, METRICS_POLLING_INTERVAL_MS)
   }
 
@@ -88,15 +89,14 @@ export struct RNPerfMonitorView {
   }
 
   private handleVisibilityToggle(): void {
-    const controller = this.ctx!.perfMonitorController;
     this.visible = !this.visible;
     
     if (this.visible) {
-      controller?.start(this.instanceId)
+      this.perfMonitorController.start()
       this.startMetricsPolling()
     } else {
       this.stopMetricsPolling()
-      controller.stop(this.instanceId)
+      this.perfMonitorController.stop()
     }
   }
 
@@ -118,31 +118,6 @@ export struct RNPerfMonitorView {
             .fontColor(Color.White)
             .fontSize(16)
             .margin({ left: 16 })
-        }
-
-        // Expandable detailed metrics
-        if (this.showDetails) {
-          Column() {
-            Divider()
-              .color(Color.White)
-              .opacity(0.3)
-              .margin(8)
-
-            // Marker Metrics Section
-            Text('Markers')
-              .fontColor(Color.Yellow)
-              .fontSize(12)
-              .fontWeight(FontWeight.Bold)
-              .alignSelf(ItemAlign.Start)
-              .margin({ bottom: 4 })
-
-            Text(`App Startup: ${this.formatTime(this.markerMetrics.appStartupTime)}`)
-              .fontColor(Color.White)
-              .fontSize(12)
-
-          }
-          .alignItems(HorizontalAlign.Start)
-            .margin({ left: 8 })
         }
       }
       .backgroundColor(Color.Black)
