@@ -228,6 +228,18 @@ const APIExamples: Array<RNTesterExample> = [
     key: 'XHRExample',
     module: require('../examples/XHR/XHRExample'),
   },
+  {
+    key: '[RNOH] LegacyListenersExample',
+    module: require('../examples/Interop/LegacyListenersExample'),
+  },
+  {
+    key: '[RNOH] AnimatedShimsWarningTest',
+    module: require('../examples/Interop/AnimatedShimsWarningTest'),
+  },
+  {
+    key: '[RNOH] PropTypesShimsTest',
+    module: require('../examples/Interop/PropTypesShimsTest'),
+  },
 ];
 
 const Modules = {};
