@@ -71,7 +71,7 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
-  public getDisplayInstance(): display.Display | undefined {
+  public getCurrentDisplay(): display.Display | undefined {
     const errors: unknown[] = [];
     let displayInstance: display.Display | undefined;
 
@@ -94,30 +94,30 @@ export class DisplayMetricsManager {
   }
 
   public updateDisplayMetrics() {
-    const displayInstance = this.getDisplayInstance();
-    if (!displayInstance) {
+    const currentDisplay = this.getCurrentDisplay();
+    if (!currentDisplay) {
       return;
     }
     this.displayMetrics = {
       screenPhysicalPixels: {
-        width: displayInstance.width,
-        height: displayInstance.height,
-        scale: displayInstance.densityPixels,
+        width: currentDisplay.width,
+        height: currentDisplay.height,
+        scale: currentDisplay.densityPixels,
         fontScale: this.displayMetrics.screenPhysicalPixels.fontScale,
-        densityDpi: displayInstance.densityDPI,
-        xDpi: displayInstance.xDPI,
-        yDpi: displayInstance.yDPI
+        densityDpi: currentDisplay.densityDPI,
+        xDpi: currentDisplay.xDPI,
+        yDpi: currentDisplay.yDPI
       },
       windowPhysicalPixels: {
         top: this.displayMetrics.windowPhysicalPixels.top,
         left: this.displayMetrics.windowPhysicalPixels.left,
         width: this.displayMetrics.windowPhysicalPixels.width,
         height: this.displayMetrics.windowPhysicalPixels.height,
-        scale: displayInstance.densityPixels,
+        scale: currentDisplay.densityPixels,
         fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
-        densityDpi: displayInstance.densityDPI,
-        xDpi: displayInstance.xDPI,
-        yDpi: displayInstance.yDPI
+        densityDpi: currentDisplay.densityDPI,
+        xDpi: currentDisplay.xDPI,
+        yDpi: currentDisplay.yDPI
       }
     };
   }

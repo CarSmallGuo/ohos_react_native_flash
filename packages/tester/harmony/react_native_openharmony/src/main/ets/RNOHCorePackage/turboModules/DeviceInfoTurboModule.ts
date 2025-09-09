@@ -9,6 +9,7 @@ import type { TurboModuleContext } from '../../RNOH/TurboModule';
 import { TurboModule } from '../../RNOH/TurboModule';
 import { DisplayMetrics } from '../../RNOH/types';
 import { display } from '@kit.ArkUI';
+import { InternalRNOHCoreContext } from '../../RNOH/RNOHContext';
 
 export class DeviceInfoTurboModule extends TurboModule {
   public static readonly NAME = 'DeviceInfo';
@@ -27,10 +28,10 @@ export class DeviceInfoTurboModule extends TurboModule {
     super(ctx);
     this.displayMetrics = initialDisplayMetrics;
     const displayChangeCallback = (id) => {
-      const instance = this.ctx.getDisplayInstance();
-      if (id === instance.id && this.previousOrientation !== instance?.orientation) {
-        this.emitOrientationChanged(instance?.orientation);
-        this.previousOrientation = instance?.orientation;
+      const displayInstance = this.ctx._rnohCoreContextDeps.currentDisplayProvider();
+      if (id === displayInstance.id && this.previousOrientation !== displayInstance?.orientation) {
+        this.emitOrientationChanged(displayInstance?.orientation);
+        this.previousOrientation = displayInstance?.orientation;
       }
     };
     display.on('change', displayChangeCallback);
