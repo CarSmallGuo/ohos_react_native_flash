@@ -48,4 +48,33 @@ class RNCheckBoxProps final : public ViewProps {
   int lineWidth{-1};
 };
 
+enum class RNPickerMode { Dialog, Dropdown };
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNPickerMode &result) {
+  auto string = (std::string)value;
+  if (string == "dialog") { result = RNPickerMode::Dialog; return; }
+  if (string == "dropdown") { result = RNPickerMode::Dropdown; return; }
+  abort();
+}
+
+static inline std::string toString(const RNPickerMode &value) {
+  switch (value) {
+    case RNPickerMode::Dialog: return "dialog";
+    case RNPickerMode::Dropdown: return "dropdown";
+  }
+}
+
+class RNPickerProps final : public ViewProps {
+ public:
+  RNPickerProps() = default;
+  RNPickerProps(const PropsParserContext& context, const RNPickerProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  folly::dynamic selectedValue{};
+  bool enabled{true};
+  RNPickerMode mode{RNPickerMode::Dropdown};
+  std::string prompt{};
+};
+
 } // namespace facebook::react

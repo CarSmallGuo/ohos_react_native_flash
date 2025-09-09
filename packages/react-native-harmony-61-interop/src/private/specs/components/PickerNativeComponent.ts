@@ -1,0 +1,34 @@
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
+import type { ViewProps, HostComponent } from 'react-native';
+import type {
+  WithDefault,
+  DirectEventHandler,
+  UnsafeMixed,
+  Int32
+} from 'react-native/Libraries/Types/CodegenTypes';
+
+type RNPickerOnChangeEvent = Readonly<{
+  itemValue: UnsafeMixed;
+  itemIndex: Int32;
+}>;
+
+interface RNPickerProps extends ViewProps {
+  selectedValue?: UnsafeMixed;
+  onValueChange?: DirectEventHandler<RNPickerOnChangeEvent>;
+  enabled?: WithDefault<boolean, true>;
+  mode?: WithDefault<'dialog' | 'dropdown', 'dropdown'>;
+  // itemStyle?: StyleProp<TextStyle>;
+  prompt?: string;
+  // testID?: string;
+}
+
+export default codegenNativeComponent<RNPickerProps>(
+  'RNPicker'
+) as HostComponent<RNPickerProps>;
