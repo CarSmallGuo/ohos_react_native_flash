@@ -16,8 +16,8 @@ static constexpr double SEC_TO_NS = 1e9; // 1s = 1,000,000,000ns
 
 JSFpsMonitor::JSFpsMonitor(
     UITicker::Shared ticker,
-    std::shared_ptr<TaskExecutor> taskExecutorParam)
-    : m_uiTicker(ticker), m_taskExecutor(taskExecutorParam) {
+    std::shared_ptr<TaskExecutor> taskExecutor)
+    : m_uiTicker(ticker), m_taskExecutor(taskExecutor) {
   m_markerListener = std::make_unique<JSProductivityMarkerListener>(*this);
 }
 
@@ -76,7 +76,7 @@ void JSFpsMonitor::onVSyncFrame(
   int64_t vsyncPeriodNs = getVSyncPeriod();
 
   {
-    std::lock_guard<std::mutex> lock(m_dataMutex);
+    std::scoped_lock lock{m_dataMutex};
 
     UIFrame currentFrame = createUIFrame(vsyncNs, vsyncPeriodNs);
     uiFrames.push_back(currentFrame);
@@ -107,22 +107,18 @@ void JSFpsMonitor::correlateJSWorkWithUIFrame(UIFrame& frame) {
   if (!frame.didJSTickOnTime) {
     return;
   }
-  // Case 1: Check if any actual JS work completion falls within this frame
-  // window
-  for (auto it = jsCompletionNs.begin(); it != jsCompletionNs.end(); ++it) {
-    if (*it >= frame.startNs && *it < frame.endNs) {
+  // Case 1: JS work was completed in this frame
+  for (auto const& jsCompletion : jsCompletionNs) {
+    if (jsCompletion >= frame.startNs && jsCompletion < frame.endNs) {
       frame.hasJSHit = true;
       return;
     }
   }
   // Case 2: Bridge ended idle AND no UI work enqueued in this frame
-  bool workEnqueuedInFrame = false;
-  for (auto it = jsEnqueuedNs.begin(); it != jsEnqueuedNs.end(); ++it) {
-    if (*it >= frame.startNs && *it < frame.endNs) {
-      workEnqueuedInFrame = true;
-      break;
-    }
-  }
+  bool workEnqueuedInFrame = std::any_of(
+      jsEnqueuedNs.begin(), jsEnqueuedNs.end(), [&](const auto& timestamp) {
+        return timestamp >= frame.startNs && timestamp < frame.endNs;
+      });
   if (!workEnqueuedInFrame) {
     frame.hasJSHit = true;
   }
@@ -139,32 +135,14 @@ void JSFpsMonitor::JSProductivityMarkerListener::logMarker(
   // Track JS work completion events that contribute to UI updates
   switch (markerId) {
     case RNOHMarker::RNOHMarkerId::FABRIC_COMMIT_START:
+    case RNOHMarker::RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_START:
+    case RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START:
+    case RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START:
       parentMonitor.onJSWorkEnqueued(timestamp);
       break;
     case RNOHMarker::RNOHMarkerId::FABRIC_COMMIT_END:
-      parentMonitor.onJSWorkCompleted(timestamp);
-      break;
-
-    case RNOHMarker::RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_START:
-      parentMonitor.onJSWorkCompleted(timestamp);
-      break;
-
     case RNOHMarker::RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_END:
-      parentMonitor.onJSWorkCompleted(timestamp);
-      break;
-
-    case RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START:
-      parentMonitor.onJSWorkEnqueued(timestamp);
-      break;
-
     case RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_END:
-      parentMonitor.onJSWorkCompleted(timestamp);
-      break;
-
-    case RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START:
-      parentMonitor.onJSWorkCompleted(timestamp);
-      break;
-
     case RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_END:
       parentMonitor.onJSWorkCompleted(timestamp);
       break;
@@ -216,7 +194,7 @@ void JSFpsMonitor::correlateCurrentUIFrame(
 void JSFpsMonitor::addTimestampAndCleanup(
     std::deque<int64_t>& container,
     double timestampMs) {
-  std::lock_guard<std::mutex> lock(m_dataMutex);
+  std::scoped_lock lock{m_dataMutex};
   auto timestampNs = static_cast<int64_t>(timestampMs * MS_TO_NS);
   container.push_back(timestampNs);
 

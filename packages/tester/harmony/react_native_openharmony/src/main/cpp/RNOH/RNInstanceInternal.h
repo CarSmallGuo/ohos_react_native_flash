@@ -81,7 +81,7 @@ class RNInstanceInternal
 
   virtual ~RNInstanceInternal() noexcept;
   // Performance monitor (JS FPS)
-  void startJsFpsMonitor(std::function<void(double)> callback);
+  void startJSFpsMonitor(std::function<void(double)> callback);
   void stopJsFpsMonitor();
 
   facebook::react::ContextContainer const& getContextContainer() const override;
@@ -263,6 +263,6 @@ class RNInstanceInternal
       m_inspectorHostDelegate;
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
-  std::shared_ptr<JSFpsMonitor> m_JSFpsMonitor;
+  std::shared_ptr<JSFpsMonitor> ms_jsFpsMonitor;
 };
 } // namespace rnoh
