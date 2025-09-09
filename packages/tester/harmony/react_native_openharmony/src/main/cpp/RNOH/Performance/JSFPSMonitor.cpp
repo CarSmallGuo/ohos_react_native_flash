@@ -16,8 +16,8 @@ static constexpr double SEC_TO_NS = 1e9; // 1s = 1,000,000,000ns
 
 JSFpsMonitor::JSFpsMonitor(
     UITicker::Shared ticker,
-    std::shared_ptr<TaskExecutor> taskExecutorParam)
-    : m_uiTicker(ticker), m_taskExecutor(taskExecutorParam) {
+    std::shared_ptr<TaskExecutor> taskExecutor)
+    : m_uiTicker(ticker), m_taskExecutor(taskExecutor) {
   m_markerListener = std::make_unique<JSProductivityMarkerListener>(*this);
 }
 
@@ -76,7 +76,7 @@ void JSFpsMonitor::onVSyncFrame(
   int64_t vsyncPeriodNs = getVSyncPeriod();
 
   {
-    std::lock_guard<std::mutex> lock(m_dataMutex);
+    std::scoped_lock{m_dataMutex};
 
     UIFrame currentFrame = createUIFrame(vsyncNs, vsyncPeriodNs);
     uiFrames.push_back(currentFrame);
@@ -107,10 +107,9 @@ void JSFpsMonitor::correlateJSWorkWithUIFrame(UIFrame& frame) {
   if (!frame.didJSTickOnTime) {
     return;
   }
-  // Case 1: Check if any actual JS work completion falls within this frame
-  // window
-  for (auto it = jsCompletionNs.begin(); it != jsCompletionNs.end(); ++it) {
-    if (*it >= frame.startNs && *it < frame.endNs) {
+  // Case 1: JS work was completed in this frame
+  for (auto const& jsCompletion : jsCompletionNs) {
+    if (jsCompletion >= frame.startNs && jsCompletion < frame.endNs) {
       frame.hasJSHit = true;
       return;
     }
@@ -216,7 +215,7 @@ void JSFpsMonitor::correlateCurrentUIFrame(
 void JSFpsMonitor::addTimestampAndCleanup(
     std::deque<int64_t>& container,
     double timestampMs) {
-  std::lock_guard<std::mutex> lock(m_dataMutex);
+  std::scoped_lock{m_dataMutex};
   auto timestampNs = static_cast<int64_t>(timestampMs * MS_TO_NS);
   container.push_back(timestampNs);
 

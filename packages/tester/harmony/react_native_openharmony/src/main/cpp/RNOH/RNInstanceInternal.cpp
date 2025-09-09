@@ -659,17 +659,9 @@ void RNInstanceInternal::startJsFpsMonitor(
   m_JSFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
 
   if (callback) {
-    std::weak_ptr<RNInstanceInternal> weakSelf =
-        std::dynamic_pointer_cast<RNInstanceInternal>(shared_from_this());
     m_JSFpsMonitor->setPublishCallback(
-        [weakSelf, callback = std::move(callback)](double fps) {
-          auto self = weakSelf.lock();
-          if (!self)
-            return;
-
-          auto taskExecutor = self->getTaskExecutor();
-          taskExecutor->runTask(
-              TaskThread::MAIN, [callback, fps]() { callback(fps); });
+        [exec = m_taskExecutor, callback = std::move(callback)](double fps) {
+          exec->runTask(TaskThread::MAIN, [callback, fps]() { callback(fps); });
         });
   }
   m_JSFpsMonitor->start();
