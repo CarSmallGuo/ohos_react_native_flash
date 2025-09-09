@@ -188,10 +188,6 @@ export class InternalRNOHCoreContext extends RNOHCoreContext {
     return this._rnohCoreContextDeps.jsEngineName;
   }
 
-  getCurrentDisplay(): display.Display {
-    return this._rnohCoreContextDeps.currentDisplayProvider();
-  }
-
   onDestroy() {
   }
 }
