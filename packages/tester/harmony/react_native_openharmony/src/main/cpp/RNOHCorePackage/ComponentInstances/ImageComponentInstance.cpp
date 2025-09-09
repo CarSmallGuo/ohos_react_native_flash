@@ -328,7 +328,7 @@ void ImageComponentInstance::resolveLegacyImageMap() {
     for (const auto& [k, v] : json.items()) {
       legacyImageMap[k.asString()] = v.asString();
     }
-  } catch (const folly::json::parse_error& e) {
+  } catch (const folly::json::parse_error& \* e *\) {
     throw RNOHError(
         "Failed to parse legacy_image_map file: " + legacyImageMapPath);
   }
