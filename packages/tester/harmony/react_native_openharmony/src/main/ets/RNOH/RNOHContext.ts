@@ -34,7 +34,7 @@ type RNOHCoreContextDependencies = {
     forEach(cb: (rnInstance: RNInstanceImpl) => void);
   };
   displayMetricsProvider: () => DisplayMetrics;
-  displayInstanceProvider: () => display.Display | undefined;
+  currentDisplayProvider: () => display.Display | undefined;
   uiAbilityStateProvider: () => UIAbilityState;
   rnohErrorEventEmitter: RNOHErrorEventEmitter;
   logger: RNOHLogger;
@@ -119,9 +119,6 @@ export class RNOHCoreContext {
     return this._rnohCoreContextDeps.displayMetricsProvider();
   }
 
-  getDisplayInstance(): display.Display | undefined {
-    return this._rnohCoreContextDeps.displayInstanceProvider();
-  }
 
   getUIAbilityState(): UIAbilityState {
     return this._rnohCoreContextDeps.uiAbilityStateProvider();
@@ -189,6 +186,10 @@ export class RNOHCoreContext {
 export class InternalRNOHCoreContext extends RNOHCoreContext {
   get jsEngineName(): JSEngineName {
     return this._rnohCoreContextDeps.jsEngineName;
+  }
+
+  getCurrentDisplay(): display.Display {
+    return this._rnohCoreContextDeps.currentDisplayProvider();
   }
 
   onDestroy() {
