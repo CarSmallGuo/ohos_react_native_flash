@@ -28,7 +28,7 @@ import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from './EtsRNOHContext';
 import { RNSettingDialog } from './RNSettingDialog';
 import { JSEngineName } from './types';
-import { PerfMonitorController, InternalPerfMonitorController, NoopPerfMonitorController } from './PerfMonitorController';
+import { UIFpsMonitor, InternalUIFpsMonitor, NoopUIFpsMonitor } from "./UIFpsMonitor"
 
 /**
  * This interface allows providing dependencies in any order.
@@ -179,7 +179,6 @@ export class RNInstancesCoordinator {
   private jsEngineName: JSEngineName
   private uiAbilityContext: common.UIAbilityContext
   private devToolsController: InternalDevToolsController
-  private perfMonitorController: PerfMonitorController
   private devMenu: DevMenu
   private jsPackagerClient: JSPackagerClient
   private options: RNInstancesCoordinatorOptions | undefined
@@ -192,6 +191,7 @@ export class RNInstancesCoordinator {
   private timerId: number = 0
   private lastChangeTime: number = 0;
   private isWindowRectDrag: boolean = false
+  private uiFpsMonitor: UIFpsMonitor;
   /**
    * Note: You may need to change this delay along with RNSurface's onMeasuredSize delay,
    * as both have an effect on window changes.
@@ -227,7 +227,7 @@ export class RNInstancesCoordinator {
     this.jsPackagerClient = jsPackagerClient;
     this.defaultBackPressHandler = defaultBackPressHandler;
     this.globalRNOHErrorEventEmitter = globalRNOHErrorEventEmitter;
-    const workerThreadPromise = rnohWorkerScriptUrl !== undefined ? WorkerThread.create({
+    const workerThreadPromise = rnohWorkerScriptUrl !== undefined ? WorkerThread.create ({
       scriptUrl: rnohWorkerScriptUrl,
       name: "RNOHWorker",
       logger: logger,
@@ -255,9 +255,10 @@ export class RNInstancesCoordinator {
     )
 
     // Create PerfMonitorController after rnInstanceRegistry to capture startup markers
-    this.perfMonitorController = this.isDebugModeEnabled
-      ? new InternalPerfMonitorController(this.rawLogger, this.rnInstanceRegistry, napiBridge)
-      : new NoopPerfMonitorController();
+    this.uiFpsMonitor = this.isDebugModeEnabled
+      ? new InternalUIFpsMonitor(this.rawLogger)
+      : new NoopUIFpsMonitor();
+
     
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.77.1",
@@ -276,7 +277,7 @@ export class RNInstancesCoordinator {
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
       erasedWorkerTaskRunner: this.workerTaskRunner,
       napiBridge: napiBridge,
-      perfMonitorController: this.perfMonitorController
+      uiFpsMonitor: this.uiFpsMonitor
     });
     this.onDestroyCallbacks = onDestoryCallbacks ?? []
   }

@@ -517,7 +517,6 @@ export class RNInstanceImpl implements RNInstance {
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
-  private onActiveInstanceChanged?: (instanceId: number) => void;
 
   constructor(
     private envId: number,
@@ -542,13 +541,11 @@ export class RNInstanceImpl implements RNInstance {
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
-    onActiveInstanceChanged?: (instanceId: number) => void,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
-    this.onActiveInstanceChanged = onActiveInstanceChanged;
     this.onCreate();
   }
 
@@ -1093,7 +1090,6 @@ export class RNInstanceImpl implements RNInstance {
       this.onBackground()
     } else if (visibleCount === 1 && !wasVisible && isVisible) {
       this.onForeground()
-      this.onActiveInstanceChanged?.(this.id);
     }
   }
 
@@ -1268,5 +1264,20 @@ export class RNInstanceImpl implements RNInstance {
       This is usually not a problem and the application should continue to work normally.`, exception);
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
+  }
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public startJsFpsMonitor(callback: (fps: number) => void): void {
+    this.napiBridge.startJsFpsMonitor(this.id, callback);
+  }
+
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public stopJsFpsMonitor(): void {
+    this.napiBridge.stopJsFpsMonitor(this.id);
   }
 }
