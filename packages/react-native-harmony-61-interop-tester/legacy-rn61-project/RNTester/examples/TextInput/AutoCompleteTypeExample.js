@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
 });
 
 exports.displayName = 'TextInputAutoCompleteTypeExample';
-exports.title = '<TextInputAutoCompleteTypeExample>';
+exports.title = '[RNOH] <TextInputAutoCompleteTypeExample>';
 exports.description =
   'A simple example of TextInput with autoCompleteType prop for a password field.';
 exports.examples = [
