@@ -161,6 +161,10 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
     if (m_eventEmitter) {
       m_eventEmitter->onScroll(scrollViewMetrics);
     }
+    if (now - m_lastStateUpdateTime >= 50) {
+      updateStateWithContentOffset(scrollViewMetrics.contentOffset);
+      m_lastStateUpdateTime = now;
+    }
     m_currentOffset = scrollViewMetrics.contentOffset;
     m_currentOffset.x = adjustOffsetIfRTL(m_currentOffset.x);
     updateContentClippedSubviews();
