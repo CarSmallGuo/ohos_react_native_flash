@@ -11,8 +11,6 @@ import {
   ColorValue,
   StyleProp,
   TextStyle,
-  View,
-  Text,
   StyleSheet,
 } from '@react-native-oh/react-native-harmony';
 
@@ -22,14 +20,23 @@ import PickerNativeComponent from '../../../src/private/specs/components/PickerN
  * Default height:
  * - OHOS: 40
  * - Android: 50
- * 
+ *
  * Android's default height is used on OHOS to avoid layout inconsistencies between platforms.
  * However, on OHOS 40 looks better because rounding creates half of a circle. To eliminate this
  * problem, the default background color was set to transparent,
  * which is the default color also used on Android.
- * 
+ *
  */
 const DEFAULT_HEIGHT = 50;
+/**
+ * Default radius:
+ * - OHOS: 20
+ * - Android: 0
+ * 
+ * OHOS uses rounding for Buttons and Picker Items.
+ */
+const DEFAULT_RADIUS = 20;
+
 const MODE_DIALOG = 'dialog' as const;
 const MODE_DROPDOWN = 'dropdown' as const;
 
@@ -159,7 +166,10 @@ export default class Picker extends React.Component<PickerProps> {
 
     return (
       <PickerNativeComponent
-        style={StyleSheet.compose({ height: DEFAULT_HEIGHT }, style)}
+        style={StyleSheet.compose(
+          { height: DEFAULT_HEIGHT, borderRadius: DEFAULT_RADIUS },
+          style
+        )}
         selectedValue={selectedValue}
         enabled={enabled}
         mode={mode}

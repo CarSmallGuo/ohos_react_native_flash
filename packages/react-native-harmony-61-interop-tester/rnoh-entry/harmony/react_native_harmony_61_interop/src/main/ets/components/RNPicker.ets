@@ -97,7 +97,9 @@ export struct RNPicker {
           }
           this.eventEmitter?.emit("valueChange", { itemIndex: index, itemValue: this.getItemByIndex(index)?.value })
         })
-        // .borderRadius(0)
+        // BorderRadius is set here to round the highlight that appears after touching this component.
+        .borderRadius(this.descriptor.borderRadius)
+        // Picker is transparent by default on Android.
         .backgroundColor(Color.Transparent)
         .width('100%')
         .height('100%')
