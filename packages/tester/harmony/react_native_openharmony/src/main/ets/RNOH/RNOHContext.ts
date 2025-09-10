@@ -34,7 +34,7 @@ type RNOHCoreContextDependencies = {
     forEach(cb: (rnInstance: RNInstanceImpl) => void);
   };
   displayMetricsProvider: () => DisplayMetrics;
-  currentDisplayProvider: () => display.Display | undefined;
+  rnDisplayProvider: () => display.Display | undefined;
   uiAbilityStateProvider: () => UIAbilityState;
   rnohErrorEventEmitter: RNOHErrorEventEmitter;
   logger: RNOHLogger;
