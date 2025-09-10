@@ -90,7 +90,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (errs) {
             reject(errs[0]);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -110,7 +110,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (errs) {
             reject(errs[0]);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -131,7 +131,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (errs) {
             reject(errs[0]);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -152,7 +152,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (err) {
             reject(err);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -201,7 +201,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
 
       RCTAsyncStorage.multiGet(
         getKeys,
-        (errors?: ErrorLike[], result?: string[][]) => {
+        (_errors?: ErrorLike[], result?: string[][]) => {
           // Even though the runtime complexity of this is theoretically worse vs if we used a map,
           // it's much, much faster in practice for the data sets we deal with (we avoid
           // allocating result pair arrays). This was heavily benchmarked.
@@ -224,16 +224,9 @@ const AsyncStorage = ((): AsyncStorageStatic => {
            * In order to avoid this situation, in case of any call failing,
            * the rest of them will be rejected as well (with the same error).
            */
-          const errorList = convertErrors(errors);
-          const error = errorList?.length ? errorList[0] : null;
 
           for (let i = 0; i < reqLength; i++) {
             const request = getRequests[i];
-            if (error) {
-              request.callback?.(errorList);
-              request.reject?.(error);
-              continue;
-            }
             const requestResult = request.keys.map<KeyValuePair>((key) => [
               key,
               map[key],
@@ -304,7 +297,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (error) {
             reject(error);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -325,7 +318,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (error) {
             reject(error);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
@@ -345,7 +338,7 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           if (error) {
             reject(error);
           } else {
-            resolve();
+            resolve(null);
           }
         });
       });
