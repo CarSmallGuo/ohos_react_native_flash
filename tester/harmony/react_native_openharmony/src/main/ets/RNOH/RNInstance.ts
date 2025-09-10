@@ -428,6 +428,11 @@ export type RNInstanceOptions = {
    * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
    */
   jsvmInitOptions?: ReadonlyArray<JSVMInitOption>;
+
+  /**
+   * Indicates the module name on which RNInstance is running
+   */
+  moduleName?: string;
 }
 
 /**
@@ -502,6 +507,7 @@ export class RNInstanceImpl implements RNInstance {
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
+    private moduleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
@@ -636,6 +642,7 @@ export class RNInstanceImpl implements RNInstance {
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.moduleName ?? "",
     )
     stopTracing()
   }
