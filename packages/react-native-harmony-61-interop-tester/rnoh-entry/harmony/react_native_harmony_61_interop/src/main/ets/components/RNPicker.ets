@@ -7,6 +7,7 @@
 
 import { RNComponentContext, RNViewBase } from "@rnoh/react-native-openharmony"
 import { RNPicker as GENERATED } from "../generated/components/RNPicker"
+import { SelectOptions } from "@kit.ArkUI"
 
 @Component
 export struct RNPicker {
@@ -17,6 +18,7 @@ export struct RNPicker {
   // ----------------------------------------
   @State private descriptor: GENERATED.DescriptorWrapper =
     {} as GENERATED.DescriptorWrapper
+  @State private selectedIndex: number | undefined = undefined;
   private eventEmitter: GENERATED.EventEmitter | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
 
@@ -30,27 +32,51 @@ export struct RNPicker {
         }
       }
     ))
+
   }
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
     this.descriptor = descriptor
+    this.selectedIndex = this.getSelectedIndex(descriptor)
   }
 
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
 
+  private getSelectedIndex(descriptor: GENERATED.DescriptorWrapper): number | undefined {
+    for (let i = 0; i < descriptor.props.items.length; i++) {
+      if (descriptor.props.items[i].value === descriptor.props.selectedValue) {
+        return i;
+      }
+    }
+    if (descriptor.props.items.length > 0) {
+      return 0;
+    }
+    return undefined;
+  }
+
+  private getSelectOptions() {
+    return this.descriptor.props.items.map<SelectOption>((item) => {
+      return {
+        value: item.label
+      }
+    })
+  }
+
+  private getItemByIndex(index: number) {
+    if (index < 0 || index >= this.descriptor.props.items.length) {
+      this.ctx.logger.clone("RNPicker").warn("Invalid index — this should never happen")
+      return undefined;
+    }
+    return this.descriptor.props.items[index];
+  }
+
   build() {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
-      // Select()
-      //   .enabled(!this.descriptor.props.enabled)
-      //   .width('100%')
-      //   .height('100%')
-
-      Select([{ value: 'aaa' },
-        { value: 'bbb' },
-        { value: 'ccc' },
-        { value: 'ddd' }])
+      Select(this.getSelectOptions())
+        .selected(this.selectedIndex)
+        .value(this.getItemByIndex(this.selectedIndex ?? -1)?.label)
         // .selected(this.index)
         // .value(this.text)
         // .font({ size: 16, weight: 500 })
@@ -58,12 +84,20 @@ export struct RNPicker {
         // .optionFont({ size: 16, weight: 400 })
         // .arrowPosition(this.arrowPosition)
         .onSelect((index: number, text?: string | undefined) => {
-          console.info('Select:' + index);
-          // this.index = index;
-          // if (text) {
-          //   this.text = text;
-          // }
+          {
+            /**
+             * By default, this component updates chosen value even if onSelect does nothing resulting in a state drift
+             * between the values provided to the "selected" and "value" props and the actual result.
+             * This block of code, fixes this problem. It assigns a new index and immediately reverts back selected index.
+             * It works, because ArkUI detects a change in the selectedIndex.
+             */
+            this.selectedIndex = index;
+            this.selectedIndex = this.getSelectedIndex(this.descriptor)
+          }
+          this.eventEmitter?.emit("valueChange", { itemIndex: index, itemValue: this.getItemByIndex(index)?.value })
         })
+        // .borderRadius(0)
+        .backgroundColor(Color.Transparent)
         .width('100%')
         .height('100%')
     }

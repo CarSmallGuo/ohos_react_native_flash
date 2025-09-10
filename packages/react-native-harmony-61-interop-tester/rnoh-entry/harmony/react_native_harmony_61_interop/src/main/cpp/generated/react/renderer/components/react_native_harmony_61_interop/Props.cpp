@@ -37,7 +37,8 @@ RNPickerProps::RNPickerProps(
     selectedValue(convertRawProp(context, rawProps, "selectedValue", sourceProps.selectedValue, {})),
     enabled(convertRawProp(context, rawProps, "enabled", sourceProps.enabled, {true})),
     mode(convertRawProp(context, rawProps, "mode", sourceProps.mode, {RNPickerMode::Dropdown})),
-    prompt(convertRawProp(context, rawProps, "prompt", sourceProps.prompt, {}))
+    prompt(convertRawProp(context, rawProps, "prompt", sourceProps.prompt, {})),
+    items(convertRawProp(context, rawProps, "items", sourceProps.items, {}))
       {}
 
 } // namespace facebook::react

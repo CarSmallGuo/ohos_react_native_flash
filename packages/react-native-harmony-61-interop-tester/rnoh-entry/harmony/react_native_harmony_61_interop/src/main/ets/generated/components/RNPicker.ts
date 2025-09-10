@@ -24,6 +24,7 @@ export namespace RNPicker {
     enabled?: boolean;
     mode?: 'dialog' | 'dropdown';
     prompt?: string;
+    items: {label: string, value?: unknown, color?: ColorValue}[];
   }
   
   export interface Props extends ViewBaseProps {}
@@ -47,6 +48,10 @@ export namespace RNPicker {
     
     get prompt() {
       return this.rawProps.prompt;
+    }
+    
+    get items() {
+      return this.rawProps.items;
     }
     
   

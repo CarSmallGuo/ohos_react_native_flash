@@ -13,10 +13,23 @@ import {
   TextStyle,
   View,
   Text,
+  StyleSheet,
 } from '@react-native-oh/react-native-harmony';
 
 import PickerNativeComponent from '../../../src/private/specs/components/PickerNativeComponent';
 
+/**
+ * Default height:
+ * - OHOS: 40
+ * - Android: 50
+ * 
+ * Android's default height is used on OHOS to avoid layout inconsistencies between platforms.
+ * However, on OHOS 40 looks better because rounding creates half of a circle. To eliminate this
+ * problem, the default background color was set to transparent,
+ * which is the default color also used on Android.
+ * 
+ */
+const DEFAULT_HEIGHT = 50;
 const MODE_DIALOG = 'dialog' as const;
 const MODE_DROPDOWN = 'dropdown' as const;
 
@@ -134,30 +147,24 @@ export default class Picker extends React.Component<PickerProps> {
         typeof child.type === 'function' &&
         child.type.name === PickerItem.name
       ) {
-        return [child.props];
+        return [child.props as PickerItemProps];
       }
       return [];
     });
   }
 
   override render() {
-    const {
-      children,
-      selectedValue,
-      enabled,
-      mode,
-      prompt,
-      onValueChange,
-      ...viewProps
-    } = this.props;
+    const { selectedValue, enabled, mode, prompt, onValueChange, style } =
+      this.props;
 
     return (
       <PickerNativeComponent
-        {...viewProps}
+        style={StyleSheet.compose({ height: DEFAULT_HEIGHT }, style)}
         selectedValue={selectedValue}
         enabled={enabled}
         mode={mode}
         prompt={prompt}
+        items={this.getPickerItemsAsProp()}
         onValueChange={(e) => {
           onValueChange?.(
             e.nativeEvent.itemValue as string | number,

@@ -14,6 +14,7 @@ class RNPickerJSIBinder : public ViewComponentJSIBinder {
         object.setProperty(rt, "enabled", true);
         object.setProperty(rt, "mode", true);
         object.setProperty(rt, "prompt", true);
+        object.setProperty(rt, "items", true);
         return object;
     }
 
