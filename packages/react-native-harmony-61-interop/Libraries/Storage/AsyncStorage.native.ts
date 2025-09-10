@@ -208,9 +208,10 @@ const AsyncStorage = ((): AsyncStorageStatic => {
           //
           // Is there a way to avoid using the map but fix the bug in this breaking test?
           // https://github.com/facebook/react-native/commit/8dd8ad76579d7feef34c014d387bf02065692264
-          const map: Record<string, string> = {};
+          const map: Record<string, string | null> = {};
           result?.forEach(([key, value]) => {
-            map[key] = value;
+            const normalized = value === "" ? null : value;
+            map[key] = normalized as string | null;
             return value;
           });
           const reqLength = getRequests.length;
