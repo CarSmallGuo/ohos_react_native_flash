@@ -35,11 +35,7 @@ export function checkValidInput(...input: unknown[]) {
   }
 
   if (input.length > 1 && typeof value !== "string") {
-    if (value == null) {
-      throw new Error(
-        `[AsyncStorage] Passing null/undefined as value is not supported. If you want to remove value, Use .removeItem method instead.\nPassed value: ${value}\nPassed key: ${key}\n`
-      );
-    } else {
+    if (value != null) {
       // eslint-disable-next-line no-console
       console.warn(
         `[AsyncStorage] The value for key "${key}" is not a string. This can lead to unexpected behavior/errors. Consider stringifying it.\nPassed value: ${value}\nPassed key: ${key}\n`

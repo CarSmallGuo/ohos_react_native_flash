@@ -29,9 +29,9 @@ export type MultiRequest = {
 
 export type AsyncStorageHook = {
   getItem: (callback?: CallbackWithResult<string>) => Promise<string | null>;
-  setItem: (value: string, callback?: Callback) => Promise<void>;
-  mergeItem: (value: string, callback?: Callback) => Promise<void>;
-  removeItem: (callback?: Callback) => Promise<void>;
+  setItem: (value: string, callback?: Callback) => Promise<null>;
+  mergeItem: (value: string, callback?: Callback) => Promise<null>;
+  removeItem: (callback?: Callback) => Promise<null>;
 };
 
 /**
@@ -57,14 +57,14 @@ export type AsyncStorageStatic = {
    *
    * See https://react-native-async-storage.github.io/async-storage/docs/api#setitem
    */
-  setItem: (key: string, value: string, callback?: Callback) => Promise<void>;
+  setItem: (key: string, value: string, callback?: Callback) => Promise<null>;
 
   /**
    * Removes an item for a `key` and invokes a callback upon completion.
    *
    * See https://react-native-async-storage.github.io/async-storage/docs/api#removeitem
    */
-  removeItem: (key: string, callback?: Callback) => Promise<void>;
+  removeItem: (key: string, callback?: Callback) => Promise<null>;
 
   /**
    * Merges an existing `key` value with an input value, assuming both values
@@ -72,7 +72,7 @@ export type AsyncStorageStatic = {
    *
    * See https://react-native-async-storage.github.io/async-storage/docs/api#mergeitem
    */
-  mergeItem: (key: string, value: string, callback?: Callback) => Promise<void>;
+  mergeItem: (key: string, value: string, callback?: Callback) => Promise<null>;
 
   /**
    * Erases *all* `AsyncStorage` for all clients, libraries, etc. You probably
@@ -81,7 +81,7 @@ export type AsyncStorageStatic = {
    *
    * See https://react-native-async-storage.github.io/async-storage/docs/api#clear
    */
-  clear: (callback?: Callback) => Promise<void>;
+  clear: (callback?: Callback) => Promise<null>;
 
   /**
    * Gets *all* keys known to your app; for all callers, libraries, etc.
@@ -130,7 +130,7 @@ export type AsyncStorageStatic = {
   multiSet: (
     keyValuePairs: [string, string][],
     callback?: MultiCallback
-  ) => Promise<void>;
+  ) => Promise<null>;
 
   /**
    * Call this to batch the deletion of all keys in the `keys` array.
@@ -140,7 +140,7 @@ export type AsyncStorageStatic = {
   multiRemove: (
     keys: readonly string[],
     callback?: MultiCallback
-  ) => Promise<void>;
+  ) => Promise<null>;
 
   /**
    * Batch operation to merge in existing and new values for a given set of
@@ -151,5 +151,5 @@ export type AsyncStorageStatic = {
   multiMerge: (
     keyValuePairs: [string, string][],
     callback?: MultiCallback
-  ) => Promise<void>;
+  ) => Promise<null>;
 };
