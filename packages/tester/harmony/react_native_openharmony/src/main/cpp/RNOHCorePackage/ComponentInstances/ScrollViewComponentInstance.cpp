@@ -162,7 +162,8 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
       m_eventEmitter->onScroll(scrollViewMetrics);
     }
     // Similar millisecond checks are used on Android implementation
-    if (now - m_lastStateUpdateTimeMs >= 17 * 3) {
+    static const int singleTimeframe = 17;
+    if (now - m_lastStateUpdateTimeMs >= 3 * singleTimeframe) {
       updateStateWithContentOffset(scrollViewMetrics.contentOffset);
       m_lastStateUpdateTimeMs = now;
     }
