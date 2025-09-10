@@ -54,7 +54,7 @@ function createPromise<Result, Callback extends OnResult>(
 function createPromiseAll<
   ReturnType,
   Result,
-  ResultProcessor extends OnMultiResult
+  ResultProcessor extends OnMultiResult,
 >(
   promises: Promise<Result>[],
   callback?: MultiCallback | MultiGetCallback,
@@ -85,31 +85,40 @@ const AsyncStorage: AsyncStorageStatic = {
    * Sets `value` for `key`.
    */
   setItem: (key, value, callback) => {
-    return createPromise(
-      () => window.localStorage.setItem(key, value),
-      callback
-    );
+    return createPromise(() => {
+      window.localStorage.setItem(key, value);
+      return null;
+    }, callback);
   },
 
   /**
    * Removes a `key`
    */
   removeItem: (key, callback) => {
-    return createPromise(() => window.localStorage.removeItem(key), callback);
+    return createPromise(() => {
+      window.localStorage.removeItem(key);
+      return null;
+    }, callback);
   },
 
   /**
    * Merges existing value with input value, assuming they are stringified JSON.
    */
   mergeItem: (key, value, callback) => {
-    return createPromise(() => mergeLocalStorageItem(key, value), callback);
+    return createPromise(() => {
+      mergeLocalStorageItem(key, value);
+      return null;
+    }, callback);
   },
 
   /**
    * Erases *all* AsyncStorage for the domain.
    */
   clear: (callback) => {
-    return createPromise(() => window.localStorage.clear(), callback);
+    return createPromise(() => {
+      window.localStorage.clear();
+      return null;
+    }, callback);
   },
 
   /**
