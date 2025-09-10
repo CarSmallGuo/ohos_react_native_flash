@@ -75,7 +75,7 @@ function prepareBuildHar() {
         `[failed!]: copy ${HARMONY_PATH}/entry/.cxx/default/default/debug/arm64-v8a/rn/third-party/glog/glog/${filePath}\n\n${err}`
       );
     }
-  })
+  });
   // [4] Copy RNOHAppNapiBridge.cpp
   fse.copySync(`${MAIN_PATH}/cpp/RNOHAppNapiBridge.cpp`, `${MAIN_PATH}/include/RNOHAppNapiBridge.cpp`);
 }
@@ -121,7 +121,7 @@ function prepareBuildHar() {
     execSync(buildByteCodeHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
     fs.copyFileSync(
       `${RNOH_PATH}/build/byteCode/outputs/default/react_native_openharmony.har`,
-      "./react_native_openharmony_bytecode.har"
+      "./react_native_openharmony_release2.har"
     );
     process.exit(0);
   } catch (error) {
