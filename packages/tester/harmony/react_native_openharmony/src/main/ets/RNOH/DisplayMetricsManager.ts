@@ -71,7 +71,7 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
-  public getCurrentDisplay(): display.Display | undefined {
+  public getRNDisplay(): display.Display | undefined {
     const errors: unknown[] = [];
     let displayInstance: display.Display | undefined;
 
@@ -94,7 +94,7 @@ export class DisplayMetricsManager {
   }
 
   public updateDisplayMetrics() {
-    const currentDisplay = this.getCurrentDisplay();
+    const currentDisplay = this.getRNDisplay();
     if (!currentDisplay) {
       return;
     }
