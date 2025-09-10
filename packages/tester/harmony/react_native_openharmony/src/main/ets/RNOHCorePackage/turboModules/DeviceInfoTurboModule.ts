@@ -27,7 +27,7 @@ export class DeviceInfoTurboModule extends TurboModule {
     super(ctx);
     this.displayMetrics = initialDisplayMetrics;
     const displayChangeCallback = (id) => {
-      const displayInstance = this.ctx._rnohCoreContextDeps.currentDisplayProvider();
+      const displayInstance = this.ctx._rnohCoreContextDeps.rnDisplayProvider();
       if (id === displayInstance.id && this.previousOrientation !== displayInstance?.orientation) {
         this.emitOrientationChanged(displayInstance?.orientation);
         this.previousOrientation = displayInstance?.orientation;
