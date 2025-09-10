@@ -271,7 +271,7 @@ export class RNInstancesCoordinator {
       jsEngineName: this.jsEngineName,
       rnInstanceRegistry: this.rnInstanceRegistry,
       displayMetricsProvider: () => this.displayMetricsManager.getDisplayMetrics(),
-      currentDisplayProvider: () => this.displayMetricsManager.getCurrentDisplay(),
+      rnDisplayProvider: () => this.displayMetricsManager.getRNDisplay(),
       uiAbilityStateProvider: () => this.appState,
       launchUri: this.options?.launchURI,
       defaultBackPressHandler: this.defaultBackPressHandler,
