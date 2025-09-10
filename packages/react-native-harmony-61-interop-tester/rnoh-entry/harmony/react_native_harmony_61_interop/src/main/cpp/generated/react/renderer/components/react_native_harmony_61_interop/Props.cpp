@@ -38,7 +38,12 @@ RNPickerProps::RNPickerProps(
     enabled(convertRawProp(context, rawProps, "enabled", sourceProps.enabled, {true})),
     mode(convertRawProp(context, rawProps, "mode", sourceProps.mode, {RNPickerMode::Dropdown})),
     prompt(convertRawProp(context, rawProps, "prompt", sourceProps.prompt, {})),
-    items(convertRawProp(context, rawProps, "items", sourceProps.items, {}))
+    items(convertRawProp(context, rawProps, "items", sourceProps.items, {})),
+    fontColor(convertRawProp(context, rawProps, "fontColor", sourceProps.fontColor, {})),
+    itemFontColor(convertRawProp(context, rawProps, "itemFontColor", sourceProps.itemFontColor, {})),
+    itemBackgroundColor(convertRawProp(context, rawProps, "itemBackgroundColor", sourceProps.itemBackgroundColor, {})),
+    selectedItemFontColor(convertRawProp(context, rawProps, "selectedItemFontColor", sourceProps.selectedItemFontColor, {})),
+    selectedItemBackgroundColor(convertRawProp(context, rawProps, "selectedItemBackgroundColor", sourceProps.selectedItemBackgroundColor, {}))
       {}
 
 } // namespace facebook::react

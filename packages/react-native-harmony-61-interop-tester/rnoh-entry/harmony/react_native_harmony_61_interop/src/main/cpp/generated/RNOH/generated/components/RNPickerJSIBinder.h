@@ -15,6 +15,11 @@ class RNPickerJSIBinder : public ViewComponentJSIBinder {
         object.setProperty(rt, "mode", true);
         object.setProperty(rt, "prompt", true);
         object.setProperty(rt, "items", true);
+        object.setProperty(rt, "fontColor", true);
+        object.setProperty(rt, "itemFontColor", true);
+        object.setProperty(rt, "itemBackgroundColor", true);
+        object.setProperty(rt, "selectedItemFontColor", true);
+        object.setProperty(rt, "selectedItemBackgroundColor", true);
         return object;
     }
 

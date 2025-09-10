@@ -6,7 +6,11 @@
  */
 
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
-import type { ViewProps, HostComponent, ColorValue } from 'react-native';
+import type {
+  ViewProps,
+  HostComponent,
+  ProcessedColorValue,
+} from 'react-native';
 import type {
   WithDefault,
   DirectEventHandler,
@@ -19,10 +23,10 @@ type RNPickerOnChangeEvent = Readonly<{
   itemIndex: Int32;
 }>;
 
-type Item = {
+export type NativePickerItem = {
   label: string;
   value?: UnsafeMixed;
-  color?: ColorValue;
+  color?: ProcessedColorValue;
 };
 
 interface RNPickerProps extends ViewProps {
@@ -30,10 +34,13 @@ interface RNPickerProps extends ViewProps {
   onValueChange?: DirectEventHandler<RNPickerOnChangeEvent>;
   enabled?: WithDefault<boolean, true>;
   mode?: WithDefault<'dialog' | 'dropdown', 'dropdown'>;
-  // itemStyle?: StyleProp<TextStyle>;
   prompt?: string;
-  // testID?: string;
-  items: Item[];
+  items: NativePickerItem[];
+  fontColor?: ProcessedColorValue;
+  itemFontColor?: ProcessedColorValue;
+  itemBackgroundColor?: ProcessedColorValue;
+  selectedItemFontColor?: ProcessedColorValue;
+  selectedItemBackgroundColor?: ProcessedColorValue;
 }
 
 export default codegenNativeComponent<RNPickerProps>(

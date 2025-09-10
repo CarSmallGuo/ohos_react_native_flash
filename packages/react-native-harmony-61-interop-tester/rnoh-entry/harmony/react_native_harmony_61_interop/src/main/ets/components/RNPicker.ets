@@ -7,7 +7,6 @@
 
 import { RNComponentContext, RNViewBase } from "@rnoh/react-native-openharmony"
 import { RNPicker as GENERATED } from "../generated/components/RNPicker"
-import { SelectOptions } from "@kit.ArkUI"
 
 @Component
 export struct RNPicker {
@@ -78,12 +77,6 @@ export struct RNPicker {
         .selected(this.selectedIndex)
         .value(this.getItemByIndex(this.selectedIndex ?? -1)?.label)
         .enabled(this.descriptor.props.enabled)
-        // .selected(this.index)
-        // .value(this.text)
-        // .font({ size: 16, weight: 500 })
-        // .selectedOptionFont({ size: 16, weight: 400 })
-        // .optionFont({ size: 16, weight: 400 })
-        // .arrowPosition(this.arrowPosition)
         .onSelect((index: number, text?: string | undefined) => {
           {
             /**
@@ -101,6 +94,12 @@ export struct RNPicker {
         .borderRadius(this.descriptor.borderRadius)
         // Picker is transparent by default on Android.
         .backgroundColor(Color.Transparent)
+        .fontColor(this.descriptor.props.fontColor.toRGBAString())
+        .optionFontColor(this.descriptor.props.itemFontColor.toRGBAString())
+        .optionBgColor(this.descriptor.props.itemBackgroundColor.toRGBAString())
+        .selectedOptionFontColor(this.descriptor.props.selectedItemFontColor.toRGBAString())
+        .selectedOptionBgColor(this.descriptor.props.selectedItemBackgroundColor.toRGBAString())
+        .menuBackgroundColor(this.descriptor.backgroundColor)
         .width('100%')
         .height('100%')
     }

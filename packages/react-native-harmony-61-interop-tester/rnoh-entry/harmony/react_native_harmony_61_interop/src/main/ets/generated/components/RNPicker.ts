@@ -25,6 +25,11 @@ export namespace RNPicker {
     mode?: 'dialog' | 'dropdown';
     prompt?: string;
     items: {label: string, value?: unknown, color?: ColorValue}[];
+    fontColor?: ColorValue;
+    itemFontColor?: ColorValue;
+    itemBackgroundColor?: ColorValue;
+    selectedItemFontColor?: ColorValue;
+    selectedItemBackgroundColor?: ColorValue;
   }
   
   export interface Props extends ViewBaseProps {}
@@ -55,6 +60,46 @@ export namespace RNPicker {
     }
     
   
+    get fontColor() {
+        if (this.rawProps.fontColor) {
+          return Color.fromColorValue(this.rawProps.fontColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
+    get itemFontColor() {
+        if (this.rawProps.itemFontColor) {
+          return Color.fromColorValue(this.rawProps.itemFontColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
+    get itemBackgroundColor() {
+        if (this.rawProps.itemBackgroundColor) {
+          return Color.fromColorValue(this.rawProps.itemBackgroundColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
+    get selectedItemFontColor() {
+        if (this.rawProps.selectedItemFontColor) {
+          return Color.fromColorValue(this.rawProps.selectedItemFontColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
+    get selectedItemBackgroundColor() {
+        if (this.rawProps.selectedItemBackgroundColor) {
+          return Color.fromColorValue(this.rawProps.selectedItemBackgroundColor)
+        } else {
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
+        }
+    }
+    
   }
 
   export type Descriptor = ComponentDescriptor<

@@ -27,16 +27,15 @@ class BasicPickerExample extends React.Component<{}, State> {
 
   render(): React.Node {
     return (
-      <View style={{backgroundColor: "cyan"}}>
         <Picker
           testID="basic-picker"
           style={styles.picker}
           selectedValue={this.state.value}
-          onValueChange={(v) => this.setState({ value: v })}>
+          onValueChange={(v) => this.setState({value: v})}
+          >
           <Item label="hello" value="key0" />
           <Item label="world" value="key1" />
         </Picker>
-      </View>
     );
   }
 }
@@ -132,6 +131,29 @@ class ColorPickerExample extends React.Component<{}, ColorState> {
   }
 }
 
+class RNOHColorfulPickerExample extends React.Component<{}, State> {
+  state: State = {
+    value: 'key1',
+  };
+
+  render(): React.Node {
+    return (
+      <View style={{backgroundColor: 'cyan'}}>
+        <Picker
+          testID="colorful-picker"
+          style={{backgroundColor: "pink", height: 40}}
+          selectedValue={this.state.value}
+          itemStyle={{color: 'red'}}
+          selectedItemStyle={{color: 'white', backgroundColor: 'red'}}
+          onValueChange={(v) => this.setState({value: v})}>
+          <Item label="item with red text" value="key0" />
+          <Item label="item with white text & red background" value="key1" />
+        </Picker>
+      </View>
+    );
+  }
+}
+
 const styles = StyleSheet.create({
   picker: {
     width: 100,
@@ -190,6 +212,12 @@ exports.examples = [
     title: 'Colorful pickers',
     render: function (): React.Element<typeof ColorPickerExample> {
       return <ColorPickerExample />;
+    },
+  },
+    {
+    title: '[RNOH] Colorful picker',
+    render: function (): React.Element<typeof ColorPickerExample> {
+      return <RNOHColorfulPickerExample />;
     },
   },
 ];

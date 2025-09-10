@@ -12,9 +12,12 @@ import {
   StyleProp,
   TextStyle,
   StyleSheet,
+  processColor,
 } from '@react-native-oh/react-native-harmony';
 
-import PickerNativeComponent from '../../../src/private/specs/components/PickerNativeComponent';
+import PickerNativeComponent, {
+  NativePickerItem,
+} from '../../../src/private/specs/components/PickerNativeComponent';
 
 /**
  * Default height:
@@ -32,10 +35,12 @@ const DEFAULT_HEIGHT = 50;
  * Default radius:
  * - OHOS: 20
  * - Android: 0
- * 
+ *
  * OHOS uses rounding for Buttons and Picker Items.
  */
 const DEFAULT_RADIUS = 20;
+const OHOS_NATIVE_BUTTON_COLOR = 'rgb(10,85,236)';
+const RNOH_BUTTON_COLOR_WITH_OPACITY_25 = 'rgba(49,122,255,0.25)';
 
 const MODE_DIALOG = 'dialog' as const;
 const MODE_DROPDOWN = 'dropdown' as const;
@@ -110,6 +115,11 @@ type PickerProps = Readonly<{
   itemStyle?: StyleProp<TextStyle>;
 
   /**
+   * Style to apply to each of the item labels. (OHOS only)
+   */
+  selectedItemStyle?: StyleProp<TextStyle>;
+
+  /**
    * Prompt string for this picker, used on Android in dialog mode as the title of the dialog.
    */
   prompt?: string;
@@ -147,22 +157,35 @@ export default class Picker extends React.Component<PickerProps> {
     mode: MODE_DIALOG,
   };
 
-  private getPickerItemsAsProp() {
+  private getPickerItemsAsProp(): NativePickerItem[] {
     return React.Children.toArray(this.props.children).flatMap((child) => {
       if (
         React.isValidElement(child) &&
         typeof child.type === 'function' &&
         child.type.name === PickerItem.name
       ) {
-        return [child.props as PickerItemProps];
+        const p = child.props as PickerItemProps;
+        return [{ label: p.label, value: p.value } satisfies NativePickerItem];
       }
       return [];
     });
   }
 
   override render() {
-    const { selectedValue, enabled, mode, prompt, onValueChange, style } =
-      this.props;
+    const {
+      selectedValue,
+      enabled,
+      mode,
+      prompt,
+      onValueChange,
+      style,
+      itemStyle,
+      selectedItemStyle,
+    } = this.props;
+
+    const flatStyle = StyleSheet.flatten(style);
+    const flatItemStyle = StyleSheet.flatten(itemStyle);
+    const flatSelectedItemStyle = StyleSheet.flatten(selectedItemStyle);
 
     return (
       <PickerNativeComponent
@@ -181,6 +204,25 @@ export default class Picker extends React.Component<PickerProps> {
             e.nativeEvent.itemIndex
           );
         }}
+        fontColor={processColor(flatStyle?.color ?? 'black') ?? undefined}
+        itemFontColor={
+          processColor(flatItemStyle?.color ?? 'black') ?? undefined
+        }
+        itemBackgroundColor={
+          processColor(
+            flatItemStyle?.backgroundColor ?? 'rgba(255,255,255,0)'
+          ) ?? undefined
+        }
+        selectedItemFontColor={
+          processColor(flatSelectedItemStyle?.color ?? OHOS_NATIVE_BUTTON_COLOR) ??
+          undefined
+        }
+        selectedItemBackgroundColor={
+          processColor(
+            flatSelectedItemStyle?.backgroundColor ??
+              RNOH_BUTTON_COLOR_WITH_OPACITY_25
+          ) ?? undefined
+        }
       />
     );
   }

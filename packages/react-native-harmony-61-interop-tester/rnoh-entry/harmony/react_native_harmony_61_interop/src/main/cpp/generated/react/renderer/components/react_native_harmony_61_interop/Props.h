@@ -114,6 +114,11 @@ class RNPickerProps final : public ViewProps {
   RNPickerMode mode{RNPickerMode::Dropdown};
   std::string prompt{};
   std::vector<RNPickerItemsStruct> items{};
+  SharedColor fontColor{};
+  SharedColor itemFontColor{};
+  SharedColor itemBackgroundColor{};
+  SharedColor selectedItemFontColor{};
+  SharedColor selectedItemBackgroundColor{};
 };
 
 } // namespace facebook::react
