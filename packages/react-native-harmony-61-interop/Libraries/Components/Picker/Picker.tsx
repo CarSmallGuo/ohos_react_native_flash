@@ -214,12 +214,20 @@ export default class Picker extends React.Component<PickerProps> {
           ) ?? undefined
         }
         selectedItemFontColor={
-          processColor(flatSelectedItemStyle?.color ?? OHOS_NATIVE_BUTTON_COLOR) ??
-          undefined
+          processColor(
+            /**
+             * The Native Button Color provides a better contrast than RNOH_BUTTON_COLOR, because it's slightly darker.
+             * The color inconsistency between RNOH_BUTTON_COLOR and Native Button Color isn't noticeable in this scenario.
+             */
+            flatSelectedItemStyle?.color ?? OHOS_NATIVE_BUTTON_COLOR
+          ) ?? undefined
         }
         selectedItemBackgroundColor={
           processColor(
             flatSelectedItemStyle?.backgroundColor ??
+              /**
+               * Reusing RNOH Button color here for consistency between default colors used by RNOH components.
+               */
               RNOH_BUTTON_COLOR_WITH_OPACITY_25
           ) ?? undefined
         }
