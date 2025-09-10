@@ -52,11 +52,16 @@ export type DisplayMetrics = {
 };
 
 export type PhysicalPixels = {
+  top?: number,
+  left?: number,
   width: number,
   height: number,
+  decorHeight?: number,
   scale: number,
   fontScale: number,
   densityDpi: number,
+  xDpi: number,
+  yDpi: number
 }
 
 export type InspectorPageId = number

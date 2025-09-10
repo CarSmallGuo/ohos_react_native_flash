@@ -19,7 +19,7 @@ class ScrollViewComponentInstance
     : public CppComponentInstance<facebook::react::ScrollViewShadowNode>,
       public ScrollNodeDelegate {
  private:
-  enum ScrollState : int32_t { IDLE, SCROLL, FLING };
+  enum ScrollState : int32_t { IDLE, SCROLL, FLING, CANCELING };
   struct ChildTagWithOffset {
     facebook::react::Tag tag;
     facebook::react::Float offset;
@@ -39,6 +39,7 @@ class ScrollViewComponentInstance
   bool m_isNativeResponderBlocked = false;
   std::weak_ptr<NativeAnimatedTurboModule> m_nativeAnimatedTurboModule{};
   bool m_allowScrollPropagation = true;
+  bool m_scrollNestedModeFromOutside = false;
   bool m_disableIntervalMomentum = false;
   bool m_scrollToOverflowEnabled = false;
   float m_recentScrollFrameOffset = 0;
@@ -128,6 +129,13 @@ class ScrollViewComponentInstance
 
   bool setKeyboardAvoider(
       ComponentInstance::Weak keyboardAvoidingComponentInstance);
+  
+  /**
+   * This method is provided for internal third-party library use
+   * and is not recommended for developers to use.
+   * @internal
+   */
+  void setNestedScrollMode(ArkUI_ScrollNestedMode scrollForward, ArkUI_ScrollNestedMode scrollBackward);
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
@@ -152,6 +160,7 @@ class ScrollViewComponentInstance
   ComponentInstance::Weak m_keyboardAvoider;
   bool isNestedScroll();
   bool isEnableScrollInteraction(bool scrollEnabled);
+  bool shouldDisableScrollInteraction();
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand = std::nullopt;
 };
 

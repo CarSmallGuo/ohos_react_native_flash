@@ -123,7 +123,9 @@ export class RNInstanceRegistry {
       this.httpClientProvider,
       options?.httpClient ?? this.defaultHttpClient,
       options.backPressHandler,
+      options.jsvmInitOptions,
     );
+    rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})
     packages.unshift(new RNOHCorePackage({}));
     await rnInstance.initialize(packages);

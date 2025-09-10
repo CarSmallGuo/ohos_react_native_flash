@@ -19,9 +19,11 @@
 #include <react/renderer/graphics/Float.h>
 #include <react/renderer/graphics/Rect.h>
 #include <react/renderer/graphics/Transform.h>
+#include <memory>
 #include <stdexcept>
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
+#include "NodeApi.h"
 
 namespace rnoh {
 
@@ -34,7 +36,8 @@ enum class ArkuiHitTestMode : int32_t {
 };
 } // namespace
 
-constexpr static float OH_SDK_API_LEVEL_14 = 14.0f;
+constexpr float OH_SDK_API_LEVEL_14 = 14.0f;
+constexpr float OH_SDK_API_LEVEL_15 = 15.0f;
 
 class ArkUINode;
 
@@ -50,6 +53,13 @@ class ArkUINodeDelegate {
 
 class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
+  public:
+  struct Context {
+    Context() = default;
+    explicit Context(std::shared_ptr<NodeApi> nodeApi) : nodeApi(nodeApi) {}
+    using Shared = std::shared_ptr<Context>;
+    std::shared_ptr<NodeApi> nodeApi = nullptr;
+  };
 
  protected:
   ArkUINode(const ArkUINode& other) = delete;
@@ -71,6 +81,7 @@ class ArkUINode {
 
   ArkUI_NodeHandle getArkUINodeHandle();
   ArkUINode(ArkUI_NodeHandle nodeHandle);
+  ArkUINode(const ArkUINode::Context::Shared context, ArkUI_NodeType nodeType);
 
   void setArkUINodeDelegate(ArkUINodeDelegate* arkUiNodeDelegate);
 
@@ -158,7 +169,21 @@ class ArkUINode {
   virtual void onNodeEvent(
       ArkUI_NodeEventType eventType,
       std::string_view eventString);
+  /**
+   * @brief Method for handling node events without a specific type
+   * @param eventType Event type identifier
+   * @param ArkUI_NodeEvent* pointer to the event
+   */
+  virtual void onNodeEvent(
+      ArkUI_NodeEventType eventType,
+      ArkUI_NodeEvent* event);
   virtual void onTouchIntercept(const ArkUI_UIInputEvent* event);
+  
+  /**
+   * @brief Verify the focus status of the TextInput.
+   * @return Focus status: true-focused, false-unfocused.
+   */
+  virtual bool isFocused();
 
   virtual ~ArkUINode() noexcept;
 
@@ -202,6 +227,7 @@ class ArkUINode {
   }
 
   ArkUI_NodeHandle m_nodeHandle;
+  std::shared_ptr<NodeApi> m_nodeApi = std::make_shared<NodeApi>();
 
  private:
   int32_t m_width = 0;

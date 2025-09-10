@@ -20,7 +20,7 @@ import {
   ScrollView
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import {useState, useRef} from 'react';
+import {useState, useRef, useEffect} from 'react';
 import {Button, Effect, StateKeeper, TestCase} from '../components';
 
 const KEYBOARD_TYPES: KeyboardTypeOptions[] = [
@@ -181,6 +181,15 @@ export function TextInputTest() {
             expect(state).to.be.true;
           }}
         />
+        <TestCase.Manual
+          modal
+          itShould="When the TextInput is unmounted, other components will not gain focus passively.​"
+          initialState={'init'}
+          arrange={({setState}) => <DisableFocusPassivelyTest setState={setState} />}
+          assert={({state, expect}) => {
+            expect(state).to.be.eq('pass');
+          }}
+        />
       </TestSuite>
       <TestCase.Example
         modal
@@ -281,6 +290,23 @@ export function TextInputTest() {
       <TestCase.Example itShould="render secure text input (text obscured)">
         <TextInputWithText style={styles.textInput} secureTextEntry />
       </TestCase.Example>
+      <TestCase.Manual
+        modal
+        itShould="trigger onKeyPress event after pressing delete key (press 'Backspace' to pass)"
+        initialState={''}
+        arrange={({setState}) => (
+          <TextInputWithText
+            style={styles.textInput}
+            autoFocus
+            onKeyPress={event => {
+              setState(event.nativeEvent.key);
+            }}
+          />
+        )}
+        assert={({expect, state}) => {
+          expect(state).to.be.eq('Backspace');
+        }}
+      />
       <TestCase.Manual
         modal
         itShould="trigger onKeyPress event after pressing key (press 'A' to pass)"
@@ -618,6 +644,12 @@ export function TextInputTest() {
         itShould="extended textContentType test (based on SDK API 16)">
         <TextInputTextContentType />
       </TestCase.Example>
+      <TestCase.Example
+        modal
+        itShould="When entering a bank card number, the cursor should
+        automatically move past the space after encountering one.">
+        <TextInputBankCardNumber />
+      </TestCase.Example>
     </TestSuite>
   );
 }
@@ -695,6 +727,63 @@ const FocusTextInputTest = (props: {
     <View>
       <Button label="focus text input" onPress={() => ref.current?.focus()} />
       <TextInput onFocus={() => props.setState(true)} ref={ref} />
+    </View>
+  );
+};
+
+const DisableFocusPassivelyTest = (props: {
+  setState: React.Dispatch<React.SetStateAction<string>>;
+}) => {
+  const ref = useRef<TextInput>(null);
+  const [show, setShow] = useState(true);
+  const [firstFocus, setFirstFocus] = useState(false);
+  const [secondFocus, setSecondFocus] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    setTimeout(() => {
+      setShow(false);
+    }, 300);
+    setTimeout(() => {
+      setShow(true);
+    }, 400);
+    setTimeout(() => {
+      setShow(false);
+      ref.current?.focus();
+    }, 500);
+    setTimeout(() => {
+      setDone(true)
+    }, 600);
+  }, [])
+  useEffect(() => {
+    if (done) {
+      props.setState((firstFocus && !secondFocus) ? 'pass' : 'fail');
+    }
+  }, [done])
+
+  return (
+    <View collapsable={false} style={{gap: 10}}>
+      <TextInput
+        ref={ref}
+        placeholder="TextInput1"
+        style={{backgroundColor: 'pink', height: 40}}
+        onFocus={() => {
+          setFirstFocus(true);
+        }}
+      />
+      <TextInput
+        placeholder="TextInput2"
+        style={{backgroundColor: 'orange', height: 40}}
+        onFocus={() => {
+          setSecondFocus(true);
+        }}
+      />
+      {show ? (
+        <TextInput
+          placeholder="TextInput3"
+          autoFocus={true}
+          style={{backgroundColor: 'blue', height: 40}}
+        />
+      ) : null}
     </View>
   );
 };
@@ -1029,6 +1118,41 @@ const TextInputTextContentType = () => {
 
       />
     </ScrollView>
+  )
+}
+
+const TextInputBankCardNumber = () => {
+  const [value, setValue] = useState('');
+
+  const handleChangeText = (text) => {
+    let ruleArr = [3, 7]
+    let newText = ""
+    let ruleIndex = 0
+    if (text) {
+      text = text.replace(/\D/g, '')
+      text = text.split(" ").join("")
+      text = text.replace(/\s+/g, "")
+      for (let i = 0; i < text.length; i++) {
+        if (i % ruleArr[ruleIndex] == 0 && i != 0) {
+          ruleIndex++
+          newText += " " + text[i]
+        } else {
+          newText += text[i]
+        }
+      }
+    }
+    setValue(newText);
+  }
+
+  return (
+    <View>
+      <TextInput
+        maxLength={21}
+        style={styles.textInput}
+        onChangeText={handleChangeText}
+        value={value}
+      />
+    </View>
   )
 }
 

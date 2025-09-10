@@ -5,10 +5,10 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-#include "TextAreaNode.h"
 #include <bits/alltypes.h>
 #include "NativeNodeApi.h"
 #include "RNOH/arkui/conversions.h"
+#include "TextAreaNode.h"
 
 static constexpr std::array TEXT_AREA_NODE_EVENT_TYPES = {
     NODE_TEXT_AREA_ON_PASTE,
@@ -19,13 +19,13 @@ static constexpr std::array TEXT_AREA_NODE_EVENT_TYPES = {
     NODE_TEXT_AREA_ON_TEXT_SELECTION_CHANGE,
     NODE_TEXT_AREA_ON_CONTENT_SCROLL,
     NODE_TEXT_AREA_ON_CONTENT_SIZE_CHANGE,
-    NODE_EVENT_ON_APPEAR,
-    NODE_EVENT_ON_DISAPPEAR};
+    NODE_TEXT_AREA_ON_WILL_DELETE,
+    NODE_EVENT_ON_APPEAR};
 
 namespace rnoh {
 
-TextAreaNode::TextAreaNode()
-    : TextInputNodeBase(ArkUI_NodeType::ARKUI_NODE_TEXT_AREA),
+TextAreaNode::TextAreaNode(const ArkUINode::Context::Shared& context)
+    : TextInputNodeBase(context, ArkUI_NodeType::ARKUI_NODE_TEXT_AREA),
       m_textAreaNodeDelegate(nullptr) {
   for (auto eventType : TEXT_AREA_NODE_EVENT_TYPES) {
     registerNodeEvent(eventType);
@@ -71,18 +71,8 @@ void TextAreaNode::onNodeEvent(
       m_textAreaNodeDelegate->onContentSizeChange(width, height, true);
     }
   } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_APPEAR) {
-    if (m_autofocus == true){
-      ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(1)};
-      ArkUI_AttributeItem item = {&value, 1};
-      maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_FOCUS_STATUS, &item));
-    }
-  } else if (eventType == ArkUI_NodeEventType::NODE_EVENT_ON_DISAPPEAR) {
-    if (getTextFocusStatus() == true){
-      ArkUI_NumberValue value = {.i32 = static_cast<int32_t>(0)};
-      ArkUI_AttributeItem item = {&value, 1};
-      maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_FOCUS_STATUS, &item));
+    if (m_autofocus == true) {
+      setFocusStatus(1);
     }
   }
 }
@@ -110,6 +100,39 @@ void TextAreaNode::onNodeEvent(
     }
   }
   // NODE_TEXT_AREA_ON_CUT missing
+}
+
+void TextAreaNode::onNodeEvent(
+    ArkUI_NodeEventType eventType,
+    ArkUI_NodeEvent* event) {
+  if (eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_WILL_DELETE) {
+    ArkUI_NumberValue arkUiValues[2];
+    maybeThrow(OH_ArkUI_NodeEvent_GetNumberValue(event, 0, arkUiValues));
+    maybeThrow(OH_ArkUI_NodeEvent_GetNumberValue(event, 1, arkUiValues));
+
+    ArkUI_NumberValue returnValue[] = {
+        ArkUI_NumberValue{1},
+    };
+    // OH_ArkUI_NodeEvent_SetReturnNumberValue copies the value, so passing this
+    // as a pointer to a variable on the stack should be safe.  (check the
+    // arkui_ace_engine repository).
+    // We need to set this or else the TextArea won't delete the character.
+    maybeThrow(OH_ArkUI_NodeEvent_SetReturnNumberValue(event, returnValue, 1));
+
+    // Contrary to its documentation, and no matter the actual type of data
+    // OH_ArkUI_NodeEvent_GetNumberValue copies the numbers at indexes lower or
+    // equal than 1 to .f32. Because both float and i32 is 4 byte we can still
+    // read arkUiValues[1] as i32. arkUIValues[1] is originally set (when the
+    // event is created) as int32_t, so we get the correct value here.
+    // In c++ using unions for type punning like this is undefined behaviour,
+    // but OH_ArkUI_NodeEvent_GetNumberValue is already doing it, so we either
+    // can use OH_ArkUI_NodeEvent_GetNumberValue according to the docs and just
+    // read the i32, or read the f32 and convert it to i32 using memcpy, but
+    // that would break the contract set up by the documentation of
+    // OH_ArkUI_NodeEvent_GetNumberValue.
+    m_textAreaNodeDelegate->onWillDelete(
+        this, static_cast<int>(round(arkUiValues[0].f32)), arkUiValues[1].i32);
+  }
 }
 
 void TextAreaNode::setTextAreaNodeDelegate(
@@ -140,15 +163,13 @@ void TextAreaNode::setTextContent(std::string const& textContent) {
   ArkUI_AttributeItem item = {.string = textContent.c_str()};
   m_setTextContent = true;
   m_textContent = textContent;
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_TEXT, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TEXT, &item);
 }
 
-void TextAreaNode::setInputType(ArkUI_TextAreaType  keyboardType) {
+void TextAreaNode::setInputType(ArkUI_TextAreaType keyboardType) {
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_TYPE, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TYPE, &item);
 }
 
 void TextAreaNode::setFont(
@@ -192,29 +213,26 @@ void TextAreaNode::setFont(
         {.i32 = static_cast<int32_t>(fontStyle)},
         {.i32 = static_cast<int32_t>(fontWeight)}}};
     ArkUI_AttributeItem item = {value.data(), value.size(), fontFamily.c_str()};
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER_FONT, &item));
+    m_nodeApi->setAttribute(
+        m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER_FONT, &item);
 }
 
 void TextAreaNode::setCaretColor(facebook::react::SharedColor const& color) {
   uint32_t colorValue = *color;
   ArkUI_NumberValue value = {.u32 = colorValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_CARET_COLOR, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_CARET_COLOR, &item);
 }
 
 void TextAreaNode::setMaxLength(int32_t maxLength) {
   ArkUI_NumberValue value = {.i32 = maxLength};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_MAX_LENGTH, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_MAX_LENGTH, &item);
 }
 
 void TextAreaNode::setPlaceholder(std::string const& placeholder) {
   ArkUI_AttributeItem item = {.string = placeholder.c_str()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER, &item);
 }
 
 void TextAreaNode::setPlaceholderColor(
@@ -222,23 +240,21 @@ void TextAreaNode::setPlaceholderColor(
   uint32_t colorValue = *color;
   ArkUI_NumberValue value = {.u32 = colorValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER_COLOR, &item));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_PLACEHOLDER_COLOR, &item);
 }
 
 void TextAreaNode::defaultSetPadding() {
   ArkUI_NumberValue value = {.f32 = 0.f};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_PADDING, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_PADDING, &item);
 }
 
 void TextAreaNode::setEnterKeyType(
     ArkUI_EnterKeyType returnKeyType) {
   ArkUI_NumberValue value = {.i32 = returnKeyType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_ENTER_KEY_TYPE, &item);
 }
 std::string TextAreaNode::getTextContent() {
   auto item = NativeNodeApi::getInstance()->getAttribute(
@@ -249,8 +265,8 @@ std::string TextAreaNode::getTextContent() {
 void TextAreaNode::SetContextMenuHidden(bool const& hidden) {
   ArkUI_NumberValue value = {.i32 = hidden};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_TEXT_AREA_SELECTION_MENU_HIDDEN, &item));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_SELECTION_MENU_HIDDEN, &item);
 }
 
 void TextAreaNode::setTextContentType(std::string const& textContentType){
@@ -262,8 +278,7 @@ void TextAreaNode::setTextContentType(std::string const& textContentType){
   }
   std::array<ArkUI_NumberValue, 1> value = {type}; 
   ArkUI_AttributeItem item = {value.data(), value.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-    m_nodeHandle, NODE_TEXT_INPUT_CONTENT_TYPE, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_CONTENT_TYPE, &item);
 }
 
 void TextAreaNode::setUnderlineColorAndroid(
@@ -273,8 +288,8 @@ void TextAreaNode::setUnderlineColorAndroid(
   }
   ArkUI_NumberValue showValue = {.i32 = 1};
   ArkUI_AttributeItem showItem = {&showValue, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_SHOW_UNDERLINE, &showItem));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_SHOW_UNDERLINE, &showItem);
   ArkUI_NumberValue value[] = {
       {.u32 = rnoh::convertColorToTranslucentUnderline(underlineColorAndroid)},
       {.u32 = rnoh::convertColorToTranslucentUnderline(underlineColorAndroid)},
@@ -283,49 +298,44 @@ void TextAreaNode::setUnderlineColorAndroid(
 
   ArkUI_AttributeItem item = {
       .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_UNDERLINE_COLOR, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_UNDERLINE_COLOR, &item);
 }
 
 void TextAreaNode::setAutoFill(bool autoFill) {
   uint32_t isAutoFill = static_cast<uint32_t>(autoFill);
   ArkUI_NumberValue value = {.u32 = isAutoFill};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &item));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_INPUT_ENABLE_AUTO_FILL, &item);
 }
 
 void TextAreaNode::setBlurOnSubmit(bool blurOnSubmit) {
   ArkUI_NumberValue value = {.i32 = int32_t(blurOnSubmit)};
   ArkUI_AttributeItem item = {&value, 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_BLUR_ON_SUBMIT, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_BLUR_ON_SUBMIT, &item);
 }
-void TextAreaNode::setshowSoftInputOnFocus(int32_t enable){
+void TextAreaNode::setshowSoftInputOnFocus(int32_t enable) {
   ArkUI_NumberValue value = {.i32 = enable};
   ArkUI_AttributeItem item = {&value, 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_SHOW_KEYBOARD_ON_FOCUS, &item));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_AREA_SHOW_KEYBOARD_ON_FOCUS, &item);
 }
 
-void TextAreaNode::setInputFilter(const std::string &inputFilter) {
+void TextAreaNode::setInputFilter(const std::string& inputFilter) {
   ArkUI_AttributeItem item = {.string = inputFilter.c_str()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_AREA_INPUT_FILTER, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_INPUT_FILTER, &item);
 }
 
 void TextAreaNode::setSelectAll(bool selectAll) {
   ArkUI_NumberValue value = {.i32 = int32_t(selectAll)};
   ArkUI_AttributeItem item = {&value, 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TEXT_INPUT_SELECT_ALL, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_SELECT_ALL, &item);
 }
 
 void TextAreaNode::setAutoFocus(bool const &autoFocus){
     m_autofocus = autoFocus;
 }
-bool TextAreaNode::getTextFocusStatus(){
-    return NativeNodeApi::getInstance()->getAttribute(
-      m_nodeHandle, NODE_FOCUS_STATUS)->value[0].i32;
+bool TextAreaNode::getTextFocusStatus() {
+  return isFocused();
 }
 } // namespace rnoh

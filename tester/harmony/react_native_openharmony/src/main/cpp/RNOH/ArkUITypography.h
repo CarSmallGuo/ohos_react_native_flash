@@ -84,8 +84,10 @@ class ArkUITypography final {
       rects.reserve(textBoxCount);
       for (size_t j = 0; j < textBoxCount; j++) {
         facebook::react::Rect rect;
-        rect.origin.x = (OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale + origin.x;
-        rect.origin.y = (OH_Drawing_GetTopFromTextBox(textBoxes, j)) / m_scale + origin.y;
+        rect.origin.x = (OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale +
+            m_offset.x / m_scale + origin.x;
+        rect.origin.y = (OH_Drawing_GetTopFromTextBox(textBoxes, j)) / m_scale +
+            m_offset.y / m_scale + origin.y;
         rect.size.width = (OH_Drawing_GetRightFromTextBox(textBoxes, j) -
             OH_Drawing_GetLeftFromTextBox(textBoxes, j)) / m_scale;
         rect.size.height = (OH_Drawing_GetBottomFromTextBox(textBoxes, j) -
@@ -112,8 +114,9 @@ class ArkUITypography final {
       ArkUI_StyledString* typographyHandler,
       size_t attachmentCount,
       std::vector<size_t> fragmentLengths,
-       facebook::react::Float maxWidth,
-      float scale)
+      facebook::react::Float maxWidth,
+      float scale,
+      std::optional<facebook::react::TextAlignment> textAlign)
       : m_typography(
             OH_ArkUI_StyledString_CreateTypography(typographyHandler),
             OH_Drawing_DestroyTypography),
@@ -121,10 +124,40 @@ class ArkUITypography final {
         m_fragmentLengths(std::move(fragmentLengths)),
         m_scale(scale) {
             OH_Drawing_TypographyLayout(m_typography.get(), maxWidth);
+            std::shared_ptr<OH_Drawing_LineMetrics> lineMetrics(
+                OH_Drawing_TypographyGetLineMetrics(m_typography.get()),
+                OH_Drawing_DestroyLineMetrics);
+            if (lineMetrics) {
+              m_offset.x = lineMetrics->x;
+              m_offset.y = lineMetrics->y;
+            }
+            if (textAlign.has_value()) {
+              auto longestWidth =
+                  OH_Drawing_TypographyGetLongestLine(m_typography.get());
+              switch (textAlign.value()) {
+                case facebook::react::TextAlignment::Right:
+                  m_offset.x = maxWidth - longestWidth;
+                  break;
+                case facebook::react::TextAlignment::Center:
+                  m_offset.x = (maxWidth - longestWidth) / 2;
+                  break;
+                default:
+                  break;
+              }
+            }
             // TextComponentInstance implements left margin by layoutConstraints
             // typography doesn't need to, also shouldn't, have left margin
-            // do re-layout here using the longest line width as max width to eliminate the left margin
-            OH_Drawing_TypographyLayout(m_typography.get(), OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+            // do re-layout here using the longest line width as max width to
+            // eliminate the left margin
+            //
+            // The return value of the OH_Drawing_TypographyGetLongestLine ()
+            // interface needs to be rounded up; otherwise, abnormal text line
+            // breaks may occur on some devices, such as mate 70 pro.
+            if (!textAlign.has_value() || textAlign.value() != facebook::react::TextAlignment::Justified) {
+              OH_Drawing_TypographyLayout(
+                  m_typography.get(),
+                  std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get())));
+            }
         }
 
   std::shared_ptr<OH_Drawing_Typography>
@@ -133,6 +166,7 @@ class ArkUITypography final {
   std::vector<size_t> m_fragmentLengths;
 
   float m_scale = 1.0;
+  facebook::react::Point m_offset;
   friend class ArkUITypographyBuilder;
 };
 
@@ -160,6 +194,10 @@ class ArkUITypographyBuilder final {
 
   void addFragment(
       const facebook::react::AttributedString::Fragment& fragment) {
+    if (!m_isInitTextAlign) {
+      m_textAlign = fragment.textAttributes.alignment;
+      m_isInitTextAlign = true;
+    }
     if (!fragment.isAttachment()) {
       addTextFragment(fragment);
     } else {
@@ -172,8 +210,9 @@ class ArkUITypographyBuilder final {
         m_styledString.get(),
         m_attachmentCount,
         m_fragmentLengths,
-         m_maximumWidth,
-        m_scale);
+        m_maximumWidth,
+        m_scale,
+        m_textAlign);
   }
 
   ArkUI_StyledString* getTextStyleString() {
@@ -187,20 +226,54 @@ class ArkUITypographyBuilder final {
 
  private:
   float m_scale;
+  std::optional<facebook::react::TextAlignment> m_textAlign{};
+  bool m_isInitTextAlign;
   bool m_halfleading;
   std::string m_defaultFontFamilyName;
   std::vector<OH_Drawing_PlaceholderSpan> m_placeholderSpan;
   
-  size_t utf8Length(const std::string& str) {
-    size_t length = 0;
-    for (auto c : str) {
-      if ((c & 0x80) == 0 || (c & 0xc0) == 0xc0) {
-        length++;
-      }
+  size_t utf16Length(const std::string& str) {
+  size_t len = 0;
+  const unsigned char* currentByte =
+      reinterpret_cast<const unsigned char*>(str.data());
+  const unsigned char* endOfBytes = currentByte + str.size();
+  //Judge the length of UTF-8 characters based on the number of bits higher than the first byte, take out the significant bits, and record the number of continuation bytes that need to be read
+  while (currentByte < endOfBytes) {
+    uint32_t codePoint = 0;
+    int continuationBytes = 0;
+    if (*currentByte < 0x80) {
+      codePoint = *currentByte++;
+    } else if ((*currentByte >> 5) == 0x6) {
+      codePoint = *currentByte & 0x1F;
+      continuationBytes = 1;
+      ++currentByte;
+    } else if ((*currentByte >> 4) == 0xE) {
+      codePoint = *currentByte & 0x0F;
+      continuationBytes = 2;
+      ++currentByte;
+    } else if ((*currentByte >> 3) == 0x1E) {
+      codePoint = *currentByte & 0x07;
+      continuationBytes = 3;
+      ++currentByte;
+    } else {
+      ++currentByte;
+      continue;
     }
-    return length;
+    //The remaining bytes are taken and the length is calculated
+    while (continuationBytes-- && currentByte < endOfBytes &&
+           ((*currentByte & 0xC0) == 0x80)) {
+      codePoint =
+          (codePoint << 6) | (*currentByte++ & 0x3F);
+    }
+    //The number of code elements is calculated according to the hexadecimal format
+    if (codePoint < 0x10000) {
+      len += 1;
+    } else {
+      len += 2;
+    }
   }
-  
+  return len;
+}
     void addTextFragment(
         const facebook::react::AttributedString::Fragment& fragment) {
         std::
@@ -306,7 +379,7 @@ class ArkUITypographyBuilder final {
         m_styledString.get(), textStyle.get());
     OH_ArkUI_StyledString_AddText(
         m_styledString.get(), fragment.string.c_str());
-    m_fragmentLengths.emplace_back(utf8Length(fragment.string));
+    m_fragmentLengths.emplace_back(utf16Length(fragment.string));
   }
 
   void addAttachment(

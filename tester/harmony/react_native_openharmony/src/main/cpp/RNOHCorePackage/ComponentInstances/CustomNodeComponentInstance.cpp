@@ -10,7 +10,8 @@
 
 namespace rnoh {
 CustomNodeComponentInstance::CustomNodeComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_customNode(m_arkUINodeCtx) {
   getLocalRootArkUINode().setCustomNodeDelegate(this);
 }
 
@@ -52,12 +53,24 @@ void CustomNodeComponentInstance::onHoverOut() {
     }
 }
 
+void CustomNodeComponentInstance::setIsJSResponder(bool isJSResponder) {
+  m_isJSResponder = isJSResponder;
+}
+
+bool CustomNodeComponentInstance::isJSResponder() const {
+  return m_isJSResponder;
+}
+
 void CustomNodeComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   CppComponentInstance::onPropsChanged(props);
   if (!props->removeClippedSubviews && !m_childrenClippedState.empty()) {
     restoreClippedSubviews();
   }
-  if (props->rawProps.count("focusable") > 0) {
+  if (props->accessible) {
+    // Refer to other plateform, accessible={true} property for a react-native View will
+    // be translated into native focusable={true}.
+    m_customNode.setFocusable(props->accessible);
+  } else if (props->rawProps.count("focusable") > 0) {
     if (!m_props || 
           props->rawProps["focusable"].asBool() != 
               m_props->rawProps["focusable"].asBool()) {

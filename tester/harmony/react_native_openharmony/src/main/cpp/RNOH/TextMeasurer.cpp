@@ -89,120 +89,6 @@ TextMeasurement TextMeasurer::measure(
       }
       return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     }
-  } else {
-    TextMeasurement result = {{0, 0}, {}};
-    m_taskExecutor->runSyncTask(
-        TaskThread::MAIN,
-        [&result,
-         measureTextRef = m_measureTextFnRef,
-         env = m_env,
-         &attributedString,
-         &paragraphAttributes,
-         &layoutConstraints]() {
-          ArkJS arkJs(env);
-          auto napiMeasureText = arkJs.getReferenceValue(measureTextRef);
-          auto napiAttributedStringBuilder = arkJs.createObjectBuilder();
-          napiAttributedStringBuilder.addProperty(
-              "string", attributedString.getString());
-          std::vector<napi_value> napiFragments = {};
-          for (auto fragment : attributedString.getFragments()) {
-            auto textAttributesBuilder = arkJs.createObjectBuilder();
-            textAttributesBuilder.addProperty(
-                "fontSize", fragment.textAttributes.fontSize);
-            textAttributesBuilder.addProperty(
-                "lineHeight", fragment.textAttributes.lineHeight);
-            if (!fragment.textAttributes.fontFamily.empty()) {
-              textAttributesBuilder.addProperty(
-                  "fontFamily", fragment.textAttributes.fontFamily);
-            }
-            textAttributesBuilder.addProperty(
-                "letterSpacing", fragment.textAttributes.letterSpacing);
-            if (fragment.textAttributes.fontWeight.has_value()) {
-              textAttributesBuilder.addProperty(
-                  "fontWeight",
-                  int(fragment.textAttributes.fontWeight.value()));
-            }
-
-            auto napiFragmentBuilder = arkJs.createObjectBuilder();
-            napiFragmentBuilder.addProperty("string", fragment.string)
-                .addProperty("textAttributes", textAttributesBuilder.build());
-            if (fragment.isAttachment()) {
-              napiFragmentBuilder.addProperty(
-                  "parentShadowView",
-                  arkJs.createObjectBuilder()
-                      .addProperty("tag", fragment.parentShadowView.tag)
-                      .addProperty(
-                          "layoutMetrics",
-                          arkJs.createObjectBuilder()
-                              .addProperty(
-                                  "frame",
-                                  arkJs.createObjectBuilder()
-                                      .addProperty(
-                                          "size",
-                                          arkJs.createObjectBuilder()
-                                              .addProperty(
-                                                  "width",
-                                                  fragment.parentShadowView
-                                                      .layoutMetrics.frame.size
-                                                      .width)
-                                              .addProperty(
-                                                  "height",
-                                                  fragment.parentShadowView
-                                                      .layoutMetrics.frame.size
-                                                      .height)
-                                              .build())
-                                      .build())
-                              .build())
-                      .build());
-            }
-
-            napiFragments.push_back(napiFragmentBuilder.build());
-          }
-          napiAttributedStringBuilder.addProperty(
-              "fragments", arkJs.createArray(napiFragments));
-
-          auto napiParagraphAttributesBuilder = arkJs.createObjectBuilder();
-          napiParagraphAttributesBuilder.addProperty(
-              "maximumNumberOfLines", paragraphAttributes.maximumNumberOfLines);
-
-          auto napiLayoutConstraintsBuilder = arkJs.createObjectBuilder();
-          napiLayoutConstraintsBuilder.addProperty(
-              "maximumSize",
-              arkJs.createObjectBuilder()
-                  .addProperty("width", layoutConstraints.maximumSize.width)
-                  .addProperty("height", layoutConstraints.maximumSize.height)
-                  .build());
-
-          auto resultNapiValue = arkJs.call(
-              napiMeasureText,
-              {napiAttributedStringBuilder.build(),
-               napiParagraphAttributesBuilder.build(),
-               napiLayoutConstraintsBuilder.build()});
-
-          result.size.width = arkJs.getDouble(arkJs.getObjectProperty(
-              arkJs.getObjectProperty(resultNapiValue, "size"), "width"));
-          result.size.height = arkJs.getDouble(arkJs.getObjectProperty(
-              arkJs.getObjectProperty(resultNapiValue, "size"), "height"));
-          auto napiAttachments =
-              arkJs.getObjectProperty(resultNapiValue, "attachmentLayouts");
-          for (auto i = 0; i < arkJs.getArrayLength(napiAttachments); i++) {
-            auto napiAttachment = arkJs.getArrayElement(napiAttachments, i);
-            auto napiPositionRelativeToContainer = arkJs.getObjectProperty(
-                napiAttachment, "positionRelativeToContainer");
-            auto napiSize = arkJs.getObjectProperty(napiAttachment, "size");
-            TextMeasurement::Attachment attachment;
-            attachment.frame.origin.x = arkJs.getDouble(
-                arkJs.getObjectProperty(napiPositionRelativeToContainer, "x"));
-            attachment.frame.origin.y = arkJs.getDouble(
-                arkJs.getObjectProperty(napiPositionRelativeToContainer, "y"));
-            attachment.frame.size.width =
-                arkJs.getDouble(arkJs.getObjectProperty(napiSize, "width"));
-            attachment.frame.size.height =
-                arkJs.getDouble(arkJs.getObjectProperty(napiSize, "height"));
-            result.attachments.push_back(attachment);
-          }
-        });
-    return result;
   }
 }
 
@@ -311,20 +197,12 @@ std::vector<OH_Drawing_LineMetrics> TextMeasurer::getLineMetrics(
     AttributedString const& attributedString,
     ParagraphAttributes const& paragraphAttributes,
     LayoutConstraints const& layoutConstraints) {
-    std::vector<OH_Drawing_LineMetrics> data;
-  if (!attributedString.getFragments().empty()) {
-    std::string key =
-      std::to_string(m_rnInstanceId) + "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.tag) +
-      "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
-    auto measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfoByKey(key);
-    if (measureInfo.has_value()) {
-      measureInfo.value()->typography.getLineMetrics(data);
-    }
-  } else {
-    auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    auto typography = typographyBuilder.build();
-    typography.getLineMetrics(data);
-  }
+  std::vector<OH_Drawing_LineMetrics> data;
+  ParagraphAttributes paragraphAttributesWithoutMaxLines = paragraphAttributes;
+  paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
+  auto typographyBuilder = measureTypography(attributedString, paragraphAttributesWithoutMaxLines, layoutConstraints);
+  auto typography = typographyBuilder.build();
+  typography.getLineMetrics(data);
   for (int i = 0; i < data.size(); i++) {
     data[i].width = static_cast<Float>(data[i].width) / m_scale;
     data[i].height = static_cast<Float>(data[i].height) / m_scale;

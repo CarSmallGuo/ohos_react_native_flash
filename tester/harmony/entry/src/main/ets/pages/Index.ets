@@ -15,7 +15,8 @@ import {
   RNOHErrorDialog,
   RNOHLogger,
   TraceJSBundleProviderDecorator,
-  RNOHCoreContext
+  RNOHCoreContext,
+  JSVM_INIT_OPTIONS_PRESET,
 } from '@rnoh/react-native-openharmony';
 import { PropsDisplayer, SampleView, GeneratedSampleView, CodegenLibSampleArkTSComponent, ContainerView } from '@rnoh/sample-package';
 import { getRNOHPackages } from '../PackageProvider';
@@ -25,39 +26,20 @@ const arkTsComponentNames: Array<string> = [SampleView.NAME, GeneratedSampleView
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
   // There seems to be a problem with the placement of ArkTS components in mixed mode. Nested Stack temporarily avoided.
-  Stack(){
-    if (ctx.componentName === SampleView.NAME) {
-      SampleView({
-        ctx: ctx.rnComponentContext,
-        tag: ctx.tag,
-      })
-    }
-    if (ctx.componentName === PropsDisplayer.NAME) {
-      PropsDisplayer({
-        ctx: ctx.rnComponentContext,
-        tag: ctx.tag
-      })
-    }
+  Stack() {
+    /**
+     * NOTE: This approach of registering components is no longer recommended.
+     * Libraries are expected to use RNOHPackage.ets and register components there.
+     * If a library doesn't use RNOHPackage, then this approach needs to be used.
+     */
     if (ctx.componentName === GeneratedSampleView.NAME) {
       GeneratedSampleView({
         ctx: ctx.rnComponentContext,
         tag: ctx.tag
       })
     }
-    if (ctx.componentName === CodegenLibSampleArkTSComponent.NAME) {
-      CodegenLibSampleArkTSComponent({
-        ctx: ctx.rnComponentContext,
-        tag: ctx.tag
-      })
-    }
-    if (ctx.componentName === ContainerView.NAME) {
-      ContainerView({
-        ctx: ctx.rnComponentContext,
-        tag: ctx.tag
-      })
-    }
   }
-  .position({x:0, y: 0})
+  .position({ x: 0, y: 0 })
 
 }
 

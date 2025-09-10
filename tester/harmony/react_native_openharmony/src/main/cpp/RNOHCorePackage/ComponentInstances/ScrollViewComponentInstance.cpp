@@ -18,7 +18,9 @@
 namespace rnoh {
 
 ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_scrollNode(m_arkUINodeCtx),
+      m_contentContainerNode(m_arkUINodeCtx) {
   m_scrollNode.insertChild(m_contentContainerNode);
   // NOTE: perhaps this needs to take rtl into account?
   m_scrollNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
@@ -276,6 +278,18 @@ bool rnoh::ScrollViewComponentInstance::isEnableScrollInteraction(bool scrollEna
   return true;
 }
 
+bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
+  auto ancestorTouchTarget = getTouchTargetParent();
+  while (ancestorTouchTarget) {
+    if (ancestorTouchTarget->isJSResponder()) {
+      return true;
+    }
+    ancestorTouchTarget =
+        ancestorTouchTarget->getTouchTargetParent();
+  }
+  return false;
+}
+
 bool rnoh::ScrollViewComponentInstance::isNestedScroll() {
     auto parent = m_parent.lock();
     while(parent) {
@@ -321,14 +335,21 @@ ScrollViewComponentInstance::getScrollViewMetrics() {
 }
 
 bool ScrollViewComponentInstance::isHandlingTouches() const {
-  return m_scrollState != IDLE;
+  return m_scrollState == SCROLL || m_scrollState == FLING;
+}
+
+void ScrollViewComponentInstance::setNestedScrollMode(
+    ArkUI_ScrollNestedMode scrollForward,
+    ArkUI_ScrollNestedMode scrollBackward) {
+  m_scrollNestedModeFromOutside = true;
+  m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
 }
 
 void ScrollViewComponentInstance::onScroll() {
   auto scrollViewMetrics = getScrollViewMetrics();
   sendEventForNativeAnimations(scrollViewMetrics);
   if (!isContentSmallerThanContainer(m_props) && m_allowScrollPropagation &&
-      !isAtEnd(scrollViewMetrics.contentOffset)) {
+      !m_scrollNestedModeFromOutside && !isAtEnd(scrollViewMetrics.contentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
     m_allowScrollPropagation = false;
   }
@@ -371,10 +392,12 @@ void ScrollViewComponentInstance::onScrollStop() {
     emitOnMomentumScrollEndEvent();
   } else if (m_scrollState == ScrollState::SCROLL) {
     emitOnScrollEndDragEvent();
+  } else if (m_scrollState == ScrollState::CANCELING) {
+    m_scrollNode.setEnableScrollInteraction(m_enableScrollInteraction);
   }
   m_scrollState = ScrollState::IDLE;
   if (!isContentSmallerThanContainer(m_props) && !m_allowScrollPropagation &&
-      isAtEnd(m_currentOffset)) {
+      !m_scrollNestedModeFromOutside && isAtEnd(m_currentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
     m_allowScrollPropagation = true;
   }
@@ -391,8 +414,10 @@ void ScrollViewComponentInstance::onScrollStop() {
 float ScrollViewComponentInstance::onScrollFrameBegin(
     float offset,
     int32_t scrollState) {
-  if (!m_props->scrollEnabled) {
+  if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
+    m_scrollState = ScrollState::CANCELING;
+    m_scrollNode.setEnableScrollInteraction(false);
     return 0;
   }
   m_recentScrollFrameOffset = offset;
@@ -654,8 +679,7 @@ bool ScrollViewComponentInstance::isHorizontal(
   if (props == nullptr) {
     return false;
   }
-  return props->alwaysBounceHorizontal ||
-      m_contentSize.width > m_containerSize.width;
+  return props->horizontal;
 }
 
 void ScrollViewComponentInstance::disableIntervalMomentum() {
@@ -802,6 +826,9 @@ ScrollViewComponentInstance::getFirstVisibleView(int32_t minIndexForVisible) {
   auto currentScrollPosition =
       isHorizontal(m_props) ? m_currentOffset.x : m_currentOffset.y;
   auto const& scrollViewChildren = m_children[0]->getChildren();
+  if (scrollViewChildren.empty()) {
+    return std::nullopt;
+  }
 
   minIndexForVisible = std::max(minIndexForVisible, 0);
   for (auto it = scrollViewChildren.begin() + minIndexForVisible;

@@ -24,7 +24,9 @@ namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {}
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
+      m_textInputNode(m_arkUINodeCtx),
+      m_textAreaNode(m_arkUINodeCtx) {}
 
 void TextInputComponentInstance::onContentSizeChange(float width, float height, bool multiline) {
   if (multiline == m_multiline){
@@ -101,11 +103,35 @@ void TextInputComponentInstance::onPasteOrCut() {
   m_textWasPastedOrCut = true;
 }
 
+void TextInputComponentInstance::onWillDelete(
+    ArkUINode* node,
+    int position,
+    int direction) {
+  // onTextSelectionChange doesn't get triggered when backspace is pressed and
+  // the TextInput is empty, so we cover that case here.
+  if (m_eventEmitter && position == 0 && direction == 0) {
+    auto keyPressMetrics =
+        facebook::react::KeyPressMetrics();
+    m_nativeEventCount++;
+    keyPressMetrics.text = "";
+    keyPressMetrics.eventCount = m_nativeEventCount;
+    m_eventEmitter->onKeyPress(keyPressMetrics);
+  }
+}
+
 void TextInputComponentInstance::onTextSelectionChange(
     int32_t location,
     int32_t length) {
-  if (m_isControlledTextInput) {
+  if (m_isControlledTextInput &&
+      m_hasLatestControlledValueChangeBeenProcessed) {
     m_caretPositionForControlledInput = m_selectionStart;
+    /**
+     * `m_valueChanged` is used here because "setTextAndSelection" command is
+     * emitted only if value has changed.
+     */
+    if (m_valueChanged) {
+      m_hasLatestControlledValueChangeBeenProcessed = false;
+    }
   }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
@@ -349,6 +375,14 @@ void TextInputComponentInstance::onPropsChanged(
         m_textInputNode.setAutoFocus(props->autoFocus);
     }
   }
+  if (!m_props || props->selection->start != m_props->selection->start ||
+    props->selection->end != m_props->selection->end) {
+    if (m_multiline == true){
+        m_textAreaNode.setTextSelection(props->selection->start, props->selection->end);
+    } else {
+        m_textInputNode.setTextSelection(props->selection->start, props->selection->end);
+    }
+  }
   if (!m_props || *(props->selectionColor) != *(m_props->selectionColor)) {
     if (props->selectionColor) {
       m_textInputNode.setSelectedBackgroundColor(props->selectionColor);
@@ -471,6 +505,10 @@ int32_t TextInputComponentInstance::getTextSize(const std::string &content){
   return length;
 }
 void TextInputComponentInstance::setTextContentAndSelection(std::string const &content, size_t selectionStart, size_t selectionEnd) {
+   if (selectionStart > selectionEnd) {
+      // swap to match behavior on Android
+      std::swap(selectionStart, selectionEnd);
+    }
     m_textInputNode.setTextContent(content);      
     m_textAreaNode.setTextContent(content);
     m_textInputNode.setTextSelection(selectionStart, selectionEnd);
@@ -488,6 +526,9 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   int32_t selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
   int32_t selectionStart = getTextSize(content) - selectionFromEnd;
   int32_t selectionEnd = selectionStart + m_selectionLength;
+  if (m_isControlledTextInput) {
+    m_caretPositionForControlledInput = selectionStart;
+  }
   setTextContentAndSelection(content, selectionStart, selectionEnd);
 }
 
@@ -519,6 +560,7 @@ void TextInputComponentInstance::onCommandReceived(
   } else if (
       commandName == "setTextAndSelection" && args.isArray() &&
       args.size() == 4 && args[0].asInt() >= m_nativeEventCount) {
+    m_hasLatestControlledValueChangeBeenProcessed = true;
     auto textContent = args[1].asString();
     auto selectionStart = args[2].asInt();
     auto selectionEnd = args[3].asInt();

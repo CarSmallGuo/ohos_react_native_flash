@@ -442,6 +442,8 @@ set(RNOH_SOURCE
     "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/Animated/Drivers/EventAnimationDriver.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/TurboModules/I18nManagerTurboModule.cpp"
     "${RNOH_CPP_DIR}/RNOHCorePackage/EventEmitRequestHandlers/TouchEventEmitRequestHandler.cpp"
+    "${RNOH_CPP_DIR}/RNOH/arkui/DynamicArkUILoader.cpp"
+    "${RNOH_CPP_DIR}/RNOH/arkui/NodeApi.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/UIInputEventHandler.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/NativeNodeApi.cpp"
     "${RNOH_CPP_DIR}/RNOH/arkui/NativeDialogApi.cpp"
@@ -505,10 +507,12 @@ endif()
 target_link_libraries(rnoh PUBLIC
     libace_napi.z.so
     libace_ndk.z.so
+    libdeviceinfo_ndk.z.so   
     libhilog_ndk.z.so
     librawfile.z.so
     libnative_vsync.so
     libnative_drawing.so
+    libnative_display_soloist.so
     uv
     Boost::context
     reactnative
@@ -542,11 +546,8 @@ target_compile_options(rnoh PUBLIC
 )
 target_compile_features(rnoh PUBLIC cxx_std_17)
 
-if("$ENV{RNOH_C_API_ARCH}" STREQUAL "1")
-    message("Experimental C-API architecture enabled")
-    target_link_libraries(rnoh PUBLIC libqos.so)
-    target_compile_definitions(rnoh PUBLIC C_API_ARCH)
-endif()
+target_link_libraries(rnoh PUBLIC libqos.so)
+target_compile_definitions(rnoh PUBLIC C_API_ARCH)
 
 if(DEFINED LOG_VERBOSITY_LEVEL)
   message("LOG_VERBOSITY_LEVEL is set to: ${LOG_VERBOSITY_LEVEL}")

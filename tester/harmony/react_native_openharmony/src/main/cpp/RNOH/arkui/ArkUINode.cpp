@@ -121,7 +121,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
       target->onNodeEvent(eventType, std::string_view(eventString->pStr));
       return;
     }
-
+    target->onNodeEvent(eventType, event);
   } catch (std::exception& e) {
     LOG(ERROR) << e.what();
   }
@@ -130,6 +130,21 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
 
 ArkUINode::ArkUINode(ArkUI_NodeHandle nodeHandle) : m_nodeHandle(nodeHandle) {
   RNOH_ASSERT(nodeHandle != nullptr);
+  maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
+      m_nodeHandle, receiveEvent));
+  NODE_BY_HANDLE.emplace(m_nodeHandle, this);
+  for (auto eventType : NODE_EVENT_TYPES) {
+    this->registerNodeEvent(eventType);
+  }
+}
+
+ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
+  if (context != nullptr) {
+    RNOH_ASSERT(context->nodeApi != nullptr);
+    m_nodeApi = context->nodeApi;
+  }
+  m_nodeHandle = m_nodeApi->createNode(nodeType);
+  RNOH_ASSERT(m_nodeHandle != nullptr);
   maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
       m_nodeHandle, receiveEvent));
   NODE_BY_HANDLE.emplace(m_nodeHandle, this);
@@ -194,8 +209,7 @@ ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
   ArkUI_NumberValue value[] = {
       static_cast<float>(position.x), static_cast<float>(position.y)};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_POSITION, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_POSITION, &item);
   return *this;
 }
 
@@ -206,8 +220,7 @@ ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
   ArkUI_AttributeItem widthItem = {
       widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_WIDTH, &widthItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH, &widthItem);
 
   // HACK: ArkUI doesn't handle 0-sized views properly
   ArkUI_NumberValue heightValue[] = {
@@ -215,8 +228,7 @@ ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
   ArkUI_AttributeItem heightItem = {
       heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_HEIGHT, &heightItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
   return *this;
 }
 
@@ -225,24 +237,32 @@ ArkUINode& ArkUINode::setHeight(float height) {
   ArkUI_AttributeItem heightItem = {
       heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_HEIGHT, &heightItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
   return *this;
 }
 
-ArkUINode& ArkUINode::setLayoutRect(
-  facebook::react::Point const& position, facebook::react::Size const& size,
-  facebook::react::Float pointScaleFactor) {
+inline int32_t roundToInt(double value) {
+  constexpr double HALF = 0.5;
+  if (value >= 0) {
+    return static_cast<int32_t>(value + HALF);
+  } else {
+    return -static_cast<int32_t>(-value + HALF);
+  }
+}
+
+ArkUINode&
+ArkUINode::setLayoutRect(
+    facebook::react::Point const& position,
+    facebook::react::Size const& size,
+    facebook::react::Float pointScaleFactor) {
   ArkUI_NumberValue value[] = {
-    {.i32 = static_cast<int32_t>(position.x * pointScaleFactor + 0.5)},
-    {.i32 = static_cast<int32_t>(position.y * pointScaleFactor + 0.5)},
-    {.i32 = static_cast<int32_t>(size.width * pointScaleFactor + 0.5)},
-    {.i32 = static_cast<int32_t>(size.height * pointScaleFactor + 0.5)}
-  };
+      {.i32 = roundToInt(position.x * pointScaleFactor)},
+      {.i32 = roundToInt(position.y * pointScaleFactor)},
+      {.i32 = roundToInt(size.width * pointScaleFactor)},
+      {.i32 = roundToInt(size.height * pointScaleFactor)}};
   saveSize(value[2].i32, value[3].i32);
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_LAYOUT_RECT, &item));  
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_LAYOUT_RECT, &item);
   return *this;
 }
 
@@ -264,9 +284,7 @@ ArkUINode& ArkUINode::setWidth(float width) {
   ArkUI_AttributeItem widthItem = {
       widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(
-      NativeNodeApi::getInstance()->setAttribute(
-          m_nodeHandle, NODE_WIDTH, &widthItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH, &widthItem);
   return *this;
 }
 
@@ -286,8 +304,7 @@ ArkUINode& ArkUINode::setBorderWidth(
   ArkUI_AttributeItem borderWidthItem = {
       borderWidthValue, sizeof(borderWidthValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_BORDER_WIDTH, &borderWidthItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_BORDER_WIDTH, &borderWidthItem);
   return *this;
 }
 
@@ -318,8 +335,7 @@ ArkUINode& ArkUINode::setBorderColor(
   ArkUI_AttributeItem borderColorItem = {
       borderColorValue, sizeof(borderColorValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_BORDER_COLOR, &borderColorItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_BORDER_COLOR, &borderColorItem);
   return *this;
 }
 
@@ -334,8 +350,7 @@ ArkUINode& ArkUINode::setBorderRadius(
   ArkUI_AttributeItem borderRadiusItem = {
       borderRadiusValue, sizeof(borderRadiusValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_BORDER_RADIUS, &borderRadiusItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_BORDER_RADIUS, &borderRadiusItem);
   return *this;
 }
 
@@ -354,8 +369,7 @@ ArkUINode& ArkUINode::setBorderStyle(
   ArkUI_AttributeItem borderStyleItem = {
       borderStyleValue, sizeof(borderStyleValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_BORDER_STYLE, &borderStyleItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_BORDER_STYLE, &borderStyleItem);
   return *this;
 }
 
@@ -392,8 +406,7 @@ ArkUINode& ArkUINode::setShadow(
   ArkUI_AttributeItem shadowItem = {
       .value = shadowValue,
       .size = sizeof(shadowValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_CUSTOM_SHADOW, &shadowItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_CUSTOM_SHADOW, &shadowItem);
   return *this;
 }
 
@@ -408,23 +421,20 @@ ArkUINode& ArkUINode::setHitTestMode(
 
 ArkUINode& ArkUINode::setAccessibilityRole(std::string const& roleName) {
   if (roleName == "none") {
-    NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_ACCESSIBILITY_ROLE);
+    m_nodeApi->resetAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ROLE);
     return *this;
   }
   std::optional<ArkUI_NodeType> maybeNodeType = roleNameToNodeType(roleName);
   if (!maybeNodeType.has_value()) {
     DLOG(WARNING) << "Unsupported accessibility role: " << roleName;
-    NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_ACCESSIBILITY_ROLE);
+    m_nodeApi->resetAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ROLE);
     return *this;
   }
   auto nodeType = maybeNodeType.value();
   ArkUI_NumberValue value[] = {{.u32 = nodeType}};
   ArkUI_AttributeItem attr = {
       .value = value, .size = sizeof(nodeType) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_ROLE, &attr));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ROLE, &attr);
   return *this;
 }
 
@@ -441,14 +451,12 @@ ArkUINode& ArkUINode::setAccessibilityActions(
     actionTypes.push_back({.u32 = actionType.value()});
   }
   if (actionTypes.empty()) {
-    maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-        m_nodeHandle, NODE_ACCESSIBILITY_ACTIONS));
+    m_nodeApi->resetAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ACTIONS);
   } else {
     ArkUI_AttributeItem attr = {
         .value = actionTypes.data(),
         .size = static_cast<int32_t>(actionTypes.size())};
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_ACCESSIBILITY_ACTIONS, &attr));
+    m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ACTIONS, &attr);
   }
   return *this;
 }
@@ -457,8 +465,8 @@ ArkUINode& ArkUINode::setAccessibilityDescription(
     std::string const& accessibilityDescription) {
   ArkUI_AttributeItem descriptionItem = {
       .string = accessibilityDescription.c_str()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_DESCRIPTION, &descriptionItem));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_ACCESSIBILITY_DESCRIPTION, &descriptionItem);
   return *this;
 }
 
@@ -476,8 +484,7 @@ ArkUINode& ArkUINode::setAccessibilityState(
       rnState.checked == facebook::react::AccessibilityState::Checked);
   OH_ArkUI_AccessibilityState_SetSelected(state.get(), rnState.selected);
   ArkUI_AttributeItem item = {.object = state.get()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_STATE, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_STATE, &item);
   return *this;
 }
 
@@ -487,8 +494,7 @@ ArkUINode& ArkUINode::setAccessibilityLevel(
   ArkUI_AttributeItem levelItem = {
       .value = levelValue,
       .size = sizeof(levelValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_MODE, &levelItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_MODE, &levelItem);
   return *this;
 }
 
@@ -527,8 +533,7 @@ ArkUINode& ArkUINode::setAccessibilityMode(ArkUI_AccessibilityMode mode) {
 ArkUINode& ArkUINode::setAccessibilityText(
     std::string const& accessibilityLabel) {
   ArkUI_AttributeItem textItem = {.string = accessibilityLabel.c_str()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_TEXT, &textItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_TEXT, &textItem);
   return *this;
 }
 
@@ -537,15 +542,13 @@ ArkUINode& ArkUINode::setAccessibilityGroup(bool enableGroup) {
   ArkUI_AttributeItem groupItem = {
       .value = groupValue,
       .size = sizeof(groupValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_GROUP, &groupItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ACCESSIBILITY_GROUP, &groupItem);
   return *this;
 }
 
 ArkUINode& ArkUINode::setId(std::string const& id) {
   ArkUI_AttributeItem idItem = {.string = id.c_str()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ID, &idItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ID, &idItem);
   return *this;
 }
 
@@ -560,8 +563,7 @@ ArkUINode& ArkUINode::setBackgroundColor(
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
       sizeof(preparedColorValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_BACKGROUND_COLOR, &colorItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_BACKGROUND_COLOR, &colorItem);
   return *this;
 }
 
@@ -573,8 +575,8 @@ ArkUINode& ArkUINode::setTransform(
   ArkUI_AttributeItem transformCenterItem = {
       transformCenterValue,
       sizeof(transformCenterValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TRANSFORM_CENTER, &transformCenterItem));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TRANSFORM_CENTER, &transformCenterItem);
 
   // NOTE: ArkUI translation is in `px` units, while React Native uses `vp`
   // units, so we need to correct for the scale factor here
@@ -590,8 +592,7 @@ ArkUINode& ArkUINode::setTransform(
 
   ArkUI_AttributeItem transformItem = {
       transformValue.data(), transformValue.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TRANSFORM, &transformItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TRANSFORM, &transformItem);
   return *this;
 }
 
@@ -599,8 +600,7 @@ ArkUINode& ArkUINode::setTranslate(float x, float y, float z) {
   ArkUI_NumberValue translateValue[] = {{.f32 = x}, {.f32 = y}, {.f32 = z}};
   ArkUI_AttributeItem translateItem = {
       translateValue, sizeof(translateValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TRANSLATE, &translateItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_TRANSLATE, &translateItem);
   return *this;
 }
 
@@ -609,8 +609,7 @@ ArkUINode& ArkUINode::setOpacity(facebook::react::Float opacity) {
   ArkUI_AttributeItem opacityItem = {
       opacityValue, sizeof(opacityValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_OPACITY, &opacityItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_OPACITY, &opacityItem);
   return *this;
 }
 
@@ -620,8 +619,7 @@ ArkUINode& ArkUINode::setClip(bool clip) {
   ArkUI_AttributeItem clipItem = {
       clipValue, sizeof(clipValue) / sizeof(ArkUI_NumberValue)};
 
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_CLIP, &clipItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_CLIP, &clipItem);
   return *this;
 }
 
@@ -630,8 +628,7 @@ ArkUINode& ArkUINode::setAlignment(Alignment alignment) {
       {.i32 = static_cast<int32_t>(alignment)}};
   ArkUI_AttributeItem alignmentItem = {
       alignmentValue, sizeof(alignmentValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ALIGNMENT, &alignmentItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ALIGNMENT, &alignmentItem);
   return *this;
 }
 
@@ -647,14 +644,13 @@ ArkUINode& ArkUINode::setTranslateTransition(
       {.i32 = static_cast<int32_t>(ARKUI_CURVE_LINEAR)}};
   ArkUI_AttributeItem translateItem = {
       translateValue.data(), translateValue.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_TRANSLATE_TRANSITION, &translateItem));
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TRANSLATE_TRANSITION, &translateItem);
   return *this;
 }
 
 ArkUINode& ArkUINode::resetTranslateTransition() {
-  maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-      m_nodeHandle, NODE_TRANSLATE_TRANSITION));
+  m_nodeApi->resetAttribute(m_nodeHandle, NODE_TRANSLATE_TRANSITION);
   return *this;
 }
 
@@ -664,14 +660,12 @@ ArkUINode& ArkUINode::setOpacityTransition(int32_t animationDurationMillis) {
       {.i32 = animationDurationMillis},
       {.i32 = static_cast<int32_t>(ARKUI_CURVE_LINEAR)}};
   ArkUI_AttributeItem opacityItem = {args.data(), args.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_OPACITY_TRANSITION, &opacityItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_OPACITY_TRANSITION, &opacityItem);
   return *this;
 }
 
 ArkUINode& ArkUINode::resetOpacityTransition() {
-  maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-      m_nodeHandle, NODE_OPACITY_TRANSITION));
+  m_nodeApi->resetAttribute(m_nodeHandle, NODE_OPACITY_TRANSITION);
   return *this;
 }
 
@@ -679,22 +673,19 @@ ArkUINode& ArkUINode::setOffset(float x, float y) {
   ArkUI_NumberValue offsetValue[] = {{.f32 = x}, {.f32 = y}};
   ArkUI_AttributeItem offsetItem = {
       offsetValue, sizeof(offsetValue) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_OFFSET, &offsetItem));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_OFFSET, &offsetItem);
   return *this;
 }
 
 ArkUINode& ArkUINode::setEnabled(bool enabled) {
   ArkUI_NumberValue value = {.i32 = int32_t(enabled)};
   ArkUI_AttributeItem item = {&value, 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_ENABLED, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ENABLED, &item);
   return *this;
 }
 
 ArkUINode& ArkUINode::resetAccessibilityText() {
-  maybeThrow(NativeNodeApi::getInstance()->resetAttribute(
-      m_nodeHandle, NODE_ACCESSIBILITY_TEXT));
+  m_nodeApi->resetAttribute(m_nodeHandle, NODE_ACCESSIBILITY_TEXT);
   return *this;
 }
 
@@ -702,6 +693,10 @@ void ArkUINode::onTouchIntercept(const ArkUI_UIInputEvent* event) {
   if (m_arkUINodeDelegate != nullptr) {
     m_arkUINodeDelegate->onArkUINodeTouchIntercept(event);
   }
+}
+
+bool ArkUINode::isFocused() {
+  return m_nodeApi->getAttribute(m_nodeHandle, NODE_FOCUS_STATUS)->value[0].i32;
 }
 
 void ArkUINode::onNodeEvent(
@@ -730,11 +725,14 @@ void ArkUINode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     std::string_view eventString) {}
 
+void ArkUINode::onNodeEvent(
+    ArkUI_NodeEventType eventType,
+    ArkUI_NodeEvent* event) {}
+
 ArkUINode& ArkUINode::setFocusStatus(int32_t focus) {
   std::array<ArkUI_NumberValue, 1> value = {{{.i32 = focus}}};
   ArkUI_AttributeItem item = {value.data(), value.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_FOCUS_STATUS, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_FOCUS_STATUS, &item);
   return *this;
 }
 
@@ -743,8 +741,7 @@ ArkUINode::setMargin(float left, float top, float right, float bottom) {
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_MARGIN, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_MARGIN, &item);
   return *this;
 }
 
@@ -753,32 +750,28 @@ ArkUINode::setPadding(float left, float top, float right, float bottom) {
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
   ArkUI_AttributeItem item = {.value = value, .size = 4};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_PADDING, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_PADDING, &item);
   return *this;
 }
 
 ArkUINode& ArkUINode::setVisibility(ArkUI_Visibility visibility) {
   ArkUI_NumberValue value[] = {{.i32 = visibility}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_VISIBILITY, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_VISIBILITY, &item);
   return *this;
 }
 
 ArkUINode& ArkUINode::setZIndex(float index) {
   std::array<ArkUI_NumberValue, 1> values = {{{.f32 = index}}};
   ArkUI_AttributeItem item = {values.data(), values.size()};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_Z_INDEX, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_Z_INDEX, &item);
   return *this;
 }
 
 ArkUINode& ArkUINode::setRenderGroup(bool flag) {
   ArkUI_NumberValue value[] = {{.i32 = (int32_t)flag}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_RENDER_GROUP, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_RENDER_GROUP, &item);
   return *this;
 }
 
@@ -787,8 +780,9 @@ ArkUI_IntOffset ArkUINode::getLayoutPosition() {
 }
 
 void ArkUINode::registerNodeEvent(ArkUI_NodeEventType eventType) {
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
-      m_nodeHandle, eventType, eventType, this));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeEvent(
+          m_nodeHandle, eventType, eventType, this));
 }
 
 void ArkUINode::unregisterNodeEvent(ArkUI_NodeEventType eventType) {
@@ -804,33 +798,29 @@ const ArkUI_AttributeItem& ArkUINode::getAttribute(
         std::to_string((attribute));
     LOG(ERROR) << message;
     throw std::runtime_error(std::move(message));
-    }
+  }
   return *item;
 }
 
 ArkUINode& ArkUINode::setDirection(ArkUI_Direction direction) {
   ArkUI_NumberValue value = {.u32 = direction};
   ArkUI_AttributeItem item = {.value = &value, .size = 1};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_DIRECTION, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_DIRECTION, &item);
   return *this;
 }
 
 void ArkUINode::setAttribute(
     ArkUI_NodeAttributeType attribute,
-    ArkUI_AttributeItem const& item) 
-{
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, attribute, &item));
+    ArkUI_AttributeItem const& item) {
+  m_nodeApi->setAttribute(m_nodeHandle, attribute, &item);
 }
 
 void ArkUINode::setAttribute(
     ArkUI_NodeAttributeType attribute,
-    std::initializer_list<ArkUI_NumberValue> values) 
-{
-    int32_t size = values.size();
-    ArkUI_AttributeItem item{.value = std::data(values), .size = size};
-    setAttribute(attribute, item);
+    std::initializer_list<ArkUI_NumberValue> values) {
+  int32_t size = values.size();
+  ArkUI_AttributeItem item{.value = std::data(values), .size = size};
+  setAttribute(attribute, item);
 }
 
 } // namespace rnoh
