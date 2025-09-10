@@ -475,6 +475,11 @@ export type RNInstanceOptions = {
    * @deprecated: Do not enable this option.
    */
   enableImageLoader?: boolean;
+
+  /**
+   * Indicates the module name on which RNInstance is running
+   */
+  moduleName?: string;
 };
 
 /**
@@ -540,6 +545,7 @@ export class RNInstanceImpl implements RNInstance {
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
+    private moduleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
@@ -675,6 +681,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.moduleName ?? ""
     );
     stopTracing();
   }
