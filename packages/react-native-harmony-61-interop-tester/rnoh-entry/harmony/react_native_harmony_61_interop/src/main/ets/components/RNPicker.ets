@@ -77,6 +77,7 @@ export struct RNPicker {
       Select(this.getSelectOptions())
         .selected(this.selectedIndex)
         .value(this.getItemByIndex(this.selectedIndex ?? -1)?.label)
+        .enabled(this.descriptor.props.enabled)
         // .selected(this.index)
         // .value(this.text)
         // .font({ size: 16, weight: 500 })
