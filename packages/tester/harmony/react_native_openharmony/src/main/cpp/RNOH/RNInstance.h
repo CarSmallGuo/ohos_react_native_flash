@@ -193,7 +193,7 @@ class RNInstance {
    * @return The absolute file path of the JS bundle.
    */
   virtual std::string getBundlePath() const = 0;
-  
+
   virtual std::string getModuleName() const = 0;
 };
 

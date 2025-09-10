@@ -87,8 +87,8 @@ class RNInstanceInternal
       folly::dynamic const& payload) override;
 
   std::string getBundlePath() const override;
-  
-  std::string getModuleName() const override;  
+
+  std::string getModuleName() const override;
 
   NativeResourceManager const* getNativeResourceManager() const override;
 

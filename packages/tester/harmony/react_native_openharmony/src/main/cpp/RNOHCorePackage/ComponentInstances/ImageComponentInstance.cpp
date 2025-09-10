@@ -273,7 +273,8 @@ std::string ImageComponentInstance::getAssetsPrefix() {
     if (this->getModuleName().empty()) {
       return std::string(RAWFILE_PREFIX);
     }
-    return std::string(RESFILE_PREFIX) + this->getModuleName() + std::string(RESFILE_PATH);
+    return std::string(RESFILE_PREFIX) + this->getModuleName() +
+        std::string(RESFILE_PATH);
   }
 
   auto prefix = std::string(FILE_PREFIX) + bundlePath.substr(0, position + 1);
