@@ -67,6 +67,9 @@ export struct RNPerfMonitorView {
       return; // Already polling, prevent duplicate intervals
     }
 
+    const metrics = this.ctx._rnohCoreContextDeps.napiBridge.getPerformanceMetrics(this.rnInstance.getId())
+    console.log("[MYLOG] got metrics, bundle size: ", metrics.BUNDLE_SIZE)
+
     this.metricsPollingInterval = setInterval(() => {
       const metrics = this.perfMonitorController.getFpsMetrics()
       this.uiFps = Math.round(metrics.uiFps)

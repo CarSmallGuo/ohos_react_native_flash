@@ -17,8 +17,10 @@ HiTraceRNOHMarkerListener& HiTraceRNOHMarkerListener::getInstance() {
 
 void HiTraceRNOHMarkerListener::logMarker(
     const RNOHMarkerId markerId,
+    size_t instanceId,
     const std::string& tag,
-    const double timestamp) {
+    const double timestamp,
+    uint64_t value) {
   switch (markerId) {
     case RNOHMarkerId::RUN_JS_BUNDLE_START:
       logMarkerStart("RUN_JS_BUNDLE", tag);

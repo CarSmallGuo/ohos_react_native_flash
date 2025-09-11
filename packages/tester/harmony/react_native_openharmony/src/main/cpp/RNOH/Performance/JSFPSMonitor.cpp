@@ -133,8 +133,10 @@ JSFpsMonitor::JSProductivityMarkerListener::JSProductivityMarkerListener(
 
 void JSFpsMonitor::JSProductivityMarkerListener::logMarker(
     RNOHMarker::RNOHMarkerId markerId,
+    size_t instanceId,
     const std::string& tag,
-    double timestamp) {
+    double timestamp,
+    uint64_t value) {
   // Track JS work completion events that contribute to UI updates
   switch (markerId) {
     case RNOHMarker::RNOHMarkerId::FABRIC_COMMIT_START:

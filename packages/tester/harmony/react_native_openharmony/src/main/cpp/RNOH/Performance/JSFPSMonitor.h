@@ -38,8 +38,10 @@ class JSFpsMonitor {
     JSProductivityMarkerListener(JSFpsMonitor& monitor);
     void logMarker(
         RNOHMarker::RNOHMarkerId markerId,
+        size_t instanceId,
         const std::string& tag,
-        double timestamp) override;
+        double timestamp,
+        uint64_t value) override;
 
    private:
     JSFpsMonitor& parentMonitor;
