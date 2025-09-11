@@ -325,6 +325,8 @@ void RNInstanceInternal::loadScript(
   }
 
   try {
+    RNOHMarker::logMarker(
+        RNOHMarker::RNOHMarkerId::BUNDLE_SIZE, m_id, jsBundle->size());
     m_reactInstance->loadScript(std::move(jsBundle), sourceURL);
     onFinish("");
   } catch (std::exception const& e) {
@@ -519,8 +521,10 @@ RNInstanceInternal::RNInstanceRNOHMarkerListener::RNInstanceRNOHMarkerListener(
 
 void RNInstanceInternal::RNInstanceRNOHMarkerListener::logMarker(
     const RNOHMarker::RNOHMarkerId markerId,
+    size_t instanceId,
     const std::string& tag,
-    const double timestamp) {
+    const double timestamp,
+    uint64_t value) {
   auto arkTSChannel = m_arkTSChannel.lock();
   if (!arkTSChannel) {
     return;

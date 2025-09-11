@@ -24,6 +24,7 @@
 #include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
+#include "RNOH/Performance/PerformanceLogger.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
@@ -107,6 +108,8 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
   static int nextEnvId = 0;
   return invoke(env, [&] {
     RNOHMarker::setLogMarkerIfNeeded();
+
+    RNOHMarker::addListener(&PerformanceLogger::getInstance());
 #ifdef WITH_HITRACE_REACT_MARKER
     RNOHMarker::addListener(&HiTraceRNOHMarkerListener::getInstance());
 #endif
@@ -920,6 +923,46 @@ static napi_value registerFont(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value getPerformanceMetrics(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto perfMetrics = PerformanceLogger::getInstance().m_metricsByInstanceId;
+
+    if (perfMetrics.find(instanceId) == perfMetrics.end()) {
+      return arkJS.getUndefined();
+    }
+
+    auto& instanceMetrics = perfMetrics[instanceId];
+
+    auto objBuilder = arkJS.createObjectBuilder();
+    for (auto& metricName :
+         PerformanceLogger::getInstance().m_valueMetricNames) {
+      objBuilder.addProperty(
+          metricName.c_str(),
+          static_cast<int>(instanceMetrics.valueMetrics[metricName]));
+    }
+
+    for (auto& metricName :
+         PerformanceLogger::getInstance().m_timespanMetricNames) {
+      objBuilder.addProperty(
+          metricName.c_str(),
+          static_cast<double>(
+              instanceMetrics.timespanMetrics[metricName][1] -
+              instanceMetrics.timespanMetrics[metricName][0]));
+    }
+
+    return objBuilder.build();
+
+    return arkJS.createObjectBuilder()
+        .addProperty(
+            "bundleSize",
+            static_cast<int>(instanceMetrics.valueMetrics["BUNDLE_SIZE"]))
+        .build();
+  });
+}
+
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
   napi_property_descriptor desc[] = {
@@ -1166,6 +1209,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"setUIContext",
        nullptr,
        ::setUIContext,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getPerformanceMetrics",
+       nullptr,
+       ::getPerformanceMetrics,
        nullptr,
        nullptr,
        nullptr,
