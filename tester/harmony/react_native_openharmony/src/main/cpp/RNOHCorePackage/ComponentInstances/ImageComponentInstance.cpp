@@ -105,11 +105,7 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
   if (bundlePath == INVALID_PATH_PREFIX) {
     return INVALID_PATH_PREFIX;
   }
-
-  if (bundlePath.find('/', 0) != 0) {
-    return RAWFILE_PREFIX;
-  }
-
+  
   auto pos = bundlePath.rfind('/');
   if (pos == std::string::npos || bundlePath.find('/', 0) != 0) {
     if (this->getHspModuleName().empty()) {
