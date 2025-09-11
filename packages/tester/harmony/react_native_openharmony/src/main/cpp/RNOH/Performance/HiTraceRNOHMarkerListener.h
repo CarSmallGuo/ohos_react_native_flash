@@ -17,8 +17,10 @@ class HiTraceRNOHMarkerListener : public RNOHMarker::RNOHMarkerListener {
   static HiTraceRNOHMarkerListener& getInstance();
   void logMarker(
       RNOHMarkerId markerId,
+      size_t instanceId,
       const std::string& tag,
-      double timestamp) override;
+      double timestamp,
+      uint64_t value) override;
 
  private:
   void logMarker(const std::string& marker, const std::string& tag);

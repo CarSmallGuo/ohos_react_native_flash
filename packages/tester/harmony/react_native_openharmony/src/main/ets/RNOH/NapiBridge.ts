@@ -27,6 +27,7 @@ import { NodeContent } from '@ohos.arkui.node';
 import { JsBundle } from './JSBundleProvider';
 import { RNOHErrorStack } from './RNOHError';
 import { UIContext } from '@kit.ArkUI';
+import { InstancePerformanceMetrics} from './InstancePerformanceMetrics'
 
 
 export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED"
@@ -45,6 +46,8 @@ type Result<TOK = null> = {
   ok: null,
   err: RawRNOHError
 }
+
+
 
 export interface ArkTSBridgeHandler {
   getDisplayMetrics: () => DisplayMetrics
@@ -407,6 +410,11 @@ export class NapiBridge {
 
   stopJsFpsMonitor(instanceId: number): void {
     const result = this.libRNOHApp?.stopJsFpsMonitor(instanceId)
+
+  }
+
+  getPerformanceMetrics(instanceId: number): InstancePerformanceMetrics {
+    const result = this.libRNOHApp?.getPerformanceMetrics(instanceId)
     return this.unwrapResult(result)
   }
 }
