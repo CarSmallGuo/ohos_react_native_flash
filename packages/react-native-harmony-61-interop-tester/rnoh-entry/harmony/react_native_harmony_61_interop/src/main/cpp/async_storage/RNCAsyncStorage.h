@@ -1,3 +1,5 @@
+#ifndef RNCASYNCSTORAGE_H
+#define RNCASYNCSTORAGE_H
 /**
  * NOTICE: This file is copied from @react-native-oh-tpl/async-storage and adapted.
  *
@@ -19,3 +21,4 @@ public:
 };
 
 } // namespace rnoh
+#endif

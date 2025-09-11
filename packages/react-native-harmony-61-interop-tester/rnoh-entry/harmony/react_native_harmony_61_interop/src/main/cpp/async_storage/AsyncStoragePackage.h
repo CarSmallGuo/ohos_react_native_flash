@@ -1,3 +1,5 @@
+#ifndef ASYNCSTORAGEPACKAGE_H
+#define ASYNCSTORAGEPACKAGE_H
 /*
  * Copyright (c) 2024 Huawei Device Co., Ltd. All rights reserved
  * Use of this source code is governed by a MIT license that can be
@@ -37,3 +39,4 @@ public:
     }
 };
 } // namespace rnoh
+#endif
