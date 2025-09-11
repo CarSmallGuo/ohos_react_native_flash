@@ -350,6 +350,9 @@ void ScrollViewComponentInstance::handlePullToRefreshOffset(facebook::react::Flo
     auto scrollViewMetrics = getScrollViewMetrics();
     scrollViewMetrics.contentOffset.y = offset;
     sendEventForNativeAnimations(scrollViewMetrics);
+    if( m_eventEmitter != nullptr ) {
+      m_eventEmitter->onScroll(scrollViewMetrics);
+    }
 }
 
 void ScrollViewComponentInstance::onScroll() {

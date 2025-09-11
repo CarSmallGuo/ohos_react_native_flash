@@ -140,7 +140,6 @@ class ScrollViewComponentInstance
 
   /**
    * This method is provided for PullToRefreshViewComponentInstance use.
-   * 
    * @internal
    */
   void handlePullToRefreshOffset(facebook::react::Float offset, bool isRefreshVisible);
