@@ -291,7 +291,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     auto frameNodeFactoryRef = arkJS.createNapiRef(args[7]);
     auto jsResourceManager = args[8];
     int envId = arkJS.getDouble(args[9]);
-    auto moduleName = arkJS.getString(args[12]);
+    auto hspModuleName = arkJS.getString(args[12]);
     auto fontPathByFontFamilyEntries = arkJS.getObjectProperties(args[10]);
     std::unordered_map<std::string, std::string> fontPathByFontFamily;
     for (auto& [fontFamily, fontPathRelativeToRawfileDir] :
@@ -402,7 +402,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         std::move(fontPathByFontFamily),
         std::move(jsEngineProvider),
         inspectorHostTarget,
-        moduleName);
+        hspModuleName);
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
       LOG(FATAL) << "RNInstance with the following id "

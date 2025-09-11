@@ -76,7 +76,7 @@ class RNInstanceInternal
       FontRegistry::Shared fontRegistry,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
       std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-      std::string moduleName);
+      std::string hspModuleName);
 
   virtual ~RNInstanceInternal() noexcept;
 
@@ -254,7 +254,7 @@ class RNInstanceInternal
       nullptr;
   FontRegistry::Shared m_fontRegistry;
   std::string m_bundlePath;
-  std::string m_moduleName;
+  std::string m_hspModuleName;
   std::unique_ptr<facebook::react::jsinspector_modern::HostTargetDelegate>
       m_inspectorHostDelegate;
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;

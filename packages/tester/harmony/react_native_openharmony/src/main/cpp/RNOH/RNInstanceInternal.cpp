@@ -539,7 +539,7 @@ std::string RNInstanceInternal::getBundlePath() const {
 }
 
 std::string RNInstanceInternal::getHspModuleName() const {
-  return m_moduleName;
+  return m_hspModuleName;
 }
 
 void RNInstanceInternal::onCreate() {
@@ -617,7 +617,7 @@ RNInstanceInternal::RNInstanceInternal(
     FontRegistry::Shared fontRegistry,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
     std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-    std::string moduleName)
+    std::string hspModuleName)
     : m_id(id),
       m_taskExecutor(std::move(taskExecutor)),
       m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
@@ -642,7 +642,7 @@ RNInstanceInternal::RNInstanceInternal(
           std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel)),
       m_jsEngineProvider(std::move(jsEngineProvider)),
       m_inspectorHostTarget(std::move(inspectorHostTarget)),
-      m_moduleName(moduleName) {
+      m_hspModuleName(hspModuleName) {
   m_fontRegistry = std::move(fontRegistry);
 }
 
