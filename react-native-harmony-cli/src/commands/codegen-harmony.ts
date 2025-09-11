@@ -177,7 +177,11 @@ function validateArgs(args: any) {
   if (!args.rnohModulePath && !args.etsOutputPath) {
     throw new DescriptiveError({
       whatHappened: '--ets-output-path is required',
-      whatCanUserDo: ['Please specify --ets-output-path'],
+      whatCanUserDo: [
+        'Please provide an output path for the ETS file.',
+        'It is recommended to place it in the same directory as the custom component or TurboModule.',
+        'Do not place it inside @rnoh/react-native-openharmony, otherwise a jscrash may occur when using react_native_openharmony_release2.har.'
+      ],
     });
   }
 }
