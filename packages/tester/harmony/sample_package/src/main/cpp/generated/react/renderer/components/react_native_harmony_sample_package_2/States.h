@@ -26,12 +26,84 @@ public:
 #endif
 };
 
+class GeneratedSampleViewArkTSState {
+public:
+  GeneratedSampleViewArkTSState() = default;
+
+#ifdef ANDROID
+  GeneratedSampleViewArkTSState(GeneratedSampleViewArkTSState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class BindSheetViewState {
+public:
+  BindSheetViewState() = default;
+
+#ifdef ANDROID
+  BindSheetViewState(BindSheetViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class ContainerViewState {
+public:
+  ContainerViewState() = default;
+
+#ifdef ANDROID
+  ContainerViewState(ContainerViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class BlankState {
+public:
+  BlankState() = default;
+
+#ifdef ANDROID
+  BlankState(BlankState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class CodegenLibCppSampleComponentState {
 public:
   CodegenLibCppSampleComponentState() = default;
 
 #ifdef ANDROID
   CodegenLibCppSampleComponentState(CodegenLibCppSampleComponentState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class GeneratedSampleViewState {
+public:
+  GeneratedSampleViewState() = default;
+
+#ifdef ANDROID
+  GeneratedSampleViewState(GeneratedSampleViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class SimpleTextState {
+public:
+  SimpleTextState() = default;
+
+#ifdef ANDROID
+  SimpleTextState(SimpleTextState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

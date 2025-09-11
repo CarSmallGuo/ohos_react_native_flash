@@ -22,8 +22,222 @@ void CodegenLibArkTSSampleComponentEventEmitter::onMount(OnMount $event) const {
 }
 
 
+void GeneratedSampleViewArkTSEventEmitter::onMount(OnMount $event) const {
+  dispatchEvent("mount", [](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    
+    return $payload;
+  });
+}
+
+
+void GeneratedSampleViewArkTSEventEmitter::onDirectEvent(OnDirectEvent $event) const {
+  dispatchEvent("directEvent", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "intTest", $event.intTest);
+$payload.setProperty(runtime, "intWithDefault", $event.intWithDefault);
+$payload.setProperty(runtime, "floatTest", $event.floatTest);
+$payload.setProperty(runtime, "floatWithDefaultTest", $event.floatWithDefaultTest);
+$payload.setProperty(runtime, "doubleTest", $event.doubleTest);
+$payload.setProperty(runtime, "doubleWithDefaultTest", $event.doubleWithDefaultTest);
+$payload.setProperty(runtime, "stringTest", $event.stringTest);
+$payload.setProperty(runtime, "stringWithDefaultTest", $event.stringWithDefaultTest);
+$payload.setProperty(runtime, "booleanTest", $event.booleanTest);
+$payload.setProperty(runtime, "booleanWithDefaultTest", $event.booleanWithDefaultTest);
+{
+  auto objectTest = jsi::Object(runtime);
+  {
+    auto foo = jsi::Object(runtime);
+    foo.setProperty(runtime, "bar", $event.objectTest.foo.bar);
+    objectTest.setProperty(runtime, "foo", foo);
+  }
+  $payload.setProperty(runtime, "objectTest", objectTest);
+}
+
+    auto arrayTest = jsi::Array(runtime, $event.arrayTest.size());
+    size_t arrayTestIndex = 0;
+    for (auto arrayTestValue : $event.arrayTest) {
+      arrayTest.setValueAtIndex(runtime, arrayTestIndex++, arrayTestValue);
+    }
+    $payload.setProperty(runtime, "arrayTest", arrayTest);
+  
+$payload.setProperty(runtime, "stringEnumTest", toString($event.stringEnumTest));
+
+    auto readOnlyArrayTest = jsi::Array(runtime, $event.readOnlyArrayTest.size());
+    size_t readOnlyArrayTestIndex = 0;
+    for (auto readOnlyArrayTestValue : $event.readOnlyArrayTest) {
+      readOnlyArrayTest.setValueAtIndex(runtime, readOnlyArrayTestIndex++, readOnlyArrayTestValue);
+    }
+    $payload.setProperty(runtime, "readOnlyArrayTest", readOnlyArrayTest);
+  
+$payload.setProperty(runtime, "colorTest", $event.colorTest);
+    return $payload;
+  });
+}
+
+
+void GeneratedSampleViewArkTSEventEmitter::onBubblingEvent(OnBubblingEvent $event) const {
+  dispatchEvent("bubblingEvent", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "intTest", $event.intTest);
+$payload.setProperty(runtime, "intWithDefault", $event.intWithDefault);
+$payload.setProperty(runtime, "floatTest", $event.floatTest);
+$payload.setProperty(runtime, "floatWithDefaultTest", $event.floatWithDefaultTest);
+$payload.setProperty(runtime, "doubleTest", $event.doubleTest);
+$payload.setProperty(runtime, "doubleWithDefaultTest", $event.doubleWithDefaultTest);
+$payload.setProperty(runtime, "stringTest", $event.stringTest);
+$payload.setProperty(runtime, "stringWithDefaultTest", $event.stringWithDefaultTest);
+$payload.setProperty(runtime, "booleanTest", $event.booleanTest);
+$payload.setProperty(runtime, "booleanWithDefaultTest", $event.booleanWithDefaultTest);
+{
+  auto objectTest = jsi::Object(runtime);
+  {
+    auto foo = jsi::Object(runtime);
+    foo.setProperty(runtime, "bar", $event.objectTest.foo.bar);
+    objectTest.setProperty(runtime, "foo", foo);
+  }
+  $payload.setProperty(runtime, "objectTest", objectTest);
+}
+
+    auto arrayTest = jsi::Array(runtime, $event.arrayTest.size());
+    size_t arrayTestIndex = 0;
+    for (auto arrayTestValue : $event.arrayTest) {
+      arrayTest.setValueAtIndex(runtime, arrayTestIndex++, arrayTestValue);
+    }
+    $payload.setProperty(runtime, "arrayTest", arrayTest);
+  
+$payload.setProperty(runtime, "stringEnumTest", toString($event.stringEnumTest));
+
+    auto readOnlyArrayTest = jsi::Array(runtime, $event.readOnlyArrayTest.size());
+    size_t readOnlyArrayTestIndex = 0;
+    for (auto readOnlyArrayTestValue : $event.readOnlyArrayTest) {
+      readOnlyArrayTest.setValueAtIndex(runtime, readOnlyArrayTestIndex++, readOnlyArrayTestValue);
+    }
+    $payload.setProperty(runtime, "readOnlyArrayTest", readOnlyArrayTest);
+  
+$payload.setProperty(runtime, "colorTest", $event.colorTest);
+    return $payload;
+  });
+}
+
+
+
+
+
 void CodegenLibCppSampleComponentEventEmitter::onMount(OnMount $event) const {
   dispatchEvent("mount", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "text", $event.text);
+    return $payload;
+  });
+}
+
+
+void GeneratedSampleViewEventEmitter::onDirectEvent(OnDirectEvent $event) const {
+  dispatchEvent("directEvent", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "intTest", $event.intTest);
+$payload.setProperty(runtime, "intWithDefault", $event.intWithDefault);
+$payload.setProperty(runtime, "floatTest", $event.floatTest);
+$payload.setProperty(runtime, "floatWithDefaultTest", $event.floatWithDefaultTest);
+$payload.setProperty(runtime, "doubleTest", $event.doubleTest);
+$payload.setProperty(runtime, "doubleWithDefaultTest", $event.doubleWithDefaultTest);
+$payload.setProperty(runtime, "stringTest", $event.stringTest);
+$payload.setProperty(runtime, "stringWithDefaultTest", $event.stringWithDefaultTest);
+$payload.setProperty(runtime, "booleanTest", $event.booleanTest);
+$payload.setProperty(runtime, "booleanWithDefaultTest", $event.booleanWithDefaultTest);
+{
+  auto objectTest = jsi::Object(runtime);
+  {
+    auto foo = jsi::Object(runtime);
+    foo.setProperty(runtime, "bar", $event.objectTest.foo.bar);
+    objectTest.setProperty(runtime, "foo", foo);
+  }
+  $payload.setProperty(runtime, "objectTest", objectTest);
+}
+
+    auto arrayTest = jsi::Array(runtime, $event.arrayTest.size());
+    size_t arrayTestIndex = 0;
+    for (auto arrayTestValue : $event.arrayTest) {
+      arrayTest.setValueAtIndex(runtime, arrayTestIndex++, arrayTestValue);
+    }
+    $payload.setProperty(runtime, "arrayTest", arrayTest);
+  
+$payload.setProperty(runtime, "stringEnumTest", toString($event.stringEnumTest));
+
+    auto readOnlyArrayTest = jsi::Array(runtime, $event.readOnlyArrayTest.size());
+    size_t readOnlyArrayTestIndex = 0;
+    for (auto readOnlyArrayTestValue : $event.readOnlyArrayTest) {
+      readOnlyArrayTest.setValueAtIndex(runtime, readOnlyArrayTestIndex++, readOnlyArrayTestValue);
+    }
+    $payload.setProperty(runtime, "readOnlyArrayTest", readOnlyArrayTest);
+  
+$payload.setProperty(runtime, "colorTest", $event.colorTest);
+    return $payload;
+  });
+}
+
+
+void GeneratedSampleViewEventEmitter::onBubblingEvent(OnBubblingEvent $event) const {
+  dispatchEvent("bubblingEvent", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "intTest", $event.intTest);
+$payload.setProperty(runtime, "intWithDefault", $event.intWithDefault);
+$payload.setProperty(runtime, "floatTest", $event.floatTest);
+$payload.setProperty(runtime, "floatWithDefaultTest", $event.floatWithDefaultTest);
+$payload.setProperty(runtime, "doubleTest", $event.doubleTest);
+$payload.setProperty(runtime, "doubleWithDefaultTest", $event.doubleWithDefaultTest);
+$payload.setProperty(runtime, "stringTest", $event.stringTest);
+$payload.setProperty(runtime, "stringWithDefaultTest", $event.stringWithDefaultTest);
+$payload.setProperty(runtime, "booleanTest", $event.booleanTest);
+$payload.setProperty(runtime, "booleanWithDefaultTest", $event.booleanWithDefaultTest);
+{
+  auto objectTest = jsi::Object(runtime);
+  {
+    auto foo = jsi::Object(runtime);
+    foo.setProperty(runtime, "bar", $event.objectTest.foo.bar);
+    objectTest.setProperty(runtime, "foo", foo);
+  }
+  $payload.setProperty(runtime, "objectTest", objectTest);
+}
+
+    auto arrayTest = jsi::Array(runtime, $event.arrayTest.size());
+    size_t arrayTestIndex = 0;
+    for (auto arrayTestValue : $event.arrayTest) {
+      arrayTest.setValueAtIndex(runtime, arrayTestIndex++, arrayTestValue);
+    }
+    $payload.setProperty(runtime, "arrayTest", arrayTest);
+  
+$payload.setProperty(runtime, "stringEnumTest", toString($event.stringEnumTest));
+
+    auto readOnlyArrayTest = jsi::Array(runtime, $event.readOnlyArrayTest.size());
+    size_t readOnlyArrayTestIndex = 0;
+    for (auto readOnlyArrayTestValue : $event.readOnlyArrayTest) {
+      readOnlyArrayTest.setValueAtIndex(runtime, readOnlyArrayTestIndex++, readOnlyArrayTestValue);
+    }
+    $payload.setProperty(runtime, "readOnlyArrayTest", readOnlyArrayTest);
+  
+$payload.setProperty(runtime, "colorTest", $event.colorTest);
+    return $payload;
+  });
+}
+
+
+void GeneratedSampleViewEventEmitter::onReceivedCommandArgs(OnReceivedCommandArgs $event) const {
+  dispatchEvent("receivedCommandArgs", [$event=std::move($event)](jsi::Runtime &runtime) {
+    auto $payload = jsi::Object(runtime);
+    $payload.setProperty(runtime, "intTest", $event.intTest);
+$payload.setProperty(runtime, "floatTest", $event.floatTest);
+$payload.setProperty(runtime, "doubleTest", $event.doubleTest);
+$payload.setProperty(runtime, "stringTest", $event.stringTest);
+$payload.setProperty(runtime, "booleanTest", $event.booleanTest);
+    return $payload;
+  });
+}
+
+
+void SimpleTextEventEmitter::onTextChange(OnTextChange $event) const {
+  dispatchEvent("textChange", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);
     $payload.setProperty(runtime, "text", $event.text);
     return $payload;

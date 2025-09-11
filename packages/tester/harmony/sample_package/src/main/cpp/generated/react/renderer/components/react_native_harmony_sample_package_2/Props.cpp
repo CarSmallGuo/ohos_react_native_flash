@@ -21,9 +21,79 @@ CodegenLibArkTSSampleComponentProps::CodegenLibArkTSSampleComponentProps(
 
     text(convertRawProp(context, rawProps, "text", sourceProps.text, {}))
       {}
+GeneratedSampleViewArkTSProps::GeneratedSampleViewArkTSProps(
+    const PropsParserContext &context,
+    const GeneratedSampleViewArkTSProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    intTest(convertRawProp(context, rawProps, "intTest", sourceProps.intTest, {0})),
+    intWithDefault(convertRawProp(context, rawProps, "intWithDefault", sourceProps.intWithDefault, {42})),
+    floatTest(convertRawProp(context, rawProps, "floatTest", sourceProps.floatTest, {0.0})),
+    floatWithDefaultTest(convertRawProp(context, rawProps, "floatWithDefaultTest", sourceProps.floatWithDefaultTest, {42.5})),
+    doubleTest(convertRawProp(context, rawProps, "doubleTest", sourceProps.doubleTest, {0.0})),
+    doubleWithDefaultTest(convertRawProp(context, rawProps, "doubleWithDefaultTest", sourceProps.doubleWithDefaultTest, {42.5})),
+    stringTest(convertRawProp(context, rawProps, "stringTest", sourceProps.stringTest, {})),
+    stringWithDefaultTest(convertRawProp(context, rawProps, "stringWithDefaultTest", sourceProps.stringWithDefaultTest, {"foobar"})),
+    booleanTest(convertRawProp(context, rawProps, "booleanTest", sourceProps.booleanTest, {false})),
+    booleanWithDefaultTest(convertRawProp(context, rawProps, "booleanWithDefaultTest", sourceProps.booleanWithDefaultTest, {true})),
+    objectTest(convertRawProp(context, rawProps, "objectTest", sourceProps.objectTest, {})),
+    arrayTest(convertRawProp(context, rawProps, "arrayTest", sourceProps.arrayTest, {})),
+    stringEnumTest(convertRawProp(context, rawProps, "stringEnumTest", sourceProps.stringEnumTest, {GeneratedSampleViewArkTSStringEnumTest::Foo})),
+    readOnlyArrayTest(convertRawProp(context, rawProps, "readOnlyArrayTest", sourceProps.readOnlyArrayTest, {})),
+    colorTest(convertRawProp(context, rawProps, "colorTest", sourceProps.colorTest, {}))
+      {}
+BindSheetViewProps::BindSheetViewProps(
+    const PropsParserContext &context,
+    const BindSheetViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
+ContainerViewProps::ContainerViewProps(
+    const PropsParserContext &context,
+    const ContainerViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
+BlankProps::BlankProps(
+    const PropsParserContext &context,
+    const BlankProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
 CodegenLibCppSampleComponentProps::CodegenLibCppSampleComponentProps(
     const PropsParserContext &context,
     const CodegenLibCppSampleComponentProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    text(convertRawProp(context, rawProps, "text", sourceProps.text, {}))
+      {}
+GeneratedSampleViewProps::GeneratedSampleViewProps(
+    const PropsParserContext &context,
+    const GeneratedSampleViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    intTest(convertRawProp(context, rawProps, "intTest", sourceProps.intTest, {0})),
+    intWithDefault(convertRawProp(context, rawProps, "intWithDefault", sourceProps.intWithDefault, {42})),
+    floatTest(convertRawProp(context, rawProps, "floatTest", sourceProps.floatTest, {0.0})),
+    floatWithDefaultTest(convertRawProp(context, rawProps, "floatWithDefaultTest", sourceProps.floatWithDefaultTest, {42.5})),
+    doubleTest(convertRawProp(context, rawProps, "doubleTest", sourceProps.doubleTest, {0.0})),
+    doubleWithDefaultTest(convertRawProp(context, rawProps, "doubleWithDefaultTest", sourceProps.doubleWithDefaultTest, {42.5})),
+    stringTest(convertRawProp(context, rawProps, "stringTest", sourceProps.stringTest, {})),
+    stringWithDefaultTest(convertRawProp(context, rawProps, "stringWithDefaultTest", sourceProps.stringWithDefaultTest, {"foobar"})),
+    booleanTest(convertRawProp(context, rawProps, "booleanTest", sourceProps.booleanTest, {false})),
+    booleanWithDefaultTest(convertRawProp(context, rawProps, "booleanWithDefaultTest", sourceProps.booleanWithDefaultTest, {true})),
+    objectTest(convertRawProp(context, rawProps, "objectTest", sourceProps.objectTest, {})),
+    arrayTest(convertRawProp(context, rawProps, "arrayTest", sourceProps.arrayTest, {})),
+    stringEnumTest(convertRawProp(context, rawProps, "stringEnumTest", sourceProps.stringEnumTest, {GeneratedSampleViewStringEnumTest::Foo})),
+    readOnlyArrayTest(convertRawProp(context, rawProps, "readOnlyArrayTest", sourceProps.readOnlyArrayTest, {})),
+    colorTest(convertRawProp(context, rawProps, "colorTest", sourceProps.colorTest, {}))
+      {}
+SimpleTextProps::SimpleTextProps(
+    const PropsParserContext &context,
+    const SimpleTextProps &sourceProps,
     const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
 
     text(convertRawProp(context, rawProps, "text", sourceProps.text, {}))
