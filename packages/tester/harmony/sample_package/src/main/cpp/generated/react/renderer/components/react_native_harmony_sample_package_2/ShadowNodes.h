@@ -29,6 +29,50 @@ using CodegenLibArkTSSampleComponentShadowNode = ConcreteViewShadowNode<
     CodegenLibArkTSSampleComponentEventEmitter,
     CodegenLibArkTSSampleComponentState>;
 
+JSI_EXPORT extern const char GeneratedSampleViewArkTSComponentName[];
+
+/*
+ * `ShadowNode` for <GeneratedSampleViewArkTS> component.
+ */
+using GeneratedSampleViewArkTSShadowNode = ConcreteViewShadowNode<
+    GeneratedSampleViewArkTSComponentName,
+    GeneratedSampleViewArkTSProps,
+    GeneratedSampleViewArkTSEventEmitter,
+    GeneratedSampleViewArkTSState>;
+
+JSI_EXPORT extern const char BindSheetViewComponentName[];
+
+/*
+ * `ShadowNode` for <BindSheetView> component.
+ */
+using BindSheetViewShadowNode = ConcreteViewShadowNode<
+    BindSheetViewComponentName,
+    BindSheetViewProps,
+    BindSheetViewEventEmitter,
+    BindSheetViewState>;
+
+JSI_EXPORT extern const char ContainerViewComponentName[];
+
+/*
+ * `ShadowNode` for <ContainerView> component.
+ */
+using ContainerViewShadowNode = ConcreteViewShadowNode<
+    ContainerViewComponentName,
+    ContainerViewProps,
+    ContainerViewEventEmitter,
+    ContainerViewState>;
+
+JSI_EXPORT extern const char BlankComponentName[];
+
+/*
+ * `ShadowNode` for <Blank> component.
+ */
+using BlankShadowNode = ConcreteViewShadowNode<
+    BlankComponentName,
+    BlankProps,
+    BlankEventEmitter,
+    BlankState>;
+
 JSI_EXPORT extern const char CodegenLibCppSampleComponentComponentName[];
 
 /*
@@ -39,5 +83,27 @@ using CodegenLibCppSampleComponentShadowNode = ConcreteViewShadowNode<
     CodegenLibCppSampleComponentProps,
     CodegenLibCppSampleComponentEventEmitter,
     CodegenLibCppSampleComponentState>;
+
+JSI_EXPORT extern const char GeneratedSampleViewComponentName[];
+
+/*
+ * `ShadowNode` for <GeneratedSampleView> component.
+ */
+using GeneratedSampleViewShadowNode = ConcreteViewShadowNode<
+    GeneratedSampleViewComponentName,
+    GeneratedSampleViewProps,
+    GeneratedSampleViewEventEmitter,
+    GeneratedSampleViewState>;
+
+JSI_EXPORT extern const char SimpleTextComponentName[];
+
+/*
+ * `ShadowNode` for <SimpleText> component.
+ */
+using SimpleTextShadowNode = ConcreteViewShadowNode<
+    SimpleTextComponentName,
+    SimpleTextProps,
+    SimpleTextEventEmitter,
+    SimpleTextState>;
 
 } // namespace facebook::react
