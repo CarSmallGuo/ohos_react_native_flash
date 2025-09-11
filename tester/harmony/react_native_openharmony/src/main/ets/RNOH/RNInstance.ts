@@ -432,7 +432,7 @@ export type RNInstanceOptions = {
   /**
    * Indicates the module name on which RNInstance is running
    */
-  moduleName?: string;
+  hspModuleName?: string;
 }
 
 /**
@@ -507,7 +507,7 @@ export class RNInstanceImpl implements RNInstance {
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
-    private moduleName?: string,
+    private hspModuleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
@@ -642,7 +642,7 @@ export class RNInstanceImpl implements RNInstance {
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
-      this.moduleName ?? "",
+      this.hspModuleName ?? "",
     )
     stopTracing()
   }

@@ -21,13 +21,13 @@ RNInstanceInternal::RNInstanceInternal(
     std::shared_ptr<facebook::react::ContextContainer> contextContainer,
     std::shared_ptr<TaskExecutor> taskExecutor,
     SharedNativeResourceManager nativeResourceManager,
-    std::string moduleName)
+    std::string hspModuleName)
     :  m_id(id),
        m_contextContainer(std::move(contextContainer)),
        taskExecutor(std::move(taskExecutor)),
        m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
        m_nativeResourceManager(std::move(nativeResourceManager)),
-       m_moduleName(moduleName)
+       m_hspModuleName(hspModuleName)
 {
     instance = std::make_shared<facebook::react::Instance>();
     scheduler = nullptr;
@@ -134,8 +134,8 @@ std::string RNInstanceInternal::getBundlePath()
     return m_bundlePath;
 }
 
-std::string RNInstanceInternal::getModuleName() {
-  return m_moduleName;
+std::string RNInstanceInternal::getHspModuleName() {
+  return m_hspModuleName;
 }
 
 NativeResourceManager const *RNInstanceInternal::getNativeResourceManager()

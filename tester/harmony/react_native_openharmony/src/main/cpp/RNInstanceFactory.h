@@ -78,7 +78,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableBackgroundExecutor,
     std::unordered_set<std::string> arkTsComponentNames,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
-    std::string moduleName
+    std::string hspModuleName
     ) {  
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
@@ -279,7 +279,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         std::move(nativeResourceManager),
         shouldEnableDebugger,
         shouldEnableBackgroundExecutor,
-        moduleName);
+        hspModuleName);
     rnInstance->onCreate();
     componentInstanceDependencies->rnInstance = rnInstance;
     HarmonyReactMarker::logMarker(
