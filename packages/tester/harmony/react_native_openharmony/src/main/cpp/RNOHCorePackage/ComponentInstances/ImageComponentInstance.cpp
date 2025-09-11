@@ -20,7 +20,7 @@ constexpr std::string_view ASSET_PREFIX = "asset://"sv;
 constexpr std::string_view RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 constexpr std::string_view FILE_PREFIX = "file://";
 constexpr std::string_view RESFILE_PREFIX = "file:///data/storage/el1/bundle/";
-constexpr std::string_view RESFILE_PATH = "resources/resfile/assets/";
+constexpr std::string_view RESFILE_PATH = "/resources/resfile/assets/";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
