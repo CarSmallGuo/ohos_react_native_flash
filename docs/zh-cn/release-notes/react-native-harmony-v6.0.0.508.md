@@ -13,7 +13,7 @@
 | ----------------------------- | -------------------------------|
 | DevEco Studio     | Deveco Studio 6.0.0.847SP1（配套SDK6.0.0.47(SP10)） |
 | HarmonyOS SDK     | HarmonyOS SDK 6.0.0.47(SP15) |
-| 手机ROM           | ALN-AL00 206.0.0.47(SP15DEVC00E47R4P6) <br> ALN-AL80 206.0.0.47(SP15DEVC00E47R4P6) <br> BRA-AL00 206.0.0.47(SP15DEVC00E47R4P4) |
+| 手机ROM           | ALN-AL00 206.0.0.49(SP30DEVC00E49R4P5) <br> ALN-AL80 206.0.0.49(SP30DEVC00E49R4P5) <br> BRA-AL00 206.0.0.49(SP30DEVC00E49R4P5) |
 
 > 该React Native鸿蒙化版本依赖的OpenHarmony SDK最低版本为API 20，相应配套版本可通过：链接 https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/deveco-studio-new-features-600 获取
 >
