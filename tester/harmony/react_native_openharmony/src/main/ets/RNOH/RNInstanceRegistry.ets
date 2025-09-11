@@ -124,7 +124,7 @@ export class RNInstanceRegistry {
       options?.httpClient ?? this.defaultHttpClient,
       options.backPressHandler,
       options.jsvmInitOptions,
-      options.moduleName,
+      options.hspModuleName,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})

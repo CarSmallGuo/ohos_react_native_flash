@@ -76,13 +76,13 @@ class RNInstanceCAPI : public RNInstanceInternal,
       SharedNativeResourceManager nativeResourceManager,
       bool shouldEnableDebugger,
       bool shouldEnableBackgroundExecutor,
-      std::string moduleName)
+      std::string hspModuleName)
       : RNInstanceInternal(
             id,
             contextContainer,
             std::move(taskExecutor),
             std::move(nativeResourceManager),
-            moduleName),
+            hspModuleName),
         m_shadowViewRegistry(shadowViewRegistry),
         m_turboModuleFactory(std::move(turboModuleFactory)),
         m_componentDescriptorProviderRegistry(

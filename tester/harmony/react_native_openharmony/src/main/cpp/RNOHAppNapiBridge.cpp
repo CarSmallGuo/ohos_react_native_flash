@@ -242,7 +242,7 @@ static napi_value onCreateRNInstance(
           arkJs.getString(fontPathRelativeToRawfileDir));
     }
     int envId = arkJs.getDouble(args[13]);
-    auto moduleName = arkJs.getString(args[15]);
+    auto hspModuleName = arkJs.getString(args[15]);
     auto workerLock = std::lock_guard(WORKER_DATA_MTX);
     std::unique_ptr<NapiTaskRunner> workerTaskRunner = nullptr;
     auto workerTaskRunnerIt =
@@ -308,7 +308,8 @@ static napi_value onCreateRNInstance(
         shouldEnableDebugger,
         shouldEnableBackgroundExecutor,
         arkTsComponentNames,
-        std::move(fontPathByFontFamily),moduleName);
+        std::move(fontPathByFontFamily),
+        hspModuleName);
 
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(instanceId) != RN_INSTANCE_BY_ID.end()) {

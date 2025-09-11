@@ -84,7 +84,7 @@ std::string ImageComponentInstance::getBundlePath() {
   return bundlePath;
 }
 
-std::string ImageComponentInstance::getModuleName() {
+std::string ImageComponentInstance::getHspModuleName() {
   if (!m_deps) {
     return "";
   }
@@ -98,7 +98,7 @@ std::string ImageComponentInstance::getModuleName() {
   if (!internalInstance) {
     return "";
   }
-  return internalInstance->getModuleName();
+  return internalInstance->getHspModuleName();
 }
 
 std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bundlePath) {
@@ -112,10 +112,10 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
 
   auto pos = bundlePath.rfind('/');
   if (pos == std::string::npos || bundlePath.find('/', 0) != 0) {
-    if (this->getModuleName().empty()) {
+    if (this->getHspModuleName().empty()) {
       return std::string(RAWFILE_PREFIX);
     }
-    return std::string(RESFILE_PREFIX) + this->getModuleName() +
+    return std::string(RESFILE_PREFIX) + this->getHspModuleName() +
         std::string(RESFILE_PATH);
   }
 
