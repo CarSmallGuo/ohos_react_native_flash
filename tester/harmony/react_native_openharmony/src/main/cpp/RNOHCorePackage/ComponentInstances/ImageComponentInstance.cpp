@@ -16,7 +16,7 @@ namespace rnoh {
 const std::string RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 const std::string INVALID_PATH_PREFIX = "invalidpathprefix/";
 const std::string RESFILE_PREFIX = "file:///data/storage/el1/bundle/";
-const std::string RESFILE_PATH = "resources/resfile/assets/";
+const std::string RESFILE_PATH = "/resources/resfile/assets/";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),

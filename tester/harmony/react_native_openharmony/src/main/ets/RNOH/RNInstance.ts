@@ -430,7 +430,9 @@ export type RNInstanceOptions = {
   jsvmInitOptions?: ReadonlyArray<JSVMInitOption>;
 
   /**
-   * Indicates the module name on which RNInstance is running
+   * Indicates the hsp module name where image assets are placed.
+   * This config should be set when developers want to place image assets in the resfile directory of the hsp resource.
+   * The config hspModuleName corresponds to the name in the module.json of the hsp module.
    */
   hspModuleName?: string;
 }
