@@ -15,6 +15,8 @@
 #include <react/renderer/components/text/TextComponentDescriptor.h>
 #include <react/renderer/components/textinput/TextInputComponentDescriptor.h>
 #include <react/renderer/components/view/ViewComponentDescriptor.h>
+#include "ComponentBinders/DrawerLayoutAndroidJSIBinder.h"
+#include "ComponentBinders/DrawerLayoutAndroidNapiBinder.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/Package.h"
 #include "RNOHCorePackage/ComponentBinders/ActivityIndicatorComponentJSIBinder.h"
@@ -218,6 +220,12 @@ class RNOHCorePackage : public Package {
             facebook::react::ActivityIndicatorViewComponentDescriptor>()};
   }
 
+  ComponentNapiBinderByString createComponentNapiBinderByName() override {
+    return {
+        {"AndroidDrawerLayout",
+         std::make_shared<DrawerLayoutAndroidNapiBinder>()}};
+  }
+
   ComponentJSIBinderByString createComponentJSIBinderByName() override {
     return {
         {"RCTView", std::make_shared<ViewComponentJSIBinder>()},
@@ -234,7 +242,9 @@ class RNOHCorePackage : public Package {
         {"RCTSwitch", std::make_shared<SwitchComponentJSIBinder>()},
         {"RCTRefreshControl", std::make_shared<PullToRefreshViewJSIBinder>()},
         {"RCTActivityIndicatorView",
-         std::make_shared<ActivityIndicatorComponentJSIBinder>()}};
+         std::make_shared<ActivityIndicatorComponentJSIBinder>()},
+        {"AndroidDrawerLayout",
+         std::make_shared<DrawerLayoutAndroidJSIBinder>()}};
   };
 
   GlobalJSIBinders createGlobalJSIBinders(
