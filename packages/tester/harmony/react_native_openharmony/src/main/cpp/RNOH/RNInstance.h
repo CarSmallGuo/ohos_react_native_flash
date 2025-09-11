@@ -194,7 +194,7 @@ class RNInstance {
    */
   virtual std::string getBundlePath() const = 0;
 
-  virtual std::string getModuleName() const = 0;
+  virtual std::string getHspModuleName() const = 0;
 };
 
 } // namespace rnoh

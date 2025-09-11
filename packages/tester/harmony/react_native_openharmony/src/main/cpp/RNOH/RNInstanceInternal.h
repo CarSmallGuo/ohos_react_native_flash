@@ -88,7 +88,7 @@ class RNInstanceInternal
 
   std::string getBundlePath() const override;
 
-  std::string getModuleName() const override;
+  std::string getHspModuleName() const override;
 
   NativeResourceManager const* getNativeResourceManager() const override;
 

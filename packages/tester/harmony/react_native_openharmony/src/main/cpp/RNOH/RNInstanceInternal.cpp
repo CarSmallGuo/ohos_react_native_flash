@@ -538,7 +538,7 @@ std::string RNInstanceInternal::getBundlePath() const {
   return m_bundlePath;
 }
 
-std::string RNInstanceInternal::getModuleName() const {
+std::string RNInstanceInternal::getHspModuleName() const {
   return m_moduleName;
 }
 

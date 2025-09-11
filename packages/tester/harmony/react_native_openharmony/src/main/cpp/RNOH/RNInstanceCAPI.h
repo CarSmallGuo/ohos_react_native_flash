@@ -54,7 +54,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       ComponentJSIBinderByString componentJSIBinderByName,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
       std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-      std::string moduleName)
+      std::string hspModuleName)
       : RNInstanceInternal(
             id,
             contextContainer,
@@ -76,7 +76,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
             std::move(FontRegistry),
             std::move(jsEngineProvider),
             std::move(inspectorHostTarget),
-            moduleName),
+            hspModuleName),
         m_arkTSMessageHub(std::move(arkTSMessageHub)),
         m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
         m_componentInstanceFactory(std::move(componentInstanceFactory)),

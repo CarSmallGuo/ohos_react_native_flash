@@ -74,7 +74,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
     std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-    std::string moduleName) {
+    std::string hspModuleName) {
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_START, id);
 
@@ -276,7 +276,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(componentJSIBinderByName),
       std::move(jsEngineProvider),
       std::move(inspectorHostTarget),
-      moduleName);
+      hspModuleName);
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver =

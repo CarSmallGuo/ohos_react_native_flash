@@ -479,7 +479,7 @@ export type RNInstanceOptions = {
   /**
    * Indicates the module name on which RNInstance is running
    */
-  moduleName?: string;
+  hspModuleName?: string;
 };
 
 /**
@@ -545,7 +545,7 @@ export class RNInstanceImpl implements RNInstance {
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
-    private moduleName?: string,
+    private hspModuleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
@@ -681,7 +681,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
-      this.moduleName ?? ""
+      this.hspModuleName ?? ""
     );
     stopTracing();
   }

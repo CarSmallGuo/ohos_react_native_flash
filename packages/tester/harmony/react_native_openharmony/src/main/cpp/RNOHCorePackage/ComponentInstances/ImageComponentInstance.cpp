@@ -259,10 +259,10 @@ std::string ImageComponentInstance::getBundlePath() {
   return rnInstance->getBundlePath();
 }
 
-std::string ImageComponentInstance::getModuleName() {
+std::string ImageComponentInstance::getHspModuleName() {
   auto rnInstance = m_deps->rnInstance.lock();
   RNOH_ASSERT(rnInstance != nullptr);
-  return rnInstance->getModuleName();
+  return rnInstance->getHspModuleName();
 }
 
 std::string ImageComponentInstance::getAssetsPrefix() {
@@ -270,10 +270,10 @@ std::string ImageComponentInstance::getAssetsPrefix() {
   auto position = bundlePath.rfind('/');
 
   if (position == std::string::npos || bundlePath.find('/', 0) != 0) {
-    if (this->getModuleName().empty()) {
+    if (this->getHspModuleName().empty()) {
       return std::string(RAWFILE_PREFIX);
     }
-    return std::string(RESFILE_PREFIX) + this->getModuleName() +
+    return std::string(RESFILE_PREFIX) + this->getHspModuleName() +
         std::string(RESFILE_PATH);
   }
 
