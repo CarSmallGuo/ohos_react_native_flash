@@ -85,7 +85,7 @@
 
 `codegen-harmony` 后面跟着的是传入该命令的一些参数，下面是参数介绍：
 
-- **--rnoh-module-path \<path\>**：[废弃] 指定 RNOH OHOS 模块的相对路径（如：`--rnoh-module-path ./entry/oh_modules/@rnoh/react-native-openharmony`)，ArkTS 的类型声明文件会生成在这个目录下；
+- **--rnoh-module-path \<path\><sup>(deprecated)</sup>**：指定 RNOH OHOS 模块的相对路径（如：`--rnoh-module-path ./entry/oh_modules/@rnoh/react-native-openharmony`)，ArkTS 的类型声明文件会生成在这个目录下；
 
 - **--ets-output-path \<path\>**：指定 ArkTS 类型声明文件的输出目录；
 
