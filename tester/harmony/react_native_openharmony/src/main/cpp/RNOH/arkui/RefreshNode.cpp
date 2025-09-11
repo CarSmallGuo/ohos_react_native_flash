@@ -84,6 +84,6 @@ void RefreshNode::onNodeEvent(
       m_refreshNodeDelegate) {
     auto offset = eventArgs[0].f32;
     m_refreshNodeDelegate->onRefreshOffsetChange(offset);
-  }   
+  }
 }
 } // namespace rnoh
