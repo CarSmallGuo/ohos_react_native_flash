@@ -84,6 +84,12 @@ class RNInstanceInternal
   void startJSFpsMonitor(std::function<void(double)> callback);
   void stopJsFpsMonitor();
 
+  int64_t getJSRuntimeHeapUsage();
+
+ private:
+  int64_t getHeapUsageFromJSRuntime(facebook::jsi::Runtime& rt) const;
+
+ public:
   facebook::react::ContextContainer const& getContextContainer() const override;
   TurboModule::Shared getTurboModule(const std::string& name) override;
   void postMessageToArkTS(
@@ -264,5 +270,6 @@ class RNInstanceInternal
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
   std::shared_ptr<JSFpsMonitor> m_jsFpsMonitor;
+  std::atomic<int64_t> m_cachedJSRuntimeHeapUsage{0};
 };
 } // namespace rnoh

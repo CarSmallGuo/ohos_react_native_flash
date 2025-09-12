@@ -131,6 +131,10 @@ Value JSVMRuntime::evaluateJavaScript(
   return JSVMConverter::JSVMToJsi(env, *result);
 }
 
+JSVM_Status JSVMRuntime::getHeapStatistics(JSVM_HeapStatistics* result) {
+  return OH_JSVM_GetHeapStatistics(vm, result);
+}
+
 std::shared_ptr<const PreparedJavaScript> JSVMRuntime::prepareJavaScript(
     const std::shared_ptr<const Buffer>& buffer,
     std::string sourceURL) {

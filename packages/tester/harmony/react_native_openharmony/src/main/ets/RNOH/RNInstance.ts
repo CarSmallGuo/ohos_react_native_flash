@@ -1266,4 +1266,20 @@ export class RNInstanceImpl implements RNInstance {
   public stopJsFpsMonitor(): void {
     this.napiBridge.stopJsFpsMonitor(this.id);
   }
+
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public getComponentInstancesCount(): number {
+    return this.napiBridge.getComponentInstancesCount(this.id);
+  }
+
+  /**
+ * @internal
+ * Called by PerfMonitorController to get runtime heap usage
+ */
+  public getJSRuntimeHeapUsage(): number {
+    return this.napiBridge.getJSRuntimeHeapUsage(this.id);
+  }
 }

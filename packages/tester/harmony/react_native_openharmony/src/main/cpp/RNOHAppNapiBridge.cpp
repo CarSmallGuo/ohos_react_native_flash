@@ -751,6 +751,40 @@ static napi_value stopJsFpsMonitor(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value getComponentInstancesCount(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.createDouble(0);
+    }
+    auto rnInstanceCAPI = std::static_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (!rnInstanceCAPI) {
+      return arkJS.createDouble(0);
+    }
+    size_t count = rnInstanceCAPI->getComponentInstancesCount();
+    return arkJS.createDouble(static_cast<double>(count));
+  });
+}
+
+static napi_value getJSRuntimeHeapUsage(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.createDouble(0);
+    }
+    int64_t heapUsage = rnInstance->getJSRuntimeHeapUsage();
+    return arkJS.createDouble(static_cast<double>(heapUsage));
+  });
+}
+
 static napi_value updateState(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -1104,6 +1138,22 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"stopJsFpsMonitor",
        nullptr,
        stopJsFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getComponentInstancesCount",
+       nullptr,
+       getComponentInstancesCount,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getJSRuntimeHeapUsage",
+       nullptr,
+       getJSRuntimeHeapUsage,
        nullptr,
        nullptr,
        nullptr,

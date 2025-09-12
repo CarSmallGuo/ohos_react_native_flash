@@ -154,6 +154,13 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
 
+  size_t getComponentInstancesCount() const {
+    if (m_componentInstanceRegistry) {
+      return m_componentInstanceRegistry->getComponentsCount();
+    }
+    return 0;
+  }
+
   void setArkUINodeContext(const ArkUINode::Context::Shared& arkUINodeContext) {
     if (m_componentInstanceFactory) {
       m_componentInstanceFactory->setArkUINodeContext(arkUINodeContext);

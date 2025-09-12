@@ -409,4 +409,14 @@ export class NapiBridge {
     const result = this.libRNOHApp?.stopJsFpsMonitor(instanceId)
     return this.unwrapResult(result)
   }
+
+   getComponentInstancesCount(instanceId: number): number {
+    const result = this.libRNOHApp?.getComponentInstancesCount(instanceId)
+    return this.unwrapResult(result)
+  }
+
+  getJSRuntimeHeapUsage(instanceId: number): number {
+    const result = this.libRNOHApp?.getJSRuntimeHeapUsage(instanceId)
+    return this.unwrapResult(result)
+  }
 }

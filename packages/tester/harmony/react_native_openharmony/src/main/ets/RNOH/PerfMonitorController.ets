@@ -1,15 +1,20 @@
 import { UIFpsMonitor } from './UIFpsMonitor'
 import { RNOHLogger } from './RNOHLogger'
-import type { NapiBridge } from './NapiBridge';
-import type { RNInstanceRegistry } from "./RNInstanceRegistry"
 import type { RNInstance } from './RNInstance';
 import { RNInstanceImpl } from './RNInstance';
+import { hidebug } from '@kit.PerformanceAnalysisKit';
 
 export interface FpsMetrics {
   uiFps: number;
   jsFps: number;
 }
 
+export type PerformanceMetrics = Record<string, number>
+
+const performanceMetrics: PerformanceMetrics = Object({
+    BUNDLE_SIZE : 3002,
+    REACT_INSTANCE_INIT: 1221
+  })
 
 export class PerfMonitorController {
   private uiFpsMonitor: UIFpsMonitor
@@ -28,7 +33,6 @@ export class PerfMonitorController {
       this.uiFps = uiFps;
     };
   }
-
 
   public start(): void {
     // Guard against duplicate starts
@@ -64,8 +68,34 @@ export class PerfMonitorController {
     }
   }
 
+  public getAppPssInMB(): number{
+   return Number(hidebug.getPss() / 1000n)
+  }
+
   public getFpsMetrics(): FpsMetrics {
     return { uiFps: this.uiFps, jsFps: this.jsFps }
+  }
+
+  public getComponentsCount(): number {
+    try {
+     return this.rnInstance.getComponentInstancesCount();
+    } catch (error) {
+      this.logger.error(`Failed to get component instance count: ${error}`);
+      return 0;
+    }
+  }
+
+  public getJSRuntimeHeapUsageInMB(): number {
+    try {
+      return this.rnInstance.getJSRuntimeHeapUsage() / 1000000
+    } catch (error) {
+      this.logger.error(`Failed to get runtime heap usage: ${error}`);
+      return 0;
+    }
+  }
+
+  public getPerformanceMetrics() {
+    return performanceMetrics;
   }
 
 }
