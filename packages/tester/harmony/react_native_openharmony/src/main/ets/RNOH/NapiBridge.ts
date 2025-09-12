@@ -27,8 +27,11 @@ import { NodeContent } from '@ohos.arkui.node';
 import { JsBundle } from './JSBundleProvider';
 import { RNOHErrorStack } from './RNOHError';
 import { UIContext } from '@kit.ArkUI';
-import { InstancePerformanceMetrics} from './InstancePerformanceMetrics'
 
+export interface  RNInstancePerformanceMetricsSnapshot {
+  BUNDLE_SIZE: number; // Size of bundle in bytes
+  // TODO: rest
+}
 
 export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED"
 
@@ -403,8 +406,8 @@ export class NapiBridge {
     return this.unwrapResult(result);
   }
 
-  getPerformanceMetricsSnapshot(instanceId: number): InstancePerformanceMetrics {
-    const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(instanceId)
+  getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot {
+    const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(rnInstanceId)
     return this.unwrapResult(result)
   }
 }
