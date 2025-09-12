@@ -8,8 +8,17 @@
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/generated/turbo_modules/CodegenLibSampleModule.h"
+#include "RNOH/generated/turbo_modules/GeneratedSampleTurboModule.h"
+#include "RNOH/generated/turbo_modules/GeneratedSampleTurboModule2.h"
+#include "RNOH/generated/turbo_modules/SampleWorkerTurboModule.h"
 #include "RNOH/generated/components/CodegenLibArkTSSampleComponentJSIBinder.h"
+#include "RNOH/generated/components/GeneratedSampleViewArkTSJSIBinder.h"
+#include "RNOH/generated/components/BindSheetViewJSIBinder.h"
+#include "RNOH/generated/components/ContainerViewJSIBinder.h"
+#include "RNOH/generated/components/BlankJSIBinder.h"
 #include "RNOH/generated/components/CodegenLibCppSampleComponentJSIBinder.h"
+#include "RNOH/generated/components/GeneratedSampleViewJSIBinder.h"
+#include "RNOH/generated/components/SimpleTextJSIBinder.h"
 
 namespace rnoh {
 
@@ -18,6 +27,15 @@ class BaseReactNativeHarmonySamplePackage2PackageTurboModuleFactoryDelegate : pu
     SharedTurboModule createTurboModule(Context ctx, const std::string &name) const override {
         if (name == "CodegenLibSampleModule") {
             return std::make_shared<CodegenLibSampleModule>(ctx, name);
+        }
+        if (name == "GeneratedSampleTurboModule") {
+            return std::make_shared<GeneratedSampleTurboModule>(ctx, name);
+        }
+        if (name == "GeneratedSampleTurboModule2") {
+            return std::make_shared<GeneratedSampleTurboModule2>(ctx, name);
+        }
+        if (name == "SampleWorkerTurboModule") {
+            return std::make_shared<SampleWorkerTurboModule>(ctx, name);
         }
         return nullptr;
     };
@@ -35,10 +53,16 @@ class BaseReactNativeHarmonySamplePackage2PackageEventEmitRequestHandler : publi
 
         std::vector<std::string> supportedComponentNames = {
             "CodegenLibArkTSSampleComponent",
+            "GeneratedSampleViewArkTS",
+            "BindSheetView",
+            "ContainerView",
         };
 
         std::vector<std::string> supportedEventNames = {
             "mount",
+            "mount",
+            "directEvent",
+            "bubblingEvent",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -60,14 +84,26 @@ class BaseReactNativeHarmonySamplePackage2Package : public Package {
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::CodegenLibArkTSSampleComponentComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::GeneratedSampleViewArkTSComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::BindSheetViewComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::ContainerViewComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::BlankComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::CodegenLibCppSampleComponentComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::GeneratedSampleViewComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::SimpleTextComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
             {"CodegenLibArkTSSampleComponent", std::make_shared<CodegenLibArkTSSampleComponentJSIBinder>()},
+            {"GeneratedSampleViewArkTS", std::make_shared<GeneratedSampleViewArkTSJSIBinder>()},
+            {"BindSheetView", std::make_shared<BindSheetViewJSIBinder>()},
+            {"ContainerView", std::make_shared<ContainerViewJSIBinder>()},
+            {"Blank", std::make_shared<BlankJSIBinder>()},
             {"CodegenLibCppSampleComponent", std::make_shared<CodegenLibCppSampleComponentJSIBinder>()},
+            {"GeneratedSampleView", std::make_shared<GeneratedSampleViewJSIBinder>()},
+            {"SimpleText", std::make_shared<SimpleTextJSIBinder>()},
         };
     };
 

@@ -22,6 +22,116 @@ class CodegenLibArkTSSampleComponentEventEmitter : public ViewEventEmitter {
     };
   void onMount(OnMount value) const;
 };
+class GeneratedSampleViewArkTSEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnMount {
+      
+    };
+
+  struct OnDirectEventObjectTestFoo {
+      std::string bar;
+    };
+
+  struct OnDirectEventObjectTest {
+      OnDirectEventObjectTestFoo foo;
+    };
+
+  enum class OnDirectEventStringEnumTest {
+    Foo,
+    Bar
+  };
+
+  static char const *toString(const OnDirectEventStringEnumTest value) {
+    switch (value) {
+      case OnDirectEventStringEnumTest::Foo: return "foo";
+      case OnDirectEventStringEnumTest::Bar: return "bar";
+    }
+  }
+
+  struct OnDirectEvent {
+      int intTest;
+    int intWithDefault;
+    Float floatTest;
+    Float floatWithDefaultTest;
+    double doubleTest;
+    double doubleWithDefaultTest;
+    std::string stringTest;
+    std::string stringWithDefaultTest;
+    bool booleanTest;
+    bool booleanWithDefaultTest;
+    OnDirectEventObjectTest objectTest;
+    std::vector<std::string> arrayTest;
+    OnDirectEventStringEnumTest stringEnumTest;
+    std::vector<std::string> readOnlyArrayTest;
+    std::string colorTest;
+    };
+
+  struct OnBubblingEventObjectTestFoo {
+      std::string bar;
+    };
+
+  struct OnBubblingEventObjectTest {
+      OnBubblingEventObjectTestFoo foo;
+    };
+
+  enum class OnBubblingEventStringEnumTest {
+    Foo,
+    Bar
+  };
+
+  static char const *toString(const OnBubblingEventStringEnumTest value) {
+    switch (value) {
+      case OnBubblingEventStringEnumTest::Foo: return "foo";
+      case OnBubblingEventStringEnumTest::Bar: return "bar";
+    }
+  }
+
+  struct OnBubblingEvent {
+      int intTest;
+    int intWithDefault;
+    Float floatTest;
+    Float floatWithDefaultTest;
+    double doubleTest;
+    double doubleWithDefaultTest;
+    std::string stringTest;
+    std::string stringWithDefaultTest;
+    bool booleanTest;
+    bool booleanWithDefaultTest;
+    OnBubblingEventObjectTest objectTest;
+    std::vector<std::string> arrayTest;
+    OnBubblingEventStringEnumTest stringEnumTest;
+    std::vector<std::string> readOnlyArrayTest;
+    std::string colorTest;
+    };
+  void onMount(OnMount value) const;
+
+  void onDirectEvent(OnDirectEvent value) const;
+
+  void onBubblingEvent(OnBubblingEvent value) const;
+};
+class BindSheetViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
+class ContainerViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
+class BlankEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
 class CodegenLibCppSampleComponentEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
@@ -30,5 +140,107 @@ class CodegenLibCppSampleComponentEventEmitter : public ViewEventEmitter {
       std::string text;
     };
   void onMount(OnMount value) const;
+};
+class GeneratedSampleViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnDirectEventObjectTestFoo {
+      std::string bar;
+    };
+
+  struct OnDirectEventObjectTest {
+      OnDirectEventObjectTestFoo foo;
+    };
+
+  enum class OnDirectEventStringEnumTest {
+    Foo,
+    Bar
+  };
+
+  static char const *toString(const OnDirectEventStringEnumTest value) {
+    switch (value) {
+      case OnDirectEventStringEnumTest::Foo: return "foo";
+      case OnDirectEventStringEnumTest::Bar: return "bar";
+    }
+  }
+
+  struct OnDirectEvent {
+      int intTest;
+    int intWithDefault;
+    Float floatTest;
+    Float floatWithDefaultTest;
+    double doubleTest;
+    double doubleWithDefaultTest;
+    std::string stringTest;
+    std::string stringWithDefaultTest;
+    bool booleanTest;
+    bool booleanWithDefaultTest;
+    OnDirectEventObjectTest objectTest;
+    std::vector<std::string> arrayTest;
+    OnDirectEventStringEnumTest stringEnumTest;
+    std::vector<std::string> readOnlyArrayTest;
+    std::string colorTest;
+    };
+
+  struct OnBubblingEventObjectTestFoo {
+      std::string bar;
+    };
+
+  struct OnBubblingEventObjectTest {
+      OnBubblingEventObjectTestFoo foo;
+    };
+
+  enum class OnBubblingEventStringEnumTest {
+    Foo,
+    Bar
+  };
+
+  static char const *toString(const OnBubblingEventStringEnumTest value) {
+    switch (value) {
+      case OnBubblingEventStringEnumTest::Foo: return "foo";
+      case OnBubblingEventStringEnumTest::Bar: return "bar";
+    }
+  }
+
+  struct OnBubblingEvent {
+      int intTest;
+    int intWithDefault;
+    Float floatTest;
+    Float floatWithDefaultTest;
+    double doubleTest;
+    double doubleWithDefaultTest;
+    std::string stringTest;
+    std::string stringWithDefaultTest;
+    bool booleanTest;
+    bool booleanWithDefaultTest;
+    OnBubblingEventObjectTest objectTest;
+    std::vector<std::string> arrayTest;
+    OnBubblingEventStringEnumTest stringEnumTest;
+    std::vector<std::string> readOnlyArrayTest;
+    std::string colorTest;
+    };
+
+  struct OnReceivedCommandArgs {
+      int intTest;
+    Float floatTest;
+    double doubleTest;
+    std::string stringTest;
+    bool booleanTest;
+    };
+  void onDirectEvent(OnDirectEvent value) const;
+
+  void onBubblingEvent(OnBubblingEvent value) const;
+
+  void onReceivedCommandArgs(OnReceivedCommandArgs value) const;
+};
+class SimpleTextEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnTextChange {
+      std::string text;
+    };
+  void onTextChange(OnTextChange value) const;
 };
 } // namespace facebook::react

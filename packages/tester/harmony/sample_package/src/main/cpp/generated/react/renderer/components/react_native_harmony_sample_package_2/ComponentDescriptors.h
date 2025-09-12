@@ -17,7 +17,13 @@
 namespace facebook::react {
 
 using CodegenLibArkTSSampleComponentComponentDescriptor = ConcreteComponentDescriptor<CodegenLibArkTSSampleComponentShadowNode>;
+using GeneratedSampleViewArkTSComponentDescriptor = ConcreteComponentDescriptor<GeneratedSampleViewArkTSShadowNode>;
+using BindSheetViewComponentDescriptor = ConcreteComponentDescriptor<BindSheetViewShadowNode>;
+using ContainerViewComponentDescriptor = ConcreteComponentDescriptor<ContainerViewShadowNode>;
+using BlankComponentDescriptor = ConcreteComponentDescriptor<BlankShadowNode>;
 using CodegenLibCppSampleComponentComponentDescriptor = ConcreteComponentDescriptor<CodegenLibCppSampleComponentShadowNode>;
+using GeneratedSampleViewComponentDescriptor = ConcreteComponentDescriptor<GeneratedSampleViewShadowNode>;
+using SimpleTextComponentDescriptor = ConcreteComponentDescriptor<SimpleTextShadowNode>;
 
 void react_native_harmony_sample_package_2_registerComponentDescriptorsFromCodegen(
   std::shared_ptr<const ComponentDescriptorProviderRegistry> registry);
