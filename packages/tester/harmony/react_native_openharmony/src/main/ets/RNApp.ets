@@ -279,6 +279,10 @@ export struct RNApp {
     this.logger = this.rnohCoreContext!.logger.clone("RNApp")
     const stopTracing = this.logger.clone("init").startTracing()
 
+    const val = this.rnohCoreContext?._rnohCoreContextDeps.napiBridge.getPerformanceMetricsSnapshot(0);
+    console.log("[MYLOG] got bundle size: ", val?.BUNDLE_SIZE);
+
+
     try {
       await (async () => {
         this.rnInstance = await this.getOrCreateRNInstance()
