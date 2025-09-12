@@ -519,11 +519,11 @@ RNInstanceInternal::RNInstanceRNOHMarkerListener::RNInstanceRNOHMarkerListener(
     ArkTSChannel::Weak arkTSChannel)
     : m_arkTSChannel(arkTSChannel){};
 
-void RNInstanceInternal::RNInstanceRNOHMarkerListener::logMarker(
+void RNInstanceInternal::RNInstanceRNOHMarkerListener::onMarkerReceived(
     const RNOHMarker::RNOHMarkerId markerId,
     size_t rnInstanceId,
     const std::string& tag,
-    const double timestamp,
+    double timestamp,
     uint64_t value) {
   auto arkTSChannel = m_arkTSChannel.lock();
   if (!arkTSChannel) {

@@ -45,7 +45,7 @@ class RNInstanceInternal
    public:
     RNInstanceRNOHMarkerListener(ArkTSChannel::Weak arkTSChannel);
 
-    void logMarker(
+    void onMarkerReceived(
         RNOHMarker::RNOHMarkerId markerId,
         size_t rnInstanceId,
         const std::string& tag,
