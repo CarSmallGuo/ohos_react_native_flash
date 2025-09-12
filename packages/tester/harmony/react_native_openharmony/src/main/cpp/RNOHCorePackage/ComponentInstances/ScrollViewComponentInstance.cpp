@@ -205,8 +205,9 @@ void ScrollViewComponentInstance::onScroll() {
   m_onScrollCallsAfterFrameBeginCallCounter++;
   /**
    * m_onPullToRefreshOffsetY is cleared here not in onPullToRefreshOffsetChange
-   * to ignore contentOffsetY in the first onScroll after releasing a pointer during the pull-to-refresh action.
-   * That first value causes a flicker in a sticky component.
+   * to ignore contentOffsetY in the first onScroll after releasing a pointer
+   * during the pull-to-refresh action. That first value causes a flicker in a
+   * sticky component.
    */
   m_onPullToRefreshOffsetY = std::nullopt;
 }

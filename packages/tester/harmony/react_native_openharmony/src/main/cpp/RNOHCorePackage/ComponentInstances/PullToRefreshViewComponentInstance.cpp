@@ -164,7 +164,9 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(
   }
 }
 
-void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(RefreshNode *refreshNode, float offset) {
+void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(
+    RefreshNode* refreshNode,
+    float offset) {
   if (this->getChildren().empty()) {
     return;
   }
@@ -172,7 +174,8 @@ void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(RefreshNode *
   if (firstChild == nullptr) {
     return;
   }
-  auto relatedScrollView = std::dynamic_pointer_cast<ScrollViewComponentInstance>(firstChild);
+  auto relatedScrollView =
+      std::dynamic_pointer_cast<ScrollViewComponentInstance>(firstChild);
   if (relatedScrollView == nullptr) {
     return;
   }

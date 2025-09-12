@@ -186,7 +186,8 @@ class ScrollViewComponentInstance
   std::optional<ChildTagWithOffset> m_firstVisibleView = std::nullopt;
   std::unique_ptr<UIInputEventHandler> m_touchHandler;
   /**
-   * ScrollNode doesn't emit events during pull to refresh action which messes up sticky headers.
+   * ScrollNode doesn't emit events during pull to refresh action which messes
+   * up sticky headers.
    */
   std::optional<float> m_onPullToRefreshOffsetY = std::nullopt;
 
