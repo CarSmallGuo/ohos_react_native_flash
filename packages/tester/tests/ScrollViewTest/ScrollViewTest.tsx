@@ -28,7 +28,7 @@ export function ScrollViewTest() {
       <TestSuite name="onScroll">
         <TestCase.Automated
           skip={{android: true, harmony: !driver}}
-          tags={['sequential', 'dev']}
+          tags={['sequential']}
           itShould="receive negative offsetY when refreshControl is provided"
           initialState={{
             ref: createRef<ScrollView>(),
