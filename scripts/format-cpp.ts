@@ -84,8 +84,10 @@ export async function findChangedFiles(): Promise<Set<string>> {
     );
   }
   try {
-    const upstreamDiffCmd = 'git diff --name-only @{u} HEAD';
-    return new Set(await execGitDiffCommand(upstreamDiffCmd));
+    const upstreamDiffCmd = 'git diff --name-only --diff-filter=d @{u} HEAD';
+    const result = new Set(await execGitDiffCommand(upstreamDiffCmd));
+    console.log(result);
+    return result;
   } catch {
     const revList = execSync(
       `git rev-list --exclude ${currentBranch} --branches -1`
@@ -100,6 +102,7 @@ export async function findChangedFiles(): Promise<Set<string>> {
       execGitDiffCommand(diffUnstagedCmd),
       execGitDiffCommand(diffStagedCmd),
     ]);
+    console.log(result);
     return new Set(result.flat());
   }
 }
