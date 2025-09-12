@@ -84,7 +84,7 @@ export async function findChangedFiles(): Promise<Set<string>> {
     );
   }
   try {
-    const upstreamDiffCmd = 'git diff --name-only @{u} HEAD';
+    const upstreamDiffCmd = 'git diff --name-only --diff-filter=d @{u} HEAD';
     return new Set(await execGitDiffCommand(upstreamDiffCmd));
   } catch {
     const revList = execSync(

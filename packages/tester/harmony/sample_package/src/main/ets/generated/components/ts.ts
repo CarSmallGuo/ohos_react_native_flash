@@ -3,3 +3,6 @@
  */
 
 export * from "./CodegenLibArkTSSampleComponent"
+export * from "./GeneratedSampleViewArkTS"
+export * from "./BindSheetView"
+export * from "./ContainerView"

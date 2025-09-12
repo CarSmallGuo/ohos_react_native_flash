@@ -24,7 +24,7 @@ export interface OutgoingAndIncomingData {
   objectTest: { foo: { bar: string } };
   arrayTest: string[];
   stringEnumTest?: WithDefault<'foo' | 'bar', 'foo'>; // codegen restriction: A default enum value is required
-  intEnumTest?: WithDefault<0 | 1, 0>;
+  // intEnumTest?: WithDefault<0 | 1, 0>; // codegen bug on RN side: crashes with input.split is not a function
 }
 
 export interface OutgoingData extends OutgoingAndIncomingData {
