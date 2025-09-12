@@ -37,43 +37,7 @@ type Event = NativeSyntheticEvent<
   }>
 >;
 
-type WindowsProps = Readonly<{
-  /**
-   * If true the slider will be inverted.
-   * Default value is false.
-   */
-  vertical?: boolean;
-}>;
-
-type IOSProps = Readonly<{
-  /**
-   * Assigns a single image for the track. Only static images are supported.
-   * The center pixel of the image will be stretched to fill the track.
-   */
-  trackImage?: ImageSource;
-
-  /**
-   * Assigns a minimum track image. Only static images are supported. The
-   * rightmost pixel of the image will be stretched to fill the track.
-   */
-  minimumTrackImage?: ImageSource;
-
-  /**
-   * Assigns a maximum track image. Only static images are supported. The
-   * leftmost pixel of the image will be stretched to fill the track.
-   */
-  maximumTrackImage?: ImageSource;
-
-  /**
-   * Permits tapping on the slider track to set the thumb position.
-   * Defaults to false on iOS. No effect on Android or Windows.
-   */
-  tapToSeek?: boolean;
-}>;
-
 type Props = ViewProps &
-  IOSProps &
-  WindowsProps &
   Readonly<{
     /**
      * Used to style and layout the `Slider`.  See `StyleSheet.js` and
