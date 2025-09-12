@@ -53,30 +53,30 @@ void RNOHMarker::logMarker(
 
 void RNOHMarker::logMarker(
     RNOHMarker::RNOHMarkerId markerId,
-    size_t instanceId,
+    size_t rnInstanceId,
     uint64_t value) {
-  RNOHMarker::notifyListeners(markerId, instanceId, nullptr, value);
+  RNOHMarker::notifyListeners(markerId, rnInstanceId, nullptr, value);
 }
 
 void RNOHMarker::notifyListeners(
     RNOHMarkerId markerId,
-    size_t instanceId,
+    size_t rnInstanceId,
     const char* tag,
     double timestamp) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
-    listener->logMarker(markerId, instanceId, tagStr, timestamp, 0);
+    listener->logMarker(markerId, rnInstanceId, tagStr, timestamp, 0);
   }
 }
 
 void RNOHMarker::notifyListeners(
     RNOHMarkerId markerId,
-    size_t instanceId,
+    size_t rnInstanceId,
     const char* tag,
     uint64_t value) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
-    listener->logMarker(markerId, instanceId, tagStr, 0, value);
+    listener->logMarker(markerId, rnInstanceId, tagStr, 0, value);
   }
 }
 
