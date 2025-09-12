@@ -11,7 +11,7 @@ import {
   DescriptorWrapperFactoryByDescriptorType
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
-import { RNCSlider } from "./components/Slider/Slider"
+import { RNCSlider } from "./components/Slider"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
