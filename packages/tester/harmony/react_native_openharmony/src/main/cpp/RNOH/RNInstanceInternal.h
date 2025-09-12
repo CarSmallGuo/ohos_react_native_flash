@@ -47,7 +47,7 @@ class RNInstanceInternal
 
     void logMarker(
         RNOHMarker::RNOHMarkerId markerId,
-        size_t instanceId,
+        size_t rnInstanceId,
         const std::string& tag,
         double timestamp,
         uint64_t value) override;

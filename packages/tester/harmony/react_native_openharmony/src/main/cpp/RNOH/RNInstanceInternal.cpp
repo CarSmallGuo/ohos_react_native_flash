@@ -521,7 +521,7 @@ RNInstanceInternal::RNInstanceRNOHMarkerListener::RNInstanceRNOHMarkerListener(
 
 void RNInstanceInternal::RNInstanceRNOHMarkerListener::logMarker(
     const RNOHMarker::RNOHMarkerId markerId,
-    size_t instanceId,
+    size_t rnInstanceId,
     const std::string& tag,
     const double timestamp,
     uint64_t value) {

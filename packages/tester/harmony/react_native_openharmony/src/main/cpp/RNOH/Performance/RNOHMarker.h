@@ -83,7 +83,7 @@ class RNOHMarker {
 
     virtual void logMarker(
         RNOHMarkerId markerId,
-        size_t instanceId,
+        size_t rnInstanceId,
         const std::string& tag,
         double timestamp,
         uint64_t value) = 0;
@@ -111,7 +111,7 @@ class RNOHMarker {
   static void logMarker(ReactMarker::ReactMarkerId, const char* tag);
   static void logMarker(RNOHMarkerId, const char* tag, double timestamp);
 
-  static void logMarker(RNOHMarkerId, size_t instanceId, uint64_t value);
+  static void logMarker(RNOHMarkerId, size_t rnInstanceId, uint64_t value);
 
   static void setAppStartTime(double startTime);
   static std::string harmonyMarkerIdToString(const RNOHMarkerId markerId);
@@ -119,12 +119,12 @@ class RNOHMarker {
  private:
   static void notifyListeners(
       RNOHMarkerId,
-      size_t instanceId,
+      size_t rnIinstanceId,
       const char* tag,
       uint64_t value);
   static void notifyListeners(
       RNOHMarkerId,
-      size_t instanceId,
+      size_t rnInstanceId,
       const char* tag,
       double timestamp);
 
