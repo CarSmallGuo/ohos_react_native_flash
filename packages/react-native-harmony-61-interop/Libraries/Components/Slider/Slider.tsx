@@ -16,12 +16,13 @@ import {
   ColorValue,
   NativeSyntheticEvent,
   StyleProp,
+  processColor,
 } from 'react-native';
 import RCTSliderNativeComponent from '../../../src/private/specs/components/RNCSliderNativeComponent';
 //@ts-ignore
-import type {ImageSource} from 'react-native/Libraries/Image/ImageSource';
+import type { ImageSource } from 'react-native/Libraries/Image/ImageSource';
 
-import type {Ref} from 'react';
+import type { Ref } from 'react';
 
 const LIMIT_MIN_VALUE = Number.MIN_SAFE_INTEGER;
 const LIMIT_MAX_VALUE = Number.MAX_SAFE_INTEGER;
@@ -206,13 +207,16 @@ const SliderComponent = (
     onSlidingStart,
     onSlidingComplete,
     onAccessibilityAction,
+    minimumTrackTintColor,
+    maximumTrackTintColor,
+    thumbTintColor,
     ...localProps
   } = props;
 
   const onValueChangeEvent = onValueChange
     ? (event: Event) => {
-        onValueChange(event.nativeEvent.value);
-      }
+      onValueChange(event.nativeEvent.value);
+    }
     : null;
 
   const _disabled =
@@ -222,23 +226,23 @@ const SliderComponent = (
 
   const _accessibilityState =
     typeof props.disabled === 'boolean'
-      ? {...props.accessibilityState, disabled: props.disabled}
+      ? { ...props.accessibilityState, disabled: props.disabled }
       : props.accessibilityState;
 
   const onSlidingStartEvent = onSlidingStart
     ? (event: Event) => {
-        onSlidingStart(event.nativeEvent.value);
-      }
+      onSlidingStart(event.nativeEvent.value);
+    }
     : null;
   const onSlidingCompleteEvent = onSlidingComplete
     ? (event: Event) => {
-        onSlidingComplete(event.nativeEvent.value);
-      }
+      onSlidingComplete(event.nativeEvent.value);
+    }
     : null;
   const onAccessibilityActionEvent = onAccessibilityAction
     ? (event: AccessibilityActionEvent) => {
-        onAccessibilityAction(event);
-      }
+      onAccessibilityAction(event);
+    }
     : null;
 
   const value =
@@ -254,9 +258,16 @@ const SliderComponent = (
       ? localProps.upperLimit
       : LIMIT_MAX_VALUE;
 
+  const processedColors = {
+    minimumTrackTintColor: processColor(minimumTrackTintColor),
+    maximumTrackTintColor: processColor(maximumTrackTintColor),
+    thumbTintColor: processColor(thumbTintColor),
+  }
+
   return (
     <RCTSliderNativeComponent
       {...localProps}
+      {...processedColors}
       value={value}
       lowerLimit={lowerLimit}
       upperLimit={upperLimit}
@@ -265,8 +276,8 @@ const SliderComponent = (
         Platform.OS === 'web'
           ? props.thumbImage
           : props.thumbImage
-          ? Image.resolveAssetSource(props.thumbImage)
-          : undefined
+            ? Image.resolveAssetSource(props.thumbImage)
+            : undefined
       }
       ref={forwardedRef}
       style={style}
@@ -296,7 +307,7 @@ SliderWithRef.defaultProps = {
 };
 
 let styles = StyleSheet.create(
-  Platform.OS === 'ios' || Platform.OS === 'harmony' ? {slider: {height: 40}} : {slider: {}},
+  Platform.OS === 'ios' || Platform.OS === 'harmony' ? { slider: { height: 40 } } : { slider: {} },
 );
 
 export default SliderWithRef;
