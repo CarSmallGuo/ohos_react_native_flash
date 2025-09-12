@@ -22,7 +22,7 @@ import { RNDatePickerAndroidModule } from "./turboModules/RNDatePickerAndroid";
 import { RNTimePickerAndroidModule } from "./turboModules/RNTimePickerAndroid";
 import { RNPushNotificationIOS } from "./turboModules/push_notification_ios/RNPushNotificationIOS"
 import { RNPickerIOS } from "./components/RNPickerIOS"
-import { RNCSlider } from "./components/Slider/Slider"
+import { RNCSlider } from "./components/Slider"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {

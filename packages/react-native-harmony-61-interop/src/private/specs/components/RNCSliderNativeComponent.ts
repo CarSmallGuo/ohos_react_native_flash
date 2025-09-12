@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type {ColorValue, HostComponent, ViewProps} from 'react-native';
+import type { HostComponent, ProcessedColorValue, ViewProps } from 'react-native';
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
 //@ts-ignore
-import type {ImageSource} from 'react-native/Libraries/Image/ImageSource';
+import type { ImageSource } from 'react-native/Libraries/Image/ImageSource';
 import type {
   Float,
   WithDefault,
@@ -29,10 +29,10 @@ export interface NativeProps extends ViewProps {
   vertical?: WithDefault<boolean, false>;
   tapToSeek?: WithDefault<boolean, false>;
   maximumTrackImage?: ImageSource;
-  maximumTrackTintColor?: ColorValue;
+  maximumTrackTintColor?: ProcessedColorValue;
   maximumValue?: Float;
   minimumTrackImage?: ImageSource;
-  minimumTrackTintColor?: ColorValue;
+  minimumTrackTintColor?: ProcessedColorValue;
   minimumValue?: Float;
   onChange?: BubblingEventHandler<Event>;
   onRNCSliderSlidingStart?: DirectEventHandler<Event>;
@@ -41,7 +41,7 @@ export interface NativeProps extends ViewProps {
   step?: Float;
   testID?: string;
   thumbImage?: ImageSource;
-  thumbTintColor?: ColorValue;
+  thumbTintColor?: ProcessedColorValue;
   trackImage?: ImageSource;
   value?: Float;
   lowerLimit?: Float;
