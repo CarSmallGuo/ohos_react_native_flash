@@ -403,8 +403,8 @@ export class NapiBridge {
     return this.unwrapResult(result);
   }
 
-  getPerformanceMetrics(instanceId: number): InstancePerformanceMetrics {
-    const result = this.libRNOHApp?.getPerformanceMetrics(instanceId)
+  getPerformanceMetricsSnapshot(instanceId: number): InstancePerformanceMetrics {
+    const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(instanceId)
     return this.unwrapResult(result)
   }
 }

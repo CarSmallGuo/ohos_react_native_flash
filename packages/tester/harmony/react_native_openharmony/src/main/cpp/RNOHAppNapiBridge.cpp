@@ -430,6 +430,7 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       instance = extractOrDefault(RN_INSTANCE_BY_ID, rnInstanceId, nullptr);
     }
     if (instance != nullptr) {
+      PerformanceLogger::getInstance().removeRNInstanceMetrics(rnInstanceId);
       auto taskExecutor = instance->getTaskExecutor();
       // Unregister the instance from the inspector synchronously to avoid
       // relying on the instance destructor, which is scheduled on the JS thread
@@ -865,43 +866,37 @@ static napi_value registerFont(napi_env env, napi_callback_info info) {
   });
 }
 
-static napi_value getPerformanceMetrics(napi_env env, napi_callback_info info) {
+static napi_value getPerformanceMetricsSnapshot(
+    napi_env env,
+    napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
     auto args = arkJS.getCallbackArgs(info, 1);
-    size_t instanceId = arkJS.getDouble(args[0]);
-    auto perfMetrics = PerformanceLogger::getInstance().m_metricsByInstanceId;
+    size_t rnInstanceId = arkJS.getDouble(args[0]);
+    auto perfMetrics =
+        PerformanceLogger::getInstance().getSnapshot(rnInstanceId);
 
-    if (perfMetrics.find(instanceId) == perfMetrics.end()) {
+    if (!perfMetrics.has_value()) {
       return arkJS.getUndefined();
     }
 
-    auto& instanceMetrics = perfMetrics[instanceId];
-
     auto objBuilder = arkJS.createObjectBuilder();
-    for (auto& metricName :
-         PerformanceLogger::getInstance().m_valueMetricNames) {
+
+    for (auto& metric : PerformanceLogger::getInstance().getValueMetrics()) {
       objBuilder.addProperty(
-          metricName.c_str(),
-          static_cast<int>(instanceMetrics.valueMetrics[metricName]));
+          to_string(metric).c_str(),
+          static_cast<int>(perfMetrics->valueMetrics[metric]));
     }
 
-    for (auto& metricName :
-         PerformanceLogger::getInstance().m_timespanMetricNames) {
+    for (auto& metric : PerformanceLogger::getInstance().getTimespanMetrics()) {
       objBuilder.addProperty(
-          metricName.c_str(),
+          to_string(metric).c_str(),
           static_cast<double>(
-              instanceMetrics.timespanMetrics[metricName][1] -
-              instanceMetrics.timespanMetrics[metricName][0]));
+              perfMetrics->timespanMetrics[metric][1] -
+              perfMetrics->timespanMetrics[metric][0]));
     }
 
     return objBuilder.build();
-
-    return arkJS.createObjectBuilder()
-        .addProperty(
-            "bundleSize",
-            static_cast<int>(instanceMetrics.valueMetrics["BUNDLE_SIZE"]))
-        .build();
   });
 }
 
@@ -1140,9 +1135,9 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-      {"getPerformanceMetrics",
+      {"getPerformanceMetricsSnapshot",
        nullptr,
-       ::getPerformanceMetrics,
+       ::getPerformanceMetricsSnapshot,
        nullptr,
        nullptr,
        nullptr,
