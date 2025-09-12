@@ -3,3 +3,6 @@
  */
 
 export * from "./CodegenLibSampleModule"
+export * from "./GeneratedSampleTurboModule"
+export * from "./GeneratedSampleTurboModule2"
+export * from "./SampleWorkerTurboModule"

@@ -13,6 +13,12 @@
 namespace facebook::react {
 
 extern const char CodegenLibArkTSSampleComponentComponentName[] = "CodegenLibArkTSSampleComponent";
+extern const char GeneratedSampleViewArkTSComponentName[] = "GeneratedSampleViewArkTS";
+extern const char BindSheetViewComponentName[] = "BindSheetView";
+extern const char ContainerViewComponentName[] = "ContainerView";
+extern const char BlankComponentName[] = "Blank";
 extern const char CodegenLibCppSampleComponentComponentName[] = "CodegenLibCppSampleComponent";
+extern const char GeneratedSampleViewComponentName[] = "GeneratedSampleView";
+extern const char SimpleTextComponentName[] = "SimpleText";
 
 } // namespace facebook::react

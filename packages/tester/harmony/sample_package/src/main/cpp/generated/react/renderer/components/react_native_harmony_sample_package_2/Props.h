@@ -11,6 +11,9 @@
 
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/core/PropsParserContext.h>
+#include <react/renderer/core/propsConversions.h>
+#include <react/renderer/graphics/Color.h>
+#include <vector>
 
 namespace facebook::react {
 
@@ -24,10 +27,194 @@ class CodegenLibArkTSSampleComponentProps final : public ViewProps {
   std::string text{};
 };
 
+enum class GeneratedSampleViewArkTSStringEnumTest { Foo, Bar };
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewArkTSStringEnumTest &result) {
+  auto string = (std::string)value;
+  if (string == "foo") { result = GeneratedSampleViewArkTSStringEnumTest::Foo; return; }
+  if (string == "bar") { result = GeneratedSampleViewArkTSStringEnumTest::Bar; return; }
+  abort();
+}
+
+static inline std::string toString(const GeneratedSampleViewArkTSStringEnumTest &value) {
+  switch (value) {
+    case GeneratedSampleViewArkTSStringEnumTest::Foo: return "foo";
+    case GeneratedSampleViewArkTSStringEnumTest::Bar: return "bar";
+  }
+}
+struct GeneratedSampleViewArkTSObjectTestFooStruct {
+  std::string bar{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewArkTSObjectTestFooStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_bar = map.find("bar");
+  if (tmp_bar != map.end()) {
+    fromRawValue(context, tmp_bar->second, result.bar);
+  }
+}
+
+static inline std::string toString(const GeneratedSampleViewArkTSObjectTestFooStruct &value) {
+  return "[Object GeneratedSampleViewArkTSObjectTestFooStruct]";
+}
+
+struct GeneratedSampleViewArkTSObjectTestStruct {
+  GeneratedSampleViewArkTSObjectTestFooStruct foo{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewArkTSObjectTestStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_foo = map.find("foo");
+  if (tmp_foo != map.end()) {
+    fromRawValue(context, tmp_foo->second, result.foo);
+  }
+}
+
+static inline std::string toString(const GeneratedSampleViewArkTSObjectTestStruct &value) {
+  return "[Object GeneratedSampleViewArkTSObjectTestStruct]";
+}
+class GeneratedSampleViewArkTSProps final : public ViewProps {
+ public:
+  GeneratedSampleViewArkTSProps() = default;
+  GeneratedSampleViewArkTSProps(const PropsParserContext& context, const GeneratedSampleViewArkTSProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  int intTest{0};
+  int intWithDefault{42};
+  Float floatTest{0.0};
+  Float floatWithDefaultTest{42.5};
+  double doubleTest{0.0};
+  double doubleWithDefaultTest{42.5};
+  std::string stringTest{};
+  std::string stringWithDefaultTest{"foobar"};
+  bool booleanTest{false};
+  bool booleanWithDefaultTest{true};
+  GeneratedSampleViewArkTSObjectTestStruct objectTest{};
+  std::vector<std::string> arrayTest{};
+  GeneratedSampleViewArkTSStringEnumTest stringEnumTest{GeneratedSampleViewArkTSStringEnumTest::Foo};
+  std::vector<std::string> readOnlyArrayTest{};
+  SharedColor colorTest{};
+};
+
+class BindSheetViewProps final : public ViewProps {
+ public:
+  BindSheetViewProps() = default;
+  BindSheetViewProps(const PropsParserContext& context, const BindSheetViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
+class ContainerViewProps final : public ViewProps {
+ public:
+  ContainerViewProps() = default;
+  ContainerViewProps(const PropsParserContext& context, const ContainerViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
+class BlankProps final : public ViewProps {
+ public:
+  BlankProps() = default;
+  BlankProps(const PropsParserContext& context, const BlankProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
 class CodegenLibCppSampleComponentProps final : public ViewProps {
  public:
   CodegenLibCppSampleComponentProps() = default;
   CodegenLibCppSampleComponentProps(const PropsParserContext& context, const CodegenLibCppSampleComponentProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  std::string text{};
+};
+
+enum class GeneratedSampleViewStringEnumTest { Foo, Bar };
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewStringEnumTest &result) {
+  auto string = (std::string)value;
+  if (string == "foo") { result = GeneratedSampleViewStringEnumTest::Foo; return; }
+  if (string == "bar") { result = GeneratedSampleViewStringEnumTest::Bar; return; }
+  abort();
+}
+
+static inline std::string toString(const GeneratedSampleViewStringEnumTest &value) {
+  switch (value) {
+    case GeneratedSampleViewStringEnumTest::Foo: return "foo";
+    case GeneratedSampleViewStringEnumTest::Bar: return "bar";
+  }
+}
+struct GeneratedSampleViewObjectTestFooStruct {
+  std::string bar{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewObjectTestFooStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_bar = map.find("bar");
+  if (tmp_bar != map.end()) {
+    fromRawValue(context, tmp_bar->second, result.bar);
+  }
+}
+
+static inline std::string toString(const GeneratedSampleViewObjectTestFooStruct &value) {
+  return "[Object GeneratedSampleViewObjectTestFooStruct]";
+}
+
+struct GeneratedSampleViewObjectTestStruct {
+  GeneratedSampleViewObjectTestFooStruct foo{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, GeneratedSampleViewObjectTestStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_foo = map.find("foo");
+  if (tmp_foo != map.end()) {
+    fromRawValue(context, tmp_foo->second, result.foo);
+  }
+}
+
+static inline std::string toString(const GeneratedSampleViewObjectTestStruct &value) {
+  return "[Object GeneratedSampleViewObjectTestStruct]";
+}
+class GeneratedSampleViewProps final : public ViewProps {
+ public:
+  GeneratedSampleViewProps() = default;
+  GeneratedSampleViewProps(const PropsParserContext& context, const GeneratedSampleViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  int intTest{0};
+  int intWithDefault{42};
+  Float floatTest{0.0};
+  Float floatWithDefaultTest{42.5};
+  double doubleTest{0.0};
+  double doubleWithDefaultTest{42.5};
+  std::string stringTest{};
+  std::string stringWithDefaultTest{"foobar"};
+  bool booleanTest{false};
+  bool booleanWithDefaultTest{true};
+  GeneratedSampleViewObjectTestStruct objectTest{};
+  std::vector<std::string> arrayTest{};
+  GeneratedSampleViewStringEnumTest stringEnumTest{GeneratedSampleViewStringEnumTest::Foo};
+  std::vector<std::string> readOnlyArrayTest{};
+  SharedColor colorTest{};
+};
+
+class SimpleTextProps final : public ViewProps {
+ public:
+  SimpleTextProps() = default;
+  SimpleTextProps(const PropsParserContext& context, const SimpleTextProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 
