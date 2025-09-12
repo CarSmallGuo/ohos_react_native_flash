@@ -9,7 +9,6 @@
 
 #include <react/renderer/components/image/ImageEventEmitter.h>
 #include <react/renderer/components/image/ImageShadowNode.h>
-#include <unordered_map>
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/ImageSourceResolver.h"
 #include "RNOH/arkui/ImageNode.h"
@@ -57,9 +56,6 @@ class ImageComponentInstance
       const ValueFactory& payloadFactory =
           EventEmitter::defaultPayloadFactory());
   void dispatchEvent(EventType eventType, const ValueFactory& payloadFactory);
-
-  std::unordered_map<std::string, std::string> legacyImageMap;
-  void resolveLegacyImageMap();
 
  public:
   ImageComponentInstance(Context context);

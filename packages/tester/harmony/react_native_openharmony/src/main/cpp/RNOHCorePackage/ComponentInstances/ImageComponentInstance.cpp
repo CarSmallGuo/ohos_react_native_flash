@@ -37,8 +37,6 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
-
-  resolveLegacyImageMap();
 }
 
 void ImageComponentInstance::setSources(
@@ -53,8 +51,8 @@ void ImageComponentInstance::setSources(
       *this, m_layoutMetrics, sources);
 
   auto imageSource = newSource.uri;
-  if (legacyImageMap.contains(imageSource)) {
-    imageSource = legacyImageMap[imageSource];
+  if (auto legacyURI = m_deps->imageSourceResolver->getLegacyImageURI(imageSource)) {
+    imageSource = *legacyURI;
   } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
@@ -295,43 +293,6 @@ ImageComponentInstance::ImageRawProps::getFromDynamic(folly::dynamic value) {
       : std::nullopt;
 
   return {resizeMethod, focusable, alt, loadingIndicatorSource, fadeDuration};
-}
-
-void ImageComponentInstance::resolveLegacyImageMap() {
-  const auto legacyImageMapPath = std::string(LEGACY_IMAGE_MAP);
-
-  auto rnInstance = m_deps->rnInstance.lock();
-  RNOH_ASSERT(rnInstance != nullptr);
-  auto* resourceManager = rnInstance->getNativeResourceManager();
-
-  auto imageMapFile =
-      std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
-          OH_ResourceManager_OpenRawFile(
-              resourceManager, legacyImageMapPath.c_str()),
-          OH_ResourceManager_CloseRawFile);
-  if (!imageMapFile) {
-    throw RNOHError(
-        "Failed to open legacy_image_map file: " + legacyImageMapPath);
-  }
-
-  auto length = OH_ResourceManager_GetRawFileSize(imageMapFile.get());
-  std::vector<uint8_t> buffer(length);
-  if (OH_ResourceManager_ReadRawFile(
-          imageMapFile.get(), buffer.data(), length) != length) {
-    throw RNOHError(
-        "Failed to read legacy_image_map file: " + legacyImageMapPath);
-  }
-
-  std::string jsonString(buffer.begin(), buffer.end());
-  try {
-    folly::dynamic json = folly::parseJson(jsonString);
-    for (const auto& [k, v] : json.items()) {
-      legacyImageMap[k.asString()] = v.asString();
-    }
-  } catch (const folly::json::parse_error& \* e *\) {
-    throw RNOHError(
-        "Failed to parse legacy_image_map file: " + legacyImageMapPath);
-  }
 }
 
 } // namespace rnoh
