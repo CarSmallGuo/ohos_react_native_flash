@@ -7,6 +7,7 @@
 - feat: Support custom caPath,([a323bda30](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a323bda300871865d2babe906a9ab378ef71c369))
 - feat: Add a new --ets-output-path parameter to codegen-harmony.,([2069e85af](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2069e85afc0bb2d6126c516a3fbe452600519bc0))
 - [doc]: Supplement the parameter description for codegen-harmony --ets-output-path.,([2d4ffe476](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2d4ffe47625a50fd5c1e6f1cbeb2fc6c4dc8ae87))
+- [chore]: updated to version 6.0.0.508(0.72.90),([8ace24763](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8ace247639e658f7f481835ae5c8879a167b9cd0))
 
 ## 6.0.0.508
 - revert:fix:Fixed the issue where the content of textInput would be missing when the delete key is long-pressed in cases where the value is fixed and unchanging.,([59aee6a2d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/59aee6a2d643b91295411ed41934b7838c421e42))
