@@ -4,6 +4,7 @@ import pathUtils from 'node:path';
 
 if (require.main === module) {
   (async () => {
+    findChangedFiles();
     try {
       if (process.argv.length > 2 && process.argv[2] === '--check') {
         await checkClangFormat();
@@ -74,6 +75,9 @@ export async function findChangedCppFiles(): Promise<Set<string>> {
 export async function findChangedFiles(): Promise<Set<string>> {
   const changedFiles = process.env.PR_FILE_PATHS; // provided by ci runner
   if (changedFiles) {
+    console.log('============= 1')
+    console.log(changedFiles);
+    console.log(Object.keys(process.env));
     return new Set(JSON.parse(changedFiles)['ohos_react_native']);
   }
 
