@@ -25,7 +25,6 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx2) => new RNC.RNCheckBox.DescriptorWrapper(ctx2.descriptor)
-    result[RNC.ClipboardPackage.NAME] = (ctx2) => new RNC.ClipboardPackage.DescriptorWrapper(ctx2.descriptor)
     return result;
   }
 }
