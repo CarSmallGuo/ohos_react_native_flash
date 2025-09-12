@@ -65,7 +65,7 @@ void RNOHMarker::notifyListeners(
     double timestamp) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
-    listener->logMarker(markerId, rnInstanceId, tagStr, timestamp, 0);
+    listener->onMarkerReceived(markerId, rnInstanceId, tagStr, timestamp, 0);
   }
 }
 
@@ -76,7 +76,7 @@ void RNOHMarker::notifyListeners(
     uint64_t value) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
-    listener->logMarker(markerId, rnInstanceId, tagStr, 0, value);
+    listener->onMarkerReceived(markerId, rnInstanceId, tagStr, 0, value);
   }
 }
 

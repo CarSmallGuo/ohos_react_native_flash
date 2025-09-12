@@ -24,7 +24,7 @@
 #include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
-#include "RNOH/Performance/PerformanceLogger.h"
+#include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
@@ -109,7 +109,7 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     RNOHMarker::setLogMarkerIfNeeded();
 
-    RNOHMarker::addListener(&PerformanceLogger::getInstance());
+    RNOHMarker::addListener(&PerformanceMetricsRegistry::getInstance());
 #ifdef WITH_HITRACE_REACT_MARKER
     RNOHMarker::addListener(&HiTraceRNOHMarkerListener::getInstance());
 #endif
@@ -430,7 +430,8 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       instance = extractOrDefault(RN_INSTANCE_BY_ID, rnInstanceId, nullptr);
     }
     if (instance != nullptr) {
-      PerformanceLogger::getInstance().removeRNInstanceMetrics(rnInstanceId);
+      PerformanceMetricsRegistry::getInstance().removeRNInstanceMetrics(
+          rnInstanceId);
       auto taskExecutor = instance->getTaskExecutor();
       // Unregister the instance from the inspector synchronously to avoid
       // relying on the instance destructor, which is scheduled on the JS thread
@@ -873,30 +874,13 @@ static napi_value getPerformanceMetricsSnapshot(
     ArkJS arkJS(env);
     auto args = arkJS.getCallbackArgs(info, 1);
     size_t rnInstanceId = arkJS.getDouble(args[0]);
-    auto perfMetrics =
-        PerformanceLogger::getInstance().getSnapshot(rnInstanceId);
 
-    if (!perfMetrics.has_value()) {
+    auto optSnapshot =
+        PerformanceMetricsRegistry::getInstance().getSnapshot(rnInstanceId);
+    if (!optSnapshot.has_value()) {
       return arkJS.getUndefined();
     }
-
-    auto objBuilder = arkJS.createObjectBuilder();
-
-    for (auto& metric : PerformanceLogger::getInstance().getValueMetrics()) {
-      objBuilder.addProperty(
-          to_string(metric).c_str(),
-          static_cast<int>(perfMetrics->valueMetrics[metric]));
-    }
-
-    for (auto& metric : PerformanceLogger::getInstance().getTimespanMetrics()) {
-      objBuilder.addProperty(
-          to_string(metric).c_str(),
-          static_cast<double>(
-              perfMetrics->timespanMetrics[metric][1] -
-              perfMetrics->timespanMetrics[metric][0]));
-    }
-
-    return objBuilder.build();
+    return arkJS.createFromDynamic(*optSnapshot);
   });
 }
 

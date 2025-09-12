@@ -81,7 +81,7 @@ class RNOHMarker {
    public:
     using Unique = std::unique_ptr<RNOHMarkerListener>;
 
-    virtual void logMarker(
+    virtual void onMarkerReceived(
         RNOHMarkerId markerId,
         size_t rnInstanceId,
         const std::string& tag,
@@ -119,7 +119,7 @@ class RNOHMarker {
  private:
   static void notifyListeners(
       RNOHMarkerId,
-      size_t rnIinstanceId,
+      size_t rnInstanceId,
       const char* tag,
       uint64_t value);
   static void notifyListeners(
