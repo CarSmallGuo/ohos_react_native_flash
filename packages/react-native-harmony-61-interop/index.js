@@ -262,5 +262,8 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get Clipboard() {
+    return require('./Libraries/Components/Clipboard/Clipboard').default;
+  },
   // END: 61 specific exports
 };
