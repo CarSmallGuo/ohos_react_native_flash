@@ -37,14 +37,14 @@ export struct RNSlider {
   // ----------------------------------------
   @State private descriptor: GENERATED.DescriptorWrapper =
     {} as GENERATED.DescriptorWrapper
-  @State SliderValue: number = 0
+  @State sliderValue: number = 0
   private eventEmitter: GENERATED.EventEmitter | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
 
   aboutToAppear() {
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag)
     this.onDescriptorWrapperChange(this.ctx.descriptorRegistry.findDescriptorWrapperByTag<GENERATED.DescriptorWrapper>(this.tag)!)
-    this.SliderValue = this.descriptor.props.value
+    this.sliderValue = this.descriptor.props.value
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (_descriptor, newDescriptorWrapper) => {
         if (newDescriptorWrapper instanceof GENERATED.DescriptorWrapper) {
@@ -60,20 +60,20 @@ export struct RNSlider {
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
     this.descriptor = descriptor
-    if (this.SliderValue !== descriptor.props.value) {
-      this.SliderValue = descriptor.props.value
+    if (this.sliderValue !== descriptor.props.value) {
+      this.sliderValue = descriptor.props.value
     }
   }
 
   onSliderChange(value: number, mode: SliderChangeMode) {
-    if (value < this.descriptor.props.lowerLimit) {
-      value = this.descriptor.props.lowerLimit;
-    } else if (value > this.descriptor.props.upperLimit) {
-      value = this.descriptor.props.upperLimit;
+    if (value < this.descriptor.props.minimumValue) {
+      value = this.descriptor.props.minimumValue;
+    } else if (value > this.descriptor.props.maximumValue) {
+      value = this.descriptor.props.maximumValue;
     }
-    this.SliderValue = value
+    this.sliderValue = value
     if (mode === 0) {
-      this.eventEmitter!.emit("rNSliderSlidingStart", { value });
+      console.error("RNSLider: onSliderSlidingStart is not supported in react native 61");
     } else if (mode === 1) {
       this.eventEmitter!.emit("rNSliderValueChange", { value });
     } else if (mode === 2) {
@@ -86,7 +86,7 @@ export struct RNSlider {
   build() {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       Slider({
-        value: this.SliderValue,
+        value: this.sliderValue,
         step: this.descriptor.props.step,
         min: this.descriptor.props.minimumValue,
         max: this.descriptor.props.maximumValue,
@@ -103,8 +103,8 @@ export struct RNSlider {
         .showSteps(false)
         .onChange((value: number, mode: SliderChangeMode) => this.onSliderChange(value, mode))
         .slideRange({
-          from: this.descriptor.props.lowerLimit,
-          to: this.descriptor.props.upperLimit
+          from: this.descriptor.props.minimumValue,
+          to: this.descriptor.props.maximumValue
         })
     }
   }
