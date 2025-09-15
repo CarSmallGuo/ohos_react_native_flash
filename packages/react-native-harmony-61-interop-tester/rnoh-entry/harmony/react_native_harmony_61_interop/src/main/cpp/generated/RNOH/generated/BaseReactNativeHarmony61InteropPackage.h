@@ -37,7 +37,6 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
         std::vector<std::string> supportedEventNames = {
             "valueChange",
             "change",
-            "rNSliderSlidingStart",
             "rNSliderSlidingComplete",
             "rNSliderValueChange",
         };

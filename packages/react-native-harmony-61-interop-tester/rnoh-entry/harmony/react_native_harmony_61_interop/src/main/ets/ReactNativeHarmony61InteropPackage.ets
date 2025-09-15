@@ -25,7 +25,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx2) => new RNC.RNCheckBox.DescriptorWrapper(ctx2.descriptor)
-    result[RNC.RNSlider.NAME] = (ctx2) => new RNC.RNSlider.DescriptorWrapper(ctx2.descriptor)
+    result[RNC.RNSlider.NAME] = (ctx) => new RNC.RNSlider.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }

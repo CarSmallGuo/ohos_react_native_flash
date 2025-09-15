@@ -32,17 +32,6 @@ $payload.setProperty(runtime, "fromUser", $event.fromUser);
   });
 }
 
-
-void RNSliderEventEmitter::onRNSliderSlidingStart(OnRNSliderSlidingStart $event) const {
-  dispatchEvent("rNSliderSlidingStart", [$event=std::move($event)](jsi::Runtime &runtime) {
-    auto $payload = jsi::Object(runtime);
-    $payload.setProperty(runtime, "value", $event.value);
-$payload.setProperty(runtime, "fromUser", $event.fromUser);
-    return $payload;
-  });
-}
-
-
 void RNSliderEventEmitter::onRNSliderSlidingComplete(OnRNSliderSlidingComplete $event) const {
   dispatchEvent("rNSliderSlidingComplete", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);

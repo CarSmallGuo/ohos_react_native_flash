@@ -32,11 +32,6 @@ class RNSliderEventEmitter : public ViewEventEmitter {
     bool fromUser;
     };
 
-  struct OnRNSliderSlidingStart {
-      Float value;
-    bool fromUser;
-    };
-
   struct OnRNSliderSlidingComplete {
       Float value;
     bool fromUser;
@@ -47,8 +42,6 @@ class RNSliderEventEmitter : public ViewEventEmitter {
     bool fromUser;
     };
   void onChange(OnChange value) const;
-
-  void onRNSliderSlidingStart(OnRNSliderSlidingStart value) const;
 
   void onRNSliderSlidingComplete(OnRNSliderSlidingComplete value) const;
 

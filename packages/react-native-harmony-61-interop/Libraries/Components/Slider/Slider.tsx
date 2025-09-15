@@ -10,7 +10,6 @@ import {
   Image,
   Platform,
   StyleSheet,
-  AccessibilityActionEvent,
   ViewProps,
   ViewStyle,
   ColorValue,
@@ -76,16 +75,6 @@ type Props = ViewProps &
     maximumValue?: number;
 
     /**
-     * The lower limit value of the slider. The user won't be able to slide below this limit.
-     */
-    lowerLimit?: number;
-
-    /**
-     * The upper limit value of the slider. The user won't be able to slide above this limit.
-     */
-    upperLimit?: number;
-
-    /**
      * The color used for the track to the left of the button.
      * Overrides the default blue gradient image on iOS.
      */
@@ -114,13 +103,6 @@ type Props = ViewProps &
     onValueChange?: (value: number) => void;
 
     /**
-     * Callback that is called when the user touches the slider,
-     * regardless if the value has changed. The current value is passed
-     * as an argument to the callback handler.
-     */
-    onSlidingStart?: (value: number) => void;
-
-    /**
      * Callback that is called when the user releases the slider,
      * regardless if the value has changed. The current value is passed
      * as an argument to the callback handler.
@@ -142,22 +124,6 @@ type Props = ViewProps &
      * Default value is false.
      */
     inverted?: boolean;
-
-    /**
-     * A string of one or more words to be announced by the screen reader.
-     * Otherwise, it will announce the value as a percentage.
-     * Requires passing a value to `accessibilityIncrements` to work correctly.
-     * Should be a plural word, as singular units will be handled.
-     */
-    accessibilityUnits?: string;
-
-    /**
-     * An array of values that represent the different increments displayed
-     * by the slider. All the values passed into this prop must be strings.
-     * Requires passing a value to `accessibilityUnits` to work correctly.
-     * The number of elements must be the same as `maximumValue`.
-     */
-    accessibilityIncrements?: Array<string>;
   }>;
 
 const SliderComponent = (
@@ -168,9 +134,7 @@ const SliderComponent = (
 
   const {
     onValueChange,
-    onSlidingStart,
     onSlidingComplete,
-    onAccessibilityAction,
     minimumTrackTintColor,
     maximumTrackTintColor,
     thumbTintColor,
@@ -183,44 +147,14 @@ const SliderComponent = (
     }
     : null;
 
-  const _disabled =
-    typeof props.disabled === 'boolean'
-      ? props.disabled
-      : props.accessibilityState?.disabled === true;
-
-  const _accessibilityState =
-    typeof props.disabled === 'boolean'
-      ? { ...props.accessibilityState, disabled: props.disabled }
-      : props.accessibilityState;
-
-  const onSlidingStartEvent = onSlidingStart
-    ? (event: Event) => {
-      onSlidingStart(event.nativeEvent.value);
-    }
-    : null;
   const onSlidingCompleteEvent = onSlidingComplete
     ? (event: Event) => {
       onSlidingComplete(event.nativeEvent.value);
     }
     : null;
-  const onAccessibilityActionEvent = onAccessibilityAction
-    ? (event: AccessibilityActionEvent) => {
-      onAccessibilityAction(event);
-    }
-    : null;
 
   const value =
     Number.isNaN(props.value) || !props.value ? undefined : props.value;
-
-  const lowerLimit =
-    !!localProps.lowerLimit || localProps.lowerLimit === 0
-      ? localProps.lowerLimit
-      : LIMIT_MIN_VALUE;
-
-  const upperLimit =
-    !!localProps.upperLimit || localProps.upperLimit === 0
-      ? localProps.upperLimit
-      : LIMIT_MAX_VALUE;
 
   const processedColors = {
     minimumTrackTintColor: processColor(minimumTrackTintColor),
@@ -233,9 +167,6 @@ const SliderComponent = (
       {...localProps}
       {...processedColors}
       value={value}
-      lowerLimit={lowerLimit}
-      upperLimit={upperLimit}
-      accessibilityState={_accessibilityState}
       thumbImage={
         Platform.OS === 'web'
           ? props.thumbImage
@@ -246,13 +177,11 @@ const SliderComponent = (
       ref={forwardedRef}
       style={style}
       onChange={onValueChangeEvent}
-      onRNSliderSlidingStart={onSlidingStartEvent}
       onRNSliderSlidingComplete={onSlidingCompleteEvent}
       onRNSliderValueChange={onValueChangeEvent}
-      disabled={_disabled}
+      disabled={!!props.disabled}
       onStartShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onRNSliderAccessibilityAction={onAccessibilityActionEvent}
     />
   );
 };
@@ -265,13 +194,12 @@ SliderWithRef.defaultProps = {
   maximumValue: 1,
   step: 0.01,
   inverted: false,
-  tapToSeek: false,
-  lowerLimit: LIMIT_MIN_VALUE,
-  upperLimit: LIMIT_MAX_VALUE,
 };
 
-let styles = StyleSheet.create(
-  Platform.OS === 'ios' || Platform.OS === 'harmony' ? { slider: { height: 40 } } : { slider: {} },
-);
+let styles = StyleSheet.create({
+  slider: {
+    height: 40
+  },
+});
 
 export default SliderWithRef;
