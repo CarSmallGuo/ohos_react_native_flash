@@ -20,26 +20,18 @@ export namespace RNSlider {
   export const NAME = "RNSlider" as const
 
   export interface DirectRawProps {
-    accessibilityUnits?: string;
-    accessibilityIncrements?: string[];
     disabled?: boolean;
     inverted?: boolean;
     vertical?: boolean;
-    tapToSeek?: boolean;
-    maximumTrackImage?: unknown;
     maximumTrackTintColor?: ColorValue;
     maximumValue?: number;
-    minimumTrackImage?: unknown;
     minimumTrackTintColor?: ColorValue;
     minimumValue?: number;
     step?: number;
     testID?: string;
     thumbImage?: unknown;
     thumbTintColor?: ColorValue;
-    trackImage?: unknown;
     value?: number;
-    lowerLimit?: number;
-    upperLimit?: number;
   }
   
   export interface Props extends ViewBaseProps {}
@@ -49,14 +41,6 @@ export namespace RNSlider {
   export interface RawProps extends ViewRawProps, DirectRawProps {}
   
   export class PropsSelector extends ViewPropsSelector<Props, RawProps> {
-    get accessibilityUnits() {
-      return this.rawProps.accessibilityUnits;
-    }
-    
-    get accessibilityIncrements() {
-      return this.rawProps.accessibilityIncrements;
-    }
-    
     get disabled() {
       return this.rawProps.disabled ?? false;
     }
@@ -68,21 +52,9 @@ export namespace RNSlider {
     get vertical() {
       return this.rawProps.vertical ?? false;
     }
-    
-    get tapToSeek() {
-      return this.rawProps.tapToSeek ?? false;
-    }
-    
-    get maximumTrackImage() {
-      return this.rawProps.maximumTrackImage;
-    }
-    
+
     get maximumValue() {
       return this.rawProps.maximumValue ?? 0;
-    }
-    
-    get minimumTrackImage() {
-      return this.rawProps.minimumTrackImage;
     }
     
     get minimumValue() {
@@ -101,23 +73,10 @@ export namespace RNSlider {
       return this.rawProps.thumbImage;
     }
     
-    get trackImage() {
-      return this.rawProps.trackImage;
-    }
-    
     get value() {
       return this.rawProps.value ?? 0;
     }
     
-    get lowerLimit() {
-      return this.rawProps.lowerLimit ?? 0;
-    }
-    
-    get upperLimit() {
-      return this.rawProps.upperLimit ?? 0;
-    }
-    
-  
     get maximumTrackTintColor() {
         if (this.rawProps.maximumTrackTintColor) {
           return Color.fromColorValue(this.rawProps.maximumTrackTintColor)
@@ -165,7 +124,6 @@ export namespace RNSlider {
   
   export interface EventPayloadByName {
     "change": {value: number, fromUser?: boolean}
-    "rNSliderSlidingStart": {value: number, fromUser?: boolean}
     "rNSliderSlidingComplete": {value: number, fromUser?: boolean}
     "rNSliderValueChange": {value: number, fromUser?: boolean}
   }
