@@ -21,7 +21,7 @@ import { RNSegmentedControl } from "./components/RNSegmentedControl"
 import { RNDatePickerAndroidModule } from "./turboModules/RNDatePickerAndroid";
 import { RNTimePickerAndroidModule } from "./turboModules/RNTimePickerAndroid";
 import { RNPushNotificationIOS } from "./turboModules/push_notification_ios/RNPushNotificationIOS"
-import { RNCSlider } from "./components/Slider"
+import { RNSlider } from "./components/RNSlider"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
@@ -33,7 +33,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
     result.set(RNProgressView.NAME, wrapBuilder(buildRNProgressView))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
-    result.set(RNCSlider.NAME, wrapBuilder(buildRNCSlider))
+    result.set(RNSlider.NAME, wrapBuilder(buildRNSlider))
     return result;
   }
 
@@ -53,7 +53,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNMaskedView.NAME] = (ctx) => new RNC.RNMaskedView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNProgressView.NAME] = (ctx) => new RNC.RNProgressView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
-    result[RNC.RNCSlider.NAME] = (ctx2) => new RNC.RNCSlider.DescriptorWrapper(ctx2.descriptor)
+    result[RNC.RNSlider.NAME] = (ctx2) => new RNC.RNSlider.DescriptorWrapper(ctx2.descriptor)
     return result;
   }
 }
@@ -67,8 +67,8 @@ function buildRNCheckBox(ctx: ComponentBuilderContext) {
 }
 
 @Builder
-function buildRNCSlider(ctx: ComponentBuilderContext) {
-  RNCSlider({
+function buildRNSlider(ctx: ComponentBuilderContext) {
+  RNSlider({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })

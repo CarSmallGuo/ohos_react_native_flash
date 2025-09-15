@@ -16,8 +16,8 @@ import {
 } from '@rnoh/react-native-openharmony/ts';
 
 
-export namespace RNCSlider {
-  export const NAME = "RNCSlider" as const
+export namespace RNSlider {
+  export const NAME = "RNSlider" as const
 
   export interface DirectRawProps {
     accessibilityUnits?: string;
@@ -122,7 +122,7 @@ export namespace RNCSlider {
         if (this.rawProps.maximumTrackTintColor) {
           return Color.fromColorValue(this.rawProps.maximumTrackTintColor)
         } else {
-          return undefined;
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
@@ -130,7 +130,7 @@ export namespace RNCSlider {
         if (this.rawProps.minimumTrackTintColor) {
           return Color.fromColorValue(this.rawProps.minimumTrackTintColor)
         } else {
-          return undefined;
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
@@ -138,7 +138,7 @@ export namespace RNCSlider {
         if (this.rawProps.thumbTintColor) {
           return Color.fromColorValue(this.rawProps.thumbTintColor)
         } else {
-          return undefined;
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
@@ -165,9 +165,9 @@ export namespace RNCSlider {
   
   export interface EventPayloadByName {
     "change": {value: number, fromUser?: boolean}
-    "rNCSliderSlidingStart": {value: number, fromUser?: boolean}
-    "rNCSliderSlidingComplete": {value: number, fromUser?: boolean}
-    "rNCSliderValueChange": {value: number, fromUser?: boolean}
+    "rNSliderSlidingStart": {value: number, fromUser?: boolean}
+    "rNSliderSlidingComplete": {value: number, fromUser?: boolean}
+    "rNSliderValueChange": {value: number, fromUser?: boolean}
   }
   
   export class EventEmitter {
