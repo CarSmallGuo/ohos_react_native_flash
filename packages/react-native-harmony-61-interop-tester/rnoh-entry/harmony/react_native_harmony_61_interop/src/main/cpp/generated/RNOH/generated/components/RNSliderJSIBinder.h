@@ -10,26 +10,18 @@ class RNSliderJSIBinder : public ViewComponentJSIBinder {
   protected:
     facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
-        object.setProperty(rt, "accessibilityUnits", true);
-        object.setProperty(rt, "accessibilityIncrements", true);
         object.setProperty(rt, "disabled", true);
         object.setProperty(rt, "inverted", true);
         object.setProperty(rt, "vertical", true);
-        object.setProperty(rt, "tapToSeek", true);
-        object.setProperty(rt, "maximumTrackImage", true);
         object.setProperty(rt, "maximumTrackTintColor", true);
         object.setProperty(rt, "maximumValue", true);
-        object.setProperty(rt, "minimumTrackImage", true);
         object.setProperty(rt, "minimumTrackTintColor", true);
         object.setProperty(rt, "minimumValue", true);
         object.setProperty(rt, "step", true);
         object.setProperty(rt, "testID", true);
         object.setProperty(rt, "thumbImage", true);
         object.setProperty(rt, "thumbTintColor", true);
-        object.setProperty(rt, "trackImage", true);
         object.setProperty(rt, "value", true);
-        object.setProperty(rt, "lowerLimit", true);
-        object.setProperty(rt, "upperLimit", true);
         return object;
     }
 
@@ -47,7 +39,6 @@ class RNSliderJSIBinder : public ViewComponentJSIBinder {
 
     facebook::jsi::Object createDirectEventTypes(facebook::jsi::Runtime &rt) override {
         facebook::jsi::Object events(rt);
-        events.setProperty(rt, "topRNSliderSlidingStart", createDirectEvent(rt, "onRNSliderSlidingStart"));
         events.setProperty(rt, "topRNSliderSlidingComplete", createDirectEvent(rt, "onRNSliderSlidingComplete"));
         return events;
     }
