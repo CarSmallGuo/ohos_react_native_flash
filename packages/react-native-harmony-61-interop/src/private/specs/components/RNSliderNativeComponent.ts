@@ -35,9 +35,9 @@ export interface NativeProps extends ViewProps {
   minimumTrackTintColor?: ProcessedColorValue;
   minimumValue?: Float;
   onChange?: BubblingEventHandler<Event>;
-  onRNCSliderSlidingStart?: DirectEventHandler<Event>;
-  onRNCSliderSlidingComplete?: DirectEventHandler<Event>;
-  onRNCSliderValueChange?: BubblingEventHandler<Event>;
+  onRNSliderSlidingStart?: DirectEventHandler<Event>;
+  onRNSliderSlidingComplete?: DirectEventHandler<Event>;
+  onRNSliderValueChange?: BubblingEventHandler<Event>;
   step?: Float;
   testID?: string;
   thumbImage?: ImageSource;
@@ -49,5 +49,5 @@ export interface NativeProps extends ViewProps {
 }
 
 export default codegenNativeComponent<NativeProps>(
-  'RNCSlider',
+  'RNSlider',
 ) as HostComponent<NativeProps>;
