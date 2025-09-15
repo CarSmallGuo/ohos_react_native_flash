@@ -22,30 +22,21 @@ type Event = Readonly<{
 }>;
 
 export interface NativeProps extends ViewProps {
-  accessibilityUnits?: string;
-  accessibilityIncrements?: ReadonlyArray<string>;
   disabled?: WithDefault<boolean, false>;
   inverted?: WithDefault<boolean, false>;
   vertical?: WithDefault<boolean, false>;
-  tapToSeek?: WithDefault<boolean, false>;
-  maximumTrackImage?: ImageSource;
   maximumTrackTintColor?: ProcessedColorValue;
   maximumValue?: Float;
-  minimumTrackImage?: ImageSource;
   minimumTrackTintColor?: ProcessedColorValue;
   minimumValue?: Float;
   onChange?: BubblingEventHandler<Event>;
-  onRNSliderSlidingStart?: DirectEventHandler<Event>;
   onRNSliderSlidingComplete?: DirectEventHandler<Event>;
   onRNSliderValueChange?: BubblingEventHandler<Event>;
   step?: Float;
   testID?: string;
   thumbImage?: ImageSource;
   thumbTintColor?: ProcessedColorValue;
-  trackImage?: ImageSource;
   value?: Float;
-  lowerLimit?: Float;
-  upperLimit?: Float;
 }
 
 export default codegenNativeComponent<NativeProps>(
