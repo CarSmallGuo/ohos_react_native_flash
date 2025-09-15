@@ -72,6 +72,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     napi_value jsResourceManager,
     bool shouldEnableDebugger,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
+    std::unordered_map<std::string, std::string> legacyImageMap,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
     std::shared_ptr<InspectorHostTarget> inspectorHostTarget) {
   RNOHMarker::logMarker(
@@ -278,7 +279,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver =
-      std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance);
+      std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance, std::move(legacyImageMap));
   componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_STOP, id);
   return rnInstance;

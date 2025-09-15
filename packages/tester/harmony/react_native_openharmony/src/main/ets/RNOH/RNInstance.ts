@@ -440,6 +440,13 @@ export type RNInstanceOptions = {
    */
   fontResourceByFontFamily?: Record<string, Resource | string>;
   /**
+   * Specifies native-side images used by RN application.
+   * @example {
+   *    "legacy_image": "resource://app/media/legacy_image.png",
+   * }
+   */
+  legacyImages?: Record<string, string>;
+  /**
    * @default: JSVM_INIT_OPTIONS_PRESET.DEFAULT
    * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
    */
@@ -537,6 +544,7 @@ export class RNInstanceImpl implements RNInstance {
     private assetsDest: string,
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
+    private legacyImageMap: Record<string, string>,
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
@@ -675,6 +683,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.legacyImageMap,
     );
     stopTracing();
   }
@@ -1191,6 +1200,13 @@ export class RNInstanceImpl implements RNInstance {
     })();
     this.fontPathByFontFamily[fontFamily] = fontPath;
     this.napiBridge.registerFont(this.id, fontFamily, fontPath);
+  }
+
+  public registerLegacyImage(
+    name: string,
+    uri: string,
+  ): void {
+    this.legacyImageMap[name] = uri;
   }
 
   public postTouchEventMessageToCpp(

@@ -94,6 +94,13 @@ export class RNInstanceRegistry {
         font.registerFont({ familyName: fontFamily, familySrc: fontResource })
       }
     }
+    const legacyImageMap: Record<string, string> = {}
+    for (const legacyImage of Object.entries(options.legacyImages ?? {})) {
+      const imageName = legacyImage[0]
+      const imageResource = legacyImage[1]
+      legacyImageMap[imageName] = imageResource;
+    }
+
     const rnInstance = new RNInstanceImpl(
       this.envId,
       this.isDebugModeEnabled,
@@ -112,6 +119,7 @@ export class RNInstanceRegistry {
       options.assetsDest ?? DEFAULT_ASSETS_DEST,
       this.resourceManager,
       fontPathByFontFamily,
+      legacyImageMap,
       options?.httpClient ?? this.defaultHttpClient,
       options.backPressHandler,
       options.jsvmInitOptions,

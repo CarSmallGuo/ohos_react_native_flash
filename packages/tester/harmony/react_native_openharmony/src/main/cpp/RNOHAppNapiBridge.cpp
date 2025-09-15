@@ -274,7 +274,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     ArkJS arkJS(env);
     DLOG(INFO) << "onCreateRNInstance";
     RNOHMarker::setAppStartTime(facebook::react::JSExecutor::performanceNow());
-    auto args = arkJS.getCallbackArgs(info, 12);
+    auto args = arkJS.getCallbackArgs(info, 13);
     size_t rnInstanceId = arkJS.getDouble(args[0]);
     auto mainArkTSTurboModuleProviderRef = arkJS.createNapiRef(args[1]);
     auto mutationsListenerRef = arkJS.createNapiRef(args[2]);
@@ -340,6 +340,16 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
             std::make_shared<facebook::react::EmptyReactNativeConfig>(),
             arkJS.getDynamic(args[11]));
 #endif
+
+auto legacyImageEntries = arkJS.getObjectProperties(args[12]);
+    std::unordered_map<std::string, std::string> legacyImageMap;
+    for (auto& [name, path] :
+      legacyImageEntries) {
+        legacyImageMap.emplace(
+          arkJS.getString(name),
+          arkJS.getString(path));
+    }
+
     auto rnInstance = createRNInstance(
         rnInstanceId,
         env,
@@ -399,6 +409,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         jsResourceManager,
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),
+        std::move(legacyImageMap),
         std::move(jsEngineProvider),
         inspectorHostTarget);
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);

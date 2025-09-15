@@ -9,6 +9,7 @@
 
 #include <ReactCommon/RuntimeExecutor.h>
 #include <react/renderer/imagemanager/primitives.h>
+#include <unordered_map>
 #include "RNInstance.h"
 #include "RNOH/ArkTSMessageHub.h"
 #include "RNOH/Assert.h"
@@ -17,7 +18,6 @@
 #include "RNOHCorePackage/TurboModules/ImageLoaderTurboModule.h"
 
 constexpr char IMAGE_SOURCE_PENDING[] = "IMAGE_SOURCE_PENDING";
-constexpr char LEGACY_IMAGE_MAP_URL[] = "legacy_image_map.json";
 
 namespace rnoh {
 
@@ -27,10 +27,11 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
-      RNInstance::Weak rnInstance)
-      : ArkTSMessageHub::Observer(subject), m_rnInstance(rnInstance) {
-    resolveLegacyImageMap();
-  }
+      RNInstance::Weak rnInstance,
+      std::unordered_map<std::string, std::string> legacyImageMap)
+      : ArkTSMessageHub::Observer(subject),
+        m_rnInstance(rnInstance),
+        legacyImageMap(legacyImageMap){}
 
   class ImageSourceUpdateListener {
    public:
@@ -163,7 +164,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   void removeListener(ImageSourceUpdateListener* listener) {
     removeListenerForURI(listener->observedUri, listener);
   }
-    
+
   std::optional<std::string> getLegacyImageURI(const std::string& name) {
     if (legacyImageMap.contains(name)) {
       return {legacyImageMap[name]};
@@ -226,36 +227,8 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     return {};
   }
 
-  void resolveLegacyImageMap() {
-    auto rnInstance = m_rnInstance.lock();
-    RNOH_ASSERT(rnInstance != nullptr);
-    auto* resourceManager = rnInstance->getNativeResourceManager();
-
-    auto imageMapFile =
-        std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
-            OH_ResourceManager_OpenRawFile(
-                resourceManager, LEGACY_IMAGE_MAP_URL),
-            OH_ResourceManager_CloseRawFile);
-    if (!imageMapFile) {
-        LOG(ERROR) << "Failed to read legacy_image_map file: " << LEGACY_IMAGE_MAP_URL;
-    }
-
-    auto length = OH_ResourceManager_GetRawFileSize(imageMapFile.get());
-    std::vector<uint8_t> buffer(length);
-    if (OH_ResourceManager_ReadRawFile(
-            imageMapFile.get(), buffer.data(), length) != length) {
-      LOG(ERROR) << "Failed to read legacy_image_map file: " << LEGACY_IMAGE_MAP_URL;
-    }
-
-    std::string jsonString(buffer.begin(), buffer.end());
-    try {
-      folly::dynamic json = folly::parseJson(jsonString);
-      for (const auto& [k, v] : json.items()) {
-        legacyImageMap[k.asString()] = v.asString();
-      }
-    } catch (const folly::json::parse_error& /* e */) {
-      LOG(ERROR) << "Failed to parse legacy_image_map file: " << LEGACY_IMAGE_MAP_URL;
-    }
+  void registerLegacyImage(const std::string& name, const std::string& imageFilePath) {
+    legacyImageMap[name] = imageFilePath;
   }
 };
 

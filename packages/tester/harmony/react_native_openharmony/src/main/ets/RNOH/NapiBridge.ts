@@ -153,6 +153,7 @@ export class NapiBridge {
     resourceManager: ohosResourceManager.ResourceManager,
     fontPathByFontFamily: Record<string, string>,
     jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
+    legacyImageMap: Record<string, string>,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
       acc[cppFeatureFlag] = true
@@ -171,6 +172,7 @@ export class NapiBridge {
       envId,
       fontPathByFontFamily,
       jsvmInitOptions,
+      legacyImageMap,
     );
     return this.unwrapResult(result)
   }
