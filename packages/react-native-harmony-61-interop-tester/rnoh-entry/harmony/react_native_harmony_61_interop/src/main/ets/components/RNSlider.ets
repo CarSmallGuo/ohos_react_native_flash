@@ -26,10 +26,10 @@ import {
   RNComponentContext,
   RNViewBase,
 } from '@rnoh/react-native-openharmony'
-import { RNCSlider as GENERATED } from "../generated/components/RNCSlider"
+import { RNSlider as GENERATED } from "../generated/components/RNSlider"
 
 @Component
-export struct RNCSlider {
+export struct RNSlider {
   public static NAME: string = GENERATED.NAME
   // ----------------------------------------
   public ctx!: RNComponentContext
@@ -73,13 +73,13 @@ export struct RNCSlider {
     }
     this.SliderValue = value
     if (mode === 0) {
-      this.eventEmitter!.emit("rNCSliderSlidingStart", { value });
+      this.eventEmitter!.emit("rNSliderSlidingStart", { value });
     } else if (mode === 1) {
-      this.eventEmitter!.emit("rNCSliderValueChange", { value });
+      this.eventEmitter!.emit("rNSliderValueChange", { value });
     } else if (mode === 2) {
-      this.eventEmitter!.emit("rNCSliderSlidingComplete", { value });
+      this.eventEmitter!.emit("rNSliderSlidingComplete", { value });
     } else if (mode === 3) {
-      this.eventEmitter!.emit("rNCSliderValueChange", { value });
+      this.eventEmitter!.emit("rNSliderValueChange", { value });
     }
   }
 

@@ -6,7 +6,7 @@
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
 
 namespace rnoh {
-class RNCSliderJSIBinder : public ViewComponentJSIBinder {
+class RNSliderJSIBinder : public ViewComponentJSIBinder {
   protected:
     facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
@@ -41,14 +41,14 @@ class RNCSliderJSIBinder : public ViewComponentJSIBinder {
     facebook::jsi::Object createBubblingEventTypes(facebook::jsi::Runtime &rt) override {
         facebook::jsi::Object events(rt);
         events.setProperty(rt, "topChange", createBubblingCapturedEvent(rt, "onChange"));
-        events.setProperty(rt, "topRNCSliderValueChange", createBubblingCapturedEvent(rt, "onRNCSliderValueChange"));
+        events.setProperty(rt, "topRNSliderValueChange", createBubblingCapturedEvent(rt, "onRNSliderValueChange"));
         return events;
     }
 
     facebook::jsi::Object createDirectEventTypes(facebook::jsi::Runtime &rt) override {
         facebook::jsi::Object events(rt);
-        events.setProperty(rt, "topRNCSliderSlidingStart", createDirectEvent(rt, "onRNCSliderSlidingStart"));
-        events.setProperty(rt, "topRNCSliderSlidingComplete", createDirectEvent(rt, "onRNCSliderSlidingComplete"));
+        events.setProperty(rt, "topRNSliderSlidingStart", createDirectEvent(rt, "onRNSliderSlidingStart"));
+        events.setProperty(rt, "topRNSliderSlidingComplete", createDirectEvent(rt, "onRNSliderSlidingComplete"));
         return events;
     }
 };
