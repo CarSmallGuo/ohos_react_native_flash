@@ -141,7 +141,7 @@ export class StandardRNOHLogger implements RNOHLogger {
     hilog[severity](
       this.getDomain(),
       this.getTag(),
-      `${this.threadPrefix} ${this.formattedPath} %{public}s`,
+      `${this.threadPrefix} ${this.formattedPath} %{public}s test for cangjie`,
       concatenatedArgs,
     );
   }

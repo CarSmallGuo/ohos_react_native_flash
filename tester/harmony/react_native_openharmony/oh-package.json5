@@ -10,7 +10,10 @@
   },
   type: 'module',
   version: '0.72.90',
-  dependencies: {},
+  dependencies: {
+    "libark_interop_loader.so": "file:./src/main/cangjie/loader",
+    "cjhyapiregister": "file:./har/CJHyAPIRegister-v1.0.1.har"
+  },
   main: 'index.ets',
   repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/master'
 }

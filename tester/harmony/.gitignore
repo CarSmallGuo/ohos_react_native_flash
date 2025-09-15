@@ -21,3 +21,8 @@ rnoh_modules
 hvigorw
 hvigorw.bat
 hvigor/hvigor-wrapper.js
+
+**/cj_res
+**/*.cj.macrocall
+**/ability_mainability_entry.cj
+**/module_**_entry.cj

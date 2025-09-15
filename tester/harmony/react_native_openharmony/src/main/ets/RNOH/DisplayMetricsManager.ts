@@ -77,13 +77,13 @@ export class DisplayMetricsManager {
     this.displayMetrics.windowPhysicalPixels.top = (windowSize as window.Rect).top || 0;
     this.displayMetrics.windowPhysicalPixels.left = (windowSize as window.Rect).left || 0;
     try {
-      if (this.mainWindow.getWindowDecorVisible()) {
-        this.displayMetrics.windowPhysicalPixels.decorHeight =
-          this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
-        this.logger.debug(`Window decor height: ${this.displayMetrics.windowPhysicalPixels.decorHeight}`);
-      } else {
-        this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
-      }
+      // if (this.mainWindow.getWindowDecorVisible()) {
+      //   this.displayMetrics.windowPhysicalPixels.decorHeight =
+      //     this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
+      //   this.logger.debug(`Window decor height: ${this.displayMetrics.windowPhysicalPixels.decorHeight}`);
+      // } else {
+      //   this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
+      // }
     } catch (err) {
       this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
       this.logger.error(`Failed to get window decor height: ${JSON.stringify(err)}`);

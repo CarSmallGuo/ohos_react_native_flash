@@ -490,6 +490,8 @@ else()
 endif()
 add_library(rnoh SHARED "${RNOH_SOURCE}")
 
+target_link_libraries(rnoh PUBLIC "${RNOH_CPP_DIR}/../../../libs/arm64-v8a/libcangjie_bridge.so")
+
 target_include_directories(rnoh PUBLIC
     "${RNOH_CPP_DIR}"
     "${REACT_COMMON_DIR}"

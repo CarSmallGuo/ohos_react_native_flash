@@ -5,5 +5,17 @@
       "name": "default",
       "runtimeOS": "HarmonyOS",
     }
-  ]
+  ],
+  "buildOption": {
+    "cangjieOptions": {
+      "path": "./src/main/cangjie/cjpm.toml"
+    },
+    "arkOptions": {
+      "byteCodeHar": false
+    },
+    "externalNativeOptions": {
+      "path": "./src/main/cangjie/cangjie_bridge/CMakeLists.txt"
+      //"path": "./src/main/cpp/CMakeLists.txt"
+    }
+  }
 }
