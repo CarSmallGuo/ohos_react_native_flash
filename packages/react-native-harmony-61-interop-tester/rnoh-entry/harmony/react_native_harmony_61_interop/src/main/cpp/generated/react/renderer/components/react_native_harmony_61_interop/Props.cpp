@@ -29,9 +29,9 @@ RNCheckBoxProps::RNCheckBoxProps(
     boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Square})),
     lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
       {}
-RNCSliderProps::RNCSliderProps(
+RNSliderProps::RNSliderProps(
     const PropsParserContext &context,
-    const RNCSliderProps &sourceProps,
+    const RNSliderProps &sourceProps,
     const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
 
     accessibilityUnits(convertRawProp(context, rawProps, "accessibilityUnits", sourceProps.accessibilityUnits, {})),

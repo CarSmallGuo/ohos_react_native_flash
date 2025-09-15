@@ -26,12 +26,12 @@ public:
 #endif
 };
 
-class RNCSliderState {
+class RNSliderState {
 public:
-  RNCSliderState() = default;
+  RNSliderState() = default;
 
 #ifdef ANDROID
-  RNCSliderState(RNCSliderState const &previousState, folly::dynamic data){};
+  RNSliderState(RNSliderState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

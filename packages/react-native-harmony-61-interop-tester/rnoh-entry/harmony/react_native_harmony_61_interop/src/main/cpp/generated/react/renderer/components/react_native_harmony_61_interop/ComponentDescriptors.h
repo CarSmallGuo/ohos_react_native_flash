@@ -17,7 +17,7 @@
 namespace facebook::react {
 
 using RNCheckBoxComponentDescriptor = ConcreteComponentDescriptor<RNCheckBoxShadowNode>;
-using RNCSliderComponentDescriptor = ConcreteComponentDescriptor<RNCSliderShadowNode>;
+using RNSliderComponentDescriptor = ConcreteComponentDescriptor<RNSliderShadowNode>;
 
 void react_native_harmony_61_interop_registerComponentDescriptorsFromCodegen(
   std::shared_ptr<const ComponentDescriptorProviderRegistry> registry);

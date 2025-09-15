@@ -23,7 +23,7 @@ class RNCheckBoxEventEmitter : public ViewEventEmitter {
     };
   void onValueChange(OnValueChange value) const;
 };
-class RNCSliderEventEmitter : public ViewEventEmitter {
+class RNSliderEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
@@ -32,26 +32,26 @@ class RNCSliderEventEmitter : public ViewEventEmitter {
     bool fromUser;
     };
 
-  struct OnRNCSliderSlidingStart {
+  struct OnRNSliderSlidingStart {
       Float value;
     bool fromUser;
     };
 
-  struct OnRNCSliderSlidingComplete {
+  struct OnRNSliderSlidingComplete {
       Float value;
     bool fromUser;
     };
 
-  struct OnRNCSliderValueChange {
+  struct OnRNSliderValueChange {
       Float value;
     bool fromUser;
     };
   void onChange(OnChange value) const;
 
-  void onRNCSliderSlidingStart(OnRNCSliderSlidingStart value) const;
+  void onRNSliderSlidingStart(OnRNSliderSlidingStart value) const;
 
-  void onRNCSliderSlidingComplete(OnRNCSliderSlidingComplete value) const;
+  void onRNSliderSlidingComplete(OnRNSliderSlidingComplete value) const;
 
-  void onRNCSliderValueChange(OnRNCSliderValueChange value) const;
+  void onRNSliderValueChange(OnRNSliderValueChange value) const;
 };
 } // namespace facebook::react

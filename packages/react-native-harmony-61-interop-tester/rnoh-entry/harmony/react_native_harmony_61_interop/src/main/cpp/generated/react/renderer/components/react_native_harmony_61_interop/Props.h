@@ -50,10 +50,10 @@ class RNCheckBoxProps final : public ViewProps {
   int lineWidth{-1};
 };
 
-class RNCSliderProps final : public ViewProps {
+class RNSliderProps final : public ViewProps {
  public:
-  RNCSliderProps() = default;
-  RNCSliderProps(const PropsParserContext& context, const RNCSliderProps &sourceProps, const RawProps &rawProps);
+  RNSliderProps() = default;
+  RNSliderProps(const PropsParserContext& context, const RNSliderProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 

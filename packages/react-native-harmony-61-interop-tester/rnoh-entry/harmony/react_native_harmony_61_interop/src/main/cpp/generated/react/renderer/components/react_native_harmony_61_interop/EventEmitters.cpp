@@ -23,7 +23,7 @@ $payload.setProperty(runtime, "value", $event.value);
 }
 
 
-void RNCSliderEventEmitter::onChange(OnChange $event) const {
+void RNSliderEventEmitter::onChange(OnChange $event) const {
   dispatchEvent("change", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);
     $payload.setProperty(runtime, "value", $event.value);
@@ -33,8 +33,8 @@ $payload.setProperty(runtime, "fromUser", $event.fromUser);
 }
 
 
-void RNCSliderEventEmitter::onRNCSliderSlidingStart(OnRNCSliderSlidingStart $event) const {
-  dispatchEvent("rNCSliderSlidingStart", [$event=std::move($event)](jsi::Runtime &runtime) {
+void RNSliderEventEmitter::onRNSliderSlidingStart(OnRNSliderSlidingStart $event) const {
+  dispatchEvent("rNSliderSlidingStart", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);
     $payload.setProperty(runtime, "value", $event.value);
 $payload.setProperty(runtime, "fromUser", $event.fromUser);
@@ -43,8 +43,8 @@ $payload.setProperty(runtime, "fromUser", $event.fromUser);
 }
 
 
-void RNCSliderEventEmitter::onRNCSliderSlidingComplete(OnRNCSliderSlidingComplete $event) const {
-  dispatchEvent("rNCSliderSlidingComplete", [$event=std::move($event)](jsi::Runtime &runtime) {
+void RNSliderEventEmitter::onRNSliderSlidingComplete(OnRNSliderSlidingComplete $event) const {
+  dispatchEvent("rNSliderSlidingComplete", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);
     $payload.setProperty(runtime, "value", $event.value);
 $payload.setProperty(runtime, "fromUser", $event.fromUser);
@@ -53,8 +53,8 @@ $payload.setProperty(runtime, "fromUser", $event.fromUser);
 }
 
 
-void RNCSliderEventEmitter::onRNCSliderValueChange(OnRNCSliderValueChange $event) const {
-  dispatchEvent("rNCSliderValueChange", [$event=std::move($event)](jsi::Runtime &runtime) {
+void RNSliderEventEmitter::onRNSliderValueChange(OnRNSliderValueChange $event) const {
+  dispatchEvent("rNSliderValueChange", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);
     $payload.setProperty(runtime, "value", $event.value);
 $payload.setProperty(runtime, "fromUser", $event.fromUser);

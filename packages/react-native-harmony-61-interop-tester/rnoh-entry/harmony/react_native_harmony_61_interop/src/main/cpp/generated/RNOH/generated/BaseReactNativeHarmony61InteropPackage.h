@@ -8,7 +8,7 @@
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
-#include "RNOH/generated/components/RNCSliderJSIBinder.h"
+#include "RNOH/generated/components/RNSliderJSIBinder.h"
 
 namespace rnoh {
 
@@ -31,15 +31,15 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
 
         std::vector<std::string> supportedComponentNames = {
             "RNCheckBox",
-            "RNCSlider",
+            "RNSlider",
         };
 
         std::vector<std::string> supportedEventNames = {
             "valueChange",
             "change",
-            "rNCSliderSlidingStart",
-            "rNCSliderSlidingComplete",
-            "rNCSliderValueChange",
+            "rNSliderSlidingStart",
+            "rNSliderSlidingComplete",
+            "rNSliderValueChange",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -61,14 +61,14 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
-            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCSliderComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNSliderComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
             {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
-            {"RNCSlider", std::make_shared<RNCSliderJSIBinder>()},
+            {"RNSlider", std::make_shared<RNSliderJSIBinder>()},
         };
     };
 

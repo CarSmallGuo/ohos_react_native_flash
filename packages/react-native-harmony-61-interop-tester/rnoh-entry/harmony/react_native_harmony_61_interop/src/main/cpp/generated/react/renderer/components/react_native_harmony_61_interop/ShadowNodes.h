@@ -29,15 +29,15 @@ using RNCheckBoxShadowNode = ConcreteViewShadowNode<
     RNCheckBoxEventEmitter,
     RNCheckBoxState>;
 
-JSI_EXPORT extern const char RNCSliderComponentName[];
+JSI_EXPORT extern const char RNSliderComponentName[];
 
 /*
- * `ShadowNode` for <RNCSlider> component.
+ * `ShadowNode` for <RNSlider> component.
  */
-using RNCSliderShadowNode = ConcreteViewShadowNode<
-    RNCSliderComponentName,
-    RNCSliderProps,
-    RNCSliderEventEmitter,
-    RNCSliderState>;
+using RNSliderShadowNode = ConcreteViewShadowNode<
+    RNSliderComponentName,
+    RNSliderProps,
+    RNSliderEventEmitter,
+    RNSliderState>;
 
 } // namespace facebook::react
