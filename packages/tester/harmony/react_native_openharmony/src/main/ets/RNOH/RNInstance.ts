@@ -1202,13 +1202,6 @@ export class RNInstanceImpl implements RNInstance {
     this.napiBridge.registerFont(this.id, fontFamily, fontPath);
   }
 
-  public registerLegacyImage(
-    name: string,
-    uri: string,
-  ): void {
-    this.legacyImageMap[name] = uri;
-  }
-
   public postTouchEventMessageToCpp(
     rootTouchTargetTag: number,
     touchEvent: TouchEvent,

@@ -278,8 +278,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(inspectorHostTarget));
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
-  auto imageSourceResolver =
-      std::make_shared<ImageSourceResolver>(arkTSMessageHub, rnInstance, std::move(legacyImageMap));
+  auto imageSourceResolver = std::make_shared<ImageSourceResolver>(
+      arkTSMessageHub, rnInstance, std::move(legacyImageMap));
   componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_STOP, id);
   return rnInstance;

@@ -341,13 +341,10 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
             arkJS.getDynamic(args[11]));
 #endif
 
-auto legacyImageEntries = arkJS.getObjectProperties(args[12]);
+    auto legacyImageEntries = arkJS.getObjectProperties(args[12]);
     std::unordered_map<std::string, std::string> legacyImageMap;
-    for (auto& [name, path] :
-      legacyImageEntries) {
-        legacyImageMap.emplace(
-          arkJS.getString(name),
-          arkJS.getString(path));
+    for (auto& [name, path] : legacyImageEntries) {
+      legacyImageMap.emplace(arkJS.getString(name), arkJS.getString(path));
     }
 
     auto rnInstance = createRNInstance(

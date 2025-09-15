@@ -51,7 +51,8 @@ void ImageComponentInstance::setSources(
       *this, m_layoutMetrics, sources);
 
   auto imageSource = newSource.uri;
-  if (auto legacyURI = m_deps->imageSourceResolver->getLegacyImageURI(imageSource)) {
+  if (auto legacyURI =
+          m_deps->imageSourceResolver->getLegacyImageURI(imageSource)) {
     imageSource = *legacyURI;
   } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();

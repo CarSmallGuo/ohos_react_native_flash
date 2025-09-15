@@ -31,7 +31,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       std::unordered_map<std::string, std::string> legacyImageMap)
       : ArkTSMessageHub::Observer(subject),
         m_rnInstance(rnInstance),
-        legacyImageMap(legacyImageMap){}
+        legacyImageMap(legacyImageMap) {}
 
   class ImageSourceUpdateListener {
    public:
@@ -225,10 +225,6 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       }
     }
     return {};
-  }
-
-  void registerLegacyImage(const std::string& name, const std::string& imageFilePath) {
-    legacyImageMap[name] = imageFilePath;
   }
 };
 
