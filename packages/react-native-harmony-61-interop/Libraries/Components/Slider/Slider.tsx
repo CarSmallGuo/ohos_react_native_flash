@@ -18,7 +18,7 @@ import {
   StyleProp,
   processColor,
 } from 'react-native';
-import RCTSliderNativeComponent from '../../../src/private/specs/components/RNCSliderNativeComponent';
+import RCTSliderNativeComponent from '../../../src/private/specs/components/RNSliderNativeComponent';
 //@ts-ignore
 import type { ImageSource } from 'react-native/Libraries/Image/ImageSource';
 
@@ -246,13 +246,13 @@ const SliderComponent = (
       ref={forwardedRef}
       style={style}
       onChange={onValueChangeEvent}
-      onRNCSliderSlidingStart={onSlidingStartEvent}
-      onRNCSliderSlidingComplete={onSlidingCompleteEvent}
-      onRNCSliderValueChange={onValueChangeEvent}
+      onRNSliderSlidingStart={onSlidingStartEvent}
+      onRNSliderSlidingComplete={onSlidingCompleteEvent}
+      onRNSliderValueChange={onValueChangeEvent}
       disabled={_disabled}
       onStartShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onRNCSliderAccessibilityAction={onAccessibilityActionEvent}
+      onRNSliderAccessibilityAction={onAccessibilityActionEvent}
     />
   );
 };
