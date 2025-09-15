@@ -7,14 +7,11 @@
 
 #include "ImageComponentInstance.h"
 #include <RNOH/RNInstanceInternal.h>
-#include <folly/json.h>
-#include <rawfile/raw_file_manager.h>
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
-#include "RNOH/RNOHError.h"
 
 namespace rnoh {
 
@@ -22,7 +19,6 @@ using namespace std::literals;
 constexpr std::string_view ASSET_PREFIX = "asset://"sv;
 constexpr std::string_view RAWFILE_PREFIX = "resource://RAWFILE/assets/";
 constexpr std::string_view FILE_PREFIX = "file://";
-constexpr std::string_view LEGACY_IMAGE_MAP = "legacy_image_map.json";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
