@@ -375,9 +375,12 @@ export class RNInstancesCoordinator {
   }
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
-    this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale)
+    this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
     this.rnInstanceRegistry?.forEach((rnInstance) => {
-      rnInstance.onConfigurationUpdate(systemConfiguration)
+      rnInstance.onConfigurationUpdate(systemConfiguration);
+      if (systemConfiguration.fontWeightScale !== undefined) {
+        rnInstance.emitDeviceEvent('boldTextChanged', systemConfiguration.fontWeightScale > 1);
+      }
     })
   }
 
