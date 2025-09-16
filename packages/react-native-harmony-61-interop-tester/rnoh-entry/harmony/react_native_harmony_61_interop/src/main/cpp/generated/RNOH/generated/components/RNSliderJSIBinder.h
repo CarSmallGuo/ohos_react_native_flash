@@ -32,7 +32,7 @@ class RNSliderJSIBinder : public ViewComponentJSIBinder {
 
     facebook::jsi::Object createBubblingEventTypes(facebook::jsi::Runtime &rt) override {
         facebook::jsi::Object events(rt);
-        events.setProperty(rt, "topChange", createBubblingCapturedEvent(rt, "onChange"));
+        events.setProperty(rt, "topRNSliderChange", createBubblingCapturedEvent(rt, "onRNSliderChange"));
         events.setProperty(rt, "topRNSliderValueChange", createBubblingCapturedEvent(rt, "onRNSliderValueChange"));
         return events;
     }
