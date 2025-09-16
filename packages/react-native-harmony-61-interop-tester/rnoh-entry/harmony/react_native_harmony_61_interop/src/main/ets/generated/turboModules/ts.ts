@@ -3,4 +3,3 @@
  */
 
 export * from "./RNCClipboardTurboModule"
-export * from "./RNCClipboard"

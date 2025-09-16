@@ -1,8 +1,8 @@
 import {EmitterSubscription, Platform} from 'react-native';
-import NativeClipboard, {
-  addListener,
-  removeAllListeners,
-} from '../../../src/private/specs/components/NativeClipboardModule';
+import RNCClipboardTurboModule, {
+  // addListener,
+  // removeAllListeners,
+} from '../../../src/private/specs/NativeCodegenLibClipboard';
 
 /**
  * `Clipboard` gives you an interface for setting and getting content from Clipboard on both iOS and Android
@@ -17,7 +17,7 @@ export const Clipboard = {
    * ```
    */
   getString(): Promise<string> {
-    return NativeClipboard.getString();
+    return RNCClipboardTurboModule.getString();
   },
   /**
    * (iOS Only)
@@ -29,7 +29,7 @@ export const Clipboard = {
    * ```
    */
   getStrings(): Promise<string[]> {
-    return NativeClipboard.getStrings();
+    return RNCClipboardTurboModule.getStrings();
   },
   /**
    * Get clipboard image as PNG in base64, this method returns a `Promise`, so you can use following code to get clipboard content
@@ -40,7 +40,7 @@ export const Clipboard = {
    * ```
    */
   getImagePNG(): Promise<string> {
-    return NativeClipboard.getImagePNG();
+    return RNCClipboardTurboModule.getImagePNG();
   },
   /**
    * Get clipboard image as JPG in base64, this method returns a `Promise`, so you can use following code to get clipboard content
@@ -51,7 +51,7 @@ export const Clipboard = {
    * ```
    */
   getImageJPG(): Promise<string> {
-    return NativeClipboard.getImageJPG();
+    return RNCClipboardTurboModule.getImageJPG();
   },
   /**
    * (iOS Only)
@@ -66,7 +66,7 @@ export const Clipboard = {
   setImage(content: string) {
     // @ts-ignore
     if (Platform.OS == 'ios' || Platform.OS == 'harmony') {
-      NativeClipboard.setImage(content);
+      RNCClipboardTurboModule.setImage(content);
     }
     return;
   },
@@ -80,7 +80,7 @@ export const Clipboard = {
    * ```
    */
   getImage(): Promise<string> {
-    return NativeClipboard.getImage();
+    return RNCClipboardTurboModule.getImage();
   },
   /**
    * Set content of string type. You can use following code to set clipboard content
@@ -92,7 +92,7 @@ export const Clipboard = {
    * @param the content to be stored in the clipboard.
    */
   setString(content: string) {
-    NativeClipboard.setString(content);
+    RNCClipboardTurboModule.setString(content);
   },
   /**
    * Set content of string array type. You can use following code to set clipboard content
@@ -104,7 +104,7 @@ export const Clipboard = {
    * @param the content to be stored in the clipboard.
    */
   setStrings(content: string[]) {
-    NativeClipboard.setStrings(content);
+    RNCClipboardTurboModule.setStrings(content);
   },
   /**
    * Returns whether the clipboard has content or is empty.
@@ -128,7 +128,7 @@ export const Clipboard = {
    * ```
    */
   hasImage() {
-    return NativeClipboard.hasImage();
+    return RNCClipboardTurboModule.hasImage();
   },
   /**
    * (iOS Only)
@@ -144,7 +144,7 @@ export const Clipboard = {
   hasURL() {
     // @ts-ignore
     if (Platform.OS == 'ios' || Platform.OS == 'harmony') {
-      return NativeClipboard.hasURL();
+      return RNCClipboardTurboModule.hasURL();
     }
     return;
   },
@@ -162,7 +162,7 @@ export const Clipboard = {
   hasNumber() {
     // @ts-ignore
     if (Platform.OS == 'ios' || Platform.OS == 'harmony') {
-      return NativeClipboard.hasNumber();
+      return RNCClipboardTurboModule.hasNumber();
     }
     return;
   },
@@ -180,32 +180,32 @@ export const Clipboard = {
   hasWebURL() {
     // @ts-ignore
     if (Platform.OS == 'ios' || Platform.OS == 'harmony') {
-      return NativeClipboard.hasWebURL();
+      return RNCClipboardTurboModule.hasWebURL();
     }
     return;
   },
-  /**
-   * (iOS and Android Only)
-   * Adds a listener to get notifications when the clipboard has changed.
-   * If this is the first listener, turns on clipboard notifications on the native side.
-   * It returns EmitterSubscription where you can call "remove" to remove listener
-   * ```javascript
-   * const listener = () => console.log("changed!");
-   * Clipboard.addListener(listener);
-   * ```
-   */
-  addListener(callback: () => void): EmitterSubscription {
-    return addListener(callback);
-  },
+  // /**
+  //  * (iOS and Android Only)
+  //  * Adds a listener to get notifications when the clipboard has changed.
+  //  * If this is the first listener, turns on clipboard notifications on the native side.
+  //  * It returns EmitterSubscription where you can call "remove" to remove listener
+  //  * ```javascript
+  //  * const listener = () => console.log("changed!");
+  //  * Clipboard.addListener(listener);
+  //  * ```
+  //  */
+  // addListener(callback: () => void): EmitterSubscription {
+  //   return addListener(callback);
+  // },
 
-  /**
-   * (iOS and Android Only)
-   * Removes all previously registered listeners and turns off notifications on the native side.
-   * ```javascript
-   * Clipboard.removeAllListeners();
-   * ```
-   */
-  removeAllListeners() {
-    removeAllListeners();
-  },
+  // /**
+  //  * (iOS and Android Only)
+  //  * Removes all previously registered listeners and turns off notifications on the native side.
+  //  * ```javascript
+  //  * Clipboard.removeAllListeners();
+  //  * ```
+  //  */
+  // removeAllListeners() {
+  //   removeAllListeners();
+  // },
 };

@@ -1,5 +1,5 @@
-import type { TurboModule } from '@rnoh/react-native-openharmony/ts';
-import { TurboModuleRegistry } from '@rnoh/react-native-openharmony/ts';
+import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
   getString(): Promise<string>;
