@@ -124,7 +124,7 @@ export namespace RNSlider {
   }
   
   export interface EventPayloadByName {
-    "change": {value: number, fromUser?: boolean}
+    "rNSliderChange": {value: number, fromUser?: boolean}
     "rNSliderSlidingComplete": {value: number, fromUser?: boolean}
     "rNSliderValueChange": {value: number, fromUser?: boolean}
   }
