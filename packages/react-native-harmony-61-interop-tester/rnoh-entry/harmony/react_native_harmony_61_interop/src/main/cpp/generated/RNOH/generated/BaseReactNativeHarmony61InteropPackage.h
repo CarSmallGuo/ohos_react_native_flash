@@ -7,6 +7,8 @@
 #include <react/renderer/components/react_native_harmony_61_interop/ComponentDescriptors.h>
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
+#include "RNOH/generated/turbo_modules/RNCClipboardTurboModule.h"
+#include "RNOH/generated/turbo_modules/RNCClipboard.h"
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
 
 namespace rnoh {
@@ -14,6 +16,12 @@ namespace rnoh {
 class BaseReactNativeHarmony61InteropPackageTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
   public:
     SharedTurboModule createTurboModule(Context ctx, const std::string &name) const override {
+        if (name == "RNCClipboardTurboModule") {
+            return std::make_shared<RNCClipboardTurboModule>(ctx, name);
+        }
+        if (name == "RNCClipboard") {
+            return std::make_shared<RNCClipboard>(ctx, name);
+        }
         return nullptr;
     };
 };

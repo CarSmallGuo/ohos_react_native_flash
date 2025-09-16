@@ -8,18 +8,24 @@ import {
   RNOHPackage,
   ComponentBuilderContext,
   DescriptorWrapperFactoryByDescriptorTypeCtx,
-  DescriptorWrapperFactoryByDescriptorType
+  DescriptorWrapperFactoryByDescriptorType,
+  AnyThreadTurboModule,
+  AnyThreadTurboModuleContext,
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
-import { ClipboardPackage } from "./components/Clipboard/Clipboard"
+import { RNClipboardTurboModule } from "./components/Clipboard/RNClipboardTurboModule";
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNCheckBox.NAME, wrapBuilder(buildRNCheckBox))
-    result.set(ClipboardPackage.NAME, wrapBuilder(buildRNCClipboard))
     return result;
+  }
+
+  override getAnyThreadTurboModuleFactoryByNameMap() {
+    return new Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule | null>()
+      .set(RNClipboardTurboModule.NAME, (ctx) => new RNClipboardTurboModule(ctx))
   }
 
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
@@ -32,14 +38,6 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
 @Builder
 function buildRNCheckBox(ctx: ComponentBuilderContext) {
   RNCheckBox({
-    ctx: ctx.rnComponentContext,
-    tag: ctx.tag,
-  })
-}
-
-@Builder
-function buildRNCClipboard(ctx: ComponentBuilderContext) {
-  ClipboardPackage({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
