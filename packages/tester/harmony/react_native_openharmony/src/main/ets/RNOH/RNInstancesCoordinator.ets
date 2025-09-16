@@ -374,7 +374,12 @@ export class RNInstancesCoordinator {
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
     this.displayMetricsManager?.updateConfiguration(systemConfiguration);
-    this.rnInstanceRegistry?.forEach((rnInstance): void => rnInstance.onConfigurationUpdate(systemConfiguration))
+    this.rnInstanceRegistry?.forEach((rnInstance): void => {
+      rnInstance.onConfigurationUpdate(systemConfiguration);
+      if (systemConfiguration.fontWeightScale !== undefined) {
+        rnInstance.emitDeviceEvent('boldTextChanged', systemConfiguration.fontWeightScale > 1);
+      }
+    });
   }
 
   public onMemoryLevel(memoryLevel: number) {
