@@ -75,11 +75,11 @@ export async function findChangedFiles(): Promise<Set<string>> {
   const changeInfo = process.env.CHANGE_INFO; // provided by ci runner
   if (changeInfo) {
     const changedFileList = JSON.parse(changeInfo)['third_party/ohos_react_native']['changed_file_list'];
-    const renameFiles = changedFileList['rename'].map((res: string[]) => res[1]);
+    const renameFiles = changedFileList['rename']?.map((res: string[]) => res[1]) || [];
     const changedFiles = [
-      ...changedFileList['modified'],
+      ...changedFileList['modified'] ?? [],
       ...renameFiles,
-      ...changedFileList['added']
+      ...changedFileList['added'] ?? []
     ];
     console.log(`changedFiles: \n ${changedFiles}`);
     return new Set(changedFiles);
