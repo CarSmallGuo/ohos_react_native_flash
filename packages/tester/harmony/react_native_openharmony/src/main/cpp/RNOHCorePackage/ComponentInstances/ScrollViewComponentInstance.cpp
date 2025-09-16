@@ -161,6 +161,12 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
     if (m_eventEmitter) {
       m_eventEmitter->onScroll(scrollViewMetrics);
     }
+    // Similar millisecond checks are used on Android implementation
+    static const int singleTimeframe = 17;
+    if (now - m_lastStateUpdateTimeMs >= 3 * singleTimeframe) {
+      updateStateWithContentOffset(scrollViewMetrics.contentOffset);
+      m_lastStateUpdateTimeMs = now;
+    }
     m_currentOffset = scrollViewMetrics.contentOffset;
     m_currentOffset.x = adjustOffsetIfRTL(m_currentOffset.x);
     updateContentClippedSubviews();
@@ -180,6 +186,14 @@ void ScrollViewComponentInstance::onEmitOnScrollEndDragEvent() {
 }
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
+//  Called from PullToRefresh
+
+void ScrollViewComponentInstance::onPullToRefreshOffsetChange(float offsetY) {
+  m_onPullToRefreshOffsetY = offsetY;
+  m_internalState->onScroll();
+}
+
+// ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 //  ScrollNodeDelegate
 
 void ScrollViewComponentInstance::onScrollStart() {
@@ -195,6 +209,13 @@ void ScrollViewComponentInstance::onScroll() {
   }
   m_internalState->onScroll();
   m_onScrollCallsAfterFrameBeginCallCounter++;
+  /**
+   * m_onPullToRefreshOffsetY is cleared here not in onPullToRefreshOffsetChange
+   * to ignore contentOffsetY in the first onScroll after releasing a pointer
+   * during the pull-to-refresh action. That first value causes a flicker in a
+   * sticky component.
+   */
+  m_onPullToRefreshOffsetY = std::nullopt;
 }
 
 bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
@@ -1031,6 +1052,9 @@ facebook::react::Float ScrollViewComponentInstance::adjustOffsetIfRTL(
 facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
   auto scrollOffset = m_scrollNode.getScrollOffset();
   scrollOffset.x = adjustOffsetIfRTL(scrollOffset.x);
+  if (m_onPullToRefreshOffsetY.has_value()) {
+    scrollOffset.y = m_onPullToRefreshOffsetY.value() * (-1);
+  }
   return scrollOffset;
 }
 

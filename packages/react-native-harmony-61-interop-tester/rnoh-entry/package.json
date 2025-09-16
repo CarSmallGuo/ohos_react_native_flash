@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "postinstall": "node ./scripts/create-build-profile",
-    "dev": "react-native start --port 8085",
+    "dev": "react-native start --port 8085 --client-logs",
     "bundle:hermes": "react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../../node_modules/react-native/sdks/hermesc",
     "harmony": "react-native run-harmony --port 8085"
   },
@@ -26,6 +26,7 @@
     "@react-native/babel-preset": "0.77.1",
     "@react-native/eslint-config": "0.77.1",
     "@react-native/metro-config": "0.77.1",
-    "@react-native/typescript-config": "0.77.1"
+    "@react-native/typescript-config": "0.77.1",
+    "metro-react-native-babel-preset": "^0.77.0"
   }
 }

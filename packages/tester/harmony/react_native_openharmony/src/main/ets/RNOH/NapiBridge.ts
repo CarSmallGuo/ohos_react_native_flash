@@ -28,6 +28,10 @@ import { JsBundle } from './JSBundleProvider';
 import { RNOHErrorStack } from './RNOHError';
 import { UIContext } from '@kit.ArkUI';
 
+export interface  RNInstancePerformanceMetricsSnapshot {
+  BUNDLE_SIZE: number; // Size of bundle in bytes
+  // TODO: rest
+}
 
 export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED"
 
@@ -45,6 +49,8 @@ type Result<TOK = null> = {
   ok: null,
   err: RawRNOHError
 }
+
+
 
 export interface ArkTSBridgeHandler {
   getDisplayMetrics: () => DisplayMetrics
@@ -153,6 +159,7 @@ export class NapiBridge {
     resourceManager: ohosResourceManager.ResourceManager,
     fontPathByFontFamily: Record<string, string>,
     jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
+    hspModuleName: string,
     imageSourceByName: Record<string, string>,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
@@ -172,6 +179,7 @@ export class NapiBridge {
       envId,
       fontPathByFontFamily,
       jsvmInitOptions,
+      hspModuleName,
       imageSourceByName,
     );
     return this.unwrapResult(result)
@@ -398,5 +406,20 @@ export class NapiBridge {
   setUIContext(instanceId: number, context: UIContext) {
     const result = this.libRNOHApp?.setUIContext(instanceId, context)
     return this.unwrapResult(result);
+  }
+
+  startJSFpsMonitor(instanceId: number, cb: (fps: number) => void): void {
+    const result = this.libRNOHApp?.startJSFpsMonitor(instanceId, cb)
+    return this.unwrapResult(result)
+  }
+
+  stopJsFpsMonitor(instanceId: number): void {
+    const result = this.libRNOHApp?.stopJsFpsMonitor(instanceId)
+
+  }
+
+  getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot {
+    const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(rnInstanceId)
+    return this.unwrapResult(result)
   }
 }

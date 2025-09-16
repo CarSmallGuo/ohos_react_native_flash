@@ -29,6 +29,7 @@
 #include "RNOH/MountingManagerCAPI.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
+#include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
@@ -74,7 +75,10 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
     std::unordered_map<std::string, std::string> imageSourceByName,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<InspectorHostTarget> inspectorHostTarget) {
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+    std::string hspModuleName) {
+  PerformanceMetricsRegistry::getInstance().addNewRNInstanceMetrics(id);
+
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::REACT_INSTANCE_INIT_START, id);
 
@@ -275,7 +279,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(markerListener),
       std::move(componentJSIBinderByName),
       std::move(jsEngineProvider),
-      std::move(inspectorHostTarget));
+      std::move(inspectorHostTarget),
+      hspModuleName);
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver = std::make_shared<ImageSourceResolver>(

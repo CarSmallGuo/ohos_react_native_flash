@@ -17,6 +17,7 @@
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/InspectorHostTarget.h"
 #include "RNOH/MountingManager.h"
+#include "RNOH/Performance/JSFpsMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -44,10 +45,12 @@ class RNInstanceInternal
    public:
     RNInstanceRNOHMarkerListener(ArkTSChannel::Weak arkTSChannel);
 
-    void logMarker(
+    void onMarkerReceived(
         RNOHMarker::RNOHMarkerId markerId,
+        size_t rnInstanceId,
         const std::string& tag,
-        double timestamp) override;
+        double timestamp,
+        uint64_t value) override;
 
    private:
     ArkTSChannel::Weak m_arkTSChannel;
@@ -75,9 +78,13 @@ class RNInstanceInternal
       ArkTSBridge::Shared arkTSBridge,
       FontRegistry::Shared fontRegistry,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-      std::shared_ptr<InspectorHostTarget> inspectorHostTarget);
+      std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+      std::string hspModuleName);
 
   virtual ~RNInstanceInternal() noexcept;
+  // Performance monitor (JS FPS)
+  void startJSFpsMonitor(std::function<void(double)> callback);
+  void stopJsFpsMonitor();
 
   facebook::react::ContextContainer const& getContextContainer() const override;
   TurboModule::Shared getTurboModule(const std::string& name) override;
@@ -86,6 +93,8 @@ class RNInstanceInternal
       folly::dynamic const& payload) override;
 
   std::string getBundlePath() const override;
+
+  std::string getHspModuleName() const override;
 
   NativeResourceManager const* getNativeResourceManager() const override;
 
@@ -251,9 +260,11 @@ class RNInstanceInternal
       nullptr;
   FontRegistry::Shared m_fontRegistry;
   std::string m_bundlePath;
+  std::string m_hspModuleName;
   std::unique_ptr<facebook::react::jsinspector_modern::HostTargetDelegate>
       m_inspectorHostDelegate;
   std::shared_ptr<InspectorHostTarget> m_inspectorHostTarget;
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
+  std::shared_ptr<JSFpsMonitor> m_jsFpsMonitor;
 };
 } // namespace rnoh
