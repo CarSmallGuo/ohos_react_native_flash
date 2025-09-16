@@ -96,6 +96,11 @@ ImageNode& ImageNode::setResizeMode(
     case facebook::react::ImageResizeMode::Stretch:
       val = ARKUI_OBJECT_FIT_FILL;
       break;
+  }
+  ArkUI_NumberValue value[] = {{.i32 = val}};
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_IMAGE_OBJECT_FIT, &item);
+  return *this;
 }
 
 ImageNode& ImageNode::setTintColor(
