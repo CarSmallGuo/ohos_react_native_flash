@@ -26,7 +26,7 @@ import {
   RNComponentContext,
   RNViewBase,
 } from '@rnoh/react-native-openharmony'
-import { RNSlider as GENERATED } from "../generated/components/RNSlider"
+import { RNSlider as GENERATED } from "../patched/RNSLider"
 
 @Component
 export struct RNSlider {
@@ -73,7 +73,7 @@ export struct RNSlider {
     }
     this.sliderValue = value
     if (mode === 0) {
-      console.error("RNSLider: onSliderSlidingStart is not supported in react native 61");
+      // onSliderSlidingStart is not supported in react native 61
     } else if (mode === 1) {
       this.eventEmitter!.emit("rNSliderValueChange", { value });
     } else if (mode === 2) {

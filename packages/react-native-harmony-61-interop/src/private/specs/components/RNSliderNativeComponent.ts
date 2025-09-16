@@ -10,10 +10,10 @@ import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNati
 //@ts-ignore
 import type { ImageSource } from 'react-native/Libraries/Image/ImageSource';
 import type {
+  BubblingEventHandler,
+  DirectEventHandler,
   Float,
   WithDefault,
-  DirectEventHandler,
-  BubblingEventHandler,
 } from 'react-native/Libraries/Types/CodegenTypes';
 
 type Event = Readonly<{
