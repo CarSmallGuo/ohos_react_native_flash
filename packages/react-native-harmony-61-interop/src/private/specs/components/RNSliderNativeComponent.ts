@@ -29,7 +29,7 @@ export interface NativeProps extends ViewProps {
   maximumValue?: Float;
   minimumTrackTintColor?: ProcessedColorValue;
   minimumValue?: Float;
-  onChange?: BubblingEventHandler<Event>;
+  onRNSliderChange?: BubblingEventHandler<Event>;
   onRNSliderSlidingComplete?: DirectEventHandler<Event>;
   onRNSliderValueChange?: BubblingEventHandler<Event>;
   step?: Float;
