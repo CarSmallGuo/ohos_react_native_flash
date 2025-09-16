@@ -11,8 +11,9 @@ import {
   DescriptorWrapperFactoryByDescriptorType
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
-import { RNSlider } from "./components/RNSlider"
+import { RNSlider } from "./components/RNSLider"
 import { RNC } from "./generated"
+import { RNSlider as RNCSlider } from "./patched/RNSLider"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {
@@ -25,7 +26,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx2) => new RNC.RNCheckBox.DescriptorWrapper(ctx2.descriptor)
-    result[RNC.RNSlider.NAME] = (ctx) => new RNC.RNSlider.DescriptorWrapper(ctx.descriptor)
+    result[RNCSlider.NAME] = (ctx) => new RNCSlider.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }

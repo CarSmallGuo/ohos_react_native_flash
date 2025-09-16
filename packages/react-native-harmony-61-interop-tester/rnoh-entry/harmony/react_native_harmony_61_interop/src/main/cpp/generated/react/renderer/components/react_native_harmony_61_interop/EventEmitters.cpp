@@ -32,6 +32,7 @@ $payload.setProperty(runtime, "fromUser", $event.fromUser);
   });
 }
 
+
 void RNSliderEventEmitter::onRNSliderSlidingComplete(OnRNSliderSlidingComplete $event) const {
   dispatchEvent("rNSliderSlidingComplete", [$event=std::move($event)](jsi::Runtime &runtime) {
     auto $payload = jsi::Object(runtime);

@@ -13,7 +13,6 @@
 #include <react/renderer/core/PropsParserContext.h>
 #include <react/renderer/graphics/Color.h>
 #include <react/renderer/imagemanager/primitives.h>
-#include <vector>
 
 namespace facebook::react {
 
