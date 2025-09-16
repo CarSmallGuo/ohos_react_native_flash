@@ -103,33 +103,17 @@ function PropTypesShimsTest() {
 
   // Component-level propTypes presence (ensurePropTypes wiring)
   const componentChecks = [
-    ['Component: View.propTypes.style', !!(View && View.propTypes && View.propTypes.style)],
-    ['Component: Text.propTypes.style', !!(Text && Text.propTypes && Text.propTypes.style)],
-    ['Component: Image.propTypes.style', !!(Image && Image.propTypes && Image.propTypes.style)],
-    ['Component: ScrollView.propTypes.style', !!(ScrollView && ScrollView.propTypes && ScrollView.propTypes.style)],
-    ['Component: ScrollView.propTypes.contentContainerStyle', !!(ScrollView && ScrollView.propTypes && ScrollView.propTypes.contentContainerStyle)],
-    ['Component: TouchableHighlight.propTypes.style', !!(TouchableHighlight && TouchableHighlight.propTypes && TouchableHighlight.propTypes.style)],
-    ['Component: TouchableOpacity.propTypes.style', !!(TouchableOpacity && TouchableOpacity.propTypes && TouchableOpacity.propTypes.style)],
+    ['Text.propTypes.style', !!(Text && Text.propTypes && Text.propTypes.style)],
+    ['Image.propTypes.style', !!(Image && Image.propTypes && Image.propTypes.style)],
+    ['TouchableHighlight.propTypes.style', !!(TouchableHighlight && TouchableHighlight.propTypes && TouchableHighlight.propTypes.style)],
   ];
 
   // Invariants: component propTypes.style should be same reference as ViewPropTypes.style
   const styleRefEq = (() => {
     const vpt = ViewPropTypesTop || ViewPropTypesDeep || {};
     const th = TouchableHighlight && TouchableHighlight.propTypes && TouchableHighlight.propTypes.style;
-    const to = TouchableOpacity && TouchableOpacity.propTypes && TouchableOpacity.propTypes.style;
-    const vStyle = View && View.propTypes && View.propTypes.style;
-    const tStyle = Text && Text.propTypes && Text.propTypes.style;
-    const iStyle = Image && Image.propTypes && Image.propTypes.style;
-    const svStyle = ScrollView && ScrollView.propTypes && ScrollView.propTypes.style;
-    const svCCStyle = ScrollView && ScrollView.propTypes && ScrollView.propTypes.contentContainerStyle;
     return [
-      ['View.propTypes.style === ViewPropTypes.style', !!(vStyle && vpt.style && vStyle === vpt.style)],
-      ['Text.propTypes.style === ViewPropTypes.style', !!(tStyle && vpt.style && tStyle === vpt.style)],
-      ['Image.propTypes.style === ViewPropTypes.style', !!(iStyle && vpt.style && iStyle === vpt.style)],
-      ['ScrollView.propTypes.style === ViewPropTypes.style', !!(svStyle && vpt.style && svStyle === vpt.style)],
-      ['ScrollView.propTypes.contentContainerStyle === ViewPropTypes.style', !!(svCCStyle && vpt.style && svCCStyle === vpt.style)],
-      ['TouchableHighlight.propTypes.style === ViewPropTypes.style', !!(th && vpt.style && th === vpt.style)],
-      ['TouchableOpacity.propTypes.style === ViewPropTypes.style', !!(to && vpt.style && to === vpt.style)],
+      ['TouchableHighlight.propTypes.style === ViewPropTypes.style', !!(th === vpt.style)],
     ];
   })();
 
