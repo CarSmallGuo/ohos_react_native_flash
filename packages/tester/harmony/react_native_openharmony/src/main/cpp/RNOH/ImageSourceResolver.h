@@ -28,10 +28,10 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
       RNInstance::Weak rnInstance,
-      std::unordered_map<std::string, std::string> legacyImageMap)
+      std::unordered_map<std::string, std::string> imageSourceByName)
       : ArkTSMessageHub::Observer(subject),
         m_rnInstance(rnInstance),
-        legacyImageMap(legacyImageMap) {}
+        imageSourceByName(imageSourceByName) {}
 
   class ImageSourceUpdateListener {
    public:
@@ -165,9 +165,9 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     removeListenerForURI(listener->observedUri, listener);
   }
 
-  std::optional<std::string> getLegacyImageURI(const std::string& name) {
-    if (legacyImageMap.contains(name)) {
-      return {legacyImageMap[name]};
+  std::optional<std::string> getImageSourceByName(const std::string& name) {
+    if (imageSourceByName.contains(name)) {
+      return {imageSourceByName[name]};
     }
     return std::nullopt;
   }
@@ -197,7 +197,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   std::unordered_map<std::string, std::string> remoteImageSourceMap;
   std::thread::id m_mainThreadId = std::this_thread::get_id();
   std::weak_ptr<RNInstance> m_rnInstance;
-  std::unordered_map<std::string, std::string> legacyImageMap;
+  std::unordered_map<std::string, std::string> imageSourceByName;
 
   void assertMainThread() {
     RNOH_ASSERT_MSG(

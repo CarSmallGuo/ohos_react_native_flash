@@ -31,8 +31,8 @@ struct Index {
             name: "tester61",
             createRNPackages: getRNOHPackages,
             fontResourceByFontFamily: {},
-            legacyImages: {
-              "legacy_image": "resource://app/media/legacy_image.png",
+            imageSourceByName: {
+              "native_image": "resource://app/media/native_image.png",
             },
             enableDebugger: this.rnohCoreContext?.isDebugModeEnabled,
           },

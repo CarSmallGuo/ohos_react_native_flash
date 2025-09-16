@@ -442,10 +442,14 @@ export type RNInstanceOptions = {
   /**
    * Specifies native-side images used by RN application.
    * @example {
-   *    "legacy_image": "resource://app/media/legacy_image.png",
+   *   "imageSourceByName": {
+   *     "native_image": "resource://app/media/native_image.png",
+   *   }
+   *   To render the image in react native use:
+   *   <Image source={{uri: 'native_image', width: 100, height: 100}} />
    * }
    */
-  legacyImages?: Record<string, string>;
+  imageSourceByName?: Record<string, string>;
   /**
    * @default: JSVM_INIT_OPTIONS_PRESET.DEFAULT
    * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
@@ -544,7 +548,7 @@ export class RNInstanceImpl implements RNInstance {
     private assetsDest: string,
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
-    private legacyImageMap: Record<string, string>,
+    private imageSourceByName: Record<string, string>,
     private _httpClient: HttpClient,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
@@ -683,7 +687,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
-      this.legacyImageMap,
+      this.imageSourceByName,
     );
     stopTracing();
   }

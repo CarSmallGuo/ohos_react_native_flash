@@ -341,10 +341,10 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
             arkJS.getDynamic(args[11]));
 #endif
 
-    auto legacyImageEntries = arkJS.getObjectProperties(args[12]);
-    std::unordered_map<std::string, std::string> legacyImageMap;
-    for (auto& [name, path] : legacyImageEntries) {
-      legacyImageMap.emplace(arkJS.getString(name), arkJS.getString(path));
+    auto imageSourceByNameEntries = arkJS.getObjectProperties(args[12]);
+    std::unordered_map<std::string, std::string> imageSourceByName;
+    for (auto& [name, path] : imageSourceByNameEntries) {
+      imageSourceByName.emplace(arkJS.getString(name), arkJS.getString(path));
     }
 
     auto rnInstance = createRNInstance(
@@ -406,7 +406,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         jsResourceManager,
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),
-        std::move(legacyImageMap),
+        std::move(imageSourceByName),
         std::move(jsEngineProvider),
         inspectorHostTarget);
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
