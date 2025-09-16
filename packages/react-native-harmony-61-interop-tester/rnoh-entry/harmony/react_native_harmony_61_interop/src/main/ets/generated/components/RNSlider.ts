@@ -52,7 +52,7 @@ export namespace RNSlider {
     get vertical() {
       return this.rawProps.vertical ?? false;
     }
-
+    
     get maximumValue() {
       return this.rawProps.maximumValue ?? 0;
     }
@@ -77,11 +77,12 @@ export namespace RNSlider {
       return this.rawProps.value ?? 0;
     }
     
+  
     get maximumTrackTintColor() {
         if (this.rawProps.maximumTrackTintColor) {
           return Color.fromColorValue(this.rawProps.maximumTrackTintColor)
         } else {
-          return undefined;
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
@@ -89,7 +90,7 @@ export namespace RNSlider {
         if (this.rawProps.minimumTrackTintColor) {
           return Color.fromColorValue(this.rawProps.minimumTrackTintColor)
         } else {
-          return undefined
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
@@ -97,7 +98,7 @@ export namespace RNSlider {
         if (this.rawProps.thumbTintColor) {
           return Color.fromColorValue(this.rawProps.thumbTintColor)
         } else {
-          return undefined;
+          return new Color({ r: 0, g: 0, b: 0, a: 255})
         }
     }
     
