@@ -26,7 +26,7 @@ import { DevToolsController } from './DevToolsController'
 import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
-import { HttpClient } from '../HttpClient/HttpClient'
+import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
 import resourceManager from '@ohos.resourceManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
@@ -289,6 +289,12 @@ export interface RNInstance {
   get httpClient(): HttpClient;
 
   /**
+   * (Almost) all network requests support a custom caPath callback function, which can be used to define custom caPath rules
+   * in network requests for flexible caCallPath support.
+   */
+  get caPathProvider(): CAPathProvider;
+
+  /**
    * @returns base path specifying where to look for bundled assets
    */
   getAssetsDest(): string;
@@ -431,6 +437,10 @@ export type RNInstanceOptions = {
    */
   httpClient?: HttpClient;
   /**
+   * If not provided, a default value will be used. Typically, an empty string is returned.
+   */
+  caPathProvider?: CAPathProvider;
+  /**
    * Specifies custom fonts used by RN application.
    * NOTE: Due to ArkUI limitations, fonts from the application sandbox can only be used by the <Text> component.
    * @example {
@@ -475,6 +485,13 @@ export type RNInstanceOptions = {
    * @deprecated: Do not enable this option.
    */
   enableImageLoader?: boolean;
+
+  /**
+   * Indicates the hsp module name where image assets are placed.
+   * This config should be set when developers want to place image assets in the resfile directory of the hsp resource.
+   * The config hspModuleName corresponds to the name in the module.json of the hsp module.
+   */
+  hspModuleName?: string;
 };
 
 /**
@@ -538,8 +555,10 @@ export class RNInstanceImpl implements RNInstance {
     private resourceManager: resourceManager.ResourceManager,
     private fontPathByFontFamily: Record<string, string>,
     private _httpClient: HttpClient,
+    private _caPathProvider: CAPathProvider,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
+    private hspModuleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
@@ -554,6 +573,10 @@ export class RNInstanceImpl implements RNInstance {
 
   public get httpClient() {
     return this._httpClient;
+  }
+
+  public get caPathProvider() {
+    return this._caPathProvider;
   }
 
   public getAssetsDest(): string {
@@ -675,6 +698,7 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.hspModuleName ?? ""
     );
     stopTracing();
   }
@@ -1226,5 +1250,20 @@ export class RNInstanceImpl implements RNInstance {
       This is usually not a problem and the application should continue to work normally.`, exception);
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
+  }
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public startJSFpsMonitor(callback: (fps: number) => void): void {
+    this.napiBridge.startJSFpsMonitor(this.id, callback);
+  }
+
+  /**
+ * @internal
+ * Called by PerfMonitorController when PerfMonitor is toggled
+ */
+  public stopJsFpsMonitor(): void {
+    this.napiBridge.stopJsFpsMonitor(this.id);
   }
 }

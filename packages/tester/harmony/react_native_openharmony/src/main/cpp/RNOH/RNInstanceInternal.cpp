@@ -24,6 +24,7 @@
 #include "JSInspectorHostTargetDelegate.h"
 #include "RNOH/EventBeat.h"
 #include "RNOH/MessageQueueThread.h"
+#include "RNOH/Performance/JSFpsMonitor.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/SchedulerDelegate.h"
@@ -324,6 +325,8 @@ void RNInstanceInternal::loadScript(
   }
 
   try {
+    RNOHMarker::logMarker(
+        RNOHMarker::RNOHMarkerId::BUNDLE_SIZE, m_id, jsBundle->size());
     m_reactInstance->loadScript(std::move(jsBundle), sourceURL);
     onFinish("");
   } catch (std::exception const& e) {
@@ -516,10 +519,12 @@ RNInstanceInternal::RNInstanceRNOHMarkerListener::RNInstanceRNOHMarkerListener(
     ArkTSChannel::Weak arkTSChannel)
     : m_arkTSChannel(arkTSChannel){};
 
-void RNInstanceInternal::RNInstanceRNOHMarkerListener::logMarker(
+void RNInstanceInternal::RNInstanceRNOHMarkerListener::onMarkerReceived(
     const RNOHMarker::RNOHMarkerId markerId,
+    size_t rnInstanceId,
     const std::string& tag,
-    const double timestamp) {
+    double timestamp,
+    uint64_t value) {
   auto arkTSChannel = m_arkTSChannel.lock();
   if (!arkTSChannel) {
     return;
@@ -536,6 +541,10 @@ void RNInstanceInternal::RNInstanceRNOHMarkerListener::logMarker(
  */
 std::string RNInstanceInternal::getBundlePath() const {
   return m_bundlePath;
+}
+
+std::string RNInstanceInternal::getHspModuleName() const {
+  return m_hspModuleName;
 }
 
 void RNInstanceInternal::onCreate() {
@@ -612,7 +621,8 @@ RNInstanceInternal::RNInstanceInternal(
     ArkTSBridge::Shared arkTSBridge,
     FontRegistry::Shared fontRegistry,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<InspectorHostTarget> inspectorHostTarget)
+    std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
+    std::string hspModuleName)
     : m_id(id),
       m_taskExecutor(std::move(taskExecutor)),
       m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
@@ -636,7 +646,8 @@ RNInstanceInternal::RNInstanceInternal(
       m_inspectorHostDelegate(
           std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel)),
       m_jsEngineProvider(std::move(jsEngineProvider)),
-      m_inspectorHostTarget(std::move(inspectorHostTarget)) {
+      m_inspectorHostTarget(std::move(inspectorHostTarget)),
+      m_hspModuleName(hspModuleName) {
   m_fontRegistry = std::move(fontRegistry);
 }
 
@@ -646,5 +657,32 @@ RNInstanceInternal::RNInstanceInternal(
 RNInstanceInternal::~RNInstanceInternal() noexcept {
   m_reactInstance->unregisterFromInspector();
 };
+
+void RNInstanceInternal::startJSFpsMonitor(
+    std::function<void(double)> callback) {
+  // Stop existing monitor if present
+  if (m_jsFpsMonitor) {
+    m_jsFpsMonitor->stop();
+    m_jsFpsMonitor.reset();
+  }
+
+  m_jsFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
+
+  if (callback) {
+    m_jsFpsMonitor->setPublishCallback(
+        [exec = m_taskExecutor, callback = std::move(callback)](double fps) {
+          exec->runTask(TaskThread::MAIN, [callback, fps]() { callback(fps); });
+        });
+  }
+  m_jsFpsMonitor->start();
+}
+
+void RNInstanceInternal::stopJsFpsMonitor() {
+  if (m_jsFpsMonitor) {
+    m_jsFpsMonitor->stop();
+    m_jsFpsMonitor->setPublishCallback(nullptr);
+    m_jsFpsMonitor.reset();
+  }
+}
 
 } // namespace rnoh

@@ -13,7 +13,7 @@ import type { DescriptorRegistry } from './DescriptorRegistry';
 import type { RNComponentCommandReceiver } from './RNComponentCommandHub';
 import type { RNInstance } from './RNInstance';
 import type { ComponentManagerRegistry } from './ComponentManagerRegistry';
-import type { HttpClient } from '../HttpClient/HttpClient';
+import type { HttpClient, CAPathProvider } from '../HttpClient/HttpClient';
 import type { RNOHLogger } from './RNOHLogger';
 import type { WorkerRNInstance } from './WorkerRNInstance';
 import type { DevMenu } from './DevMenu';
@@ -22,6 +22,7 @@ import type { DisplayMetrics, JSEngineName } from './types';
 import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
 import { NapiBridge } from './NapiBridge';
+import { UIFpsMonitor } from './UIFpsMonitor';
 
 export type UIAbilityState = 'FOREGROUND' | 'BACKGROUND';
 
@@ -47,6 +48,7 @@ type RNOHCoreContextDependencies = {
   launchUri?: string;
   erasedWorkerTaskRunner: unknown;
   napiBridge: NapiBridge;
+  uiFpsMonitor: UIFpsMonitor;
 };
 
 /**
@@ -186,6 +188,10 @@ export class InternalRNOHCoreContext extends RNOHCoreContext {
     return this._rnohCoreContextDeps.jsEngineName;
   }
 
+  get uiFpsMonitor(): UIFpsMonitor {
+    return this._rnohCoreContextDeps.uiFpsMonitor;
+  }
+
   onDestroy() {}
 }
 
@@ -270,6 +276,14 @@ export class RNOHContext extends RNOHCoreContext {
   }
 
   /**
+   * Check RNInstance::caPathProvider documentation
+   * @returns
+   */
+  get caPathProvider(): CAPathProvider {
+    return this.rnInstance.caPathProvider;
+  }
+
+  /**
    * Invoked by React Native when the React application doesn't want to handle the device back press. This method may be relocated in the future.
    */
   invokeDefaultBackPressHandler() {
@@ -313,6 +327,7 @@ export interface AnyThreadTurboModuleContext {
   uiAbilityContext: common.UIAbilityContext;
   rnInstance: AnyThreadRNInstance;
   httpClient: HttpClient;
+  caPathProvider: CAPathProvider;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
 }
 
@@ -346,6 +361,7 @@ export type WorkerTurboModuleContextDependencies = {
   uiAbilityContext: common.UIAbilityContext;
   rnInstance: WorkerRNInstance;
   httpClient: HttpClient;
+  caPathProvider: CAPathProvider;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
 };
 
@@ -388,6 +404,13 @@ export class WorkerTurboModuleContext implements AnyThreadTurboModuleContext {
    */
   get httpClient() {
     return this._workerTurboModuleContextDeps.httpClient;
+  }
+
+  /**
+   * @returns caPathProvider
+   */
+  get caPathProvider() {
+    return this._workerTurboModuleContextDeps.caPathProvider;
   }
 
   /**

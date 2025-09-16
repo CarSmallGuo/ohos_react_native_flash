@@ -24,6 +24,7 @@
 #include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
+#include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
@@ -107,6 +108,8 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
   static int nextEnvId = 0;
   return invoke(env, [&] {
     RNOHMarker::setLogMarkerIfNeeded();
+
+    RNOHMarker::addListener(&PerformanceMetricsRegistry::getInstance());
 #ifdef WITH_HITRACE_REACT_MARKER
     RNOHMarker::addListener(&HiTraceRNOHMarkerListener::getInstance());
 #endif
@@ -274,7 +277,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     ArkJS arkJS(env);
     DLOG(INFO) << "onCreateRNInstance";
     RNOHMarker::setAppStartTime(facebook::react::JSExecutor::performanceNow());
-    auto args = arkJS.getCallbackArgs(info, 12);
+    auto args = arkJS.getCallbackArgs(info, 13);
     size_t rnInstanceId = arkJS.getDouble(args[0]);
     auto mainArkTSTurboModuleProviderRef = arkJS.createNapiRef(args[1]);
     auto mutationsListenerRef = arkJS.createNapiRef(args[2]);
@@ -291,6 +294,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     auto frameNodeFactoryRef = arkJS.createNapiRef(args[7]);
     auto jsResourceManager = args[8];
     int envId = arkJS.getDouble(args[9]);
+    auto hspModuleName = arkJS.getString(args[12]);
     auto fontPathByFontFamilyEntries = arkJS.getObjectProperties(args[10]);
     std::unordered_map<std::string, std::string> fontPathByFontFamily;
     for (auto& [fontFamily, fontPathRelativeToRawfileDir] :
@@ -400,7 +404,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),
         std::move(jsEngineProvider),
-        inspectorHostTarget);
+        inspectorHostTarget,
+        hspModuleName);
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
       LOG(FATAL) << "RNInstance with the following id "
@@ -425,6 +430,8 @@ static napi_value onDestroyRNInstance(napi_env env, napi_callback_info info) {
       instance = extractOrDefault(RN_INSTANCE_BY_ID, rnInstanceId, nullptr);
     }
     if (instance != nullptr) {
+      PerformanceMetricsRegistry::getInstance().removeRNInstanceMetrics(
+          rnInstanceId);
       auto taskExecutor = instance->getTaskExecutor();
       // Unregister the instance from the inspector synchronously to avoid
       // relying on the instance destructor, which is scheduled on the JS thread
@@ -689,6 +696,66 @@ static napi_value onMemoryLevel(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value startJSFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 2);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.getNull();
+    }
+    auto cbRef = arkJS.createNapiRef(args[1]);
+    auto taskExecutor = rnInstance->getTaskExecutor();
+
+    auto fpsCallback = [env, cbRef = std::move(cbRef)](double fps) {
+      ArkJS arkJS(env);
+      auto fn = arkJS.getReferenceValue(cbRef);
+      std::array<napi_value, 1> args{arkJS.createDouble(fps)};
+      arkJS.call<1>(fn, args);
+    };
+
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstance->startJSFpsMonitor(std::move(fpsCallback));
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceInternal>(rnInstance),
+           fpsCallback = std::move(fpsCallback)]() mutable {
+            if (auto inst = weak.lock()) {
+              inst->startJSFpsMonitor(std::move(fpsCallback));
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
+static napi_value stopJsFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.getNull();
+    }
+    auto taskExecutor = rnInstance->getTaskExecutor();
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstance->stopJsFpsMonitor();
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceInternal>(rnInstance)]() {
+            if (auto instance = weak.lock()) {
+              instance->stopJsFpsMonitor();
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
 static napi_value updateState(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -857,6 +924,23 @@ static napi_value registerFont(napi_env env, napi_callback_info info) {
     rnInstance->registerFont(fontName, fontPath);
 
     return arkJS.getUndefined();
+  });
+}
+
+static napi_value getPerformanceMetricsSnapshot(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t rnInstanceId = arkJS.getDouble(args[0]);
+
+    auto optSnapshot =
+        PerformanceMetricsRegistry::getInstance().getSnapshot(rnInstanceId);
+    if (!optSnapshot.has_value()) {
+      return arkJS.getUndefined();
+    }
+    return arkJS.createFromDynamic(*optSnapshot);
   });
 }
 
@@ -1031,6 +1115,22 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
+      {"startJSFpsMonitor",
+       nullptr,
+       startJSFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"stopJsFpsMonitor",
+       nullptr,
+       stopJsFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
       {"updateState",
        nullptr,
        updateState,
@@ -1090,6 +1190,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"setUIContext",
        nullptr,
        ::setUIContext,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getPerformanceMetricsSnapshot",
+       nullptr,
+       ::getPerformanceMetricsSnapshot,
        nullptr,
        nullptr,
        nullptr,

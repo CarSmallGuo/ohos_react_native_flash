@@ -3,4 +3,5 @@
  */
 
 export * from "./RNCheckBox"
+export * from "./RNPicker"
 export * from "./RNSlider"
