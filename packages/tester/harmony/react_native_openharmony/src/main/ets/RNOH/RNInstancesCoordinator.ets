@@ -380,7 +380,7 @@ export class RNInstancesCoordinator {
       const fontWeightScale = systemConfiguration.fontWeightScale;
       if (fontWeightScale !== undefined && this.m_fontWeightScale !== fontWeightScale) {
         this.m_fontWeightScale = fontWeightScale;
-        rnInstance.emitDeviceEvent('boldTextChanged', systemConfiguration.fontWeightScale > 1);
+        rnInstance.emitDeviceEvent('boldTextChanged', fontWeightScale > 1);
       }
     });
   }
