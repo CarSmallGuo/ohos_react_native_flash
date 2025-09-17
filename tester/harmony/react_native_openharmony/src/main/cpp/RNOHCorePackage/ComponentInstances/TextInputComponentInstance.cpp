@@ -534,8 +534,8 @@ void TextInputComponentInstance::onCommandReceived(
     std::string const& commandName,
     folly::dynamic const& args) {
   if (commandName == "focus") {
-    //When showSoftInputOnFocus is set to false, the keyboard opened by the
-    //previous TextInput will be dismissed.
+    // When showSoftInputOnFocus is set to false, the keyboard opened by the
+    // previous TextInput will be dismissed.
     if (m_props->traits.showSoftInputOnFocus == false) {
       blur();
     }
