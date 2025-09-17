@@ -36,9 +36,7 @@ export function AnimatedValueTestCore({
         </TestSuite>
 
         <TestSuite name="event">
-          <TestCase.Example
-            tags={['dev']}
-            itShould="move red square horizontally relatively to the scroll offset">
+          <TestCase.Example itShould="move red square horizontally relatively to the scroll offset">
             <AnimatedScrollViewTestCase />
           </TestCase.Example>
         </TestSuite>
