@@ -47,7 +47,7 @@ export class RNClipboardTurboModule extends AnyThreadTurboModule implements RNCC
     return {};
   }
 
-  NAME = 'RNCClipboardTurboModule' as const;
+  static NAME = 'RNCClipboardTurboModule' as const;
 
   getString(): Promise<string> {
     return new Promise<string>((resolve, reject) => {
