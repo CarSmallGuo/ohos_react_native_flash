@@ -28,7 +28,7 @@ class ScrollViewTouchHandler : public UIInputEventHandler {
   ScrollViewTouchHandler(ScrollViewTouchHandler&& other) = delete;
   ScrollViewTouchHandler& operator=(ScrollViewTouchHandler&& other) = delete;
 
-  ScrollViewTouchHandler(ScrollViewComponentInstance* rootView)
+  explicit ScrollViewTouchHandler(ScrollViewComponentInstance* rootView)
       : UIInputEventHandler(rootView->getLocalRootArkUINode()),
         m_scrollViewComponentInstance(rootView) {}
 
