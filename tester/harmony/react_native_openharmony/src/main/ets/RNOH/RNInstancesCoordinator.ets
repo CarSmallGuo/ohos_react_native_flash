@@ -102,6 +102,7 @@ function getMetadata(name: string): string {
  */
 export class RNInstancesCoordinator {
   private static isInitialized = false
+  private m_fontWeightScale = 1;
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
@@ -378,8 +379,10 @@ export class RNInstancesCoordinator {
     this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
     this.rnInstanceRegistry?.forEach((rnInstance) => {
       rnInstance.onConfigurationUpdate(systemConfiguration);
-      if (systemConfiguration.fontWeightScale !== undefined) {
-        rnInstance.emitDeviceEvent('boldTextChanged', systemConfiguration.fontWeightScale > 1);
+      const fontWeightScale = systemConfiguration.fontWeightScale;
+      if (fontWeightScale !== undefined && this.m_fontWeightScale !== fontWeightScale) {
+        this.m_fontWeightScale = fontWeightScale;
+        rnInstance.emitDeviceEvent('boldTextChanged', fontWeightScale > 1);
       }
     })
   }
