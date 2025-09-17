@@ -11,7 +11,7 @@
 
 | 名称                          | 版本号                            |
 | ----------------------------- | -------------------------------|
-| DevEco Studio     | Deveco Studio 6.0.1.230（配套SDK6.0.1.49(SP30)） |
+| DevEco Studio     | Deveco Studio 6.0.1.230 |
 | HarmonyOS SDK     | HarmonyOS SDK 6.0.1.49(SP30) |
 | 手机ROM           | ALN-AL00 206.0.0.49(SP30DEVC00E49R4P5) <br> ALN-AL80 206.0.0.49(SP30DEVC00E49R4P5) <br> BRA-AL00 206.0.0.49(SP30DEVC00E49R4P4) |
 
