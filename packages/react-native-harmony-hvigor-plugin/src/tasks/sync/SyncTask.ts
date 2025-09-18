@@ -48,10 +48,10 @@ export class SyncTask {
     if (!this.fs.existsSync(nodeModulesPath)) {
       throw new ValidationError("nodeModulesPath", "path doesn't exist");
     }
-    if (options.codegen !== null && !options.codegen?.rnohModulePath) {
+    if (options.codegen !== null && !options.codegen?.etsOutputPath) {
       throw new ValidationError(
         "codegen",
-        "rnohModulePath must be specified if codegen is not null"
+        "etsOutputPath must be specified if codegen is not null"
       );
     }
     const DEVECO_SDK_HOME = process.env.DEVECO_SDK_HOME;
@@ -61,15 +61,21 @@ export class SyncTask {
         "DEVECO_SDK_HOME must be specified if metro configuration is not null."
       );
     }
+    const projectRootPath = pathUtils.resolve(nodeModulesPath, '..');
+    const harmonyProjectPath = pathUtils.resolve('./');
+    const harmonyProjectPathRelativeToRoot = pathUtils.relative(projectRootPath, harmonyProjectPath);
+    const cppOutputPathRelativeToHarmony = options.codegen?.cppOutputPath || './entry/src/main/cpp/generated';
+    const cppOutputPathRelativeToRoot = pathUtils.relative(projectRootPath, cppOutputPathRelativeToHarmony);
+    const etsOutputPathRelativeToRoot = pathUtils.relative(projectRootPath, options.codegen?.etsOutputPath || './');
     return {
       nodeModulesPath,
       codegenArgs:
         options.codegen === null
           ? null
           : ({
-              projectRootPath: "../",
-              cppOutputPath: "./entry/src/main/cpp/generated",
               ...(options.codegen ?? {}),
+              cppOutputPath: cppOutputPathRelativeToRoot,
+              etsOutputPath: etsOutputPathRelativeToRoot,
             } satisfies CodegenConfig),
       metro:
         options.metro === null
@@ -79,7 +85,7 @@ export class SyncTask {
         options.autolinking === null
           ? null
           : ({
-              harmonyProjectPath: "./",
+              harmonyProjectPath: harmonyProjectPathRelativeToRoot,
               nodeModulesPath: nodeModulesPath,
               cmakeAutolinkPathRelativeToHarmony:
                 options.autolinking?.cmakeAutolinkPath ??
