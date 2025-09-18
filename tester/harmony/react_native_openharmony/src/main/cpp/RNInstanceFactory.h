@@ -26,6 +26,7 @@
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
 #include "RNOH/Performance/HarmonyReactMarker.h"
+#include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceArkTS.h"
 #include "RNOH/RNInstanceCAPI.h"
@@ -60,7 +61,7 @@ class PackageToComponentInstanceFactoryDelegateAdapter
 };
 
 std::shared_ptr<RNInstanceInternal> createRNInstance(
-    int id,
+    size_t id,
     napi_env env,
     napi_env workerEnv,
     std::unique_ptr<NapiTaskRunner> workerTaskRunner,
@@ -78,10 +79,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     bool shouldEnableBackgroundExecutor,
     std::unordered_set<std::string> arkTsComponentNames,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
-    std::string hspModuleName
-    ) {  
-  HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
+    std::string hspModuleName) {
   auto shouldUseCAPIArchitecture =
        featureFlagRegistry->getFeatureFlagStatus("C_API_ARCH");
   auto taskExecutor = std::make_shared<TaskExecutor>(
@@ -282,8 +280,6 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         hspModuleName);
     rnInstance->onCreate();
     componentInstanceDependencies->rnInstance = rnInstance;
-    HarmonyReactMarker::logMarker(
-        HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);
     return rnInstance;
 #else
     LOG(FATAL)
@@ -292,8 +288,6 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
            "run Build > Clean Project?";
 #endif
   }
-  HarmonyReactMarker::logMarker(
-      HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);
   return std::make_shared<RNInstanceArkTS>(
       id,
       contextContainer,

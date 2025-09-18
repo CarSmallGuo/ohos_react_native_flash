@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include "RNOH/JSBigStringHelpers.h"
+#include "RNOH/Performance/HarmonyReactMarker.h"
 #include "RNOH/RNInstance.h"
 #include "TaskExecutor/TaskExecutor.h"
 
@@ -17,20 +18,19 @@ namespace rnoh {
 using namespace facebook;
 
 RNInstanceInternal::RNInstanceInternal(
-    int id,
+    size_t id,
     std::shared_ptr<facebook::react::ContextContainer> contextContainer,
     std::shared_ptr<TaskExecutor> taskExecutor,
     SharedNativeResourceManager nativeResourceManager,
     std::string hspModuleName)
-    :  m_id(id),
-       m_contextContainer(std::move(contextContainer)),
-       taskExecutor(std::move(taskExecutor)),
-       m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
-       m_nativeResourceManager(std::move(nativeResourceManager)),
-       m_hspModuleName(hspModuleName)
-{
-    instance = std::make_shared<facebook::react::Instance>();
-    scheduler = nullptr;
+    : m_id(id),
+      m_contextContainer(std::move(contextContainer)),
+      taskExecutor(std::move(taskExecutor)),
+      m_isAboutToBeDestroyed(std::make_shared<std::atomic<bool>>(false)),
+      m_nativeResourceManager(std::move(nativeResourceManager)),
+      m_hspModuleName(hspModuleName) {
+  instance = std::make_shared<facebook::react::Instance>();
+  scheduler = nullptr;
 }
 
 void RNInstanceInternal::loadScriptFromBuffer(std::vector<uint8_t> bundle,
@@ -95,33 +95,48 @@ void RNInstanceInternal::loadScript(
         m_bundlePath = sourceURL;
     }
 
-    getTaskExecutor()->runTask(TaskThread::JS,
+    getTaskExecutor()->runTask(
+        TaskThread::JS,
         [weakInstance = std::weak_ptr(instance),
-            jsBundle = std::move(jsBundle),
-            sourceURL = std::move(sourceURL),
-            onFinish = std::move(onFinish)] mutable {
-        auto instance = weakInstance.lock();
-        if (!instance) {
+         jsBundle = std::move(jsBundle),
+         sourceURL = std::move(sourceURL),
+         onFinish = std::move(onFinish),
+         instanceId = m_id] mutable {
+          auto instance = weakInstance.lock();
+          if (!instance) {
             // the instance was destroyed before this could run, return an
             // error
             onFinish(
                 "The instance was destroyed before the JS bundle could be loaded.");
             return;
-        }
-        try {
+          }
+          try {
+            HarmonyReactMarker::logMarker(
+                HarmonyReactMarker::HarmonyReactMarkerId::BUNDLE_SIZE,
+                instanceId,
+                jsBundle->size());
+            HarmonyReactMarker::logMarker(
+                HarmonyReactMarker::HarmonyReactMarkerId::RUN_JS_BUNDLE_START,
+                instanceId);
             instance->loadScriptFromString(
                 std::move(jsBundle), sourceURL, true);
             onFinish("");
-        } catch (std::exception const &e) {
+            HarmonyReactMarker::logMarker(
+                HarmonyReactMarker::HarmonyReactMarkerId::RUN_JS_BUNDLE_STOP,
+                instanceId);
+            HarmonyReactMarker::logMarker(
+                HarmonyReactMarker::HarmonyReactMarkerId::APP_STARTUP_STOP,
+                instanceId);
+          } catch (std::exception const& e) {
             LOG(ERROR) << "The bundle failed to load for the following message and stack: " << e.what();
             try {
-                std::rethrow_if_nested(e);
-                onFinish(e.what());
+              std::rethrow_if_nested(e);
+              onFinish(e.what());
             } catch (const std::exception &nested) {
-                onFinish(e.what() + std::string("\n") + nested.what());
+              onFinish(e.what() + std::string("\n") + nested.what());
             }
-        }
-    });
+          }
+        });
 }
 
 void RNInstanceInternal::setBundlePath(std::string const &path)

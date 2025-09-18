@@ -30,6 +30,7 @@ import { EventEmitter } from './EventEmitter';
 import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from '.';
 import { deviceInfo } from '@kit.BasicServicesKit';
+import { UIFpsMonitor, InternalUIFpsMonitor, NoopUIFpsMonitor } from "./UIFpsMonitor"
 
 /**
  * This interface allows providing dependencies in any order.
@@ -209,6 +210,7 @@ export class RNInstancesCoordinator {
   private timerId: number = 0;
   private lastChangeTime: number = 0;
   private isWindowRectDrag: boolean = false;
+  private uiFpsMonitor: UIFpsMonitor;
   /**
   * Note: You may need to change this delay along with RNSurface's onMeasuredSize delay, 
   * as both have an effect on window changes. 
@@ -269,6 +271,12 @@ export class RNInstancesCoordinator {
       displayMetricsManager,
       workerThreadPromise
     )
+
+    // Create PerfMonitorController after rnInstanceRegistry to capture startup markers
+    this.uiFpsMonitor = this.isDebugModeEnabled
+      ? new InternalUIFpsMonitor(this.rawLogger)
+      : new NoopUIFpsMonitor();
+
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.72.5",
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
@@ -283,7 +291,8 @@ export class RNInstancesCoordinator {
       devToolsController: this.devToolsController,
       devMenu: this.devMenu,
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
-      erasedWorkerTaskRunner: this.workerTaskRunner
+      erasedWorkerTaskRunner: this.workerTaskRunner,
+      uiFpsMonitor: this.uiFpsMonitor
     });
     this.onDestroyCallbacks = onDestroyCallbacks ?? []
   }

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <native_vsync/native_vsync.h>
+#include <optional>
 #include <string>
 
 namespace rnoh {
@@ -47,9 +48,16 @@ class NativeVsyncHandle {
     OH_NativeVSync_RequestFrame(m_nativeVSync, callback, data);
   }
 
-  int getVsyncPeriod(long long *period)
-  {
-    return OH_NativeVSync_GetPeriod(m_nativeVSync, period);
+  std::optional<int64_t> getPeriodNs() const {
+    if (m_nativeVSync == nullptr) {
+      return std::nullopt;
+    }
+    long long periodNs = 0; // API expects long long*
+    auto ret = OH_NativeVSync_GetPeriod(m_nativeVSync, &periodNs);
+    if (ret == 0 && periodNs > 0) {
+      return static_cast<int64_t>(periodNs);
+    }
+    return std::nullopt;
   }
 
   std::string m_name;

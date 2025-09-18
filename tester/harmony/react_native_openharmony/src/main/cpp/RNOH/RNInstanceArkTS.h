@@ -42,7 +42,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
                         public facebook::react::LayoutAnimationStatusDelegate {
  public:
   RNInstanceArkTS(
-      int id,
+      size_t id,
       std::shared_ptr<facebook::react::ContextContainer> contextContainer,
       TurboModuleFactory&& turboModuleFactory,
       std::shared_ptr<TaskExecutor> taskExecutor,

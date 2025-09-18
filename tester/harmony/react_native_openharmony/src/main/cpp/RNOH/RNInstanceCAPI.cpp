@@ -31,6 +31,13 @@
 #include "RNOHCorePackage/TurboModules/DeviceInfoTurboModule.h"
 #include "TaskExecutor/TaskExecutor.h"
 
+#if USE_HERMES
+#include <jsi/instrumentation.h>
+#else
+#include "RNOH/JSEngine/jsvm/JSVMRuntime.h"
+#include "ark_runtime/jsvm.h"
+#endif
+
 using namespace facebook;
 namespace rnoh {
 
@@ -610,6 +617,75 @@ void RNInstanceCAPI::registerFont(
   m_contextContainer
       ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
       ->registerFont(m_nativeResourceManager, fontFamily, fontFilePath);
+}
+
+void RNInstanceCAPI::startJSFpsMonitor(std::function<void(double)> callback) {
+  // Stop existing monitor if present
+  if (m_jsFpsMonitor) {
+    m_jsFpsMonitor->stop();
+    m_jsFpsMonitor.reset();
+  }
+
+  m_jsFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, taskExecutor);
+
+  if (callback) {
+    m_jsFpsMonitor->setPublishCallback(
+        [exec = taskExecutor, callback = std::move(callback)](double fps) {
+          exec->runTask(TaskThread::MAIN, [callback, fps]() { callback(fps); });
+        });
+  }
+  m_jsFpsMonitor->start();
+}
+
+void RNInstanceCAPI::stopJsFpsMonitor() {
+  if (m_jsFpsMonitor) {
+    m_jsFpsMonitor->stop();
+    m_jsFpsMonitor->setPublishCallback(nullptr);
+    m_jsFpsMonitor.reset();
+  }
+}
+
+/**
+ * @brief Returns JS runtime heap memory usage in bytes
+ */
+int64_t RNInstanceCAPI::getHeapUsageFromJSRuntime(jsi::Runtime& rt) const {
+#if USE_HERMES
+  try {
+    auto heapInfo = rt.instrumentation().getHeapInfo(false);
+    auto it = heapInfo.find("hermes_allocatedBytes");
+    return (it != heapInfo.end()) ? it->second : 0;
+  } catch (...) {
+    DLOG(ERROR) << "Hermes getHeapInfo failed";
+    return 0;
+  }
+#else
+  try {
+    auto* jsvmRuntime = static_cast<jsvm::JSVMRuntime*>(&rt);
+    if (jsvmRuntime == nullptr) {
+      return 0;
+    }
+    JSVM_HeapStatistics stats;
+    return (jsvmRuntime->getHeapStatistics(&stats) == JSVM_OK)
+        ? static_cast<int64_t>(stats.usedHeapSize)
+        : 0;
+  } catch (...) {
+    DLOG(ERROR) << "JSVM getHeapStatistics failed";
+    return 0;
+  }
+#endif
+}
+
+int64_t RNInstanceCAPI::getJSRuntimeHeapUsage() {
+  this->instance->getRuntimeExecutor()([weakSelf =
+                                            m_weakSelf](jsi::Runtime& rt) {
+    if (auto self = std::static_pointer_cast<RNInstanceCAPI>(weakSelf.lock())) {
+      self->m_cachedJSRuntimeHeapUsage = self->getHeapUsageFromJSRuntime(rt);
+    }
+  });
+
+  // Lamba passed to getBufferedRuntimeExecutor is executed async,
+  // so we are returning the previous value and scheduling an update
+  return m_cachedJSRuntimeHeapUsage;
 }
 
 } // namespace rnoh

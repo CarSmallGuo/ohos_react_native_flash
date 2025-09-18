@@ -480,6 +480,7 @@ set(RNOH_SOURCE
     "${RNOH_CPP_DIR}/RNOH/Performance/NativeTracing.cpp"
     "${RNOH_CPP_DIR}/RNOH/Performance/HarmonyReactMarker.cpp"
     "${RNOH_CPP_DIR}/RNOH/Performance/OHReactMarkerListener.cpp"
+    "${RNOH_CPP_DIR}/RNOH/Performance/JSFpsMonitor.cpp"
 )
 
 if(USE_JSVM_ONLY AND NOT USE_HERMES)

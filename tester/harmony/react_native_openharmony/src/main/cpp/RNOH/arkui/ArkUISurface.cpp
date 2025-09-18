@@ -27,13 +27,13 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
  private:
   ComponentInstance::Shared m_rootView;
   TouchEventDispatcher m_touchEventDispatcher;
-  int m_rnInstanceId;
+  size_t m_rnInstanceId;
 
  public:
   SurfaceTouchEventHandler(
       ComponentInstance::Shared rootView,
       ArkTSMessageHub::Shared arkTSMessageHub,
-      int rnInstanceId)
+      size_t rnInstanceId)
       : UIInputEventHandler(rootView->getLocalRootArkUINode()),
         ArkTSMessageHub::Observer(arkTSMessageHub),
         m_rootView(std::move(rootView)),
@@ -68,9 +68,10 @@ ArkUISurface::ArkUISurface(
     ComponentInstanceFactory::Shared const& componentInstanceFactory,
     ArkTSMessageHub::Shared arkTSMessageHub,
     SurfaceId surfaceId,
-    int rnInstanceId,
+    size_t rnInstanceId,
     std::string const& appKey)
     : m_surfaceId(surfaceId),
+      m_rnInstanceId(rnInstanceId),
       m_scheduler(std::move(scheduler)),
       m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
       m_surfaceHandler(SurfaceHandler(appKey, surfaceId)) {
@@ -91,6 +92,7 @@ ArkUISurface::ArkUISurface(
 
 ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
     : m_surfaceId(other.m_surfaceId),
+      m_rnInstanceId(other.m_rnInstanceId),
       m_scheduler(std::move(other.m_scheduler)),
       m_taskExecutor(std::move(other.m_taskExecutor)),
       m_nodeContentHandle(std::move(other.m_nodeContentHandle)),
@@ -140,7 +142,7 @@ void ArkUISurface::attachToNodeContent(NodeContentHandle nodeContentHandle) {
   m_nodeContentHandle.value().addNode(m_rootView->getLocalRootArkUINode());
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::CONTENT_APPEARED,
-      m_rootView->getTag());
+      m_rnInstanceId);
 }
 
 void ArkUISurface::detachFromNodeContent() {

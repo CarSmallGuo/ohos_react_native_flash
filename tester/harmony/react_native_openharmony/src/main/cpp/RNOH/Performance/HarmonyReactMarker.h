@@ -68,15 +68,26 @@ class HarmonyReactMarker {
     FABRIC_BATCH_EXECUTION_START,
     FABRIC_BATCH_EXECUTION_END,
     FABRIC_UPDATE_UI_MAIN_THREAD_START,
-    FABRIC_UPDATE_UI_MAIN_THREAD_END
+    FABRIC_UPDATE_UI_MAIN_THREAD_END,
+    // rnoh
+    APP_STARTUP_START,
+    APP_STARTUP_STOP,
+    BUNDLE_SIZE,
+    INIT_JS_RUNTIME_START,
+    INIT_JS_RUNTIME_STOP,
+    TURBO_MODULE_MAIN_THREAD,
+    TURBO_MODULE_SETUP_START,
+    TURBO_MODULE_SETUP_STOP,
   };
 
   class HarmonyReactMarkerListener {
    public:
-    virtual void logMarker(
-        const HarmonyReactMarkerId markerId,
+    virtual void onMarkerReceived(
+        HarmonyReactMarkerId markerId,
+        size_t rnInstanceId,
         const char* tag,
-        const double timestamp) = 0;
+        double timestamp,
+        uint64_t value) = 0;
   };
 
   static std::vector<HarmonyReactMarkerListener*> listeners;
@@ -95,9 +106,24 @@ class HarmonyReactMarker {
       const HarmonyReactMarkerId,
       const char* tag,
       const double timestamp);
+  static void
+  logMarker(const HarmonyReactMarkerId, size_t rnInstanceId, uint64_t value);
+  static void logMarker(const std::string& markerId, size_t rnInstanceId);
+  static void logMarker(const HarmonyReactMarkerId, size_t rnInstanceId);
   static void setAppStartTime(double startTime);
 
  private:
+  static void notifyListeners(
+      const HarmonyReactMarkerId,
+      size_t rnInstanceId,
+      const char* tag,
+      uint64_t value);
+  static void notifyListeners(
+      const HarmonyReactMarkerId,
+      size_t rnInstanceId,
+      const char* tag,
+      double timestamp);
+
   static inline double sAppStartTime = 0.0;
   static double getAppStartTime();
   static HarmonyReactMarkerId harmonyMarkerIdForReactMarkerId(

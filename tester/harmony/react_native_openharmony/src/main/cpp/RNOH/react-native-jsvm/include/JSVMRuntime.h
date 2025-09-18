@@ -46,6 +46,7 @@ class JSVMRuntime : public Runtime {
   std::string description();
 
   bool isInspectable();
+  JSVM_Status getHeapStatistics(JSVM_HeapStatistics* result);
 
  protected:
   Runtime::PointerValue* cloneSymbol(const Runtime::PointerValue* pv);

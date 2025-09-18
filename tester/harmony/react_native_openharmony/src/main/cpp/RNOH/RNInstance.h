@@ -128,7 +128,7 @@ class RNInstance {
       std::string&& module,
       std::string&& method,
       folly::dynamic&& params) = 0;
-  virtual int getId() {
+  virtual size_t getId() {
     return 0;
   };
 };
@@ -136,12 +136,12 @@ class RNInstance {
 class RNInstanceInternal : public RNInstance,
                            public std::enable_shared_from_this<RNInstance> {
  public:
-    explicit RNInstanceInternal(
-        int id,
-        std::shared_ptr<facebook::react::ContextContainer> contextContainer,
-        std::shared_ptr<TaskExecutor> taskExecutor,
-        SharedNativeResourceManager nativeResourceManager,
-        std::string hspModuleName);
+  explicit RNInstanceInternal(
+      size_t id,
+      std::shared_ptr<facebook::react::ContextContainer> contextContainer,
+      std::shared_ptr<TaskExecutor> taskExecutor,
+      SharedNativeResourceManager nativeResourceManager,
+      std::string hspModuleName);
 
   virtual ~RNInstanceInternal() = default;
 
@@ -234,7 +234,7 @@ class RNInstanceInternal : public RNInstance,
     TaskExecutor::Shared taskExecutor;
 
 protected:
-    int m_id;
+    size_t m_id;
     std::shared_ptr<std::atomic<bool>> m_isAboutToBeDestroyed;
     RNInstance::SafeWeak m_weakSelf;
     facebook::react::ContextContainer::Shared m_contextContainer;

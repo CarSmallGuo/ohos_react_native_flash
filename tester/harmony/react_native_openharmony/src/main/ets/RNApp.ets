@@ -15,6 +15,7 @@ import {
   RNOHLogger,
   CustomComponentBuilder,
   RNDevLoadingView,
+  RNPerfMonitorView,
   RNComponentContext,
   WrappedCustomRNComponentBuilder,
   RNOHCoreContext,
@@ -225,6 +226,9 @@ export struct RNApp {
             appKey: this.appKey,
           } as SurfaceConfig2,
         })
+        if (this.rnohCoreContext!.isDebugModeEnabled) {
+          RNPerfMonitorView({ ctx: this.rnohCoreContext, rnInstance: this.rnInstance });
+        }
       }
       if (this.rnohCoreContext!.isDebugModeEnabled) {
         RNDevLoadingView({ useSafeAreaInsets: true, ctx: this.rnohCoreContext }).position({ x: 0, y: 0 })

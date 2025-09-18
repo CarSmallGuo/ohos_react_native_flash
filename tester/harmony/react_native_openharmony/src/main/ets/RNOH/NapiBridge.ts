@@ -35,6 +35,18 @@ import type { DisplayMetrics, InspectorInstance } from './types'
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { UIContext } from '@kit.ArkUI';
 
+export interface  RNInstancePerformanceMetricsSnapshot {
+  BUNDLE_SIZE: number;
+  SCRIPT_DOWNLOAD: number; 
+  SCRIPT_EXECUTION: number;
+  REACT_INSTANCE_INIT: number;
+  INIT_REACT_RUNTIME: number;
+  ROOT_VIEW_TTI: number;
+  TURBO_MODULE_SETUP: number;
+  APP_STARTUP: number;
+  TURBO_MODULE_MAIN_THREAD_COUNT: number;
+}
+
 export type CppFeatureFlag = "ENABLE_NDK_TEXT_MEASURING" | "C_API_ARCH" | "WORKER_THREAD_ENABLED"
 
 type RawRNOHError = {
@@ -415,4 +427,30 @@ export class NapiBridge {
     const result = this.libRNOHApp?.setUIContext(instanceId, context)
     return this.unwrapResult(result);
   }
+
+  startJSFpsMonitor(instanceId: number, cb: (fps: number) => void): void {
+    const result = this.libRNOHApp?.startJSFpsMonitor(instanceId, cb)
+    return this.unwrapResult(result)
+  }
+
+  stopJsFpsMonitor(instanceId: number): void {
+    const result = this.libRNOHApp?.stopJsFpsMonitor(instanceId);
+    return this.unwrapResult(result);
+  }
+
+  getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot {
+    const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(rnInstanceId);
+    return this.unwrapResult(result);
+  }
+
+  getComponentInstancesCount(rnInstanceId: number):  number {
+    const result = this.libRNOHApp?.getComponentInstancesCount(rnInstanceId)
+    return this.unwrapResult(result)
+  }
+
+  getJSRuntimeHeapUsage(rnInstanceId: number): number {
+    const result = this.libRNOHApp?.getJSRuntimeHeapUsage(rnInstanceId)
+    return this.unwrapResult(result)
+  }
+
 }

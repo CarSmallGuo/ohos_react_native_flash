@@ -34,6 +34,7 @@ export class DevToolsController {
     "DEV_MENU_SHOWN",
     "DID_PRESS_MENU_ITEM": [item: DevMenuItem],
     "OPEN_URL": [url: string, onError: () => void],
+    "TOGGLE_PERF_MONITOR",
   }>()
 
   private logger: RNOHLogger;
@@ -79,6 +80,10 @@ export class DevToolsController {
       "flipper://null/React?device=React%20Native",
       () => this.logger.error("Failed to open Flipper. Please check that Metro is running.")
     )
+  }
+
+  togglePerfMonitor(): void {
+    this.eventEmitter.emit("TOGGLE_PERF_MONITOR");
   }
 
   getLastError(): RNOHError | null {
