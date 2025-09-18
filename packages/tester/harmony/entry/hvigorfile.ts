@@ -7,8 +7,7 @@ export default {
     createRNOHModulePlugin({
       nodeModulesPath: "../../../node_modules",
       codegen: {
-        projectRootPath: "../../../",
-        rnohModulePath: "./react_native_openharmony",
+        etsOutputPath: "./react_native_openharmony",
       },
       autolinking: {
         excludeNpmPackages: ["@rnoh/react-native-harmony-gesture-handler"],

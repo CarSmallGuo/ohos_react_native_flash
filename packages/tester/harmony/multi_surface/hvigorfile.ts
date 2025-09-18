@@ -7,8 +7,7 @@ export default {
     createRNOHModulePlugin({
       nodeModulesPath: "../../../node_modules",
       codegen: {
-        projectRootPath: "../../../",
-        rnohModulePath: "./react_native_openharmony",
+        etsOutputPath: "./react_native_openharmony",
         cppOutputPath: "./multi_surface/src/main/cpp/generated"
       },
       autolinking: {
