@@ -42,7 +42,7 @@ class ScrollViewTouchHandler : public UIInputEventHandler {
 
 void ScrollViewComponentInstance::onTouchEventActionUp() {
   if (m_scrollState == ScrollState::SCROLL) {
-    wasInDraggingStateAtTouchUp = true;
+    wasInScrollStateAtTouchUp = true;
   }
 }
 
@@ -377,11 +377,11 @@ void ScrollViewComponentInstance::setNestedScrollMode(
 
 void ScrollViewComponentInstance::onScroll() {
   if (m_onScrollCallsAfterFrameBeginCallCounter == 1 &&
-      wasInDraggingStateAtTouchUp) {
+      wasInScrollStateAtTouchUp) {
     wasInInertialScrollingState = true;
     emitOnScrollEndDragEvent();
     m_eventEmitter->onMomentumScrollBegin(getScrollViewMetrics());
-    wasInDraggingStateAtTouchUp = false;
+    wasInScrollStateAtTouchUp = false;
   }
   m_onScrollCallsAfterFrameBeginCallCounter++;
   auto scrollViewMetrics = getScrollViewMetrics();
@@ -464,7 +464,7 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
   auto newScrollState = static_cast<ScrollState>(scrollState);
   if (m_scrollState != newScrollState) {
     if (m_scrollState == ScrollState::SCROLL) {
-      wasInDraggingStateAtTouchUp = false;
+      wasInScrollStateAtTouchUp = false;
       emitOnScrollEndDragEvent();
     } else if (m_scrollState == ScrollState::FLING) {
       if (!m_scrollStartFling) {

@@ -101,7 +101,7 @@ class ScrollViewComponentInstance
    * user has either stopped dragging or is overscrolling.
    */
   int m_onScrollCallsAfterFrameBeginCallCounter = 0;
-  bool wasInDraggingStateAtTouchUp = false;
+  bool wasInScrollStateAtTouchUp = false;
   bool wasInInertialScrollingState = false;
 
  public:
