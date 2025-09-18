@@ -113,7 +113,7 @@ it('should generate correct templates with scoped package default configuration'
  * DO NOT modify it manually, your changes WILL be overwritten.
  */
 import type { RNPackageContext, RNOHPackage } from '@rnoh/react-native-openharmony';
-import RnohLinkScopedPackage from '@rnoh/rnoh--link-scoped';
+import { RnohLinkScopedPackage } from '@rnoh/rnoh--link-scoped';
 
 export function createRNOHPackages(ctx: RNPackageContext): RNOHPackage[] {
   return [
