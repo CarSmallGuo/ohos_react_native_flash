@@ -375,14 +375,17 @@ export class RNInstancesCoordinator {
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
     this.displayMetricsManager?.updateConfiguration(systemConfiguration);
+
+    const fontWeightScale = systemConfiguration.fontWeightScale;
     this.rnInstanceRegistry?.forEach((rnInstance): void => {
       rnInstance.onConfigurationUpdate(systemConfiguration);
-      const fontWeightScale = systemConfiguration.fontWeightScale;
       if (fontWeightScale !== undefined && this.m_fontWeightScale !== fontWeightScale) {
-        this.m_fontWeightScale = fontWeightScale;
         rnInstance.emitDeviceEvent('boldTextChanged', fontWeightScale > 1);
       }
     });
+    if (fontWeightScale !== undefined) {
+      this.m_fontWeightScale = fontWeightScale;
+    }
   }
 
   public onMemoryLevel(memoryLevel: number) {
