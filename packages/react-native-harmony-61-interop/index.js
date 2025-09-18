@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 const restoreRemoveListener = require('./compat/restoreRemoveListener');
-const ensurePropTypes = require('./compat/ensurePropTypes');
+const withPropTypes = require('./compat/ensurePropTypes');
 
 module.exports = {
   get AccessibilityInfo() {
@@ -73,10 +73,9 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Lists/FlatList');
   },
   get Image() {
-    const mod = require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
-      .default;
-    ensurePropTypes(mod);
-    return mod;
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Image/Image').default,
+    );
   },
   get ImageBackground() {
     return require('@react-native-oh/react-native-harmony/Libraries/Image/ImageBackground');
@@ -186,12 +185,12 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Performance/Systrace');
   },
   get Text() {
-    const mod = require('@react-native-oh/react-native-harmony/Libraries/Text/Text');
-    ensurePropTypes(mod);
-    return mod;
+    return withPropTypes(require('@react-native-oh/react-native-harmony/Libraries/Text/Text'));
   },
   get TextInput() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput'),
+    );
   },
   get ToastAndroid() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/ToastAndroid/ToastAndroid.android');
@@ -201,18 +200,24 @@ module.exports = {
       .default;
   },
   get TouchableHighlight() {
-    const mod = require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight');
-    ensurePropTypes(mod);
-    return mod;
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight'),
+    );
   },
   get TouchableNativeFeedback() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableNativeFeedback');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableNativeFeedback'),
+    );
   },
   get TouchableOpacity() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableOpacity');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableOpacity'),
+    );
   },
   get TouchableWithoutFeedback() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableWithoutFeedback');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableWithoutFeedback'),
+    );
   },
   get TurboModuleRegistry() {
     return require('@react-native-oh/react-native-harmony/Libraries/TurboModule/TurboModuleRegistry');

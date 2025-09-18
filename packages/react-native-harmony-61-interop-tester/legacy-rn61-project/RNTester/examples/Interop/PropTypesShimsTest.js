@@ -8,13 +8,22 @@
 'use strict';
 
 const React = require('react');
-const {Text, TouchableHighlight, View, Image} = require('react-native');
+const {
+  Text,
+  TouchableHighlight,
+  TouchableOpacity,
+  View,
+  Image,
+  TouchableNativeFeedback,
+  TouchableWithoutFeedback,
+  TextInput,
+} = require('react-native');
 
 const green = {color: '#1a7f37'};
 const red = {color: '#d1242f'};
 const bold = {fontWeight: '600'};
 
-function CheckSection({title, items}) {
+const CheckSection = ({title, items}) => {
   return (
     <View>
       <View style={{height: 8}} />
@@ -29,9 +38,9 @@ function CheckSection({title, items}) {
       })}
     </View>
   );
-}
+};
 
-function PropTypesShimsTest() {
+const PropTypesShimsTest = () => {
   // Top-level imports
   const ViewPropTypesTop = require('react-native').ViewPropTypes || null;
   const ColorPropTypeTop = require('react-native').ColorPropType || null;
@@ -39,34 +48,36 @@ function PropTypesShimsTest() {
   const PointPropTypeTop = require('react-native').PointPropType || null;
 
   // Deep-imports (RN61 style)
-  const ColorPropTypeDeep       = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
-  const CreateStrictShapeTypeChecker  = require('react-native/Libraries/DeprecatedPropTypes/deprecatedCreateStrictShapeTypeChecker');
-  const EdgeInsetsPropTypeDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedEdgeInsetsPropType');
-  const ImagePropTypeDeep       = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedImagePropType');
+  const ColorPropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
+  const CreateStrictShapeTypeChecker = require('react-native/Libraries/DeprecatedPropTypes/deprecatedCreateStrictShapeTypeChecker');
+  const EdgeInsetsPropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedEdgeInsetsPropType');
+  const ImagePropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedImagePropType');
   const ImageSourcePropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedImageSourcePropType');
   const ImageStylePropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedImageStylePropTypes');
-  const LayoutPropTypesDeep     = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedLayoutPropTypes');
-  const PointPropTypeDeep       = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedPointPropType');
-  const ShadowPropTypesIOSDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedShadowPropTypesIOS');
-  const StyleSheetPropTypeDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedStyleSheetPropType');
-  const TextInputPropTypesDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextInputPropTypes');
-  const TextPropTypesDeep       = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextPropTypes');
-  const TextStylePropTypesDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextStylePropTypes');
-  const TransformPropTypesDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTransformPropTypes');
-  const TVViewPropTypesDeep     = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTVViewPropTypes');
-  const ViewAccessibilityDeep   = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewAccessibility');
-  const ViewPropTypesDeep       = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewPropTypes');
-  const ViewStylePropTypesDeep  = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewStylePropTypes');
+  const LayoutPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedLayoutPropTypes');
+  const PointPropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedPointPropType');
+  const ShadowPropTypesIOSDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedShadowPropTypesIOS');
+  const StyleSheetPropTypeDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedStyleSheetPropType');
+  const TextInputPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextInputPropTypes');
+  const TextPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextPropTypes');
+  const TextStylePropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTextStylePropTypes');
+  const TransformPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTransformPropTypes');
+  const TVViewPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedTVViewPropTypes');
+  const ViewAccessibilityDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewAccessibility');
+  const ViewPropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewPropTypes');
+  const ViewStylePropTypesDeep = require('react-native/Libraries/DeprecatedPropTypes/DeprecatedViewStylePropTypes');
 
   const EdgeInsetsPropTypeDeepAlias = require('react-native/Libraries/StyleSheet/EdgeInsetsPropType');
-  const PointPropTypeDeepAlias      = require('react-native/Libraries/StyleSheet/PointPropType');
-  const ViewPropTypesDeepAlias      = require('react-native/Libraries/Components/View/ViewPropTypes');
+  const PointPropTypeDeepAlias = require('react-native/Libraries/StyleSheet/PointPropType');
+  const ViewPropTypesDeepAlias = require('react-native/Libraries/Components/View/ViewPropTypes');
 
   const isFn = (x) => typeof x === 'function';
   const isObj = (x) => !!x && typeof x === 'object';
   const isObjStyle = (x) => isObj(x) && !!x.style;
+  const hasPropTypes = (C) => !!(C && C.propTypes);
+  const hasPropTypesStyle = (C) => !!(C && C.propTypes && C.propTypes.style);
 
-  // Existence checks
+  // Existence and type checks
   const topChecks = [
     ['ColorPropType (fn)', isFn(ColorPropTypeTop)],
     ['EdgeInsetsPropType (fn)', isFn(EdgeInsetsPropTypeTop)],
@@ -103,9 +114,13 @@ function PropTypesShimsTest() {
 
   // Component-level propTypes presence (ensurePropTypes wiring)
   const componentChecks = [
-    ['Text.propTypes.style', !!(Text && Text.propTypes && Text.propTypes.style)],
-    ['Image.propTypes.style', !!(Image && Image.propTypes && Image.propTypes.style)],
-    ['TouchableHighlight.propTypes.style', !!(TouchableHighlight && TouchableHighlight.propTypes && TouchableHighlight.propTypes.style)],
+    ['Image.propTypes.style', hasPropTypesStyle(Image)],
+    ['Text.propTypes.style', hasPropTypesStyle(Text)],
+    ['TextInput.propTypes.style', hasPropTypesStyle(TextInput)],
+    ['TouchableHighlight.propTypes.style', hasPropTypesStyle(TouchableHighlight)],
+    ['TouchableNativeFeedback.propTypes', hasPropTypes(TouchableNativeFeedback)],
+    ['TouchableOpacity.propTypes', hasPropTypes(TouchableOpacity)],
+    ['TouchableWithoutFeedback.propTypes', hasPropTypes(TouchableWithoutFeedback)],
   ];
 
   // Invariants: component propTypes.style should be same reference as ViewPropTypes.style
@@ -131,7 +146,7 @@ function PropTypesShimsTest() {
       <CheckSection title="Style reference equality" items={styleRefEq} />
     </View>
   );
-}
+};
 
 exports.title = '[RNOH] PropTypes Shims Test';
 exports.description = 'Validates interop-61 PropTypes shims (top-level and deep-import)';
