@@ -30,7 +30,8 @@ class ObjectAnimatedNode : public ValueAnimatedNode {
   /**
    * @param dyn example: [{"translateX":{"nodeTag":5}}]
    */
-  folly::dynamic replaceAnimatedValueNodeTagsWithValues(const folly::dynamic& dyn);
+  folly::dynamic replaceAnimatedValueNodeTagsWithValues(
+      const folly::dynamic& dyn);
 };
 
 } // namespace rnoh
