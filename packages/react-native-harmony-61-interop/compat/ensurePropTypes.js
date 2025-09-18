@@ -44,11 +44,13 @@
 const getNoopPropType = require('./getNoopPropType');
 
 function ensurePropTypes(target, map) {
-  if (!target) return target;
+  if (!target) {
+    return target;
+  }
 
-  const finalMap = map && Object.keys(map).length ? map : { style: 'style' };
+  const finalMap = map && Object.keys(map).length ? map : {style: 'style'};
   const base = target.propTypes || {};
-  const next = { ...base };
+  const next = {...base};
 
   let changed = false;
 
