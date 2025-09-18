@@ -6,6 +6,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@rnoh/react-native-openharmony": "file:../react_native_openharmony",
-    "@rnoh/sample-package": "file:../sample_package"
+    "@rnoh/sample-package": "file:../sample_package",
+    "@ppd/ffrt": "^1.1.4"
   }
 }

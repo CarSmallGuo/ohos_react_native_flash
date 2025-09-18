@@ -16,6 +16,8 @@ set(CMAKE_CXX_FLAGS "-fstack-protector-strong -Wl,-z,relro,-z,now,-z,noexecstack
 set(WITH_HITRACE_SYSTRACE 1) # for other CMakeLists.txt files to use
 add_compile_definitions(WITH_HITRACE_SYSTRACE)
 set(OH_MODULES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../oh_modules") # required by 'autolink_libraries' — TODO: consider passing as a parameter
+set(PARTNER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../oh_modules/@ppd/ffrt/include")
+include_directories(${PARTNER_DIR})
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
 
