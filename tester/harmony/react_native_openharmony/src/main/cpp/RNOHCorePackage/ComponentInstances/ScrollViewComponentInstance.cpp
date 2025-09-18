@@ -379,7 +379,8 @@ void ScrollViewComponentInstance::setNestedScrollMode(
 void ScrollViewComponentInstance::onScroll() {
   if (m_onScrollCallsAfterFrameBeginCallCounter == 1 &&
       wasInDraggingStateAtTouchUp) {
-    isDragEnd = true;
+    wasInInertialScrollingState = true;
+    emitOnScrollEndDragEvent();
     m_eventEmitter->onMomentumScrollBegin(getScrollViewMetrics());
     wasInDraggingStateAtTouchUp = false;
   }
@@ -426,9 +427,9 @@ void ScrollViewComponentInstance::onScrollStart() {
 void ScrollViewComponentInstance::onScrollStop() {
   m_allowNextScrollEvent = true;
 
-  if (m_scrollState == ScrollState::FLING || isDragEnd) {
+  if (m_scrollState == ScrollState::FLING || wasInInertialScrollingState) {
     emitOnMomentumScrollEndEvent();
-    isDragEnd = false;
+    wasInInertialScrollingState = false;
   } else if (m_scrollState == ScrollState::SCROLL) {
     emitOnScrollEndDragEvent();
   } else if (m_scrollState == ScrollState::CANCELING) {

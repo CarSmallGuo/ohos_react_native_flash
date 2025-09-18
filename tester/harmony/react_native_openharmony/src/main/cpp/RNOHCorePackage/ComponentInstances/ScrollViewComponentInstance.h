@@ -102,7 +102,7 @@ class ScrollViewComponentInstance
    */
   int m_onScrollCallsAfterFrameBeginCallCounter = 0;
   bool wasInDraggingStateAtTouchUp = false;
-  bool isDragEnd = false;
+  bool wasInInertialScrollingState = false;
 
  public:
   ScrollViewComponentInstance(Context context);
