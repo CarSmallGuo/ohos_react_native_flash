@@ -48,6 +48,10 @@ class UITicker {
     };
   }
 
+  std::optional<int64_t> getPeriodNs() const {
+    return m_vsyncHandle.getPeriodNs();
+  }
+
  private:
   std::unordered_map<int, std::function<void(Timestamp)>> m_listenerById;
   std::mutex listenersMutex;

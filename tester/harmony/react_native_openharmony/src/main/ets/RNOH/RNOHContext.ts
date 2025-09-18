@@ -20,6 +20,7 @@ import type { DevToolsController } from './DevToolsController';
 import type { DisplayMetrics, DevMenu } from './types';
 import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
+import { UIFpsMonitor } from './UIFpsMonitor';
 
 export type UIAbilityState = 'FOREGROUND' | 'BACKGROUND';
 
@@ -42,6 +43,7 @@ type RNOHCoreContextDependencies = {
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
   erasedWorkerTaskRunner: unknown;
+  uiFpsMonitor: UIFpsMonitor;
 };
 
 /**
@@ -164,6 +166,10 @@ export class RNOHCoreContext {
  * @internal
  */
 export class InternalRNOHCoreContext extends RNOHCoreContext {
+  get uiFpsMonitor(): UIFpsMonitor {
+    return this._rnohCoreContextDeps.uiFpsMonitor;
+  }
+
   onDestroy() {
   }
 }

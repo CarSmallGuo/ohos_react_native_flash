@@ -14,10 +14,12 @@ class OHReactMarkerListener
   using HarmonyReactMarkerId = HarmonyReactMarker::HarmonyReactMarkerId;
 
   static OHReactMarkerListener& getInstance();
-  void logMarker(
-      const HarmonyReactMarkerId markerId,
+  void onMarkerReceived(
+      HarmonyReactMarkerId markerId,
+      size_t rnInstanceId,
       const char* tag,
-      const double timestamp) override;
+      double timestamp,
+      uint64_t value) override;
 
  private:
   void logMarker(const std::string& marker, const std::string& tag);

@@ -14,10 +14,12 @@ OHReactMarkerListener& OHReactMarkerListener::getInstance() {
   return l;
 }
 
-void OHReactMarkerListener::logMarker(
-    const HarmonyReactMarkerId markerId,
+void OHReactMarkerListener::onMarkerReceived(
+    HarmonyReactMarkerId markerId,
+    size_t rnInstanceId,
     const char* tag,
-    const double timestamp) {
+    double timestamp,
+    uint64_t value) {
   switch (markerId) {
     case HarmonyReactMarkerId::RUN_JS_BUNDLE_START:
       logMarkerStart("RUN_JS_BUNDLE", tag);

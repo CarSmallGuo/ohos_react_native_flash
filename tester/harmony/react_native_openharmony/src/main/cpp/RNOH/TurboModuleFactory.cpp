@@ -7,8 +7,8 @@
 
 #include "RNOH/TurboModuleFactory.h"
 #include "Assert.h"
+#include "Performance/HarmonyReactMarker.h"
 #include "RNOH/Performance/HarmonyReactMarker.h"
-#include "Assert.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNOHError.h"
 #include "RNOH/StubModule.h"
@@ -58,6 +58,13 @@ TurboModuleFactory::SharedTurboModule TurboModuleFactory::create(
       this->findArkTSTurboModuleThread(name).value_or(TaskThread::JS);
   auto arkTSTurboModuleEnvironment =
       this->getArkTSTurboModuleEnvironmentByTaskThread(arkTSTurboModuleThread);
+  if (arkTSTurboModuleThread == TaskThread::MAIN) {
+    if (auto weakSelf = instance.lock()) {
+      HarmonyReactMarker::logMarker(
+          HarmonyReactMarker::HarmonyReactMarkerId::TURBO_MODULE_MAIN_THREAD,
+          weakSelf->getId());
+    }
+  }
   Context ctx{
       {.jsInvoker = jsInvoker,
        .instance = instance.lock(),

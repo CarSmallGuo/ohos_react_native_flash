@@ -523,6 +523,7 @@ export class RNInstanceImpl implements RNInstance {
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
   ) {
+    this.logMarker("REACT_INSTANCE_INIT_START")
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
     this.caPathProvider = caPathProvider ?? ((url: string) => '');
@@ -660,6 +661,7 @@ export class RNInstanceImpl implements RNInstance {
       this.hspModuleName ?? "",
     )
     stopTracing()
+    this.logMarker("REACT_INSTANCE_INIT_STOP")
   }
 
   private onCppMessage(type: string, payload: any) {
@@ -701,6 +703,7 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   private async processPackages(packages: RNPackage[]) {
+    this.logMarker("TURBO_MODULE_SETUP_START")
     const logger = this.logger.clone("processPackages")
     const stopTracing = logger.startTracing()
     const turboModuleContext = this.createUITurboModuleContext(this)
@@ -765,6 +768,7 @@ export class RNInstanceImpl implements RNInstance {
       })
     }
     stopTracing()
+    this.logMarker("TURBO_MODULE_SETUP_STOP")
     return result
   }
 
@@ -1089,6 +1093,46 @@ export class RNInstanceImpl implements RNInstance {
       This is usually not a problem and the application should continue to work normally.`, exception);
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
+  }
+
+  /**
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
+  public startJSFpsMonitor(callback: (fps: number) => void): void {
+    this.napiBridge.startJSFpsMonitor(this.id, callback);
+  }
+
+  /**
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
+  public stopJsFpsMonitor(): void {
+    this.napiBridge.stopJsFpsMonitor(this.id);
+  }
+
+  /**
+   * @internal
+   * Called by PerfMonitorController to get component instances count
+   */
+  public getComponentInstancesCount(): number {
+    return this.napiBridge.getComponentInstancesCount(this.id);
+  }
+
+  /**
+   * @internal
+   * Called by PerfMonitorController to get runtime heap usage
+   */
+  public getJSRuntimeHeapUsage(): number {
+    return this.napiBridge.getJSRuntimeHeapUsage(this.id);
+  }
+
+  /**
+   * @internal
+   * Called by PerfMonitorController to get performance metrics
+   */
+  public getPerformanceMetricsSnapshot() {
+    return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
   }
 }
 

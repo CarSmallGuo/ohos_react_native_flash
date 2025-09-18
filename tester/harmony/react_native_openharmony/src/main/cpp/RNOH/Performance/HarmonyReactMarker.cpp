@@ -34,7 +34,8 @@ void HarmonyReactMarker::logMarker(
 void HarmonyReactMarker::logMarker(
     const HarmonyReactMarkerId markerId,
     const char* tag) {
-  logMarker(markerId, tag, facebook::react::JSExecutor::performanceNow());
+  notifyListeners(
+      markerId, -1, tag, facebook::react::JSExecutor::performanceNow());
 }
 
 void HarmonyReactMarker::logMarker(
@@ -53,8 +54,51 @@ void HarmonyReactMarker::logMarker(
     const HarmonyReactMarkerId markerId,
     const char* tag,
     const double timestamp) {
+  notifyListeners(markerId, -1, tag, timestamp);
+}
+
+void HarmonyReactMarker::logMarker(
+    const HarmonyReactMarkerId markerId,
+    size_t rnInstanceId,
+    uint64_t value) {
+  notifyListeners(markerId, rnInstanceId, nullptr, value);
+}
+
+void HarmonyReactMarker::logMarker(
+    const HarmonyReactMarkerId markerId,
+    size_t rnInstanceId) {
+  notifyListeners(
+      markerId,
+      rnInstanceId,
+      nullptr,
+      facebook::react::JSExecutor::performanceNow());
+}
+
+void HarmonyReactMarker::logMarker(
+    const std::string& markerId,
+    size_t rnInstanceId) {
+  logMarker(harmonyMarkerIdForString(markerId), rnInstanceId);
+}
+
+void HarmonyReactMarker::notifyListeners(
+    const HarmonyReactMarkerId markerId,
+    size_t rnInstanceId,
+    const char* tag,
+    double timestamp) {
+  auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto listener : listeners) {
-    listener->logMarker(markerId, tag, timestamp);
+    listener->onMarkerReceived(markerId, rnInstanceId, tagStr.c_str(), timestamp, 0);
+  }
+}
+
+void HarmonyReactMarker::notifyListeners(
+    const HarmonyReactMarkerId markerId,
+    size_t rnInstanceId,
+    const char* tag,
+    uint64_t value) {
+  auto tagStr = tag == nullptr ? "" : std::string(tag);
+  for (auto listener : listeners) {
+    listener->onMarkerReceived(markerId, rnInstanceId, tagStr.c_str(), 0.0, value);
   }
 }
 
@@ -119,6 +163,18 @@ HarmonyReactMarker::harmonyMarkerIdForString(const std::string& markerId) {
   }
   if (markerId == "DOWNLOAD_END") {
     return HarmonyReactMarkerId::DOWNLOAD_END;
+  }
+  if (markerId == "TURBO_MODULE_SETUP_START") {
+    return HarmonyReactMarkerId::TURBO_MODULE_SETUP_START;
+  }
+  if (markerId == "TURBO_MODULE_SETUP_STOP") {
+    return HarmonyReactMarkerId::TURBO_MODULE_SETUP_STOP;
+  }
+  if (markerId == "REACT_INSTANCE_INIT_START") {
+    return HarmonyReactMarkerId::REACT_INSTANCE_INIT_START;
+  }
+  if (markerId == "REACT_INSTANCE_INIT_STOP") {
+    return HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP;
   }
   throw std::invalid_argument("Unknown markerId: " + markerId);
 }

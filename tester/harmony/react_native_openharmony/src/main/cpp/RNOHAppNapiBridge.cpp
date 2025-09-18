@@ -21,6 +21,7 @@
 #include "RNOH/LogSink.h"
 #include "RNOH/Performance/HarmonyReactMarker.h"
 #include "RNOH/Performance/OHReactMarkerListener.h"
+#include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
@@ -109,6 +110,8 @@ napi_value invoke(napi_env env, std::function<napi_value()> operation) {
 static napi_value onInit(napi_env env, napi_callback_info info) {
   static int nextEnvId = 0;
   HarmonyReactMarker::setLogMarkerIfNeeded();
+
+  HarmonyReactMarker::addListener(PerformanceMetricsRegistry::getInstance());
 #ifdef WITH_HITRACE_REACT_MARKER
   HarmonyReactMarker::addListener(OHReactMarkerListener::getInstance());
 #endif
@@ -195,6 +198,9 @@ static napi_value getNextRNInstanceId(
     static std::atomic_size_t nextId = 0;
     auto id = nextId++;
     DLOG(INFO) << "getNextRNInstanceId: " << id;
+    // We have to initialize PerformanceMetricsRegistry before
+    // REACT_INSTANCE_INIT_START is logged
+    PerformanceMetricsRegistry::getInstance().addNewRNInstanceMetrics(id);
     return ArkJS(env).createInt(id);
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
@@ -212,6 +218,9 @@ static napi_value onCreateRNInstance(
         facebook::react::JSExecutor::performanceNow());
     auto args = arkJs.getCallbackArgs(info, 16);
     size_t instanceId = arkJs.getDouble(args[0]);
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::APP_STARTUP_START,
+        instanceId);
     auto mainArkTSTurboModuleProviderRef = arkJs.createNapiRef(args[1]);
     auto mutationsListenerRef = arkJs.createNapiRef(args[2]);
     auto commandDispatcherRef = arkJs.createNapiRef(args[3]);
@@ -318,8 +327,14 @@ static napi_value onCreateRNInstance(
     }
     auto [it, _inserted] =
         RN_INSTANCE_BY_ID.emplace(instanceId, std::move(rnInstance));
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::INIT_JS_RUNTIME_START,
+        instanceId);
     it->second->setJavaScriptExecutorFactory(
         getDefaultJSExecutorFactory(shouldEnableDebugger, arkJs.getDynamic(args[14])));
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::INIT_JS_RUNTIME_STOP,
+        instanceId);
     it->second->start();
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
@@ -346,6 +361,8 @@ static napi_value onDestroyRNInstance(
     }
 
     if (instance) {
+      PerformanceMetricsRegistry::getInstance().removeRNInstanceMetrics(
+          rnInstanceId);
       instance->markSelfAboutToDestroyed();
       CLEANUP_RUNNER->runAsyncTask(
           [instance = std::move(instance)]() mutable {});
@@ -652,7 +669,7 @@ static napi_value logMarker(napi_env env, napi_callback_info info) {
     ArkJS arkJS(env);
     auto args = arkJS.getCallbackArgs(info, 2);
     auto markerId = arkJS.getString(args[0]);
-    auto rnInstanceId = std::to_string(arkJS.getDouble(args[1])).c_str();
+    auto rnInstanceId = arkJS.getDouble(args[1]);
     HarmonyReactMarker::logMarker(markerId, rnInstanceId);
     return arkJS.getNull();
   });
@@ -824,6 +841,122 @@ static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
     auto nativeNodeId = rnInstanceCapi->getNativeNodeIdByTag(tag);
     return nativeNodeId.has_value() ? arkJs.createString(nativeNodeId.value())
                                     : arkJs.getUndefined();
+  });
+}
+
+static napi_value startJSFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 2);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.getNull();
+    }
+    auto cbRef = arkJS.createNapiRef(args[1]);
+    auto taskExecutor = rnInstance->getTaskExecutor();
+
+    auto fpsCallback = [env, cbRef = std::move(cbRef)](double fps) {
+      ArkJS arkJS(env);
+      auto fn = arkJS.getReferenceValue(cbRef);
+      std::array<napi_value, 1> args{arkJS.createDouble(fps)};
+      arkJS.call<1>(fn, args);
+    };
+
+    auto rnInstanceCAPIRawPtr =
+        std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (rnInstanceCAPIRawPtr == nullptr) {
+      return arkJS.getNull();
+    }
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstanceCAPIRawPtr->startJSFpsMonitor(std::move(fpsCallback));
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceCAPI>(rnInstanceCAPIRawPtr),
+           fpsCallback = std::move(fpsCallback)]() mutable {
+            if (auto inst = weak.lock()) {
+              inst->startJSFpsMonitor(std::move(fpsCallback));
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
+static napi_value stopJsFpsMonitor(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    auto rnInstanceCAPIRawPtr =
+        std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (!rnInstance || rnInstanceCAPIRawPtr == nullptr) {
+      return arkJS.getNull();
+    }
+    auto taskExecutor = rnInstance->getTaskExecutor();
+    if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
+      rnInstanceCAPIRawPtr->stopJsFpsMonitor();
+    } else {
+      taskExecutor->runTask(
+          TaskThread::MAIN,
+          [weak = std::weak_ptr<RNInstanceCAPI>(rnInstanceCAPIRawPtr)]() {
+            if (auto instance = weak.lock()) {
+              instance->stopJsFpsMonitor();
+            }
+          });
+    }
+    return arkJS.getNull();
+  });
+}
+
+static napi_value getComponentInstancesCount(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    auto rnInstanceCAPI = std::static_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (!rnInstance || !rnInstanceCAPI) {
+      return arkJS.createDouble(0);
+    }
+    size_t count = rnInstanceCAPI->getComponentInstancesCount();
+    return arkJS.createDouble(static_cast<double>(count));
+  });
+}
+
+static napi_value getJSRuntimeHeapUsage(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t instanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    auto rnInstanceCAPI = std::static_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (!rnInstance || !rnInstanceCAPI) {
+      return arkJS.createDouble(0);
+    }
+    int64_t heapUsage = rnInstanceCAPI->getJSRuntimeHeapUsage();
+    return arkJS.createDouble(static_cast<double>(heapUsage));
+  });
+}
+
+static napi_value getPerformanceMetricsSnapshot(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t rnInstanceId = arkJS.getDouble(args[0]);
+
+    auto optSnapshot =
+        PerformanceMetricsRegistry::getInstance().getSnapshot(rnInstanceId);
+    if (!optSnapshot.has_value()) {
+      return arkJS.getUndefined();
+    }
+    return arkJS.createFromDynamic(*optSnapshot);
   });
 }
 
@@ -1014,7 +1147,7 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-       {"getNativeNodeIdByTag",
+      {"getNativeNodeIdByTag",
        nullptr,
        ::getNativeNodeIdByTag,
        nullptr,
@@ -1022,7 +1155,7 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-       {"attachRootView",
+      {"attachRootView",
        nullptr,
        ::attachRootView,
        nullptr,
@@ -1041,6 +1174,46 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"setUIContext",
        nullptr,
        ::setUIContext,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"startJSFpsMonitor",
+       nullptr,
+       startJSFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"stopJsFpsMonitor",
+       nullptr,
+       stopJsFpsMonitor,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getComponentInstancesCount",
+       nullptr,
+       getComponentInstancesCount,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getJSRuntimeHeapUsage",
+       nullptr,
+       getJSRuntimeHeapUsage,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"getPerformanceMetricsSnapshot",
+       nullptr,
+       getPerformanceMetricsSnapshot,
        nullptr,
        nullptr,
        nullptr,

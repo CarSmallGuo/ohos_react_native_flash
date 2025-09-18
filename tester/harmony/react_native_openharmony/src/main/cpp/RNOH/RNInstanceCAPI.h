@@ -31,6 +31,7 @@
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MountingManager.h"
+#include "RNOH/Performance/JSFpsMonitor.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
@@ -54,7 +55,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
                        public facebook::react::LayoutAnimationStatusDelegate {
  public:
   RNInstanceCAPI(
-      int id,
+      size_t id,
       std::shared_ptr<facebook::react::ContextContainer> contextContainer,
       TurboModuleFactory&& turboModuleFactory,
       std::shared_ptr<TaskExecutor> taskExecutor,
@@ -197,7 +198,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       folly::dynamic const& payload) override;
   void addArkTSMessageHandler(ArkTSMessageHandler::Shared handler);
   void removeArkTSMessageHandler(ArkTSMessageHandler::Shared handler);
-  int getId() override {
+  size_t getId() override {
     return m_id;
   }
   std::optional<Surface::Weak> getSurfaceByRootTag(
@@ -208,6 +209,14 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void setJavaScriptExecutorFactory(
       std::shared_ptr<facebook::react::JSExecutorFactory> jsExecutorFactory)
       override;
+
+  size_t getComponentInstancesCount() const {
+    if (m_componentInstanceRegistry) {
+      return m_componentInstanceRegistry->getComponentsCount();
+    }
+    return 0;
+  }
+
   void setArkUINodeContext(const ArkUINode::Context::Shared& arkUINodeContext) {
     if (m_componentInstanceFactory) {
       m_componentInstanceFactory->setArkUINodeContext(arkUINodeContext);
@@ -216,6 +225,11 @@ class RNInstanceCAPI : public RNInstanceInternal,
           << "RNInstanceCAPI::setArkUINodeContext: m_componentInstanceFactory is null";
     }
   }
+  // Performance monitor (JS FPS)
+  void startJSFpsMonitor(std::function<void(double)> callback);
+  void stopJsFpsMonitor();
+  int64_t getJSRuntimeHeapUsage();
+
  protected:
   std::map<
       facebook::react::Tag,
@@ -250,6 +264,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
   ArkTSMessageHub::Shared m_arkTSMessageHub;
   std::shared_ptr<facebook::react::JSExecutorFactory> m_jsExecutorFactory =
       nullptr;
+  std::shared_ptr<JSFpsMonitor> m_jsFpsMonitor;
 
   void initialize();
   void initializeScheduler(
@@ -260,6 +275,10 @@ class RNInstanceCAPI : public RNInstanceInternal,
   void onAllAnimationsComplete()
       override; // react::LayoutAnimationStatusDelegate
   void onConfigurationChange(folly::dynamic const& payload);
+  std::atomic<int64_t> m_cachedJSRuntimeHeapUsage{0};
+
+ private:
+  int64_t getHeapUsageFromJSRuntime(facebook::jsi::Runtime& rt) const;
 };
 
 } // namespace rnoh
