@@ -41,10 +41,9 @@ class ScrollViewTouchHandler : public UIInputEventHandler {
 };
 
 void ScrollViewComponentInstance::onTouchEventActionUp() {
-  if (m_scrollState != ScrollState::SCROLL) {
-    return;
+  if (m_scrollState == ScrollState::SCROLL) {
+    wasInDraggingStateAtTouchUp = true;
   }
-  wasInDraggingStateAtTouchUp = true;
 }
 
 ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
