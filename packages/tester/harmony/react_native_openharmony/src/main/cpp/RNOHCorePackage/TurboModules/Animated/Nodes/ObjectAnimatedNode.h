@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
@@ -30,7 +30,7 @@ class ObjectAnimatedNode : public ValueAnimatedNode {
   /**
    * @param dyn example: [{"translateX":{"nodeTag":5}}]
    */
-  folly::dynamic replaceAnimatedValueNodeTagsWithValues(folly::dynamic dyn);
+  folly::dynamic replaceAnimatedValueNodeTagsWithValues(const folly::dynamic& dyn);
 };
 
 } // namespace rnoh

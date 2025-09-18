@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 #include "ObjectAnimatedNode.h"
 
 namespace rnoh {
@@ -20,7 +27,7 @@ void ObjectAnimatedNode::update() {
 }
 
 folly::dynamic ObjectAnimatedNode::replaceAnimatedValueNodeTagsWithValues(
-    folly::dynamic dyn) {
+    const folly::dynamic& dyn) {
   if (dyn.isObject()) {
     if (dyn.count("nodeTag") > 0) {
       RNOH_ASSERT(dyn["nodeTag"].isNumber());
