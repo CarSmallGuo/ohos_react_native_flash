@@ -11,7 +11,9 @@ async function rename() {
   const dir = './harmony';
   const files = await fs.readdir(dir);
   const file = files.find(f => /^rnoh-hvigor-plugin-\d+(\.\d+){2}\.tgz$/.test(f));
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   await fs.rename(path.join(dir, file), path.join(dir, 'rnoh-hvigor-plugin.tgz'));
 }
 
