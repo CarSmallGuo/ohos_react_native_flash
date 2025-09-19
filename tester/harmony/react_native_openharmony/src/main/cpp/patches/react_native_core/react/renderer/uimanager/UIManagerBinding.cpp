@@ -269,7 +269,7 @@ jsi::Value UIManagerBinding::get(
           for (size_t ii = 0; ii < (test_flame ? 1000 : 1); ++ii) {
             constexpr uint64_t GROUP_NUM = 2; // [opt] switch 分组次数
             constexpr uint64_t GROUP_NUM2 = 100; // [opt] switch 分组次数2
-            constexpr uint64_t stack_size = 16 * 1024;
+            constexpr uint64_t stack_size = 32 * 1024;
             static std::array<char, stack_size> stack[GROUP_NUM * GROUP_NUM2];
 
             uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
@@ -306,8 +306,7 @@ jsi::Value UIManagerBinding::get(
                 }
 
                 // 规模较少时直接做掉
-                if (!rnoh::IsAtLeastApi20() ||
-                    arrayLength < GROUP_NUM * GROUP_NUM2) {
+                if (arrayLength < GROUP_NUM * GROUP_NUM2) {
                   auto sn = uiManager->createNode(
                       p->tag,
                       p->name,
@@ -407,9 +406,7 @@ jsi::Value UIManagerBinding::get(
                   ijob++;
                 }
               }
-              if (rnoh::IsAtLeastApi20()) {
-                job_partner->wait();
-              }
+              job_partner->wait();
             }
           }
 
