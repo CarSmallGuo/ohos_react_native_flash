@@ -98,8 +98,8 @@ function getMetadata(name: string): string {
  * Use this class if RNAbility is too limiting for your use case, and adapting code to breaking changes is not a big deal in your project.
  */
 export class RNInstancesCoordinator {
-  private static isInitialized = false
-  private m_fontWeightScale:number | undefined = undefined;
+  private static isInitialized = false;
+  private isBoldTextEnabled:boolean | undefined = undefined;
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
@@ -280,8 +280,7 @@ export class RNInstancesCoordinator {
       napiBridge: napiBridge,
       uiFpsMonitor: this.uiFpsMonitor
     });
-    this.onDestroyCallbacks = onDestoryCallbacks ?? [];
-    this.m_fontWeightScale = uiAbilityContext.config.fontWeightScale;
+    this.onDestroyCallbacks = onDestoryCallbacks ?? []
   }
 
   public onDestroy() {
@@ -378,22 +377,17 @@ export class RNInstancesCoordinator {
     this.displayMetricsManager?.updateConfiguration(systemConfiguration);
 
     const fontWeightScale = systemConfiguration.fontWeightScale;
-    let isBoldTextEnabled = false;
     let isEmitBoldTextEvent = false;
     if (fontWeightScale !== undefined) {
-      isBoldTextEnabled = fontWeightScale > 1 ? true : false;
-      if (this.m_fontWeightScale !== undefined) {
-        const m_isBoldTextEnabled = this.m_fontWeightScale > 1 ? true : false;
-        isEmitBoldTextEvent = m_isBoldTextEnabled == isBoldTextEnabled ? false : true;
-      } else {
+      if (this.isBoldTextEnabled !== (fontWeightScale > 1)) {
         isEmitBoldTextEvent = true;
       }
-      this.m_fontWeightScale = fontWeightScale;
+      this.isBoldTextEnabled = fontWeightScale > 1;
     }
     this.rnInstanceRegistry?.forEach((rnInstance): void => {
       rnInstance.onConfigurationUpdate(systemConfiguration);
       if (isEmitBoldTextEvent) {
-        rnInstance.emitDeviceEvent('boldTextChanged', isBoldTextEnabled);
+        rnInstance.emitDeviceEvent('boldTextChanged', this.isBoldTextEnabled);
       }
     });
   }
