@@ -153,6 +153,7 @@ export class NapiBridge {
     arkTsComponentNames: Array<string>,
     fontPathByFontFamily: Record<string, string>,
     jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
+    cacheDir: string,
     hspModuleName: string,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
@@ -186,7 +187,8 @@ export class NapiBridge {
       fontPathByFontFamily,
       envId,
       jsvmInitOptions,
-      hspModuleName,
+      cacheDir,
+      hspModuleName
     );
   }
 
