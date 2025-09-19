@@ -102,7 +102,7 @@ function getMetadata(name: string): string {
  */
 export class RNInstancesCoordinator {
   private static isInitialized = false
-  private m_fontWeightScale:number | undefined = undefined;
+  private isBoldTextEnabled:boolean | undefined = undefined;
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
@@ -286,8 +286,7 @@ export class RNInstancesCoordinator {
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
       erasedWorkerTaskRunner: this.workerTaskRunner
     });
-    this.onDestroyCallbacks = onDestroyCallbacks ?? [];
-    this.m_fontWeightScale = uiAbilityContext.config.fontWeightScale;
+    this.onDestroyCallbacks = onDestroyCallbacks ?? []
   }
 
   public setMainWindow(mainWindow: window.Window) {
@@ -380,22 +379,17 @@ export class RNInstancesCoordinator {
     this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
     
     const fontWeightScale = systemConfiguration.fontWeightScale;
-    let isBoldTextEnabled = false;
     let isEmitBoldTextEvent = false;
     if (fontWeightScale !== undefined) {
-      isBoldTextEnabled = fontWeightScale > 1 ? true : false;
-      if (this.m_fontWeightScale !== undefined) {
-        const m_isBoldTextEnabled = this.m_fontWeightScale > 1 ? true : false;
-        isEmitBoldTextEvent = m_isBoldTextEnabled == isBoldTextEnabled ? false : true;
-      } else {
+      if (this.isBoldTextEnabled !== (fontWeightScale > 1)) {
         isEmitBoldTextEvent = true;
       }
-      this.m_fontWeightScale = fontWeightScale;
+      this.isBoldTextEnabled = fontWeightScale > 1;
     }
     this.rnInstanceRegistry?.forEach((rnInstance): void => {
       rnInstance.onConfigurationUpdate(systemConfiguration);
       if (isEmitBoldTextEvent) {
-        rnInstance.emitDeviceEvent('boldTextChanged', isBoldTextEnabled);
+        rnInstance.emitDeviceEvent('boldTextChanged', this.isBoldTextEnabled);
       }
     });
   }
