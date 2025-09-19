@@ -379,12 +379,14 @@ export class RNInstancesCoordinator {
 
     const fontWeightScale = systemConfiguration.fontWeightScale;
     let isBoldTextEnabled = false;
-    let isEmitBoldTextEvent = true;
+    let isEmitBoldTextEvent = false;
     if (fontWeightScale !== undefined) {
       isBoldTextEnabled = fontWeightScale > 1 ? true : false;
       if (this.m_fontWeightScale !== undefined) {
         const m_isBoldTextEnabled = this.m_fontWeightScale > 1 ? true : false;
         isEmitBoldTextEvent = m_isBoldTextEnabled == isBoldTextEnabled ? false : true;
+      } else {
+        isEmitBoldTextEvent = true;
       }
       this.m_fontWeightScale = fontWeightScale;
     }
