@@ -16,16 +16,24 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
   constructor(maxSize: number, cacheDir: string) {
     super(maxSize);
     this.cacheDir = cacheDir;
-    const filenames: string[] = fs.listFileSync(cacheDir);
-
-    // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
-    filenames
-      .map(filename => filename.replace('/', ''))
-      .forEach(filename => {
-        this.set(filename, true);
-      });
+    this.initializeAsync();
   }
 
+  private async initializeAsync(): Promise<void> {
+    try {
+      const filenames: string[] = await fs.listFile(this.cacheDir);
+
+      // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
+      filenames
+        .map(filename => filename.replace('/', ''))
+        .forEach(filename => {
+          this.set(filename, true);
+        });
+    } catch (error) {
+      console.error('Failed to initialize disk cache: ', error);
+    }
+  }
+  
   remove(key: string): void {
     const cachedKey = this.getCacheKey(key);
     if (this.data.has(cachedKey)) {
