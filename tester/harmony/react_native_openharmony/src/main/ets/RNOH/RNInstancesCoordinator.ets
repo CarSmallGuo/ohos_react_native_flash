@@ -102,7 +102,7 @@ function getMetadata(name: string): string {
  */
 export class RNInstancesCoordinator {
   private static isInitialized = false
-  private m_fontWeightScale = 1;
+  private m_fontWeightScale:number | undefined = undefined;
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
@@ -286,7 +286,8 @@ export class RNInstancesCoordinator {
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
       erasedWorkerTaskRunner: this.workerTaskRunner
     });
-    this.onDestroyCallbacks = onDestroyCallbacks ?? []
+    this.onDestroyCallbacks = onDestroyCallbacks ?? [];
+    this.m_fontWeightScale = uiAbilityContext.config.fontWeightScale;
   }
 
   public setMainWindow(mainWindow: window.Window) {
@@ -379,15 +380,22 @@ export class RNInstancesCoordinator {
     this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
     
     const fontWeightScale = systemConfiguration.fontWeightScale;
-    this.rnInstanceRegistry?.forEach((rnInstance): void => {
-      rnInstance.onConfigurationUpdate(systemConfiguration);
-      if (fontWeightScale !== undefined && this.m_fontWeightScale !== fontWeightScale) {
-        rnInstance.emitDeviceEvent('boldTextChanged', fontWeightScale > 1);
-      }
-    });
+    let isBoldTextEnabled = false;
+    let isEmitBoldTextEvent = true;
     if (fontWeightScale !== undefined) {
+      isBoldTextEnabled = fontWeightScale > 1 ? true : false;
+      if (this.m_fontWeightScale !== undefined) {
+        const m_isBoldTextEnabled = this.m_fontWeightScale > 1 ? true : false;
+        isEmitBoldTextEvent = m_isBoldTextEnabled == isBoldTextEnabled ? false : true;
+      }
       this.m_fontWeightScale = fontWeightScale;
     }
+    this.rnInstanceRegistry?.forEach((rnInstance): void => {
+      rnInstance.onConfigurationUpdate(systemConfiguration);
+      if (isEmitBoldTextEvent) {
+        rnInstance.emitDeviceEvent('boldTextChanged', isBoldTextEnabled);
+      }
+    });
   }
 
   public onMemoryLevel(memoryLevel: number) {
