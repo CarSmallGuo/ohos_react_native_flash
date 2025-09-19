@@ -153,7 +153,6 @@ std::shared_ptr<const PreparedJavaScript> JSVMRuntime::prepareJavaScript(
   CALL_JSVM_AND_THROW(OH_JSVM_CompileScriptWithOrigin(
       env, jsSrc, nullptr, 0, true, &cacheRejected, &origin, &script));
 
-
   // 将js源码编译出的脚本保存到cache
   const uint8_t* dataPtr = nullptr;
   size_t lengthPtr = 0;
