@@ -37,6 +37,7 @@ ReactNativeFeatureFlags.shouldPressibilityUseW3CPointerEventsForHover = () =>
 AppRegistry.registerComponent(appName, () => App);
 
 AppRegistry.registerComponent('tester', () => TesterExample);
+AppRegistry.registerComponent('rn_app', () => TesterExample);
 AppRegistry.registerComponent(
   'performance_measurement',
   () => PerformanceMeasurement,
