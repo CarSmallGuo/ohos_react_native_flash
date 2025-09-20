@@ -558,8 +558,8 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   int32_t selectionFromEnd = countUtf16Characters(m_content) - m_selectionLocation;
   int32_t selectionStart = contentLength - selectionFromEnd;
   int32_t selectionEnd = selectionStart + m_selectionLength;
-  selectionStart = std::max(0, std::min(selectionStart,contentLength));
-  selectionEnd = std::max(selectionStart, std::min(selectionEnd,contentLength));
+  selectionStart = std::max(0, std::min(selectionStart, contentLength));
+  selectionEnd = std::max(selectionStart, std::min(selectionEnd, contentLength));
   if (m_isControlledTextInput) {
     m_caretPositionForControlledInput = selectionStart;
   }
@@ -571,12 +571,9 @@ void TextInputComponentInstance::onCommandReceived(
     folly::dynamic const& args) {
   if (commandName == "focus") {
     focus();
-    if (m_selectionStart != -1 && m_selectionEnd != -1 &&
-        !m_props->traits.selectTextOnFocus) {
-      m_textInputNode.setTextSelection(
-          m_selectionStart, m_selectionEnd);
-      m_textAreaNode.setTextSelection(
-          m_selectionStart, m_selectionEnd);
+    if (m_selectionStart != -1 && m_selectionEnd != -1 && !m_props->traits.selectTextOnFocus) {
+      m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
+      m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
     }
     if (m_isControlledTextInput) {
       m_caretPositionForControlledInput = m_selectionStart;
