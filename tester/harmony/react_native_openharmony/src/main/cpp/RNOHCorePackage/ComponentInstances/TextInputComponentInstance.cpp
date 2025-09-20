@@ -486,12 +486,10 @@ void TextInputComponentInstance::onLayoutChanged(
   }
 }
 
-int32_t TextInputComponentInstance::countUtf16Characters(
-    const std::string& content) 
+int32_t TextInputComponentInstance::countUtf16Characters(const std::string& content) 
 {
   int32_t len = 0;
-  const unsigned char* currentByte =
-      reinterpret_cast<const unsigned char*>(content.data());
+  const unsigned char* currentByte = reinterpret_cast<const unsigned char*>(content.data());
   const unsigned char* endOfBytes = currentByte + content.size();
   // Judge the length of UTF-8 characters based on the number of bits higher
   // than the first byte, take out the significant bits, and record the number
@@ -550,7 +548,7 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
   //auto selectionFromEnd = m_content.size() - m_selectionLocation;
-  if(m_selectionLocation == 0 && !content.empty())
+  if (m_selectionLocation == 0 && !content.empty())
   {
     m_selectionLocation = countUtf16Characters(content);
   }
