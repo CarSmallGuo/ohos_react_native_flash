@@ -550,9 +550,9 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
   //auto selectionFromEnd = m_content.size() - m_selectionLocation;
-  if(m_selectionLocation==0 && !content.empty())
+  if(m_selectionLocation == 0 && !content.empty())
   {
-    m_selectionLocation=countUtf16Characters(content);
+    m_selectionLocation = countUtf16Characters(content);
   }
   int32_t contentLength = countUtf16Characters(content);
   int32_t selectionFromEnd = countUtf16Characters(m_content) - m_selectionLocation;
