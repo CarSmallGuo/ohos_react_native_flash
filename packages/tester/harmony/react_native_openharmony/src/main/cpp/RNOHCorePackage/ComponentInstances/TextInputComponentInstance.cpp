@@ -597,8 +597,8 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // NOTE: if selection isn't set explicitly by JS side, we want it to stay
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
-  auto selectionFromEnd = countUtf8Characters(m_content) - m_selectionLocation;
-  auto selectionStart = countUtf8Characters(content) - selectionFromEnd;
+  auto selectionFromEnd = countUtf16Characters(m_content) - m_selectionLocation;
+  auto selectionStart = countUtf16Characters(content) - selectionFromEnd;
   auto selectionEnd = selectionStart + m_selectionLength;
   if (m_isControlledTextInput) {
     m_caretPositionForControlledInput = selectionStart;
