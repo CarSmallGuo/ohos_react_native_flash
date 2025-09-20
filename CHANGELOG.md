@@ -1,17 +1,15 @@
 # Changelog
 
 ## Internal: v0.77.24
-- fix: Cursor abnormally resets inside TextInput component,([6786df707](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6786df707087f29e9ff7a6b4771558eef9d8cfc9))
-- fix: dynamic font registration sometimes not taking the effect,([e0bd9b30f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e0bd9b30f6125b23eff96cbb2366069cee345c05))
-- fix: After adjusting the system font to bold, the isBoldTextEnabled method did not receive any callback events.,([cff0b97fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cff0b97fe5393c674f9eda7af71f6613cd41ee92))
-- fix: the issue where components inside a custom component can still respond to clicks when pointerEvents is set to none.,([9954153cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9954153cd3f625dab3504258f342ffe77fdbe3bd))
-- fix: libv8_shared.so error,([f97a24187](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f97a241870ae850cd9030c4797f292c469450d2f))
-- fix: failed to automatically launch the simulator.,([6d2916c66](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6d2916c663963e8b6857f8c8eb0bb34e61a7319e))
-- fix: The onMomentumScrollEnd event cannot be triggered when the ScrollView with inertial scrolling bounces back after exceeding the range.,([dbbfefc7a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dbbfefc7a291d4276f1910b21588c0f2311d7d77))
-- fix:Fixed an issue where the keyboard could not be dismissed when tapping on a TextInput component with showSoftInputOnFocus set to false.,([f643c8db4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f643c8db435fa9343861864792f39ca3a7f94175))
-- Fix: m_isInitTextAlign is not initialized,([74aa9ea3a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/74aa9ea3a88a3345ede7203fc67fc1b640adb0a6))
-- [chore]: updated to version 6.0.0.601(0.72.91),([7530e4ea7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7530e4ea7d849ed303a5740af1e0def8ee786113))
-- docx: Add usage guide for HttpClient and caPathProvider in RNOH Worker threads,([7ef6ae6f8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7ef6ae6f825a62385dc4e6647fd59642fed40fab))
+- fix: Cursor abnormally resets inside TextInput component -77,([25bd1f612](https://gitcode.com/openharmony-sig/ohos_react_native/commit/25bd1f61276dd473a39ed2a8e3e652eead6c1224))
+- fix: After adjusting the system font to bold, the isBoldTextEnabled method did not receive any callback events.,([f7ab7689f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f7ab7689f22147a289a4525d3e5a4ae6e6964409))
+- fix: libv8_shared.so error,([aaf1c4495](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aaf1c449572c84d7c4a565ea6561c39c065c1ce2))
+- fix: the issue where components inside a custom component can still respond to clicks when pointerEvents is set to none.,([b875f0ba3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b875f0ba393de82c3a8cb8f8dde1889de737e39e))
+- feat: support ObjectAnimatedNodes,([6026bba6f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6026bba6f8c73a702064f5072b9c9955db9b86e0))
+- Fix: the issue of automatic emulator pull up failure,([b748c5c1a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b748c5c1aa09eb299e3f36eac96904accc69fc77))
+- [chore]: updated to version 6.0.0.601(0.77.23),([65ec5fcdd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/65ec5fcdd4847272518dd603828b93a1a7841295))
+- docs: fix link error,([d321c80c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d321c80c15567f17620cce34deaebb47702ca7ee))
+- fix:Fixed an issue where the keyboard could not be dismissed when tapping on a TextInput component with showSoftInputOnFocus set to false.,([a7808bf97](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a7808bf97c8db744c6d872e3199bf7e52cafe1bf))
 
 ## Internal: v0.77.23
 - feat: add performance metrics to RNPerfMonitorView,([97b7b5167](https://gitcode.com/openharmony-sig/ohos_react_native/commit/97b7b51679ab959b6f1947891aeee1896a0a61e3))
