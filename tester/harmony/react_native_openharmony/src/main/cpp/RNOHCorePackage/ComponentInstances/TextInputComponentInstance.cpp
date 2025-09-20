@@ -486,8 +486,7 @@ void TextInputComponentInstance::onLayoutChanged(
   }
 }
 
-int32_t TextInputComponentInstance::countUtf16Characters(const std::string& content) 
-{
+int32_t TextInputComponentInstance::countUtf16Characters(const std::string& content) {
   int32_t len = 0;
   const unsigned char* currentByte = reinterpret_cast<const unsigned char*>(content.data());
   const unsigned char* endOfBytes = currentByte + content.size();
