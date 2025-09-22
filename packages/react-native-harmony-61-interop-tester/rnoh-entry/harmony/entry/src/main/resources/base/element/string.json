@@ -11,6 +11,10 @@
     {
       "name": "EntryAbility_label",
       "value": "tester61"
+    },
+    {
+      "name": "Access_clipboard",
+      "value": "access clipboard"
     }
   ]
 }

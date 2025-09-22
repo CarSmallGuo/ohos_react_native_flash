@@ -7,7 +7,7 @@ import RNCClipboardTurboModule, {
 /**
  * `Clipboard` gives you an interface for setting and getting content from Clipboard on both iOS and Android
  */
-export const Clipboard = {
+export default {
   /**
    * Get content of string type, this method returns a `Promise`, so you can use following code to get clipboard content
    * ```javascript
@@ -116,7 +116,7 @@ export const Clipboard = {
    * ```
    */
   hasString() {
-    return NativeClipboard.hasString();
+    return RNCClipboardTurboModule.hasString();
   },
   /**
    * Returns whether the clipboard has an image or is empty.
