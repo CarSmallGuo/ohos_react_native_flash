@@ -154,10 +154,6 @@ export default React.forwardRef<View, ViewProps>(
       ]
     );
 
-    useEffect(() => {
-      measureView();
-    }, []);
-
     const isPaddingBottomExplicit = style?.paddingBottom !== undefined;
     const isPaddingTopExplicit = style?.paddingTop !== undefined;
     const isPaddingLeftExplicit = style?.paddingLeft !== undefined;
