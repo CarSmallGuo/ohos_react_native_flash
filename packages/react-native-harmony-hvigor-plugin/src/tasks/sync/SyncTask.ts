@@ -14,6 +14,7 @@ import {
   MetroPortForwardSubtask,
   MetroPortForwardSubtaskInput,
 } from "./MetroPortForwardSubtask";
+import { CheckHvigorVersionSubtask } from "./CheckHvigorVersionSubtask";
 
 export class ValidationError extends RNOHModulePluginError {
   constructor(optionName: keyof RNOHModulePluginOptions, msg: string) {
@@ -121,6 +122,7 @@ export class SyncTask {
   }) {
     (
       [
+        new CheckHvigorVersionSubtask(this.logger),
         new MetroPortForwardSubtask(
           this.commandExecutor,
           this.logger,

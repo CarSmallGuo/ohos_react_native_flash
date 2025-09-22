@@ -16,7 +16,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "glob": "^11.0.1"
+    "glob": "^11.0.1",
+    "json5": "^2.2.3"
   },
   "devDependencies": {
     "@ohos/hvigor-ohos-plugin": "5.19.7",

@@ -5,16 +5,18 @@
  * LICENSE file in the root directory of this source tree.
  */
 const fs = require('fs').promises;
-const path = require('path');
 
-async function rename() {
+async function sync() {
   const dir = './harmony';
   const files = await fs.readdir(dir);
   const file = files.find(f => /^rnoh-hvigor-plugin-\d+(\.\d+){2}\.tgz$/.test(f));
   if (!file) {
     return;
   }
-  await fs.rename(path.join(dir, file), path.join(dir, 'rnoh-hvigor-plugin.tgz'));
+  const configFilePath = '../tester/harmony/hvigor/hvigor-config.json5';
+  const fileContent = await fs.readFile(configFilePath, 'utf8');
+  const updatedContent = fileContent.replace(/rnoh-hvigor-plugin-\d+(\.\d+){2}\.tgz/g, file);
+  await fs.writeFile(configFilePath, updatedContent, 'utf8');
 }
 
-rename().catch(console.error);
+sync().catch(console.error);

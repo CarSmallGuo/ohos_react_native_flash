@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc --outDir dist -p tsconfig.build.json && node ./scripts/copy-template.js",
     "prepack": "npm run build && npm run _recreate-hvigor-plugin",
-    "_recreate-hvigor-plugin": "cd ../react-native-harmony-hvigor-plugin && npm i && npm run deploy && cd ../react-native-harmony-cli && node ./scripts/rename-hvigor.js",
+    "_recreate-hvigor-plugin": "cd ../react-native-harmony-hvigor-plugin && npm i && npm run deploy && cd ../react-native-harmony-cli && node ./scripts/sync-hvigor.js",
     "verify": "tsc --noEmit && npm run test",
     "test": "npm run build && jest",
     "test:codegen": "jest ./src/codegen/.* && npm run build && jest tests/codegen.*",
