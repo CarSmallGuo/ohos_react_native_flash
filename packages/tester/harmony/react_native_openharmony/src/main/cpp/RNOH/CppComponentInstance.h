@@ -546,13 +546,8 @@ class CppComponentInstance : public ComponentInstance,
       localRoot.setClip(newOverflow);
       markBoundingBoxAsDirty();
     }
-
-    auto rawProps = ViewRawProps::getFromDynamic(props->rawProps);
-    if (m_rawProps.needsOffscreenAlphaCompositing !=
-        rawProps.needsOffscreenAlphaCompositing) {
-      m_rawProps.needsOffscreenAlphaCompositing =
-          rawProps.needsOffscreenAlphaCompositing;
-      localRoot.setRenderGroup(m_rawProps.needsOffscreenAlphaCompositing);
+    if (props->needsOffscreenAlphaCompositing != old->needsOffscreenAlphaCompositing) {
+      localRoot.setRenderGroup(props->needsOffscreenAlphaCompositing);
     }
 
     localRoot.setId(getIdFromProps(props));
