@@ -548,8 +548,9 @@ class CppComponentInstance : public ComponentInstance,
     }
 
     auto rawProps = ViewRawProps::getFromDynamic(props->rawProps);
-    if (m_rawProps.needsOffscreenAlphaCompositing !=
-        rawProps.needsOffscreenAlphaCompositing) {
+    if (rawProps.hasValue &&
+        m_rawProps.needsOffscreenAlphaCompositing !=
+            rawProps.needsOffscreenAlphaCompositing) {
       m_rawProps.needsOffscreenAlphaCompositing =
           rawProps.needsOffscreenAlphaCompositing;
       localRoot.setRenderGroup(m_rawProps.needsOffscreenAlphaCompositing);
@@ -804,13 +805,17 @@ class CppComponentInstance : public ComponentInstance,
 
   struct ViewRawProps {
     bool needsOffscreenAlphaCompositing = false;
+    bool hasValue = false;
     static ViewRawProps getFromDynamic(folly::dynamic value) {
-      auto needsOffscreenAlphaCompositing =
-          (value.count("needsOffscreenAlphaCompositing") > 0)
-          ? value["needsOffscreenAlphaCompositing"].asBool()
-          : false;
+      bool needsOffscreenAlphaCompositing = false;
+      bool hasValue = false;
+      if (value.count("needsOffscreenAlphaCompositing") > 0) {
+        needsOffscreenAlphaCompositing =
+            value["needsOffscreenAlphaCompositing"].asBool();
+        hasValue = true;
+      }
 
-      return {needsOffscreenAlphaCompositing};
+      return {needsOffscreenAlphaCompositing, hasValue};
     }
   };
 
