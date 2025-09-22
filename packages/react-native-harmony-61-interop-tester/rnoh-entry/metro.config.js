@@ -65,7 +65,10 @@ module.exports = mergeConfig(
         /**
          * INTERNAL: This is needed to display icons shipped with react-native.
          */
-        newUrl = newUrl.replace("/react-native-harmony", "/assets/../../react-native-harmony")
+        newUrl = newUrl.replace(
+          '/react-native-harmony',
+          '/assets/../../react-native-harmony'
+        );
         return newUrl;
       },
     },
