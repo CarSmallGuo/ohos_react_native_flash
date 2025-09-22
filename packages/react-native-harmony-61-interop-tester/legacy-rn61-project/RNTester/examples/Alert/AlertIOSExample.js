@@ -152,15 +152,15 @@ const styles = StyleSheet.create({
 });
 
 exports.framework = 'React';
-exports.title = 'Alert';
+exports.title = 'Alert iOS';
 exports.description = 'iOS alerts and action sheets';
 exports.examples = [
-  {
-    title: 'Alerts',
-    render(): React.Node {
-      return <SimpleAlertExampleBlock />;
-    },
-  },
+  // {
+  //   title: 'Alerts',
+  //   render(): React.Node {
+  //     return <SimpleAlertExampleBlock />;
+  //   },
+  // },
   {
     title: 'Prompt Options',
     render(): React.Element<any> {
