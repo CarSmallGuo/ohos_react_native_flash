@@ -547,12 +547,9 @@ class CppComponentInstance : public ComponentInstance,
       markBoundingBoxAsDirty();
     }
 
-    auto rawProps = ViewRawProps::getFromDynamic(props->rawProps);
-    if (m_rawProps.needsOffscreenAlphaCompositing !=
-        rawProps.needsOffscreenAlphaCompositing) {
-      m_rawProps.needsOffscreenAlphaCompositing =
-          rawProps.needsOffscreenAlphaCompositing;
-      localRoot.setRenderGroup(m_rawProps.needsOffscreenAlphaCompositing);
+    if (props->needsOffscreenAlphaCompositing !=
+        old->needsOffscreenAlphaCompositing) {
+      localRoot.setRenderGroup(props->needsOffscreenAlphaCompositing);
     }
 
     localRoot.setId(getIdFromProps(props));
@@ -741,10 +738,9 @@ class CppComponentInstance : public ComponentInstance,
    * @param node Unused ArkUI node pointer
    * @param actionName The name of the accessibility action that was triggered
    */
-  void onArkUINodeAccessibilityAction(ArkUINode*, const std::string& actionName)
-      override {
+  void onArkUINodeAccessibilityAction(ArkUINode*, const std::string& actionName) override {
     if (m_eventEmitter == nullptr) {
-      return;
+        return;
     }
     m_eventEmitter->onAccessibilityAction(actionName);
   }
@@ -758,15 +754,15 @@ class CppComponentInstance : public ComponentInstance,
   void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event) override {
     auto mode = HitTestMode::HTM_NONE;
     if (this->canHandleTouch()) {
-      mode = HitTestMode::HTM_DEFAULT;
-    } else if (this->canChildrenHandleTouch()) {
-      auto x = OH_ArkUI_PointerEvent_GetX(event);
-      auto y = OH_ArkUI_PointerEvent_GetY(event);
-      if (this->canSubtreeHandleTouch({x, y})) {
         mode = HitTestMode::HTM_DEFAULT;
-      }
+    } else if (this->canChildrenHandleTouch()) {
+        auto x = OH_ArkUI_PointerEvent_GetX(event);
+        auto y = OH_ArkUI_PointerEvent_GetY(event);
+        if (this->canSubtreeHandleTouch({x, y})) {
+            mode = HitTestMode::HTM_DEFAULT;
+        }
     } else if (IsAtLeastApi20()) {
-      mode = HitTestMode::HTM_BLOCK_DESCENDANTS;
+        mode = HitTestMode::HTM_BLOCK_DESCENDANTS;
     }
     OH_ArkUI_PointerEvent_SetInterceptHitTestMode(event, mode);
   }
