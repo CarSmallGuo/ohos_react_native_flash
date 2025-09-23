@@ -23,6 +23,16 @@ class RNCheckBoxEventEmitter : public ViewEventEmitter {
     };
   void onValueChange(OnValueChange value) const;
 };
+class RNPickerIOSEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnChange {
+      std::string newValue;
+    int newIndex;
+    };
+  void onChange(OnChange value) const;
+};
 class RNPickerEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;

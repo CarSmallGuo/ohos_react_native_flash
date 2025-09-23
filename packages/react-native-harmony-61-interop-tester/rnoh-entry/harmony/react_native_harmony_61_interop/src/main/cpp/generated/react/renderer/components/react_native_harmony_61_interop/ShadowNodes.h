@@ -29,6 +29,17 @@ using RNCheckBoxShadowNode = ConcreteViewShadowNode<
     RNCheckBoxEventEmitter,
     RNCheckBoxState>;
 
+JSI_EXPORT extern const char RNPickerIOSComponentName[];
+
+/*
+ * `ShadowNode` for <RNPickerIOS> component.
+ */
+using RNPickerIOSShadowNode = ConcreteViewShadowNode<
+    RNPickerIOSComponentName,
+    RNPickerIOSProps,
+    RNPickerIOSEventEmitter,
+    RNPickerIOSState>;
+
 JSI_EXPORT extern const char RNPickerComponentName[];
 
 /*

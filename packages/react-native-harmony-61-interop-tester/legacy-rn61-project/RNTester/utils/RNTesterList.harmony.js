@@ -58,6 +58,10 @@ const ComponentExamples: Array<RNTesterExample> = [
     module: require('../examples/Picker/PickerExample'),
   },
   {
+    key: 'PickerIOSExample',
+    module: require('../examples/Picker/PickerIOSExample'),
+  },
+  {
     key: 'ProgressBarAndroidExample',
     module: require('../examples/ProgressBarAndroid/ProgressBarAndroidExample'),
   },

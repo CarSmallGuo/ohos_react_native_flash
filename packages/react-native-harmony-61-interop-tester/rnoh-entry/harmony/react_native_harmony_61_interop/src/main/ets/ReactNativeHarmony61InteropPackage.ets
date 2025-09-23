@@ -12,6 +12,7 @@ import {
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
+import { RNPickerIOS } from "./components/RNPickerIOS"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
@@ -19,6 +20,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNCheckBox.NAME, wrapBuilder(buildRNCheckBox))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
+    result.set(RNPickerIOS.NAME, wrapBuilder(buildRNPickerIOS))
     return result;
   }
 
@@ -26,6 +28,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx) => new RNC.RNCheckBox.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNPicker.NAME] = (ctx) => new RNC.RNPicker.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNPickerIOS.NAME] = (ctx) => new RNC.RNPickerIOS.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }
@@ -46,3 +49,10 @@ function buildRNPicker(ctx: ComponentBuilderContext) {
   })
 }
 
+@Builder
+function buildRNPickerIOS(ctx: ComponentBuilderContext) {
+  RNPickerIOS({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
