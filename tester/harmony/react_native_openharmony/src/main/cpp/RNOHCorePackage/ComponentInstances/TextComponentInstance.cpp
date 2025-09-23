@@ -21,7 +21,8 @@ namespace rnoh {
 const static float DEFAULT_LINE_SPACING = 0.15f;
 
 TextComponentInstance::TextComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_textNode(m_arkUINodeCtx) {
 }
 
 TextComponentInstance::~TextComponentInstance() {
@@ -86,11 +87,6 @@ void TextComponentInstance::onPropsChanged(
   }
   m_textNode.setTextCopyOption(testCopyOption);
     
-  // Because the default text text in harmony is not focused without barrier, the default value is yes.        
-  if (static_cast<int32_t>(textProps->importantForAccessibility) == 0) {
-    facebook::react::ImportantForAccessibility accessibilityValue = facebook::react::ImportantForAccessibility::Yes;         
-    this->getLocalRootArkUINode().setAccessibilityLevel(accessibilityValue);
-  }
     
   if (textProps->rawProps != nullptr) {
     // stack align
@@ -186,6 +182,16 @@ void TextComponentInstance::onPropsChanged(
   VLOG(3) << "[text-debug] setProps end";
 }
 
+void TextComponentInstance::onFinalizeUpdates() {
+  auto parent = m_parent.lock();
+  if (m_props->importantForAccessibility ==
+          facebook::react::ImportantForAccessibility::Auto &&
+      parent && !parent->getAccessibilityGroup()) {
+    m_textNode.setAccessibilityMode(
+        ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
+  }
+}
+
 void TextComponentInstance::onStateChanged(
     SharedConcreteState const& textState) {
   CppComponentInstance::onStateChanged(textState);
@@ -209,9 +215,9 @@ void TextComponentInstance::onStateChanged(
     std::to_string(fragments[0].parentShadowView.tag) + "_" + 
     std::to_string(fragments[0].parentShadowView.surfaceId);
   auto info = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfoByKey(m_key);
-  if (*info != nullptr) {
+  if (info.has_value()) {
     VLOG(3) << "[text-debug] setTextContentWithStyledString";
-    m_textNode.setTextContentWithStyledString(*info);
+    m_textNode.setTextContentWithStyledString(info.value());
     std::string textContent;
     for (auto& fragment: fragments) {
       textContent += fragment.string;
@@ -292,6 +298,10 @@ class TextFragmentTouchTarget : public TouchTarget {
     return false;
   }
 
+  bool canSubtreeHandleTouch(facebook::react::Point const& point) override {
+    return false;
+  }
+
   facebook::react::Tag getTouchTargetTag() const override {
     return m_tag;
   }
@@ -368,11 +378,21 @@ void TextComponentInstance::updateFragmentTouchTargets(
   auto nativeTextLayoutManager =
       textLayoutManager->getNativeTextLayoutManager();
   auto textMeasurer = static_cast<TextMeasurer*>(nativeTextLayoutManager);
+  auto left = m_layoutMetrics.contentInsets.left;
+  auto right = m_layoutMetrics.contentInsets.right;
+  auto top = m_layoutMetrics.contentInsets.top;
+  auto width = m_layoutMetrics.frame.size.width;
+  auto height = m_layoutMetrics.frame.size.height;
+  auto maxWidth = width - left - right;
+  Size size = {maxWidth, height};
+  auto attributedString = newState.attributedString;
+  auto paragraphAttributes = m_props->paragraphAttributes;
+  textMeasurer->dealTextCase(attributedString, paragraphAttributes);
   auto typography = textMeasurer->measureTypography(
-      newState.attributedString,
-      m_props->paragraphAttributes,
-      {m_layoutMetrics.frame.size, m_layoutMetrics.frame.size}).build();
-  auto rects = typography.getRectsForFragments();
+      attributedString,
+      paragraphAttributes,
+      {size, size}).build();
+  auto rects = typography.getRectsForFragments({left, top});
 
   FragmentTouchTargetByTag touchTargetByTag;
   size_t textFragmentCount = 0;

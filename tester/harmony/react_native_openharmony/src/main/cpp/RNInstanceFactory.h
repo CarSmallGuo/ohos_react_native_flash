@@ -65,20 +65,20 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     napi_env workerEnv,
     std::unique_ptr<NapiTaskRunner> workerTaskRunner,
     ArkTSBridge::Shared arkTSBridge,
-    napi_ref mainArkTSTurboModuleProviderRef,
-    napi_ref workerArkTSTurboModuleProviderRef,
-    napi_ref frameNodeFactoryRef,
+    NapiRef mainArkTSTurboModuleProviderRef,
+    NapiRef workerArkTSTurboModuleProviderRef,
+    NapiRef frameNodeFactoryRef,
     MutationsListener mutationsListener,
     MountingManagerArkTS::CommandDispatcher commandDispatcher,
-    napi_ref measureTextFnRef,
-    napi_ref napiEventDispatcherRef,
+    NapiRef napiEventDispatcherRef,
     FeatureFlagRegistry::Shared featureFlagRegistry,
     UITicker::Shared uiTicker,
     napi_value jsResourceManager,
     bool shouldEnableDebugger,
     bool shouldEnableBackgroundExecutor,
     std::unordered_set<std::string> arkTsComponentNames,
-    std::unordered_map<std::string, std::string> fontPathByFontFamily
+    std::unordered_map<std::string, std::string> fontPathByFontFamily,
+    std::string hspModuleName
     ) {  
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
@@ -107,7 +107,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
 
   auto contextContainer = std::make_shared<facebook::react::ContextContainer>();
   auto textMeasurer = std::make_shared<TextMeasurer>(
-      env, measureTextFnRef, taskExecutor, featureFlagRegistry, id);
+      env, taskExecutor, featureFlagRegistry, id);
   auto shadowViewRegistry = std::make_shared<ShadowViewRegistry>();
   contextContainer->insert("textLayoutManagerDelegate", textMeasurer);
   HarmonyReactMarker::logMarker(
@@ -278,7 +278,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         componentInstancePreallocationRequestQueue,
         std::move(nativeResourceManager),
         shouldEnableDebugger,
-        shouldEnableBackgroundExecutor);
+        shouldEnableBackgroundExecutor,
+        hspModuleName);
+    rnInstance->onCreate();
     componentInstanceDependencies->rnInstance = rnInstance;
     HarmonyReactMarker::logMarker(
         HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);

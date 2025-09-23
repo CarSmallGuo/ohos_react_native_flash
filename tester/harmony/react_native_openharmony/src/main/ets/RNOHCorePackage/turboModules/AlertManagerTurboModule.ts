@@ -14,6 +14,7 @@ type AlertOptions = {
   message?: string
   primaryButton?: string
   secondaryButton?: string
+  tertiaryButton?: string
   cancelable: boolean
 }
 
@@ -30,19 +31,7 @@ export class AlertManagerTurboModule extends TurboModule {
     dismissed: 'dismissed',
     primaryButton: 1,
     secondaryButton: 2,
-  }
-
-  private parseButton(button?: string, buttonKey?: number, onAction?: (action: string, buttonKey?: number) => void) {
-    if (button) {
-      return ({
-        value: button,
-        action: () => {
-          onAction?.(this.constants.buttonClicked, buttonKey);
-          onAction = undefined;
-        }
-      })
-    }
-    return undefined;
+    tertiaryButton: 3,
   }
 
   getConstants() {
@@ -50,21 +39,44 @@ export class AlertManagerTurboModule extends TurboModule {
   }
 
   alert(options: AlertOptions, onError: (error: string) => void, onAction: (action: string, buttonKey?: number) => void) {
-    window.getLastWindow(this.ctx.uiAbilityContext).then((value) => {
+    this.ctx.rnInstance.getRNWindow().then((value) => {
       {
         const uiContext = value.getUIContext()
 
-        const primaryButton = this.parseButton(options.primaryButton, this.constants.primaryButton, onAction);
-        const secondaryButton = this.parseButton(options.secondaryButton, this.constants.secondaryButton, onAction);
+        const primaryButton = 
+        options.primaryButton? {
+          value: options.primaryButton,
+          action: () => {
+            onAction?.(this.constants.buttonClicked, this.constants.primaryButton);
+            onAction = undefined;
+          }
+        } : undefined;
+        const secondaryButton = 
+        options.secondaryButton? {
+          value: options.secondaryButton,
+          action: () => {
+            onAction?.(this.constants.buttonClicked, this.constants.secondaryButton);
+            onAction = undefined;
+          }
+        } : undefined;
+        const tertiaryButton =
+        options.tertiaryButton? {
+          value: options.tertiaryButton,
+          action: () => {
+            onAction?.(this.constants.buttonClicked, this.constants.tertiaryButton);
+            onAction = undefined;
+          }
+        } : undefined;
+        const buttons = [primaryButton, secondaryButton, tertiaryButton];
 
         const alertParams = {
           title: options.title,
           message: options.message,
           autoCancel: options.cancelable,
-          primaryButton: primaryButton,
-          secondaryButton: secondaryButton,
+          buttons: buttons.filter((button) => button !== undefined),
           cancel: () => {
-            onAction(this.constants.dismissed);
+            onAction?.(this.constants.dismissed);
+            onAction = undefined;
           },
         }
         uiContext.showAlertDialog(alertParams)

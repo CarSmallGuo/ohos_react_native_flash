@@ -21,6 +21,8 @@
 #include "RNOH/RNInstance.h"
 #include "RNOH/TouchTarget.h"
 #include "RNOH/arkui/ArkUINode.h"
+#include "RNOH/arkui/UIInputEventHandler.h"
+#include "RNOH/ArkTSTurboModule.h"
 
 namespace rnoh {
 
@@ -35,6 +37,12 @@ class ComponentInstance
  private:
   std::string m_componentName;
   std::unordered_set<std::string> m_nativeResponderBlockOrigins;
+  
+  /**
+   * @brief Mark whether the current component is a JS responder.
+   * @param isJSResponder
+   */
+  virtual void setIsJSResponder(bool isJSResponder){};
 
  protected:
   using Tag = facebook::react::Tag;
@@ -46,7 +54,7 @@ class ComponentInstance
 
   class Registry {
    public:
-    using Shared = std::shared_ptr<Registry>;
+   using Weak = std::weak_ptr<Registry>;
     virtual ComponentInstance::Shared findById(const std::string& id) const = 0;
   };
 
@@ -58,7 +66,7 @@ class ComponentInstance
     ArkTSChannel::Shared arkTSChannel;
     ArkTSMessageHub::Shared arkTSMessageHub;
     RNInstance::Weak rnInstance;
-    Registry::Shared componentInstanceRegistry;
+    Registry::Weak componentInstanceRegistry;
   };
 
   struct Context {
@@ -66,6 +74,7 @@ class ComponentInstance
     ComponentHandle componentHandle;
     std::string componentName;
     Dependencies::Shared dependencies;
+    ArkUINode::Context::Shared arkUINodeContext;
   };
 
   virtual ArkUINode& getLocalRootArkUINode() = 0;
@@ -115,6 +124,9 @@ class ComponentInstance
   void removeChild(ComponentInstance::Shared childComponentInstance);
 
   virtual facebook::react::Props::Shared getProps() const = 0;
+  
+    
+  virtual bool getAccessibilityGroup() const = 0;
 
   /**
    * TODO: change to protected — those methods are intended to be called
@@ -220,6 +232,17 @@ class ComponentInstance
     onNativeResponderBlockChange(m_nativeResponderBlockOrigins.size() > 0);
   }
 
+  /**
+   * @brief The JSResponder is the view currently recognized by the JavaScript
+   * context as the "responder". It is part of the responder system and
+   * represents the view that exclusively handles touch interactions,
+   * responsible for receiving and processing user touch events.
+   * @return bool
+   */
+  bool isJSResponder() const override {
+    return false;
+  };
+  
   // TouchTarget implementation
   Tag getTouchTargetTag() const override {
     return getTag();
@@ -287,6 +310,7 @@ class ComponentInstance
   facebook::react::BorderMetrics m_oldBorderMetrics;
   facebook::react::LayoutMetrics m_layoutMetrics;
   Dependencies::Shared m_deps;
+  ArkUINode::Context::Shared m_arkUINodeCtx;
   std::unordered_set<std::string> m_ignoredPropKeys;
   facebook::react::ShadowView m_shadowView;
   int m_rnInstanceId = 0;

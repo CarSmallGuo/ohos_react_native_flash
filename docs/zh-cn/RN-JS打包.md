@@ -1,19 +1,18 @@
 # RN-JS打包
 
-​
 在 React Native 中，应用的 JavaScript 代码和资源需要在设备上运行。为了提高应用的加载速度和性能，以及减少网络请求，React Native 应用通常会在发布前进行打包处理，将所有的代码和资源打包成一个或多个文件。
 
-​ 本章节主要介绍 React Native HarmonyOS 化后，如何在 ReactJs 工程中打包 bundle 文件。HarmonyOS 打包 Bundle 的过程涉及 `react-native-harmony.tgz`、`react-native-harmony-cli.tgz` 和 `metro.config.js`，请参考[环境搭建](./环境搭建.md)文档，初步构建基本 ReactJs HarmonyOS 化环境。
+​ 本章节主要介绍 React Native OpenHarmony 化后，如何在 ReactJs 工程中打包 bundle 文件。OpenHarmony 打包 Bundle 的过程涉及 `react-native-harmony.tgz`、`react-native-harmony-cli.tgz` 和 `metro.config.js`，请参考[环境搭建](./环境搭建.md)文档，初步构建基本 ReactJs OpenHarmony 化环境。
 
-## 打包流程HarmonyOS化
+## 打包流程OpenHarmony化
 
-本节会简单介绍有关 HarmonyOS 打包所需的配置项及 HarmonyOS 打包命令，帮助您更快速了解打包流程的 HarmonyOS 化。
+本节会简单介绍有关 OpenHarmony 打包所需的配置项及 OpenHarmony 打包命令，帮助您更快速了解打包流程的 OpenHarmony 化。
 
-- `react-native-harmony.tgz` 中包含了适配 HarmonyOS 的 Metro 打包配置项，这是至关重要的，能让工程在打包的过程中识别 HarmonyOS 平台，同时按照配置的路径优先寻找项目中已进行 HarmonyOS 化适配的依赖文件去加载打包。若您已在您的 JS 工程中依赖 `react-native-harmony.tgz`，那么在编译构建 JS 工程时，工程内就会带有适配 HarmonyOS 的 Metro 打包配置项文件。
+- `react-native-harmony.tgz` 中包含了适配 OpenHarmony 的 Metro 打包配置项，这是至关重要的，能让工程在打包的过程中识别 OpenHarmony 平台，同时按照配置的路径优先寻找项目中已进行 OpenHarmony 化适配的依赖文件去加载打包。若您已在您的 JS 工程中依赖 `react-native-harmony.tgz`，那么在编译构建 JS 工程时，工程内就会带有适配 OpenHarmony 的 Metro 打包配置项文件。
 
   文件路径：`node_modules/@react-native-oh/react-native-harmony/metro.config.js`。
   
-- 要想应用 HarmonyOS Metro 打包配置项，需要在 JS 工程最外层的 `metro.config.js` 文件中引入 `@react-native-oh/react-native-harmony/metro.config.js` 配置文件，自定义修改 `config` 的 `transformer` 配置选项，通过 Metro 自带的 `mergeConfig` 方法，融合 HarmonyOS 打包配置项。
+- 要想应用 OpenHarmony Metro 打包配置项，需要在 JS 工程最外层的 `metro.config.js` 文件中引入 `@react-native-oh/react-native-harmony/metro.config.js` 配置文件，自定义修改 `config` 的 `transformer` 配置选项，通过 Metro 自带的 `mergeConfig` 方法，融合 OpenHarmony 打包配置项。
   
   ```javascript
   // AwesomeProject/metro.config.js
@@ -44,15 +43,15 @@
   );
   ```
 
-- `react-native-harmony-cli.tgz` 中包含了 HarmonyOS 打包命令，其文件路径为 `node_modules/@react-native-oh/react-native-harmony-cli/dist/commands/bundle-harmony.js`。
+- `react-native-harmony-cli.tgz` 中包含了 OpenHarmony 打包命令，其文件路径为 `node_modules/@react-native-oh/react-native-harmony-cli/dist/commands/bundle-harmony.js`。
   
-  HarmonyOS 打包命令示例如下：
+  OpenHarmony 打包命令示例如下：
   
   ```powershell
   react-native bundle-harmony --entry-file index.harmony.js --dev false
   ```
   
-  HarmonyOS 打包命令所支持的配置项如下：
+  OpenHarmony 打包命令所支持的配置项如下：
   
   ```javascript
   options: [
@@ -103,7 +102,7 @@
 
 ## 单Bundle打包
 
-​ 在构建基本 ReactJs HarmonyOS 化环境后使用打包命令 `react-native bundle-harmony`，通过打包配置项配置输入文件路径、输出文件路径等。默认输入文件路径为 JS 项目根目录的 `index.js` 文件，默认输出文件路径为 `./harmony/entry/src/main/resources/rawfile/bundle.harmony.js`。
+​ 在构建基本 ReactJs OpenHarmony 化环境后使用打包命令 `react-native bundle-harmony`，通过打包配置项配置输入文件路径、输出文件路径等。默认输入文件路径为 JS 项目根目录的 `index.js` 文件，默认输出文件路径为 `./harmony/entry/src/main/resources/rawfile/bundle.harmony.js`。
 
 ## 多Bundle打包
 
@@ -153,12 +152,12 @@ module.exports = {
 };
 ```
 
-​ 每个 optoins 内都有很多配置选项，而对于拆包打包来说，最重要的是 `serializer` 选项内的`createModuleIdFactory` 与 `processModuleFilter`。
+​ 每个 options 内都有很多配置选项，而对于拆包打包来说，最重要的是 `serializer` 选项内的 `createModuleIdFactory` 与 `processModuleFilter`。
 
 ![image](./figures/RN-JS-serializer.png)
 
-- `createModuleIdFactory` ：Metro 支持了通过此方法配置自定义模块 ID，同样支持字符串类型 ID，用于生成 `require` 语句的模块 ID，其类型为 `() => (path: string) => number`，其中`path` 为各个 module 的完整路径。此方法的另一个用途就是多次打包时，对于同一个模块生成相同的 ID，下次更新发版时，不会因 ID 不同找不到 Module。
-- `processModuleFilter`：根据给出的条件，对 Module 进行过滤，将不需要的模块过滤掉。其类型为 `(module: Array<Module>) => boolean`，其中 `module` 为输出的模块，里面带着相应的参数，根据返回的波尔值判断是否过滤当前模块。返回 `false` 为过滤，不打入 bundle。
+- `createModuleIdFactory` ：Metro 支持了通过此方法配置自定义模块 ID，同样支持字符串类型 ID，用于生成 `require` 语句的模块 ID，其类型为 `() => (path: string) => number`，其中 `path` 为各个 module 的完整路径。此方法的另一个用途就是多次打包时，对于同一个模块生成相同的 ID，下次更新发版时，不会因 ID 不同找不到 Module。
+- `processModuleFilter`：根据给出的条件，对 Module 进行过滤，将不需要的模块过滤掉。其类型为 `(module: Array<Module>) => boolean`，其中 `module` 为输出的模块，里面带着相应的参数，根据返回的布尔值判断是否过滤当前模块。返回 `false` 为过滤，不打入 bundle。
 
 ​ 下面参考配套的 Demo 工程 `SampleProject` 来具体说明一下该如何配置和使用 `createModuleIdFactory` 与 `processModuleFilter`。
 
@@ -171,8 +170,13 @@ module.exports = {
 
      ```javascript
      // SampleProject/MainProject/build/multibundle/moduleId.js
-     ...
-     
+
+     const pathSep = require('path').sep;
+     const fs = require('fs');
+     const SHA256 = require('crypto-js/sha256');
+     const basicNameArray = require('./map/basicNameMap.json');
+     const homepageArray = require('./map/pageNameMap.json');
+
      function getModuleId(projectRootPath, modulePath, ...bundles) {
        let startIndex = modulePath.indexOf(projectRootPath);
        let pathRelative = modulePath.substr(startIndex + projectRootPath.length + 1);
@@ -257,12 +261,14 @@ module.exports = {
          return true;
        };
      }
+
+     module.exports = {createModuleIdFactoryWrap,postProcessModulesFilterWrap};
      ```
 
 2. 通过 `Basic` 模块和 `HomePage` 模块举例说明，基础包为 `Basic` 模块，业务包为 `HomePage` 模块。
 
    - 首先需要创建两个模块各自的 `metro.config.js` 文件：`basic.config.js` 和 `homepage.config.js`。在执行打包命令的时候需要配置到 `--config` 配置选项中。
-   - `basic.config.js` 中的 `config` 对象需要配置 `serializer` 属性的`createModuleIdFactory` 为上一步自定义的 `createModuleIdFactoryWrap` 方法，传入project根目录和模块名，最后在使用 `mergeConfig` 方式时将 `config` 对象作为入参传进去。
+   - `basic.config.js` 中的 `config` 对象需要配置 `serializer` 属性的 `createModuleIdFactory` 为上一步自定义的 `createModuleIdFactoryWrap` 方法，传入 project 根目录和模块名，最后在使用 `mergeConfig` 方式时将 `config` 对象作为入参传进去。
 
      ```javascript
      // SampleProject/MainProject/basic.config.js
@@ -323,7 +329,7 @@ module.exports = {
 
 - 基础包 `basic`：
   
-  将需要的第三方依赖包与 React Native 的包、JS 文件等，可以通过 `import` 方式引入到一个 JS 文件内，如 `SampleProject/MainProject/src/bundles/basic/basic.js`，再使用先前写好的`basics.config.js` 当做参数传入到 `--config` 后。使用终端切换到项目根目录，执行命令：
+  将需要的第三方依赖包与 React Native 的包、JS 文件等，可以通过 `import` 方式引入到一个 JS 文件内，如 `SampleProject/MainProject/src/bundles/basic/basic.js`，再使用先前写好的 `basics.config.js` 当做参数传入到 `--config` 后。使用终端切换到项目根目录，执行命令：
   
   ```powershell
   react-native bundle-harmony --dev false --entry-file ./src/bundles/basic/basic.js  --bundle-output ../../SampleApp/entry/src/main/resources/rawfile/bundle/basic/basic.harmony.bundle  --config ./basic.config.js

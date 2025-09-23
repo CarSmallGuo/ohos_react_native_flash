@@ -18,16 +18,16 @@ namespace rnoh {
 std::shared_ptr<ArkTSBridge> ArkTSBridge::instance = nullptr;
 std::once_flag ArkTSBridge::initFlag;
 
-ArkTSBridge::ArkTSBridge(napi_env env, napi_ref napiBridgeRef)
-    : m_arkJs(ArkJS(env)), m_arkTSBridgeRef(napiBridgeRef) {
+ArkTSBridge::ArkTSBridge(napi_env env, NapiRef napiBridgeRef)
+    : m_arkJs(ArkJS(env)), m_arkTSBridgeRef(std::move(napiBridgeRef)) {
   DLOG(INFO) << "ArkTSBridge::ArkTSBridge";
 }
 
 void ArkTSBridge::initializeInstance(
     napi_env env,
-    napi_ref arkTSBridgeHandler) {
+    NapiRef napiBridgeRef) {
    std::call_once(initFlag, [&] {
-        instance = std::shared_ptr<ArkTSBridge>(new ArkTSBridge(env, arkTSBridgeHandler));
+        instance = std::make_shared<ArkTSBridge>(env, napiBridgeRef);
     });
 }
 
@@ -37,7 +37,7 @@ ArkTSBridge::Shared ArkTSBridge::getInstance() {
 }
 
 ArkTSBridge::~ArkTSBridge() {
-  m_arkJs.deleteReference(m_arkTSBridgeRef);
+  LOG(INFO) << "ArkTSBridge::~ArkTSBridge";
 }
 
 void ArkTSBridge::handleError(std::exception_ptr ex) {
@@ -61,31 +61,54 @@ auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getDisplayMetrics");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-  return DisplayMetrics::fromNapiValue(m_arkJs.getEnv(), napiResult);
+  DisplayMetrics displayMetrics =
+      DisplayMetrics::fromNapiValue(m_arkJs.getEnv(), napiResult);
+  auto scaleRatioDpiX = displayMetrics.windowPhysicalPixels.scale /
+      displayMetrics.windowPhysicalPixels.xDpi;
+  auto scaleRatioDpiY = displayMetrics.windowPhysicalPixels.scale /
+      displayMetrics.windowPhysicalPixels.yDpi;
+  setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
+  return displayMetrics;
 }
 
-auto ArkTSBridge::getFoldStatus() -> uint32_t  {
+auto ArkTSBridge::getScaleRatioDpiX() const -> float {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  return m_scaleRatioDpiX;
+}
+
+auto ArkTSBridge::getScaleRatioDpiY() const -> float {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  return m_scaleRatioDpiY;
+}
+
+void ArkTSBridge::setScaleRatioDpi(float scaleRatioDpiX, float scaleRatioDpiY) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_scaleRatioDpiX = scaleRatioDpiX;
+  m_scaleRatioDpiY = scaleRatioDpiY;
+}
+
+auto ArkTSBridge::getFoldStatus() -> uint32_t {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getFoldStatus");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getInteger(napiResult);
+  return m_arkJs.getInteger(napiResult);
 }
 
-auto ArkTSBridge::getIsSplitScreenMode() -> bool  {
+auto ArkTSBridge::getIsSplitScreenMode() -> bool {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getIsSplitScreenMode");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getBoolean(napiResult);
+  return m_arkJs.getBoolean(napiResult);
 }
 
-auto ArkTSBridge::getFontSizeScale() -> float  {
+auto ArkTSBridge::getFontSizeScale() -> float {
   auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJs.getObjectProperty(napiBridgeObject, "getFontSizeScale");
   auto napiResult = m_arkJs.call<0>(methodImpl, {});
-    return m_arkJs.getDouble(napiResult);
+  return m_arkJs.getDouble(napiResult);
 }
 
 auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {
@@ -96,14 +119,34 @@ auto ArkTSBridge::getMetadata(std::string const& name) -> std::string {
   return m_arkJs.getString(napiResult);
 }
 
+auto ArkTSBridge::getSDKApiVersion() -> float {
+  auto napiBridgeObject = m_arkJs.getReferenceValue(m_arkTSBridgeRef);
+  auto methodImpl =
+      m_arkJs.getObjectProperty(napiBridgeObject, "getSDKApiVersion");
+  auto napiResult = m_arkJs.call<0>(methodImpl, {});
+  return m_arkJs.getInteger(napiResult);
+}
+
 auto PhysicalPixels::fromNapiValue(napi_env env, napi_value value)
     -> PhysicalPixels {
   ArkJS arkJs(env);
+  auto top = arkJs.hasProperty(value, "top") ?
+      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "top"))) :
+      0.0f;
+  auto left = arkJs.hasProperty(value, "left") ?
+      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "left"))) :
+      0.0f;
+  auto decorHeight = arkJs.hasProperty(value, "decorHeight") ?
+      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "decorHeight"))) :
+      0.0f;
   return {
+      top,
+      left,
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "width"))),
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "height"))),
+      decorHeight,
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "scale"))),
       static_cast<float>(
@@ -111,9 +154,9 @@ auto PhysicalPixels::fromNapiValue(napi_env env, napi_value value)
       static_cast<float>(
           arkJs.getDouble(arkJs.getObjectProperty(value, "densityDpi"))),
       static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "xDPI"))),
+          arkJs.getDouble(arkJs.getObjectProperty(value, "xDpi"))),
       static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "yDPI"))),        
+          arkJs.getDouble(arkJs.getObjectProperty(value, "yDpi"))),
   };
 }
 

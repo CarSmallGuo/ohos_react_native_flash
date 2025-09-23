@@ -6,13 +6,9 @@
  */
 
 #pragma once
-#include <js_native_api.h>
-#include <js_native_api_types.h>
 #include <rawfile/raw_file_manager.h>
-#include <atomic>
 #include <functional>
 #include <memory>
-#include <thread>
 
 #include <cxxreact/Instance.h>
 #include <cxxreact/ModuleRegistry.h>
@@ -22,20 +18,20 @@
 #include <react/renderer/scheduler/Scheduler.h>
 
 #include "RNOH/ArkTSChannel.h"
+#include "RNOH/Assert.h"
 #include "RNOH/EventEmitRequestHandler.h"
-#include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
-#include "RNOH/TurboModule.h"
-#include "RNOH/TurboModuleProvider.h"
-#include "RNOH/UITicker.h"
-#include "RNOH/Assert.h"
+#include "RNOH/TouchTarget.h"
+#include "RNOH/arkui/UIInputEventHandler.h"
 
 namespace rnoh {
+class TurboModule;
 using MutationsListener = std::function<void(
     MutationsToNapiConverter const&,
     facebook::react::ShadowViewMutationList const& mutations)>;
+using SharedNativeResourceManager = std::shared_ptr<NativeResourceManager>;
 
 class Surface {
  public:
@@ -70,10 +66,52 @@ class RNInstance {
 
   using Weak = std::weak_ptr<RNInstance>;
 
-  virtual ~RNInstance() = default;
+  /**
+   * @actor RNOH_LIBRARY
+   * @brief Prevents locking RNInstance if it's about to be destroyed,
+   * avoiding crashes when the last shared_ptr is held on main thread.
+   */
+  class SafeWeak {
+   public:
+    SafeWeak() = default;
+
+    SafeWeak(
+        const std::weak_ptr<RNInstance>& instance,
+
+        const std::weak_ptr<std::atomic<bool>>& destroyFlag)
+        : m_weak(instance), m_destroyFlag(destroyFlag) {}
+
+    std::shared_ptr<RNInstance> lock() const {
+      auto flag = m_destroyFlag.lock();
+      if (!flag || flag->load()) {
+        return nullptr;
+      }
+
+      return m_weak.lock();
+    }
+
+    bool expired() const {
+      return m_weak.expired();
+    }
+
+    void reset() {
+      m_weak.reset();
+    }
+
+    long use_count() const {
+      return m_weak.use_count();
+    }
+
+   private:
+    std::weak_ptr<RNInstance> m_weak;
+    std::weak_ptr<std::atomic<bool>> m_destroyFlag;
+  };
+
+  virtual ~RNInstance();
 
   virtual ContextContainer const& getContextContainer() const = 0;
-  virtual TurboModule::Shared getTurboModule(const std::string& name) = 0;
+  virtual std::shared_ptr<TurboModule> getTurboModule(
+      const std::string& name) = 0;
   template <typename T>
   std::shared_ptr<T> getTurboModule(const std::string& name) {
     auto turboModule = getTurboModule(name);
@@ -98,14 +136,17 @@ class RNInstance {
 class RNInstanceInternal : public RNInstance,
                            public std::enable_shared_from_this<RNInstance> {
  public:
+    explicit RNInstanceInternal(
+        int id,
+        std::shared_ptr<facebook::react::ContextContainer> contextContainer,
+        std::shared_ptr<TaskExecutor> taskExecutor,
+        SharedNativeResourceManager nativeResourceManager,
+        std::string hspModuleName);
+
   virtual ~RNInstanceInternal() = default;
 
   virtual TaskExecutor::Shared getTaskExecutor() = 0;
   virtual void start() = 0;
-  virtual void loadScript(
-      std::vector<uint8_t>&& bundle,
-      std::string const sourceURL,
-      std::function<void(const std::string)>&& onFinish) = 0;
   virtual void createSurface(
       facebook::react::Tag surfaceId,
       std::string const& moduleName) = 0;
@@ -163,11 +204,52 @@ class RNInstanceInternal : public RNInstance,
   virtual void handleArkTSMessage(
       const std::string& name,
       folly::dynamic const& payload) = 0;
-  virtual void setBundlePath(std::string const& path) = 0;
-  virtual std::string getBundlePath() = 0;
-  virtual void registerFont(
-      std::string const& fontFamily,
-      std::string const& fontFilePath) = 0;
+    void setBundlePath(std::string const& path);
+    std::string getBundlePath();
+    virtual void registerFont(
+        std::string const& fontFamily,
+        std::string const& fontFilePath) = 0;
+  virtual void setJavaScriptExecutorFactory(
+      std::shared_ptr<facebook::react::JSExecutorFactory> jsExecutorFactory) = 0;
+
+    void loadScriptFromBuffer(
+        std::vector<uint8_t> bundle,
+        std::string const sourceURL,
+        std::function<void(const std::string)> onFinish);
+    void loadScriptFromFile(
+        std::string const fileURL,
+        std::function<void(const std::string)> onFinish);
+    void loadScriptFromRawFile(
+        std::string const rawFileURL,
+        std::function<void(const std::string)> onFinish);
+    void loadScript(
+        std::unique_ptr<facebook::react::JSBigString const>,
+        std::string const sourceURL,
+        std::function<void(const std::string)> onFinish);
+    NativeResourceManager const *getNativeResourceManager() const;
+    void onCreate();
+    void markSelfAboutToDestroyed();
+    std::string getHspModuleName();
+
+    TaskExecutor::Shared taskExecutor;
+
+protected:
+    int m_id;
+    std::shared_ptr<std::atomic<bool>> m_isAboutToBeDestroyed;
+    RNInstance::SafeWeak m_weakSelf;
+    facebook::react::ContextContainer::Shared m_contextContainer;
+    std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
+    SharedNativeResourceManager m_nativeResourceManager;
+    std::string m_bundlePath;
+    std::string m_hspModuleName;
+    /**
+     * NOTE: Order matters. m_scheduler holds indirectly jsi::Values.
+     * These values must be destructed before the runtime.
+     * The runtime is destructed when `m_reactInstance` is destructed.
+     * Therefore, `m_scheduler` must be declared after `m_reactInstance`.
+     */
+    std::shared_ptr<facebook::react::Instance> instance;
+    std::shared_ptr<facebook::react::Scheduler> scheduler = nullptr;
 };
 
 } // namespace rnoh

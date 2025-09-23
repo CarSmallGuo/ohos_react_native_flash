@@ -1,6 +1,14 @@
 /**
- * This file location relative to the package root shouldn't change to avoid introducing breaking changes.
+ * MIT License
+ * 
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * 
+ * This code is licensed under the MIT License.
+ * Please see the LICENSE-MIT file for more information.
  */
+/**
+* This file location relative to the package root shouldn't change to avoid introducing breaking changes.
+*/
 import { lang } from '@kit.ArkTS';
 import { RNOHError } from "./RNOHError"
 

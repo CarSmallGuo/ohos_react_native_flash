@@ -5,7 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import {Text, TouchableOpacity, View, ViewProps} from 'react-native';
+import {ScrollView, Text, TouchableOpacity, View, ViewProps} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {useState} from 'react';
 import {TestCase} from '../components';
@@ -60,6 +60,71 @@ export const TouchableOpacityTest = () => {
           <PressMe />
         </TouchableOpacity>
       </TestCase.Example>
+      <TestCase.Manual
+        itShould="Gray square does not trigger onPress when pressed and dragged; yellow square does not trigger onScroll."
+        initialState={{
+          pressIn: 0,
+          pressed: 0,
+          scrolled: 0,
+        }}
+        arrange={({ setState }) => {
+          return (
+            <TouchableOpacity
+              onPress={() => {
+                setState(prev => ({...prev, pressed: prev.pressed + 1}));
+              }}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                onScrollEndDrag={() => {
+                  setState(prev => ({...prev, scrolled: prev.scrolled + 1}));
+                }}>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    flexDirection: 'row',
+                    paddingHorizontal: 8,
+                  }}>
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(value => {
+                    return value % 2 ? (
+                      <View
+                        key={value}
+                        style={{
+                          width: 88,
+                          height: 88,
+                          marginRight: 8,
+                          backgroundColor: '#dddd0' + value,
+                        }}>
+                        <Text>{value}</Text>
+                      </View>
+                    ) : (
+                      <TouchableOpacity
+                        key={value}
+                        onPressIn={() => {
+                          setState(prev => ({...prev, pressIn: prev.pressIn + 1}));
+                        }}
+                        style={{
+                          width: 88,
+                          height: 88,
+                          marginRight: 8,
+                          backgroundColor: '#ddddd' + value,
+                        }}>
+                        <Text>{value}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            </TouchableOpacity>
+          );
+        }}
+        assert={({expect, state}) => {
+          expect(state.pressIn).to.be.eq(1);
+          expect(state.pressed).to.be.eq(1);
+          expect(state.scrolled).to.be.eq(1);
+        }}
+      />
     </TestSuite>
   );
 };

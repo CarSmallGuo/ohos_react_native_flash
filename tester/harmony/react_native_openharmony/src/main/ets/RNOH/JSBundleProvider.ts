@@ -23,10 +23,23 @@ export interface HotReloadConfig {
   scheme?: string,
 }
 
+export interface FileJSBundle {
+    filePath: string,
+}
+
+export interface RawFileJSBundle {
+    rawFilePath: string,
+}
+
+export type JsBundle = ArrayBuffer|FileJSBundle|RawFileJSBundle;
+
 export abstract class JSBundleProvider {
   abstract getURL(): string
 
-  abstract getBundle(onProgress?: (progress: number) => void): Promise<ArrayBuffer>
+  abstract getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ):Promise<JsBundle>
 
   abstract getAppKeys(): string[]
 
@@ -58,20 +71,27 @@ export class FileJSBundleProvider extends JSBundleProvider {
     return this.appKeys
   }
 
-  async getBundle(onProgress?: (progress: number) => void): Promise<ArrayBuffer> {
-    try {
-      const file = await fs.open(this.path, fs.OpenMode.READ_ONLY);
-      const { size } = await fs.stat(file.fd);
-      const buffer = new ArrayBuffer(size);
-      await fs.read(file.fd, buffer, { length: size });
-      return buffer;
-    } catch (err) {
-      throw new JSBundleProviderError({
-        whatHappened: `Couldn't load JSBundle from ${this.path}`,
-        extraData: err,
-        howCanItBeFixed: [`Check if a bundle exists at "${this.path}" on your device.`]
-      })
-    }
+  async getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ): Promise<FileJSBundle> {
+      try {
+          const status = await fs.access(this.path, fs.OpenMode.READ_ONLY);
+          if (status) {
+              return {
+                  filePath: this.path
+              }
+          } else {
+              throw new Error("The file can't be accessed.");
+          }
+      } catch (err) {
+          throw new JSBundleProviderError({
+              whatHappened : `Couldn't access JSBundle in ${this.path}`,
+              extraData : err,
+              howCanItBeFixed : [ `Check if a bundle exists at "${
+                  this.path}" on your device.` ]
+          })
+      }
   }
 }
 
@@ -88,31 +108,58 @@ export class ResourceJSBundleProvider extends JSBundleProvider {
     return this.appKeys
   }
 
-  async getBundle(onProgress?: (progress: number) => void) {
+  async getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ): Promise<RawFileJSBundle|ArrayBuffer> {
     try {
-      const bundleFileContent = await this.resourceManager.getRawFileContent(this.path);
-      const bundle = bundleFileContent.buffer;
-      return bundle;
+      const rnohCoreContext: RNOHCoreContext = AppStorage.get("RNOHCoreContext");      
+      if (!rnohCoreContext || 
+          rnohCoreContext.uiAbilityContext.resourceManager != this.resourceManager) {
+        if (!rnohCoreContext) {
+          console.warn("RNOHCoreContext is undefined, if you want to use mmap" + 
+                        "please use AppStorage to save RNOHCoreContext.");
+        } else {
+          rnohCoreContext.logger.warn("mmap was not used.");   
+        }
+        const bundleFileContent = await this.resourceManager.getRawFileContent(this.path);
+        const bundle = bundleFileContent.buffer;
+        return bundle;
+      }
+      // We check for the file descriptor here because there isn't a dedicated
+      // way to check if a rawfile exists apart from opening it or getting its
+      // descriptor
+      const fd = this.resourceManager.getRawFdSync(this.path)
+      if (fd) {
+          return {
+              rawFilePath : this.path,
+          };
+      }
+      else {
+          throw new Error("The rawfile descriptor can't be opened.");
+      }
     } catch (err) {
-      throw new JSBundleProviderError({
-        whatHappened: `Couldn't load JSBundle from ${this.path}`,
-        extraData: err,
-        howCanItBeFixed: [`Check if a bundle exists at "<YOUR_ENTRY_MODULE>/src/main/resources/rawfile/${this.path}". (You can create a JS bundle with "react-native bundle-harmony" command.`]
-      })
+        throw new JSBundleProviderError({
+            whatHappened : `Couldn't access JSBundle in ${this.path}`,
+            extraData : err,
+            howCanItBeFixed :
+                [ `Check if a bundle exists at "${this.path}" on your device.` ]
+        })
     }
   }
 }
 
-const DEFAULT_ADDRESS = 'localhost:8081'
 export class MetroJSBundleProvider extends JSBundleProvider {
   static fromServerIp(ip: string, port: number = 8081, appKeys: string[] = []): MetroJSBundleProvider {
     return new MetroJSBundleProvider(`http://${ip}:${port}/index.bundle?platform=harmony&dev=true&minify=false`, appKeys)
   }
 
   private UIAbilityContext: common.UIAbilityContext
+  private bundleUrl: string
 
-  constructor(private bundleUrl: string = `http://${DEFAULT_ADDRESS}/index.bundle?platform=harmony&dev=true&minify=false`, private appKeys: string[] = []) {
+  constructor(private defaultBundleUrl: string = `http://localhost:8081/index.bundle?platform=harmony&dev=true&minify=false`, private appKeys: string[] = []) {
     super()
+    this.bundleUrl = this.defaultBundleUrl
     this.setUIAbilityContext()
   }
 
@@ -128,8 +175,8 @@ export class MetroJSBundleProvider extends JSBundleProvider {
 
   setBundleUrl() {
     const dataPreferences: preferences.Preferences = preferences.getPreferencesSync(this.UIAbilityContext, { name: 'devSettings' });
-    const address: preferences.ValueType = dataPreferences.getSync('devHostAndPortAddress', DEFAULT_ADDRESS);
-    this.bundleUrl = `http://${address.toString() || DEFAULT_ADDRESS}/index.bundle?platform=harmony&dev=true&minify=false`
+    const address: preferences.ValueType = dataPreferences.getSync('devHostAndPortAddress', '');
+    this.bundleUrl = address.toString() ? `http://${address.toString()}/index.bundle?platform=harmony&dev=true&minify=false` : this.defaultBundleUrl;
   }
 
   getURL(): string {
@@ -151,14 +198,18 @@ export class MetroJSBundleProvider extends JSBundleProvider {
     }
   }
 
-  async getBundle(onProgress?: (progress: number) => void): Promise<ArrayBuffer> {
+  async getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ): Promise<ArrayBuffer> {
     try {
       const response = await fetchDataFromUrl(this.bundleUrl, { headers: { 'Content-Type': 'text/javascript' } }, onProgress);
       /**
-       * When the responseCode is 500, instead of building a bundle, Metro will report an error which should be thrown and displayed on the phone.
+       * When the responseCode is not 200 (including 4xx client errors or 5xx server errors),
+       * instead of building a bundle, Metro will report an error which should be thrown and displayed on the phone.
        */
-      if (response.responseCode === 500) {
-        this.throwMetroError(response.result)
+      if (response.responseCode !== 200) {
+        this.throwMetroError(response.result, response.responseCode)
       }
       return response.result;
     } catch (err) {
@@ -189,7 +240,7 @@ export class MetroJSBundleProvider extends JSBundleProvider {
     return `${hotReloadConfig.host}:${hotReloadConfig.port}`
   }
 
-  throwMetroError(result: ArrayBuffer) {
+  throwMetroError(result: ArrayBuffer, statusCode: number) {
     const processChunk = (text: string | undefined) => {
       let content = text ?? ""
       const matches = text?.match(/^([!\x3c-\x3f]*)([\d;]*)([\x20-\x2c]*[\x40-\x7e])([\s\S]*)/m)
@@ -203,10 +254,20 @@ export class MetroJSBundleProvider extends JSBundleProvider {
       return colorChunks.join("");
     }
     const textDecoder = util.TextDecoder.create();
-    const err: { message: string, stack: string } = JSON.parse(textDecoder.decodeWithStream(new Uint8Array(result)));
+    const bodyString = textDecoder.decodeWithStream(new Uint8Array(result));
+    let whatHappened = "";
+    let customStack = "";
+    try {
+      const err: { message: string, stack: string } = JSON.parse(bodyString);
+      whatHappened = ansiToText(err.message);
+      customStack = err.stack?.replace(err.message, "");
+    } catch (err) {
+      whatHappened =
+        `The development server returned response error code: ${statusCode}\n\nURL: ${this.bundleUrl}\n\nBody:\n${bodyString}`;
+    }
     throw new MetroJSBundleProviderError({
-      whatHappened: ansiToText(err.message),
-      customStack: err.stack.replace(err.message, ""),
+      whatHappened,
+      customStack,
       howCanItBeFixed: []
     })
   }
@@ -214,7 +275,7 @@ export class MetroJSBundleProvider extends JSBundleProvider {
 
 export class AnyJSBundleProvider extends JSBundleProvider {
   private pickedJSBundleProvider: JSBundleProvider | undefined = undefined
-
+  private currentProvider?: JSBundleProvider;
   constructor(private jsBundleProviders: JSBundleProvider[]) {
     super()
     if (jsBundleProviders.length === 0) {
@@ -229,7 +290,9 @@ export class AnyJSBundleProvider extends JSBundleProvider {
     const jsBundleProvider = this.pickedJSBundleProvider ?? this.jsBundleProviders[0]
     return jsBundleProvider?.getURL() ?? "?"
   }
-
+  getCurrentProviderURL(): string | undefined {
+    return this.currentProvider?.getURL();
+  }
   getHumanFriendlyURL(): string {
     const jsBundleProvider = this.pickedJSBundleProvider ?? this.jsBundleProviders[0]
     return jsBundleProvider?.getHumanFriendlyURL() ?? "?"
@@ -242,9 +305,14 @@ export class AnyJSBundleProvider extends JSBundleProvider {
     return this.pickedJSBundleProvider.getAppKeys()
   }
 
-  async getBundle(onProgress?: (progress: number) => void) {
+  async getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ): Promise<JsBundle> {
     const errors: JSBundleProviderError[] = []
     for (const jsBundleProvider of this.jsBundleProviders) {
+      this.currentProvider = jsBundleProvider;
+      onProviderSwitch?.(jsBundleProvider);
       try {
         const bundle = await jsBundleProvider.getBundle(onProgress)
         this.pickedJSBundleProvider = jsBundleProvider;
@@ -287,9 +355,12 @@ export class TraceJSBundleProviderDecorator extends JSBundleProvider {
     return this.jsBundleProvider.getURL()
   }
 
-  async getBundle(onProgress?: (progress: number) => void) {
+  async getBundle(
+    onProgress?: (progress: number) => void, 
+    onProviderSwitch?: (currentProvider: JSBundleProvider) => void
+  ): Promise<JsBundle> {
     const stopTracing = this.logger.clone('getBundle').startTracing()
-    const result = await this.jsBundleProvider.getBundle(onProgress)
+    const result = await this.jsBundleProvider.getBundle(onProgress, onProviderSwitch)
     stopTracing()
     return result
   }

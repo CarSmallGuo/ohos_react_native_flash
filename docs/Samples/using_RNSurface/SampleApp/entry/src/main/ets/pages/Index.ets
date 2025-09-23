@@ -15,12 +15,17 @@ import {
   buildRNComponentForTag,
   RNPackageContext,
   RNPackage,
-  ComponentBuilderContext
+  ComponentBuilderContext,
+  TraceJSBundleProviderDecorator,
+  AnyJSBundleProvider,
+  FileJSBundleProvider,
+  MetroJSBundleProvider
 } from '@rnoh/react-native-openharmony';
 
 @Builder
 function buildCustomComponent(ctx: ComponentBuilderContext) {
-  Stack() {}
+  Stack() {
+  }
   .position({ x: 0, y: 0 })
 }
 
@@ -34,52 +39,77 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomComponent);
 @Component
 export struct Index {
   @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined
-  private instance: RNInstance | undefined;
-  private bundlePath = 'bundle.harmony.js'
-  private moduleName = 'App'
+  private rnInstance: RNInstance | undefined;
+  private bundlePath = 'bundle.harmony.js';
+  private appKey = 'app_name';
   @State isBundleReady: boolean = false;
+  private ctx!: RNComponentContext;
+  private cleanUpCallbacks: (() => void)[] = [];
 
-  async aboutToAppear() {
-    console.log("MultiSurface=====")
+  aboutToAppear() {
+    this.init();
+  }
+
+  aboutToDisappear(){
+    this.cleanUp();
+  }
+
+  private async init() {
     if (!this.rnohCoreContext) {
       return;
     }
-
-    this.instance = await this.rnohCoreContext.createAndRegisterRNInstance({
+    this.rnInstance = await this.rnohCoreContext.createAndRegisterRNInstance({
       createRNPackages: createRNPackages,
       enableNDKTextMeasuring: true,
       enableBackgroundExecutor: false,
       enableCAPIArchitecture: true,
       arkTsComponentNames: []
     });
-    await this.instance.runJSBundle(new ResourceJSBundleProvider(getContext().resourceManager, this.bundlePath)).then(() => {
+    this.ctx = new RNComponentContext(
+      RNOHContext.fromCoreContext(this.rnohCoreContext!, this.rnInstance),
+      wrappedCustomRNComponentBuilder,
+      wrapBuilder(buildRNComponentForTag),
+      new Map()
+    )
+    // 监听 RELOAD
+    this.cleanUpCallbacks.push(this.ctx.devToolsController.eventEmitter.subscribe("RELOAD", async () => {
+      await this.cleanUp()
+      this.init()
+      this.isBundleReady = false
+    }))
+    // 监听 jsBundle 状态
+    this.cleanUpCallbacks.push(this.rnInstance.subscribeToLifecycleEvents("JS_BUNDLE_EXECUTION_FINISH", () => {
       this.isBundleReady = true
-      console.log('instance 加载完成' + this.bundlePath)
-    })
+    }))
+    // runJSBundle
+    this.rnInstance.runJSBundle(new TraceJSBundleProviderDecorator(
+      new AnyJSBundleProvider([
+        new MetroJSBundleProvider(),
+        new FileJSBundleProvider(`/data/storage/el2/base/files/${this.bundlePath}`),
+        new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, this.bundlePath)
+      ]), this.rnohCoreContext.logger
+    ))
+  }
 
+  private async cleanUp() {
+    this.cleanUpCallbacks.forEach(cleanUp => cleanUp())
   }
 
   build() {
     NavDestination() {
       if (this.isBundleReady) {
-      Column() {
-        RNSurface({
-          surfaceConfig: {
-            appKey: this.moduleName,
-          },
-          ctx: new RNComponentContext(
-            RNOHContext.fromCoreContext(this.rnohCoreContext!, this.instance),
-            wrappedCustomRNComponentBuilder,
-            wrapBuilder(buildRNComponentForTag),
-            new Map()
-          ),
-        })
-      }
-      .width('100%')
-      .height('100%')
+        Column() {
+          RNSurface({
+            surfaceConfig: {
+              appKey: this.appKey,
+            },
+            ctx: this.ctx
+          })
+        }
+        .width('100%')
+        .height('100%')
       }
     }
-
   }
 }
    

@@ -12,7 +12,12 @@ using namespace rnoh;
 
 PullToRefreshViewComponentInstance::PullToRefreshViewComponentInstance(
     Context context)
-    : CppComponentInstance(std::move(context)) {
+    : CppComponentInstance(std::move(context)),
+      m_refreshNode(m_arkUINodeCtx),
+      m_refreshIndicatorContainerNode(m_arkUINodeCtx),
+      m_refreshIndicatorBackgroundNode(m_arkUINodeCtx),
+      m_refreshIndicatorSpinnerNode(m_arkUINodeCtx),
+      m_refreshIndicatorTitleNode(m_arkUINodeCtx) {
   m_refreshIndicatorContainerNode.setZIndex(1.0);
   m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_HIDDEN);
 

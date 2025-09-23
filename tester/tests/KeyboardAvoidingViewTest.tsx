@@ -52,9 +52,7 @@ export const KeyboardAvoidingViewTest = () => {
           justifyContent="flex-end"
         />
       </TestCase.Example>
-      <TestCase.Example
-        itShould="keep TextInput visible after tapping TextInput"
-        skip={{harmony: 'not supported', android: false}}>
+      <TestCase.Example itShould="keep TextInput visible after tapping TextInput">
         <Modal contentContainerStyle={{height: '100%', width: '50%'}}>
           <KeyboardAvoidingView behavior={'height'}>
             <ScrollView>

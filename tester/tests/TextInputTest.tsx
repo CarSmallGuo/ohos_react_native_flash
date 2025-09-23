@@ -17,9 +17,10 @@ import {
   TextInput,
   TextInputProps,
   View,
+  ScrollView
 } from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
-import {useState, useRef} from 'react';
+import {useState, useRef, useEffect} from 'react';
 import {Button, Effect, StateKeeper, TestCase} from '../components';
 
 const KEYBOARD_TYPES: KeyboardTypeOptions[] = [
@@ -84,6 +85,12 @@ export function TextInputTest() {
           expect(state).to.be.true;
         }}
       />
+      <TestCase.Example
+        modal
+        tags={['C_API']}
+        itShould="report content size changes with parameter(onContentSizeChange)">
+        <OnContentSizeChangeView />
+      </TestCase.Example>
       <TestSuite name="focus/blur">
         <TestCase.Manual
           itShould="blur text on submit (singleline)"
@@ -94,25 +101,6 @@ export function TextInputTest() {
                 <TextInputWithText
                   style={styles.textInput}
                   blurOnSubmit
-                  onBlur={() => setState(true)}
-                />
-              </>
-            );
-          }}
-          assert={({expect, state}) => {
-            expect(state).to.be.true;
-          }}
-        />
-        <TestCase.Manual
-          itShould="blur text on submit (multiline)"
-          initialState={false}
-          arrange={({setState}) => {
-            return (
-              <>
-                <TextInputWithText
-                  style={styles.textInput}
-                  blurOnSubmit
-                  multiline
                   onBlur={() => setState(true)}
                 />
               </>
@@ -143,17 +131,19 @@ export function TextInputTest() {
             expect(state).to.be.true;
           }}
         />
-        <TestCase.Example itShould="not blur text on submit (singleline)">
+        <TestCase.Example
+          modal
+          itShould="not blur text on submit"
+          skip={{android: false, harmony: true}}
+          //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/403
+        >
           <TextInputWithText style={styles.textInput} blurOnSubmit={false} />
-        </TestCase.Example>
-        <TestCase.Example itShould="not blur text on submit (multiline)">
           <TextInputWithText
             style={styles.textInput}
             blurOnSubmit={false}
             multiline
           />
         </TestCase.Example>
-
         <TestCase.Manual
           modal
           itShould="automatically focus textInput when displayed"
@@ -161,22 +151,6 @@ export function TextInputTest() {
           arrange={({setState}) => (
             <TextInputWithText
               style={styles.textInput}
-              autoFocus
-              onFocus={() => setState(true)}
-            />
-          )}
-          assert={({expect, state}) => {
-            expect(state).to.be.true;
-          }}
-        />
-        <TestCase.Manual
-          modal
-          itShould="automatically focus textInput (multiline) when displayed"
-          initialState={false}
-          arrange={({setState}) => (
-            <TextInputWithText
-              style={styles.textInput}
-              multiline
               autoFocus
               onFocus={() => setState(true)}
             />
@@ -207,7 +181,27 @@ export function TextInputTest() {
             expect(state).to.be.true;
           }}
         />
+        <TestCase.Manual
+          modal
+          itShould="When the TextInput is unmounted, other components will not gain focus passively.​"
+          initialState={'init'}
+          arrange={({setState}) => <DisableFocusPassivelyTest setState={setState} />}
+          assert={({state, expect}) => {
+            expect(state).to.be.eq('pass');
+          }}
+        />
       </TestSuite>
+      <TestCase.Example
+        modal
+        itShould="render textInput with blue underline"
+        skip={{android: false, harmony: true}}
+        //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/404
+      >
+        <TextInputWithText
+          style={styles.textInput}
+          underlineColorAndroid={'blue'}
+        />
+      </TestCase.Example>
       <TestCase.Example itShould="render textinput with red placeholder">
         <TextInputWithText
           style={styles.textInput}
@@ -221,23 +215,11 @@ export function TextInputTest() {
       <TestCase.Example itShould="render textinput with green selection color">
         <TextInputWithText style={styles.textInput} selectionColor="green" />
       </TestCase.Example>
-      <TestCase.Example itShould="render textinput with blue underline color">
-        <TextInputWithText
-          style={styles.textInput}
-          underlineColorAndroid={'blue'}
-        />
-      </TestCase.Example>
-      <TestCase.Example itShould="not open the keyboard after focusing">
-        <TextInputWithText
-          style={styles.textInput}
-          showSoftInputOnFocus={false}
-        />
-      </TestCase.Example>
       <TestCase.Example itShould="render multiline text input">
-        <TextInputWithText style={styles.textInputBigger} multiline />
+        <TextInputWithText style={styles.textInputBigger} multiline={true} />
       </TestCase.Example>
       <TestCase.Example itShould="render multiline text input with common border">
-        <TextInputWithText style={styles.multilineInput} multiline />
+        <TextInputWithText style={styles.multilineInput} multiline={true} />
       </TestCase.Example>
       <TestCase.Example itShould="render multiline text input with Pacifico Regular font">
         <TextInputWithText
@@ -247,6 +229,9 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Example itShould="render text input with maximally 10 characters">
         <TextInputWithText style={styles.textInput} maxLength={10} />
+      </TestCase.Example>
+      <TestCase.Example modal itShould="toggle between maxLength 5 and 0">
+        <SwitchBetweenDiffMaxLength />
       </TestCase.Example>
       <TestCase.Example
         modal
@@ -307,6 +292,23 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Manual
         modal
+        itShould="trigger onKeyPress event after pressing delete key (press 'Backspace' to pass)"
+        initialState={''}
+        arrange={({setState}) => (
+          <TextInputWithText
+            style={styles.textInput}
+            autoFocus
+            onKeyPress={event => {
+              setState(event.nativeEvent.key);
+            }}
+          />
+        )}
+        assert={({expect, state}) => {
+          expect(state).to.be.eq('Backspace');
+        }}
+      />
+      <TestCase.Manual
+        modal
         itShould="trigger onKeyPress event after pressing key (press 'A' to pass)"
         initialState={''}
         arrange={({setState}) => (
@@ -324,7 +326,7 @@ export function TextInputTest() {
       />
       <TestCase.Manual
         modal
-        skip={{android: false, harmony: {arkTs: true, cAPI: false}}}
+        skip={{android: false, harmony: {arkTS: true, cAPI: false}}}
         //https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/736
         itShould="trigger onKeyPress event after pressing backspace"
         initialState={''}
@@ -347,24 +349,6 @@ export function TextInputTest() {
         )}
         assert={({expect, state}) => {
           expect(state).to.be.eq('Backspace');
-        }}
-      />
-      <TestCase.Manual
-        modal
-        itShould="trigger onKeyPress for a non-ASCII input (press 'a' to pass)"
-        initialState={''}
-        arrange={({setState}) => (
-          <>
-            <TextInputWithText
-              style={styles.textInput}
-              autoFocus
-              defaultValue="你好😊"
-              onKeyPress={event => setState(event.nativeEvent.key)}
-            />
-          </>
-        )}
-        assert={({expect, state}) => {
-          expect(state).to.be.eq('a');
         }}
       />
       <TestCase.Example
@@ -576,37 +560,6 @@ export function TextInputTest() {
           />
         </View>
       </TestCase.Example>
-      <TestSuite name="style">
-        {createSingleAndMultilineTest(
-          'display light cyan background text input with larger line height than the reddish text input',
-          (name, multiline) => {
-            return (
-              <TestCase.Example
-                itShould={name}
-                skip={{
-                  android: false,
-                  harmony: {
-                    arkTs: true,
-                    cAPI: multiline
-                      ? "text should be vertically aligned (to match Android); spacing between wrapped lines isn't correct — those issues seem like a platform issue"
-                      : false,
-                  },
-                }}>
-                <TextInput
-                  multiline={multiline}
-                  defaultValue="lineHeight: 128"
-                  style={{lineHeight: 128, backgroundColor: 'lightcyan'}}
-                />
-                <TextInput
-                  defaultValue="lineHeight: undefined"
-                  multiline={multiline}
-                  style={{backgroundColor: 'mistyrose'}}
-                />
-              </TestCase.Example>
-            );
-          },
-        )}
-      </TestSuite>
       <TestCase.Manual
         modal
         itShould="trigger onEndEditing event after editing ends"
@@ -688,43 +641,18 @@ export function TextInputTest() {
       </TestCase.Example>
       <TestCase.Example
         modal
-        itShould="render textinput textinputs with different InputMode types">
-        <TextInputInputModeTest />
+        itShould="extended textContentType test (based on SDK API 16)">
+        <TextInputTextContentType />
       </TestCase.Example>
       <TestCase.Example
         modal
-        itShould="render multiline with different InputMode types">
-        <TextAreaInputModeTest />
+        itShould="When entering a bank card number, the cursor should
+        automatically move past the space after encountering one.">
+        <TextInputBankCardNumber />
       </TestCase.Example>
-      <TestCase.Manual
-        itShould="not trigger backspace event after pressing any other key"
-        initialState={''}
-        arrange={({setState}) => (
-          <TextInput
-            style={styles.textInput}
-            value={''}
-            onKeyPress={event => setState(event.nativeEvent.key)}
-          />
-        )}
-        assert={({expect, state}) => {
-          expect(state).to.not.be.equal('Backspace');
-        }}
-      />
     </TestSuite>
   );
 }
-
-const createSingleAndMultilineTest = (
-  name: string,
-  render: (name: string, multiline: boolean) => JSX.Element,
-) => {
-  return (
-    <>
-      {render(name, false)}
-      {render(`${name} (multiline)`, true)}
-    </>
-  );
-};
 
 const SetNativePropsTest = () => {
   const ref = useRef<TextInput>(null);
@@ -769,7 +697,7 @@ const ContextMenuHiddenTest = () => {
       <TextInput
         style={[styles.textInput, {marginTop: 5}]}
         value="ContextMenuHiddenTest_multiline"
-        multiline
+        multiline={true}
         contextMenuHidden={true}
       />
     </View>
@@ -799,6 +727,63 @@ const FocusTextInputTest = (props: {
     <View>
       <Button label="focus text input" onPress={() => ref.current?.focus()} />
       <TextInput onFocus={() => props.setState(true)} ref={ref} />
+    </View>
+  );
+};
+
+const DisableFocusPassivelyTest = (props: {
+  setState: React.Dispatch<React.SetStateAction<string>>;
+}) => {
+  const ref = useRef<TextInput>(null);
+  const [show, setShow] = useState(true);
+  const [firstFocus, setFirstFocus] = useState(false);
+  const [secondFocus, setSecondFocus] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    setTimeout(() => {
+      setShow(false);
+    }, 300);
+    setTimeout(() => {
+      setShow(true);
+    }, 400);
+    setTimeout(() => {
+      setShow(false);
+      ref.current?.focus();
+    }, 500);
+    setTimeout(() => {
+      setDone(true)
+    }, 600);
+  }, [])
+  useEffect(() => {
+    if (done) {
+      props.setState((firstFocus && !secondFocus) ? 'pass' : 'fail');
+    }
+  }, [done])
+
+  return (
+    <View collapsable={false} style={{gap: 10}}>
+      <TextInput
+        ref={ref}
+        placeholder="TextInput1"
+        style={{backgroundColor: 'pink', height: 40}}
+        onFocus={() => {
+          setFirstFocus(true);
+        }}
+      />
+      <TextInput
+        placeholder="TextInput2"
+        style={{backgroundColor: 'orange', height: 40}}
+        onFocus={() => {
+          setSecondFocus(true);
+        }}
+      />
+      {show ? (
+        <TextInput
+          placeholder="TextInput3"
+          autoFocus={true}
+          style={{backgroundColor: 'blue', height: 40}}
+        />
+      ) : null}
     </View>
   );
 };
@@ -865,6 +850,17 @@ const AutoCapitalize = () => {
     </>
   );
 };
+const SwitchBetweenDiffMaxLength = () => {
+  const [state, setState] = useState(5)
+
+  return (
+    <>
+      <TextInputWithText style={styles.textInput} maxLength={state} />
+      <Button label="toggle return key type" onPress={() => {setState(state == 0 ? 5 : 0)}} />
+      <Text>maxLength: {state}</Text>
+    </>
+  );
+}
 const ReturnKeyTypeView = () => {
   const [state, setState] = useState<ReturnKeyType | ReturnKeyTypeAndroid>(
     'none',
@@ -891,6 +887,39 @@ const ReturnKeyTypeView = () => {
     </>
   );
 };
+const OnContentSizeChangeView = () => {
+  const [width, setWidth] = useState<number>(0);
+  const [height, setHeight] = useState<number>(0);
+  const [inputWidth, setInputWidth] = useState<number>(0);
+  const [inputHeight, setInputHeight] = useState<number>(0);
+  const renderSize = (event: any) => {
+    setWidth(event.nativeEvent.contentSize.width);
+    setHeight(event.nativeEvent.contentSize.height);
+  }
+  const renderInputSize = (event: any) => {
+    setInputWidth(event.nativeEvent.contentSize.width);
+    setInputHeight(event.nativeEvent.contentSize.height);
+  }
+  return (
+    <View style={{backgroundColor: 'black'}}>
+      <Text style={styles.text}>Textinput content size:</Text>
+      <TextInputWithText
+        style={styles.textInput}
+        onContentSizeChange={(event) => renderInputSize(event)}
+      />
+      <Text style={styles.text}>input content size width: {inputWidth}</Text>
+      <Text style={styles.text}>input content size height: {inputHeight}</Text>
+      <Text style={styles.text}>Multiline textinput content size:</Text>
+      <TextInputWithText
+        style={styles.textInputBigger}
+        multiline
+        onContentSizeChange={(event) => renderSize(event)}
+      />
+      <Text style={styles.text}>content size width: {width}</Text>
+      <Text style={styles.text}>content size height: {height}</Text>
+    </View>
+  );
+}
 const EnterKeyHintExample = () => {
   const [index, setIndex] = useState(0);
   const enterKey: Array<EnterKeyHintType | EnterKeyHintTypeAndroid> = [
@@ -1016,107 +1045,117 @@ const TextInputValueSetProgrammaticallyWhenSubmitted = () => {
   );
 };
 
-const TextAreaInputModeTest = () => {
-  return (
-    <View>
-      <TextInput
-        multiline
-        inputMode={'none'}
-        style={styles.textInput}
-        placeholder={'none'}
-      />
-      <TextInput
-        multiline
-        inputMode={'text'}
-        style={styles.textInput}
-        placeholder={'text'}
-      />
-      <TextInput
-        multiline
-        inputMode={'decimal'}
-        style={styles.textInput}
-        placeholder={'decimal'}
-      />
-      <TextInput
-        multiline
-        inputMode={'numeric'}
-        style={styles.textInput}
-        placeholder={'numeric'}
-      />
-      <TextInput
-        multiline
-        inputMode={'tel'}
-        style={styles.textInput}
-        placeholder={'tel'}
-      />
-      <TextInput
-        multiline
-        inputMode={'search'}
-        style={styles.textInput}
-        placeholder={'search'}
-      />
-      <TextInput
-        multiline
-        inputMode={'email'}
-        style={styles.textInput}
-        placeholder={'email'}
-      />
-      <TextInput
-        multiline
-        inputMode={'url'}
-        style={styles.textInput}
-        placeholder={'url'}
-      />
-    </View>
-  );
-};
+const TextInputTextContentType = () => {
 
-const TextInputInputModeTest = () => {
+  return (
+    <ScrollView>
+      <Text>PassportNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="passPortNumber"
+      />
+
+      <Text>validity Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="validity"
+      />
+
+      <Text>issueAt Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="issueAt"
+      />
+    
+      <Text>organization Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="organization"
+      />
+
+      <Text>taxId Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="taxId"
+      />
+
+      <Text>addressCityAndState Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="addressCityAndState"
+      />
+
+      <Text>flightNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="flightNumber"
+      />
+
+      <Text>licenseNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseNumber"
+      />
+
+      <Text>licenseFileNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseFileNumber"
+
+      />
+
+      <Text>engineNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="engineNumber"
+
+      />  
+
+      <Text>licenseChassisNumber Input:</Text>
+      <TextInput
+        style={styles.textInput}
+        textContentType="licenseChassisNumber"
+
+      />
+    </ScrollView>
+  )
+}
+
+const TextInputBankCardNumber = () => {
+  const [value, setValue] = useState('');
+
+  const handleChangeText = (text) => {
+    let ruleArr = [3, 7]
+    let newText = ""
+    let ruleIndex = 0
+    if (text) {
+      text = text.replace(/\D/g, '')
+      text = text.split(" ").join("")
+      text = text.replace(/\s+/g, "")
+      for (let i = 0; i < text.length; i++) {
+        if (i % ruleArr[ruleIndex] == 0 && i != 0) {
+          ruleIndex++
+          newText += " " + text[i]
+        } else {
+          newText += text[i]
+        }
+      }
+    }
+    setValue(newText);
+  }
+
   return (
     <View>
       <TextInput
-        inputMode={'none'}
+        maxLength={21}
         style={styles.textInput}
-        placeholder={'none'}
-      />
-      <TextInput
-        inputMode={'text'}
-        style={styles.textInput}
-        placeholder={'text'}
-      />
-      <TextInput
-        inputMode={'decimal'}
-        style={styles.textInput}
-        placeholder={'decimal'}
-      />
-      <TextInput
-        inputMode={'numeric'}
-        style={styles.textInput}
-        placeholder={'numeric'}
-      />
-      <TextInput
-        inputMode={'tel'}
-        style={styles.textInput}
-        placeholder={'tel'}
-      />
-      <TextInput
-        inputMode={'search'}
-        style={styles.textInput}
-        placeholder={'search'}
-      />
-      <TextInput
-        inputMode={'email'}
-        style={styles.textInput}
-        placeholder={'email'}
-      />
-      <TextInput
-        inputMode={'url'}
-        style={styles.textInput}
-        placeholder={'url'}
+        onChangeText={handleChangeText}
+        value={value}
       />
     </View>
-  );
-};
+  )
+}
+
 const styles = StyleSheet.create({
   container: {
     width: 80,

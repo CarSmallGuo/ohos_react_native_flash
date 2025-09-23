@@ -21,6 +21,7 @@ export * from './NestedScrollingExample';
 export * from './PointerEventsExample';
 export * from './SafeAreaViewExample';
 export * from './ScrollToEndOnLayoutExample';
+export * from './ScrollViewExample';
 export * from './StickyHeadersExample';
 export * from './TabsAndScrollViewExample';
 export * from './TextScrollExample';
@@ -32,3 +33,6 @@ export * from './SimpleFlatListExample';
 export * from './SimpleSectionListExample';
 export * from './SimpleVirtualistExample';
 export * from './RemoveClippedSubviewsRTLExample';
+export * from './ModalCrashExample'
+export * from './AlertCrashExample'
+export * from './MeasureLinesCrashExample'

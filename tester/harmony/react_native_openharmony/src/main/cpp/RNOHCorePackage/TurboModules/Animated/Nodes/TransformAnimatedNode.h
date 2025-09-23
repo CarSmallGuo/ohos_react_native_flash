@@ -28,12 +28,12 @@ class TransformAnimatedNode : public AnimatedNode {
   using NodeTag = facebook::react::Tag;
 
   struct StaticTransformConfig {
-    Transform_Operation property;
+    std::string property;
     double value;
   };
 
   struct AnimatedTransformConfig {
-    Transform_Operation property;
+    std::string property;
     NodeTag nodeTag;
   };
 

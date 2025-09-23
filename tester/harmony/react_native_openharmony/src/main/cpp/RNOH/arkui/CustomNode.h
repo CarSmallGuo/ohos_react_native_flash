@@ -27,7 +27,7 @@ class CustomNode : public ArkUINode {
   CustomNodeDelegate* m_customNodeDelegate;
 
  public:
-  CustomNode();
+  explicit CustomNode(const ArkUINode::Context::Shared& context = nullptr);
   ~CustomNode() override;
 
   void insertChild(ArkUINode& child, std::size_t index);
@@ -38,6 +38,7 @@ class CustomNode : public ArkUINode {
   void onClick();
   void setCustomNodeDelegate(CustomNodeDelegate* customNodeDelegate);
   CustomNode& setAlign(int32_t align);
+  CustomNode& setFocusable(bool focusable);
   void onMeasure(ArkUI_NodeCustomEventType eventType);
   void onLayout();
  private:

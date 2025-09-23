@@ -1,38 +1,50 @@
 /**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE-MIT file in the root directory of this source tree.
  */
-
-import fs from 'fs';
 import { AbsolutePath } from './AbsolutePath';
-import { CodegenConfig } from './CodegenConfig';
+import { CodegenConfig, RawCodegenConfig } from './CodegenConfig';
 import { DescriptiveError } from './DescriptiveError';
+import { FS } from './FileSystem';
+
+type RawAutolinkingConfig = {
+  etsPackageClassName?: string;
+  cppPackageClassName?: string;
+  cmakeLibraryTargetName?: string;
+  ohPackageName?: string;
+};
 
 export class PackageJSON {
   static fromProjectRootPath(
+    fs: FS,
     packageRootPath: AbsolutePath,
     projectRootPath: AbsolutePath
   ) {
     const packageJSONPath = packageRootPath.copyWithNewSegment('package.json');
-    if (!fs.existsSync(packageJSONPath.getValue())) {
+    if (!fs.existsSync(packageJSONPath)) {
       throw new DescriptiveError({
         whatHappened: "Couldn't find 'package.json'",
-        whatCanUserDo: {
-          default: [
-            'Check if the path to project root is correct',
-            'Try changing working directory to project root',
-          ],
-        },
+        whatCanUserDo: [
+          'Check if the path to project root is correct',
+          'Try changing working directory to project root',
+        ],
         extraData: packageJSONPath.getValue(),
       });
     }
-    return new PackageJSON(
-      JSON.parse(fs.readFileSync(packageJSONPath.getValue()).toString()),
-      packageRootPath,
-      projectRootPath
-    );
+    try {
+      return new PackageJSON(
+        JSON.parse(fs.readTextSync(packageJSONPath).toString()),
+        packageRootPath,
+        projectRootPath
+      );
+    } catch (err) {
+      throw new DescriptiveError({
+        whatHappened: "Couldn't parse package.json",
+        extraData: { packageJSONPath, err },
+      });
+    }
   }
 
   private constructor(
@@ -47,6 +59,16 @@ export class PackageJSON {
 
   get version(): string {
     return this.rawPackageJSON.version;
+  }
+
+  get harmony():
+    | undefined
+    | {
+        alias?: string;
+        codegenConfig?: RawCodegenConfig | RawCodegenConfig[];
+        autolinking?: RawAutolinkingConfig | null | true;
+      } {
+    return this.rawPackageJSON.harmony;
   }
 
   getCodegenConfigs(): CodegenConfig[] {

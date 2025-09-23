@@ -143,6 +143,7 @@ export class SampleTurboModule extends EtsUITurboModule implements TM.GeneratedS
     return Promise.resolve([1, 2, 3])
   }
 
+
   displayRNOHError(data: ErrorData) {
     this.ctx.reportRNOHError(new RNOHError(data))
   }
@@ -174,15 +175,13 @@ export class SampleTurboModule extends EtsUITurboModule implements TM.GeneratedS
   // sharing state between the MAIN and Worker runtimes through `params`
   async calculateOnWorker(n: number): Promise<number> {
     const params = new FibonacciRunnableParams(n);
-    await this.ctx.runOnWorkerThread(new FibonacciRunnable(), params);
-    return params.result
+    return this.ctx.runOnWorkerThread(new FibonacciRunnable(), params);
   }
 }
 
-  @Sendable
-  class FibonacciRunnableParams {
+@Sendable
+class FibonacciRunnableParams {
   public n: number
-  public result: number = 0
 
   constructor(n: number) {
     this.n = n;
@@ -191,7 +190,7 @@ export class SampleTurboModule extends EtsUITurboModule implements TM.GeneratedS
 
 @Sendable
 class FibonacciRunnable implements WorkerTaskRunnable<FibonacciRunnableParams> {
-  run(rnInstance: AnyThreadRNInstance, params: FibonacciRunnableParams): void {
+  run(rnInstance: AnyThreadRNInstance, params: FibonacciRunnableParams): number {
     const fibo = (n: number): number => {
       if (n <= 0) {
         return 0;
@@ -202,6 +201,6 @@ class FibonacciRunnable implements WorkerTaskRunnable<FibonacciRunnableParams> {
       return fibo(n - 1) + fibo(n - 2);
     }
 
-    params.result = fibo(params.n);
+    return fibo(params.n);
   }
 }

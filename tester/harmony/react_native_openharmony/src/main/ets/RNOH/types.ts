@@ -41,6 +41,9 @@ export type Corners<T> = {
   bottomRight: T,
 }
 
+// The minimum supported SDK API version for getWindowDensityInfo is 15
+export const OH_API_LEVEL_15 = 15;
+
 export type PointerEvents = "auto" | "none" | "box-none" | "box-only"
 
 export type DisplayMetrics = {
@@ -49,13 +52,16 @@ export type DisplayMetrics = {
 };
 
 export type PhysicalPixels = {
+  top?: number,
+  left?: number,
   width: number,
   height: number,
+  decorHeight?: number,
   scale: number,
   fontScale: number,
   densityDpi: number,
-  xDPI: number,
-  yDPI: number
+  xDpi: number,
+  yDpi: number
 }
 
 export type InspectorPageId = number

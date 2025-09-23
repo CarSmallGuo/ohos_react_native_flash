@@ -19,9 +19,11 @@
 #include <react/renderer/graphics/Float.h>
 #include <react/renderer/graphics/Rect.h>
 #include <react/renderer/graphics/Transform.h>
+#include <memory>
 #include <stdexcept>
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
+#include "NodeApi.h"
 
 namespace rnoh {
 
@@ -34,6 +36,9 @@ enum class ArkuiHitTestMode : int32_t {
 };
 } // namespace
 
+constexpr float OH_SDK_API_LEVEL_14 = 14.0f;
+constexpr float OH_SDK_API_LEVEL_15 = 15.0f;
+
 class ArkUINode;
 
 class ArkUINodeDelegate {
@@ -43,10 +48,18 @@ class ArkUINodeDelegate {
   virtual void onArkUINodeAccessibilityAction(
       ArkUINode* node,
       const std::string& actionName){};
+  virtual void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event){};
 };
 
 class ArkUINode {
   ArkUINodeDelegate* m_arkUINodeDelegate = nullptr;
+  public:
+  struct Context {
+    Context() = default;
+    explicit Context(std::shared_ptr<NodeApi> nodeApi) : nodeApi(nodeApi) {}
+    using Shared = std::shared_ptr<Context>;
+    std::shared_ptr<NodeApi> nodeApi = nullptr;
+  };
 
  protected:
   ArkUINode(const ArkUINode& other) = delete;
@@ -58,10 +71,17 @@ class ArkUINode {
   using EventArgs = ArkUI_NumberValue[MAX_COMPONENT_EVENT_ARG_NUM];
 
  public:
+  enum {
+      UI_INPUT_EVENT_SOURCE_TYPE_UNKNOWN = 0,
+      UI_INPUT_EVENT_SOURCE_TYPE_MOUSE = 1,
+      UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN = 2,
+      UI_INPUT_EVENT_SOURCE_TYPE_KEY = 4
+  };
   using Alignment = ArkUI_Alignment;
 
   ArkUI_NodeHandle getArkUINodeHandle();
   ArkUINode(ArkUI_NodeHandle nodeHandle);
+  ArkUINode(const ArkUINode::Context::Shared context, ArkUI_NodeType nodeType);
 
   void setArkUINodeDelegate(ArkUINodeDelegate* arkUiNodeDelegate);
 
@@ -108,10 +128,12 @@ class ArkUINode {
       const facebook::react::AccessibilityState& state);
   virtual ArkUINode& setAccessibilityLevel(
       facebook::react::ImportantForAccessibility importance);
+  virtual ArkUINode& setAccessibilityMode(
+      facebook::react::ImportantForAccessibility importance);
+  virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
   virtual ArkUINode& setAccessibilityText(
       std::string const& accessibilityLabel);
   virtual ArkUINode& setAccessibilityGroup(bool accessible);
-  virtual ArkUINode& setAccessibilityMode(ArkUI_AccessibilityMode mode);
   virtual ArkUINode& setId(std::string const& id);
   virtual std::string getId() const;  
   virtual ArkUINode& setOpacity(facebook::react::Float opacity);
@@ -147,6 +169,21 @@ class ArkUINode {
   virtual void onNodeEvent(
       ArkUI_NodeEventType eventType,
       std::string_view eventString);
+  /**
+   * @brief Method for handling node events without a specific type
+   * @param eventType Event type identifier
+   * @param ArkUI_NodeEvent* pointer to the event
+   */
+  virtual void onNodeEvent(
+      ArkUI_NodeEventType eventType,
+      ArkUI_NodeEvent* event);
+  virtual void onTouchIntercept(const ArkUI_UIInputEvent* event);
+  
+  /**
+   * @brief Verify the focus status of the TextInput.
+   * @return Focus status: true-focused, false-unfocused.
+   */
+  virtual bool isFocused();
 
   virtual ~ArkUINode() noexcept;
 
@@ -190,6 +227,7 @@ class ArkUINode {
   }
 
   ArkUI_NodeHandle m_nodeHandle;
+  std::shared_ptr<NodeApi> m_nodeApi = std::make_shared<NodeApi>();
 
  private:
   int32_t m_width = 0;

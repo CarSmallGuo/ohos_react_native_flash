@@ -122,8 +122,12 @@ export class RNInstanceRegistry {
       fontPathByFontFamily,
       this.httpClientProvider,
       options?.httpClient ?? this.defaultHttpClient,
+      options?.caPathProvider ?? ((url?: string) => ''),
       options.backPressHandler,
+      options.jsvmInitOptions,
+      options.hspModuleName,
     );
+    rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})
     packages.unshift(new RNOHCorePackage({}));
     await rnInstance.initialize(packages);

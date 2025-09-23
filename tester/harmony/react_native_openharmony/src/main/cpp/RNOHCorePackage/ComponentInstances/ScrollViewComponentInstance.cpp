@@ -17,9 +17,40 @@
 
 namespace rnoh {
 
+class ScrollViewTouchHandler : public UIInputEventHandler {
+ private:
+  ScrollViewComponentInstance* m_scrollViewComponentInstance;
+
+ public:
+  ScrollViewTouchHandler(ScrollViewTouchHandler const& other) = delete;
+  ScrollViewTouchHandler& operator=(ScrollViewTouchHandler const& other) =
+      delete;
+  ScrollViewTouchHandler(ScrollViewTouchHandler&& other) = delete;
+  ScrollViewTouchHandler& operator=(ScrollViewTouchHandler&& other) = delete;
+
+  explicit ScrollViewTouchHandler(ScrollViewComponentInstance* rootView)
+      : UIInputEventHandler(rootView->getLocalRootArkUINode()),
+        m_scrollViewComponentInstance(rootView) {}
+
+  void onTouchEvent(ArkUI_UIInputEvent* event) override {
+    auto action = OH_ArkUI_UIInputEvent_GetAction(event);
+    if (action == UI_TOUCH_EVENT_ACTION_UP) {
+      m_scrollViewComponentInstance->onTouchEventActionUp();
+    }
+  }
+};
+
+void ScrollViewComponentInstance::onTouchEventActionUp() {
+  if (m_scrollState == ScrollState::SCROLL) {
+    wasInScrollStateAtTouchUp = true;
+  }
+}
+
 ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)) {
-  getLocalRootArkUINode().insertChild(m_scrollNode, 0);
+    : CppComponentInstance(std::move(context)),
+      m_scrollNode(m_arkUINodeCtx),
+      m_contentContainerNode(m_arkUINodeCtx) {
+  m_touchHandler = std::make_unique<ScrollViewTouchHandler>(this);
   m_scrollNode.insertChild(m_contentContainerNode);
   // NOTE: perhaps this needs to take rtl into account?
   m_scrollNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
@@ -27,8 +58,8 @@ ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
   m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
 }
 
-StackNode& ScrollViewComponentInstance::getLocalRootArkUINode() {
-  return m_scrollContainerNode;
+ScrollNode& ScrollViewComponentInstance::getLocalRootArkUINode() {
+  return m_scrollNode;
 }
 
 void ScrollViewComponentInstance::onChildInserted(
@@ -100,6 +131,9 @@ void rnoh::ScrollViewComponentInstance::onStateChanged(
   if (m_contentSize != stateData.getContentSize()) {
     m_contentContainerNode.setSize(stateData.getContentSize());
     m_contentSize = stateData.getContentSize();
+    if (m_rawProps.overScrollMode.has_value()) {
+      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value(), isContentSmallerThanContainer(m_props));
+    }
   }
 }
 
@@ -158,7 +192,7 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   if (rawProps.overScrollMode.has_value()) {
     if (m_rawProps.overScrollMode != rawProps.overScrollMode) {
       m_rawProps.overScrollMode = rawProps.overScrollMode;
-      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value());
+      m_scrollNode.setScrollOverScrollMode(m_rawProps.overScrollMode.value(), isContentSmallerThanContainer(props));
     }
   } else {
     if (!m_props || props->bounces != m_props->bounces ||
@@ -183,6 +217,13 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
     m_rawProps.endFillColor = rawProps.endFillColor;
     if (m_rawProps.endFillColor.has_value()) {
       m_scrollNode.setEndFillColor(m_rawProps.endFillColor.value());
+    }
+  }
+  
+  if (m_rawProps.fadingEdgeLength != rawProps.fadingEdgeLength) {
+    m_rawProps.fadingEdgeLength = rawProps.fadingEdgeLength;
+    if (m_rawProps.fadingEdgeLength.has_value()) {
+      m_scrollNode.setFadingEdge(m_rawProps.fadingEdgeLength.value());
     }
   }
 
@@ -267,6 +308,18 @@ bool rnoh::ScrollViewComponentInstance::isEnableScrollInteraction(bool scrollEna
   return true;
 }
 
+bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
+  auto ancestorTouchTarget = getTouchTargetParent();
+  while (ancestorTouchTarget) {
+    if (ancestorTouchTarget->isJSResponder()) {
+      return true;
+    }
+    ancestorTouchTarget =
+        ancestorTouchTarget->getTouchTargetParent();
+  }
+  return false;
+}
+
 bool rnoh::ScrollViewComponentInstance::isNestedScroll() {
     auto parent = m_parent.lock();
     while(parent) {
@@ -312,14 +365,29 @@ ScrollViewComponentInstance::getScrollViewMetrics() {
 }
 
 bool ScrollViewComponentInstance::isHandlingTouches() const {
-  return m_scrollState != IDLE;
+  return m_scrollState == SCROLL || m_scrollState == FLING;
+}
+
+void ScrollViewComponentInstance::setNestedScrollMode(
+    ArkUI_ScrollNestedMode scrollForward,
+    ArkUI_ScrollNestedMode scrollBackward) {
+  m_scrollNestedModeFromOutside = true;
+  m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
 }
 
 void ScrollViewComponentInstance::onScroll() {
+  if (m_onScrollCallsAfterFrameBeginCallCounter == 1 &&
+      wasInScrollStateAtTouchUp) {
+    wasInInertialScrollingState = true;
+    emitOnScrollEndDragEvent();
+    m_eventEmitter->onMomentumScrollBegin(getScrollViewMetrics());
+    wasInScrollStateAtTouchUp = false;
+  }
+  m_onScrollCallsAfterFrameBeginCallCounter++;
   auto scrollViewMetrics = getScrollViewMetrics();
   sendEventForNativeAnimations(scrollViewMetrics);
-  if (!isContentSmallerThanContainer() && m_allowScrollPropagation &&
-      !isAtEnd(scrollViewMetrics.contentOffset)) {
+  if (!isContentSmallerThanContainer(m_props) && m_allowScrollPropagation &&
+      !m_scrollNestedModeFromOutside && !isAtEnd(scrollViewMetrics.contentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
     m_allowScrollPropagation = false;
   }
@@ -358,14 +426,17 @@ void ScrollViewComponentInstance::onScrollStart() {
 void ScrollViewComponentInstance::onScrollStop() {
   m_allowNextScrollEvent = true;
 
-  if (m_scrollState == ScrollState::FLING) {
+  if (m_scrollState == ScrollState::FLING || wasInInertialScrollingState) {
     emitOnMomentumScrollEndEvent();
+    wasInInertialScrollingState = false;
   } else if (m_scrollState == ScrollState::SCROLL) {
     emitOnScrollEndDragEvent();
+  } else if (m_scrollState == ScrollState::CANCELING) {
+    m_scrollNode.setEnableScrollInteraction(m_enableScrollInteraction);
   }
   m_scrollState = ScrollState::IDLE;
-  if (!isContentSmallerThanContainer() && !m_allowScrollPropagation &&
-      isAtEnd(m_currentOffset)) {
+  if (!isContentSmallerThanContainer(m_props) && !m_allowScrollPropagation &&
+      !m_scrollNestedModeFromOutside && isAtEnd(m_currentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
     m_allowScrollPropagation = true;
   }
@@ -376,19 +447,24 @@ void ScrollViewComponentInstance::onScrollStop() {
     }
     sendEventForNativeAnimations(scrollViewMetrics);
   }
+    updateContentClippedSubviews();
 }
 
 float ScrollViewComponentInstance::onScrollFrameBegin(
     float offset,
     int32_t scrollState) {
-  if (!m_props->scrollEnabled) {
+  m_onScrollCallsAfterFrameBeginCallCounter = 0;
+  if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
+    m_scrollState = ScrollState::CANCELING;
+    m_scrollNode.setEnableScrollInteraction(false);
     return 0;
   }
   m_recentScrollFrameOffset = offset;
   auto newScrollState = static_cast<ScrollState>(scrollState);
   if (m_scrollState != newScrollState) {
     if (m_scrollState == ScrollState::SCROLL) {
+      wasInScrollStateAtTouchUp = false;
       emitOnScrollEndDragEvent();
     } else if (m_scrollState == ScrollState::FLING) {
       if (!m_scrollStartFling) {
@@ -610,8 +686,8 @@ void rnoh::ScrollViewComponentInstance::sendEventForNativeAnimations(
   }
 }
 
-bool ScrollViewComponentInstance::isContentSmallerThanContainer() {
-  return isHorizontal(m_props) ? m_contentSize.width <= m_containerSize.width
+bool ScrollViewComponentInstance::isContentSmallerThanContainer(SharedConcreteProps const& props) {
+  return isHorizontal(props) ? m_contentSize.width <= m_containerSize.width
                                : m_contentSize.height <= m_containerSize.height;
 }
 
@@ -644,8 +720,7 @@ bool ScrollViewComponentInstance::isHorizontal(
   if (props == nullptr) {
     return false;
   }
-  return props->alwaysBounceHorizontal ||
-      m_contentSize.width > m_containerSize.width;
+  return props->horizontal;
 }
 
 void ScrollViewComponentInstance::disableIntervalMomentum() {
@@ -710,8 +785,11 @@ ScrollViewComponentInstance::ScrollViewRawProps::getFromDynamic(folly::dynamic v
   auto endFillColor = (value.count("endFillColor") > 0)
       ? std::optional(value["endFillColor"].asInt())
       : std::nullopt;
+  auto fadingEdgeLength = (value.count("fadingEdgeLength") > 0)
+      ? std::optional(value["fadingEdgeLength"].asDouble())
+      : std::nullopt;
   
-  return {overScrollMode, nestedEnabled, endFillColor};
+  return {overScrollMode, nestedEnabled, endFillColor, fadingEdgeLength};
 }
 
 facebook::react::Point ScrollViewComponentInstance::getContentViewOffset()
@@ -789,6 +867,9 @@ ScrollViewComponentInstance::getFirstVisibleView(int32_t minIndexForVisible) {
   auto currentScrollPosition =
       isHorizontal(m_props) ? m_currentOffset.x : m_currentOffset.y;
   auto const& scrollViewChildren = m_children[0]->getChildren();
+  if (scrollViewChildren.empty()) {
+    return std::nullopt;
+  }
 
   minIndexForVisible = std::max(minIndexForVisible, 0);
   for (auto it = scrollViewChildren.begin() + minIndexForVisible;

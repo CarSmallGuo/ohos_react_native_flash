@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE-MIT file in the root directory of this source tree.
@@ -20,7 +20,7 @@ import {
   createNpmAndOhPackageVersionsAreEqualCheck,
 } from './checks';
 import { Check, CheckStatus } from './types';
-import { unpackTarGz } from '../io';
+import { RealFS, unpackTarGz } from '../io';
 
 type StartProcessMessage = {
   type: 'START_PROCESS';
@@ -46,6 +46,7 @@ export async function* verifyRNOHPackage({
   checkNamesToSkip: string[];
 }): AsyncGenerator<VerificationMessage, void, unknown> {
   const npmPackageJson = PackageJSON.fromProjectRootPath(
+    new RealFS(),
     npmPackagePath,
     npmPackagePath
   );
@@ -59,12 +60,10 @@ export async function* verifyRNOHPackage({
     if (!harPath) {
       throw new DescriptiveError({
         whatHappened: 'Attempted to verify har but no har was found',
-        whatCanUserDo: {
-          default: [
-            'Run this command without --no-harmony-code flag.',
-            'Create har files by running DevEco Studio > Build > Make Module (MODULE_NAME). The har file can be later found in MODULE_NAME/build/default/outputs/default/MODULE_NAME.har. Copy that file to the PACKAGE_ROOT/harmony directory.',
-          ],
-        },
+        whatCanUserDo: [
+          'Run this command without --no-harmony-code flag.',
+          'Create har files by running DevEco Studio > Build > Make Module (MODULE_NAME). The har file can be later found in MODULE_NAME/build/default/outputs/default/MODULE_NAME.har. Copy that file to the PACKAGE_ROOT/harmony directory.',
+        ],
       });
     }
     const tmpDirPath = new AbsolutePath(tmp.dirSync().name);

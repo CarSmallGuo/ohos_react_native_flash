@@ -14,6 +14,10 @@ namespace rnoh {
 
 using Point = facebook::react::Point;
 
+constexpr int32_t ARKUI_MOUSE_POINTER_ID = 1001;
+constexpr int32_t RN_MOUSE_POINTER_ID = 0;
+constexpr int32_t TOUCH_IDENTIFIER_POOL_OFFSET = 1;
+
 static std::pair<TouchTarget::Shared, Point> findTargetForTouchPoint(
     Point const& point,
     TouchTarget::Shared const& target) {
@@ -97,7 +101,7 @@ std::optional<facebook::react::Touch> convertTouchPointToReactTouch(
   return touch;
 }
 
-bool isParentHandlingTouches(
+bool isAncestorHandlingTouches(
     TouchTarget::Shared touchTarget,
     TouchTarget::Shared const& rootTarget) {
   auto tmpTouchTarget = touchTarget;
@@ -108,6 +112,17 @@ bool isParentHandlingTouches(
     tmpTouchTarget = tmpTouchTarget->getTouchTargetParent();
   }
   return false;
+}
+
+int32_t generatedTouchPointIdentifier(
+    const ArkUI_UIInputEvent* event,
+    uint32_t idx) {
+  auto pointerId = OH_ArkUI_PointerEvent_GetPointerId(event, idx);
+  if (pointerId == ARKUI_MOUSE_POINTER_ID) {
+    return RN_MOUSE_POINTER_ID;
+  } else {
+    return pointerId + TOUCH_IDENTIFIER_POOL_OFFSET;
+  }
 }
 
 bool TouchEventDispatcher::canIgnoreMoveEvent(
@@ -144,7 +159,7 @@ TouchPoint getActiveTouchFromEvent(ArkUI_UIInputEvent* event) {
         screenY ==
             int32_t(OH_ArkUI_PointerEvent_GetDisplayYByIndex(event, idx))) {
       actionTouch = TouchPoint{
-          .id = OH_ArkUI_PointerEvent_GetPointerId(event, idx),
+          .id = generatedTouchPointIdentifier(event, idx),
           .force = OH_ArkUI_PointerEvent_GetPressure(event, idx),
           .nodeX = int32_t(OH_ArkUI_PointerEvent_GetX(event)),
           .nodeY = int32_t(OH_ArkUI_PointerEvent_GetY(event)),
@@ -164,7 +179,7 @@ std::vector<TouchPoint> getTouchesFromEvent(ArkUI_UIInputEvent* event) {
   result.reserve(touchPointCount);
   for (auto idx = 0; idx < touchPointCount; idx++) {
     result.emplace_back(TouchPoint{
-        .id = OH_ArkUI_PointerEvent_GetPointerId(event, idx),
+        .id = generatedTouchPointIdentifier(event, idx),
         .force = OH_ArkUI_PointerEvent_GetPressure(event, idx),
         .nodeX = int32_t(OH_ArkUI_PointerEvent_GetXByIndex(event, idx)),
         .nodeY = int32_t(OH_ArkUI_PointerEvent_GetYByIndex(event, idx)),
@@ -211,20 +226,19 @@ void TouchEventDispatcher::dispatchTouchEvent(
       if (touchTarget == nullptr) {
         continue;
       }
-      if (isParentHandlingTouches(touchTarget, rootTarget)) {
+      if (isAncestorHandlingTouches(touchTarget, rootTarget)) {
         continue;
       }
       registerTargetForTouch(activeTouch, touchTarget);
     } else if (auto touchTargetEntry =
                    m_touchTargetByTouchId.find(activeTouch.id);
                touchTargetEntry != m_touchTargetByTouchId.end()) {
-      auto touchTarget = touchTargetEntry->second.lock();
+      auto touchTarget = touchTargetEntry->second;
       if (touchTarget == nullptr) {
         continue;
       }
-      auto hasCancelled = maybeCancelPreviousTouchEvent(
-          timestampSeconds, touchTarget, rootTarget);
-      if (hasCancelled) {
+      if (isAncestorHandlingTouches(touchTarget, rootTarget)) {
+        cancelPreviousTouchEvent(timestampSeconds, touchTarget);
         m_touchTargetByTouchId.erase(activeTouch.id);
         continue;
       }
@@ -236,7 +250,7 @@ void TouchEventDispatcher::dispatchTouchEvent(
               << activeTouch.id;
       continue;
     }
-    auto eventTarget = it->second.lock();
+    auto eventTarget = it->second;
     if (eventTarget == nullptr) {
       DLOG(WARNING) << "Target for current touch event has been deleted";
       m_touchTargetByTouchId.erase(it);
@@ -313,14 +327,9 @@ TouchTarget::Shared TouchEventDispatcher::registerTargetForTouch(
   return nullptr;
 }
 
-bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
+void TouchEventDispatcher::cancelPreviousTouchEvent(
     double timestampInSecs,
-    TouchTarget::Shared touchTarget,
-    TouchTarget::Shared const& rootTarget) {
-  if (!isParentHandlingTouches(touchTarget, rootTarget)) {
-    return false;
-  }
-
+    TouchTarget::Shared touchTarget) {
   // create new touch event based on the previously emitted event
   auto touchCancelEvent = m_previousEvent;
   touchCancelEvent.targetTouches = {};
@@ -340,7 +349,6 @@ bool TouchEventDispatcher::maybeCancelPreviousTouchEvent(
   // emit cancel event
   DLOG(INFO) << "TOUCH::CANCEL";
   touchTarget->getTouchEventEmitter()->onTouchCancel(touchCancelEvent);
-  return true;
 }
 
 void TouchEventDispatcher::sendEvent(
@@ -358,7 +366,7 @@ void TouchEventDispatcher::sendEvent(
       continue;
     }
 
-    auto touchTarget = touchTargetIt->second.lock();
+    auto touchTarget = touchTargetIt->second;
     if (touchTarget == nullptr) {
       m_touchTargetByTouchId.erase(touchTargetIt);
       continue;
@@ -380,7 +388,7 @@ void TouchEventDispatcher::sendEvent(
       continue;
     }
 
-    auto touchTarget = touchTargetIt->second.lock();
+    auto touchTarget = touchTargetIt->second;
     if (touchTarget == nullptr) {
       m_touchTargetByTouchId.erase(touchTargetIt);
       continue;
@@ -405,22 +413,22 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        VLOG(2) << "TOUCH::DOWN";
-        eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+          eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
-        VLOG(2) << "TOUCH::MOVE";
-        eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
+          eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        VLOG(2) << "TOUCH::UP";
-        eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
+          eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
+          break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-        DLOG(INFO) << "TOUCH::CANCEL";
-        eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
-        break;
+          DLOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
+          eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
+          break;
     }
   }
 }
@@ -432,7 +440,7 @@ void TouchEventDispatcher::cancelActiveTouches() {
       continue;
     }
     auto touchIdAndTouchTarget = m_touchTargetByTouchId.find(touch.identifier);
-    auto touchTarget = touchIdAndTouchTarget->second.lock();
+    auto touchTarget = touchIdAndTouchTarget->second;
     if (touchTarget) {
       if (m_previousEvent.changedTouches.size() > 0) {
         DLOG(INFO) << "TOUCH::CANCEL";
@@ -442,5 +450,4 @@ void TouchEventDispatcher::cancelActiveTouches() {
     }
   }
 }
-
 } // namespace rnoh
