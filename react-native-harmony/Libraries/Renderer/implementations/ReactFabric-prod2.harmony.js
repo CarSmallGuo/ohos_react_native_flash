@@ -18,10 +18,6 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
   Scheduler = require("scheduler");
 
 const pendingNodes = [];
-const pendingCloneNodes = [];
-const pendingCloneNodeWithNewPropsNodes = [];
-const pendingCloneNodeWithNewChildrenAndProps = [];
-const pendingCloneNodeWithNewChildren = [];
 const pendingAppendChilds = [];
 
 function invokeGuardedCallbackImpl(name, func, context, a, b, c, d, e, f) {
@@ -1916,16 +1912,10 @@ var _nativeFabricUIManage = nativeFabricUIManager,
   createNode = _nativeFabricUIManage.createNode,
   batchCreateNode = _nativeFabricUIManage.batchCreateNode,
   cloneNode = _nativeFabricUIManage.cloneNode,
-  batchCloneNode = _nativeFabricUIManage.batchCloneNode,
   cloneNodeWithNewChildren = _nativeFabricUIManage.cloneNodeWithNewChildren,
-  batchCloneNodeWithNewChildren =
-    _nativeFabricUIManage.batchCloneNodeWithNewChildren,
   cloneNodeWithNewChildrenAndProps =
     _nativeFabricUIManage.cloneNodeWithNewChildrenAndProps,
-  batchCloneNodeWithNewChildrenAndProps =
-    _nativeFabricUIManage.batchCloneNodeWithNewChildrenAndProps,
   cloneNodeWithNewProps = _nativeFabricUIManage.cloneNodeWithNewProps,
-  batchCloneNodeWithNewProps = _nativeFabricUIManage.batchCloneNodeWithNewProps,
   createChildNodeSet = _nativeFabricUIManage.createChildSet,
   appendChildNode = _nativeFabricUIManage.appendChild,
   batchAppendChild = _nativeFabricUIManage.batchAppendChild,
@@ -1945,31 +1935,9 @@ var _nativeFabricUIManage = nativeFabricUIManager,
 registerEventHandler && registerEventHandler(dispatchEvent);
 
 function flushPendingNodes() {
-  batchCreateNode(pendingNodes);
-  pendingNodes.splice(0);
-}
-
-function flushPendingCloneNodes() {
-  if (pendingCloneNodeWithNewPropsNodes.length > 0) {
-    batchCloneNodeWithNewProps(pendingCloneNodeWithNewPropsNodes);
-    pendingCloneNodeWithNewPropsNodes.splice(0);
-  }
-
-  if (pendingCloneNodes.length > 0) {
-    batchCloneNode(pendingCloneNodes);
-    pendingCloneNodes.splice(0);
-  }
-
-  if (pendingCloneNodeWithNewChildrenAndProps.length > 0) {
-    batchCloneNodeWithNewChildrenAndProps(
-      pendingCloneNodeWithNewChildrenAndProps
-    );
-    pendingCloneNodeWithNewChildrenAndProps.splice(0);
-  }
-
-  if (pendingCloneNodeWithNewChildren.length > 0) {
-    batchCloneNodeWithNewChildren(pendingCloneNodeWithNewChildren);
-    pendingCloneNodeWithNewChildren.splice(0);
+  if (pendingNodes.length > 0) {
+    batchCreateNode(pendingNodes);
+    pendingNodes.splice(0);
   }
 }
 
@@ -5499,7 +5467,6 @@ updateHostContainer = function(current, workInProgress) {
   var portalOrRoot = workInProgress.stateNode;
   if (!hadNoMutationsEffects(current, workInProgress)) {
     flushPendingNodes()
-    flushPendingCloneNodes()
     flushPendingAppendChilds()
     current = portalOrRoot.containerInfo;
     var newChildSet = createChildNodeSet(current);
@@ -5537,11 +5504,11 @@ updateHostComponent$1 = function(current, workInProgress, type, newProps) {
         (type = {
           node: current
             ? null !== newProps
-              ? cloneNodeWithNewPropsAsync(oldProps, newProps)
-              : cloneNodeAsync(oldProps)
+              ? cloneNodeWithNewProps(oldProps, newProps)
+              : cloneNode(oldProps)
             : null !== newProps
-            ? cloneNodeWithNewChildrenAndPropsAsync(oldProps, newProps)
-            : cloneNodeWithNewChildrenAsync(oldProps),
+            ? cloneNodeWithNewChildrenAndProps(oldProps, newProps)
+            : cloneNodeWithNewChildren(oldProps),
           canonical: type.canonical
         }),
         (workInProgress.stateNode = type),
@@ -5550,41 +5517,6 @@ updateHostComponent$1 = function(current, workInProgress, type, newProps) {
           : appendAllChildren(type, workInProgress, !1, !1));
   }
 };
-
-function cloneNodeAsync(oldProps) {
-  let placeholder = {};
-  pendingCloneNodes.push({
-    node: placeholder,
-    oldProps: oldProps,
-  });
-  return placeholder;
-}
-function cloneNodeWithNewPropsAsync(oldProps, newProps) {
-  let placeholder = {};
-  pendingCloneNodeWithNewPropsNodes.push({
-    node: placeholder,
-    oldProps: oldProps,
-    newProps: newProps,
-  });
-  return placeholder;
-}
-function cloneNodeWithNewChildrenAndPropsAsync(oldProps, newProps) {
-  let placeholder = {};
-  pendingCloneNodeWithNewChildrenAndProps.push({
-    node: placeholder,
-    oldProps: oldProps,
-    newProps: newProps,
-  });
-  return placeholder;
-}
-function cloneNodeWithNewChildrenAsync(oldProps) {
-  let placeholder = {};
-  pendingCloneNodeWithNewChildren.push({
-    node: placeholder,
-    oldProps: oldProps,
-  });
-  return placeholder;
-}
 
 updateHostText$1 = function(current, workInProgress, oldText, newText) {
   oldText !== newText
