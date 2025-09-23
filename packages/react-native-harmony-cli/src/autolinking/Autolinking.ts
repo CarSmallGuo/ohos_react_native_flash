@@ -61,7 +61,7 @@ const ETS_RNOH_PACKAGES_FACTORY_TEMPLATE = `
  */
 import type { RNPackageContext, RNOHPackage } from '@rnoh/react-native-openharmony';
 {{#libraries}}
-import { {{etsRNOHPackageClassName}} } from '{{{ohPackageName}}}';
+import {{etsRNOHPackageClassName}} from '{{{ohPackageName}}}';
 {{/libraries}}
 
 export function createRNOHPackages(ctx: RNPackageContext): RNOHPackage[] {
