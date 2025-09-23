@@ -8,10 +8,8 @@
 import { RNOHCoreContext, ComponentBuilderContext, } from '@rnoh/react-native-openharmony';
 import { NodeController, FrameNode, BuilderNode, Size } from '@ohos.arkui.node';
 import { LoadManager } from '../rn';
-
 import { promptAction } from '@kit.ArkUI';
 import FrameNodeRNPage from './FrameNodeRNPage';
-
 import { Params, BuilderData } from './BuilderType';
 import { getRNController } from './common';
 
@@ -31,12 +29,12 @@ class MyNodeController extends NodeController {
   private isRemove: boolean = false;
 
   aboutToDisappear(): void {
-    this.dispose()
+    this.dispose();
   }
 
   dispose() {
     if (this.rootNode != null) {
-      this.rootNode.dispose()
+      this.rootNode.dispose();
     }
   }
 
@@ -51,7 +49,7 @@ class MyNodeController extends NodeController {
 
     if (this.rootNode === null) {
       this.rootNode = new BuilderNode(uiContext);
-      this.rootNode.build(wrapBuilder<BuilderData[]>(myRNPageBuilder), { text: 'This is a Text' })
+      this.rootNode.build(wrapBuilder<BuilderData[]>(myRNPageBuilder), { text: 'This is a Text' });
     }
 
     return this.rootNode.getFrameNode();
@@ -71,7 +69,7 @@ class MyNodeController extends NodeController {
 @Entry()
 @Component
 struct RNPage {
-  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined
+  @StorageLink('RNOHCoreContext') rnohCoreContext: RNOHCoreContext | undefined = undefined;
 
   @Builder
   logBoxBuilder(_: ComponentBuilderContext) {
@@ -81,15 +79,15 @@ struct RNPage {
   @State hasRemoved: boolean = false;
 
   aboutToAppear() {
-    console.log('TTXXX RNPage.ets aboutToAppear')
+    console.log('TTXXX RNPage.ets aboutToAppear');
 
     setTimeout(() => {
-      LoadManager.cpInstance.emitDeviceEvent('updatePage', { params: { title: 'Hello' } })
+      LoadManager.cpInstance.emitDeviceEvent('updatePage', { params: { title: 'Hello' } });
     }, 3000);
   }
 
   aboutToDisappear() {
-    LoadManager.resetLoadedData()
+    LoadManager.resetLoadedData();
   }
 
   build() {
@@ -102,23 +100,6 @@ struct RNPage {
         .onClick(() => {
           promptAction.showToast({ message: 'NodeContainer click', duration: 1000 });
         })
-      Button(this.hasRemoved ? '添加' : '卸载').width('100%').onClick(() => {
-        let tips = this.hasRemoved ? '添加' : '卸载';
-        promptAction.showToast({ message: tips, duration: 1000 });
-        if (this.nodeController != undefined) {
-          this.hasRemoved = !this.hasRemoved;
-          this.nodeController.setRemove(this.hasRemoved);
-          this.nodeController.rebuild();
-        }
-      })
-      Button('更新').width('100%').onClick(() => {
-        if (this.nodeController != undefined && !this.hasRemoved) {
-          let tips = '更新RNSurfaced的props';
-          promptAction.showToast({ message: tips, duration: 1000 });
-          const message = 'Text Update';
-          this.nodeController.update(message);
-        }
-      })
     }
     .padding({ left: 20, right: 20, top: 20 })
     .margin({ top: 32 })

@@ -1,12 +1,12 @@
 /**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { Command } from '@react-native-community/cli-types';
-import { Logger } from '../io';
+import { Command } from './types';
+import { Logger, RealFS } from '../io';
 
 import pathUtils from 'path';
 import fs from 'fs';
@@ -56,12 +56,12 @@ async function unpack(
   outputDirPath: AbsolutePath
 ) {
   const logger = new Logger();
+  const fs = new RealFS();
   const projectDependenciesManager = new ProjectDependenciesManager(
+    fs,
     projectRootPath
   );
-  logger.info((styles) => styles.bold(`Unpacking RNOH modules`), {
-    prefix: true,
-  });
+  logger.info((styles) => styles.bold(`Unpacking RNOH modules`));
   let unpackedArchivesCount = 0;
   let skippedArchivesCount = 0;
   await projectDependenciesManager.forEachAsync(async (dependency) => {
@@ -86,7 +86,7 @@ async function unpack(
         packageJSON.version
       )
     ) {
-      if (!fs.existsSync(pkgHarmonyDirPath.getValue())) {
+      if (!fs.existsSync(pkgHarmonyDirPath)) {
         /**
          * After fresh install, harmony.tar.gz wasn't unpacked to harmony. Updating npm package should remove unpacked harmony dir.
          */
@@ -123,7 +123,7 @@ async function unpack(
         );
       }
     } else {
-      if (fs.existsSync(harmonyArchivePath.getValue())) {
+      if (fs.existsSync(harmonyArchivePath)) {
         skippedArchivesCount++;
         logger.info(
           (styles) =>

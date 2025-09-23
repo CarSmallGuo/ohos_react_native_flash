@@ -22,6 +22,7 @@ class ScrollViewComponentJSIBinder : public ViewComponentJSIBinder {
     object.setProperty(rt, "contentOffset", "Object");
     object.setProperty(rt, "indicatorStyle", "number");
     object.setProperty(rt, "alwaysBounceHorizontal", "boolean");
+    object.setProperty(rt, "horizontal", "boolean");
     object.setProperty(rt, "alwaysBounceVertical", "boolean");
     object.setProperty(rt, "bounces", "boolean");
     object.setProperty(rt, "decelerationRate", "number");
@@ -39,6 +40,7 @@ class ScrollViewComponentJSIBinder : public ViewComponentJSIBinder {
     object.setProperty(rt, "nestedScrollEnabled", "boolean");
     object.setProperty(rt, "overScrollMode", "string");
     object.setProperty(rt, "endFillColor", "Color");
+    object.setProperty(rt, "fadingEdgeLength", "number");
     object.setProperty(rt, "centerContent", "boolean");
     object.setProperty(rt, "removeClippedSubviews", "boolean");
     object.setProperty(rt, "__keyboardAvoidingViewBottomHeight", true);

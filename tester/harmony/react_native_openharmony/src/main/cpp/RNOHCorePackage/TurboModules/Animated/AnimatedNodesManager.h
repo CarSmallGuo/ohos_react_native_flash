@@ -16,6 +16,7 @@
 #include "Drivers/AnimationDriver.h"
 #include "Drivers/EventAnimationDriver.h"
 #include "Nodes/AnimatedNode.h"
+#include "RNOH/ApiVersionCheck.h"
 
 namespace rnoh {
 using PropUpdate = std::pair<facebook::react::Tag, folly::dynamic>;
@@ -29,9 +30,9 @@ class EventAnimationDriver;
 class AnimatedNodesManager {
  public:
   AnimatedNodesManager(
-    std::function<void(int)>&& scheduleUpdateFn,
-    std::function<void()>&& scheduleFinished,
-    std::function<void()>&& scheduleStarted);
+      const std::function<void(int)>& scheduleUpdateFn,
+      const std::function<void()>& scheduleStartFn,
+      const std::function<void()>& scheduleStopFn);
 
   void createNode(facebook::react::Tag tag, folly::dynamic const& config);
   void dropNode(facebook::react::Tag tag);
@@ -68,10 +69,7 @@ class AnimatedNodesManager {
   void setOffset(facebook::react::Tag tag, double offset);
   void flattenOffset(facebook::react::Tag tag);
   void extractOffset(facebook::react::Tag tag);
-    
-  void setScaleRatioDPI(float xDPI, float yDPI, float densityDpi);
-  float getScaleRatioDPI(Transform_Operation operation);
-  void updateScaleRatioDPI(float densityDpi);
+  float getScaleRatioDpi(bool isAxisX) const;
 
   folly::dynamic getNodeOutput(facebook::react::Tag tag);
 
@@ -82,7 +80,7 @@ class AnimatedNodesManager {
       std::function<void(bool)>&& endCallback);
   void stopAnimation(facebook::react::Tag animationId);
 
-  PropUpdatesList runUpdates(long long timestamp);
+  PropUpdatesList runUpdates(long long frameTimeNanos);
 
   void setNeedsUpdate(facebook::react::Tag nodeTag);
 
@@ -98,10 +96,12 @@ class AnimatedNodesManager {
   PropUpdatesList updateNodes();
   void stopAnimationsForNode(facebook::react::Tag tag);
   void maybeStartAnimations();
+  int32_t getMinAcceptableFrameRate(
+      const std::vector<facebook::react::Tag>& valueNodeTags);
 
-  std::function<void(int)> m_scheduleUpdateFn;
-  std::function<void()> m_scheduleFinished;
-  std::function<void()> m_scheduleStarted;
+  const std::function<void(int32_t)> m_scheduleUpdateFn;
+  const std::function<void()> m_scheduleStartFn;
+  const std::function<void()> m_scheduleStopFn;
   std::unordered_map<facebook::react::Tag, std::unique_ptr<AnimatedNode>>
       m_nodeByTag;
   std::unordered_map<facebook::react::Tag, std::unique_ptr<AnimationDriver>>
@@ -109,9 +109,6 @@ class AnimatedNodesManager {
   std::vector<std::unique_ptr<EventAnimationDriver>> m_eventDrivers;
   std::unordered_set<facebook::react::Tag> m_nodeTagsToUpdate;
   bool m_isRunningAnimations = false;
-  float m_scaleRatioDPIx = 0.0;
-  float m_scaleRatioDPIy = 0.0;
-  float m_densityDpi = 0.0;
 };
 
 } // namespace rnoh

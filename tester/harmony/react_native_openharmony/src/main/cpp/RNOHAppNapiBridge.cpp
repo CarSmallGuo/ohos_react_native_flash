@@ -27,6 +27,17 @@
 #include "RNOH/TaskExecutor/ThreadTaskRunner.h"
 #include "RNOH/UITicker.h"
 #include "RNOH/arkui/ArkUINodeRegistry.h"
+#include "RNOH/arkui/NodeApi.h"
+
+#ifndef USE_HERMES
+#define USE_HERMES 1
+#endif
+
+#if USE_HERMES
+#include "RNOH/executor/hermesExecutor.h"
+#else
+#include "RNOH/executor/jsvmExecutor.h"
+#endif
 
 template <typename Map, typename K, typename V>
 auto getOrDefault(const Map& map, K&& key, V&& defaultValue)
@@ -50,13 +61,25 @@ auto extractOrDefault(Map& map, K&& key, V&& defaultValue)
   return std::forward<V>(defaultValue);
 }
 
+std::shared_ptr<facebook::react::JSExecutorFactory> getDefaultJSExecutorFactory(
+    bool shouldEnableDebugger,
+    folly::dynamic initOptions) {
+  #if USE_HERMES
+    DLOG(INFO) << "Using HermesExecutorFactory";
+    return createHermesExecutorFactory(shouldEnableDebugger);
+  #else
+    DLOG(INFO) << "Using JSVMExecutorFactory";
+    return createJSVMExecutorFactory(initOptions);
+  #endif
+}
+
 std::mutex RN_INSTANCE_BY_ID_MTX;
 std::unordered_map<size_t, std::shared_ptr<RNInstanceInternal>>
     RN_INSTANCE_BY_ID;
 
 std::unordered_map<int, ArkTSBridge::Shared> ARK_TS_BRIDGE_BY_ENV_ID;
 
-std::unordered_map<int, std::pair<napi_ref, napi_env>>
+std::unordered_map<int, std::pair<NapiRef, napi_env>>
     WORKER_TURBO_MODULE_PROVIDER_REF_AND_ENV_BY_RN_INSTANCE_ID;
 std::unordered_map<int, std::unique_ptr<NapiTaskRunner>>
     WORKER_TASK_RUNNER_BY_RN_INSTANCE_ID;
@@ -130,7 +153,7 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
 napi_value initializeArkTSBridge(napi_env env, napi_callback_info info) {
   ArkJS arkJs(env);
   auto args = arkJs.getCallbackArgs(info, 1);
-  auto bridgeHandlerRef = arkJs.createReference(args[0]);
+  auto bridgeHandlerRef = arkJs.createNapiRef(args[0]);
   ArkTSBridge::initializeInstance(env, bridgeHandlerRef);
 #ifdef C_API_ARCH
   ArkUINodeRegistry::initialize(ArkTSBridge::getInstance());
@@ -148,7 +171,7 @@ static napi_value registerWorkerTurboModuleProvider(
     DLOG(INFO) << "registerWorkerTurboModuleProvider";
     ArkJS arkJS(env);
     auto args = arkJS.getCallbackArgs(info, 2);
-    auto workerTurboModuleProviderRef = arkJS.createReference(args[0]);
+    auto workerTurboModuleProviderRef = arkJS.createNapiRef(args[0]);
     auto rnInstanceId = arkJS.getDouble(args[1]);
     auto lock = std::lock_guard(WORKER_DATA_MTX);
     WORKER_TURBO_MODULE_PROVIDER_REF_AND_ENV_BY_RN_INSTANCE_ID.emplace(
@@ -187,14 +210,12 @@ static napi_value onCreateRNInstance(
     DLOG(INFO) << "createReactNativeInstance";
     HarmonyReactMarker::setAppStartTime(
         facebook::react::JSExecutor::performanceNow());
-    auto args = arkJs.getCallbackArgs(info, 14);
+    auto args = arkJs.getCallbackArgs(info, 16);
     size_t instanceId = arkJs.getDouble(args[0]);
-    auto mainArkTSTurboModuleProviderRef = arkJs.createReference(args[1]);
-    auto arkTsTurboModuleProviderRef = arkJs.createReference(args[1]);
-    auto mutationsListenerRef = arkJs.createReference(args[2]);
-    auto commandDispatcherRef = arkJs.createReference(args[3]);
-    auto eventDispatcherRef = arkJs.createReference(args[4]);
-    auto measureTextFnRef = arkJs.createReference(args[5]);
+    auto mainArkTSTurboModuleProviderRef = arkJs.createNapiRef(args[1]);
+    auto mutationsListenerRef = arkJs.createNapiRef(args[2]);
+    auto commandDispatcherRef = arkJs.createNapiRef(args[3]);
+    auto eventDispatcherRef = arkJs.createNapiRef(args[4]);
     auto shouldEnableDebugger = arkJs.getBoolean(args[6]);
     auto shouldEnableBackgroundExecutor = arkJs.getBoolean(args[7]);
     auto featureFlagRegistry = std::make_shared<FeatureFlagRegistry>();
@@ -203,7 +224,7 @@ static napi_value onCreateRNInstance(
           arkJs.getString(featureFlagNameAndStatus.first),
           arkJs.getBoolean(featureFlagNameAndStatus.second));
     }
-    auto frameNodeFactoryRef = arkJs.createReference(args[9]);
+    auto frameNodeFactoryRef = arkJs.createNapiRef(args[9]);
     auto jsResourceManager = args[10];
     auto arkTsComponentNamesDynamic = arkJs.getDynamic(args[11]);
     std::unordered_set<std::string> arkTsComponentNames = {};
@@ -221,6 +242,7 @@ static napi_value onCreateRNInstance(
           arkJs.getString(fontPathRelativeToRawfileDir));
     }
     int envId = arkJs.getDouble(args[13]);
+    auto hspModuleName = arkJs.getString(args[15]);
     auto workerLock = std::lock_guard(WORKER_DATA_MTX);
     std::unique_ptr<NapiTaskRunner> workerTaskRunner = nullptr;
     auto workerTaskRunnerIt =
@@ -233,7 +255,7 @@ static napi_value onCreateRNInstance(
     auto workerTurboModuleProviderRefAndEnv = extractOrDefault(
         WORKER_TURBO_MODULE_PROVIDER_REF_AND_ENV_BY_RN_INSTANCE_ID,
         instanceId,
-        std::make_pair(nullptr, nullptr));
+        std::make_pair(NapiRef{}, nullptr));
     auto rnInstance = createRNInstance(
         instanceId,
         env,
@@ -279,7 +301,6 @@ static napi_value onCreateRNInstance(
               arkJs.getReferenceValue(commandDispatcherRef);
           arkJs.call<3>(commandDispatcher, napiArgsArray);
         },
-        measureTextFnRef,
         eventDispatcherRef,
         featureFlagRegistry,
         UI_TICKER,
@@ -287,7 +308,8 @@ static napi_value onCreateRNInstance(
         shouldEnableDebugger,
         shouldEnableBackgroundExecutor,
         arkTsComponentNames,
-        std::move(fontPathByFontFamily));
+        std::move(fontPathByFontFamily),
+        hspModuleName);
 
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(instanceId) != RN_INSTANCE_BY_ID.end()) {
@@ -296,6 +318,8 @@ static napi_value onCreateRNInstance(
     }
     auto [it, _inserted] =
         RN_INSTANCE_BY_ID.emplace(instanceId, std::move(rnInstance));
+    it->second->setJavaScriptExecutorFactory(
+        getDefaultJSExecutorFactory(shouldEnableDebugger, arkJs.getDynamic(args[14])));
     it->second->start();
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
@@ -311,17 +335,21 @@ static napi_value onDestroyRNInstance(
   try {
     auto args = arkJs.getCallbackArgs(info, 1);
     size_t rnInstanceId = arkJs.getDouble(args[0]);
-    CLEANUP_RUNNER->runAsyncTask([rnInstanceId] {
-      std::shared_ptr<RNInstanceInternal> instance;
-      {
-        auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
-        if (auto it = RN_INSTANCE_BY_ID.find(rnInstanceId);
-            it != RN_INSTANCE_BY_ID.end()) {
-          std::swap(it->second, instance);
-          RN_INSTANCE_BY_ID.erase(rnInstanceId);
-        }
+    std::shared_ptr<RNInstanceInternal> instance;
+    {
+      auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
+      if (auto it = RN_INSTANCE_BY_ID.find(rnInstanceId);
+          it != RN_INSTANCE_BY_ID.end()) {
+        std::swap(it->second, instance);
+        RN_INSTANCE_BY_ID.erase(rnInstanceId);
       }
-    });
+    }
+
+    if (instance) {
+      instance->markSelfAboutToDestroyed();
+      CLEANUP_RUNNER->runAsyncTask(
+          [instance = std::move(instance)]() mutable {});
+    }
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
   }
@@ -329,33 +357,52 @@ static napi_value onDestroyRNInstance(
 }
 
 static napi_value loadScript(napi_env env, napi_callback_info info) {
-  DLOG(INFO) << "loadScript";
-  ArkJS arkJs(env);
-  try {
-    auto args = arkJs.getCallbackArgs(info, 4);
-    size_t instanceId = arkJs.getDouble(args[0]);
-    auto rnInstance = maybeGetInstanceById(instanceId);
-    if (!rnInstance) {
-      return arkJs.getUndefined();
-    }
-    auto onFinishRef = arkJs.createReference(args[3]);
-    rnInstance->loadScript(
-        arkJs.getArrayBuffer(args[1]),
-        arkJs.getString(args[2]),
-        [taskExecutor = rnInstance->getTaskExecutor(), env, onFinishRef](
-            const std::string& errorMsg) {
-          taskExecutor->runTask(
-              TaskThread::MAIN, [env, onFinishRef, errorMsg]() {
-                ArkJS arkJs(env);
-                auto listener = arkJs.getReferenceValue(onFinishRef);
-                arkJs.call<1>(listener, {arkJs.createString(errorMsg)});
-                arkJs.deleteReference(onFinishRef);
-              });
-        });
-  } catch (...) {
-    ArkTSBridge::getInstance()->handleError(std::current_exception());
-  }
-  return arkJs.getUndefined();
+    const int sourceUrlParamIdx = 2;
+    return invoke(env, [&] {
+        DLOG(INFO) << "loadScript";
+        ArkJS arkJS(env);
+        auto args = arkJS.getCallbackArgs(info, 4);
+        size_t instanceId = arkJS.getDouble(args[0]);
+        auto rnInstance = maybeGetInstanceById(instanceId);
+        if (!rnInstance) {
+            return arkJS.getUndefined();
+        }
+        auto onFinishRef = arkJS.createNapiRef(args[3]);
+
+        auto callback = [env, onFinishRef = std::move(onFinishRef), rnInstance](
+                            const std::string& errorMsg) mutable {
+            auto taskExecutor = rnInstance->getTaskExecutor();
+            taskExecutor->runTask(
+                TaskThread::MAIN,
+                [env, onFinishRef = std::move(onFinishRef), errorMsg]() {
+                    ArkJS arkJS(env);
+                    auto listener = arkJS.getReferenceValue(onFinishRef);
+                    arkJS.call<1>(listener, {arkJS.createString(errorMsg)});
+                });
+        };
+
+        if (arkJS.isArrayBuffer(args[1])) {
+            std::vector<uint8_t> bundleContents = arkJS.getArrayBuffer(args[1]);
+            rnInstance->loadScriptFromBuffer(
+                std::move(bundleContents),
+                arkJS.getString(args[sourceUrlParamIdx]),
+                callback);
+        } else {
+            if (arkJS.hasProperty(args[1], "filePath")) {
+                auto filePathNapiValue =
+                    arkJS.getObjectProperty(args[1], "filePath");
+                std::string filePath = arkJS.getString(filePathNapiValue);
+                rnInstance->loadScriptFromFile(filePath, callback);
+            } else if (arkJS.hasProperty(args[1], "rawFilePath")) {
+                auto rawFilePathNapiValue =
+                    arkJS.getObjectProperty(args[1], "rawFilePath");
+                std::string rawFilePath = arkJS.getString(rawFilePathNapiValue);
+                rnInstance->loadScriptFromRawFile(rawFilePath, callback);
+            }
+        }
+
+        return arkJS.getNull();
+    });
 }
 
 static napi_value updateSurfaceConstraints(
@@ -471,13 +518,12 @@ static napi_value stopSurface(napi_env env, napi_callback_info info) {
       return arkJs.getUndefined();
     }
     facebook::react::Tag surfaceId = arkJs.getDouble(args[1]);
-    auto n_onStopRef = arkJs.createReference(args[2]);
+    auto n_onStopRef = arkJs.createNapiRef(args[2]);
     DLOG(INFO) << "stopSurface: surfaceId=" << surfaceId << "\n";
     rnInstance->stopSurface(
         surfaceId, [env, n_onStopRef = std::move(n_onStopRef)]() {
           ArkJS arkJS(env);
           arkJS.call(arkJS.getReferenceValue(n_onStopRef), {});
-          arkJS.deleteReference(n_onStopRef);
         });
   } catch (...) {
     ArkTSBridge::getInstance()->handleError(std::current_exception());
@@ -648,7 +694,6 @@ static napi_value onArkTSMessage(napi_env env, napi_callback_info info) {
   return arkJs.getUndefined();
 }
 
-
 static napi_value attachRootView(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -686,6 +731,35 @@ static napi_value detachRootView(napi_env env, napi_callback_info info) {
         std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
     if (rnInstanceCAPIRawPtr != nullptr) {
       rnInstanceCAPIRawPtr->detachRootView(surfaceId);
+    }
+    return arkJS.getNull();
+  });
+}
+
+static napi_value setUIContext(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 2);
+    auto instanceId = arkJS.getInteger(args[0]);
+    auto rnInstance = maybeGetInstanceById(instanceId);
+    if (!rnInstance) {
+      return arkJS.createFromRNOHError(
+          RNOHError("Failed to get the RNInstance"));
+    }
+    ArkUI_ContextHandle newContext = nullptr;
+    auto status = OH_ArkUI_GetContextFromNapiValue(env, args[1], &newContext);
+    if (status != ARKUI_ERROR_CODE_NO_ERROR) {
+      return arkJS.createFromRNOHError(RNOHError(
+          "UIContextHandle operation failed with code: " +
+          std::to_string(status)));
+    }
+    auto rnInstanceCAPIRawPtr =
+        std::dynamic_pointer_cast<RNInstanceCAPI>(rnInstance);
+    if (rnInstanceCAPIRawPtr != nullptr) {
+      auto sharedNodeApi = std::make_shared<NodeApi>(newContext);
+      auto arkUINodeContext =
+          std::make_shared<ArkUINode::Context>(sharedNodeApi);
+      rnInstanceCAPIRawPtr->setArkUINodeContext(arkUINodeContext);
     }
     return arkJS.getNull();
   });
@@ -752,7 +826,6 @@ static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
                                     : arkJs.getUndefined();
   });
 }
-
 
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
@@ -960,6 +1033,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"detachRootView",
        nullptr,
        ::detachRootView,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"setUIContext",
+       nullptr,
+       ::setUIContext,
        nullptr,
        nullptr,
        nullptr,

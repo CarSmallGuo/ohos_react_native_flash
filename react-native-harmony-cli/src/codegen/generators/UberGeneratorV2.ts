@@ -5,6 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
+import pathUtils from 'path';
 import { AbsolutePath } from '../../core';
 import { CodeGenerator } from '../core';
 import {
@@ -15,6 +16,9 @@ import { NativeModuleCodeGenerator } from './NativeModuleCodeGenerator';
 import { GlueCodeDataV2 } from './AppBuildTimeGlueCodeGenerator';
 import { SharedComponentCodeGenerator } from './SharedComponentCodeGenerator';
 
+// The name of rnoh OHOS module
+const RNOH_OHOS_NAME = '@rnoh/react-native-openharmony';
+
 /**
  * Generates code for libraries built on top of RNOH's C-API architecture.
  */
@@ -23,8 +27,7 @@ export class UberGeneratorV2 implements CodeGenerator<LibraryData[]> {
 
   constructor(
     private cppOutputPath: AbsolutePath,
-    private etsOutputPath: AbsolutePath | undefined,
-    private rnohModulePath: AbsolutePath | undefined,
+    private etsOutputPath: AbsolutePath,
     private codegenNoticeLines: string[]
   ) {}
 
@@ -86,16 +89,16 @@ export class UberGeneratorV2 implements CodeGenerator<LibraryData[]> {
         .getSpecSchemaByFilenameMap()
         .entries()) {
         if (specSchema.type === 'NativeModule') {
-          const etsOutputPath = this.etsOutputPath || this.rnohModulePath;
+          const isRNOHModulePath = this.etsOutputPath.getValue().endsWith(`${RNOH_OHOS_NAME}/generated`.replace(/\//g, pathUtils.sep));
           const nativeModuleCodeGenerator = new NativeModuleCodeGenerator(
             libraryCppOutput.copyWithNewSegment(
               'RNOH',
               'generated',
               'turbo_modules'
             ),
-            etsOutputPath!.copyWithNewSegment('turboModules'),
+            this.etsOutputPath.copyWithNewSegment('turboModules'),
             this.codegenNoticeLines,
-            this.etsOutputPath ? '@rnoh/react-native-openharmony/ts' : '../../ts'
+            isRNOHModulePath ? '../../ts' : `${RNOH_OHOS_NAME}/ts`
           );
           nativeModuleCodeGenerator
             .generate(specSchema)

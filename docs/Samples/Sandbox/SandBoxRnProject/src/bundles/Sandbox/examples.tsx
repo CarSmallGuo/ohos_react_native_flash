@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import {Text, Image, View, StyleSheet} from 'react-native';
+import { Text, Image, View, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   //创建样式
@@ -26,7 +26,7 @@ const Sandbox = () => {
         marginLeft: 'auto',
         marginRight: 'auto',
       }}>
-      <Text style={{fontWeight: 600, marginTop: 20}}>沙箱bundle渲染</Text>
+      <Text style={{ fontWeight: 600, marginTop: 20 }}>沙箱bundle渲染</Text>
       <View
         style={{
           display: 'flex',
@@ -43,7 +43,7 @@ const Sandbox = () => {
           }}
         />
         <Image
-          source={{uri: 'file:///data/storage/el2/base/files/call.png'}}
+          source={{ uri: 'file:///data/storage/el2/base/files/call.png' }}
           style={{
             width: 100,
             height: 100,
@@ -59,18 +59,6 @@ const Sandbox = () => {
           }}
         />
       </View>
-
-      <Text style={styles.text}>
-        如果图片未显示，需发送图片文件到沙箱。步骤如下bundletest1v{' '}
-      </Text>
-      <Text style={styles.text}>
-        1.通过hdc file send命令或IDE中右下的device file
-        browser都可发送文件到应用沙箱
-      </Text>
-      <Text style={styles.text}>
-        2.再将assets文件夹和其中的图片都增加读写权限，可进入hdc
-        shell中通过chmod命令完成
-      </Text>
     </View>
   );
 };

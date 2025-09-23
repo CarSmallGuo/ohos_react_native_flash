@@ -13,59 +13,36 @@ using namespace facebook;
 
 using Transform = react::Transform;
 
-const std::unordered_map<std::string, Transform_Operation> TRANSFORM_TYPE_BY_NAME = {
-    {"translateX", TRANSLATE_X},
-    {"translateY", TRANSLATE_Y},
-    {"scale", SCALE},
-    {"scaleX", SCALE_X},
-    {"scaleY", SCALE_Y},
-    {"rotate", ROTATE},
-    {"rotateX", ROTATE_X},
-    {"rotateY", ROTATE_Y},
-    {"rotateZ", ROTATE_Z},
-    {"perspective", PERSPECTIVE}
-};
-
 static Transform applyTransformOperation(
     Transform const& transform,
-    Transform_Operation const& property,
+    std::string const& property,
     double value) {
   Transform operation;
-  switch(property) {
-    case rnoh::Transform_Operation::TRANSLATE_X:
-       operation = Transform::Translate(value, 0, 0);
-       break; 
-    case rnoh::Transform_Operation::TRANSLATE_Y:
-       operation = Transform::Translate(0, value, 0);
-       break; 
-    case rnoh::Transform_Operation::SCALE:
-       operation = Transform::Scale(value, value, 1);
-       break;
-    case rnoh::Transform_Operation::SCALE_X:
-       operation = Transform::Scale(value, 1, 1);
-       break; 
-    case rnoh::Transform_Operation::SCALE_Y:
-       operation = Transform::Scale(1, value, 1);
-       break; 
-    case rnoh::Transform_Operation::ROTATE:
-       operation = Transform::Rotate(0, 0, value);
-       break; 
-    case rnoh::Transform_Operation::ROTATE_X:
-       operation = Transform::Rotate(value, 0, 0);
-       break; 
-    case rnoh::Transform_Operation::ROTATE_Y:
-       operation = Transform::Rotate(0, value, 0);
-       break; 
-    case rnoh::Transform_Operation::ROTATE_Z:
-       operation = Transform::Rotate(0, 0, value);
-       break; 
-    case rnoh::Transform_Operation::PERSPECTIVE:
-       operation = Transform::Perspective(value);
-       break;
-    default:    
-       throw std::runtime_error(
-        "Unsupported animated transform property"); 
+  if (property == "translateX") {
+    operation = Transform::Translate(value, 0, 0);
+  } else if (property == "translateY") {
+    operation = Transform::Translate(0, value, 0);
+  } else if (property == "scale") {
+    operation = Transform::Scale(value, value, 1);
+  } else if (property == "scaleX") {
+    operation = Transform::Scale(value, 1, 1);
+  } else if (property == "scaleY") {
+    operation = Transform::Scale(1, value, 1);
+  } else if (property == "rotate") {
+    operation = Transform::Rotate(0, 0, value);
+  } else if (property == "rotateX") {
+    operation = Transform::Rotate(value, 0, 0);
+  } else if (property == "rotateY") {
+    operation = Transform::Rotate(0, value, 0);
+  } else if (property == "rotateZ") {
+    operation = Transform::Rotate(0, 0, value);
+  } else if (property == "perspective") {
+    operation = Transform::Perspective(value);
+  } else {
+    throw std::runtime_error(
+        "Unsupported animated transform property " + property);
   }
+
   return transform * operation;
 }
 
@@ -99,14 +76,16 @@ TransformAnimatedNode::TransformAnimatedNode(
     std::string property = transformConfig["property"].getString();
     std::string type = transformConfig["type"].getString();
     if (type == "animated") {
-      m_transforms.push_back(AnimatedTransformConfig{
-          .property = TRANSFORM_TYPE_BY_NAME.at(property),
-          .nodeTag =
-              static_cast<NodeTag>(transformConfig["nodeTag"].getDouble())});
+      m_transforms.push_back(
+          AnimatedTransformConfig{
+              .property = std::move(property),
+              .nodeTag = static_cast<NodeTag>(
+                  transformConfig["nodeTag"].getDouble())});
     } else {
-      m_transforms.push_back(StaticTransformConfig{
-          .property = TRANSFORM_TYPE_BY_NAME.at(property),
-          .value = transformConfig["value"].getDouble()});
+      m_transforms.push_back(
+          StaticTransformConfig{
+              .property = std::move(property),
+              .value = transformConfig["value"].getDouble()});
     }
   }
 }
@@ -115,7 +94,7 @@ folly::dynamic TransformAnimatedNode::getTransform() const {
   Transform transform;
   for (auto config : m_transforms) {
     double value;
-    Transform_Operation property;
+    std::string property;
     if (std::holds_alternative<StaticTransformConfig>(config)) {
       auto staticConfig = std::get<StaticTransformConfig>(config);
       value = staticConfig.value;
@@ -125,13 +104,14 @@ folly::dynamic TransformAnimatedNode::getTransform() const {
       auto& node = m_nodesManager.getValueNodeByTag(animatedConfig.nodeTag);
       value = node.getOutputAsDouble();
       property = animatedConfig.property;
-      float scaleRatioDPI;
-      scaleRatioDPI = m_nodesManager.getScaleRatioDPI(property);
-      if(scaleRatioDPI) {
-        node.setFrameRate(scaleRatioDPI);        
+      float scaleRatioDpi;
+      if (property == "translateX" || property == "translateY") {
+        bool isAxisX = (property == "translateX");
+        scaleRatioDpi = m_nodesManager.getScaleRatioDpi(isAxisX);
+        node.recalculateMinAcceptableFrameRate(scaleRatioDpi);
       }
     }
-        
+
     transform = applyTransformOperation(transform, property, value);
   }
   return folly::dynamic::array(

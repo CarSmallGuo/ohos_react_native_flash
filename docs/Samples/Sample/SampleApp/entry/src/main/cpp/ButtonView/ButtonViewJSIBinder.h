@@ -5,7 +5,6 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-
 #pragma once
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
 
@@ -19,7 +18,6 @@ namespace rnoh {
     
         facebook::jsi::Object createDirectEventTypes(facebook::jsi::Runtime &rt) override {
             facebook::jsi::Object events(rt);
-
             events.setProperty(rt, "topButtonClick", createDirectEvent(rt, "onButtonClick"));
             return events;
         }

@@ -6,18 +6,10 @@
         signingConfig: 'default',
         compatibleSdkVersion: '5.0.0(12)',
         runtimeOS: 'HarmonyOS',
-      },
-      {
-        name: 'abc',
-        signingConfig: 'default',
-        compatibleSdkVersion: '5.0.0(12)',
-        runtimeOS: 'HarmonyOS',
-        buildOption: {
-          strictMode: {
-            useNormalizedOHMUrl: true
-          }
+        "buildOption": {
+          "nativeCompiler": "BiSheng"
         }
-      }
+      },
     ],
     buildModeSet: [
       {

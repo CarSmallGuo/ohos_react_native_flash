@@ -6,23 +6,34 @@
  */
 
 // @ts-ignore
-import libRNOHApp from 'librnoh_app.so';
-import type { TurboModuleProvider } from "./TurboModuleProvider";
-import type { Mutation } from "./Mutation";
-import type { Tag } from "./DescriptorBase";
-import type { AttributedString, ParagraphAttributes, LayoutConstrains } from "./TextLayoutManager";
-import { measureParagraph } from "./TextLayoutManager"
-import type { DisplayMode } from './CppBridgeUtils'
-import { RNOHLogger } from "./RNOHLogger"
-import type { InspectorInstance, DisplayMetrics } from './types'
-import { FatalRNOHError, RNOHError } from "./RNOHError"
-import type { FrameNodeFactory } from "./RNInstance"
-import ohosResourceManager from '@ohos.resourceManager';
-import { AnyThreadTurboModule, UITurboModule,
-  UITurboModuleContext,
-  WorkerTurboModule, WorkerTurboModuleContext } from './TurboModule';
-import display from '@ohos.display';
 import { NodeContent } from '@ohos.arkui.node';
+import display from '@ohos.display';
+import ohosResourceManager from '@ohos.resourceManager';
+import libRNOHApp from 'librnoh_app.so';
+
+import type { DisplayMode } from './CppBridgeUtils'
+import type { Tag } from "./DescriptorBase";
+import { JsBundle } from './JSBundleProvider';
+import type { Mutation } from "./Mutation";
+import type { FrameNodeFactory, JSVMInitOption } from "./RNInstance"
+import { FatalRNOHError, RNOHError } from "./RNOHError"
+import { RNOHLogger } from "./RNOHLogger"
+import type {
+  AttributedString, LayoutConstrains, ParagraphAttributes
+} from
+  "./TextLayoutManager";
+import { measureParagraph } from "./TextLayoutManager"
+import {
+  AnyThreadTurboModule,
+  UITurboModule,
+  UITurboModuleContext,
+  WorkerTurboModule,
+  WorkerTurboModuleContext
+} from './TurboModule';
+import type { TurboModuleProvider } from "./TurboModuleProvider";
+import type { DisplayMetrics, InspectorInstance } from './types'
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { UIContext } from '@kit.ArkUI';
 
 export type CppFeatureFlag = "ENABLE_NDK_TEXT_MEASURING" | "C_API_ARCH" | "WORKER_THREAD_ENABLED"
 
@@ -52,6 +63,7 @@ export interface ArkTSBridgeHandler {
   getIsSplitScreenMode: () => boolean
   getFontSizeScale: () => number
   getMetadata: (name: string) => string
+  getSDKApiVersion: () => number,
 }
 
 export class NapiBridge {
@@ -85,7 +97,7 @@ export class NapiBridge {
   }
 
 
-  onInit(shouldCleanUpRNInstances: boolean, arkTSBridgeHandler: ArkTSBridgeHandler) : envINFO {
+  onInit(shouldCleanUpRNInstances: boolean, arkTSBridgeHandler: ArkTSBridgeHandler): envINFO {
     if (!this.libRNOHApp) {
       const err = new FatalRNOHError({
         whatHappened: "Couldn't create bindings between ETS and CPP. libRNOHApp is undefined.",
@@ -107,6 +119,7 @@ export class NapiBridge {
       getIsSplitScreenMode: () => arkTSBridgeHandler.getIsSplitScreenMode(),
       getFontSizeScale: () => arkTSBridgeHandler.getFontSizeScale(),
       getMetadata: (name: string) => arkTSBridgeHandler.getMetadata(name),
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion,
     } satisfies ArkTSBridgeHandler)
   }
 
@@ -138,7 +151,9 @@ export class NapiBridge {
     cppFeatureFlags: CppFeatureFlag[],
     resourceManager: ohosResourceManager.ResourceManager,
     arkTsComponentNames: Array<string>,
-    fontPathByFontFamily: Record<string, string>
+    fontPathByFontFamily: Record<string, string>,
+    jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
+    hspModuleName: string,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
       acc[cppFeatureFlag] = true
@@ -151,7 +166,7 @@ export class NapiBridge {
       componentCommandsListener,
       onCppMessage,
       (attributedString: AttributedString, paragraphAttributes: ParagraphAttributes,
-       layoutConstraints: LayoutConstrains) => {
+        layoutConstraints: LayoutConstrains) => {
         try {
           const stopTracing = this.logger.clone("measureParagraph").startTracing()
           const result = measureParagraph(attributedString, paragraphAttributes, layoutConstraints)
@@ -169,7 +184,9 @@ export class NapiBridge {
       resourceManager,
       arkTsComponentNames,
       fontPathByFontFamily,
-      envId
+      envId,
+      jsvmInitOptions,
+      hspModuleName,
     );
   }
 
@@ -182,12 +199,16 @@ export class NapiBridge {
       payload);
   }
 
-  loadScript(instanceId: number, bundle: ArrayBuffer, sourceURL: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.libRNOHApp?.loadScript(instanceId, bundle, sourceURL, (errorMsg: string) => {
-        errorMsg ? reject(new Error(errorMsg)) : resolve()
-      });
-    })
+  loadScript(
+    instanceId: number,
+    bundle: JsBundle,
+    sourceURL:
+      string): Promise<void> {
+        return new Promise((resolve, reject) => {
+          this.libRNOHApp?.loadScript(instanceId, bundle, sourceURL, (errorMsg: string) => {
+            errorMsg ? reject(new Error(errorMsg)) : resolve()
+          });
+        })
   }
 
   startSurface(
@@ -360,7 +381,8 @@ export class NapiBridge {
       getFoldStatus: () => handler.getFoldStatus(),
       getIsSplitScreenMode: () => handler.getIsSplitScreenMode(),
       getFontSizeScale: () => handler.getFontSizeScale(),
-      getMetadata: (name: string) => handler.getMetadata(name)
+      getMetadata: (name: string) => handler.getMetadata(name),
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion,
     });
   }
 
@@ -377,7 +399,7 @@ export class NapiBridge {
   }
   getNativeNodeIdByTag(instanceId: number, tag: Tag): string | undefined {
     const result = this.libRNOHApp?.getNativeNodeIdByTag(instanceId, tag)
-    return result
+    return this.unwrapResult(result);
   }
   attachRootView(instanceId: number, surfaceId: number, nodeContent: NodeContent) {
     const result = this.libRNOHApp?.attachRootView(instanceId, surfaceId, nodeContent)
@@ -386,6 +408,11 @@ export class NapiBridge {
 
   detachRootView(instanceId: number, surfaceId: number) {
     const result = this.libRNOHApp?.detachRootView(instanceId, surfaceId)
+    return this.unwrapResult(result);
+  }
+
+  setUIContext(instanceId: number, context: UIContext) {
+    const result = this.libRNOHApp?.setUIContext(instanceId, context)
     return this.unwrapResult(result);
   }
 }

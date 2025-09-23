@@ -24,7 +24,7 @@ class FrameBasedAnimationDriver : public AnimationDriver {
 
   void resetConfig(folly::dynamic const& config) override;
 
-  void runAnimationStep(long long timestamp) override;
+  void runAnimationStep(long long frameTimeNanos) override;
 
  private:
   long long m_startTimeNanos;

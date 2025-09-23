@@ -56,6 +56,8 @@ class MountingManagerArkTS final : public MountingManager {
 
   void didMount(MutationList const& mutations) override;
 
+  void finalizeMutationUpdates(MutationList const& mutations) override;
+
   void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,
@@ -71,7 +73,8 @@ class MountingManagerArkTS final : public MountingManager {
       folly::dynamic props,
       facebook::react::ComponentDescriptor const& componentDescriptor) override;
 
-  void clearPreallocatedViews();
+    void clearPreallocatedViews();
+    void clearPreallocationRequestQueue();
 
  private:
   ShadowViewRegistry::Shared shadowViewRegistry;

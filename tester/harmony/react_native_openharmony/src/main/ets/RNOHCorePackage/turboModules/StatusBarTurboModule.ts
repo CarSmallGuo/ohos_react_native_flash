@@ -77,6 +77,7 @@ function rgbToHex(r: number, g: number, b: number, a: number): string {
 export class StatusBarTurboModule extends UITurboModule {
   public static readonly NAME = 'StatusBarManager';
 
+  private cleanUpCallbacks: (() => void)[] = [];
   private constants?: StatusBarConstants = null;
   private eventEmitter = new EventEmitter<StatusBarEventNameByListenerArgs>()
   private _isStatusBarHidden = false;
@@ -85,11 +86,11 @@ export class StatusBarTurboModule extends UITurboModule {
   constructor(protected ctx: UITurboModuleContext) {
     super(ctx);
     this.setConstants();
-    this.onWindowAvoidAreaChange();
+    this.registerWindowAvoidAreaChangeListener();
   }
 
   private async setConstants() {
-    const windowInstance = await window.getLastWindow(this.ctx.uiAbilityContext);
+    const windowInstance = await this.ctx.rnInstance.getRNWindow();
     try {
       const statusBarHeight = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM).topRect.height;
 
@@ -103,17 +104,22 @@ export class StatusBarTurboModule extends UITurboModule {
     }
   }
 
-  private async onWindowAvoidAreaChange(){
-    const windowInstance = await window.getLastWindow(this.ctx.uiAbilityContext);
-    windowInstance.on('avoidAreaChange',(data) => {
-      if(data.type === window.AvoidAreaType.TYPE_SYSTEM){
-        const scaledStatusBarHeight = px2vp(data.area.topRect.height);
+  private async registerWindowAvoidAreaChangeListener() {
+    const windowInstance = await this.ctx.rnInstance.getRNWindow();
+    const onWindowAvoidAreaChange = (avoidAreaOptions: window.AvoidAreaOptions) => {
+      if(avoidAreaOptions.type === window.AvoidAreaType.TYPE_SYSTEM){
+        const scaledStatusBarHeight = px2vp(avoidAreaOptions.area.topRect.height);
         this.constants = {
           DEFAULT_BACKGROUND_COLOR: '#00000000',
           HEIGHT: scaledStatusBarHeight,
         }
       }
-    })
+    }
+
+    windowInstance.on('avoidAreaChange', onWindowAvoidAreaChange);
+    this.cleanUpCallbacks.push(() => {
+      windowInstance.off("avoidAreaChange", onWindowAvoidAreaChange);
+    });
   }
 
   getConstants(): StatusBarConstants {
@@ -136,7 +142,7 @@ export class StatusBarTurboModule extends UITurboModule {
       systemBarProperties.statusBarContentColor = '#000000';
     }
     try {
-      const windowInstance = await window.getLastWindow(this.ctx.uiAbilityContext);
+      const windowInstance = await this.ctx.rnInstance.getRNWindow();
       windowInstance.setWindowSystemBarProperties(systemBarProperties);
       this.ctx.logger.info('Succeeded in setting the status bar content style.');
     }
@@ -153,7 +159,7 @@ export class StatusBarTurboModule extends UITurboModule {
     };
     let intervalId;
     try {
-      const windowInstance = await window.getLastWindow(this.ctx.uiAbilityContext);
+      const windowInstance = await this.ctx.rnInstance.getRNWindow();
       if (!animated) {
         windowInstance.setWindowSystemBarProperties(systemBarProperties);
       } else {
@@ -180,7 +186,7 @@ export class StatusBarTurboModule extends UITurboModule {
   async setHidden(hidden: boolean, withAnimation?: string) {
     const skipAnimation = !withAnimation || withAnimation === 'none'
     try {
-      const windowInstance = await window.getLastWindow(this.ctx.uiAbilityContext);
+      const windowInstance = await this.ctx.rnInstance.getRNWindow();
       await windowInstance.setSpecificSystemBarEnabled('status', !hidden);
       this._isStatusBarHidden = hidden
       this.eventEmitter.emit("SYSTEM_BAR_VISIBILITY_CHANGE", { hidden })
@@ -197,5 +203,11 @@ export class StatusBarTurboModule extends UITurboModule {
 
   public isStatusBarHidden() {
     return this._isStatusBarHidden
+  }
+
+  __onDestroy__() {
+    super.__onDestroy__();
+    this.cleanUpCallbacks.forEach(cb => cb());
+    this.cleanUpCallbacks = [];
   }
 }

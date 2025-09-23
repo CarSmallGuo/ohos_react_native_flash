@@ -34,7 +34,7 @@
 1. 修改 EntryAbility 类，让其继承了 RNAbility 类，用于指定入口页面路径。
 
    ```typescript
-   // MyApplicationReplace/entry/src/main/ets/entryability/EntryAbility.ts
+   // MyApplicationReplace/entry/src/main/ets/entryability/EntryAbility.ets
 
    import { RNAbility } from '@rnoh/react-native-openharmony';
 
@@ -129,7 +129,7 @@
                   new MetroJSBundleProvider(),
                   // NOTE: to load the bundle from file, place it in
                   // `/data/app/el2/100/base/com.rnoh.tester/files/bundle.harmony.js`
-                  // on your device. The path mismatch is due to app sandboxing on HarmonyOS
+                  // on your device. The path mismatch is due to app sandboxing on OpenHarmony
                   new FileJSBundleProvider('/data/storage/el2/base/files/bundle.harmony.js'),
                   new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
                   new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
@@ -148,7 +148,7 @@
 
 1. 若要实现该场景，首先需要进行拆包打包流程，将单 bundle 拆成多 bundle 进行打包，详细流程请见[RN JS打包 > 多Bundle打包](RN-JS打包.md#多bundle打包)。完成这一步生成多个 bundle 文件后，需要按顺序分别加载这些 bundle 文件，下面用 `SampleApp` 工程的 `HomePage` 模块举例说明。
 
-   对 `HomePage` 模块拆包打包后会生成两个Bundle文件：`SampleApp/entry/src/main/resources/rawfile/bundle/basic/basic.harmony.bundle`和`SampleApp/entry/src/main/resources/rawfile/bundle/cp/homepage.harmony.bundle`。
+   对 `HomePage` 模块拆包打包后会生成两个 Bundle 文件：`SampleApp/entry/src/main/resources/rawfile/bundle/basic/basic.harmony.bundle` 和 `SampleApp/entry/src/main/resources/rawfile/bundle/cp/homepage.harmony.bundle`。
 
    ![image](./figures/Native-bundle.png)
 
@@ -239,7 +239,7 @@
    
    -  `moduleName`：模块名 `HomePage`。
 
-   -  `bundlePath`：`HomePage` 模块的Bundle文件路径。
+   -  `bundlePath`：`HomePage` 模块的 Bundle 文件路径。
 
    `BaseRN` 的业务代码如下，使用 `LoadManager.loadBundle` 方法加载业务包 bundle，将业务模块对应的 `RNInstance` 实例、本地 bundle 路径作为参数传进去，使用 `RNInstance` 实例暴露的接口 `runJSBundle` 加载 bundle 文件。
 
@@ -286,7 +286,7 @@
 
 ## 多实例、多Surface、多Bundle
 
-​ 在[环境搭建 > 工程内容介绍](环境搭建.md#工程内容介绍)中，介绍了空工程 `SampleProject` 和 `SampleApp` 的内容主要包括首页 HomePage、商品 Goods、测试用例 test、商品详情 Detail 四个模块，通过加载四个业务模块的 bundle 包创建对应的 `RNSurface`，最后将 `RNSurface` 嵌入 ArtkUI 的页面组件中完成 HarmonyOS 侧的页面构建。因此空工程 `SampleProject` 和 `SampleApp` 就是一个多实例、多 Surface、多 bundle 场景，下面通过业务代码举例说明该场景。
+​ 在[环境搭建 > 工程内容介绍](环境搭建.md#工程内容介绍)中，介绍了空工程 `SampleProject` 和 `SampleApp` 的内容主要包括首页 HomePage、商品 Goods、测试用例 test、商品详情 Detail 四个模块，通过加载四个业务模块的 bundle 包创建对应的 `RNSurface`，最后将 `RNSurface` 嵌入 ArtkUI 的页面组件中完成 OpenHarmony 侧的页面构建。因此空工程 `SampleProject` 和 `SampleApp` 就是一个多实例、多 Surface、多 bundle 场景，下面通过业务代码举例说明该场景。
 
 ​ 多实例、多 Surface、多 bundle 场景就是多个单实例、单 Surface、多 bundle 场景组合在一起，在该场景中，需要特别注意的点是，不要混淆实例与 `RNSurface` 的对应关系，实例加载多个 bundle 文件的对应关系。在单实例、单 `Surface`、多 bundle 的场景中已经详细说明了 `HomePage` 模块的实现，下面通过添加上 `Detail` 模块来说明多实例、多 `Surface`、多 bundle 场景。
 
@@ -333,13 +333,13 @@
 
 3. `Detail` 模块是会渲染在 `Goods` 模块中，通过 `Navigation` 路由进行跳转。
 
-   在 `Details.ets` 中，依然是使用 `BaseRN` 类加载 `Detail` 模块的业务包Bundle，传入的参数与 `HomePage` 模块不同：
+   在 `Details.ets` 中，依然是使用 `BaseRN` 类加载 `Detail` 模块的业务包 Bundle，传入的参数与 `HomePage` 模块不同：
 
    -  `rnInstance`：之前创建的 `RNInstance`，即 `bpInstance`。
 
    -  `moduleName`：模块名 `Details`。
 
-   -  `bundlePath`：`Details` 模块的Bundle文件路径。
+   -  `bundlePath`：`Details` 模块的 Bundle 文件路径。
 
    ```typescript
    // SampleApp/entry/src/main/ets/pages/Details.ets
@@ -463,7 +463,7 @@
 
   4. <span id="RNSurface-4">在 JS 侧需要通过 `AppRegistry` 来接收初始化参数。</span>
 
-     使用 `setWrapperComponentProvider` 来包装根组件，其中回调函数中的参数 `children`：渲染 **RN** 侧组件；`otherProps`：HarmonyOS 侧传递过来的初始化数据内容。
+     使用 `setWrapperComponentProvider` 来包装根组件，其中回调函数中的参数 `children`：渲染 **RN** 侧组件；`otherProps`：OpenHarmony 侧传递过来的初始化数据内容。
 
      ```javascript
      // MainProject\src\bundles\Details\index.js
@@ -471,9 +471,11 @@
      import {AppRegistry, View, Text} from 'react-native';
      import AppDetails from './DetailsMainPage';
      import React from 'react';
+
+     const AppParamsContext = React.createContext(undefined)
      
      // 使用setWrapperComponentProvider来包装根组件。
-     // children: 渲染RN侧组件；otherProps: HarmonyOS侧传递过来的数据内容。
+     // children: 渲染RN侧组件；otherProps: OpenHarmony侧传递过来的数据内容。
      AppRegistry.setWrapperComponentProvider(appParams => {
          return function({children, ...otherProps}) {
              return (
@@ -481,7 +483,7 @@
                      <View style={{'borderRadius': 10, 'backgroundColor': 'blue', height: 100, justifyContent: 'center'}}>
                          <Text style={otherProps.initialProps.styles.apiFontSize}>{otherProps.initialProps.stringParam}</Text>
                      </View>
-                     <View>{children}</View>
+                     <AppParamsContext.Provider value={appParams}>{children}</AppParamsContext.Provider>
                  </View>
              )
          }

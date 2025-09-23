@@ -26,12 +26,13 @@ import { DevToolsController } from './DevToolsController'
 import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
-import { HttpClient } from '../HttpClient/HttpClient'
+import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
 import type { HttpClientProvider } from './HttpClientProvider'
 import resourceManager from '@ohos.resourceManager'
 import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
+import { common } from '@kit.AbilityKit'
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -71,6 +72,7 @@ export type LifecycleEventArgsByEventName = {
   ];
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
+  WINDOW_REACT_DRAG: [isWindowRectDrag: boolean];
 }
 
 export type StageChangeEventArgsByEventName = {
@@ -142,7 +144,7 @@ export interface RNInstance {
   /**
    * Allows subscribing to various events. Check LifecycleEventArgsByEventName type for more information.
    */
-  subscribeToLifecycleEvents: <TEventName extends keyof LifecycleEventArgsByEventName,>(
+  subscribeToLifecycleEvents: <TEventName extends keyof LifecycleEventArgsByEventName, >(
     eventName: TEventName,
     listener: (...args: LifecycleEventArgsByEventName[TEventName]) => void
   ) => () => void;
@@ -150,7 +152,7 @@ export interface RNInstance {
   /**
    * Similar to subscribeToLifecycleEvents but handles different set of events. It may be removed to unify subscribing to events.
    */
-  subscribeToStageChangeEvents: <TEventName extends keyof StageChangeEventArgsByEventName,>(
+  subscribeToStageChangeEvents: <TEventName extends keyof StageChangeEventArgsByEventName, >(
     eventName: TEventName,
     listener: (...args: StageChangeEventArgsByEventName[TEventName]) => void
   ) => () => void;
@@ -268,6 +270,12 @@ export interface RNInstance {
   get httpClient(): HttpClient,
 
   /**
+   * (Almost) all network requests support a custom caPath callback function, which can be used to define custom caPath rules
+   * in network requests for flexible caCallPath support.
+   */
+  get caPathProvider(): CAPathProvider,
+
+  /**
    * @returns base path specifying where to look for bundled assets
    */
   getAssetsDest(): string
@@ -301,15 +309,15 @@ export interface RNInstance {
    */
   cancelTouches(): void
 
-   /**
+  /**
    * @architecture: C-API
    * Retrieves the native ArkUI node's `id` attribute for the React component with given tag.
    */
-   getNativeNodeIdByTag(tag: Tag): string | undefined
+  getNativeNodeIdByTag(tag: Tag): string | undefined
 
-   /**
-    * @returns UIContext
-   */
+  /**
+   * @returns UIContext
+  */
 
   getUIContext(): UIContext
 
@@ -328,7 +336,30 @@ export interface RNInstance {
    * @example registerFont("Pacifico-Regular", "/data/storage/el2/base/files/Pacifico-Regular.ttf")
    */
   registerFont(fontFamily: string, fontResource: Resource | string)
+
+  /**
+   * @returns The RNWindow associated with this RNInstance.
+   */
+  getRNWindow(): Promise<window.Window>;
 }
+
+/**
+ * @actor RNOH_APP
+ *
+ * Format --name=value
+ * Supported options depends on the version of V8 JavaScript engine
+ * Call OH_JSVM_GetVMInfo to check the current version
+ */
+export type JSVMInitOption = string;
+
+/**
+ * @actor RNOH_APP
+ */
+export const JSVM_INIT_OPTIONS_PRESET = {
+  DEFAULT: [],
+  LOW_MEMORY: ["--incremental-marking-hard-trigger=40", "--min-semi-space-size=1", "--max-semi-space-size=4"],
+  HIGH_PERFORMANCE: ["--incremental-marking-hard-trigger=80", "--min-semi-space-size=16", "--max-semi-space-size=16"]
+} as const satisfies Record<string, ReadonlyArray<JSVMInitOption>>;
 
 export type RNInstanceOptions = {
   /**
@@ -382,7 +413,11 @@ export type RNInstanceOptions = {
   /**
    * If not provided, the defaultHttpClient created by `RNAbility::onCreateDefaultHttpClient` will be used.
    */
-  httpClient?: HttpClient
+  httpClient?: HttpClient,
+  /**
+   * If not provided, a default value will be used. Typically, an empty string is returned.
+   */
+  caPathProvider?: CAPathProvider,
   /**
    * Disables advanced React 18 features, such as Automatic Batching.
    * Setting this to `true` will revert to the behavior of React 17,
@@ -398,6 +433,18 @@ export type RNInstanceOptions = {
    * }
    */
   fontResourceByFontFamily?: Record<string, Resource | string>
+  /**
+   * @default: JSVM_INIT_OPTIONS_PRESET.DEFAULT
+   * Specifies custom init options used by JSVM. The options has no effect if using Hermes.
+   */
+  jsvmInitOptions?: ReadonlyArray<JSVMInitOption>;
+
+  /**
+   * Indicates the hsp module name where image assets are placed.
+   * This config should be set when developers want to place image assets in the resfile directory of the hsp resource.
+   * The config hspModuleName corresponds to the name in the module.json of the hsp module.
+   */
+  hspModuleName?: string;
 }
 
 /**
@@ -410,7 +457,7 @@ export interface FrameNodeFactory {
 
 export class RNInstanceImpl implements RNInstance {
   private turboModuleProvider: TurboModuleProvider<UITurboModule | AnyThreadTurboModule>;
-  private surfaceCounter = 0;
+  private static surfaceCounter = 0;
   private lifecycleState: LifecycleState = LifecycleState.BEFORE_CREATE
   private bundleExecutionStatusByBundleURL: Map<string, BundleExecutionStatus> = new Map()
   private rnInstanceErrorEventEmitter: RNInstanceErrorEventEmitter = new EventEmitter();
@@ -421,6 +468,7 @@ export class RNInstanceImpl implements RNInstance {
   public stageEventEmitter = new EventEmitter<StageChangeEventArgsByEventName>();
   public cppEventEmitter = new EventEmitter<Record<string, unknown[]>>()
   public httpClient: HttpClient;
+  public caPathProvider: CAPathProvider;
   public backPressHandler: () => void | undefined;
   private componentNameByDescriptorType = new Map<string, string>();
   private logger: RNOHLogger;
@@ -434,6 +482,8 @@ export class RNInstanceImpl implements RNInstance {
   private unregisterWorkerMessageListener = () => {
   };
   private uiCtx: UIContext;
+  private unregisterDevToolsMessageListeners: (() => void)[] = [];
+  private uiAbilityContext: common.UIAbilityContext = undefined;
 
   /**
    * @deprecated
@@ -468,10 +518,14 @@ export class RNInstanceImpl implements RNInstance {
     private fontPathByFontFamily: Record<string, string>,
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
+    caPathProvider: CAPathProvider,
     backPressHandler?: () => void,
+    private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
+    private hspModuleName?: string,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
+    this.caPathProvider = caPathProvider ?? ((url: string) => '');
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
@@ -520,6 +574,7 @@ export class RNInstanceImpl implements RNInstance {
       this.napiBridge.onDestroyRNInstance(this.id)
     }
     this.turboModuleProvider.onDestroy()
+    this.unregisterDevToolsMessageListeners.forEach(cleanUp => cleanUp());
     stopTracing()
   }
 
@@ -601,6 +656,8 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
+      this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.hspModuleName ?? "",
     )
     stopTracing()
   }
@@ -753,27 +810,48 @@ export class RNInstanceImpl implements RNInstance {
   public getBundleExecutionStatus(bundleURL: string): BundleExecutionStatus | undefined {
     return this.bundleExecutionStatusByBundleURL.get(bundleURL)
   }
-  public async runJSBundle(jsBundleProvider: JSBundleProvider, info?:string | null) {
-    let bundleURL: string
+  public async runJSBundle(jsBundleProvider: JSBundleProvider, info?: string | null) {
+    let bundleURL: string = "";
+    const bundleURLPre = jsBundleProvider.getURL();
+    const bundleURLPreList: string[] = [];
     const stopTracing = this.logger.clone("runJSBundle").startTracing()
     const isMetroServer = jsBundleProvider.getHotReloadConfig() !== null
     try {
-      if(info === undefined) {
+      if (info === undefined) {
         this.devToolsController.eventEmitter.emit("SHOW_DEV_LOADING_VIEW", this.id,
           `Loading from ${jsBundleProvider.getHumanFriendlyURL()}...`)
-      }else if(info) {
+      } else if (info) {
         this.devToolsController.eventEmitter.emit("SHOW_DEV_LOADING_VIEW", this.id,
           `${info.slice(0, 255)}`)
       }
 
-      this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
+      // 设置初始状态为 RUNNING
+      if (bundleURLPre) {
+        this.bundleExecutionStatusByBundleURL.set(bundleURLPre, "RUNNING");
+      }
       this.logMarker("DOWNLOAD_START");
+
       const jsBundle = await jsBundleProvider.getBundle((progress) => {
         this.devToolsController.eventEmitter.emit("SHOW_DEV_LOADING_VIEW", this.id,
           `Loading from ${jsBundleProvider.getHumanFriendlyURL()} (${Math.round(progress * 100)}%)`)
+      }, (currentProvider) => {
+        const currentURL = currentProvider.getURL();
+        if (currentURL) {
+          bundleURL = currentURL; // 记录当前的 URL
+          bundleURLPreList.push(currentURL);
+          this.bundleExecutionStatusByBundleURL.set(currentURL, "RUNNING");
+        }
       })
       this.logMarker("DOWNLOAD_END");
-      bundleURL = jsBundleProvider.getURL()
+      const bundleURLCur = jsBundleProvider.getURL()
+      if (bundleURLCur !== bundleURLPre && bundleURLPreList.length) {
+        for (const url of bundleURLPreList) {
+          this.bundleExecutionStatusByBundleURL.delete(url)
+        }
+        this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
+      } else {
+        bundleURL = bundleURLCur
+      }
       this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
 
       await this.napiBridge.loadScript(this.id, jsBundle, bundleURL)
@@ -806,7 +884,7 @@ export class RNInstanceImpl implements RNInstance {
         }
         suggestions.push("Please revise your application code. It may contain syntax errors or unhandled exceptions at the top level that could be causing runtime failures.")
         this.reportRNOHError(new RNOHError({
-          whatHappened: "Couldn't run a JS bundle",
+          whatHappened: `Couldn't run a JS bundle: ${bundleURL}`,
           howCanItBeFixed: suggestions,
           extraData: err,
         }))
@@ -877,6 +955,10 @@ export class RNInstanceImpl implements RNInstance {
     this.lifecycleEventEmitter.emit("CONFIGURATION_UPDATE", ...args)
   }
 
+  public onWindowReactChange(isWindowRectDrag: boolean) {
+    this.lifecycleEventEmitter.emit("WINDOW_REACT_DRAG", isWindowRectDrag);
+  }
+
   public onWindowSizeChange(windowSize: window.Size) {
     this.lifecycleEventEmitter.emit("WINDOW_SIZE_CHANGE", windowSize);
     this.postMessageToCpp("WINDOW_SIZE_CHANGE", windowSize);
@@ -893,7 +975,7 @@ export class RNInstanceImpl implements RNInstance {
   private getNextSurfaceTag(): Tag {
     // NOTE: this is done to mirror the iOS implementation.
     // For details, see `RCTAllocateRootViewTag` in iOS implementation.
-    return (this.surfaceCounter++ * 10) + 1;
+    return (RNInstanceImpl.surfaceCounter++ * 10) + 1;
   }
 
   public shouldUIBeUpdated(): boolean {
@@ -918,18 +1000,18 @@ export class RNInstanceImpl implements RNInstance {
 
   private subscribeToDevTools() {
     const emitter = this.devToolsController.eventEmitter;
-    emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () =>
-    this.emitDeviceEvent('toggleElementInspector', {}),
-    );
-    emitter.subscribe('DEV_MENU_SHOWN', () =>
-    this.emitDeviceEvent('RCTDevMenuShown', {}),
-    );
-    emitter.subscribe('DID_PRESS_MENU_ITEM', item =>
-    this.emitDeviceEvent('didPressMenuItem', item),
-    );
-    emitter.subscribe('OPEN_URL', (url, onError) => {
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () =>
+      this.emitDeviceEvent('toggleElementInspector', {}),
+    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DEV_MENU_SHOWN', () =>
+      this.emitDeviceEvent('RCTDevMenuShown', {}),
+    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DID_PRESS_MENU_ITEM', item =>
+      this.emitDeviceEvent('didPressMenuItem', item),
+    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('OPEN_URL', (url, onError) => {
       DevServerHelper.openUrl(url, this.getInitialBundleUrl(), onError);
-    })
+    }));
   }
 
   public postMessageToCpp(name: string, payload: any): void {
@@ -970,20 +1052,19 @@ export class RNInstanceImpl implements RNInstance {
     return this.uiCtx;
   }
 
-
   public registerFont(fontFamily: string, fontResource: Resource | string): void {
     const fontPath = (() => {
       if (typeof fontResource === 'string') {
         if (!fontResource.startsWith("/")) {
           throw new RNOHError({
             whatHappened:
-            'Font path must be an absolute path or a $rawfile Resource',
+              'Font path must be an absolute path or a $rawfile Resource',
             howCanItBeFixed: [
               'Provide an absolute path to the font (starting with a "/")',
             ],
           });
         }
-        font.registerFont({familyName: fontFamily, familySrc: `file://${fontResource}`})
+        font.registerFont({ familyName: fontFamily, familySrc: `file://${fontResource}` })
         return fontResource;
       } else {
         font.registerFont({ familyName: fontFamily, familySrc: fontResource });
@@ -992,6 +1073,22 @@ export class RNInstanceImpl implements RNInstance {
     })()
     this.fontPathByFontFamily[fontFamily] = fontPath
     this.napiBridge.registerFont(this.id, fontFamily, fontPath)
+  }
+
+  public setUIAbilityContext(uiAbilityContext: common.UIAbilityContext): void {
+    if (uiAbilityContext != undefined) {
+      this.uiAbilityContext = uiAbilityContext;
+    }
+  }
+
+  public async getRNWindow(): Promise<window.Window> {
+    try {
+      return window.findWindow(this.uiCtx.getWindowName());
+    } catch (exception) {
+      this.logger.warn(`Failed to get the window where RN is located., falling back to main window.
+      This is usually not a problem and the application should continue to work normally.`, exception);
+      return this.uiAbilityContext.windowStage.getMainWindowSync();
+    }
   }
 }
 
