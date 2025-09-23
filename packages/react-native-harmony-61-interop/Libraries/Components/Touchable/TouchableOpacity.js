@@ -12,56 +12,97 @@ const { Animated } = require('@react-native-oh/react-native-harmony/Libraries/An
 const TouchableModern = require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableOpacity');
 
 /**
-* Interop-61 shim: restores public `setOpacityTo(toValue, duration)`.
-* Since the RN77 export is a function (forwardRef) with a ref to Animated.View,
-* we do not have access to a class instance with `_setOpacityTo`. Therefore we add
-* an outer Animated.View with its own Animated.Value and animate it here.
-*
-* Idempotent: single wrapper at the module level.
-*/
-const TouchableWithLegacy = React.forwardRef(function TouchableOpacityLegacy(props, forwardedRef) {
-  const nativeRef = React.useRef(null);          // ref to the inner Animated.View (as in RN77)
-  const shimAnim = React.useRef(new Animated.Value(1)).current;
+ * Interop-61 shim for TouchableOpacity.
+ *
+ * Goal:
+ *   Restore the legacy public instance method
+ *   `setOpacityTo(toValue, duration)` that existed in RN 0.61.
+ *
+ * Background:
+ *   In RN 0.61, both press feedback and programmatic calls shared
+ *   a single Animated.Value. In Harmony 0.77 the exported component
+ *   is a forwardRef to an Animated.View; there is no access to the
+ *   class instance or its internal `_setOpacityTo`.
+ *
+ * Implementation:
+ *   - Wrap the modern TouchableOpacity in an outer Animated.View with
+ *     our own Animated.Value, controlled by legacy `setOpacityTo`.
+ *   - Intercept `onPressIn` / `onPressOut` so that during press the
+ *     outer layer is forced to opacity=1 (neutral). This avoids the
+ *     compounded opacity problem (outer × inner) and preserves RN 0.61
+ *     semantics: programmatic value in idle, absolute activeOpacity
+ *     while pressed, programmatic value restored on release.
+ *   - Expose `setOpacityTo` and common native ref methods via
+ *     useImperativeHandle.
+ *
+ * Idempotent: wrapper is applied once per module.
+ */
+const TouchableWithLegacy = React.forwardRef(function TouchableOpacityInterop61(props, forwardedRef) {
+  const {
+    onPressIn: userOnPressIn,
+    onPressOut: userOnPressOut,
+    activeOpacity, // keep Harmony values; we only mask the outer during press
+    ...rest
+  } = props;
 
-  // Public method compatible with RN 0.61
+  // Programmatic opacity set by legacy setOpacityTo (idle).
+  const programOpacity = React.useRef(1);
+  const outerAnim = React.useRef(new Animated.Value(1)).current;
+  const pressed = React.useRef(false);
+
+  const innerRef = React.useRef(null);
+
+  // Public API 0.61
   const setOpacityTo = React.useCallback((toValue, duration) => {
-    try {
-      Animated.timing(shimAnim, {
-        toValue,
-        duration: duration == null ? 150 : duration,
-        // This shim is ours, so we can safely use the native driver
-        useNativeDriver: true,
-      }).start();
-    } catch (e) {
-      if (__DEV__) {
-        // eslint-disable-next-line no-console
-        console.warn('[RNOH interop-61] setOpacityTo failed in shim', e);
-      }
-    }
-  }, [shimAnim]);
+    programOpacity.current = typeof toValue === 'number' ? toValue : 1;
+    // If pressed, outer = 1 (mask the outer); remember programOpacity and restore after release.
+    const target = pressed.current ? 1 : programOpacity.current;
+    Animated.timing(outerAnim, {
+      toValue: target,
+      duration: duration == null ? 150 : duration,
+      useNativeDriver: true,
+    }).start();
+  }, [outerAnim]);
 
-  // Expose a ref that:
-  // - preserves legacy compatibility (has setOpacityTo)
-  // - proxies common methods of the native ref (when used)
+  // External ref: expose setOpacityTo and proxies for common native ref methods
   React.useImperativeHandle(forwardedRef, () => {
-    const target = nativeRef.current;
+    const target = innerRef.current;
     return {
       setOpacityTo,
-      // soft proxy: if the native handle exists, provide pass-through
       setNativeProps: target && target.setNativeProps ? target.setNativeProps.bind(target) : undefined,
       measure:        target && target.measure        ? target.measure.bind(target)        : undefined,
       measureInWindow:target && target.measureInWindow? target.measureInWindow.bind(target): undefined,
-      // access to the original ref when really needed
       __nativeRef: target,
     };
   });
 
-  // Note: RN77 sets opacity inside its own Animated.View.
-  // The outer layer with opacity "multiplies" the effect — which works for us.
+  const handlePressIn = React.useCallback((e) => {
+    pressed.current = true;
+    // During press we want the visible opacity to equal the inner activeOpacity (as in RN61).
+    // Therefore we temporarily set the outer to 1 (neutral).
+    Animated.timing(outerAnim, { toValue: 1, duration: 0, useNativeDriver: true }).start();
+    if (typeof userOnPressIn === 'function') userOnPressIn(e);
+  }, [outerAnim, userOnPressIn]);
+
+  const handlePressOut = React.useCallback((e) => {
+    pressed.current = false;
+    // After release we restore the programmatic value set by legacy setOpacityTo.
+    Animated.timing(outerAnim, { toValue: programOpacity.current, duration: 0, useNativeDriver: true }).start();
+    if (typeof userOnPressOut === 'function') userOnPressOut(e);
+  }, [outerAnim, userOnPressOut]);
+
+  // Outer layer (ours) – neutral during press, programmatic when idle.
   return React.createElement(
     Animated.View,
-    { style: [{ opacity: shimAnim }] },
-    React.createElement(TouchableModern, Object.assign({}, props, { ref: nativeRef }))
+    { style: [{ opacity: outerAnim }] },
+    React.createElement(TouchableModern, {
+      ...rest,
+      // preserve all Harmony behaviors; only intercept press in/out
+      onPressIn: handlePressIn,
+      onPressOut: handlePressOut,
+      ref: innerRef,
+      activeOpacity, // unchanged — inner press still works as in Harmony
+    })
   );
 });
 
