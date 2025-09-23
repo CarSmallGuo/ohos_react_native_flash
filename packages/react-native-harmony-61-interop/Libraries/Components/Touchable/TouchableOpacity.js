@@ -23,64 +23,27 @@
  * NOTE: This is a minimal diff. Pressability/a11y/TV logic remains upstream-identical.
  */
 
-/**
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- *
- * @flow strict-local
- * @format
- */
+'use strict';
 
-import type {ViewStyleProp} from '../../StyleSheet/StyleSheet';
-import typeof TouchableWithoutFeedback from './TouchableWithoutFeedback';
-
-import Animated from '../../Animated/Animated';
-import Easing from '../../Animated/Easing';
-import Pressability, {
-  type PressabilityConfig,
-} from '../../Pressability/Pressability';
-import {PressabilityDebugView} from '../../Pressability/PressabilityDebug';
-import flattenStyle from '../../StyleSheet/flattenStyle';
-import Platform from '../../Utilities/Platform';
-import * as React from 'react';
-
-type TVProps = $ReadOnly<{|
-  hasTVPreferredFocus?: ?boolean,
-  nextFocusDown?: ?number,
-  nextFocusForward?: ?number,
-  nextFocusLeft?: ?number,
-  nextFocusRight?: ?number,
-  nextFocusUp?: ?number,
-|}>;
-
-type Props = $ReadOnly<{|
-  ...React.ElementConfig<TouchableWithoutFeedback>,
-  ...TVProps,
-
-  activeOpacity?: ?number,
-  style?: ?ViewStyleProp,
-
-  hostRef?: ?React.RefSetter<React.ElementRef<typeof Animated.View>>,
-|}>;
-
-type State = $ReadOnly<{|
-  anim: Animated.Value,
-  pressability: Pressability,
-|}>;
+const React = require('react');
+const Animated = require('@react-native-oh/react-native-harmony/Libraries/Animated/Animated').default;
+const Easing = require('@react-native-oh/react-native-harmony/Libraries/Animated/Easing').default;
+const Pressability = require('@react-native-oh/react-native-harmony/Libraries/Pressability/Pressability').default;
+const PressabilityDebugView = require('@react-native-oh/react-native-harmony/Libraries/Pressability/PressabilityDebug').PressabilityDebugView;
+const flattenStyle = require('@react-native-oh/react-native-harmony/Libraries/StyleSheet/flattenStyle').default;
+const Platform = require('@react-native-oh/react-native-harmony/Libraries/Utilities/Platform');
 
 /**
  * A wrapper for making views respond properly to touches.
  * On press down, the opacity of the wrapped view is decreased, dimming it.
  */
-class TouchableOpacity extends React.Component<Props, State> {
-  state: State = {
+class TouchableOpacity extends React.Component {
+  state = {
     anim: new Animated.Value(this._getChildStyleOpacityWithDefault()),
     pressability: new Pressability(this._createPressabilityConfig()),
   };
 
-  _createPressabilityConfig(): PressabilityConfig {
+  _createPressabilityConfig() {
     return {
       cancelable: !this.props.rejectResponderTermination,
       disabled:
@@ -134,7 +97,7 @@ class TouchableOpacity extends React.Component<Props, State> {
    * Animate the touchable to a new opacity.
    * (private upstream helper)
    */
-  _setOpacityTo(toValue: number, duration: number): void {
+  _setOpacityTo(toValue, duration) {
     Animated.timing(this.state.anim, {
       toValue,
       duration,
@@ -147,26 +110,26 @@ class TouchableOpacity extends React.Component<Props, State> {
    * Interop-61: public legacy API expected by RN 0.61-era code.
    * Delegates to the upstream `_setOpacityTo`.
    */
-  setOpacityTo(toValue: number, duration: number): void {
+  setOpacityTo(toValue, duration) {
     this._setOpacityTo(toValue, duration);
   }
 
-  _opacityActive(duration: number): void {
+  _opacityActive(duration) {
     this._setOpacityTo(this.props.activeOpacity ?? 0.2, duration);
   }
 
-  _opacityInactive(duration: number): void {
+  _opacityInactive(duration) {
     this._setOpacityTo(this._getChildStyleOpacityWithDefault(), duration);
   }
 
-  _getChildStyleOpacityWithDefault(): number {
+  _getChildStyleOpacityWithDefault() {
     // $FlowFixMe[underconstrained-implicit-instantiation]
     // $FlowFixMe[prop-missing]
     const opacity = flattenStyle(this.props.style)?.opacity;
     return typeof opacity === 'number' ? opacity : 1;
   }
 
-  render(): React.Node {
+  render() {
     // BACKWARD-COMPATIBILITY: Focus and blur events were never supported before
     // adopting `Pressability`, so preserve that behavior.
     const {onBlur, onFocus, ...eventHandlersWithoutBlurAndFocus} =
@@ -207,56 +170,55 @@ class TouchableOpacity extends React.Component<Props, State> {
     const accessibilityLabel =
       this.props['aria-label'] ?? this.props.accessibilityLabel;
     return (
-      <Animated.View
-        accessible={this.props.accessible !== false}
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={this.props.accessibilityHint}
-        accessibilityLanguage={this.props.accessibilityLanguage}
-        accessibilityRole={this.props.accessibilityRole}
-        accessibilityState={_accessibilityState}
-        accessibilityActions={this.props.accessibilityActions}
-        onAccessibilityAction={this.props.onAccessibilityAction}
-        accessibilityValue={accessibilityValue}
-        importantForAccessibility={
-          this.props['aria-hidden'] === true
-            ? 'no-hide-descendants'
-            : this.props.importantForAccessibility
-        }
-        accessibilityViewIsModal={
-          this.props['aria-modal'] ?? this.props.accessibilityViewIsModal
-        }
-        accessibilityLiveRegion={accessibilityLiveRegion}
-        accessibilityElementsHidden={
-          this.props['aria-hidden'] ?? this.props.accessibilityElementsHidden
-        }
-        style={[this.props.style, {opacity: this.state.anim}]}
-        nativeID={this.props.id ?? this.props.nativeID}
-        testID={this.props.testID}
-        onLayout={this.props.onLayout}
-        nextFocusDown={this.props.nextFocusDown}
-        nextFocusForward={this.props.nextFocusForward}
-        nextFocusLeft={this.props.nextFocusLeft}
-        nextFocusRight={this.props.nextFocusRight}
-        nextFocusUp={this.props.nextFocusUp}
-        hasTVPreferredFocus={this.props.hasTVPreferredFocus}
-        hitSlop={this.props.hitSlop}
-        focusable={
-          this.props.focusable !== false &&
-          this.props.onPress !== undefined &&
-          !this.props.disabled
-        }
-        // $FlowFixMe[prop-missing]
-        ref={this.props.hostRef}
-        {...eventHandlersWithoutBlurAndFocus}>
-        {this.props.children}
-        {__DEV__ ? (
-          <PressabilityDebugView color="cyan" hitSlop={this.props.hitSlop} />
-        ) : null}
-      </Animated.View>
+      React.createElement(
+        Animated.View,
+        {
+          accessible: this.props.accessible !== false,
+          accessibilityLabel: accessibilityLabel,
+          accessibilityHint: this.props.accessibilityHint,
+          accessibilityLanguage: this.props.accessibilityLanguage,
+          accessibilityRole: this.props.accessibilityRole,
+          accessibilityState: _accessibilityState,
+          accessibilityActions: this.props.accessibilityActions,
+          onAccessibilityAction: this.props.onAccessibilityAction,
+          accessibilityValue: accessibilityValue,
+          importantForAccessibility:
+            this.props['aria-hidden'] === true
+              ? 'no-hide-descendants'
+              : this.props.importantForAccessibility,
+          accessibilityViewIsModal:
+            this.props['aria-modal'] ?? this.props.accessibilityViewIsModal,
+          accessibilityLiveRegion: accessibilityLiveRegion,
+          accessibilityElementsHidden:
+            this.props['aria-hidden'] ?? this.props.accessibilityElementsHidden,
+          style: [this.props.style, {opacity: this.state.anim}],
+          nativeID: this.props.id ?? this.props.nativeID,
+          testID: this.props.testID,
+          onLayout: this.props.onLayout,
+          nextFocusDown: this.props.nextFocusDown,
+          nextFocusForward: this.props.nextFocusForward,
+          nextFocusLeft: this.props.nextFocusLeft,
+          nextFocusRight: this.props.nextFocusRight,
+          nextFocusUp: this.props.nextFocusUp,
+          hasTVPreferredFocus: this.props.hasTVPreferredFocus,
+          hitSlop: this.props.hitSlop,
+          focusable:
+            this.props.focusable !== false &&
+            this.props.onPress !== undefined &&
+            !this.props.disabled,
+          // $FlowFixMe[prop-missing]
+          ref: this.props.hostRef,
+          ...eventHandlersWithoutBlurAndFocus,
+        },
+        this.props.children,
+        __DEV__
+          ? React.createElement(PressabilityDebugView, {color: 'cyan', hitSlop: this.props.hitSlop})
+          : null,
+      )
     );
   }
 
-  componentDidUpdate(prevProps: Props, prevState: State) {
+  componentDidUpdate(prevProps, prevState) {
     this.state.pressability.configure(this._createPressabilityConfig());
     if (
       this.props.disabled !== prevProps.disabled ||
@@ -271,11 +233,11 @@ class TouchableOpacity extends React.Component<Props, State> {
     }
   }
 
-  componentDidMount(): void {
+  componentDidMount() {
     this.state.pressability.configure(this._createPressabilityConfig());
   }
 
-  componentWillUnmount(): void {
+  componentWillUnmount() {
     this.state.pressability.reset();
     this.state.anim.resetAnimation();
   }
@@ -287,21 +249,18 @@ class TouchableOpacity extends React.Component<Props, State> {
 // - legacy `setOpacityTo` (delegating to the class instance)
 // - native view proxies (for compatibility with code expecting a host ref)
 
-const Touchable: component(
-  ref: React.RefSetter<mixed>,
-  ...props: Props
-) = React.forwardRef((props, forwardedRef) => {
-  const hostRef = React.useRef<?React.ElementRef<typeof Animated.View>>(null);
-  const classRef = React.useRef<?TouchableOpacity>(null);
+const Touchable = React.forwardRef((props, forwardedRef) => {
+  const hostRef = React.useRef(null);
+  const classRef = React.useRef(null);
 
   // Keep upstream behavior: pass the native ref down as `hostRef`
   // (used by Animated.View). Additionally, hold `classRef` to call setOpacityTo.
   React.useImperativeHandle(forwardedRef, () => {
-    const host: any = hostRef.current;
+    const host = hostRef.current;
     const klass = classRef.current;
     return {
       // RN 0.61 legacy API:
-      setOpacityTo: (toValue: number, duration: number) => {
+      setOpacityTo: (toValue, duration) => {
         if (klass != null) {
           // call the minimal public shim (delegates to _setOpacityTo)
           klass.setOpacityTo(toValue, duration);
@@ -323,12 +282,10 @@ const Touchable: component(
     };
   });
 
-  return (
-    // $FlowFixMe[prop-missing]
-    <TouchableOpacity {...props} hostRef={hostRef} ref={classRef} />
-  );
+  return React.createElement(TouchableOpacity, Object.assign({}, props, {hostRef: hostRef, ref: classRef}));
 });
 
 Touchable.displayName = 'TouchableOpacity';
 
 module.exports = Touchable;
+module.exports.default = module.exports;
