@@ -12,7 +12,7 @@
 namespace rnoh {
 using namespace facebook;
 
-RNCAsyncStorage::RNCAsyncStorage(const ArkTSTurboModule::Context ctx, const std::string name)
+RNCAsyncStorage::RNCAsyncStorage(const ArkTSTurboModule::Context &ctx, const std::string &name)
     : ArkTSTurboModule(ctx, name) {
     methodMap_ = {
         ARK_METHOD_METADATA(multiGet, 2),   ARK_METHOD_METADATA(multiSet, 2),   ARK_METHOD_METADATA(multiRemove, 2),
