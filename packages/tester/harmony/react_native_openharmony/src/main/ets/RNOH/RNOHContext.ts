@@ -194,7 +194,7 @@ export class InternalRNOHCoreContext extends RNOHCoreContext {
     return this._rnohCoreContextDeps.uiFpsMonitor;
   }
   getCurrentDisplay(): display.Display {
-    return this._rnohCoreContextDeps.currentDisplayProvider();
+    return this._rnohCoreContextDeps.rnDisplayProvider();
   }
 
   onDestroy() {}
