@@ -1,4 +1,29 @@
 /**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+/**
+ * Modifications for Interop-61
+ * Purpose: restore the legacy public instance method
+ *   `setOpacityTo(toValue, duration)` known from RN 0.61.
+ *
+ * Rationale:
+ * - Harmony 0.77 exports a forwardRef to an Animated.View; the class instance
+ *   (with `_setOpacityTo`) is not exposed via ref.
+ * - Interop-61 needs the RN 0.61 public API surface. We keep upstream
+ *   behavior intact and only:
+ *   (1) add a public `setOpacityTo` that delegates to `_setOpacityTo`;
+ *   (2) change the forwardRef export so the returned ref exposes:
+ *       - `setOpacityTo(toValue, duration)`
+ *       - selected native view proxies: `setNativeProps`, `measure`, `measureInWindow`.
+ *
+ * NOTE: This is a minimal diff. Pressability/a11y/TV logic remains upstream-identical.
+ */
+
+/**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
  * This source code is licensed under the MIT license found in the
@@ -48,86 +73,6 @@ type State = $ReadOnly<{|
 /**
  * A wrapper for making views respond properly to touches.
  * On press down, the opacity of the wrapped view is decreased, dimming it.
- *
- * Opacity is controlled by wrapping the children in an Animated.View, which is
- * added to the view hierarchy.  Be aware that this can affect layout.
- *
- * Example:
- *
- * ```
- * renderButton: function() {
- *   return (
- *     <TouchableOpacity onPress={this._onPressButton}>
- *       <Image
- *         style={styles.button}
- *         source={require('./myButton.png')}
- *       />
- *     </TouchableOpacity>
- *   );
- * },
- * ```
- * ### Example
- *
- * ```ReactNativeWebPlayer
- * import React, { Component } from 'react'
- * import {
- *   AppRegistry,
- *   StyleSheet,
- *   TouchableOpacity,
- *   Text,
- *   View,
- * } from 'react-native'
- *
- * class App extends Component {
- *   state = { count: 0 }
- *
- *   onPress = () => {
- *     this.setState(state => ({
- *       count: state.count + 1
- *     }));
- *   };
- *
- *  render() {
- *    return (
- *      <View style={styles.container}>
- *        <TouchableOpacity
- *          style={styles.button}
- *          onPress={this.onPress}>
- *          <Text> Touch Here </Text>
- *        </TouchableOpacity>
- *        <View style={[styles.countContainer]}>
- *          <Text style={[styles.countText]}>
- *             { this.state.count !== 0 ? this.state.count: null}
- *           </Text>
- *         </View>
- *       </View>
- *     )
- *   }
- * }
- *
- * const styles = StyleSheet.create({
- *   container: {
- *     flex: 1,
- *     justifyContent: 'center',
- *     paddingHorizontal: 10
- *   },
- *   button: {
- *     alignItems: 'center',
- *     backgroundColor: '#DDDDDD',
- *     padding: 10
- *   },
- *   countContainer: {
- *     alignItems: 'center',
- *     padding: 10
- *   },
- *   countText: {
- *     color: '#FF00FF'
- *   }
- * })
- *
- * AppRegistry.registerComponent('App', () => App)
- * ```
- *
  */
 class TouchableOpacity extends React.Component<Props, State> {
   state: State = {
@@ -187,6 +132,7 @@ class TouchableOpacity extends React.Component<Props, State> {
 
   /**
    * Animate the touchable to a new opacity.
+   * (private upstream helper)
    */
   _setOpacityTo(toValue: number, duration: number): void {
     Animated.timing(this.state.anim, {
@@ -195,6 +141,14 @@ class TouchableOpacity extends React.Component<Props, State> {
       easing: Easing.inOut(Easing.quad),
       useNativeDriver: true,
     }).start();
+  }
+
+  /**
+   * Interop-61: public legacy API expected by RN 0.61-era code.
+   * Delegates to the upstream `_setOpacityTo`.
+   */
+  setOpacityTo(toValue: number, duration: number): void {
+    this._setOpacityTo(toValue, duration);
   }
 
   _opacityActive(duration: number): void {
@@ -327,12 +281,53 @@ class TouchableOpacity extends React.Component<Props, State> {
   }
 }
 
+// --- Interop-61 wrapper export ---
+// Upstream exported a forwardRef pointing to the inner Animated.View.
+// We still render the same tree, but expose a ref object that provides:
+// - legacy `setOpacityTo` (delegating to the class instance)
+// - native view proxies (for compatibility with code expecting a host ref)
+
 const Touchable: component(
-  ref: React.RefSetter<React.ElementRef<typeof Animated.View>>,
+  ref: React.RefSetter<mixed>,
   ...props: Props
-) = React.forwardRef((props, ref) => (
-  <TouchableOpacity {...props} hostRef={ref} />
-));
+) = React.forwardRef((props, forwardedRef) => {
+  const hostRef = React.useRef<?React.ElementRef<typeof Animated.View>>(null);
+  const classRef = React.useRef<?TouchableOpacity>(null);
+
+  // Keep upstream behavior: pass the native ref down as `hostRef`
+  // (used by Animated.View). Additionally, hold `classRef` to call setOpacityTo.
+  React.useImperativeHandle(forwardedRef, () => {
+    const host: any = hostRef.current;
+    const klass = classRef.current;
+    return {
+      // RN 0.61 legacy API:
+      setOpacityTo: (toValue: number, duration: number) => {
+        if (klass != null) {
+          // call the minimal public shim (delegates to _setOpacityTo)
+          klass.setOpacityTo(toValue, duration);
+        }
+      },
+      // Selected native view proxies (keep common expectations):
+      setNativeProps: host && typeof host.setNativeProps === 'function'
+        ? host.setNativeProps.bind(host)
+        : undefined,
+      measure: host && typeof host.measure === 'function'
+        ? host.measure.bind(host)
+        : undefined,
+      measureInWindow: host && typeof host.measureInWindow === 'function'
+        ? host.measureInWindow.bind(host)
+        : undefined,
+      // For debugging/escape-hatch:
+      __nativeRef: host,
+      __instanceRef: klass,
+    };
+  });
+
+  return (
+    // $FlowFixMe[prop-missing]
+    <TouchableOpacity {...props} hostRef={hostRef} ref={classRef} />
+  );
+});
 
 Touchable.displayName = 'TouchableOpacity';
 
