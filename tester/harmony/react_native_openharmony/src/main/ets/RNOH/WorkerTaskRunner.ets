@@ -1,3 +1,11 @@
+/**
+ * MIT License
+ * 
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * 
+ * This code is licensed under the MIT License.
+ * Please see the LICENSE-MIT file for more information.
+ */
 import lang from '@arkts.lang';
 import { SupportedTaskParams, Task, TaskRunnable, TaskRunner } from './TaskRunner'
 import { AnyThreadRNInstance } from './RNOHContext';

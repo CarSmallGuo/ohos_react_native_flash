@@ -14,16 +14,15 @@
 
 namespace rnoh {
 
-ColumnNode::ColumnNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(
-          ArkUI_NodeType::ARKUI_NODE_COLUMN)),
+ColumnNode::ColumnNode(const ArkUINode::Context::Shared& context)
+    : ArkUINode(context, ArkUI_NodeType::ARKUI_NODE_COLUMN),
       m_columnNodeDelegate(nullptr) {
   registerNodeEvent(NODE_ON_CLICK);
 }
 
 void ColumnNode::insertChild(ArkUINode& child, std::size_t index) {
-  maybeThrow(NativeNodeApi::getInstance()->insertChildAt(
-      m_nodeHandle, child.getArkUINodeHandle(), static_cast<int32_t>(index)));
+  m_nodeApi->insertChildAt(
+      m_nodeHandle, child.getArkUINodeHandle(), static_cast<int32_t>(index));
 }
 
 void ColumnNode::removeChild(ArkUINode& child) {
@@ -45,7 +44,8 @@ void ColumnNode::onNodeEvent(
     EventArgs& eventArgs) {
   ArkUINode::onNodeEvent(eventType, eventArgs);
   if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
-      eventArgs[3].i32 != 2) {
+      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
+      eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
     onClick();
   }
 }

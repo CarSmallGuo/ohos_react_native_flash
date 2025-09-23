@@ -22,6 +22,7 @@
 #include <react/renderer/components/view/ViewProps.h>
 #include <vector>
 #include <map>
+#include "RNOH/ApiVersionCheck.h"
 #include "RNOH/ComponentInstance.h"
 
 namespace rnoh {
@@ -108,6 +109,10 @@ class CppComponentInstance : public ComponentInstance,
   const std::string& getAccessibilityLabel() const override {
     return m_accessibilityLabel;
   }
+  
+  bool getAccessibilityGroup() const override {
+    return m_accessibilityGroup;
+  }
 
   /**
    * TODO: change to private — those methods are intended to be called
@@ -174,6 +179,10 @@ class CppComponentInstance : public ComponentInstance,
   }
 
   bool canHandleTouch() const override {
+    auto parent = m_parent.lock();
+    if (parent && !parent->canChildrenHandleTouch()) {
+      return false;
+    }
     if (m_props != nullptr) {
       auto props =
           std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
@@ -184,6 +193,10 @@ class CppComponentInstance : public ComponentInstance,
   };
 
   bool canChildrenHandleTouch() const override {
+    auto parent = m_parent.lock();
+    if (parent && !parent->canChildrenHandleTouch()) {
+      return false;
+    }
     if (m_props != nullptr) {
       auto props =
           std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
@@ -191,6 +204,29 @@ class CppComponentInstance : public ComponentInstance,
           props->pointerEvents == facebook::react::PointerEventsMode::BoxNone;
     }
     return true;
+  };
+
+  bool canSubtreeHandleTouch(facebook::react::Point const& point) override {
+    auto children = getTouchTargetChildren();
+    for (auto const& child : children) {
+      if (child == nullptr) {
+        continue;
+      }
+
+      auto childPoint = computeChildPoint(point, child);
+      if (child->canHandleTouch() && child->containsPoint(childPoint) &&
+          child->getTouchEventEmitter()) {
+        return true;
+      }
+
+      if (child->canChildrenHandleTouch() &&
+          child->containsPointInBoundingBox(childPoint)) {
+        if (child->canSubtreeHandleTouch(childPoint)) {
+          return true;
+        }
+      }
+    }
+    return false;
   };
 
   facebook::react::Tag getTouchTargetTag() const override {
@@ -370,7 +406,7 @@ class CppComponentInstance : public ComponentInstance,
             props->transform, m_layoutMetrics.pointScaleFactor);
           markBoundingBoxAsDirty();
         }
-      } else if (props->transform != old->transform ||
+      } else if (props->transform != m_transform ||
          abs(m_oldPointScaleFactor - m_layoutMetrics.pointScaleFactor) >
              0.001f) {
         m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
@@ -379,21 +415,6 @@ class CppComponentInstance : public ComponentInstance,
           props->transform, m_layoutMetrics.pointScaleFactor);
         markBoundingBoxAsDirty();
       }
-    }
-
-    if (!old) {
-      // 0 -- Default hit test mode
-      if (props->pointerEvents != facebook::react::PointerEventsMode::Auto) {
-        this->getLocalRootArkUINode().setHitTestMode(props->pointerEvents);
-        this->getLocalRootArkUINode().setEnabled(
-          props->pointerEvents != facebook::react::PointerEventsMode::None);
-      }
-    } else if (props->pointerEvents != old->pointerEvents) {
-      this->getLocalRootArkUINode().setHitTestMode(props->pointerEvents);
-      this->getLocalRootArkUINode().setEnabled(
-          props->pointerEvents != facebook::react::PointerEventsMode::None);
-    } else {
-      // Do nothing here.
     }
 
     if (!old) {
@@ -422,11 +443,11 @@ class CppComponentInstance : public ComponentInstance,
 
     if (!old) {
       if (static_cast<int32_t>(props->importantForAccessibility) != 0) {
-        this->getLocalRootArkUINode().setAccessibilityLevel(
+        this->getLocalRootArkUINode().setAccessibilityMode(
         props->importantForAccessibility);
       }
     } else if (props->importantForAccessibility != old->importantForAccessibility) {
-      this->getLocalRootArkUINode().setAccessibilityLevel(
+      this->getLocalRootArkUINode().setAccessibilityMode(
         props->importantForAccessibility);
     } else {
        // Do nothing here.
@@ -446,16 +467,12 @@ class CppComponentInstance : public ComponentInstance,
 
     if (!old) {
       if (static_cast<int32_t>(props->accessible) != 0) {
-          ArkUI_AccessibilityMode mode = props->accessible
-              ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
-              : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
-          this->getLocalRootArkUINode().setAccessibilityMode(mode); 
+        this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+        m_accessibilityGroup = props->accessible;
       }
     } else if (props->accessible != old->accessible) {
-        ArkUI_AccessibilityMode mode = props->accessible
-            ? ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED
-            : ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_DISABLED;
-        this->getLocalRootArkUINode().setAccessibilityMode(mode);
+      this->getLocalRootArkUINode().setAccessibilityGroup(props->accessible);
+      m_accessibilityGroup = props->accessible;
     } else {
       // Do nothing here.
     }
@@ -523,25 +540,29 @@ class CppComponentInstance : public ComponentInstance,
           targetId = m_props->accessibilityLabelledBy.value[0];
         }
         if (!targetId.empty()) {
-          auto componentInstance =
-              m_deps->componentInstanceRegistry->findById(targetId);
-          if (componentInstance != nullptr) {
-            std::string newAccessibilityLabel = "";
-            if (m_props->accessibilityLabel != "") {
-              newAccessibilityLabel += m_props->accessibilityLabel;
+          auto componentInstanceRegistry =
+            m_deps->componentInstanceRegistry.lock();
+          if (componentInstanceRegistry != nullptr) {
+            auto componentInstance =
+                componentInstanceRegistry->findById(targetId);
+            if (componentInstance != nullptr) {
+              std::string newAccessibilityLabel = "";
+              if (m_props->accessibilityLabel != "") {
+                newAccessibilityLabel += m_props->accessibilityLabel;
+              }
+              auto targetAccessibilityLabel =
+                  componentInstance->getAccessibilityLabel();
+              if (!targetAccessibilityLabel.empty()) {
+                newAccessibilityLabel += " " + targetAccessibilityLabel;
+              }
+              if (!newAccessibilityLabel.empty()) {
+                this->getLocalRootArkUINode().setAccessibilityText(
+                    newAccessibilityLabel);
+              }
+            } else {
+              DLOG(WARNING) << "Couldn't find ComponentInstance with Id: "
+                            << targetId;
             }
-            auto targetAccessibilityLabel =
-                componentInstance->getAccessibilityLabel();
-            if (!targetAccessibilityLabel.empty()) {
-              newAccessibilityLabel += " " + targetAccessibilityLabel;
-            }
-            if (!newAccessibilityLabel.empty()) {
-              this->getLocalRootArkUINode().setAccessibilityText(
-                  newAccessibilityLabel);
-            }
-          } else {
-            DLOG(WARNING) << "Couldn't find ComponentInstance with Id: "
-                          << targetId;
           }
         }
       }
@@ -612,6 +633,22 @@ class CppComponentInstance : public ComponentInstance,
     m_eventEmitter->onAccessibilityAction(actionName);
   }
 
+  void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event) override {
+    auto mode = HitTestMode::HTM_NONE;
+    if (this->canHandleTouch()) {
+      mode = HitTestMode::HTM_DEFAULT;
+    } else if (this->canChildrenHandleTouch()) {
+      auto x = OH_ArkUI_PointerEvent_GetX(event);
+      auto y = OH_ArkUI_PointerEvent_GetY(event);
+      if (this->canSubtreeHandleTouch({x, y})) {
+        mode = HitTestMode::HTM_DEFAULT;
+      }
+    } else if (IsAtLeastApi20()) {
+      mode = HitTestMode::HTM_BLOCK_DESCENDANTS;
+    }
+    OH_ArkUI_PointerEvent_SetInterceptHitTestMode(event, mode);
+  }
+
   std::string getIdFromProps(
       facebook::react::SharedViewProps const& props) const {
     if (props->testId != "") {
@@ -664,6 +701,7 @@ class CppComponentInstance : public ComponentInstance,
  private:
   std::vector<std::string> m_accessibilityLabelledBy{};
   std::string m_accessibilityLabel;
+  bool m_accessibilityGroup;
 };
 
 inline facebook::react::Rect transformRectAroundPoint(

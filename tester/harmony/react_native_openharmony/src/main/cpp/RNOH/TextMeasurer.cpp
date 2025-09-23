@@ -36,25 +36,12 @@ TextMeasurement TextMeasurer::measure(
   auto isNDKTextMeasuringEnabled =
       this->m_featureFlagRegistry->getFeatureFlagStatus(
           "ENABLE_NDK_TEXT_MEASURING");
+  // first deal textCase
+  dealTextCase(attributedString, paragraphAttributes);
   if (canUseOHOSTextMeasurer || isNDKTextMeasuringEnabled) {
-    // first deal textCase
-    float fontMultiplier = 1.0;
-    if (paragraphAttributes.allowFontScaling) {
-      fontMultiplier = m_fontScale;
-      if (!isnan(paragraphAttributes.maxFontSizeMultiplier)) {
-        fontMultiplier = std::min(m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
-      }
-    }
-    for (auto& fragment : attributedString.getFragments()) {
-      if (fragment.textAttributes.textTransform.has_value()) {
-        textCaseTransform(
-            fragment.string, fragment.textAttributes.textTransform.value());
-      }
-      fragment.textAttributes.fontSize *= fontMultiplier;
-    }
     // calc typograph
     facebook::react::TextMeasureCacheKey cacheKey{attributedString, paragraphAttributes, layoutConstraints};
-    std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey);
+    std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey, m_scale);
     if (measureInfo.has_value()) {
       if (!attributedString.getFragments().empty()) {
         std::string key = std::to_string(m_rnInstanceId) + "_" + 
@@ -62,11 +49,11 @@ TextMeasurement TextMeasurer::measure(
           std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
         TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, measureInfo.value(), cacheKey);
       }
-      const auto& typography = measureInfo.value()->typography;
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      auto attachments = typography.getAttachments();
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
+        const auto& typography = measureInfo.value()->typography;
+        auto height = typography.getHeight();
+        auto longestLineWidth = typography.getLongestLineWidth();
+        auto attachments = typography.getAttachments();
+        return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     }
     if (paragraphAttributes.adjustsFontSizeToFit) {
       int maxFontSize = 0;
@@ -92,13 +79,6 @@ TextMeasurement TextMeasurer::measure(
       auto typography = typographyBuilder.build();
       auto height = typography.getHeight();
       auto longestLineWidth = typography.getLongestLineWidth();
-      if (longestLineWidth < layoutConstraints.maximumSize.width) {
-          layoutConstraints.maximumSize.width = longestLineWidth;
-          typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-          typography = typographyBuilder.build();
-          height = typography.getHeight();
-          longestLineWidth = typography.getLongestLineWidth();
-      }
       auto attachments = typography.getAttachments();
       if (!attributedString.getFragments().empty()) {
         std::string key = std::to_string(m_rnInstanceId) + "_" + 
@@ -109,121 +89,34 @@ TextMeasurement TextMeasurer::measure(
       }
       return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
     }
-  } else {
-    TextMeasurement result = {{0, 0}, {}};
-    m_taskExecutor->runSyncTask(
-        TaskThread::MAIN,
-        [&result,
-         measureTextRef = m_measureTextFnRef,
-         env = m_env,
-         &attributedString,
-         &paragraphAttributes,
-         &layoutConstraints]() {
-          ArkJS arkJs(env);
-          auto napiMeasureText = arkJs.getReferenceValue(measureTextRef);
-          auto napiAttributedStringBuilder = arkJs.createObjectBuilder();
-          napiAttributedStringBuilder.addProperty(
-              "string", attributedString.getString());
-          std::vector<napi_value> napiFragments = {};
-          for (auto fragment : attributedString.getFragments()) {
-            auto textAttributesBuilder = arkJs.createObjectBuilder();
-            textAttributesBuilder.addProperty(
-                "fontSize", fragment.textAttributes.fontSize);
-            textAttributesBuilder.addProperty(
-                "lineHeight", fragment.textAttributes.lineHeight);
-            if (!fragment.textAttributes.fontFamily.empty()) {
-              textAttributesBuilder.addProperty(
-                  "fontFamily", fragment.textAttributes.fontFamily);
-            }
-            textAttributesBuilder.addProperty(
-                "letterSpacing", fragment.textAttributes.letterSpacing);
-            if (fragment.textAttributes.fontWeight.has_value()) {
-              textAttributesBuilder.addProperty(
-                  "fontWeight",
-                  int(fragment.textAttributes.fontWeight.value()));
-            }
-
-            auto napiFragmentBuilder = arkJs.createObjectBuilder();
-            napiFragmentBuilder.addProperty("string", fragment.string)
-                .addProperty("textAttributes", textAttributesBuilder.build());
-            if (fragment.isAttachment()) {
-              napiFragmentBuilder.addProperty(
-                  "parentShadowView",
-                  arkJs.createObjectBuilder()
-                      .addProperty("tag", fragment.parentShadowView.tag)
-                      .addProperty(
-                          "layoutMetrics",
-                          arkJs.createObjectBuilder()
-                              .addProperty(
-                                  "frame",
-                                  arkJs.createObjectBuilder()
-                                      .addProperty(
-                                          "size",
-                                          arkJs.createObjectBuilder()
-                                              .addProperty(
-                                                  "width",
-                                                  fragment.parentShadowView
-                                                      .layoutMetrics.frame.size
-                                                      .width)
-                                              .addProperty(
-                                                  "height",
-                                                  fragment.parentShadowView
-                                                      .layoutMetrics.frame.size
-                                                      .height)
-                                              .build())
-                                      .build())
-                              .build())
-                      .build());
-            }
-
-            napiFragments.push_back(napiFragmentBuilder.build());
-          }
-          napiAttributedStringBuilder.addProperty(
-              "fragments", arkJs.createArray(napiFragments));
-
-          auto napiParagraphAttributesBuilder = arkJs.createObjectBuilder();
-          napiParagraphAttributesBuilder.addProperty(
-              "maximumNumberOfLines", paragraphAttributes.maximumNumberOfLines);
-
-          auto napiLayoutConstraintsBuilder = arkJs.createObjectBuilder();
-          napiLayoutConstraintsBuilder.addProperty(
-              "maximumSize",
-              arkJs.createObjectBuilder()
-                  .addProperty("width", layoutConstraints.maximumSize.width)
-                  .addProperty("height", layoutConstraints.maximumSize.height)
-                  .build());
-
-          auto resultNapiValue = arkJs.call(
-              napiMeasureText,
-              {napiAttributedStringBuilder.build(),
-               napiParagraphAttributesBuilder.build(),
-               napiLayoutConstraintsBuilder.build()});
-
-          result.size.width = arkJs.getDouble(arkJs.getObjectProperty(
-              arkJs.getObjectProperty(resultNapiValue, "size"), "width"));
-          result.size.height = arkJs.getDouble(arkJs.getObjectProperty(
-              arkJs.getObjectProperty(resultNapiValue, "size"), "height"));
-          auto napiAttachments =
-              arkJs.getObjectProperty(resultNapiValue, "attachmentLayouts");
-          for (auto i = 0; i < arkJs.getArrayLength(napiAttachments); i++) {
-            auto napiAttachment = arkJs.getArrayElement(napiAttachments, i);
-            auto napiPositionRelativeToContainer = arkJs.getObjectProperty(
-                napiAttachment, "positionRelativeToContainer");
-            auto napiSize = arkJs.getObjectProperty(napiAttachment, "size");
-            TextMeasurement::Attachment attachment;
-            attachment.frame.origin.x = arkJs.getDouble(
-                arkJs.getObjectProperty(napiPositionRelativeToContainer, "x"));
-            attachment.frame.origin.y = arkJs.getDouble(
-                arkJs.getObjectProperty(napiPositionRelativeToContainer, "y"));
-            attachment.frame.size.width =
-                arkJs.getDouble(arkJs.getObjectProperty(napiSize, "width"));
-            attachment.frame.size.height =
-                arkJs.getDouble(arkJs.getObjectProperty(napiSize, "height"));
-            result.attachments.push_back(attachment);
-          }
-        });
-    return result;
   }
+}
+
+void TextMeasurer::dealTextCase(
+    facebook::react::AttributedString& attributedString,
+    facebook::react::ParagraphAttributes const& paragraphAttributes) {
+    auto const& fragments = attributedString.getFragments();
+    auto canUseOHOSTextMeasurer = fragments.size() == 1 &&
+        !fragments[0].isAttachment() &&
+        isnan(fragments[0].textAttributes.letterSpacing) &&
+        isnan(fragments[0].textAttributes.lineHeight);
+    auto isNDKTextMeasuringEnabled =
+        this->m_featureFlagRegistry->getFeatureFlagStatus("ENABLE_NDK_TEXT_MEASURING");
+    if (canUseOHOSTextMeasurer || isNDKTextMeasuringEnabled) {
+        float fontMultiplier = 1.0;
+        if (paragraphAttributes.allowFontScaling) {
+            fontMultiplier = m_fontScale;
+            if (!isnan(paragraphAttributes.maxFontSizeMultiplier) && paragraphAttributes.maxFontSizeMultiplier >= 1) {
+                fontMultiplier = std::min(m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
+            }
+        }
+        for (auto& fragment : attributedString.getFragments()) {
+            if (fragment.textAttributes.textTransform.has_value()) {
+                textCaseTransform(fragment.string, fragment.textAttributes.textTransform.value());
+            }
+            fragment.textAttributes.fontSize *= fontMultiplier;
+        }
+    }
 }
 
 ArkUITypographyBuilder TextMeasurer::measureTypography(
@@ -273,8 +166,8 @@ ArkUITypographyBuilder TextMeasurer::measureTypography(
   for (auto const& fragment : attributedString.getFragments()) {
     typographyBuilder.addFragment(fragment);
   }
-  typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
-  return typographyBuilder;
+    typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
+    return typographyBuilder;
 }
 
 int32_t TextMeasurer::getOHDrawingTextAlign(
@@ -304,20 +197,12 @@ std::vector<OH_Drawing_LineMetrics> TextMeasurer::getLineMetrics(
     AttributedString const& attributedString,
     ParagraphAttributes const& paragraphAttributes,
     LayoutConstraints const& layoutConstraints) {
-    std::vector<OH_Drawing_LineMetrics> data;
-  if (!attributedString.getFragments().empty()) {
-    std::string key =
-      std::to_string(m_rnInstanceId) + "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.tag) +
-      "_" + std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
-    auto measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfoByKey(key);
-    if (measureInfo.has_value()) {
-      measureInfo.value()->typography.getLineMetrics(data);
-    }
-  } else {
-    auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    auto typography = typographyBuilder.build();
-    typography.getLineMetrics(data);
-  }
+  std::vector<OH_Drawing_LineMetrics> data;
+  ParagraphAttributes paragraphAttributesWithoutMaxLines = paragraphAttributes;
+  paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
+  auto typographyBuilder = measureTypography(attributedString, paragraphAttributesWithoutMaxLines, layoutConstraints);
+  auto typography = typographyBuilder.build();
+  typography.getLineMetrics(data);
   for (int i = 0; i < data.size(); i++) {
     data[i].width = static_cast<Float>(data[i].width) / m_scale;
     data[i].height = static_cast<Float>(data[i].height) / m_scale;
@@ -489,6 +374,7 @@ void TextMeasurer::registerFont(std::weak_ptr<NativeResourceManager> weakResourc
   // NOTE: fonts cannot be added to an existing collection, so we need to
   // recreate it the next time `getFontCollection` is called
   m_fontCollection.reset();
+  TextMeasureRegistry::getTextMeasureRegistry().clear();
 }
 
 void TextMeasurer::updateDefaultFont() {

@@ -10,11 +10,13 @@ import window from '@ohos.window';
 import { RNOHLogger } from "./RNOHLogger"
 import { NapiBridge } from './NapiBridge';
 import { RNInstanceRegistry } from "./RNInstanceRegistry"
+import { UITurboModuleContext } from './TurboModule'
 import { RNOHContext, RNOHCoreContext, InternalRNOHCoreContext } from "./RNOHContext"
 import { DisplayMetricsManager } from './DisplayMetricsManager';
 import { JSPackagerClient } from "./JSPackagerClient"
 import { DevToolsController } from "./DevToolsController"
-import { InternalDevMenu } from "./DevMenu"
+import { InternalDevMenu, NoopDevMenu } from "./DevMenu"
+import { DevMenu } from './types'
 import { JSPackagerClientConfig } from "./JSPackagerClient"
 import { RNOHError, RNOHErrorEventEmitter } from "./RNOHError"
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
@@ -27,6 +29,7 @@ import { bundleManager } from '@kit.AbilityKit';
 import { EventEmitter } from './EventEmitter';
 import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from '.';
+import { deviceInfo } from '@kit.BasicServicesKit';
 
 /**
  * This interface allows providing dependencies in any order.
@@ -34,7 +37,10 @@ import { EtsUITurboModuleContext } from '.';
  * create a breaking change.
  */
 export interface RNInstancesCoordinatorDependencies {
-  fontSizeScale : number | undefined,
+  /**
+   * @deprecated
+   */
+  fontSizeScale?: number,
   logger: RNOHLogger,
   uiAbilityContext: common.UIAbilityContext,
   rnohWorkerScriptUrl?: string,
@@ -96,6 +102,7 @@ function getMetadata(name: string): string {
  */
 export class RNInstancesCoordinator {
   private static isInitialized = false
+  private isBoldTextEnabled:boolean | undefined = undefined;
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
@@ -107,9 +114,11 @@ export class RNInstancesCoordinator {
     }
     RNInstancesCoordinator.isInitialized = true
     dependencies.logger.info(RNOH_BANNER)
+    const onDestroyCallbacks: Function[] = []
     const devToolsController = new DevToolsController(dependencies.logger);
     const napiBridge = new NapiBridge(dependencies.logger);
-    const displayMetricsManager = new DisplayMetricsManager(dependencies.fontSizeScale ?? 1, dependencies.logger);
+    const displayMetricsManager = new DisplayMetricsManager(dependencies.logger);
+    displayMetricsManager.setFontSizeScale(dependencies.fontSizeScale ?? dependencies.uiAbilityContext.config.fontSizeScale ?? 1)
     const globalRNOHErrorEventEmitter: RNOHErrorEventEmitter = new EventEmitter();
     globalRNOHErrorEventEmitter.subscribe("NEW_ERROR", (err) => {
       dependencies.logger.error(err);
@@ -127,8 +136,21 @@ export class RNInstancesCoordinator {
           getFoldStatus: () => displayMetricsManager.getFoldStatus(),
           getIsSplitScreenMode: () => displayMetricsManager.getIsSplitScreenMode(),
           getMetadata,
+          getSDKApiVersion: () => deviceInfo.sdkApiVersion,
         });
-    const devMenu = new InternalDevMenu(devToolsController, dependencies.uiAbilityContext, dependencies.logger);
+
+    let devMenu: DevMenu = new NoopDevMenu()
+    // NOTE: ONLY INITIALIZE DEVMENU IN DEBUG MODE
+    // You can initialize the DevMenu in release mode by changing 'envInfo.isDebugModeEnabled' to 'true' or commenting out the following condition check.
+    if (envInfo.isDebugModeEnabled) {
+      const internalDevMenu =
+        new InternalDevMenu(devToolsController, dependencies.uiAbilityContext, dependencies.logger);
+      onDestroyCallbacks.push(() => {
+        internalDevMenu.onDestroy()
+      })
+      devMenu = internalDevMenu;
+    }
+
     const jsPackagerClient = new JSPackagerClient(
       dependencies.logger,
       devToolsController,
@@ -148,7 +170,8 @@ export class RNInstancesCoordinator {
       getFoldStatus: () => displayMetricsManager.getFoldStatus(),
       getIsSplitScreenMode: () => displayMetricsManager.getIsSplitScreenMode(),
       getFontSizeScale: () => displayMetricsManager.getFontSizeScale(),
-      getMetadata
+      getMetadata,
+      getSDKApiVersion: () => deviceInfo.sdkApiVersion
     });
     return new RNInstancesCoordinator(napiBridge,
       dependencies.logger,
@@ -162,7 +185,8 @@ export class RNInstancesCoordinator {
       dependencies.defaultBackPressHandler,
       globalRNOHErrorEventEmitter,
       dependencies.rnohWorkerScriptUrl,
-      options);
+      options,
+      onDestroyCallbacks);
   }
 
   private rawLogger: RNOHLogger;
@@ -174,7 +198,7 @@ export class RNInstancesCoordinator {
   private isDebugModeEnabled: boolean
   private uiAbilityContext: common.UIAbilityContext
   private devToolsController: DevToolsController
-  private devMenu: InternalDevMenu
+  private devMenu: DevMenu
   private jsPackagerClient: JSPackagerClient
   private options: RNInstancesCoordinatorOptions | undefined
   private appState: AppState = "FOREGROUND"
@@ -182,6 +206,15 @@ export class RNInstancesCoordinator {
   private globalRNOHErrorEventEmitter: RNOHErrorEventEmitter
   private envId: number;
   private workerTaskRunner: WorkerTaskRunner
+  private onDestroyCallbacks: Function[];
+  private timerId: number = 0;
+  private lastChangeTime: number = 0;
+  private isWindowRectDrag: boolean = false;
+  /**
+  * Note: You may need to change this delay along with RNSurface's onMeasuredSize delay, 
+  * as both have an effect on window changes. 
+  */
+  private readonly delayTime: number = 500;
 
   private constructor(napiBridge: NapiBridge,
     logger: RNOHLogger,
@@ -190,12 +223,13 @@ export class RNInstancesCoordinator {
     envId: number,
     uiAbilityContext: common.UIAbilityContext,
     devToolsController: DevToolsController,
-    devMenu: InternalDevMenu,
+    devMenu: DevMenu,
     jsPackagerClient: JSPackagerClient,
     defaultBackPressHandler: () => void,
     globalRNOHErrorEventEmitter: RNOHErrorEventEmitter,
     rnohWorkerScriptUrl?: string | undefined,
-    options?: RNInstancesCoordinatorOptions) {
+    options?: RNInstancesCoordinatorOptions,
+    onDestroyCallbacks?: Function[]) {
     this.envId = envId;
     this.logger = logger.clone("RNInstancesCoordinator")
     this.rawLogger = logger
@@ -252,16 +286,27 @@ export class RNInstancesCoordinator {
       rnohErrorEventEmitter: this.globalRNOHErrorEventEmitter,
       erasedWorkerTaskRunner: this.workerTaskRunner
     });
+    this.onDestroyCallbacks = onDestroyCallbacks ?? []
+  }
+
+  public setMainWindow(mainWindow: window.Window) {
+    this.displayMetricsManager.setMainWindow(mainWindow);
   }
 
   public onDestroy() {
     const stopTracing = this.logger.clone("onDestroy").startTracing()
+    if (this.timerId) {
+      clearTimeout(this.timerId)
+    }
     this.jsPackagerClient.onDestroy()
     this.rnInstanceRegistry.forEach(instance => {
       instance.onDestroy()
     })
-    this.workerTaskRunner.onDestroy()
     this.rnohCoreContext.onDestroy()
+    this.onDestroyCallbacks.forEach(cb => {
+      cb()
+    });
+    this.workerTaskRunner.onDestroy()
     stopTracing()
   }
 
@@ -297,18 +342,56 @@ export class RNInstancesCoordinator {
     })
   }
 
-  public onWindowSizeChange(windowSize: window.Size) {
-    this.displayMetricsManager.updateWindowSize(windowSize);
-    this.rnInstanceRegistry.forEach((rnInstance) => {
-      rnInstance.onWindowSizeChange(windowSize)
-    })
+  public onWindowRectChange(data: window.RectChangeOptions) {
+    const isWindowRectDrag = data.reason === window.RectChangeReason.DRAG;
+    if (this.isWindowRectDrag !== isWindowRectDrag) {
+      this.rnInstanceRegistry.forEach((rnInstance) => {
+        rnInstance.onWindowReactChange(isWindowRectDrag);
+      });
+      this.isWindowRectDrag = isWindowRectDrag;
+    }
+  }
+
+  public onWindowSizeChange(windowSize: window.Size | window.Rect) {
+    const currentTime = Date.now();
+    if (currentTime - this.lastChangeTime > this.delayTime) {
+      this.displayMetricsManager.updateWindowSize(windowSize);
+      this.rnInstanceRegistry.forEach((rnInstance) => {
+        rnInstance.onWindowSizeChange(windowSize)
+      })
+      this.lastChangeTime = currentTime;
+    } else {
+      if (this.timerId) {
+        clearTimeout(this.timerId)
+      }
+      this.timerId = setTimeout(() =>{
+        this.displayMetricsManager.updateWindowSize(windowSize);
+        this.rnInstanceRegistry.forEach((rnInstance) => {
+          rnInstance.onWindowSizeChange(windowSize)
+        })
+        this.lastChangeTime = Date.now();
+      }, this.delayTime)
+      this.lastChangeTime = currentTime;
+    }
   }
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
-    this.displayMetricsManager?.updateDisplayMetrics( systemConfiguration.fontSizeScale )
-    this.rnInstanceRegistry?.forEach((rnInstance) => {
-      rnInstance.onConfigurationUpdate(systemConfiguration)
-    })
+    this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
+    
+    const fontWeightScale = systemConfiguration.fontWeightScale;
+    let isEmitBoldTextEvent = false;
+    if (fontWeightScale !== undefined) {
+      if (this.isBoldTextEnabled !== (fontWeightScale > 1)) {
+        isEmitBoldTextEvent = true;
+      }
+      this.isBoldTextEnabled = fontWeightScale > 1;
+    }
+    this.rnInstanceRegistry?.forEach((rnInstance): void => {
+      rnInstance.onConfigurationUpdate(systemConfiguration);
+      if (isEmitBoldTextEvent) {
+        rnInstance.emitDeviceEvent('boldTextChanged', this.isBoldTextEnabled);
+      }
+    });
   }
 
   public onMemoryLevel(memoryLevel: number) {

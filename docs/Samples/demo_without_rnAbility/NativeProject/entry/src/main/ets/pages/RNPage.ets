@@ -5,11 +5,12 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { RNInfo, UPReactView, UPRNSDK } from 'library'
+import { RNInfo, UPReactView, UPRNSDK } from 'library';
+
 @Entry
 @Component
 export struct RNPage {
-  rnInfo: RNInfo = {businessId: 'App', bundlePath: 'bundle.harmony.js', isFromMetro: false};
+  rnInfo: RNInfo = { businessId: 'App', bundlePath: 'bundle.harmony.js', isFromMetro: false };
   @StorageLink('UPRNSDK') rnSdk: UPRNSDK | undefined = undefined;
 
   onBackPress(): boolean | void {

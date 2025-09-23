@@ -19,14 +19,13 @@ class ScrollViewComponentInstance
     : public CppComponentInstance<facebook::react::ScrollViewShadowNode>,
       public ScrollNodeDelegate {
  private:
-  enum ScrollState : int32_t { IDLE, SCROLL, FLING };
+  enum ScrollState : int32_t { IDLE, SCROLL, FLING, CANCELING };
   struct ChildTagWithOffset {
     facebook::react::Tag tag;
     facebook::react::Float offset;
   };
   ScrollNode m_scrollNode;
   StackNode m_contentContainerNode;
-  StackNode m_scrollContainerNode;
   bool m_horizontal = false;
   facebook::react::Size m_contentSize;
   facebook::react::Size m_containerSize;
@@ -40,19 +39,22 @@ class ScrollViewComponentInstance
   bool m_isNativeResponderBlocked = false;
   std::weak_ptr<NativeAnimatedTurboModule> m_nativeAnimatedTurboModule{};
   bool m_allowScrollPropagation = true;
+  bool m_scrollNestedModeFromOutside = false;
   bool m_disableIntervalMomentum = false;
   bool m_scrollToOverflowEnabled = false;
   float m_recentScrollFrameOffset = 0;
   bool m_shouldAdjustScrollPositionOnNextRender = false;
   std::vector<facebook::react::Float> m_snapToOffsets = {};
   std::optional<ChildTagWithOffset> m_firstVisibleView = std::nullopt;
-  bool m_enableScrollInteraction = true;  
+  bool m_enableScrollInteraction = true;
+  std::unique_ptr<UIInputEventHandler> m_touchHandler;
 
   // Mimics of implementation in ImageComponentInstance.cpp
   struct ScrollViewRawProps {
     std::optional<std::string> overScrollMode;
     std::optional<bool> nestedScrollEnabled;
     std::optional<uint32_t> endFillColor;
+    std::optional<float> fadingEdgeLength;
     static ScrollViewRawProps getFromDynamic(folly::dynamic value);
   };
   ScrollViewRawProps m_rawProps;
@@ -90,10 +92,22 @@ class ScrollViewComponentInstance
 
   void updateContentClippedSubviews();
 
+  /**
+   * `onScrollFrameBegin` is not always called but is needed to detect when
+   * the user stops dragging. The properties
+   * `m_onScrollCallsAfterFrameBeginCallCounter` and
+   * `wasInDraggingStateAtTouchUp` are part of a workaround. The fix assumes
+   * `onScrollFrameBegin` follows `onScroll` during active scrolling if not, the
+   * user has either stopped dragging or is overscrolling.
+   */
+  int m_onScrollCallsAfterFrameBeginCallCounter = 0;
+  bool wasInScrollStateAtTouchUp = false;
+  bool wasInInertialScrollingState = false;
+
  public:
   ScrollViewComponentInstance(Context context);
 
-  StackNode& getLocalRootArkUINode() override;
+  ScrollNode& getLocalRootArkUINode() override;
 
   void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
@@ -128,6 +142,15 @@ class ScrollViewComponentInstance
 
   bool setKeyboardAvoider(
       ComponentInstance::Weak keyboardAvoidingComponentInstance);
+  
+  /**
+   * This method is provided for internal third-party library use
+   * and is not recommended for developers to use.
+   * @internal
+   */
+  void setNestedScrollMode(ArkUI_ScrollNestedMode scrollForward, ArkUI_ScrollNestedMode scrollBackward);
+
+  void onTouchEventActionUp();
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
@@ -135,7 +158,7 @@ class ScrollViewComponentInstance
  private:
   void updateStateWithContentOffset(facebook::react::Point contentOffset);
   void updateOffsetAfterChildChange(facebook::react::Point offset);
-  bool isContentSmallerThanContainer();
+  bool isContentSmallerThanContainer(SharedConcreteProps const& props);
   bool isAtEnd(facebook::react::Point currentOffset);
   /**
    * When the `onEndReachedThreshold` of VirtualizedList is set to 0,
@@ -152,6 +175,7 @@ class ScrollViewComponentInstance
   ComponentInstance::Weak m_keyboardAvoider;
   bool isNestedScroll();
   bool isEnableScrollInteraction(bool scrollEnabled);
+  bool shouldDisableScrollInteraction();
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand = std::nullopt;
 };
 

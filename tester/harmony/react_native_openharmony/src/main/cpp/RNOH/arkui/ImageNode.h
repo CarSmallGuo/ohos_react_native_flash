@@ -29,7 +29,7 @@ class ImageNode : public ArkUINode {
   std::string m_uri;
 
  public:
-  ImageNode();
+  explicit ImageNode(const ArkUINode::Context::Shared& context = nullptr);
   ~ImageNode();
   ImageNode& setSources(std::string const& uri, std::string prefix = "");
   ImageNode& setResizeMode(facebook::react::ImageResizeMode const& mode);
@@ -45,6 +45,8 @@ class ImageNode : public ArkUINode {
   ImageNode& setResizeMethod(std::string const& resizeMethod);
   ImageNode& setAlt(std::string const& uri, std::string prefix = "");
   ImageNode& setFadeDuration(int32_t duration);
+  ImageNode& setAccessibilityMode(
+      facebook::react::ImportantForAccessibility importance) override;
 
   ImageNode& resetFocusable();
   ImageNode& resetResizeMethod();

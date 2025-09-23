@@ -24,7 +24,9 @@ namespace rnoh {
 
 TextInputComponentInstance::TextInputComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub) {}
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
+      m_textInputNode(m_arkUINodeCtx),
+      m_textAreaNode(m_arkUINodeCtx) {}
 
 void TextInputComponentInstance::onContentSizeChange(float width, float height, bool multiline) {
   if (multiline == m_multiline){
@@ -60,6 +62,9 @@ void TextInputComponentInstance::onSubmit() {
 
 void TextInputComponentInstance::onBlur() {
   this->m_focused = false;
+  if (m_isControlledTextInput) {
+    m_caretPositionForControlledInput = m_selectionStart;
+  }
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
     m_textInputNode.setCancelButtonMode(
@@ -89,10 +94,6 @@ void TextInputComponentInstance::onFocus() {
     m_textInputNode.setCancelButtonMode(
         facebook::react::TextInputAccessoryVisibilityMode::Never);
   }
-  if (m_selectionStart >= 0 && m_selectionEnd >= m_selectionStart) {
-    m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
-    m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
-  }
   m_eventEmitter->onFocus(getTextInputMetrics());
 }
 
@@ -100,9 +101,36 @@ void TextInputComponentInstance::onPasteOrCut() {
   m_textWasPastedOrCut = true;
 }
 
+void TextInputComponentInstance::onWillDelete(
+    ArkUINode* node,
+    int position,
+    int direction) {
+  // onTextSelectionChange doesn't get triggered when backspace is pressed and
+  // the TextInput is empty, so we cover that case here.
+  if (m_eventEmitter && position == 0 && direction == 0) {
+    auto keyPressMetrics =
+        facebook::react::KeyPressMetrics();
+    m_nativeEventCount++;
+    keyPressMetrics.text = "";
+    keyPressMetrics.eventCount = m_nativeEventCount;
+    m_eventEmitter->onKeyPress(keyPressMetrics);
+  }
+}
+
 void TextInputComponentInstance::onTextSelectionChange(
     int32_t location,
     int32_t length) {
+  if (m_isControlledTextInput &&
+      m_hasLatestControlledValueChangeBeenProcessed) {
+    m_caretPositionForControlledInput = m_selectionStart;
+    /**
+     * `m_valueChanged` is used here because "setTextAndSelection" command is
+     * emitted only if value has changed.
+     */
+    if (m_valueChanged) {
+      m_hasLatestControlledValueChangeBeenProcessed = false;
+    }
+  }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
@@ -131,6 +159,8 @@ void TextInputComponentInstance::onTextSelectionChange(
 
   m_selectionLocation = location;
   m_selectionLength = length;
+  m_selectionStart = location;
+  m_selectionEnd = location + length;
   if (m_eventEmitter != NULL) {
     m_eventEmitter->onSelectionChange(getTextInputMetrics());
   }
@@ -159,7 +189,9 @@ TextInputComponentInstance::getTextInputMetrics() {
   textInputMetrics.contentSize.width = this->m_contentSizeWidth;
   textInputMetrics.contentSize.height = this->m_contentSizeHeight;
   textInputMetrics.zoomScale = 1;
-  textInputMetrics.text = this->m_content;
+  textInputMetrics.text = m_multiline
+      ? m_textAreaNode.getTextContent()
+      : m_textInputNode.getTextContent();
   return textInputMetrics;
 }
 
@@ -182,6 +214,7 @@ TextInputComponentInstance::getOnContentSizeChangeMetrics() {
 void TextInputComponentInstance::onPropsChanged(
     SharedConcreteProps const& props) {
   m_multiline = props->traits.multiline;
+  m_isControlledTextInput = !props->text.empty();
   if (m_multiline) {
     m_textInputNode.setTextInputNodeDelegate(nullptr);
     m_textAreaNode.setTextAreaNodeDelegate(this);
@@ -194,6 +227,8 @@ void TextInputComponentInstance::onPropsChanged(
   if (!m_props) {
     m_textInputNode.setInputFilter(".*");
     m_textAreaNode.setInputFilter(".*");
+    /* Initialize m_content to accurately calculate the cursor position */
+    m_content = props->text;
   }
   if (!m_props ||
       props->traits.showSoftInputOnFocus != m_props->traits.showSoftInputOnFocus){
@@ -300,8 +335,11 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setPasswordIconVisibility(false);      
     }
   }
-  if (props->maxLength != 0) {
-    if (!m_props || props->maxLength != m_props->maxLength) {
+  if (!m_props || props->maxLength != m_props->maxLength) {
+    if (!props->maxLength) {
+      m_textAreaNode.resetMaxLength();
+      m_textInputNode.resetMaxLength();
+    } else {
       m_textAreaNode.setMaxLength(props->maxLength);
       m_textInputNode.setMaxLength(props->maxLength);
     }
@@ -333,6 +371,14 @@ void TextInputComponentInstance::onPropsChanged(
         m_textAreaNode.setAutoFocus(props->autoFocus);
     } else if (m_multiline == false) {
         m_textInputNode.setAutoFocus(props->autoFocus);
+    }
+  }
+  if (!m_props || props->selection->start != m_props->selection->start ||
+    props->selection->end != m_props->selection->end) {
+    if (m_multiline == true){
+        m_textAreaNode.setTextSelection(props->selection->start, props->selection->end);
+    } else {
+        m_textInputNode.setTextSelection(props->selection->start, props->selection->end);
     }
   }
   if (!m_props || *(props->selectionColor) != *(m_props->selectionColor)) {
@@ -440,27 +486,60 @@ void TextInputComponentInstance::onLayoutChanged(
   }
 }
 
-int32_t TextInputComponentInstance::getTextSize(const std::string &content){
-  int32_t length = 0;
-  for (int i=0; i<content.size();){//Calculate the number of utf-8 characters in a string
-    if ((content[i] >> 7) == 0){  //0XXX XXXX,1 BYTE
-      i++;
-    } else if ((content[i] >> 5) == 6) { //110X XXXX,2 BYTE
-      i=i+2;
-    } else if ((content[i] >> 4) == 14) { //1110 XXXX,3 BYTE
-      i=i+3;
-    } else if ((content[i] >> 3) == 30) { //1111 0XXX,4 BYTE
-      i=i+4;
+int32_t TextInputComponentInstance::countUtf16Characters(const std::string& content) {
+  int32_t len = 0;
+  const unsigned char* currentByte = reinterpret_cast<const unsigned char*>(content.data());
+  const unsigned char* endOfBytes = currentByte + content.size();
+  // Judge the length of UTF-8 characters based on the number of bits higher
+  // than the first byte, take out the significant bits, and record the number
+  // of continuation bytes that need to be read
+  while (currentByte < endOfBytes) {
+    uint32_t codePoint = 0;
+    int continuationBytes = 0;
+    if (*currentByte < 0x80) {
+      codePoint = *currentByte++;
+    } else if ((*currentByte >> 5) == 0x6) {
+      codePoint = *currentByte & 0x1F;
+      continuationBytes = 1;
+      ++currentByte;
+    } else if ((*currentByte >> 4) == 0xE) {
+      codePoint = *currentByte & 0x0F;
+      continuationBytes = 2;
+      ++currentByte;
+    } else if ((*currentByte >> 3) == 0x1E) {
+      codePoint = *currentByte & 0x07;
+      continuationBytes = 3;
+      ++currentByte;
+    } else {
+      ++currentByte;
+      continue;
     }
-    length++;
+    // The remaining bytes are taken and the length is calculated
+    while (continuationBytes-- && currentByte < endOfBytes &&
+           ((*currentByte & 0xC0) == 0x80)) {
+      codePoint = (codePoint << 6) | (*currentByte++ & 0x3F);
+    }
+    // The number of code elements is calculated according to the hexadecimal
+    // format
+    if (codePoint < 0x10000) {
+      len += 1;
+    } else {
+      len += 2;
+    }
   }
-  return length;
+  return len;
 }
 void TextInputComponentInstance::setTextContentAndSelection(std::string const &content, size_t selectionStart, size_t selectionEnd) {
+   if (selectionStart > selectionEnd) {
+      // swap to match behavior on Android
+      std::swap(selectionStart, selectionEnd);
+    }
     m_textInputNode.setTextContent(content);      
     m_textAreaNode.setTextContent(content);
     m_textInputNode.setTextSelection(selectionStart, selectionEnd);
     m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
+    m_selectionStart = selectionStart;
+    m_selectionEnd = selectionEnd;
 }
 
 void TextInputComponentInstance::setTextContent(std::string const& content) {
@@ -468,10 +547,19 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
   //auto selectionFromEnd = m_content.size() - m_selectionLocation;
-
-  int32_t selectionFromEnd = getTextSize(m_content) - m_selectionLocation;
-  int32_t selectionStart = getTextSize(content) - selectionFromEnd;
+  if (m_selectionLocation == 0 && !content.empty())
+  {
+    m_selectionLocation = countUtf16Characters(content);
+  }
+  int32_t contentLength = countUtf16Characters(content);
+  int32_t selectionFromEnd = countUtf16Characters(m_content) - m_selectionLocation;
+  int32_t selectionStart = contentLength - selectionFromEnd;
   int32_t selectionEnd = selectionStart + m_selectionLength;
+  selectionStart = std::max(0, std::min(selectionStart, contentLength));
+  selectionEnd = std::max(selectionStart, std::min(selectionEnd, contentLength));
+  if (m_isControlledTextInput) {
+    m_caretPositionForControlledInput = selectionStart;
+  }
   setTextContentAndSelection(content, selectionStart, selectionEnd);
 }
 
@@ -479,27 +567,39 @@ void TextInputComponentInstance::onCommandReceived(
     std::string const& commandName,
     folly::dynamic const& args) {
   if (commandName == "focus") {
-    focus();
-  } else if (commandName == "blur") {
-    if (m_multiline == true){
-      if(m_textAreaNode.getTextFocusStatus() == true) {
-        blur();
-      } 
-    } else {
-      if (m_textInputNode.getTextFocusStatus() == true) {
-        blur();
-      }
+    // When showSoftInputOnFocus is set to false, the keyboard opened by the
+    // previous TextInput will be dismissed.
+    if (m_props->traits.showSoftInputOnFocus == false) {
+      blur();
     }
+    focus();
+    if (m_selectionStart != -1 && m_selectionEnd != -1 && !m_props->traits.selectTextOnFocus) {
+      m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
+      m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
+    }
+    if (m_isControlledTextInput) {
+      m_caretPositionForControlledInput = m_selectionStart;
+    }
+  } else if (commandName == "blur") {
+    blur();
   } else if (
       commandName == "setTextAndSelection" && args.isArray() &&
       args.size() == 4 && args[0].asInt() >= m_nativeEventCount) {
+    m_hasLatestControlledValueChangeBeenProcessed = true;
     auto textContent = args[1].asString();
-    m_selectionStart = args[2].asInt();
-    m_selectionEnd = args[3].asInt();
-    if (m_selectionStart < 0) {
-      setTextContent(textContent);
+    auto selectionStart = args[2].asInt();
+    auto selectionEnd = args[3].asInt();
+    if (selectionStart < 0) {
+      if (m_isControlledTextInput) {
+        setTextContentAndSelection(
+            textContent,
+            m_caretPositionForControlledInput,
+            m_caretPositionForControlledInput);
+      } else {
+        setTextContent(textContent);
+      }
     } else {
-      setTextContentAndSelection(textContent, m_selectionStart, m_selectionEnd);
+      setTextContentAndSelection(textContent, selectionStart, selectionEnd);
     }
   }
 }

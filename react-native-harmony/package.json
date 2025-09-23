@@ -1,21 +1,19 @@
 {
   "name": "@rnoh/react-native-harmony",
-  "version": "0.72.44",
+  "version": "0.72.92",
   "description": "",
   "scripts": {
-    "install:local-cli": "cd ../react-native-harmony-cli && npm pack && cd ../react-native-harmony && npm i ../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.25.tgz && cd ../react-native-harmony",
-    "prepublishOnly": "npm run _verify",
-    "build:hermes": "sh ./scripts/build-hermes.sh",
-    "build:har": "node ./scripts/build-har.js",
-    "update:version": "node ./scripts/update-version.js",
+    "install:local-cli": "cd ../react-native-harmony-cli && npm pack && cd ../react-native-harmony && npm i ../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.39.tgz && cd ../react-native-harmony",
+    "prepublishOnly": "npm run verify",
+    "hermes:build": "sh ./scripts/build-hermes.sh",
+    "update_version": "node ./scripts/update-version.js",
     "gen:changelog": "node ./scripts/generate-changelog.js",
     "deploy": "node ./scripts/deploy.js",
-    "_verify": "npm run check_if_plugin_included && react-native verify-package-harmony --package-path . --skip-checks 'oh_package_name_is_derived_from_npm_package_name;harmony_directory_contains_only_one_har_file' && npm run _verify:ecosystem",
-    "_verify:ecosystem": "npm pack && cd ../tester-ecosystem && npm run install:react_native_harmony && npm install && npm run build",
+    "verify": "react-native verify-package-harmony --package-path . --skip-checks oh_package_name_is_derived_from_npm_package_name",
     "test": "jest"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "peerDependencies": {
     "react-native": "0.72.5"
   },
@@ -46,10 +44,18 @@
     "./harmony/*"
   ],
   "dependencies": {
-    "@rnoh/react-native-harmony-cli": "file:../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.27.tgz",
+    "@rnoh/react-native-harmony-cli": "file:../react-native-harmony-cli/rnoh-react-native-harmony-cli-0.0.39.tgz",
     "colors": "^1.4.0",
     "fs-extra": "^11.1.1",
     "metro": "^0.76.3",
     "metro-config": "^0.76.3"
+  },
+  "harmony": {
+    "autolinking": null
+  },
+  "homepage": "https://gitee.com/openharmony-sig/ohos_react_native",
+  "repository": {
+    "type": "gitee",
+    "url": "https://gitee.com/openharmony-sig/ohos_react_native"
   }
 }

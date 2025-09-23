@@ -14,22 +14,14 @@
 
 namespace rnoh {
 
-typedef enum {
-  TRANSLATE_X,
-  TRANSLATE_Y,
-  SCALE,
-  SCALE_X,
-  SCALE_Y,
-  ROTATE,
-  ROTATE_X,
-  ROTATE_Y,
-  ROTATE_Z,
-  PERSPECTIVE
-} Transform_Operation;
-
 class ValueAnimatedNode : public AnimatedNode {
  public:
   using AnimatedNodeValueListener = std::function<void(double)>;
+  using VirtualPixelsPerSecond = double;
+
+  static constexpr int32_t FRAME_RATE_30 = 30.0;
+  static constexpr int32_t FRAME_RATE_60 = 60.0;
+  static constexpr double SPEED_THRESHOLD = 10.0;
 
   ValueAnimatedNode() {}
 
@@ -63,33 +55,29 @@ class ValueAnimatedNode : public AnimatedNode {
   void setOffset(double offset) {
     m_offset = offset;
   }
-    
-  void setFrameSpeed(double frameSpeed) {
-    m_frameSpeed = frameSpeed;
+
+  void setVelocity(VirtualPixelsPerSecond velocity) {
+    m_velocity = velocity;
   }
 
-  double getFrameSpeed() {
-    return m_frameSpeed;
+  int32_t getFrameRate() const {
+    return m_frameRate;
   }
-    
-  uint32_t getFrameRate(){
-     return m_frameRate;
-  }
-    
-  void setFrameRate(float scaleRatioDPI) {
-    // NOTE: The formula for converting vp to mm and xp to mm is `1px = (25.4 / DPI) mm` , 
-    // while `1vp = (densityDPI / 160) px`. So here `scaleRatioDPI` refers to 
-    // `densityDPI / (160 * DPI)`, and the unit is `mm/s`, multiply by `1e3`.   
-    auto currentSpeed = m_frameSpeed * 25.4 * scaleRatioDPI * 1e3;
-    if(currentSpeed >= 0 && currentSpeed <= 5) {
-      m_frameRate = 30;        
-    }else if(currentSpeed > 5 && currentSpeed <= 22) {
-      m_frameRate = 60;        
-    }else if(currentSpeed > 22 && currentSpeed <= 77) {
-      m_frameRate = 90;        
-    }else {
-      m_frameRate = 120;
-    }
+
+  void recalculateMinAcceptableFrameRate(float scaleRatioDpi) {
+    /**
+     * Note:
+     * - `m_velocity`: Velocity in virtual pixels units per second (vp/s).
+     * - `25.4`: Converts inches to millimeters (1 inch = 25.4 mm).
+     * - `scaleRatioDpi`: `1px = (25.4 / Dpi) mm`, where `Dpi` is the display's
+     * dots per inch. `1vp = scale * px`, so `scaleRatioDpi` is `scale / Dpi`.
+     *
+     * This formula converts velocity from vp/s to mm/s, giving a real-world
+     * measurement of animation speed.
+     */
+    double animationSpeed = m_velocity * 25.4 * scaleRatioDpi;
+    m_frameRate =
+        animationSpeed <= SPEED_THRESHOLD ? FRAME_RATE_30 : FRAME_RATE_60;
   }
 
   void flattenOffset() {
@@ -137,8 +125,8 @@ class ValueAnimatedNode : public AnimatedNode {
 
  protected:
   folly::dynamic m_value;
-  double m_frameSpeed = 0.0;
-  uint32_t m_frameRate = 60;
+  VirtualPixelsPerSecond m_velocity = 0.0;
+  int32_t m_frameRate = 60;
   double m_offset = 0.0;
   std::optional<AnimatedNodeValueListener> m_valueListener;
 };

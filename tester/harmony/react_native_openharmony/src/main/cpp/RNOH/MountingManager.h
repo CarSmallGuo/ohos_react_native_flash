@@ -36,6 +36,8 @@ class MountingManager {
 
   virtual void didMount(MutationList const& mutations) = 0;
 
+  virtual void finalizeMutationUpdates(MutationList const& mutations) = 0;
+    
   virtual void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,
@@ -56,5 +58,6 @@ class MountingManager {
       facebook::react::ComponentDescriptor const& componentDescriptor) = 0;
 
   virtual void clearPreallocatedViews() = 0;
+  virtual void clearPreallocationRequestQueue() = 0;
 };
 } // namespace rnoh
