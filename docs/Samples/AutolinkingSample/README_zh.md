@@ -6,8 +6,8 @@
 
 ```md
 AutolinkingSample
-├── NativeProject 鸿蒙工程
-├── react-native-oh RN鸿蒙化包及手脚架
+├── NativeProject harmony工程
+├── react-native-oh RNOH前端及手脚架
 ├── ReactProject 前端工程
 ├── screenshots 效果图
 ├── third-party-library-sample RN三方件示例
@@ -36,9 +36,9 @@ AutolinkingSample
 
 启动后页面效果如下：
 
-![FabricComponentSample运行界面](./screenshots/Screenshot.jpeg)
+![FabricComponentSample运行界面](./screenshots/Screenshot.jpg)
 
-1. 点击【点我滚到顶】按钮，弹窗会滚到顶部；
+1. 点击【点击滚到顶】按钮，弹窗会滚到顶部；
 1. 弹窗会滚到顶部后向下拉，会根据滚动位置决定最终停留在中间还是回到顶部；
 1. 点击【选项1/2/3】，选项右侧会显示选中状态；
 1. 点击【确定】按钮，会在VSCode控制台打印对应选项的value，如：`{"target": 14, "value": [1]}`；

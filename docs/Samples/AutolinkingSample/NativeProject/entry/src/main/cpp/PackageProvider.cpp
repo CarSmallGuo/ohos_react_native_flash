@@ -13,7 +13,5 @@ using namespace rnoh;
 std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(
     Package::Context ctx) {
   auto packages = createRNOHPackages(ctx); // <= autolinking
-  // OtherPackage
-  // packages.push_back(std::make_shared<OtherPackage>(ctx));
   return packages;
 }

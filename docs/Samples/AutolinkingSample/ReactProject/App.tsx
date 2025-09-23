@@ -47,7 +47,7 @@ const App = () => {
               );
             }
           }}>
-            <Text style={{ fontSize: 50, color: 'red' }}>点我滚到顶</Text>
+            <Text style={{ fontSize: 50, color: 'red' }}>点击滚到顶</Text>
           </Pressable>
           <Text style={{ backgroundColor: 'white' }}>2 + 4 = {addResult}, 2 ^ 4 = {powerResult}</Text>
           <SelectBoxApp />

@@ -5,6 +5,8 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
+#pragma once
+
 #include "RNOH/Package.h"
 #include "RNOH/generated/BaseThirdPartyLibrarySamplePackage.h"
 
@@ -14,7 +16,7 @@ class ThirdPartyLibrarySamplePackage
   using Super = BaseThirdPartyLibrarySamplePackage;
 
  public:
-  ThirdPartyLibrarySamplePackage(Package::Context ctx)
+  explicit ThirdPartyLibrarySamplePackage(Package::Context ctx)
       : BaseThirdPartyLibrarySamplePackage(ctx) {}
 
   ComponentInstance::Shared createComponentInstance(

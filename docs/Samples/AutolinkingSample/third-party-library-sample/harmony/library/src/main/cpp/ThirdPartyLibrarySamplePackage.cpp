@@ -15,8 +15,7 @@
 using namespace facebook;
 
 namespace rnoh {
-ComponentInstance::Shared
-ThirdPartyLibrarySamplePackage::createComponentInstance(
+ComponentInstance::Shared ThirdPartyLibrarySamplePackage::createComponentInstance(
     const ComponentInstance::Context& ctx) {
   if (ctx.componentName == "QDGestureFloat") {
     return std::make_shared<QDGestureFloatComponentInstance>(std::move(ctx));

@@ -39,7 +39,7 @@ class QDGestureFloatComponentInstance
   float m_stopPercentMax = 0.85f;
 
  public:
-  QDGestureFloatComponentInstance(Context context);
+  explicit QDGestureFloatComponentInstance(Context context);
 
   StackNode& getLocalRootArkUINode();
 

@@ -1,1 +1,1 @@
-export * from './src/main/ets/ThirdPartyLibrarySamplePackage';
+export { ThirdPartyLibrarySamplePackage as default } from './src/main/ets/ThirdPartyLibrarySamplePackage';
