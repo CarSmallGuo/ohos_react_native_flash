@@ -1,6 +1,6 @@
 # 说明
 
-这是RNOH autolinking的demo工程
+这是RNOH Autolinking的demo工程
 
 ## 目录结构
 

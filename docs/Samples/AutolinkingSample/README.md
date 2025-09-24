@@ -1,13 +1,13 @@
 # Description
-This is the demo project for RNOH autolinking.
+This is the demo project for RNOH Autolinking.
 
 
 # Directory Structure
 
 ```md
 AutolinkingSample
-├── NativeProject 鸿蒙工程
-├── react-native-oh RN鸿蒙化包及手脚架
+├── NativeProject harmony工程
+├── react-native-oh RNOH前端及手脚架
 ├── ReactProject 前端工程
 ├── screenshots 效果图
 ├── third-party-library-sample RN三方件示例

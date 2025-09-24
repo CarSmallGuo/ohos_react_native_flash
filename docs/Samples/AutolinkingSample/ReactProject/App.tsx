@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE-MIT file in the root directory of this source tree.
@@ -13,7 +13,6 @@ import SelectBoxApp from './src/SelectBoxApp'
 
 const ScreenHeight = Dimensions.get('window').height;
 
-// 测试用例
 const App = () => {
   const floatRef = useRef(null)
   const [addResult, setAddResult] = useState(0)
