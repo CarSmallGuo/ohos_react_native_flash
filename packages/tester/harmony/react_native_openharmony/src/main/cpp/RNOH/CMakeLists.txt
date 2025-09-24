@@ -37,7 +37,7 @@ if(DEFINED LOG_VERBOSITY_LEVEL)
   message("LOG_VERBOSITY_LEVEL is set to: ${LOG_VERBOSITY_LEVEL}")
   target_compile_definitions(rnoh_core PUBLIC
                              LOG_VERBOSITY_LEVEL=${LOG_VERBOSITY_LEVEL}
-                             RNOH_TARGET_OHOS_SDK_API_VERSION=${RNOH_TARGET_OHOS_SDK_API_VERSION}
+                             RNOH_OHOS_SDK_API_TARGET_VERSION=${RNOH_OHOS_SDK_API_TARGET_VERSION}
                              )
 endif()
 

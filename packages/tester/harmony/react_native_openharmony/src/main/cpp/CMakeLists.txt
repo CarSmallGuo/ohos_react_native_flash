@@ -12,8 +12,8 @@ set(RNOH_CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 # RNOH_MAINTAINER:
 # The default value should be updated to the latest publicly supported OHOS_SDK_API_VERSION.
 # On MacOS, you can find the OHOS_SDK_API_VERSION here: /Applications/DevEco-Studio.app/Contents/sdk/default/sdk-pkg.json
-if(NOT DEFINED RNOH_TARGET_OHOS_SDK_API_VERSION)
-    set(RNOH_TARGET_OHOS_SDK_API_VERSION 19)
+if(NOT DEFINED RNOH_OHOS_SDK_API_TARGET_VERSION)
+    set(RNOH_OHOS_SDK_API_TARGET_VERSION 19)
 endif()
 
 option(WITH_HITRACE_SYSTRACE "enables HiTrace-based Systrace implementation"
