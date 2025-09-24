@@ -207,20 +207,15 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     if (!head) {
       return;
     }
-
     while(head->next) {
       head->next->CleanUp();
     }
-
     delete head;
     head = nullptr;
   }
 
-  JSVMPointerValue(JSVM_Env env) : env(env),
-                                   refcount(1),
-                                   reference(nullptr), 
-                                   prev(nullptr), 
-                                   next(nullptr) {}
+  JSVMPointerValue(JSVM_Env env) : env(env),refcount(1),reference(nullptr), 
+                                   prev(nullptr), next(nullptr) {}
 
   ~JSVMPointerValue() {
      env = nullptr;
@@ -249,7 +244,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     };
   
   void CleanUp() {
-    assert(isJsThread && "Should be evaled in js thread")
+    react_native_assert(isJsThread && "Should be evaled in js thread");
     // Has been clean up
     if (!env) {
       return;
@@ -272,9 +267,8 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
 
   void invalidate() {
     if (--refcount == 0) {
-      // Case1: jsi::Value is deconstructored after its' corresponding 
-      // JSVMRuntime has been deconstructored. 
-      // Resource has already released, just simply delete this.
+      // Case1: jsi::Value is deconstructored after its' corresponding JSVMRuntime 
+      // has been deconstructored. Resource has already released, just simply delete this.
       if (!env) {
         delete this;
         return;
