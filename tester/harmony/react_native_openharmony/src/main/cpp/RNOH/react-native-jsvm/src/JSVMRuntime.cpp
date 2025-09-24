@@ -56,7 +56,7 @@ JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
         }
     }
 
-    JSVMPointerValue::Init();
+    JSVMPointerValue::init();
     memset(&options, 0, sizeof(options));
     OH_JSVM_CreateVM(&options, &vm);
     OH_JSVM_OpenVMScope(vm, &vmScope);

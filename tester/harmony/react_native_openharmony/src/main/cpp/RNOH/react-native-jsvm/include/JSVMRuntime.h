@@ -11,6 +11,7 @@
 #include "common.h"
 #include <unordered_map>
 #include <cxxreact/MessageQueueThread.h>
+#include <react/debug/react_native_assert.h>
 #include "JSVMUtil.h"
 #include "folly/dynamic.h"
 
