@@ -766,7 +766,9 @@ class CppComponentInstance : public ComponentInstance,
         mode = HitTestMode::HTM_DEFAULT;
       }
     } else if (IsAtLeastApi20()) {
+#if RNOH_TARGET_OHOS_SDK_API_VERSION >= 20
       mode = HitTestMode::HTM_BLOCK_DESCENDANTS;
+#endif
     }
     OH_ArkUI_PointerEvent_SetInterceptHitTestMode(event, mode);
   }

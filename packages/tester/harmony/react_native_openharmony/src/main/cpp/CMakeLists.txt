@@ -5,6 +5,17 @@ cmake_policy(SET CMP0079 NEW) # Allow to link libraries from different
 project(rnoh)
 set(RNOH_CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
+# @actor RNOH_APPLICATION_DEVELOPER
+# Some features have been implemented and tested against an unreleased SDK version.
+# Increasing this value may unlock them, but most likely, you should update RNOH instead.
+#
+# RNOH_MAINTAINER:
+# The default value should be updated to the latest publicly supported OHOS_SDK_API_VERSION.
+# On MacOS, you can find the OHOS_SDK_API_VERSION here: /Applications/DevEco-Studio.app/Contents/sdk/default/sdk-pkg.json
+if(NOT DEFINED RNOH_TARGET_OHOS_SDK_API_VERSION)
+    set(RNOH_TARGET_OHOS_SDK_API_VERSION 19)
+endif()
+
 option(WITH_HITRACE_SYSTRACE "enables HiTrace-based Systrace implementation"
        OFF)
 option(WITH_HITRACE_REACT_MARKER

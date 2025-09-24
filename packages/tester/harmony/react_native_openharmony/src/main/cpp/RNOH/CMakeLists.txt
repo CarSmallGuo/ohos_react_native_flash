@@ -35,8 +35,10 @@ target_compile_features(rnoh_core PUBLIC cxx_std_20)
 
 if(DEFINED LOG_VERBOSITY_LEVEL)
   message("LOG_VERBOSITY_LEVEL is set to: ${LOG_VERBOSITY_LEVEL}")
-  target_compile_definitions(rnoh_core
-                             PUBLIC LOG_VERBOSITY_LEVEL=${LOG_VERBOSITY_LEVEL})
+  target_compile_definitions(rnoh_core PUBLIC
+                             LOG_VERBOSITY_LEVEL=${LOG_VERBOSITY_LEVEL}
+                             RNOH_TARGET_OHOS_SDK_API_VERSION=${RNOH_TARGET_OHOS_SDK_API_VERSION}
+                             )
 endif()
 
 if(USE_HERMES)
