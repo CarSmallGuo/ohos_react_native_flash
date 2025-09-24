@@ -5,30 +5,34 @@
  */
 #pragma once
 
+#include <RNOH/Package.h>
 #include "RNOH/generated/BaseReactNativeHarmony61InteropPackage.h"
 #include "async_storage/RNCAsyncStorage.h"
-#include <RNOH/Package.h>
 
 namespace rnoh {
 
-class RNOH61InteropTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
-public:
-    SharedTurboModule createTurboModule(Context ctx, const std::string &name) const override {
-        if (name == "RNCAsyncStorage") {
-            return std::make_shared<RNCAsyncStorage>(ctx, name);
-        }
-        return nullptr;
-    };
+class RNOH61InteropTurboModuleFactoryDelegate
+    : public TurboModuleFactoryDelegate {
+ public:
+  SharedTurboModule createTurboModule(Context ctx, const std::string& name)
+      const override {
+    if (name == "RNCAsyncStorage") {
+      return std::make_shared<RNCAsyncStorage>(ctx, name);
+    }
+    return nullptr;
+  };
 };
 
-class ReactNativeHarmony61InteropPackage : public BaseReactNativeHarmony61InteropPackage {
-    using Super = BaseReactNativeHarmony61InteropPackage;
+class ReactNativeHarmony61InteropPackage
+    : public BaseReactNativeHarmony61InteropPackage {
+  using Super = BaseReactNativeHarmony61InteropPackage;
 
-public:
-    ReactNativeHarmony61InteropPackage(Package::Context ctx) : Super(ctx) {}
+ public:
+  ReactNativeHarmony61InteropPackage(Package::Context ctx) : Super(ctx) {}
 
-    std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate() override {
-        return std::make_unique<RNOH61InteropTurboModuleFactoryDelegate>();
-    }
+  std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate()
+      override {
+    return std::make_unique<RNOH61InteropTurboModuleFactoryDelegate>();
+  }
 };
 } // namespace rnoh
