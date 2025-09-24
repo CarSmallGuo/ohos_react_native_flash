@@ -49,5 +49,5 @@
 
 [ffi]
   [ffi.c]
-    [ffi.c.cangjie_bridge]
-      path = "../../../libs/${ABI}"
+    [ffi.c.react_cangjie_bridge]
+      path = "../../../libs/"

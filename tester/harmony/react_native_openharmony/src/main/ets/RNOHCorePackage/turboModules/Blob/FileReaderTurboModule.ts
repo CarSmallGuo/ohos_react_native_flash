@@ -9,7 +9,8 @@ import { AnyThreadTurboModule } from '../../../RNOH/TurboModule';
 import { BlobTurboModule } from './BlobTurboModule';
 import { BlobMetadata as BlobMetadata } from './types';
 import util from '@ohos.util';
-
+import hilog from '@ohos.hilog';
+import systemDateTime from '@ohos.systemDateTime'; // 导入系统日期时间模块
 export class FileReaderTurboModule extends AnyThreadTurboModule {
   public static readonly NAME = 'FileReaderModule';
 
