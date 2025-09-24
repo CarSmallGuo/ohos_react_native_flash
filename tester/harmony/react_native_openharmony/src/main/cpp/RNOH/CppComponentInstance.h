@@ -22,7 +22,7 @@
 #include <react/renderer/components/view/ViewProps.h>
 #include <vector>
 #include <map>
-#include "RNOH/ApiVersionCheck.h"
+#include "extras/ApiVersionCheck.h"
 #include "RNOH/ComponentInstance.h"
 
 namespace rnoh {

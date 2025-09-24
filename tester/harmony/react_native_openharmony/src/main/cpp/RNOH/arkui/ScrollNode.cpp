@@ -8,7 +8,7 @@
 #include "ScrollNode.h"
 #include <glog/logging.h>
 #include "RNOH/ArkTSBridge.h"
-#include "RNOH/ApiVersionCheck.h"
+#include "extras/ApiVersionCheck.h"
 
 static constexpr std::array SCROLL_NODE_EVENT_TYPES{
     NODE_SCROLL_EVENT_ON_DID_SCROLL,

@@ -11,9 +11,12 @@
 
 namespace rnoh {
 
+constexpr int API_LEVEL_14 = 14;
+constexpr int API_LEVEL_15 = 15;
 constexpr int API_LEVEL_20 = 20;
 
 /**
+ * @internal
  * @brief Lazily check if API level is at least the given level.
  *
  * @tparam ApiLevel Minimum API level to check.
@@ -30,11 +33,20 @@ inline bool IsAtLeastApi() {
 
 /**
  * @ThreadSafe
+ * @internal
+ * @brief Check if current API level is at least 20.
  *
- * Check if current API level is at least 20.
  * @return true if API level >= 20, false otherwise.
  */
 inline bool IsAtLeastApi20() {
   return IsAtLeastApi<API_LEVEL_20>();
+}
+
+inline bool IsAtLeastApi14() {
+  return IsAtLeastApi<API_LEVEL_14>();
+}
+
+inline bool IsAtLeastApi15() {
+  return IsAtLeastApi<API_LEVEL_15>();
 }
 } // namespace rnoh
