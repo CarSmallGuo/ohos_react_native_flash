@@ -7,7 +7,7 @@
 
 #include "ArkUIDialogHandler.h"
 #include "RNOH/ArkTSBridge.h"
-#include "RNOH/ApiVersionCheck.h"
+#include "extras/ApiVersionCheck.h"
 
 namespace rnoh {
 
