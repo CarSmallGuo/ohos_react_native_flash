@@ -8,6 +8,7 @@
 #ifndef JSVMRUNTIME_H
 #define JSVMRUNTIME_H
 #include <cxxreact/MessageQueueThread.h>
+#include <react/debug/react_native_assert.h>
 #include <deque>
 #include <unordered_map>
 #include "JSVMUtil.h"
@@ -196,6 +197,13 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
       initialRef = 0;
     }
     OH_JSVM_CreateReference(env, value, initialRef, &reference);
+
+    ptr->next = head->next;
+    ptr->prev = head;
+    if (head->next) {
+      head->next->prev = ptr;
+    }
+    head->next = ptr;
   }
 
   JSVMPointerValue(const JSVMPointerValue* pointer)
@@ -213,7 +221,24 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     }
   }
 
+  static void init() {
+    head = new JSVMPointerValue(nullptr);
+    isJsThread = true;
+  }
+
+  static void ReleasePointerValueList() {
+    if (!head) {
+      return;
+    }
+    while (head->next) {
+      head->next->CleanUp();
+    }
+    delete head;
+    head = nullptr;
+  }
+
   static JSVMPointerValue* CreateWeakRef(JSVM_Env env, const JSVM_Value value) {
+    ++refCount;
     auto* ref = new JSVMPointerValue(env, value, true);
     return ref;
   }
@@ -235,6 +260,12 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
  private:
+  JSVMPointerValue(JSVM_Env env)
+      : env(env),
+        refcount(1),
+        reference(nullptr),
+        prev(nullptr),
+        next(nullptr) {}
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
   void UnRef() {
     uint32_t refcount = 0;
@@ -251,29 +282,54 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     }
   }
 
+  void CleanUp() {
+    react_native_assert(!isThread && "Should be evaled in js thread");
+    if (!env) {
+      return;
+    }
+    if (prev) {
+      prev->next = next;
+    }
+    if (next) {
+      next->prev = prev;
+    }
+    OH_JSVM_DeleteReference(env, reference);
+    env = nullptr;
+    reference = nullptr;
+  }
+
   void invalidate() noexcept override {
-    if (unlikely(!isJsThread)) {
-      void* data = nullptr;
-      OH_JSVM_GetInstanceData(env, &data);
-      facebook::react::MessageQueueThread* jsQueue =
-          static_cast<facebook::react::MessageQueueThread*>(data);
-      jsQueue->runOnQueue([this]() {
-        this->UnRef();
+    if (--refcount == 0) {
+      if (!env) {
         delete this;
-      });
-    } else {
-      UnRef();
-      delete this;
+        return;
+      }
+      if (!unlikely(isJsThread)) {
+        CleanUp();
+        delete this;
+      } else {
+        void* data = nullptr;
+        facebook::react::MessageQueueThread* jsQueue =
+            static_cast<facebook::react::MessageQueueThread*>(data);
+        jsQueue->runQueue([this]) {
+          CleanUp();
+          delete this;
+        }
+      }
     }
   }
 
   JSVM_Ref reference;
   JSVM_Env env;
   bool isWeak;
+  uint64_t refCount;
+  JSVMPointerValue* prev;
+  JSVMPointerValue* next;
 
  private:
   friend class JSVMRuntime;
   friend class JSVMConverter;
+  static thread_local JSVMPointerValue* head;
   static thread_local bool isJsThread;
 };
 
