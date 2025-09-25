@@ -38,6 +38,18 @@ public:
 #endif
 };
 
+class RNCMaskedViewState {
+public:
+  RNCMaskedViewState() = default;
+
+#ifdef ANDROID
+  RNCMaskedViewState(RNCMaskedViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class RNSegmentedControlState {
 public:
   RNSegmentedControlState() = default;

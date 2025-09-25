@@ -40,6 +40,17 @@ using RNPickerShadowNode = ConcreteViewShadowNode<
     RNPickerEventEmitter,
     RNPickerState>;
 
+JSI_EXPORT extern const char RNCMaskedViewComponentName[];
+
+/*
+ * `ShadowNode` for <RNCMaskedView> component.
+ */
+using RNCMaskedViewShadowNode = ConcreteViewShadowNode<
+    RNCMaskedViewComponentName,
+    RNCMaskedViewProps,
+    RNCMaskedViewEventEmitter,
+    RNCMaskedViewState>;
+
 JSI_EXPORT extern const char RNSegmentedControlComponentName[];
 
 /*

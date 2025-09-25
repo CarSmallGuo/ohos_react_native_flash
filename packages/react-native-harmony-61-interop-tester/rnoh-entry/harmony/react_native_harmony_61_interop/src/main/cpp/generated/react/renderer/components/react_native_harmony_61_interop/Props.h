@@ -121,6 +121,16 @@ class RNPickerProps final : public ViewProps {
   SharedColor selectedItemBackgroundColor{};
 };
 
+class RNCMaskedViewProps final : public ViewProps {
+ public:
+  RNCMaskedViewProps() = default;
+  RNCMaskedViewProps(const PropsParserContext& context, const RNCMaskedViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
 struct RNSegmentedControlOptionsButtonsStruct {
   std::string text{};
 };

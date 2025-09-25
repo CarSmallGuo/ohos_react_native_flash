@@ -45,6 +45,13 @@ RNPickerProps::RNPickerProps(
     selectedItemFontColor(convertRawProp(context, rawProps, "selectedItemFontColor", sourceProps.selectedItemFontColor, {})),
     selectedItemBackgroundColor(convertRawProp(context, rawProps, "selectedItemBackgroundColor", sourceProps.selectedItemBackgroundColor, {}))
       {}
+RNCMaskedViewProps::RNCMaskedViewProps(
+    const PropsParserContext &context,
+    const RNCMaskedViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
 RNSegmentedControlProps::RNSegmentedControlProps(
     const PropsParserContext &context,
     const RNSegmentedControlProps &sourceProps,
