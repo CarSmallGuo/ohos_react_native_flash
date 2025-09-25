@@ -21,6 +21,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+/**
+ * NOTICE: This file is copied from @react-native-oh-tpl/masked-view and
+ * adapted.
+ *
+ * MaskedView was initially part of React Native, which is why this copyright
+ * header is used. It was later extracted and moved to a separate library.
+ * @react-native-oh-tpl/masked-view is based on @callstack/masked-view and has
+ * been slightly adapted for OHOS.
+ */
 
 import {
   Descriptor,
@@ -29,10 +38,8 @@ import {
   RNOHContext,
   RNViewBase,
   ViewBaseProps,
-  ViewDynamicProps
 } from '@rnoh/react-native-openharmony'
-
-export const MASKED_VIEW_TYPE: string = "RNCMaskedView"
+import { RNCMaskedView as GENERATED } from "../generated/components/RNCMaskedView"
 
 const TAG: string = "[RNOH] RNCMaskedView"
 
@@ -40,6 +47,7 @@ export type MaskedViewDescriptor = Descriptor<"RNCMaskedView", ViewBaseProps>
 
 @Component
 export struct MaskedView {
+  public static NAME: string = GENERATED.NAME
   ctx!: RNOHContext
   tag: number = 0
   @BuilderParam buildCustomComponent: (componentBuilderContext: ComponentBuilderContext) => void

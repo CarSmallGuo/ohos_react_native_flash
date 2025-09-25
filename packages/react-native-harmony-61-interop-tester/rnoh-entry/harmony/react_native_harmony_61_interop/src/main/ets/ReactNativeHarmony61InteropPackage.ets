@@ -10,7 +10,7 @@ import {
   DescriptorWrapperFactoryByDescriptorTypeCtx,
   DescriptorWrapperFactoryByDescriptorType,
 } from "@rnoh/react-native-openharmony"
-import { MaskedView, MASKED_VIEW_TYPE } from "./components/MaskedView";
+import { MaskedView } from "./components/RNMaskedView";
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
@@ -21,7 +21,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNCheckBox.NAME, wrapBuilder(buildRNCheckBox))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
-    result.set(MASKED_VIEW_TYPE, wrapBuilder(buildMaskedView))
+    result.set(MaskedView.NAME, wrapBuilder(buildMaskedView))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
   }
