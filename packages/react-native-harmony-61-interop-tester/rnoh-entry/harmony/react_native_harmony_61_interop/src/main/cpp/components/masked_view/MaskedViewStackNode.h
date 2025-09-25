@@ -21,6 +21,15 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+/**
+ * NOTICE: This file is copied from @react-native-oh-tpl/masked-view and
+ * adapted.
+ *
+ * MaskedView was initially part of React Native, which is why this copyright
+ * header is used. It was later extracted and moved to a separate library.
+ * @react-native-oh-tpl/masked-view is based on @callstack/masked-view and has
+ * been slightly adapted for OHOS.
+ */
 
 #pragma once
 
