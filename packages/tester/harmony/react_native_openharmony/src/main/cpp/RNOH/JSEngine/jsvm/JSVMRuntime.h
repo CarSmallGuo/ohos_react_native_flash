@@ -290,16 +290,13 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     if (!env) {
       return;
     }
-
     // Unlink
     if (prev) {
       prev->next = next;
     }
-
     if (next) {
       next->prev = prev;
     }
-
     // Clean up js resource
     OH_JSVM_DeleteReference(env, reference);
     env = nullptr;
@@ -314,7 +311,6 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
         delete this;
         return;
       }
-
       if (!unlikely(!isJsThread)) {      
         CleanUp();
         delete this;
