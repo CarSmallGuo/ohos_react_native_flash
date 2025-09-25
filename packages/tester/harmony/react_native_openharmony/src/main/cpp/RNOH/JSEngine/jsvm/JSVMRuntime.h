@@ -8,6 +8,7 @@
 #ifndef JSVMRUNTIME_H
 #define JSVMRUNTIME_H
 #include <cxxreact/MessageQueueThread.h>
+#include <react/debug/react_native_assert.h>
 #include <deque>
 #include <unordered_map>
 #include "JSVMUtil.h"
@@ -284,7 +285,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   void CleanUp() {
-    assert(isJsThread && "Should be evaled in js thread")
+    react_native_assert(isJsThread && "Should be evaled in js thread")
     // Has been clean up
     if (!env) {
       return;

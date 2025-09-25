@@ -57,7 +57,7 @@ JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
     }
   }
 
-  JSVMPointerValue::Init();
+  JSVMPointerValue::init();
   JSVMPointerValue::isJsThread = true;
   memset(&options, 0, sizeof(options));
   OH_JSVM_CreateVM(&options, &vm);
