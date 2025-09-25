@@ -29,6 +29,24 @@ RNCheckBoxProps::RNCheckBoxProps(
     boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Square})),
     lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
       {}
+RNPickerIOSProps::RNPickerIOSProps(
+    const PropsParserContext &context,
+    const RNPickerIOSProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    items(convertRawProp(context, rawProps, "items", sourceProps.items, {})),
+    selectedIndex(convertRawProp(context, rawProps, "selectedIndex", sourceProps.selectedIndex, {0})),
+    selectionColor(convertRawProp(context, rawProps, "selectionColor", sourceProps.selectionColor, {})),
+    color(convertRawProp(context, rawProps, "color", sourceProps.color, {})),
+    textAlign(convertRawProp(context, rawProps, "textAlign", sourceProps.textAlign, {})),
+    numberOfLines(convertRawProp(context, rawProps, "numberOfLines", sourceProps.numberOfLines, {0})),
+    fontSize(convertRawProp(context, rawProps, "fontSize", sourceProps.fontSize, {0})),
+    fontWeight(convertRawProp(context, rawProps, "fontWeight", sourceProps.fontWeight, {})),
+    fontStyle(convertRawProp(context, rawProps, "fontStyle", sourceProps.fontStyle, {})),
+    fontFamily(convertRawProp(context, rawProps, "fontFamily", sourceProps.fontFamily, {})),
+    testID(convertRawProp(context, rawProps, "testID", sourceProps.testID, {})),
+    themeVariant(convertRawProp(context, rawProps, "themeVariant", sourceProps.themeVariant, {}))
+      {}
 RNPickerProps::RNPickerProps(
     const PropsParserContext &context,
     const RNPickerProps &sourceProps,

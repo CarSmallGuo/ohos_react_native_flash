@@ -26,6 +26,18 @@ public:
 #endif
 };
 
+class RNPickerIOSState {
+public:
+  RNPickerIOSState() = default;
+
+#ifdef ANDROID
+  RNPickerIOSState(RNPickerIOSState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class RNPickerState {
 public:
   RNPickerState() = default;

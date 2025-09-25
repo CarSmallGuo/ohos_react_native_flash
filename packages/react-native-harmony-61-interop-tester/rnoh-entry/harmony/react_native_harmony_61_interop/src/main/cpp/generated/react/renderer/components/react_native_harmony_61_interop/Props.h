@@ -51,6 +51,68 @@ class RNCheckBoxProps final : public ViewProps {
   int lineWidth{-1};
 };
 
+struct RNPickerIOSItemsStruct {
+  std::string label{};
+  std::string value{};
+  SharedColor textColor{};
+  std::string testID{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNPickerIOSItemsStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_label = map.find("label");
+  if (tmp_label != map.end()) {
+    fromRawValue(context, tmp_label->second, result.label);
+  }
+  auto tmp_value = map.find("value");
+  if (tmp_value != map.end()) {
+    fromRawValue(context, tmp_value->second, result.value);
+  }
+  auto tmp_textColor = map.find("textColor");
+  if (tmp_textColor != map.end()) {
+    fromRawValue(context, tmp_textColor->second, result.textColor);
+  }
+  auto tmp_testID = map.find("testID");
+  if (tmp_testID != map.end()) {
+    fromRawValue(context, tmp_testID->second, result.testID);
+  }
+}
+
+static inline std::string toString(const RNPickerIOSItemsStruct &value) {
+  return "[Object RNPickerIOSItemsStruct]";
+}
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, std::vector<RNPickerIOSItemsStruct> &result) {
+  auto items = (std::vector<RawValue>)value;
+  for (const auto &item : items) {
+    RNPickerIOSItemsStruct newItem;
+    fromRawValue(context, item, newItem);
+    result.emplace_back(newItem);
+  }
+}
+
+class RNPickerIOSProps final : public ViewProps {
+ public:
+  RNPickerIOSProps() = default;
+  RNPickerIOSProps(const PropsParserContext& context, const RNPickerIOSProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  std::vector<RNPickerIOSItemsStruct> items{};
+  int selectedIndex{0};
+  SharedColor selectionColor{};
+  SharedColor color{};
+  std::string textAlign{};
+  int numberOfLines{0};
+  int fontSize{0};
+  std::string fontWeight{};
+  std::string fontStyle{};
+  std::string fontFamily{};
+  std::string testID{};
+  std::string themeVariant{};
+};
+
 enum class RNPickerMode { Dialog, Dropdown };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNPickerMode &result) {
