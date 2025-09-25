@@ -19,7 +19,7 @@ import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
 import { RNDatePickerAndroidModule } from "./turboModules/RNDatePickerAndroid";
 import { RNTimePickerAndroidModule } from "./turboModules/RNTimePickerAndroid";
-
+import { RNPickerIOS } from "./components/RNPickerIOS"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
@@ -31,6 +31,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
     
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
+    result.set(RNPickerIOS.NAME, wrapBuilder(buildRNPickerIOS))
     return result;
   }
 
@@ -48,6 +49,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNPicker.NAME] = (ctx) => new RNC.RNPicker.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNMaskedView.NAME] = (ctx) => new RNC.RNMaskedView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNPickerIOS.NAME] = (ctx) => new RNC.RNPickerIOS.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }
@@ -87,6 +89,13 @@ function buildRNPicker(ctx: ComponentBuilderContext) {
 @Builder
 function buildRNSegmentedControl(ctx: ComponentBuilderContext) {
   RNSegmentedControl({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+@Builder
+function buildRNPickerIOS(ctx: ComponentBuilderContext) {
+  RNPickerIOS({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
