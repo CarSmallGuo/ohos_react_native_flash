@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -39,36 +39,40 @@
 
 namespace rnoh {
 
-class MaskedPackageComponentInstanceFactoryDelegate : public ComponentInstanceFactoryDelegate {
-public:
-    using ComponentInstanceFactoryDelegate::ComponentInstanceFactoryDelegate;
+class MaskedPackageComponentInstanceFactoryDelegate
+    : public ComponentInstanceFactoryDelegate {
+ public:
+  using ComponentInstanceFactoryDelegate::ComponentInstanceFactoryDelegate;
 
-    ComponentInstance::Shared create(ComponentInstance::Context ctx) override {
-        if (ctx.componentName == "RNCMaskedView") {
-            return std::make_shared<MaskedComponentInstance>(std::move(ctx));
-        }
-        return nullptr;
+  ComponentInstance::Shared create(ComponentInstance::Context ctx) override {
+    if (ctx.componentName == "RNCMaskedView") {
+      return std::make_shared<MaskedComponentInstance>(std::move(ctx));
     }
+    return nullptr;
+  }
 };
 
 class MaskedPackage : public Package {
-public:
-    MaskedPackage(Package::Context ctx) : Package(ctx) {}
+ public:
+  MaskedPackage(Package::Context ctx) : Package(ctx) {}
 
-    ComponentInstanceFactoryDelegate::Shared createComponentInstanceFactoryDelegate() override {
-        return std::make_shared<MaskedPackageComponentInstanceFactoryDelegate>();
-    }
+  ComponentInstanceFactoryDelegate::Shared
+  createComponentInstanceFactoryDelegate() override {
+    return std::make_shared<MaskedPackageComponentInstanceFactoryDelegate>();
+  }
 
-    std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
-        return {facebook::react::concreteComponentDescriptorProvider<facebook::react::MaskedViewDescriptor>()};
-    }
+  std::vector<facebook::react::ComponentDescriptorProvider>
+  createComponentDescriptorProviders() override {
+    return {facebook::react::concreteComponentDescriptorProvider<
+        facebook::react::MaskedViewDescriptor>()};
+  }
 
-    ComponentJSIBinderByString createComponentJSIBinderByName() override {
-        return {{"RNCMaskedView", std::make_shared<BaseComponentJSIBinder>()}};
-    }
+  ComponentJSIBinderByString createComponentJSIBinderByName() override {
+    return {{"RNCMaskedView", std::make_shared<BaseComponentJSIBinder>()}};
+  }
 
-    ComponentNapiBinderByString createComponentNapiBinderByName() override {
-        return {{"RNCMaskedView", std::make_shared<BaseComponentNapiBinder>()}};
-    }
+  ComponentNapiBinderByString createComponentNapiBinderByName() override {
+    return {{"RNCMaskedView", std::make_shared<BaseComponentNapiBinder>()}};
+  }
 };
 } // namespace rnoh

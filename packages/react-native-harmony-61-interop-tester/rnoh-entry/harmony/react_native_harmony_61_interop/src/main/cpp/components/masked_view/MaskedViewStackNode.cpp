@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -32,44 +32,53 @@
  */
 
 #include "MaskedViewStackNode.h"
+#include <memory>
 #include "RNOH/arkui/NativeNodeApi.h"
 #include "glog/logging.h"
-#include <memory>
 
 namespace rnoh {
 MaskedViewStackNode::MaskedViewStackNode()
-    : ArkUINode(NativeNodeApi::getInstance()->createNode(ArkUI_NodeType::ARKUI_NODE_STACK)) {}
+    : ArkUINode(NativeNodeApi::getInstance()->createNode(
+          ArkUI_NodeType::ARKUI_NODE_STACK)) {}
 
-void MaskedViewStackNode::insertChild(ArkUINode &child, std::size_t index) {
-    maybeThrow(NativeNodeApi::getInstance()->insertChildAt(m_nodeHandle, child.getArkUINodeHandle(), index));
-    if (index == 0) {
-        m_maskNodeHandle = child.getArkUINodeHandle();
-        setBlendMode(ARKUI_BLEND_MODE_SRC_OVER, getArkUINodeHandle());
-    } else {
-        setBlendMode(ARKUI_BLEND_MODE_SRC_IN, child.getArkUINodeHandle());
-    }
+void MaskedViewStackNode::insertChild(ArkUINode& child, std::size_t index) {
+  maybeThrow(NativeNodeApi::getInstance()->insertChildAt(
+      m_nodeHandle, child.getArkUINodeHandle(), index));
+  if (index == 0) {
+    m_maskNodeHandle = child.getArkUINodeHandle();
+    setBlendMode(ARKUI_BLEND_MODE_SRC_OVER, getArkUINodeHandle());
+  } else {
+    setBlendMode(ARKUI_BLEND_MODE_SRC_IN, child.getArkUINodeHandle());
+  }
 }
 
-void MaskedViewStackNode::removeChild(ArkUINode &child) {
-    maybeThrow(NativeNodeApi::getInstance()->removeChild(m_nodeHandle, child.getArkUINodeHandle()));
-    setBlendMode(ARKUI_BLEND_MODE_NONE, child.getArkUINodeHandle());
+void MaskedViewStackNode::removeChild(ArkUINode& child) {
+  maybeThrow(NativeNodeApi::getInstance()->removeChild(
+      m_nodeHandle, child.getArkUINodeHandle()));
+  setBlendMode(ARKUI_BLEND_MODE_NONE, child.getArkUINodeHandle());
 
-    if (child.getArkUINodeHandle() == m_maskNodeHandle) {
-        m_maskNodeHandle = nullptr;
-    }
+  if (child.getArkUINodeHandle() == m_maskNodeHandle) {
+    m_maskNodeHandle = nullptr;
+  }
 }
 
-void MaskedViewStackNode::setBlendMode(int32_t blendMode, ArkUI_NodeHandle node) {
-    ArkUI_NumberValue value[] = {{.i32 = blendMode}, {.i32 = 1}};
-    ArkUI_AttributeItem item = {.value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(node, NODE_BLEND_MODE, &item));
+void MaskedViewStackNode::setBlendMode(
+    int32_t blendMode,
+    ArkUI_NodeHandle node) {
+  ArkUI_NumberValue value[] = {{.i32 = blendMode}, {.i32 = 1}};
+  ArkUI_AttributeItem item = {
+      .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
+  maybeThrow(
+      NativeNodeApi::getInstance()->setAttribute(node, NODE_BLEND_MODE, &item));
 }
 
 void MaskedViewStackNode::setMaskVisibility(bool visible) {
-    if (m_maskNodeHandle != nullptr) {
-        ArkUI_NumberValue value[] = {{.f32 = visible ? 1.0f : 0.0f}};
-        ArkUI_AttributeItem item = {.value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
-        maybeThrow(NativeNodeApi::getInstance()->setAttribute(m_maskNodeHandle, NODE_OPACITY, &item));
-    }
+  if (m_maskNodeHandle != nullptr) {
+    ArkUI_NumberValue value[] = {{.f32 = visible ? 1.0f : 0.0f}};
+    ArkUI_AttributeItem item = {
+        .value = value, .size = sizeof(value) / sizeof(ArkUI_NumberValue)};
+    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+        m_maskNodeHandle, NODE_OPACITY, &item));
+  }
 }
 } // namespace rnoh
