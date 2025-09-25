@@ -201,7 +201,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     ptr->next = head->next;
     ptr->prev = head;
     if (head->next) {
-        head->next->prev = ptr;
+      head->next->prev = ptr;
     }
     head->next = ptr;
   }
@@ -231,7 +231,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
       return;
     }
 
-    while(head->next) {
+    while (head->next) {
       head->next->CleanUp();
     }
 
@@ -262,11 +262,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
  private:
-  JSVMPointerValue(JSVM_Env env) : env(env),
-                                   refcount(1),
-                                   reference(nullptr), 
-                                   prev(nullptr), 
-                                   next(nullptr) {}
+  JSVMPointerValue(JSVM_Env env) : env(env), refcount(1), reference(nullptr), prev(nullptr), next(nullptr) {}
 
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
   void UnRef() {
@@ -285,7 +281,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   void CleanUp() {
-    react_native_assert(isJsThread && "Should be evaled in js thread")
+    react_native_assert(isJsThread && "Should be evaled in js thread");
     // Has been clean up
     if (!env) {
       return;
@@ -305,7 +301,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
 
   void invalidate() noexcept override {
     if (--refcount == 0) {
-      // Case1: jsi::Value is deconstructored after its' corresponding JSVMRuntime has been deconstructored  
+      // Case1: jsi::Value is deconstructored after its' corresponding JSVMRuntime has been deconstructored,
       // Resource has already released, just simple delete this.
       if (!env) {
         delete this;
