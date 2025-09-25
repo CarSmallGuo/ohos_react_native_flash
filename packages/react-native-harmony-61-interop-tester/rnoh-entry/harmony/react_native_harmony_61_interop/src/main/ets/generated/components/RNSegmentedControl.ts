@@ -21,6 +21,7 @@ export namespace RNSegmentedControl {
 
   export interface DirectRawProps {
     options: {buttons: {text: string}[]};
+    selectedIndexes?: number[];
   }
   
   export interface Props extends ViewBaseProps {}
@@ -32,6 +33,10 @@ export namespace RNSegmentedControl {
   export class PropsSelector extends ViewPropsSelector<Props, RawProps> {
     get options() {
       return this.rawProps.options;
+    }
+    
+    get selectedIndexes() {
+      return this.rawProps.selectedIndexes;
     }
     
   

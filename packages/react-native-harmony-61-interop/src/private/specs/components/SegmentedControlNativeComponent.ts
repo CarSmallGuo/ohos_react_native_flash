@@ -21,6 +21,7 @@ interface RNSegmentedControl extends ViewProps {
   options: {
     buttons: { text: string }[];
   };
+  selectedIndexes: number[] | undefined;
 }
 
 export default codegenNativeComponent<RNSegmentedControl>(

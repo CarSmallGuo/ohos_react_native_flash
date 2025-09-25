@@ -172,6 +172,7 @@ class RNSegmentedControlProps final : public ViewProps {
 #pragma mark - Props
 
   RNSegmentedControlOptionsStruct options{};
+  std::vector<Float> selectedIndexes{};
 };
 
 } // namespace facebook::react
