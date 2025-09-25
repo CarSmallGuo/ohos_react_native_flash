@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -39,19 +39,23 @@
 #include "ShadowNodes.h"
 
 namespace rnoh {
-class MaskedComponentInstance : public CppComponentInstance<facebook::react::MaskedViewShadowNode> {
-private:
-    MaskedViewStackNode m_stackNode;
-    std::size_t m_contentChildrenCount = 0;
+class MaskedComponentInstance
+    : public CppComponentInstance<facebook::react::MaskedViewShadowNode> {
+ private:
+  MaskedViewStackNode m_stackNode;
+  std::size_t m_contentChildrenCount = 0;
 
-public:
-    MaskedComponentInstance(Context context);
+ public:
+  MaskedComponentInstance(Context context);
 
-    void onChildInserted(ComponentInstance::Shared const &childComponentInstance, std::size_t index) override;
+  void onChildInserted(
+      ComponentInstance::Shared const& childComponentInstance,
+      std::size_t index) override;
 
-    void onChildRemoved(ComponentInstance::Shared const &childComponentInstance) override;
+  void onChildRemoved(
+      ComponentInstance::Shared const& childComponentInstance) override;
 
-    MaskedViewStackNode &getLocalRootArkUINode() override;
+  MaskedViewStackNode& getLocalRootArkUINode() override;
 };
 } // namespace rnoh
 
