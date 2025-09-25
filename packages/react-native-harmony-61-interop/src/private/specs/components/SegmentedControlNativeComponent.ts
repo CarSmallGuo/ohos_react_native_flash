@@ -18,9 +18,9 @@ import type {
 } from 'react-native/Libraries/Types/CodegenTypes';
 
 interface RNSegmentedControl extends ViewProps {
-  // options: {
-  //   buttons: { text: string }[];
-  // };
+  options: {
+    buttons: { text: string }[];
+  };
 }
 
 export default codegenNativeComponent<RNSegmentedControl>(

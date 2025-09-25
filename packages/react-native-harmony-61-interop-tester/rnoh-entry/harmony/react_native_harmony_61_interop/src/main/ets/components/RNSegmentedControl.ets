@@ -29,7 +29,7 @@ export struct RNSegmentedControl {
   @State options: SegmentButtonOptions = SegmentButtonOptions.tab({
     buttons: [{ text: 'Tab 1' }, { text: 'Tab 2' }, {
       text: 'Tab 3'
-    }] as ItemRestriction<SegmentButtonTextItem>,
+    }],
     backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
   })
   @State selectedOptionIndexes: number[] = [1]
@@ -52,6 +52,11 @@ export struct RNSegmentedControl {
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
     this.descriptor = descriptor
+
+    this.options = SegmentButtonOptions.tab({
+      buttons: descriptor.props.options.buttons as ItemRestriction<SegmentButtonTextItem>,
+      backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
+    })
   }
 
   build() {
@@ -60,6 +65,8 @@ export struct RNSegmentedControl {
         options: this.options,
         selectedIndexes: $selectedOptionIndexes,
       })
+        .width("100%")
+        .height("100%")
     }
   }
 }
