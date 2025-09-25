@@ -40,4 +40,15 @@ using RNPickerShadowNode = ConcreteViewShadowNode<
     RNPickerEventEmitter,
     RNPickerState>;
 
+JSI_EXPORT extern const char RNCMaskedViewComponentName[];
+
+/*
+ * `ShadowNode` for <RNCMaskedView> component.
+ */
+using RNCMaskedViewShadowNode = ConcreteViewShadowNode<
+    RNCMaskedViewComponentName,
+    RNCMaskedViewProps,
+    RNCMaskedViewEventEmitter,
+    RNCMaskedViewState>;
+
 } // namespace facebook::react
