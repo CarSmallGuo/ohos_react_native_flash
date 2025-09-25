@@ -18,21 +18,22 @@ import {
 export struct RNSegmentedControl {
   public static NAME: string = GENERATED.NAME
   // ----------------------------------------
+  // RN Component Interface
   public ctx!: RNComponentContext
   public tag: number = 0
   // ----------------------------------------
+  // RN Component Common Private Properties
   @State private descriptor: GENERATED.DescriptorWrapper =
     {} as GENERATED.DescriptorWrapper
   private eventEmitter: GENERATED.EventEmitter | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
   // ----------------------------------------
+  // RN Component Specific Private Properties
   @State options: SegmentButtonOptions = SegmentButtonOptions.tab({
-    buttons: [{ text: 'Tab 1' }, { text: 'Tab 2' }, {
-      text: 'Tab 3'
-    }],
+    buttons: [{ text: "one"}, { text: "two"}],
     backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
   })
-  @State selectedOptionIndexes: number[] = [1]
+  @State selectedOptionIndexes: number[] | undefined = undefined;
 
   aboutToAppear() {
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag)
@@ -57,6 +58,7 @@ export struct RNSegmentedControl {
       buttons: descriptor.props.options.buttons as ItemRestriction<SegmentButtonTextItem>,
       backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
     })
+    this.selectedOptionIndexes = descriptor.props.selectedIndexes;
   }
 
   build() {

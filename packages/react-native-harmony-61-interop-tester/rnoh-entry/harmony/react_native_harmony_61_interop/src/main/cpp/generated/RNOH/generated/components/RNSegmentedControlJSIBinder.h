@@ -11,6 +11,7 @@ class RNSegmentedControlJSIBinder : public ViewComponentJSIBinder {
     facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
         object.setProperty(rt, "options", "Object");
+        object.setProperty(rt, "selectedIndexes", true);
         return object;
     }
 
