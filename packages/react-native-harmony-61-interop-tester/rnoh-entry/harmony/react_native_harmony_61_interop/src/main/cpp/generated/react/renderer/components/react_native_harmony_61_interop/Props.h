@@ -121,4 +121,14 @@ class RNPickerProps final : public ViewProps {
   SharedColor selectedItemBackgroundColor{};
 };
 
+class RNSegmentedControlProps final : public ViewProps {
+ public:
+  RNSegmentedControlProps() = default;
+  RNSegmentedControlProps(const PropsParserContext& context, const RNSegmentedControlProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
 } // namespace facebook::react

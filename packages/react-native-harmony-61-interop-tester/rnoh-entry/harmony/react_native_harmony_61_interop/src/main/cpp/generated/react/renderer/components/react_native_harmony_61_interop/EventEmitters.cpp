@@ -32,4 +32,5 @@ $payload.setProperty(runtime, "itemIndex", $event.itemIndex);
   });
 }
 
+
 } // namespace facebook::react
