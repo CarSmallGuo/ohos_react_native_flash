@@ -20,6 +20,7 @@ export namespace RNSegmentedControl {
   export const NAME = "RNSegmentedControl" as const
 
   export interface DirectRawProps {
+    options: {buttons: {text: string}[]};
   }
   
   export interface Props extends ViewBaseProps {}
@@ -29,6 +30,10 @@ export namespace RNSegmentedControl {
   export interface RawProps extends ViewRawProps, DirectRawProps {}
   
   export class PropsSelector extends ViewPropsSelector<Props, RawProps> {
+    get options() {
+      return this.rawProps.options;
+    }
+    
   
   }
 

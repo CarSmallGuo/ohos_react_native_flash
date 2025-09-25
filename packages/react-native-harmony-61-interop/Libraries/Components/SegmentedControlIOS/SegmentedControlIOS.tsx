@@ -33,10 +33,11 @@ const SegmentedControlIOSWithRef = React.forwardRef(
     props: SegmentedControlIOSProps,
     forwardedRef: React.Ref<typeof RCTSegmentedControlNativeComponent>
   ) => {
-    const { onValueChange, style, ...otherProps } = props;
+    const { values, onValueChange, style, ...otherProps } = props;
     return (
       <RCTSegmentedControlNativeComponent
         {...otherProps}
+        options={{ buttons: values.map((value) => ({ text: value })) }}
         ref={forwardedRef as any}
         style={[styles.segmentedControl, style]}
       />

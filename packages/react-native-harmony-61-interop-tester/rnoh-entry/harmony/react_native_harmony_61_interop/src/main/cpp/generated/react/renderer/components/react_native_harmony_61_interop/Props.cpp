@@ -48,9 +48,9 @@ RNPickerProps::RNPickerProps(
 RNSegmentedControlProps::RNSegmentedControlProps(
     const PropsParserContext &context,
     const RNSegmentedControlProps &sourceProps,
-    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
 
-    
+    options(convertRawProp(context, rawProps, "options", sourceProps.options, {}))
       {}
 
 } // namespace facebook::react

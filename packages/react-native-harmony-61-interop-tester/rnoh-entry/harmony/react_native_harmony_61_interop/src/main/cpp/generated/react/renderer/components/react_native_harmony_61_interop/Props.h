@@ -121,6 +121,49 @@ class RNPickerProps final : public ViewProps {
   SharedColor selectedItemBackgroundColor{};
 };
 
+struct RNSegmentedControlOptionsButtonsStruct {
+  std::string text{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNSegmentedControlOptionsButtonsStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_text = map.find("text");
+  if (tmp_text != map.end()) {
+    fromRawValue(context, tmp_text->second, result.text);
+  }
+}
+
+static inline std::string toString(const RNSegmentedControlOptionsButtonsStruct &value) {
+  return "[Object RNSegmentedControlOptionsButtonsStruct]";
+}
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, std::vector<RNSegmentedControlOptionsButtonsStruct> &result) {
+  auto items = (std::vector<RawValue>)value;
+  for (const auto &item : items) {
+    RNSegmentedControlOptionsButtonsStruct newItem;
+    fromRawValue(context, item, newItem);
+    result.emplace_back(newItem);
+  }
+}
+
+
+struct RNSegmentedControlOptionsStruct {
+  std::vector<RNSegmentedControlOptionsButtonsStruct> buttons{};
+};
+
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNSegmentedControlOptionsStruct &result) {
+  auto map = (std::unordered_map<std::string, RawValue>)value;
+
+  auto tmp_buttons = map.find("buttons");
+  if (tmp_buttons != map.end()) {
+    fromRawValue(context, tmp_buttons->second, result.buttons);
+  }
+}
+
+static inline std::string toString(const RNSegmentedControlOptionsStruct &value) {
+  return "[Object RNSegmentedControlOptionsStruct]";
+}
 class RNSegmentedControlProps final : public ViewProps {
  public:
   RNSegmentedControlProps() = default;
@@ -128,7 +171,7 @@ class RNSegmentedControlProps final : public ViewProps {
 
 #pragma mark - Props
 
-  
+  RNSegmentedControlOptionsStruct options{};
 };
 
 } // namespace facebook::react
