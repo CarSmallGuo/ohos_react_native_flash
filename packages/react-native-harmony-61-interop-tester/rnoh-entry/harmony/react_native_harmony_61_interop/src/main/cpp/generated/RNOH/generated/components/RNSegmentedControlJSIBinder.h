@@ -12,6 +12,7 @@ class RNSegmentedControlJSIBinder : public ViewComponentJSIBinder {
         auto object = ViewComponentJSIBinder::createNativeProps(rt);
         object.setProperty(rt, "options", "Object");
         object.setProperty(rt, "selectedIndexes", true);
+        object.setProperty(rt, "enabled", true);
         return object;
     }
 

@@ -67,6 +67,7 @@ export struct RNSegmentedControl {
         options: this.options,
         selectedIndexes: $selectedOptionIndexes,
       })
+        .enabled(this.descriptor.props.enabled)
         .width("100%")
         .height("100%")
     }

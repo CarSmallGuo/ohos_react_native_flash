@@ -51,7 +51,8 @@ RNSegmentedControlProps::RNSegmentedControlProps(
     const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
 
     options(convertRawProp(context, rawProps, "options", sourceProps.options, {})),
-    selectedIndexes(convertRawProp(context, rawProps, "selectedIndexes", sourceProps.selectedIndexes, {}))
+    selectedIndexes(convertRawProp(context, rawProps, "selectedIndexes", sourceProps.selectedIndexes, {})),
+    enabled(convertRawProp(context, rawProps, "enabled", sourceProps.enabled, {false}))
       {}
 
 } // namespace facebook::react
