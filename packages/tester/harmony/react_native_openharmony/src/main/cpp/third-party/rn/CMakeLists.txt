@@ -28,8 +28,7 @@ endfunction()
 add_compile_definitions(
     REACT_NATIVE__RENDER__GRAPHICS__FLOAT=double
     RAW_PROPS_ENABLED
-    UNSET_FORMS_STACKING_CONTEXT
-    DEFER_HIDDEN_NODE_FILTERING)
+    UNSET_FORMS_STACKING_CONTEXT)
 
 add_react_common_subdir(yoga)
 add_library(yoga ALIAS yogacore)
@@ -281,5 +280,4 @@ target_compile_definitions(reactnative PUBLIC
     RAW_PROPS_ENABLED
     REACT_NATIVE__RENDER__GRAPHICS__FLOAT=double
     UNSET_FORMS_STACKING_CONTEXT
-    DEFER_HIDDEN_NODE_FILTERING
 )

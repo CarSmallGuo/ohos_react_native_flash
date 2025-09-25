@@ -23,8 +23,7 @@ configure_file(
 add_compile_definitions(
     REACT_NATIVE__RENDER__GRAPHICS__FLOAT=double
     RAW_PROPS_ENABLED
-    UNSET_FORMS_STACKING_CONTEXT
-    DEFER_HIDDEN_NODE_FILTERING)
+    UNSET_FORMS_STACKING_CONTEXT)
 
 add_library(rnoh INTERFACE)
 target_link_libraries(rnoh INTERFACE

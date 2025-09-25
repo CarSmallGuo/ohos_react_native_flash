@@ -4236,7 +4236,7 @@ index ee0ee3e6a37681271ac3a34b5fe70d44f56fe9b6..0abacea1a320e524b72108e2068d0ab2
  
  } // namespace facebook::react
 diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/Differentiator.cpp b/packages/react-native/ReactCommon/react/renderer/mounting/Differentiator.cpp
-index fc14dfdc540ce3cb85f544c869243f14e930a55b..dfca5f322136afef2e49ba520390e35ee7385e1e 100644
+index fc14dfdc540ce3cb85f544c869243f14e930a55b..4997229955d8a674085d8f0cc9acbb08ad1c5d91 100644
 --- a/packages/react-native/ReactCommon/react/renderer/mounting/Differentiator.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/mounting/Differentiator.cpp
 @@ -225,7 +225,7 @@ static void sliceChildShadowNodeViewPairsRecursively(
@@ -4244,7 +4244,7 @@ index fc14dfdc540ce3cb85f544c869243f14e930a55b..dfca5f322136afef2e49ba520390e35e
      auto& childShadowNode = *sharedChildShadowNode;
  
 -#ifndef ANDROID
-+#ifndef DEFER_HIDDEN_NODE_FILTERING
++#ifdef VIEW_CULLING_ENABLED
      // T153547836: Disabled on Android because the mounting infrastructure
      // is not fully ready yet.
      if (childShadowNode.getTraits().check(ShadowNodeTraits::Trait::Hidden)) {
