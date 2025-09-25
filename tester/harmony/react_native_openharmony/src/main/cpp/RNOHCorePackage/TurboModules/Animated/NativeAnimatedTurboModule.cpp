@@ -11,6 +11,7 @@
 #include <jsi/jsi/JSIDynamic.h>
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
+#include "extras/ApiVersionCheck.h"
 
 using namespace facebook;
 

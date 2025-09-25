@@ -22,7 +22,7 @@
 #include <react/renderer/components/view/ViewProps.h>
 #include <vector>
 #include <map>
-#include "RNOH/ApiVersionCheck.h"
+#include "extras/ApiVersionCheck.h"
 #include "RNOH/ComponentInstance.h"
 
 namespace rnoh {
@@ -398,7 +398,7 @@ class CppComponentInstance : public ComponentInstance,
     }
         
     if (!isTransformManagedByAnimated) {
-      if (!old) {
+      if (!old || m_transform == defaultTransform) {
         if (props->transform != defaultTransform || abs(m_oldPointScaleFactor - 0.0f) > 0.001f) {
           m_oldPointScaleFactor = m_layoutMetrics.pointScaleFactor;
           this->setTransform(props->transform);

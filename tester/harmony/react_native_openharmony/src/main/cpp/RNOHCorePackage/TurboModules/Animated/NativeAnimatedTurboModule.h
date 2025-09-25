@@ -16,7 +16,6 @@
 
 #include "AnimatedNodesManager.h"
 #include "RNOH/EventEmitRequestHandler.h"
-#include "RNOH/ApiVersionCheck.h"
 #include "RNOH/NativeVsyncHandle.h"
 #include "RNOH/VSyncListener.h"
 

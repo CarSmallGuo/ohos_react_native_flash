@@ -327,12 +327,12 @@ add_react_common_subdir(react/config)
 add_react_common_subdir(react/renderer/animations)
 add_react_common_subdir(react/renderer/attributedstring)
 add_react_common_subdir(react/renderer/componentregistry)
-add_react_common_subdir(react/renderer/mounting)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/mounting)
 add_react_common_subdir(react/renderer/scheduler)
 add_react_common_subdir(react/renderer/telemetry)
 add_react_common_subdir(react/renderer/templateprocessor)
-add_react_common_subdir(react/renderer/uimanager)
-add_react_common_subdir(react/renderer/core)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/uimanager)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/core)
 add_react_common_subdir(react/renderer/graphics)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/debug)
 add_react_common_subdir(react/renderer/imagemanager)
@@ -393,6 +393,7 @@ set(RNOH_SOURCE
     "${RNOH_CPP_DIR}/RNOH/TouchTarget.cpp"
     "${RNOH_CPP_DIR}/RNOH/TextMeasurer.cpp"
     "${RNOH_CPP_DIR}/RNOH/TextMeasureRegistry.cpp"
+    "${RNOH_CPP_DIR}/RNOH/ParallelComponent.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/TaskExecutor.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/NapiTaskRunner.cpp"
     "${RNOH_CPP_DIR}/RNOH/TaskExecutor/EventLoopTaskRunner.cpp"

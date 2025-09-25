@@ -27,6 +27,7 @@
 #include "Drivers/FrameBasedAnimationDriver.h"
 #include "Drivers/SpringAnimationDriver.h"
 #include "RNOH/ArkTSBridge.h"
+#include "extras/ApiVersionCheck.h"
 
 using namespace facebook;
 

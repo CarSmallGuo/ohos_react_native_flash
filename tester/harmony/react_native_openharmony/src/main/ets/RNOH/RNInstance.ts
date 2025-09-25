@@ -33,6 +33,8 @@ import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { common } from '@kit.AbilityKit'
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { emitter } from '@kit.BasicServicesKit';
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -484,6 +486,7 @@ export class RNInstanceImpl implements RNInstance {
   private uiCtx: UIContext;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
+  private cacheDir: string;
 
   /**
    * @deprecated
@@ -519,16 +522,18 @@ export class RNInstanceImpl implements RNInstance {
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
     caPathProvider: CAPathProvider,
+    cacheDir: string,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
   ) {
-    this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
+    this.defaultProps = { concurrentRoot: !disableConcurrentRoot, batchToNative: deviceInfo.sdkApiVersion >= 20 };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
     this.caPathProvider = caPathProvider ?? ((url: string) => '');
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.cacheDir = cacheDir;
     if (this.shouldUseNDKToMeasureText) {
       this.enableFeatureFlag("NDK_TEXT_MEASUREMENTS")
     }
@@ -657,6 +662,7 @@ export class RNInstanceImpl implements RNInstance {
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.cacheDir,
       this.hspModuleName ?? "",
     )
     stopTracing()
@@ -967,8 +973,10 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {
     if (windowStageEvent == window.WindowStageEventType.ACTIVE) {
       this.stageEventEmitter.emit("APP_STATE_FOCUS");
+      emitter.emit("APP_STATE_FOCUS");
     } else if (windowStageEvent == window.WindowStageEventType.INACTIVE) {
       this.stageEventEmitter.emit("APP_STATE_BLUR");
+      emitter.emit("APP_STATE_BLUR");
     }
   }
 
