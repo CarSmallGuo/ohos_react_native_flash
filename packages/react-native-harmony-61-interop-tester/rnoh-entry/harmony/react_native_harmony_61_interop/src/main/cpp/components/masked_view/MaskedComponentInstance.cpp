@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -34,28 +34,34 @@
 #include "MaskedComponentInstance.h"
 
 namespace rnoh {
-MaskedComponentInstance::MaskedComponentInstance(Context context) : CppComponentInstance(std::move(context)) {}
+MaskedComponentInstance::MaskedComponentInstance(Context context)
+    : CppComponentInstance(std::move(context)) {}
 
-void MaskedComponentInstance::onChildInserted(ComponentInstance::Shared const &childComponentInstance,
-                                              std::size_t index) {
-    m_stackNode.insertChild(childComponentInstance->getLocalRootArkUINode(), index);
+void MaskedComponentInstance::onChildInserted(
+    ComponentInstance::Shared const& childComponentInstance,
+    std::size_t index) {
+  m_stackNode.insertChild(
+      childComponentInstance->getLocalRootArkUINode(), index);
 
-    if (index > 0) {
-        m_contentChildrenCount++;
-        m_stackNode.setMaskVisibility(true);
-    }
+  if (index > 0) {
+    m_contentChildrenCount++;
+    m_stackNode.setMaskVisibility(true);
+  }
 }
 
-void MaskedComponentInstance::onChildRemoved(ComponentInstance::Shared const &childComponentInstance) {
-    m_stackNode.removeChild(childComponentInstance->getLocalRootArkUINode());
+void MaskedComponentInstance::onChildRemoved(
+    ComponentInstance::Shared const& childComponentInstance) {
+  m_stackNode.removeChild(childComponentInstance->getLocalRootArkUINode());
 
-    if (m_contentChildrenCount > 0) {
-        m_contentChildrenCount--;
-        if (m_contentChildrenCount == 0) {
-            m_stackNode.setMaskVisibility(false);
-        }
+  if (m_contentChildrenCount > 0) {
+    m_contentChildrenCount--;
+    if (m_contentChildrenCount == 0) {
+      m_stackNode.setMaskVisibility(false);
     }
+  }
 };
 
-MaskedViewStackNode &MaskedComponentInstance::getLocalRootArkUINode() { return m_stackNode; }
+MaskedViewStackNode& MaskedComponentInstance::getLocalRootArkUINode() {
+  return m_stackNode;
+}
 } // namespace rnoh
