@@ -192,6 +192,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  public:
   JSVMPointerValue(JSVM_Env env, const JSVM_Value value, bool isWeak = false)
       : env(env), isWeak(isWeak), reference(nullptr) {
+    JSVMPointerValue *ptr = new JSVMPointerValue(env);
     uint32_t initialRef = 1;
     if (isWeak) {
       initialRef = 0;
@@ -238,7 +239,6 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   static JSVMPointerValue* CreateWeakRef(JSVM_Env env, const JSVM_Value value) {
-    ++refCount;
     auto* ref = new JSVMPointerValue(env, value, true);
     return ref;
   }
@@ -299,30 +299,27 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   void invalidate() noexcept override {
-    if (--refcount == 0) {
-      if (!env) {
-        delete this;
-        return;
-      }
-      if (!unlikely(isJsThread)) {
+    if (!env) {
+      delete this;
+      return;
+    }
+    if (!unlikely(isJsThread)) {
+      CleanUp();
+      delete this;
+    } else {
+      void* data = nullptr;
+      facebook::react::MessageQueueThread* jsQueue =
+          static_cast<facebook::react::MessageQueueThread*>(data);
+      jsQueue->runQueue([this]() {
         CleanUp();
         delete this;
-      } else {
-        void* data = nullptr;
-        facebook::react::MessageQueueThread* jsQueue =
-            static_cast<facebook::react::MessageQueueThread*>(data);
-        jsQueue->runQueue([this]) {
-          CleanUp();
-          delete this;
-        }
-      }
+      });
     }
   }
 
   JSVM_Ref reference;
   JSVM_Env env;
   bool isWeak;
-  uint64_t refCount;
   JSVMPointerValue* prev;
   JSVMPointerValue* next;
 
