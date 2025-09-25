@@ -33,4 +33,11 @@ class RNPickerEventEmitter : public ViewEventEmitter {
     };
   void onValueChange(OnValueChange value) const;
 };
+class RNCMaskedViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
 } // namespace facebook::react

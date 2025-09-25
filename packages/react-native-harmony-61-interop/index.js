@@ -270,5 +270,8 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get MaskedViewIOS() {
+    return require('./Libraries/Components/MaskedView/MaskedView').default;
+  }
   // END: 61 specific exports
 };
