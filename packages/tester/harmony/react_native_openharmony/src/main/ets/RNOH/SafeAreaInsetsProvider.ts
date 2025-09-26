@@ -35,14 +35,21 @@ export class SafeAreaInsetsProvider {
 
   constructor(private uiAbilityContext: common.UIAbilityContext) {
     this.createSafeAreaInsets().then((insets) => this.updateInsets(insets));
-    WindowUtils.getLastWindow(uiAbilityContext).then((window) => {
-      window.on("avoidAreaChange", this.onSafeAreaChange.bind(this))
-    })
   }
 
   async createSafeAreaInsets(): Promise<SafeAreaInsets> {
     const retrieveSafeAreaInsets = async () => {
-      const win = await WindowUtils.getLastWindow(this.uiAbilityContext)
+      try {
+        if (!this.uiAbilityContext.windowStage) {
+          return Promise.resolve({
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0
+          });
+        }
+        const win = await this.uiAbilityContext.windowStage.getMainWindow()
+        win.on("avoidAreaChange", this.onSafeAreaChange.bind(this))
         const [displayCutoutInfo, systemAvoidArea, cutoutAvoidArea, navigationAvoidArea] = await Promise.all([
           display.getDefaultDisplaySync().getCutoutInfo(),
           win.getWindowAvoidArea(WindowUtils.AvoidAreaType.TYPE_SYSTEM),
@@ -60,6 +67,10 @@ export class SafeAreaInsetsProvider {
         const avoidAreas = [cutoutAvoidArea, waterfallAvoidArea, systemAvoidArea, navigationAvoidArea]
         const insets = getSafeAreaInsetsFromAvoidAreas(avoidAreas, win.getWindowProperties().windowRect)
         return mapProps(insets, (val) => px2vp(val))
+      } catch (error) {
+        console.error('retrieveSafeAreaInsets error!', error);
+        throw error;
+      }
     }
 
     /**
@@ -69,7 +80,19 @@ export class SafeAreaInsetsProvider {
     try {
       return await retrieveSafeAreaInsets();
     } catch (e) {
-      return await retrieveSafeAreaInsets();
+      console.warn("Retrying to retrieve safe area insets due to error:", e);
+      try {
+        return await retrieveSafeAreaInsets();
+      } catch (retryError) {
+        console.error("Failed to retrieve safe area insets after retry:", retryError);
+        // 返回默认安全区域值以避免程序崩溃
+        return Promise.resolve({
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0
+        });
+      }
     }
   }
 
@@ -112,5 +135,3 @@ function mapProps<TObj extends Record<string, any>>(obj: TObj,
     return acc
   }, {} as Partial<TObj>) as TObj
 }
-
-
