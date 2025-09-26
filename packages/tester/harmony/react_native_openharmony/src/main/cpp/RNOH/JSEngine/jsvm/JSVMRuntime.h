@@ -262,7 +262,6 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  private:
   JSVMPointerValue(JSVM_Env env)
       : env(env),
-        refcount(1),
         reference(nullptr),
         prev(nullptr),
         next(nullptr) {}
@@ -310,7 +309,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
       void* data = nullptr;
       facebook::react::MessageQueueThread* jsQueue =
           static_cast<facebook::react::MessageQueueThread*>(data);
-      jsQueue->runQueue([this]() {
+      jsQueue->runOnQueue([this]() {
         CleanUp();
         delete this;
       });
