@@ -89,9 +89,9 @@ export struct RNSegmentedControl {
         }
       })
         .enabled(this.descriptor.props.enabled)
+        .opacity(this.descriptor.props.enabled ? 1 : 0.5)
         .width("100%")
         .height("100%")
-
     }
   }
 }
