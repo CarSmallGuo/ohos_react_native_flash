@@ -150,6 +150,10 @@ static inline void fromRawValue(const PropsParserContext& context, const RawValu
 
 struct RNSegmentedControlOptionsStruct {
   std::vector<RNSegmentedControlOptionsButtonsStruct> buttons{};
+  SharedColor backgroundColor{};
+  SharedColor fontColor{};
+  SharedColor selectedBackgroundColor{};
+  SharedColor selectedFontColor{};
 };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNSegmentedControlOptionsStruct &result) {
@@ -158,6 +162,22 @@ static inline void fromRawValue(const PropsParserContext& context, const RawValu
   auto tmp_buttons = map.find("buttons");
   if (tmp_buttons != map.end()) {
     fromRawValue(context, tmp_buttons->second, result.buttons);
+  }
+  auto tmp_backgroundColor = map.find("backgroundColor");
+  if (tmp_backgroundColor != map.end()) {
+    fromRawValue(context, tmp_backgroundColor->second, result.backgroundColor);
+  }
+  auto tmp_fontColor = map.find("fontColor");
+  if (tmp_fontColor != map.end()) {
+    fromRawValue(context, tmp_fontColor->second, result.fontColor);
+  }
+  auto tmp_selectedBackgroundColor = map.find("selectedBackgroundColor");
+  if (tmp_selectedBackgroundColor != map.end()) {
+    fromRawValue(context, tmp_selectedBackgroundColor->second, result.selectedBackgroundColor);
+  }
+  auto tmp_selectedFontColor = map.find("selectedFontColor");
+  if (tmp_selectedFontColor != map.end()) {
+    fromRawValue(context, tmp_selectedFontColor->second, result.selectedFontColor);
   }
 }
 
