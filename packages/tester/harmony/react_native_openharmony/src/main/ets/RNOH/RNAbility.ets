@@ -34,6 +34,7 @@ export abstract class RNAbility extends UIAbility {
    * can occur after a splash screen is hidden, and a RN application is ready.
    */
   protected async onPrepareRNInstance(rnohCoreContext: RNOHCoreContext) {
+    rnohCoreContext._rnohCoreContextDeps.safeAreaInsetsProvider = new SafeAreaInsetsProvider(this.context)
   }
 
   /**
