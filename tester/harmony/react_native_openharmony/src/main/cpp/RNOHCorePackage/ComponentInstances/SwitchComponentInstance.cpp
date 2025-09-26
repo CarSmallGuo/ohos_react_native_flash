@@ -29,8 +29,15 @@ void SwitchComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   if (!m_props || props->tintColor != m_props->tintColor) {
     getLocalRootArkUINode().setUnselectedColor(props->tintColor);
   }
-  if (!m_props || props->thumbTintColor != m_props->thumbTintColor) {
-    getLocalRootArkUINode().setThumbColor(props->thumbTintColor);
+  if (!m_props) {
+    if(props->thumbTintColor)
+    {
+      getLocalRootArkUINode().setThumbColor(props->thumbTintColor);
+    }
+  }else{
+    if(props->thumbTintColor != m_props->thumbTintColor){
+      getLocalRootArkUINode().setThumbColor(props->thumbTintColor);
+    }
   }
   getLocalRootArkUINode().setEnabled(!props->disabled);
   if (props->rawProps.count("focusable") > 0) {
