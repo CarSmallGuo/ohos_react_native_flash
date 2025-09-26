@@ -13,106 +13,106 @@
 import type {RNTesterExample} from '../types/RNTesterTypes';
 
 const ComponentExamples: Array<RNTesterExample> = [
+  {
+    key: 'ActivityIndicatorExample',
+    module: require('../examples/ActivityIndicator/ActivityIndicatorExample'),
+  },
   // {
-  //   key: 'ActivityIndicatorExample',
-  //   module: require('../examples/ActivityIndicator/ActivityIndicatorExample'),
+  //   key: 'ARTExample',
+  //   module: require('../examples/ART/ARTExample'),
   // },
-  // // {
-  // //   key: 'ARTExample',
-  // //   module: require('../examples/ART/ARTExample'),
-  // // },
+  {
+    key: 'ButtonExample',
+    module: require('../examples/Button/ButtonExample'),
+  },
+  {
+    key: 'CheckBoxExample',
+    module: require('../examples/CheckBox/CheckBoxExample'),
+  },
+  {
+    key: 'DatePickerIOSExample',
+    module: require('../examples/DatePicker/DatePickerIOSExample'),
+  },
+  {
+    key: 'FlatListExample',
+    module: require('../examples/FlatList/FlatListExample'),
+  },
+  {
+    key: 'ImageExample',
+    module: require('../examples/Image/ImageExample'),
+  },
+  {
+    key: 'JSResponderHandlerExample',
+    module: require('../examples/JSResponderHandlerExample/JSResponderHandlerExample'),
+  },
+  {
+    key: 'InputAccessoryViewExample',
+    module: require('../examples/InputAccessoryView/InputAccessoryViewExample'),
+  },
+  {
+    key: 'KeyboardAvoidingViewExample',
+    module: require('../examples/KeyboardAvoidingView/KeyboardAvoidingViewExample'),
+  },
+  {
+    key: 'MaskedViewExample',
+    module: require('../examples/MaskedView/MaskedViewExample'),
+  },
   // {
-  //   key: 'ButtonExample',
-  //   module: require('../examples/Button/ButtonExample'),
+  //   key: 'ModalExample',
+  //   module: require('../examples/Modal/ModalExample'),
   // },
+  {
+    key: 'MultiColumnExample',
+    module: require('../examples/MultiColumn/MultiColumnExample'),
+  },
+  {
+    key: 'NewAppScreenExample',
+    module: require('../examples/NewAppScreen/NewAppScreenExample'),
+  },
+  {
+    key: 'PickerExample',
+    module: require('../examples/Picker/PickerExample'),
+  },
   // {
-  //   key: 'CheckBoxExample',
-  //   module: require('../examples/CheckBox/CheckBoxExample'),
+  //   key: 'PickerIOSExample',
+  //   module: require('../examples/Picker/PickerIOSExample'),
   // },
-  // {
-  //   key: 'DatePickerIOSExample',
-  //   module: require('../examples/DatePicker/DatePickerIOSExample'),
-  // },
-  // {
-  //   key: 'FlatListExample',
-  //   module: require('../examples/FlatList/FlatListExample'),
-  // },
-  // {
-  //   key: 'ImageExample',
-  //   module: require('../examples/Image/ImageExample'),
-  // },
-  // {
-  //   key: 'JSResponderHandlerExample',
-  //   module: require('../examples/JSResponderHandlerExample/JSResponderHandlerExample'),
-  // },
-  // {
-  //   key: 'InputAccessoryViewExample',
-  //   module: require('../examples/InputAccessoryView/InputAccessoryViewExample'),
-  // },
-  // {
-  //   key: 'KeyboardAvoidingViewExample',
-  //   module: require('../examples/KeyboardAvoidingView/KeyboardAvoidingViewExample'),
-  // },
-  // {
-  //   key: 'MaskedViewExample',
-  //   module: require('../examples/MaskedView/MaskedViewExample'),
-  // },
-  // // {
-  // //   key: 'ModalExample',
-  // //   module: require('../examples/Modal/ModalExample'),
-  // // },
-  // {
-  //   key: 'MultiColumnExample',
-  //   module: require('../examples/MultiColumn/MultiColumnExample'),
-  // },
-  // {
-  //   key: 'NewAppScreenExample',
-  //   module: require('../examples/NewAppScreen/NewAppScreenExample'),
-  // },
-  // {
-  //   key: 'PickerExample',
-  //   module: require('../examples/Picker/PickerExample'),
-  // },
-  // // {
-  // //   key: 'PickerIOSExample',
-  // //   module: require('../examples/Picker/PickerIOSExample'),
-  // // },
-  // {
-  //   key: 'ProgressViewIOSExample',
-  //   module: require('../examples/ProgressViewIOS/ProgressViewIOSExample'),
-  // },
-  // {
-  //   key: 'ProgressBarAndroidExample',
-  //   module: require('../examples/ProgressBarAndroid/ProgressBarAndroidExample'),
-  // },
-  // {
-  //   key: 'RefreshControlExample',
-  //   module: require('../examples/RefreshControl/RefreshControlExample'),
-  // },
-  // {
-  //   key: 'SafeAreaViewExample',
-  //   module: require('../examples/SafeAreaView/SafeAreaViewExample'),
-  // },
-  // {
-  //   key: 'ScrollViewExample',
-  //   module: require('../examples/ScrollView/ScrollViewExample'),
-  // },
-  // {
-  //   key: 'ScrollViewSimpleExample',
-  //   module: require('../examples/ScrollView/ScrollViewSimpleExample'),
-  // },
-  // {
-  //   key: 'ScrollViewAnimatedExample',
-  //   module: require('../examples/ScrollView/ScrollViewAnimatedExample'),
-  // },
-  // {
-  //   key: '[RNOH] ScrollView:scrollWithoutAnimationToExample',
-  //   module: require('../examples/ScrollView/ScrollViewScrollWithoutAnimationToExample'),
-  // },
-  // {
-  //   key: 'SectionListExample',
-  //   module: require('../examples/SectionList/SectionListExample'),
-  // },
+  {
+    key: 'ProgressViewIOSExample',
+    module: require('../examples/ProgressViewIOS/ProgressViewIOSExample'),
+  },
+  {
+    key: 'ProgressBarAndroidExample',
+    module: require('../examples/ProgressBarAndroid/ProgressBarAndroidExample'),
+  },
+  {
+    key: 'RefreshControlExample',
+    module: require('../examples/RefreshControl/RefreshControlExample'),
+  },
+  {
+    key: 'SafeAreaViewExample',
+    module: require('../examples/SafeAreaView/SafeAreaViewExample'),
+  },
+  {
+    key: 'ScrollViewExample',
+    module: require('../examples/ScrollView/ScrollViewExample'),
+  },
+  {
+    key: 'ScrollViewSimpleExample',
+    module: require('../examples/ScrollView/ScrollViewSimpleExample'),
+  },
+  {
+    key: 'ScrollViewAnimatedExample',
+    module: require('../examples/ScrollView/ScrollViewAnimatedExample'),
+  },
+  {
+    key: '[RNOH] ScrollView:scrollWithoutAnimationToExample',
+    module: require('../examples/ScrollView/ScrollViewScrollWithoutAnimationToExample'),
+  },
+  {
+    key: 'SectionListExample',
+    module: require('../examples/SectionList/SectionListExample'),
+  },
   {
     key: 'SegmentedControlIOSExample',
     module: require('../examples/SegmentedControlIOS/SegmentedControlIOSExample'),
