@@ -12,6 +12,14 @@ import type {
   ProcessedColorValue,
 } from 'react-native';
 
+import type {
+  DirectEventHandler,
+  Int32,
+} from 'react-native/Libraries/Types/CodegenTypes';
+
+type RNSegmentedControlOnChangeEvent = Readonly<{
+  selectedSegmentIndex: Int32;
+}>;
 interface RNSegmentedControl extends ViewProps {
   options: {
     buttons: { text: string }[];
@@ -22,6 +30,7 @@ interface RNSegmentedControl extends ViewProps {
   };
   selectedIndexes: number[] | undefined;
   enabled: boolean;
+  onChange?: DirectEventHandler<RNSegmentedControlOnChangeEvent>;
 }
 
 export default codegenNativeComponent<RNSegmentedControl>(
