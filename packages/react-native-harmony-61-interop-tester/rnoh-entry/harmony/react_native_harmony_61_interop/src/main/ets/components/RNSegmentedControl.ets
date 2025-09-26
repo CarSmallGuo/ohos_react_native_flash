@@ -8,10 +8,7 @@
 import { RNComponentContext, RNViewBase, Color, ColorValue } from "@rnoh/react-native-openharmony"
 import { RNSegmentedControl as GENERATED } from "../generated/components/RNSegmentedControl"
 import {
-  SegmentButton,
-  SegmentButtonOptions,
-  ItemRestriction,
-  SegmentButtonTextItem
+  SegmentButton, SegmentButtonOptions
 } from "@ohos.arkui.advanced.SegmentButton"
 
 
@@ -53,23 +50,28 @@ export struct RNSegmentedControl {
   }
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
-    this.descriptor = descriptor
-
-    this.options = SegmentButtonOptions.tab({
-      buttons: descriptor.props.options.buttons as ItemRestriction<SegmentButtonTextItem>,
-      backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
-      backgroundColor: descriptor.props.options.backgroundColor === undefined ? undefined :
-      Color.fromColorValue(descriptor.props.options.backgroundColor).toRGBAString(),
-      fontColor: descriptor.props.options.fontColor === undefined ?
-      fontColorFromBackgroundColorValue(descriptor.props.options.backgroundColor)?.toRGBAString() :
-      Color.fromColorValue(descriptor.props.options.fontColor).toRGBAString(),
-      selectedBackgroundColor: descriptor.props.options.selectedBackgroundColor === undefined ? undefined :
-      Color.fromColorValue(descriptor.props.options.selectedBackgroundColor).toRGBAString(),
-      selectedFontColor: descriptor.props.options.selectedFontColor === undefined ?
-      fontColorFromBackgroundColorValue(descriptor.props.options.selectedBackgroundColor)?.toRGBAString() :
-      Color.fromColorValue(descriptor.props.options.selectedFontColor).toRGBAString(),
-    })
+    this.options.buttons = descriptor.props.options.buttons;
+    if (descriptor.props.options.backgroundColor) {
+      this.options.backgroundColor = Color.fromColorValue(descriptor.props.options.backgroundColor).toRGBAString()
+    }
+    if (descriptor.props.options.fontColor) {
+      this.options.fontColor = Color.fromColorValue(descriptor.props.options.fontColor).toRGBAString()
+    } else if (descriptor.props.options.backgroundColor) {
+      this.options.fontColor =
+        fontColorFromBackgroundColorValue(descriptor.props.options.backgroundColor)!.toRGBAString()
+    }
+    if (descriptor.props.options.selectedBackgroundColor) {
+      this.options.selectedBackgroundColor =
+        Color.fromColorValue(descriptor.props.options.selectedBackgroundColor).toRGBAString()
+    }
+    if (descriptor.props.options.selectedFontColor) {
+      this.options.selectedFontColor = Color.fromColorValue(descriptor.props.options.selectedFontColor).toRGBAString()
+    } else if (descriptor.props.options.selectedBackgroundColor) {
+      this.options.selectedFontColor =
+        fontColorFromBackgroundColorValue(descriptor.props.options.selectedBackgroundColor)!.toRGBAString()
+    }
     this.selectedOptionIndexes = descriptor.props.selectedIndexes;
+    this.descriptor = descriptor
   }
 
   build() {
@@ -77,10 +79,19 @@ export struct RNSegmentedControl {
       SegmentButton({
         options: this.options,
         selectedIndexes: $selectedOptionIndexes,
+        onItemClicked: (index) => {
+          if (!this.selectedOptionIndexes) {
+            return;
+          }
+          if (index !== this.selectedOptionIndexes[0]) {
+            this.eventEmitter?.emit("change", { selectedSegmentIndex: index })
+          }
+        }
       })
         .enabled(this.descriptor.props.enabled)
         .width("100%")
         .height("100%")
+
     }
   }
 }

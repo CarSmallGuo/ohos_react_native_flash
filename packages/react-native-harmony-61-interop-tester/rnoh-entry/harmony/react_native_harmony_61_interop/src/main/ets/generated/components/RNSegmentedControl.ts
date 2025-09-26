@@ -67,6 +67,7 @@ export namespace RNSegmentedControl {
   }
   
   export interface EventPayloadByName {
+    "change": {selectedSegmentIndex: number}
   }
   
   export class EventEmitter {

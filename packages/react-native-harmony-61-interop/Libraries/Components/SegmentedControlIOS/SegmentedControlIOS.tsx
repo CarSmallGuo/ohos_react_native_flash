@@ -28,7 +28,7 @@ type SegmentedControlIOSProps = ViewProps &
     onChange?:
       | ((event: NativeSyntheticEvent<OnChangeEvent>) => void)
       | undefined;
-    onValueChange?: (value: number) => any;
+    onValueChange?: (value: string) => any;
   }>;
 
 const SegmentedControlIOSWithRef = React.forwardRef(
@@ -40,6 +40,7 @@ const SegmentedControlIOSWithRef = React.forwardRef(
       values,
       selectedIndex,
       enabled,
+      onChange,
       onValueChange,
       style,
       ...otherProps
@@ -47,6 +48,7 @@ const SegmentedControlIOSWithRef = React.forwardRef(
     return (
       <RCTSegmentedControlNativeComponent
         {...otherProps}
+        style={[styles.segmentedControl, style]}
         options={{
           buttons: values.map((value) => ({ text: value })),
           selectedBackgroundColor:
@@ -59,7 +61,10 @@ const SegmentedControlIOSWithRef = React.forwardRef(
         }
         enabled={enabled ?? true}
         ref={forwardedRef as any}
-        style={[styles.segmentedControl, style]}
+        onChange={(e) => {
+          onChange?.(e);
+          onValueChange?.(values[e.nativeEvent.selectedSegmentIndex]);
+        }}
       />
     );
   }
