@@ -11,15 +11,14 @@ import type {
   HostComponent,
   ProcessedColorValue,
 } from 'react-native';
-import type {
-  WithDefault,
-  DirectEventHandler,
-  Int32,
-} from 'react-native/Libraries/Types/CodegenTypes';
 
 interface RNSegmentedControl extends ViewProps {
   options: {
     buttons: { text: string }[];
+    backgroundColor?: ProcessedColorValue;
+    fontColor?: ProcessedColorValue;
+    selectedBackgroundColor?: ProcessedColorValue;
+    selectedFontColor?: ProcessedColorValue;
   };
   selectedIndexes: number[] | undefined;
   enabled: boolean;

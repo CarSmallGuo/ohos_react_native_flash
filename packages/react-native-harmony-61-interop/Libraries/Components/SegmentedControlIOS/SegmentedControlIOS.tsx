@@ -7,7 +7,10 @@
 
 import * as React from 'react';
 import StyleSheet from '@react-native-oh/react-native-harmony/Libraries/StyleSheet/StyleSheet';
-import type { StyleSheet as StyleSheetType } from '@react-native-oh/react-native-harmony';
+import {
+  processColor,
+  type StyleSheet as StyleSheetType,
+} from '@react-native-oh/react-native-harmony';
 // import type {OnChangeEvent} from '../../../src/private/specs/components/SegmentedControlNativeComponent';
 import type { ViewProps } from '@react-native-oh/react-native-harmony/Libraries/components/View/ViewPropTypes';
 import RCTSegmentedControlNativeComponent from '../../../src/private/specs/components/SegmentedControlNativeComponent';
@@ -33,12 +36,24 @@ const SegmentedControlIOSWithRef = React.forwardRef(
     props: SegmentedControlIOSProps,
     forwardedRef: React.Ref<typeof RCTSegmentedControlNativeComponent>
   ) => {
-    const { values, selectedIndex, enabled, onValueChange, style, ...otherProps } =
-      props;
+    const {
+      values,
+      selectedIndex,
+      enabled,
+      onValueChange,
+      style,
+      ...otherProps
+    } = props;
     return (
       <RCTSegmentedControlNativeComponent
         {...otherProps}
-        options={{ buttons: values.map((value) => ({ text: value })) }}
+        options={{
+          buttons: values.map((value) => ({ text: value })),
+          selectedBackgroundColor:
+            props.tintColor !== undefined
+              ? processColor(props.tintColor) ?? undefined
+              : undefined,
+        }}
         selectedIndexes={
           selectedIndex === undefined ? undefined : [selectedIndex]
         }

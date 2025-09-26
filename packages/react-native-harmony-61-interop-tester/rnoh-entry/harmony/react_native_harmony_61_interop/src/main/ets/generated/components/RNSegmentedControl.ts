@@ -20,7 +20,7 @@ export namespace RNSegmentedControl {
   export const NAME = "RNSegmentedControl" as const
 
   export interface DirectRawProps {
-    options: {buttons: {text: string}[]};
+    options: {buttons: {text: string}[], backgroundColor?: ColorValue, fontColor?: ColorValue, selectedBackgroundColor?: ColorValue, selectedFontColor?: ColorValue};
     selectedIndexes?: number[];
     enabled: boolean;
   }

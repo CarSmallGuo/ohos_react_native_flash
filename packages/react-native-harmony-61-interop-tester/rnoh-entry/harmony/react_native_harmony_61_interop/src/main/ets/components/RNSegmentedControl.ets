@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { RNComponentContext, RNViewBase } from "@rnoh/react-native-openharmony"
+import { RNComponentContext, RNViewBase, Color, ColorValue } from "@rnoh/react-native-openharmony"
 import { RNSegmentedControl as GENERATED } from "../generated/components/RNSegmentedControl"
 import {
   SegmentButton,
@@ -13,6 +13,7 @@ import {
   ItemRestriction,
   SegmentButtonTextItem
 } from "@ohos.arkui.advanced.SegmentButton"
+
 
 @Component
 export struct RNSegmentedControl {
@@ -30,7 +31,7 @@ export struct RNSegmentedControl {
   // ----------------------------------------
   // RN Component Specific Private Properties
   @State options: SegmentButtonOptions = SegmentButtonOptions.tab({
-    buttons: [{ text: "one"}, { text: "two"}],
+    buttons: [{ text: "one" }, { text: "two" }],
     backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
   })
   @State selectedOptionIndexes: number[] | undefined = undefined;
@@ -57,6 +58,16 @@ export struct RNSegmentedControl {
     this.options = SegmentButtonOptions.tab({
       buttons: descriptor.props.options.buttons as ItemRestriction<SegmentButtonTextItem>,
       backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
+      backgroundColor: descriptor.props.options.backgroundColor === undefined ? undefined :
+      Color.fromColorValue(descriptor.props.options.backgroundColor).toRGBAString(),
+      fontColor: descriptor.props.options.fontColor === undefined ?
+      fontColorFromBackgroundColorValue(descriptor.props.options.backgroundColor)?.toRGBAString() :
+      Color.fromColorValue(descriptor.props.options.fontColor).toRGBAString(),
+      selectedBackgroundColor: descriptor.props.options.selectedBackgroundColor === undefined ? undefined :
+      Color.fromColorValue(descriptor.props.options.selectedBackgroundColor).toRGBAString(),
+      selectedFontColor: descriptor.props.options.selectedFontColor === undefined ?
+      fontColorFromBackgroundColorValue(descriptor.props.options.selectedBackgroundColor)?.toRGBAString() :
+      Color.fromColorValue(descriptor.props.options.selectedFontColor).toRGBAString(),
     })
     this.selectedOptionIndexes = descriptor.props.selectedIndexes;
   }
@@ -72,4 +83,17 @@ export struct RNSegmentedControl {
         .height("100%")
     }
   }
+}
+
+function fontColorFromBackgroundColorValue(backgroundColorValue: ColorValue | undefined): Color | undefined {
+  if (backgroundColorValue === undefined) {
+    return undefined;
+  }
+  return colorToLuminance(Color.fromColorValue(backgroundColorValue)) < 0.5 ? Color.fromColorSegments([1, 1, 1, 1]) :
+  Color.fromColorSegments([0, 0, 0, 1]);
+}
+
+function colorToLuminance(color: Color): number {
+  const rgba = color.toSegments()
+  return 0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2];
 }
