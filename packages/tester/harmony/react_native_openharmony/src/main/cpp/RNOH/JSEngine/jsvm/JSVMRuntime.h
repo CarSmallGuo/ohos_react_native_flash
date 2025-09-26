@@ -260,11 +260,11 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
  private:
-  JSVMPointerValue(JSVM_Env env) : 
-    env(env), 
-    reference(nullptr), 
-    prev(nullptr), 
-    next(nullptr) {}
+  JSVMPointerValue(JSVM_Env env)
+    : env(env),
+      reference(nullptr),
+      prev(nullptr),
+      next(nullptr) {}
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
   void UnRef() {
     uint32_t refcount = 0;
