@@ -29,7 +29,6 @@ export struct RNSegmentedControl {
   // RN Component Specific Private Properties
   @State options: SegmentButtonOptions = SegmentButtonOptions.tab({
     buttons: [{ text: "one" }, { text: "two" }],
-    backgroundBlurStyle: BlurStyle.BACKGROUND_THICK,
   })
   @State selectedOptionIndexes: number[] | undefined = undefined;
 
