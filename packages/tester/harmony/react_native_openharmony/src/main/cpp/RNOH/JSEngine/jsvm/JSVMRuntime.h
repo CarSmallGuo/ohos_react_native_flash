@@ -223,7 +223,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   static void init() {
-    head = new JSVMPointerValue(nullptr);
+    head = new JSVMPointerValue(static_cast<JSVM_Env>(nullptr));
     isJsThread = true;
   }
 
