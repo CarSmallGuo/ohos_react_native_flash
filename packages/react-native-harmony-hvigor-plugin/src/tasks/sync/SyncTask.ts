@@ -49,7 +49,9 @@ export class SyncTask {
     if (!this.fs.existsSync(nodeModulesPath)) {
       throw new ValidationError("nodeModulesPath", "path doesn't exist");
     }
-    if (options.codegen !== null && !options.codegen?.etsOutputPath) {
+    if (options.codegen !== null &&
+        !options.codegen?.rnohModulePath &&
+        !options.codegen?.etsOutputPath) {
       throw new ValidationError(
         "codegen",
         "etsOutputPath must be specified if codegen is not null"
@@ -62,12 +64,21 @@ export class SyncTask {
         "DEVECO_SDK_HOME must be specified if metro configuration is not null."
       );
     }
-    const projectRootPath = pathUtils.resolve(nodeModulesPath, '..');
-    const harmonyProjectPath = pathUtils.resolve('./');
-    const harmonyProjectPathRelativeToRoot = pathUtils.relative(projectRootPath, harmonyProjectPath);
-    const cppOutputPathRelativeToHarmony = options.codegen?.cppOutputPath || './entry/src/main/cpp/generated';
-    const cppOutputPathRelativeToRoot = pathUtils.relative(projectRootPath, cppOutputPathRelativeToHarmony);
-    const etsOutputPathRelativeToRoot = pathUtils.relative(projectRootPath, options.codegen?.etsOutputPath || './');
+    // The codegen and autolinking will switch to the parent directory of node_modules to execute.
+    const cwd = pathUtils.resolve(nodeModulesPath, '..');
+    const harmonyProjectPathRelativeToCWD = pathUtils.relative(cwd, './');
+    const projectRootPathRelativeToCWD = pathUtils.relative(
+      cwd,
+      options.codegen?.projectRootPath || '../'
+    ) || '.';
+    const cppOutputPathRelativeToCWD = pathUtils.relative(
+      cwd,
+      options.codegen?.cppOutputPath || './entry/src/main/cpp/generated'
+    );
+    const etsOutputPathRelativeToCWD = pathUtils.relative(
+      cwd,
+      options.codegen?.etsOutputPath || options.codegen?.rnohModulePath || './'
+    );
     return {
       nodeModulesPath,
       codegenArgs:
@@ -75,8 +86,10 @@ export class SyncTask {
           ? null
           : ({
               ...(options.codegen ?? {}),
-              cppOutputPath: cppOutputPathRelativeToRoot,
-              etsOutputPath: etsOutputPathRelativeToRoot,
+              projectRootPath: projectRootPathRelativeToCWD,
+              cppOutputPath: cppOutputPathRelativeToCWD,
+              etsOutputPath: etsOutputPathRelativeToCWD,
+              rnohModulePath: undefined,
             } satisfies CodegenConfig),
       metro:
         options.metro === null
@@ -86,7 +99,7 @@ export class SyncTask {
         options.autolinking === null
           ? null
           : ({
-              harmonyProjectPath: harmonyProjectPathRelativeToRoot,
+              harmonyProjectPath: harmonyProjectPathRelativeToCWD,
               nodeModulesPath: nodeModulesPath,
               cmakeAutolinkPathRelativeToHarmony:
                 options.autolinking?.cmakeAutolinkPath ??

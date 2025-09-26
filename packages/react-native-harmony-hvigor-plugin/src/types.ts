@@ -33,8 +33,10 @@ export class RNOHProjectPluginError extends Error {}
  * @actor RNOH_APP
  */
 export type CodegenConfig = {
-  etsOutputPath: string;
+  rnohModulePath?: string;
+  etsOutputPath?: string;
   cppOutputPath?: string;
+  projectRootPath?: string;
   debug?: boolean;
   noSafetyCheck?: boolean;
 };
