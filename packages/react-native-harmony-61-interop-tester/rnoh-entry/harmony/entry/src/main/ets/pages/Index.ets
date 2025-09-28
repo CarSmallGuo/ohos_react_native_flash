@@ -31,6 +31,9 @@ struct Index {
             name: "tester61",
             createRNPackages: getRNOHPackages,
             fontResourceByFontFamily: {},
+            imageSourceByName: {
+              "native_image": "resource://app/media/native_image.png",
+            },
             enableDebugger: this.rnohCoreContext?.isDebugModeEnabled,
           },
           appKey: "tester61",

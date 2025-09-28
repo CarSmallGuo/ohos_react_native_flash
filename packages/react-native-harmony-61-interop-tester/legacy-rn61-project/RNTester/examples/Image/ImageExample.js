@@ -876,7 +876,7 @@ exports.examples = [
     description: ('Images shipped with the native bundle, but not managed ' +
       'by the JS packager': string),
     render: function(): React.Node {
-      return <Image source={{uri: 'legacy_image', width: 120, height: 120}} />;
+      return <Image source={{uri: 'native_image', width: 120, height: 120}} />;
     },
   },
   {
