@@ -36,11 +36,11 @@
 
 #include "MaskedViewStackNode.h"
 #include "RNOH/CppComponentInstance.h"
-#include "ShadowNodes.h"
+#include "react/renderer/components/react_native_harmony_61_interop/ShadowNodes.h"
 
 namespace rnoh {
 class MaskedComponentInstance
-    : public CppComponentInstance<facebook::react::MaskedViewShadowNode> {
+    : public CppComponentInstance<facebook::react::RNCMaskedViewShadowNode> {
  private:
   MaskedViewStackNode m_stackNode;
   std::size_t m_contentChildrenCount = 0;
