@@ -354,7 +354,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     std::unordered_map<std::string, std::string> imageSourceByName;
     for (auto& [name, path] : imageSourceByNameEntries) {
       imageSourceByName.emplace(arkJS.getString(name), arkJS.getString(path));
-    }          
+    }
 
     RNOHMarker::logMarker(
         RNOHMarker::RNOHMarkerId::INIT_JS_RUNTIME_STOP, rnInstanceId);

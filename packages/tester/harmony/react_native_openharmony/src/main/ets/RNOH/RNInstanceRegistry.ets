@@ -94,10 +94,10 @@ export class RNInstanceRegistry {
         font.registerFont({ familyName: fontFamily, familySrc: fontResource })
       }
     }
-    const imageSourceByName: Record<string, string> = {}
+    const imageSourceByName: Record<string, string> = {};
     for (const imageNameAndSource of Object.entries(options.imageSourceByName ?? {})) {
-      const imageName = imageNameAndSource[0]
-      const imageSource = imageNameAndSource[1]
+      const imageName = imageNameAndSource[0];
+      const imageSource = imageNameAndSource[1];
       imageSourceByName[imageName] = imageSource;
     }
     const rnInstance = new RNInstanceImpl(
