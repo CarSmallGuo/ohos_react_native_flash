@@ -11,11 +11,19 @@ import {
   RemoteImageLoader, RemoteImageMemoryCache
 } from '../../RemoteImageLoader';
 import { UITurboModuleContext } from '../../RNOH/RNOHContext';
+import image from '@ohos.multimedia.image';
+import {fileIo} from '@kit.CoreFileKit';
+import {media} from '@kit.MediaKit';
 
 export class ImageLoaderTurboModule extends UITurboModule {
   static NAME = "ImageLoader" as const
 
   private imageLoader: RemoteImageLoader
+  private videoImageLoader: RemoteImageLoader
+  private fd: number | undefined = 1
+  private diskCache: RemoteImageDiskCache
+  private cacheDir: string
+  private imageSuffix = '.jpg'
 
   constructor(protected ctx: UITurboModuleContext) {
     super(ctx)
@@ -27,8 +35,88 @@ export class ImageLoaderTurboModule extends UITurboModule {
         fileUri,
       });
     })
+    this.cacheDir = `${ctx.uiAbilityContext.cacheDir}/rn_video_image_cache`;
+    this.diskCache = new RemoteImageDiskCache(128, this.cacheDir);
   }
-
+    // 获取缩略图
+  protected fetchVideoImage(uri: string): void {
+    if (this.diskCache.has(uri, this.imageSuffix)) {
+      const filePath = this.getCacheFilePath(uri);
+      this.ctx.rnInstance.postMessageToCpp('UPDATE_VIDEO_IMAGE', {
+        cacheDir: this.cacheDir,
+        uri: filePath,
+        suffix: this.imageSuffix
+      });
+    }else {
+      this.getVideoImage(uri);
+    }
+  }
+  // 提取公共方法：生成缓存文件路径
+  private getCacheFilePath(uri: string): string {
+    const filePath = this.diskCache.getVideoImagePath(uri) + this.imageSuffix;
+    return filePath;
+  }
+  protected async getVideoImage(uri) {
+    try {
+      // 如果存在已经截图的第一帧图片，则直接向c侧发送消息
+      if (this.diskCache.has(uri, this.imageSuffix)) {
+        const filePath = this.getCacheFilePath(uri);
+        this.ctx.rnInstance.postMessageToCpp('UPDATE_VIDEO_IMAGE', {
+          cacheDir: this.cacheDir,
+          uri: filePath,
+          suffix: this.imageSuffix
+        });
+        return;
+      }
+      let fd;
+      // 获取视频的metadata，用来处理生成图片的宽高 start
+      let avMetadataExtractor = await media.createAVMetadataExtractor();
+      fd = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      this.fd = fd;
+      avMetadataExtractor.fdSrc = fd;
+      let metadata = await avMetadataExtractor.fetchMetadata();
+      avMetadataExtractor.release();
+      // end
+      // 创建AVImageGenerator对象。
+      let avImageGenerator: media.AVImageGenerator = await media.createAVImageGenerator();
+      // 设置fdSrc。
+      avImageGenerator.fdSrc = fd;
+      // 初始化入参。
+      let timeUs: number = 1000;
+      let queryOption: media.AVImageQueryOptions = media.AVImageQueryOptions.AV_IMAGE_QUERY_NEXT_SYNC;
+      let param: media.PixelMapParams = {
+        width : Number(metadata.videoWidth) || 100,
+        height : Number(metadata.videoHeight) || 100,
+      };
+      // 获取缩略图（promise模式）。
+      let pixelMap = await avImageGenerator.fetchFrameByTime(
+        timeUs,
+        queryOption,
+        param,
+      );
+      // 释放资源（promise模式）。
+      avImageGenerator.release();
+      let imagePackerApi: image.ImagePacker = image.createImagePacker();
+      let packOpts: image.PackingOption = {format: 'image/jpeg', quality: 100};
+      if (pixelMap != undefined) {
+        await imagePackerApi
+          .packing(pixelMap, packOpts)
+          .then(async (data: ArrayBuffer) => {
+            const filePath = this.getCacheFilePath(uri);
+            let fd = fileIo.openSync(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+            await fileIo.write(fd.fd, data);
+            this.diskCache.set(uri);
+            this.ctx.rnInstance.postMessageToCpp('UPDATE_VIDEO_IMAGE', {
+              cacheDir: this.cacheDir,
+              uri: filePath,
+              suffix: this.imageSuffix
+            });
+          });
+      }
+    } catch (e) {
+      console.log(JSON.stringify(e))
+    }
+  }
   /**
    * called from cpp
    */
