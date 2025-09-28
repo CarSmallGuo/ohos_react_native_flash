@@ -11,11 +11,20 @@ import {
   RemoteImageLoader, RemoteImageMemoryCache
 } from '../../RemoteImageLoader';
 import { UITurboModuleContext } from '../../RNOH/RNOHContext';
+import image from '@ohos.multimedia.image';
+import {fileIo} from '@kit.CoreFileKit';
+import {media} from '@kit.MediaKit';
 
 export class ImageLoaderTurboModule extends UITurboModule {
   static NAME = "ImageLoader" as const
-
   private imageLoader: RemoteImageLoader
+  private diskCache: RemoteImageDiskCache
+  private cacheDir: string
+  private static readonly VIDEO_FORMATS: string[] = [
+    ".mp4", ".mov", ".avi", ".mpeg", ".mpg", ".mkv", ".flv", ".wmv",
+    ".m2ts", ".vob", ".ts", ".webm", ".m3u8", ".mpd", ".3gp", ".3g2",
+    ".rm", ".rmvb", ".f4v", ".mxf"
+  ];
 
   constructor(protected ctx: UITurboModuleContext) {
     super(ctx)
@@ -27,12 +36,86 @@ export class ImageLoaderTurboModule extends UITurboModule {
         fileUri,
       });
     })
+    this.cacheDir = `${ctx.uiAbilityContext.cacheDir}/rn_video_thumbnail_cache`;
+    this.diskCache = new RemoteImageDiskCache(128, this.cacheDir);
+  }
+  protected fetchVideoImage(uri: string): string {
+    if (this.diskCache.has(uri)) {
+      return this.getCacheFilePath(uri);
+    }else {
+      this.getVideoImage(uri);
+      return 'pending';
+    }
+  }
+  private getCacheFilePath(uri: string): string {
+    const filePath = this.diskCache.getVideoImagePath(uri);
+    return filePath;
+  }
+  protected async getVideoImage(uri) {
+    try {
+      let fd;
+      const avMetadataExtractor = await media.createAVMetadataExtractor();
+      fd = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      avMetadataExtractor.fdSrc = fd;
+      const metadata = await avMetadataExtractor.fetchMetadata();
+      avMetadataExtractor.release();
+      const avImageGenerator: media.AVImageGenerator = await media.createAVImageGenerator();
+      avImageGenerator.fdSrc = fd;
+      const timeUs: number = 0;
+      const queryOption: media.AVImageQueryOptions = media.AVImageQueryOptions.AV_IMAGE_QUERY_NEXT_SYNC;
+      const param: media.PixelMapParams = {
+        width : Number(metadata.videoWidth) || 100,
+        height : Number(metadata.videoHeight) || 100,
+      };
+      const pixelMap = await avImageGenerator.fetchFrameByTime(
+        timeUs,
+        queryOption,
+        param,
+      );
+      avImageGenerator.release();
+      const imagePackerApi: image.ImagePacker = image.createImagePacker();
+      const packOpts: image.PackingOption = {format: 'image/jpeg', quality: 100};
+      if (pixelMap != undefined) {
+        await imagePackerApi
+          .packing(pixelMap, packOpts)
+          .then(async (data: ArrayBuffer) => {
+            const filePath = this.getCacheFilePath(uri);
+            const fd = fileIo.openSync(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+            await fileIo.write(fd.fd, data);
+            this.diskCache.set(uri);
+            this.ctx.rnInstance.postMessageToCpp('UPDATE_IMAGE_SOURCE_MAP', {
+              remoteUri: uri,
+              fileUri: filePath,
+            });
+          });
+      }
+    } catch (e) {
+      console.log(JSON.stringify(e))
+    }
+  }
+  private endsWithIgnoreCase(str: string, suffix: string): boolean {
+    if (str.length < suffix.length) return false;
+    const strSuffix = str.slice(-suffix.length).toLowerCase();
+    return strSuffix === suffix.toLowerCase();
   }
 
+  private isVideoUri(uri: string): boolean {
+    if (!uri) return false; 
+    
+    const paramIndex = uri.indexOf('?');
+    const cleanUri = paramIndex === -1 ? uri : uri.substring(0, paramIndex);
+
+    return ImageLoaderTurboModule.VIDEO_FORMATS.some(format =>
+      this.endsWithIgnoreCase(cleanUri, format)
+    );
+  }
   /**
    * called from cpp
    */
   protected getPrefetchResult(uri: string): string | undefined {
+    if (this.isVideoUri(uri)) {
+      return this.fetchVideoImage(uri);
+    }
     return this.imageLoader.getPrefetchResult(uri);
   }
 
