@@ -12,6 +12,7 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
+#include "RNOH/ArkTSBridge.h"
 
 namespace rnoh {
 
@@ -24,6 +25,7 @@ constexpr std::string_view RESFILE_PATH = "/resources/resfile/assets/";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
       ImageSourceResolver::ImageSourceUpdateListener(
           m_deps->imageSourceResolver),
       m_imageNode(m_arkUINodeCtx) {
@@ -35,6 +37,104 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
+}
+bool endsWithIgnoreCase(const std::string& str, const std::string& suffix) {
+  if (str.size() < suffix.size()) {
+    return false;
+  }
+  return std::equal(
+      suffix.rbegin(), suffix.rend(), str.rbegin(), [](char a, char b) {
+        return tolower(a) == tolower(b);
+      });
+}
+
+bool isVideoUri(const std::string& uri) {
+  // 定义需要检查的视频格式列表
+  std::vector<std::string> videoFormats = {
+      ".mp4",  ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv", ".flv", ".wmv",
+      ".m2ts", ".vob",  ".ts",  ".webm", ".m3u8", ".mpd", ".3gp", ".3g2",
+      ".rm",   ".rmvb", ".f4v", ".mov",  ".avi",  ".mxf"};
+  // 去掉?及其后参数部分
+  std::string::size_type pos = uri.find('?');
+  std::string cleanUri = (pos == std::string::npos) ? uri : uri.substr(0, pos);
+
+  for (const auto& format : videoFormats) {
+    if (endsWithIgnoreCase(cleanUri, format)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 复现TypeScript中的getCacheKey逻辑：清洗URI，保留a-zA-Z0-9、空格、连字符，其他字符替换为空
+ * @param uri 输入的视频路径（与TypeScript中getCacheKey的入参一致）
+ * @return 清洗后的缓存Key
+ */
+std::string getCacheKey(const std::string& uri) {
+  const std::string EMPTY_CACHE_KEY = "empty_cache_key";
+  // 处理uri为空/未定义的情况（C++中无undefined，判断空字符串即可）
+  if (uri.empty()) {
+    // 对应TypeScript的console.warn，可根据业务替换为日志打印
+    fprintf(stderr, "Cache key not provided, defaulting to empty cache key\n");
+    return EMPTY_CACHE_KEY;
+  }
+
+  // 复现TypeScript的正则 /[^a-zA-Z0-9 -]/g：匹配非允许字符
+  std::string cleanedKey;
+  for (char c : uri) {
+    // 允许的字符范围：a-z、A-Z、0-9、空格、连字符
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+        (c >= '0' && c <= '9') || c == ' ' || c == '-') {
+      cleanedKey += c;
+    }
+    // 非允许字符直接丢弃（对应replace(reg, '')）
+  }
+
+  // 防止清洗后Key为空（兜底，与TypeScript逻辑对齐）
+  return cleanedKey.empty() ? EMPTY_CACHE_KEY : cleanedKey;
+}
+
+/**
+ * 改造后的视频路径转JPG缓存路径函数
+ * @param input_url
+ * 输入的视频路径（格式：file:///xxx/xxx.mp4，与原input_url一致）
+ * @param cache_dir
+ * 缓存目录路径（对应TypeScript中的this.cacheDir，如"/data/user/0/com.app/cache"）
+ * @return
+ * 最终的JPG缓存路径（格式：cache_dir/cleanedKey，无file://前缀，与TypeScript输出一致）
+ */
+std::string convert_video_path_to_jpg(
+    const std::string& input_url,
+    const std::string& cache_dir,
+    std::string& suffix) {
+  // 1. 验证输入合法性
+  const std::string file_prefix = "file://";
+  if (input_url.find(file_prefix) != 0) {
+    fprintf(stderr, "Invalid input URL: must start with 'file://'\n");
+    return "";
+  }
+  if (cache_dir.empty()) {
+    fprintf(stderr, "Cache directory cannot be empty\n");
+    return "";
+  }
+  // 2. 调用getCacheKey获取清洗后的缓存Key（复用TypeScript逻辑）
+  std::string cleaned_key = getCacheKey(input_url);
+
+  // 3. 拼接缓存路径：cache_dir + "/" + cleaned_key（与TypeScript的this.cacheDir
+  // + '/' + cachedKey一致） 处理cache_dir末尾是否带"/"的兼容（避免重复或缺失）
+  std::string final_path = file_prefix + cache_dir;
+  if (final_path.back() != '/') {
+    final_path += "/";
+  }
+  final_path += cleaned_key;
+
+  if (final_path.size() < suffix.size() ||
+      final_path.substr(final_path.size() - suffix.size()) != suffix) {
+    final_path += suffix;
+  }
+
+  return final_path;
 }
 
 void ImageComponentInstance::setSources(
@@ -54,7 +154,16 @@ void ImageComponentInstance::setSources(
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
   }
 
-  this->getLocalRootArkUINode().setSource(imageSource);
+  if (!isVideoUri(imageSource)) {
+    this->getLocalRootArkUINode().setSource(imageSource);
+  } else {
+    auto rnInstance = m_deps->rnInstance.lock();
+    auto turboModule = rnInstance->getTurboModule("ImageLoader");
+    auto arkTsTurboModule =
+        std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
+    imageSrcName = imageSource;
+    arkTsTurboModule->callSync("fetchVideoImage", {imageSource});
+  }
 }
 
 void ImageComponentInstance::onEventEmitterChanged(
@@ -195,8 +304,23 @@ void ImageComponentInstance::onImageSourceCacheUpdate() {
 
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
+
+  auto source = state->getData().getImageSource();
+  imageSrcSourceName = source.uri;
+
   setSources({state->getData().getImageSource()});
   this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
+}
+
+void ImageComponentInstance::onMessageReceived(ArkTSMessage const& message) {
+  auto uri = message.payload["uri"].asString();
+  auto cacheDir = message.payload["cacheDir"].asString();
+  auto suffix = message.payload["suffix"].asString();
+  auto output = convert_video_path_to_jpg(imageSrcSourceName, cacheDir, suffix);
+  if (message.name == "UPDATE_VIDEO_IMAGE" && isVideoUri(imageSrcName) &&
+      output == uri) {
+    this->getLocalRootArkUINode().setSource(uri);
+  }
 }
 
 ImageNode& ImageComponentInstance::getLocalRootArkUINode() {
