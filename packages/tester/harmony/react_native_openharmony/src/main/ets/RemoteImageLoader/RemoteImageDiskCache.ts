@@ -63,8 +63,11 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
     return super.set(cachedKey, value);
   }
 
-  has(key: string): boolean {
-    const cachedKey = this.getCacheKey(key);
+  has(key: string, suffix?:string): boolean {
+    let cachedKey = this.getCacheKey(key);
+    if(suffix) {
+      cachedKey+=suffix;
+    }
     if (super.has(cachedKey)) {
       try {
         fs.statSync(this.getFilePath(cachedKey));
@@ -76,6 +79,11 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
     return false;
   }
 
+  public getVideoImagePath(uri: string): string {
+    const cachedKey = this.getCacheKey(uri);
+    return 'file://' + this.cacheDir + '/' + cachedKey;
+  }
+  
   // this method does not check if the file exists and is also used to determine file path for prefetch
   public getLocation(key: string): string {
     const cachedKey = this.getCacheKey(key);

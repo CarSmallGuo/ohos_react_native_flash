@@ -12,12 +12,14 @@
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/ImageSourceResolver.h"
 #include "RNOH/arkui/ImageNode.h"
+#include "RNOH/ArkTSBridge.h"
 
 namespace rnoh {
 class ImageComponentInstance
     : public CppComponentInstance<facebook::react::ImageShadowNode>,
       public ImageNodeDelegate,
-      public ImageSourceResolver::ImageSourceUpdateListener {
+      public ImageSourceResolver::ImageSourceUpdateListener,
+      public ArkTSMessageHub::Observer  {
  private:
   using ValueFactory = facebook::react::ValueFactory;
   using EventEmitter = facebook::react::EventEmitter;
@@ -52,6 +54,9 @@ class ImageComponentInstance
     const ValueFactory payloadFactory;
   };
   std::vector<ScheduledEvent> m_scheduledEvents;
+  std::string imageSrcName;
+  std::string imageSrcSourceName;
+  
   void dispatchOrScheduleEvent(
       EventType eventType,
       const ValueFactory& payloadFactory =
@@ -68,7 +73,7 @@ class ImageComponentInstance
   void onProgress(uint32_t loaded, uint32_t total) override;
   void onComplete(float width, float height) override;
   void onError(int32_t errorCode) override;
-
+  void onMessageReceived(ArkTSMessage const& message) override;
   ImageNode& getLocalRootArkUINode() override;
 
   // ImageSourceResolver::ImageSourceUpdateListener
