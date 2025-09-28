@@ -12,6 +12,7 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
+#include "RNOH/ArkTSBridge.h"
 
 namespace rnoh {
 
@@ -24,6 +25,7 @@ constexpr std::string_view RESFILE_PATH = "/resources/resfile/assets/";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
+      ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
       ImageSourceResolver::ImageSourceUpdateListener(
           m_deps->imageSourceResolver),
       m_imageNode(m_arkUINodeCtx) {
@@ -35,6 +37,102 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
+}
+bool endsWithIgnoreCase(const std::string& str, const std::string& suffix) {
+  if (str.size() < suffix.size()) {
+    return false;
+  }
+  return std::equal(
+      suffix.rbegin(), suffix.rend(), str.rbegin(), [](char a, char b) {
+        return tolower(a) == tolower(b);
+      });
+}
+
+bool isVideoUri(const std::string& uri) {
+  // Define a list of video formats that need to be checked
+  std::vector<std::string> videoFormats = {
+      ".mp4",  ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv", ".flv", ".wmv",
+      ".m2ts", ".vob",  ".ts",  ".webm", ".m3u8", ".mpd", ".3gp", ".3g2",
+      ".rm",   ".rmvb", ".f4v", ".mov",  ".avi",  ".mxf"};
+  // Remove it? And its subsequent parameter section
+  std::string::size_type pos = uri.find('?');
+  std::string cleanUri = (pos == std::string::npos) ? uri : uri.substr(0, pos);
+
+  for (const auto& format : videoFormats) {
+    if (endsWithIgnoreCase(cleanUri, format)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+  *Reproduce the getCacheKey logic in TypeScript: clean the URI, retain a-zA-Z0-9, spaces, hyphens, and replace other characters with empty ones
+  *The video path input by @ paramuri (consistent with the input parameter getCacheKey in TypeScript)
+  *@ return Cleaned Cache Key
+ */
+std::string getCacheKey(const std::string& uri) {
+  const std::string EMPTY_CACHE_KEY = "empty_cache_key";
+  // Handling cases where the URI is empty/undefined (there is no undefined in C++, just check for an empty string)
+  if (uri.empty()) {
+    return EMPTY_CACHE_KEY;
+  }
+
+  // 复Reproduce TypeScript's regular/[^ a-zA-Z0-9-]/g: Match non allowed characters
+  std::string cleanedKey;
+  for (char c : uri) {
+    // 允Permitted character range: a-z, A-Z, 0-9, spaces, hyphens
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+        (c >= '0' && c <= '9') || c == ' ' || c == '-') {
+      cleanedKey += c;
+    }
+    // Non allowed characters are directly discarded (corresponding to replace (reg, ''))
+  }
+
+  // Prevent the Key from being empty after cleaning (bottom line, aligned with TypeScript logic)
+  return cleanedKey.empty() ? EMPTY_CACHE_KEY : cleanedKey;
+}
+
+/**
+  *Convert the modified video path to JPG cache path function
+  * @param input_url
+  *The input video path (format: file:///xxx/xxx.mp4 , consistent with the original input_url)
+  * @param cache_dir
+  *Cache directory path (corresponding to this.cacheDir in TypeScript, such as "/data/user/0/com. app/cache")
+  * @return
+  *The final JPG cache path (format: cache_ir/cleanedKey, without file://prefix, consistent with TypeScript output)
+ */
+std::string convert_video_path_to_jpg(
+    const std::string& input_url,
+    const std::string& cache_dir,
+    std::string& suffix) {
+  // 1. Verify the legitimacy of the input
+  const std::string file_prefix = "file://";
+  if (input_url.find(file_prefix) != 0) {
+    fprintf(stderr, "Invalid input URL: must start with 'file://'\n");
+    return "";
+  }
+  if (cache_dir.empty()) {
+    fprintf(stderr, "Cache directory cannot be empty\n");
+    return "";
+  }
+  // 2. Call getCacheKey to obtain the cleaned cache key (reuse TypeScript logic)
+  std::string cleaned_key = getCacheKey(input_url);
+
+  // 3. Splicing cache path: cached dir+"/"+cleaned-key (compared to TypeScript's this.cacheDir)
+  //+'/'+cachedKey consistency) to handle whether the end of cached dir is compatible with '/' (to avoid duplication or missing)
+  std::string final_path = file_prefix + cache_dir;
+  if (final_path.back() != '/') {
+    final_path += "/";
+  }
+  final_path += cleaned_key;
+
+  if (final_path.size() < suffix.size() ||
+      final_path.substr(final_path.size() - suffix.size()) != suffix) {
+    final_path += suffix;
+  }
+
+  return final_path;
 }
 
 void ImageComponentInstance::setSources(
@@ -54,7 +152,16 @@ void ImageComponentInstance::setSources(
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
   }
 
-  this->getLocalRootArkUINode().setSource(imageSource);
+  if (!isVideoUri(imageSource)) {
+    this->getLocalRootArkUINode().setSource(imageSource);
+  } else {
+    auto rnInstance = m_deps->rnInstance.lock();
+    auto turboModule = rnInstance->getTurboModule("ImageLoader");
+    auto arkTsTurboModule =
+        std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
+    imageSrcName = imageSource;
+    arkTsTurboModule->callSync("fetchVideoImage", {imageSource});
+  }
 }
 
 void ImageComponentInstance::onEventEmitterChanged(
@@ -195,8 +302,23 @@ void ImageComponentInstance::onImageSourceCacheUpdate() {
 
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
+
+  auto source = state->getData().getImageSource();
+  imageSrcSourceName = source.uri;
+
   setSources({state->getData().getImageSource()});
   this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
+}
+
+void ImageComponentInstance::onMessageReceived(ArkTSMessage const& message) {
+  auto uri = message.payload["uri"].asString();
+  auto cacheDir = message.payload["cacheDir"].asString();
+  auto suffix = message.payload["suffix"].asString();
+  auto output = convert_video_path_to_jpg(imageSrcSourceName, cacheDir, suffix);
+  if (message.name == "UPDATE_VIDEO_IMAGE" && isVideoUri(imageSrcName) &&
+      output == uri) {
+    this->getLocalRootArkUINode().setSource(uri);
+  }
 }
 
 ImageNode& ImageComponentInstance::getLocalRootArkUINode() {
