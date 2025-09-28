@@ -413,6 +413,34 @@ void ScrollViewComponentInstance::onScroll() {
     m_currentOffset.x = adjustOffsetToRTL(m_currentOffset.x);
     updateContentClippedSubviews();
   }
+  
+  if(isAtEnd(m_currentOffset)) {
+    auto parent = this->getParent().lock();
+    if (!isNestedScroll()) {
+      return;
+    }
+    while (parent) {
+      if (parent->getComponentName() == this->getComponentName()) {
+        break;
+      }
+      parent = parent->getParent().lock();
+    }
+    m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
+    auto parentScrollViewNode = std::dynamic_pointer_cast<rnoh::ScrollViewComponentInstance>(parent);
+    if (parentScrollViewNode->m_disableIntervalMomentum) {
+      parentScrollViewNode->onChildReachedBoundary(m_recentScrollFrameOffset);
+    }
+  }
+}
+
+void ScrollViewComponentInstance::onChildReachedBoundary(float childCurrentRecentScrollFrameOffset) {
+  if (m_snapToOffsets.empty()) {
+    return;
+  }
+  m_currentOffset.x = m_snapToOffsets[0];
+  m_currentOffset.y = m_snapToOffsets[0];
+  m_recentScrollFrameOffset = childCurrentRecentScrollFrameOffset;
+  disableIntervalMomentum();
 }
 
 void ScrollViewComponentInstance::onScrollStart() {
