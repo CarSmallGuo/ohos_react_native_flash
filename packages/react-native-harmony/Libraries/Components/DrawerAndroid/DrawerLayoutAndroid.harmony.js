@@ -8,6 +8,8 @@
  * @format
  */
 
+import { ContainerView } from "react-native-harmony-sample-package";
+
 import type { AccessibilityRole } from "../../Components/View/ViewAccessibility";
 import type {
   MeasureInWindowOnSuccessCallback,
@@ -183,7 +185,7 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
     } = this.props;
     const drawStatusBar = this.props.statusBarBackgroundColor != null;
     const drawerViewWrapper = (
-      <View
+      <ContainerView
         style={[
           styles.drawerSubview,
           {
@@ -196,10 +198,10 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
       >
         {renderNavigationView()}
         {drawStatusBar && <View style={styles.drawerStatusBar} />}
-      </View>
+      </ContainerView>
     );
     const childrenWrapper = (
-      <View style={styles.mainSubview} collapsable={false}>
+      <ContainerView style={styles.mainSubview} collapsable={false}>
         {drawStatusBar && (
           <StatusBar
             translucent
@@ -215,7 +217,7 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
           />
         )}
         {this.props.children}
-      </View>
+      </ContainerView>
     );
     return (
       <AndroidDrawerLayoutNativeComponent
@@ -231,8 +233,8 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
         onDrawerClose={this._onDrawerClose}
         onDrawerStateChanged={this._onDrawerStateChanged}
       >
-        {childrenWrapper}
         {drawerViewWrapper}
+        {childrenWrapper}
       </AndroidDrawerLayoutNativeComponent>
     );
   }
