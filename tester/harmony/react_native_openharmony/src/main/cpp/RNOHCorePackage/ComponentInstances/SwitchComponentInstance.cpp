@@ -22,6 +22,8 @@ SwitchComponentInstance::SwitchComponentInstance(Context context)
 }
 
 void SwitchComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
+  const int32_t WHITE_COLOR = 0x7FFFFFFF;
+  const SharedColor DEFAULT_THUMB_COLOR = SharedColor(WHITE_COLOR);
   CppComponentInstance::onPropsChanged(props);
   if (!m_props || props->onTintColor != m_props->onTintColor) {
     getLocalRootArkUINode().setSelectedColor(props->onTintColor);
@@ -29,7 +31,7 @@ void SwitchComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   if (!m_props || props->tintColor != m_props->tintColor) {
     getLocalRootArkUINode().setUnselectedColor(props->tintColor);
   }
-  if (!m_props && static_cast<bool>(props->thumbTintColor)) {
+  if (!m_props && static_cast<bool>(props->thumbTintColor) && props->thumbTintColor != DEFAULT_THUMB_COLOR) {
     getLocalRootArkUINode().setThumbColor(props->thumbTintColor); 
   }else if (props->thumbTintColor != m_props->thumbTintColor){
       getLocalRootArkUINode().setThumbColor(props->thumbTintColor);
