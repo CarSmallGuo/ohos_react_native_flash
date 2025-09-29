@@ -270,5 +270,9 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get DatePickerIOS() {
+    return require('./Libraries/Components/DatePickerIOS/DatePickerIOS')
+      .default;
+  },
   // END: 61 specific exports
 };

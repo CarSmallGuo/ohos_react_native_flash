@@ -3,4 +3,6 @@
  */
 
 export * from "./RNCheckBox"
+export * from "./RNDatePickerNative"
 export * from "./RNPicker"
+export * from "./RNTimePickerNative"

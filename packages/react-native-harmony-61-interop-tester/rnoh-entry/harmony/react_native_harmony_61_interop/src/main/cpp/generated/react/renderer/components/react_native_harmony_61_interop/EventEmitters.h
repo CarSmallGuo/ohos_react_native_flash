@@ -23,6 +23,15 @@ class RNCheckBoxEventEmitter : public ViewEventEmitter {
     };
   void onValueChange(OnValueChange value) const;
 };
+class RNDatePickerNativeEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnChange {
+      double timestamp;
+    };
+  void onChange(OnChange value) const;
+};
 class RNPickerEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
@@ -32,5 +41,14 @@ class RNPickerEventEmitter : public ViewEventEmitter {
     int itemIndex;
     };
   void onValueChange(OnValueChange value) const;
+};
+class RNTimePickerNativeEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnChange {
+      double timestamp;
+    };
+  void onChange(OnChange value) const;
 };
 } // namespace facebook::react

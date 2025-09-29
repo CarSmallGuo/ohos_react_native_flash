@@ -26,12 +26,36 @@ public:
 #endif
 };
 
+class RNDatePickerNativeState {
+public:
+  RNDatePickerNativeState() = default;
+
+#ifdef ANDROID
+  RNDatePickerNativeState(RNDatePickerNativeState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class RNPickerState {
 public:
   RNPickerState() = default;
 
 #ifdef ANDROID
   RNPickerState(RNPickerState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class RNTimePickerNativeState {
+public:
+  RNTimePickerNativeState() = default;
+
+#ifdef ANDROID
+  RNTimePickerNativeState(RNTimePickerNativeState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

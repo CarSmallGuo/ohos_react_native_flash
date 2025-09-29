@@ -26,6 +26,10 @@ const ComponentExamples: Array<RNTesterExample> = [
     module: require('../examples/CheckBox/CheckBoxExample'),
   },
   {
+    key: 'DatePickerIOSExample',
+    module: require('../examples/DatePicker/DatePickerIOSExample'),
+  },
+  {
     key: 'FlatListExample',
     module: require('../examples/FlatList/FlatListExample'),
   },

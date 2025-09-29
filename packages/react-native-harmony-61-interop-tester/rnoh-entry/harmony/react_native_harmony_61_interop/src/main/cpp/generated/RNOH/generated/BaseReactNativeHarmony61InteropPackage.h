@@ -8,7 +8,9 @@
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
+#include "RNOH/generated/components/RNDatePickerNativeJSIBinder.h"
 #include "RNOH/generated/components/RNPickerJSIBinder.h"
+#include "RNOH/generated/components/RNTimePickerNativeJSIBinder.h"
 
 namespace rnoh {
 
@@ -31,12 +33,16 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
 
         std::vector<std::string> supportedComponentNames = {
             "RNCheckBox",
+            "RNDatePickerNative",
             "RNPicker",
+            "RNTimePickerNative",
         };
 
         std::vector<std::string> supportedEventNames = {
             "valueChange",
+            "change",
             "valueChange",
+            "change",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -58,14 +64,18 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNDatePickerNativeComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNTimePickerNativeComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
             {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
+            {"RNDatePickerNative", std::make_shared<RNDatePickerNativeJSIBinder>()},
             {"RNPicker", std::make_shared<RNPickerJSIBinder>()},
+            {"RNTimePickerNative", std::make_shared<RNTimePickerNativeJSIBinder>()},
         };
     };
 
