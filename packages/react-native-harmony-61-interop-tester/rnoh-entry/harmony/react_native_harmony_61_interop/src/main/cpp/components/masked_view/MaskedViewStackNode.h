@@ -31,7 +31,8 @@
  * been slightly adapted for OHOS.
  */
 
-#pragma once
+#ifndef MASKEDVIEWSTACKNODE_H
+#define MASKEDVIEWSTACKNODE_H
 
 #include "RNOH/arkui/ArkUINode.h"
 #include "RNOH/arkui/StackNode.h"
@@ -51,3 +52,5 @@ class MaskedViewStackNode : public ArkUINode {
   void setMaskVisibility(bool visible);
 };
 } // namespace rnoh
+
+#endif // MASKEDVIEWSTACKNODE_H

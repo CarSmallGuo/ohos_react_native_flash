@@ -46,7 +46,7 @@ class MaskedComponentInstance
   std::size_t m_contentChildrenCount = 0;
 
  public:
-  MaskedComponentInstance(Context context);
+  explicit MaskedComponentInstance(Context context);
 
   void onChildInserted(
       ComponentInstance::Shared const& childComponentInstance,
