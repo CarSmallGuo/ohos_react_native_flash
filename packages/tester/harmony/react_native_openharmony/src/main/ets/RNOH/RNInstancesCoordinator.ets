@@ -100,7 +100,7 @@ function getMetadata(name: string): string {
 export class RNInstancesCoordinator {
   private static isInitialized = false;
   private isBoldTextEnabled:boolean | undefined = undefined;
-
+  private static instance:RNInstancesCoordinator | undefined = undefined;
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
     if (RNInstancesCoordinator.isInitialized) {
@@ -108,6 +108,9 @@ export class RNInstancesCoordinator {
         whatHappened: "RNInstancesCoordinator was already created",
         howCanItBeFixed: ["Change your code to call RNInstancesCoordinator.create only once"]
       }))
+      if (RNInstancesCoordinator.instance != undefined) {
+        return RNInstancesCoordinator.instance;
+      }
     }
     RNInstancesCoordinator.isInitialized = true
     dependencies.logger.info(RNOH_BANNER)
@@ -154,7 +157,7 @@ export class RNInstancesCoordinator {
     if (jsPackagerClientConfig) {
       jsPackagerClient.connectToMetroMessages(jsPackagerClientConfig);
     }
-    return new RNInstancesCoordinator(napiBridge,
+    RNInstancesCoordinator.instance =  new RNInstancesCoordinator(napiBridge,
       dependencies.logger,
       displayMetricsManager,
       envInfo.isDebugModeEnabled,
@@ -169,6 +172,7 @@ export class RNInstancesCoordinator {
       dependencies.rnohWorkerScriptUrl,
       options,
       onDestroyCallbacks);
+    return RNInstancesCoordinator.instance;
   }
 
   private rawLogger: RNOHLogger;
