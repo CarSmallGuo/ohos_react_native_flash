@@ -553,7 +553,8 @@ facebook::react::Point rnoh::ScrollViewComponentInstance::getCurrentOffset()
   auto offset = this->getScrollOffset();
   /**
    * The line below fixes touch recognition issue that appeared,
-   * after getScrollOffset started returning a negative offset during pull to refresh.
+   * after getScrollOffset started returning a negative offset during pull to
+   * refresh.
    */
   offset.y += m_onPullToRefreshOffsetY.value_or(0);
   auto contentViewOffset = getContentViewOffset();
