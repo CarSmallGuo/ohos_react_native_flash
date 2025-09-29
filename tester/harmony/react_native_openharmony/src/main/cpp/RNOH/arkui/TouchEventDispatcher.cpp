@@ -397,4 +397,10 @@ void TouchEventDispatcher::cancelActiveTouches() {
   }
 }
 
+void TouchEventDispatcher::sendTouchEndEventForActiveTouches() {
+  if (m_previousEvent.touches.size() > 0) {
+    sendEvent({}, m_previousEvent.touches, UI_TOUCH_EVENT_ACTION_UP);
+  }
+}
+
 } // namespace rnoh
