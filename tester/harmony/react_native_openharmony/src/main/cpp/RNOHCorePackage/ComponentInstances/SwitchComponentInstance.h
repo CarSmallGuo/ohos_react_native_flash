@@ -28,5 +28,7 @@ class SwitchComponentInstance
   void onValueChange(int32_t& value) override;
 
   ToggleNode& getLocalRootArkUINode() override;
+  const int32_t WHITE_COLOR = 0x7FFFFFFF;
+  const SharedColor DEFAULT_SWITCH_POINT_COLOR = SharedColor(WHITE_COLOR);
 };
 } // namespace rnoh
