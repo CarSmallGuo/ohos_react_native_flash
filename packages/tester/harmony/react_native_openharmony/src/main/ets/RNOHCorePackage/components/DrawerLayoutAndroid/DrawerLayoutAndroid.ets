@@ -70,6 +70,12 @@ export struct DrawerLayoutAndroid {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
 
+  /**
+   * SideBarContainer expects exactly two ArkTS children. Because of that we can't use ContentSlot for the C-API
+   * children directly here. We also have to use wrappedRNComponentBuilder instead of wrappedRNChildrenBuilder,
+   * because of the same requirement.
+   */
+
   build() {
     SideBarContainer(SideBarContainerType.Overlay) {
       RNViewBase({ ctx: this.ctx, tag: this.tag }) {
