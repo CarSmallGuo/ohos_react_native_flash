@@ -37,6 +37,14 @@ class ModalHostTouchHandler : public UIInputEventHandler {
     m_touchEventDispatcher.dispatchTouchEvent(
         event, m_rootView->shared_from_this());
   }
+
+  void onRootViewWillDismiss() override {
+    m_touchEventDispatcher.sendTouchEndEventForActiveTouches();
+  }
+
+  ~ModalHostTouchHandler() {
+    m_touchEventDispatcher.sendTouchEndEventForActiveTouches();
+  }
 };
 
 void ModalHostViewComponentInstance::updateDisplayRect(
@@ -106,6 +114,7 @@ void ModalHostViewComponentInstance::onPropsChanged(
     SharedConcreteProps const& props) {
   using AnimationType = facebook::react::ModalHostViewAnimationType;
   CppComponentInstance::onPropsChanged(props);
+  m_visible = props->visible;
   if (props->animationType != m_props->animationType) {
     if (props->animationType == AnimationType::Slide) {
       m_rootCustomNode.resetOpacityTransition();
@@ -149,9 +158,14 @@ void ModalHostViewComponentInstance::onFinalizeUpdates() {
   // only show modal after the screen size has been set and processed by RN
   auto isScreenSizeSet = m_state && m_state->getData().screenSize.height != 0 &&
       m_state->getData().screenSize.width != 0;
-  auto shouldShowDialog = !m_dialogHandler.isShow() && isScreenSizeSet;
+  auto shouldShowDialog =
+      m_visible && !m_dialogHandler.isShow() && isScreenSizeSet;
   if (shouldShowDialog) {
     showDialog();
+  }
+  auto shouldCloseDialog = !m_visible && m_dialogHandler.isShow();
+  if (shouldCloseDialog) {
+    closeDialog();
   }
   CppComponentInstance::onFinalizeUpdates();
 }
@@ -159,6 +173,13 @@ void ModalHostViewComponentInstance::onFinalizeUpdates() {
 void ModalHostViewComponentInstance::showDialog() {
   m_dialogHandler.setContent(m_rootStackNode);
   m_dialogHandler.show();
+}
+
+void ModalHostViewComponentInstance::closeDialog() {
+  m_touchHandler->onRootViewWillDismiss();
+  if (m_eventEmitter != nullptr) {
+    m_eventEmitter->onDismiss({});
+  }
 }
 
 void ModalHostViewComponentInstance::onShow() {
