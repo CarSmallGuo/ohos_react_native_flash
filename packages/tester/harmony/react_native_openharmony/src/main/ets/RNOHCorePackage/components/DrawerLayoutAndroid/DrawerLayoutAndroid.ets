@@ -5,30 +5,65 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { Descriptor, RNComponentContext, } from '@rnoh/react-native-openharmony';
+import {
+  ComponentBuilderContext,
+  Descriptor,
+  RNComponentContext,
+  RNViewBase,
+  Tag,
+} from '@rnoh/react-native-openharmony';
 import { RNC } from "@rnoh/react-native-openharmony/generated"
 import { DrawerLayoutAndroidProps } from './types';
 
 export type DrawerLayoutAndroidDescriptor = Descriptor<"AndroidDrawerLayout", DrawerLayoutAndroidProps>
 
+@Builder
+export function buildDrawerLayoutAndroid(ctx: ComponentBuilderContext) {
+  DrawerLayoutAndroid({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+
 @Component
 export struct DrawerLayoutAndroid {
   @State arr: number[] = [1, 2, 3];
   @State current: number = 1;
+  @State showSideBar: boolean = false;
   public static readonly NAME = "AndroidDrawerLayout";
   public ctx!: RNComponentContext
   public tag: number = 0
   @State descriptor: DrawerLayoutAndroidDescriptor = {} as DrawerLayoutAndroidDescriptor
   private cleanUpCallbacks: (() => void)[] = []
 
+  @Builder
+  buildIndexedComponent(ctx: RNComponentContext, parentTag: Tag, index: number) {
+    Stack() {
+      ctx.wrappedRNComponentBuilder.builder(ctx, ctx.createComponentDataSource({ tag: parentTag }).getData(index).tag)
+    }
+  }
+
   aboutToAppear() {
-    this.ctx.logger.info('Here: rendering DrawerLayoutAndroid.ets')
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<DrawerLayoutAndroidDescriptor>(this.tag)
+    this.ctx.logger.info("here: childrenTags: " + JSON.stringify(this.descriptor.childrenTags))
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
         this.descriptor = (newDescriptor as DrawerLayoutAndroidDescriptor)
+        this.ctx.logger.info("here: childrenTags: " + JSON.stringify(this.descriptor.childrenTags))
       }
     ))
+    this.cleanUpCallbacks.push(this.ctx.componentCommandReceiver.registerCommandCallback(
+      this.tag,
+      (command, args: Object[]) => {
+        if (command === 'closeDrawer') {
+          this.ctx.logger.info("here: closeDrawer")
+          this.showSideBar = false;
+        } else if (command === 'openDrawer') {
+          this.showSideBar = true;
+        }
+      }));
+
   }
 
   aboutToDisappear() {
@@ -36,37 +71,31 @@ export struct DrawerLayoutAndroid {
   }
 
   build() {
-    //   SideBarContainer(SideBarContainerType.Overlay) {
-    //     Column() {
-    //       ForEach(this.arr, (item: number) => {
-    //         Column({ space: 5 }) {
-    //           Text("Index0" + item)
-    //             .fontSize(25)
-    //             .fontColor(this.current === item ? '#0A59F7' : '#999')
-    //             .fontFamily('source-sans-pro,cursive,sans-serif')
-    //         }
-    //         .onClick(() => {
-    //           this.current = item;
-    //         })
-    //       }, (item: string) => item)
-    //     }.width('100%')
-    //     .justifyContent(FlexAlign.SpaceEvenly)
-    //     .backgroundColor('red')
-    //
-    //   }
-    //   .sideBarWidth(300)
-    //   .minSideBarWidth(50)
-    //   .maxSideBarWidth(300)
-    //   .minContentWidth(0)
-    //   .onChange((value: boolean) => {
-    //     console.info('status:' + value);
-    //   })
-    //   .divider({
-    //     strokeWidth: '1vp',
-    //     color: Color.Gray,
-    //     startMargin: '4vp',
-    //     endMargin: '4vp'
-    //   })
-    // }
+    SideBarContainer(SideBarContainerType.Overlay) {
+      RNViewBase({ ctx: this.ctx, tag: this.tag }) {
+        if (this.descriptor.childrenTags.length == 2) {
+          this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[0])
+        }
+      }
+
+      if (this.descriptor.childrenTags.length == 2) {
+        this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[1])
+      }
+    }
+    .sideBarWidth(300)
+    .minSideBarWidth(50)
+    .maxSideBarWidth(300)
+    .minContentWidth(0)
+    .onChange((value: boolean) => {
+      console.info('status:' + value);
+    })
+    .showSideBar(this.showSideBar)
+    .divider({
+      strokeWidth: '1vp',
+      color: Color.Gray,
+      startMargin: '4vp',
+      endMargin: '4vp'
+    })
   }
 }
+

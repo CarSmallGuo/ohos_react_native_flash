@@ -40,8 +40,11 @@ import {
 } from './turboModules';
 import { ViewDescriptorWrapper } from './components/ts';
 import { AppearanceTurboModule } from './turboModules/AppearanceTurboModule';
+import { RNOHPackage } from '../RNOH/RNOHPackage';
+import { buildDrawerLayoutAndroid, DrawerLayoutAndroid } from './components/DrawerLayoutAndroid/DrawerLayoutAndroid';
+import { ComponentBuilderContext } from '../RNOH';
 
-export class RNOHCorePackage extends RNPackage {
+export class RNOHCorePackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(): DescriptorWrapperFactoryByDescriptorType {
     return { View: ctx => new ViewDescriptorWrapper(ctx.descriptor) };
   }
@@ -90,6 +93,11 @@ export class RNOHCorePackage extends RNPackage {
       .set(WebSocketTurboModule.NAME, (ctx) => new WebSocketTurboModule(ctx))
       .set(BlobTurboModule.NAME, (ctx) => new BlobTurboModule(ctx))
       .set(FileReaderTurboModule.NAME, (ctx) => new FileReaderTurboModule(ctx))
+  }
+
+  override createWrappedCustomRNComponentBuilderByComponentNameMap(): Map<string, WrappedBuilder<[ComponentBuilderContext]>> {
+    return new Map()
+      .set(DrawerLayoutAndroid.NAME, wrapBuilder(buildDrawerLayoutAndroid))
   }
 
   override getDebugName() {

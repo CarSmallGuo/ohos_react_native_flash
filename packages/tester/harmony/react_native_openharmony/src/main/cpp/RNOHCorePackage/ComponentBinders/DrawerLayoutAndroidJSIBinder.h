@@ -16,5 +16,11 @@ class DrawerLayoutAndroidJSIBinder : public ViewComponentJSIBinder {
     nativeProps.setProperty(rt, "drawerWidth", "number");
     return nativeProps;
   }
+  facebook::jsi::Object createCommands(facebook::jsi::Runtime& rt) override {
+    auto commands = ViewComponentJSIBinder::createCommands(rt);
+    commands.setProperty(rt, "openDrawer", "openDrawer");
+    commands.setProperty(rt, "closeDrawer", "closeDrawer");
+    return commands;
+  }
 };
 } // namespace rnoh

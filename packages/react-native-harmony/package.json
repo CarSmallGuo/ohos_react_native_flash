@@ -50,7 +50,8 @@
     "regenerator-runtime": "^0.13.2",
     "scheduler": "0.24.0-canary-efb381bbf-20230505",
     "stacktrace-parser": "^0.1.10",
-    "whatwg-fetch": "^3.0.0"
+    "whatwg-fetch": "^3.0.0",
+    "react-native-harmony-sample-package": "file:../react-native-harmony-sample-package"
   },
   "devDependencies": {
     "@react-native-community/cli-types": "^11.2.0",
