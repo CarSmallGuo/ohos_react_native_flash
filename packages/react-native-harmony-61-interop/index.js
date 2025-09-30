@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 const restoreRemoveListener = require('./compat/restoreRemoveListener');
-const withPropTypes = require('./compat/ensurePropTypes');
+const { ensurePropTypes: withPropTypes } = require('./compat/ensurePropTypes');
 
 module.exports = {
   get AccessibilityInfo() {

@@ -42,5 +42,4 @@ function ensurePropTypes(target) {
   return target;
 }
 
-module.exports = ensurePropTypes;
-module.exports.default = module.exports;
+exports.ensurePropTypes = ensurePropTypes;
