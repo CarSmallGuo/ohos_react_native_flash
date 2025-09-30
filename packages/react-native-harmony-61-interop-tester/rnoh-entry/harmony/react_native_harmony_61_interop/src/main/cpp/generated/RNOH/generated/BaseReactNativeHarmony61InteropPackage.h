@@ -8,8 +8,8 @@
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
-#include "RNOH/generated/components/RNPickerJSIBinder.h"
 #include "RNOH/generated/components/RNCMaskedViewJSIBinder.h"
+#include "RNOH/generated/components/RNPickerJSIBinder.h"
 
 namespace rnoh {
 
@@ -32,8 +32,8 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
 
         std::vector<std::string> supportedComponentNames = {
             "RNCheckBox",
-            "RNPicker",
             "RNCMaskedView",
+            "RNPicker",
         };
 
         std::vector<std::string> supportedEventNames = {
@@ -60,16 +60,16 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
-            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCMaskedViewComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
             {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
-            {"RNPicker", std::make_shared<RNPickerJSIBinder>()},
             {"RNCMaskedView", std::make_shared<RNCMaskedViewJSIBinder>()},
+            {"RNPicker", std::make_shared<RNPickerJSIBinder>()},
         };
     };
 

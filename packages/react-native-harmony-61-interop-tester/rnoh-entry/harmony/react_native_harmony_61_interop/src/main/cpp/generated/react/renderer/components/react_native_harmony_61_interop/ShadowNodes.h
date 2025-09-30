@@ -29,17 +29,6 @@ using RNCheckBoxShadowNode = ConcreteViewShadowNode<
     RNCheckBoxEventEmitter,
     RNCheckBoxState>;
 
-JSI_EXPORT extern const char RNPickerComponentName[];
-
-/*
- * `ShadowNode` for <RNPicker> component.
- */
-using RNPickerShadowNode = ConcreteViewShadowNode<
-    RNPickerComponentName,
-    RNPickerProps,
-    RNPickerEventEmitter,
-    RNPickerState>;
-
 JSI_EXPORT extern const char RNCMaskedViewComponentName[];
 
 /*
@@ -50,5 +39,16 @@ using RNCMaskedViewShadowNode = ConcreteViewShadowNode<
     RNCMaskedViewProps,
     RNCMaskedViewEventEmitter,
     RNCMaskedViewState>;
+
+JSI_EXPORT extern const char RNPickerComponentName[];
+
+/*
+ * `ShadowNode` for <RNPicker> component.
+ */
+using RNPickerShadowNode = ConcreteViewShadowNode<
+    RNPickerComponentName,
+    RNPickerProps,
+    RNPickerEventEmitter,
+    RNPickerState>;
 
 } // namespace facebook::react
