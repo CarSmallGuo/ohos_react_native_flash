@@ -375,6 +375,12 @@ void ScrollViewComponentInstance::setNestedScrollMode(
   m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
 }
 
+void ScrollViewComponentInstance::onPullToRefreshOffsetChange(float offsetY) {
+  m_onPullToRefreshOffsetY = offsetY;
+  this->onScroll();
+  m_onPullToRefreshOffsetY = std::nullopt;
+}
+
 void ScrollViewComponentInstance::onScroll() {
   if (m_onScrollCallsAfterFrameBeginCallCounter == 1 &&
       wasInScrollStateAtTouchUp) {
@@ -919,6 +925,9 @@ facebook::react::Float ScrollViewComponentInstance::adjustOffsetToRTL(
 facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
   auto scrollOffset = m_scrollNode.getScrollOffset();
   scrollOffset.x = adjustOffsetToRTL(scrollOffset.x);
+   if (m_onPullToRefreshOffsetY.has_value()) {
+    scrollOffset.y = m_onPullToRefreshOffsetY.value() * (-1);
+  }
   return scrollOffset;
 }
 } // namespace rnoh

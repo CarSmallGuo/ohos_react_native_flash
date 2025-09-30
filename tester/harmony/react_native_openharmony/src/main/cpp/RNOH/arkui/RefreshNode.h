@@ -9,10 +9,19 @@
 #include "ArkUINode.h"
 #include "NativeNodeApi.h"
 
+namespace rnoh {
+  class RefreshNode;
+}
+
+
 class RefreshNodeDelegate {
  public:
   virtual ~RefreshNodeDelegate() = default;
   virtual void onRefresh(){};
+  
+  virtual void onRefreshNodeOffsetChange(
+    rnoh::RefreshNode* refreshNode,
+    float offset) {}
   
   enum class RefreshStatus {
     REFRESH_STATUS_INACTIVE = 0,

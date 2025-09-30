@@ -14,10 +14,15 @@
 #include "RNOHCorePackage/TurboModules/Animated/NativeAnimatedTurboModule.h"
 
 namespace rnoh {
+class PullToRefreshViewComponentInstance;
 
 class ScrollViewComponentInstance
     : public CppComponentInstance<facebook::react::ScrollViewShadowNode>,
       public ScrollNodeDelegate {
+    /**
+   * PullToRefreshViewComponentInstance is tightly coupled with ScrollView.
+   */
+  friend PullToRefreshViewComponentInstance;
  private:
   enum ScrollState : int32_t { IDLE, SCROLL, FLING, CANCELING };
   struct ChildTagWithOffset {
@@ -48,6 +53,11 @@ class ScrollViewComponentInstance
   std::optional<ChildTagWithOffset> m_firstVisibleView = std::nullopt;
   bool m_enableScrollInteraction = true;
   std::unique_ptr<UIInputEventHandler> m_touchHandler;
+  /**
+   * ScrollNode doesn't emit events during pull to refresh action which messes
+   * up sticky headers.
+   */
+  std::optional<float> m_onPullToRefreshOffsetY = std::nullopt;
 
   // Mimics of implementation in ImageComponentInstance.cpp
   struct ScrollViewRawProps {
@@ -156,6 +166,7 @@ class ScrollViewComponentInstance
   void onNativeResponderBlockChange(bool isBlocked) override;
 
  private:
+    void onPullToRefreshOffsetChange(float offsetY);
   void updateStateWithContentOffset(facebook::react::Point contentOffset);
   void updateOffsetAfterChildChange(facebook::react::Point offset);
   bool isContentSmallerThanContainer(SharedConcreteProps const& props);
