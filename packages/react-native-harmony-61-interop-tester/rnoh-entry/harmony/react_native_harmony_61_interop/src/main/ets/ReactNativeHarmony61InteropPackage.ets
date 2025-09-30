@@ -10,7 +10,6 @@ import {
   DescriptorWrapperFactoryByDescriptorTypeCtx,
   DescriptorWrapperFactoryByDescriptorType,
 } from "@rnoh/react-native-openharmony"
-import { MaskedView } from "./components/RNMaskedView";
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
@@ -21,7 +20,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNCheckBox.NAME, wrapBuilder(buildRNCheckBox))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
-    result.set(MaskedView.NAME, wrapBuilder(buildMaskedView))
+    
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
   }
@@ -30,7 +29,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNC.RNCheckBox.NAME] = (ctx) => new RNC.RNCheckBox.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNPicker.NAME] = (ctx) => new RNC.RNPicker.DescriptorWrapper(ctx.descriptor)
-    result[RNC.RNCMaskedView.NAME] = (ctx2) => new RNC.RNCMaskedView.DescriptorWrapper(ctx2.descriptor)
+    result[RNC.RNCMaskedView.NAME] = (ctx) => new RNC.RNCMaskedView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
     return result;
   }
@@ -47,14 +46,6 @@ function buildRNCheckBox(ctx: ComponentBuilderContext) {
 @Builder
 function buildRNPicker(ctx: ComponentBuilderContext) {
   RNPicker({
-    ctx: ctx.rnComponentContext,
-    tag: ctx.tag,
-  })
-}
-
-@Builder
-function buildMaskedView(ctx: ComponentBuilderContext) {
-  MaskedView({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })

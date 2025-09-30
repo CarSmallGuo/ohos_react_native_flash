@@ -26,24 +26,24 @@ public:
 #endif
 };
 
-class RNPickerState {
-public:
-  RNPickerState() = default;
-
-#ifdef ANDROID
-  RNPickerState(RNPickerState const &previousState, folly::dynamic data){};
-  folly::dynamic getDynamic() const {
-    return {};
-  };
-#endif
-};
-
 class RNCMaskedViewState {
 public:
   RNCMaskedViewState() = default;
 
 #ifdef ANDROID
   RNCMaskedViewState(RNCMaskedViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
+class RNPickerState {
+public:
+  RNPickerState() = default;
+
+#ifdef ANDROID
+  RNPickerState(RNPickerState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

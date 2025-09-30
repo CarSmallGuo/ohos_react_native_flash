@@ -51,6 +51,16 @@ class RNCheckBoxProps final : public ViewProps {
   int lineWidth{-1};
 };
 
+class RNCMaskedViewProps final : public ViewProps {
+ public:
+  RNCMaskedViewProps() = default;
+  RNCMaskedViewProps(const PropsParserContext& context, const RNCMaskedViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
 enum class RNPickerMode { Dialog, Dropdown };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, RNPickerMode &result) {
@@ -119,16 +129,6 @@ class RNPickerProps final : public ViewProps {
   SharedColor itemBackgroundColor{};
   SharedColor selectedItemFontColor{};
   SharedColor selectedItemBackgroundColor{};
-};
-
-class RNCMaskedViewProps final : public ViewProps {
- public:
-  RNCMaskedViewProps() = default;
-  RNCMaskedViewProps(const PropsParserContext& context, const RNCMaskedViewProps &sourceProps, const RawProps &rawProps);
-
-#pragma mark - Props
-
-  
 };
 
 struct RNSegmentedControlOptionsButtonsStruct {
