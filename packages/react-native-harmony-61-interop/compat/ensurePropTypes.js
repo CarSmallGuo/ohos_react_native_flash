@@ -7,62 +7,32 @@
 'use strict';
 
 /**
- * ensurePropTypes(target, map?)
+ * Interop-61: minimal shim restoring RN 0.61 .propTypes
  *
- * Minimal shim for RN 0.61 compatibility.
+ * Context:
+ * - RN 0.61 exposed `.propTypes` on components (e.g. Text.propTypes.style)
+ * - RN 0.72+ removed `.propTypes` so accessing them can return undefined
+ *   or crash on Harmony 0.77+
  *
- * Contract:
- * - `map` is a mapping: { propName: singletonKey }.
- * - For each entry we attach a no-op validator taken from
- *   getNoopPropType(singletonKey). Each singletonKey yields a stable,
- *   shared function (with .isRequired). Different keys → different singletons.
- *
- * Defaults:
- * - If `map` is omitted, we use { style: 'style' }.
- * - This mirrors how legacy code reused the same validator for various props,
- *   e.g. { style: 'style', contentContainerStyle: 'style' }.
- *
- * Properties:
- * - Idempotent: existing keys are never overwritten.
- * - Defensive: silently ignores assignment errors if `propTypes` is non-writable.
- *
- * Examples:
- *   // classic: both props share the same style singleton
- *   ensurePropTypes(ScrollView, { style: 'style', contentContainerStyle: 'style' });
- *
- *   // custom: different singletons (if you need them)
- *   ensurePropTypes(MyComp, {
- *     style: 'style',
- *     hitSlop: 'edgeInsets',     // will use getNoopPropType('edgeInsets')
- *     thumbTintColor: 'color',   // will use getNoopPropType('color')
- *   });
- *
- *   // referential guarantees:
- *   // DeprecatedViewPropTypes.style === View.propTypes.style === ScrollView.propTypes.contentContainerStyle
+ * Strategy:
+ * - Attach stable no‑op .propTypes to components on demand, preserving referential equality
+ *   for shared keys (e.g. Text.propTypes.style === ViewPropTypes.style) so legacy checks pass
+ * - Keep the shim idempotent (multiple calls to ensurePropTypes do not overwrite)
+ * - Don't re-implement original runtime validation, the goal is to only satisfy production builds
+ *   and ensure no crashes when accessing .propTypes
+ * - Attach only 'style' propTypes for now, if other fields are needed, we can add them later
  */
 
 const getNoopPropType = require('./getNoopPropType');
 
-function ensurePropTypes(target, map) {
+function ensurePropTypes(target) {
   if (!target) {
     return target;
   }
 
-  const finalMap = map && Object.keys(map).length ? map : {style: 'style'};
   const base = target.propTypes || {};
-  const next = {...base};
-
-  let changed = false;
-
-  for (const [propName, singletonKey] of Object.entries(finalMap)) {
-    if (!Object.prototype.hasOwnProperty.call(next, propName)) {
-      // one stable validator per `singletonKey`
-      next[propName] = getNoopPropType(singletonKey || 'style');
-      changed = true;
-    }
-  }
-
-  if (changed) {
+  if (!Object.prototype.hasOwnProperty.call(base, 'style')) {
+    const next = {...base, style: getNoopPropType('style')};
     try {
       target.propTypes = next;
     } catch {
