@@ -7,40 +7,35 @@
 'use strict';
 
 /**
- * getNoopPropType(name)
+ * Interop-61: helper for creating no-op PropType functions
  *
- * Minimal shim for primitive PropTypes in RN 0.61 (e.g. ColorPropType,
- * EdgeInsetsPropType, PointPropType).
+ * Returns a singleton no-op PropType function with `.isRequired`,
+ * mimicking the shape of legacy PropTypes.
  *
- * - We do not perform dev-time or runtime validation in interop.
- * - Returns a no-op validator function with an `.isRequired` alias,
- *   mimicking the shape of legacy prop-types.
- * - Each distinct `name` gets its own singleton instance, so that
+ * Strategy:
+ * - Don't re-implement original dev-time PropTypes validation, the goal is to only satisfy
+ *   production builds and ensure no crashes when importing legacy PropTypes.
+ * - Each distinct `name` gets its own unique instance, so that
  *   `ColorPropType !== EdgeInsetsPropType` (same behavior as RN 0.61).
- * - Within the same `name`, all imports (top-level getter and deep-import)
- *   share the exact same reference. This preserves referential equality
- *   checks such as:
- *
+ * - Within the same `name`, all imports (top-level getter and deep-import) share
+ *   the exact same reference. This preserves referential equality checks such as:
  *     require('react-native').ColorPropType
  *       === require('react-native/Libraries/DeprecatedPropTypes/DeprecatedColorPropType')
- *
- * - Validators never perform any runtime validation: always return null.
  */
 
-function createNoopValidator() {
+function createNoopPropType() {
   const fn = () => null;
   fn.isRequired = fn;
   return fn;
 }
 
-// Map of per-name singletons
-const singleton = Object.create(null);
+const noopPropTypeByName = new Map();
 
 function getNoopPropType(name) {
-  if (!singleton[name]) {
-    singleton[name] = createNoopValidator();
+  if (!noopPropTypeByName.has(name)) {
+    noopPropTypeByName.set(name, createNoopPropType());
   }
-  return singleton[name];
+  return noopPropTypeByName.get(name);
 }
 
 module.exports = getNoopPropType;
