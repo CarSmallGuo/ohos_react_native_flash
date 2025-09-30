@@ -1,7 +1,6 @@
 # Changelog
 
 ## 6.0.0.602
-- fix: Cursor abnormally resets inside TextInput component,([6786df707](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6786df707087f29e9ff7a6b4771558eef9d8cfc9))
 - fix: dynamic font registration sometimes not taking the effect,([e0bd9b30f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e0bd9b30f6125b23eff96cbb2366069cee345c05))
 - fix: After adjusting the system font to bold, the isBoldTextEnabled method did not receive any callback events.,([cff0b97fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cff0b97fe5393c674f9eda7af71f6613cd41ee92))
 - fix: the issue where components inside a custom component can still respond to clicks when pointerEvents is set to none.,([9954153cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9954153cd3f625dab3504258f342ffe77fdbe3bd))
