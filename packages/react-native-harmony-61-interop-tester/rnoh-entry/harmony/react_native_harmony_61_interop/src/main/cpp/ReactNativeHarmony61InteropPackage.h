@@ -20,7 +20,7 @@ class ReactNativeHarmony61InteropPackage
 
   ComponentInstanceFactoryDelegate::Shared
   createComponentInstanceFactoryDelegate() override {
-    class InteropFactoryDelegate : public ComponentInstanceFactoryDelegate {
+    class InteropComponentInstanceFactoryDelegate : public ComponentInstanceFactoryDelegate {
      public:
       using ComponentInstanceFactoryDelegate::ComponentInstanceFactoryDelegate;
 
@@ -32,7 +32,7 @@ class ReactNativeHarmony61InteropPackage
         return nullptr;
       }
     };
-    return std::make_shared<InteropFactoryDelegate>();
+    return std::make_shared<InteropComponentInstanceFactoryDelegate>();
   }
 };
 } // namespace rnoh

@@ -29,6 +29,13 @@ RNCheckBoxProps::RNCheckBoxProps(
     boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Square})),
     lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
       {}
+RNCMaskedViewProps::RNCMaskedViewProps(
+    const PropsParserContext &context,
+    const RNCMaskedViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
 RNPickerProps::RNPickerProps(
     const PropsParserContext &context,
     const RNPickerProps &sourceProps,
@@ -44,13 +51,6 @@ RNPickerProps::RNPickerProps(
     itemBackgroundColor(convertRawProp(context, rawProps, "itemBackgroundColor", sourceProps.itemBackgroundColor, {})),
     selectedItemFontColor(convertRawProp(context, rawProps, "selectedItemFontColor", sourceProps.selectedItemFontColor, {})),
     selectedItemBackgroundColor(convertRawProp(context, rawProps, "selectedItemBackgroundColor", sourceProps.selectedItemBackgroundColor, {}))
-      {}
-RNCMaskedViewProps::RNCMaskedViewProps(
-    const PropsParserContext &context,
-    const RNCMaskedViewProps &sourceProps,
-    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
-
-    
       {}
 
 } // namespace facebook::react
