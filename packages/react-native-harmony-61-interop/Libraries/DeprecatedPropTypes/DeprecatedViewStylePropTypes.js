@@ -7,8 +7,8 @@
 'use strict';
 
 /**
- * Deep-import alias for RN 0.61 compatibility.
- * Minimal: return empty object (no-op style map).
+ * Deep-import alias for RN 0.61 compatibility
+ * Returns empty object as a no-op replacement for legacy PropTypes maps
  */
 
 module.exports = {};

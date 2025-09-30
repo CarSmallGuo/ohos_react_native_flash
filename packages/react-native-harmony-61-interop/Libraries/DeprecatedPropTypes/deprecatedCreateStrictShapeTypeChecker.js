@@ -7,14 +7,12 @@
 'use strict';
 
 /**
- * RN 0.61 deep-import alias: deprecatedCreateStrictShapeTypeChecker
- * Minimal: export a factory that returns a no-op validator.
+ * Deep-import alias for RN 0.61 compatibility
  */
 
 const getNoopPropType = require('../../compat/getNoopPropType');
 
 function deprecatedCreateStrictShapeTypeChecker() {
-  // Return a stable singleton no-op validator for strict-shape usage
   return getNoopPropType('StrictShapePropType');
 }
 

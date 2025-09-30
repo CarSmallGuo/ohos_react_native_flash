@@ -7,8 +7,7 @@
 'use strict';
 
 /**
- * Deep-import alias for RN 0.61 compatibility.
- * Minimal: return a singleton no-op validator function with .isRequired.
+ * Deep-import alias for RN 0.61 compatibility
  */
 
 const getNoopPropType = require('../../compat/getNoopPropType');
