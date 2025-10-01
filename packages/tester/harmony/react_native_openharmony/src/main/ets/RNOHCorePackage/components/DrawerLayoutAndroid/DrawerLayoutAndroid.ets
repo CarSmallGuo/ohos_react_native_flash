@@ -6,16 +6,10 @@
  */
 
 import {
-  ComponentBuilderContext,
-  Descriptor,
-  RNComponentContext,
-  RNViewBase,
-  Tag,
+  ComponentBuilderContext, RNComponentContext, RNViewBase, Tag,
 } from '@rnoh/react-native-openharmony';
-import { RNC } from "@rnoh/react-native-openharmony/generated"
-import { DrawerLayoutAndroidProps } from './types';
+import { DrawerLayoutAndroidDescriptor } from './types';
 
-export type DrawerLayoutAndroidDescriptor = Descriptor<"AndroidDrawerLayout", DrawerLayoutAndroidProps>
 
 @Builder
 export function buildDrawerLayoutAndroid(ctx: ComponentBuilderContext) {
@@ -37,27 +31,17 @@ export struct DrawerLayoutAndroid {
   @State descriptor: DrawerLayoutAndroidDescriptor = {} as DrawerLayoutAndroidDescriptor
   private cleanUpCallbacks: (() => void)[] = []
 
-  @Builder
-  buildIndexedComponent(ctx: RNComponentContext, parentTag: Tag, index: number) {
-    Stack() {
-      ctx.wrappedRNComponentBuilder.builder(ctx, ctx.createComponentDataSource({ tag: parentTag }).getData(index).tag)
-    }
-  }
-
   aboutToAppear() {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<DrawerLayoutAndroidDescriptor>(this.tag)
-    this.ctx.logger.info("here: childrenTags: " + JSON.stringify(this.descriptor.childrenTags))
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
         this.descriptor = (newDescriptor as DrawerLayoutAndroidDescriptor)
-        this.ctx.logger.info("here: childrenTags: " + JSON.stringify(this.descriptor.childrenTags))
       }
     ))
     this.cleanUpCallbacks.push(this.ctx.componentCommandReceiver.registerCommandCallback(
       this.tag,
       (command, args: Object[]) => {
         if (command === 'closeDrawer') {
-          this.ctx.logger.info("here: closeDrawer")
           this.showSideBar = false;
         } else if (command === 'openDrawer') {
           this.showSideBar = true;
@@ -78,20 +62,20 @@ export struct DrawerLayoutAndroid {
 
   build() {
     SideBarContainer(SideBarContainerType.Overlay) {
+      if (this.descriptor.childrenTags.length == 2) {
+        this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[0])
+      }
       RNViewBase({ ctx: this.ctx, tag: this.tag }) {
         if (this.descriptor.childrenTags.length == 2) {
-          this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[0])
+          this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[1])
         }
       }
-
-      if (this.descriptor.childrenTags.length == 2) {
-        this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[1])
-      }
     }
-    .sideBarWidth(300)
-    .minSideBarWidth(50)
-    .maxSideBarWidth(300)
+    .sideBarWidth(this.descriptor.props.drawerWidth)
+    .minSideBarWidth(this.descriptor.props.drawerWidth)
+    .maxSideBarWidth(this.descriptor.props.drawerWidth)
     .minContentWidth(0)
+    .showControlButton(false)
     .onChange((value: boolean) => {
       console.info('status:' + value);
     })

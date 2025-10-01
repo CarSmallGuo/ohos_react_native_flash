@@ -43,6 +43,10 @@ import { AppearanceTurboModule } from './turboModules/AppearanceTurboModule';
 import { RNOHPackage } from '../RNOH/RNOHPackage';
 import { buildDrawerLayoutAndroid, DrawerLayoutAndroid } from './components/DrawerLayoutAndroid/DrawerLayoutAndroid';
 import { ComponentBuilderContext } from '../RNOH';
+import {
+  buildDrawerLayoutChildWrapperView,
+  DrawerLayoutChildWrapperView
+} from './components/DrawerLayoutAndroid/DrawerLayoutChildWrapperView';
 
 export class RNOHCorePackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(): DescriptorWrapperFactoryByDescriptorType {
@@ -98,6 +102,7 @@ export class RNOHCorePackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap(): Map<string, WrappedBuilder<[ComponentBuilderContext]>> {
     return new Map()
       .set(DrawerLayoutAndroid.NAME, wrapBuilder(buildDrawerLayoutAndroid))
+      .set(DrawerLayoutChildWrapperView.NAME, wrapBuilder(buildDrawerLayoutChildWrapperView))
   }
 
   override getDebugName() {
