@@ -10,10 +10,10 @@
 
 namespace rnoh {
 class DrawerLayoutChildWrapperViewJSIBinder : public ViewComponentJSIBinder {
-    facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
-        auto nativeProps = ViewComponentJSIBinder::createNativeProps(rt);
-        nativeProps.setProperty(rt, "postTouches", "boolean");
-        return nativeProps;
-    }
+  facebook::jsi::Object createNativeProps(facebook::jsi::Runtime& rt) override {
+    auto nativeProps = ViewComponentJSIBinder::createNativeProps(rt);
+    nativeProps.setProperty(rt, "postTouches", "boolean");
+    return nativeProps;
+  }
 };
 } // namespace rnoh
