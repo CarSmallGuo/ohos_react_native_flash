@@ -15,7 +15,6 @@ import relationalStore from '@ohos.data.relationalStore';
 import { AnyThreadTurboModule, AnyThreadTurboModuleContext } from '@rnoh/react-native-openharmony/ts';
 import ReactDatabaseSupplier from './ReactDatabaseSupplier';
 import AsyncStorageErrorUtil from './AsyncStorageErrorUtil';
-import Logger from './Logger';
 import CommonConstants from './CommonConstants'
 import AsyncLocalStorageUtil from './AsyncLocalStorageUtil';
 import AsyncLocker from './AsyncLocker'
@@ -31,18 +30,18 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
 
   constructor(ctx: AnyThreadTurboModuleContext) {
     super(ctx);
-    Logger.debug(CommonConstants.TAG, `AsyncStorageTurboModule construct!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `AsyncStorageTurboModule construct!`);
     this.table.initialRdbStore(this.ctx.uiAbilityContext);
   }
 
   multiGet(keys: string[], callback: (error?: Object, result?: [string, string][] | null) => void) {
-    Logger.debug(CommonConstants.TAG, `Module multiGet() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiGet() Call!`);
     this.runMultiGet(keys).then((result) => {
       callback(result[0], result[1])
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module multiGet() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module multiGet() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module multiGet() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiGet() End!`);
   }
 
   async runMultiGet(keys: string[]): Promise<[Object, [string, string][] | null]> {
@@ -58,13 +57,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     this.lock.MultiGetRunning = this.asyncMultiGet(keys);
     let result = await this.lock.MultiGetRunning;
     this.lock.MultiGetRunning = null;
-    Logger.debug(CommonConstants.TAG,
+    this.ctx.logger.debug(CommonConstants.TAG,
       `asyncMultiGet execute done: ${result[0] ? JSON.stringify(result[0]) : "success"}`)
     return result;
   }
 
   async asyncMultiGet(keys: string[]): Promise<[Object, [string, string][] | null]> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiGet() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiGet() Call!`);
     if (keys === null) {
       return [AsyncStorageErrorUtil.getInvalidKeyError(null), null];
     }
@@ -77,12 +76,12 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     for (let keyStart = 0; keyStart < keys.length; keyStart += MAX_SQL_KEYS) {
       let keyCount = Math.min(keys.length - keyStart, MAX_SQL_KEYS);
       let predicates = new relationalStore.RdbPredicates(ReactDatabaseSupplier.TABLE_CATALYST);
-      Logger.debug(CommonConstants.TAG, `keys: ${keys}, keyStart: ${keyStart}, keyCount: ${keyCount}`)
+      this.ctx.logger.debug(CommonConstants.TAG, `keys: ${keys}, keyStart: ${keyStart}, keyCount: ${keyCount}`)
       predicates.in("KEY", AsyncLocalStorageUtil.buildKeySelection(keys, keyStart, keyCount));
       keysRemaining.clear();
       let cursor = await this.table.rdbStore.query(predicates, columns);
       try {
-        Logger.debug(CommonConstants.TAG,
+        this.ctx.logger.debug(CommonConstants.TAG,
           `ResultSet isAtFirstRow: ${cursor.isAtFirstRow}, row count: ${cursor.rowCount}`);
         if (cursor.rowCount !== keys.length) {
           for (let keyIndex = keyStart; keyIndex < keyStart + keyCount; keyIndex++) {
@@ -99,7 +98,7 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
           } while (cursor.goToNextRow());
         }
       } catch (e) {
-        Logger.warn(CommonConstants.TAG, e.message);
+        this.ctx.logger.warn(CommonConstants.TAG, e.message);
         [AsyncStorageErrorUtil.getError(null, e.message), null];
       } finally {
         cursor.close();
@@ -115,13 +114,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
   }
 
   multiSet(keyValueArray: [string, string][], callback: (error?: Object) => void) {
-    Logger.debug(CommonConstants.TAG, `Module multiSet() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiSet() Call!`);
     this.runMultiSet(keyValueArray).then((error) => {
       callback(error)
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module multiSet() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module multiSet() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module multiSet() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiSet() End!`);
   }
 
   async runMultiSet(keyValueArray: [string, string][], hasError = false): Promise<Object> {
@@ -140,12 +139,12 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     if (hasError) {
       result = AsyncStorageErrorUtil.getInvalidKeyError(null);
     }
-    Logger.debug(CommonConstants.TAG, `asyncMultiSet execute done: ${result ? JSON.stringify(result) : "success"}`)
+    this.ctx.logger.debug(CommonConstants.TAG, `asyncMultiSet execute done: ${result ? JSON.stringify(result) : "success"}`)
     return result;
   }
 
   async asyncMultiSet(keyValueArray: [string, string][]): Promise<Object> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiSet() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiSet() Call!`);
     if (keyValueArray.length === 0) {
       return null;
     }
@@ -174,17 +173,17 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
         await this.table.rdbStore.insert(ReactDatabaseSupplier.TABLE_CATALYST, obj,
           relationalStore.ConflictResolution.ON_CONFLICT_REPLACE)
         this.table.rdbStore.commit();
-        Logger.debug(CommonConstants.TAG, `key: ${obj.key}, value: ${obj.value}, Insert success!`)
+        this.ctx.logger.debug(CommonConstants.TAG, `key: ${obj.key}, value: ${obj.value}, Insert success!`)
       }
     } catch (e) {
       let e_message = `Insert is failed, code is ${e.code},message is ${e.message}`
-      Logger.warn(CommonConstants.TAG, e_message)
+      this.ctx.logger.warn(CommonConstants.TAG, e_message)
       error = AsyncStorageErrorUtil.getError(null, e_message)
     } finally {
       try {
 
       } catch (e) {
-        Logger.warn(CommonConstants.TAG, e.message)
+        this.ctx.logger.warn(CommonConstants.TAG, e.message)
         if (error !== null) {
           error = AsyncStorageErrorUtil.getError(null, e.message);
         }
@@ -198,13 +197,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
   }
 
   multiRemove(keys: string[], callback: (error?: Object) => void) {
-    Logger.debug(CommonConstants.TAG, `Module multiRemove() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiRemove() Call!`);
     this.runMultiRemove(keys).then((error) => {
       callback(error)
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module multiRemove() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module multiRemove() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module multiRemove() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiRemove() End!`);
   }
 
   async runMultiRemove(keys: string[]): Promise<Object> {
@@ -220,12 +219,12 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     this.lock.ModifyRunning = this.asyncMultiRemove(keys);
     let result = await this.lock.ModifyRunning;
     this.lock.ModifyRunning = null;
-    Logger.debug(CommonConstants.TAG, `asyncMultiRemove execute done: ${result ? JSON.stringify(result) : "success"}`)
+    this.ctx.logger.debug(CommonConstants.TAG, `asyncMultiRemove execute done: ${result ? JSON.stringify(result) : "success"}`)
     return result;
   }
 
   async asyncMultiRemove(keys: string[]): Promise<Object> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiRemove() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiRemove() Call!`);
     if (keys.length === 0) {
       return null;
     }
@@ -241,10 +240,10 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
         predicates.in("KEY", AsyncLocalStorageUtil.buildKeySelection(keys, keyStart, keyCount));
         await this.table.rdbStore.delete(predicates);
         this.table.rdbStore.commit();
-        Logger.debug(CommonConstants.TAG, `keys: ${keys}, Delete success!`)
+        this.ctx.logger.debug(CommonConstants.TAG, `keys: ${keys}, Delete success!`)
       }
     } catch (e) {
-      Logger.warn(CommonConstants.TAG, e.message);
+      this.ctx.logger.warn(CommonConstants.TAG, e.message);
       error = AsyncStorageErrorUtil.getError(null, e.message);
     }
     if (error != null) {
@@ -255,13 +254,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
   }
 
   multiMerge(keyValueArray: [string, string][], callback: (error?: Object) => void) {
-    Logger.debug(CommonConstants.TAG, `Module multiMerge() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiMerge() Call!`);
     this.runMultiMerge(keyValueArray).then((error) => {
       callback(error)
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module multiMerge() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module multiMerge() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module multiMerge() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module multiMerge() End!`);
   }
 
   async runMultiMerge(keyValueArray: [string, string][]): Promise<Object> {
@@ -277,12 +276,12 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     this.lock.ModifyRunning = this.asyncMultiMerge(keyValueArray);
     let result = await this.lock.ModifyRunning;
     this.lock.ModifyRunning = null;
-    Logger.debug(CommonConstants.TAG, `asyncMultiMerge execute done: ${result ? JSON.stringify(result) : "success"}`)
+    this.ctx.logger.debug(CommonConstants.TAG, `asyncMultiMerge execute done: ${result ? JSON.stringify(result) : "success"}`)
     return result;
   }
 
   async asyncMultiMerge(keyValueArray: [string, string][]): Promise<Object> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiMerge() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncMultiMerge() Call!`);
     if (!await this.table.ensureDatabase(this.ctx.uiAbilityContext)) {
       return AsyncStorageErrorUtil.getDBError(null);
     }
@@ -307,7 +306,7 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
         }
       }
     } catch (e) {
-      Logger.warn(CommonConstants.TAG, e.message);
+      this.ctx.logger.warn(CommonConstants.TAG, e.message);
       error = AsyncStorageErrorUtil.getError(null, e.message);
     }
     if (error != null) {
@@ -318,13 +317,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
   }
 
   clear(callback: (error?: Object) => void) {
-    Logger.debug(CommonConstants.TAG, `Module clear() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module clear() Call!`);
     this.runClear().then((error) => {
       callback(error)
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module clear() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module clear() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module clear() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module clear() End!`);
   }
 
   async runClear(): Promise<Object> {
@@ -340,32 +339,32 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     this.lock.ModifyRunning = this.asyncClear();
     let result = await this.lock.ModifyRunning;
     this.lock.ModifyRunning = null;
-    Logger.debug(CommonConstants.TAG, `asyncClear execute done: ${result ? JSON.stringify(result) : "success"}`)
+    this.ctx.logger.debug(CommonConstants.TAG, `asyncClear execute done: ${result ? JSON.stringify(result) : "success"}`)
     return result;
   }
 
   async asyncClear(): Promise<Object> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncClear() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncClear() Call!`);
     if (!await this.table.ensureDatabase(this.ctx.uiAbilityContext)) {
       return AsyncStorageErrorUtil.getDBError(null);
     }
     try {
       await this.table.deleteRdbStore(this.ctx.uiAbilityContext);
     } catch (e) {
-      Logger.warn(CommonConstants.TAG, `Module clear() error: ${e.message}`);
+      this.ctx.logger.warn(CommonConstants.TAG, `Module clear() error: ${e.message}`);
       return AsyncStorageErrorUtil.getError(null, e.message)
     }
     return null;
   }
 
   getAllKeys(callback: (error?: Object, result?: string[] | null) => void) {
-    Logger.debug(CommonConstants.TAG, `Module getAllKeys() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module getAllKeys() Call!`);
     this.runGetAllKeys().then((result) => {
       callback(result[0], result[1])
     }).catch((e: Error) => {
-      Logger.debug(CommonConstants.TAG, `Module getAllKeys() Call Fail!${e.message}`);
+      this.ctx.logger.debug(CommonConstants.TAG, `Module getAllKeys() Call Fail!${e.message}`);
     })
-    Logger.debug(CommonConstants.TAG, `Module getAllKeys() End!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `Module getAllKeys() End!`);
   }
 
   async runGetAllKeys(): Promise<[Object, string[] | null]> {
@@ -381,13 +380,13 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
     this.lock.GetAllKeysRunning = this.asyncGetAllKeys();
     let result = await this.lock.GetAllKeysRunning;
     this.lock.GetAllKeysRunning = null;
-    Logger.debug(CommonConstants.TAG,
+    this.ctx.logger.debug(CommonConstants.TAG,
       `asyncGetAllKeys execute done: ${result[0] ? JSON.stringify(result[0]) : "success"}`)
     return result;
   }
 
   async asyncGetAllKeys(): Promise<[Object, string[] | null]> {
-    Logger.debug(CommonConstants.TAG, `ModuleSub asyncGetAllKeys() Call!`);
+    this.ctx.logger.debug(CommonConstants.TAG, `ModuleSub asyncGetAllKeys() Call!`);
     if (!await this.table.ensureDatabase(this.ctx.uiAbilityContext)) {
       return [AsyncStorageErrorUtil.getDBError(null), null];
     }
@@ -402,7 +401,7 @@ export class AsyncStorageTurboModule extends AnyThreadTurboModule {
         } while (cursor.goToNextRow())
       }
     } catch (e) {
-      Logger.warn(CommonConstants.TAG, `Module GetAllKeys() error: ${e.message}`);
+      this.ctx.logger.warn(CommonConstants.TAG, `Module GetAllKeys() error: ${e.message}`);
       return [AsyncStorageErrorUtil.getError(null, e.message), null];
     } finally {
       cursor.close();
