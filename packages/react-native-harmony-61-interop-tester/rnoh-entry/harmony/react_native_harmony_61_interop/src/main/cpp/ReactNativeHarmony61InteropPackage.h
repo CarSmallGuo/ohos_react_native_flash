@@ -7,7 +7,7 @@
 
 #include <RNOH/Package.h>
 #include "RNOH/generated/BaseReactNativeHarmony61InteropPackage.h"
-#include "components/masked_view/MaskedComponentInstance.h"
+#include "components/masked_view/MaskedViewComponentInstance.h"
 
 namespace rnoh {
 
@@ -20,14 +20,15 @@ class ReactNativeHarmony61InteropPackage
 
   ComponentInstanceFactoryDelegate::Shared
   createComponentInstanceFactoryDelegate() override {
-    class InteropComponentInstanceFactoryDelegate : public ComponentInstanceFactoryDelegate {
+    class InteropComponentInstanceFactoryDelegate
+        : public ComponentInstanceFactoryDelegate {
      public:
       using ComponentInstanceFactoryDelegate::ComponentInstanceFactoryDelegate;
 
       ComponentInstance::Shared create(
           ComponentInstance::Context ctx) override {
         if (ctx.componentName == "RNCMaskedView") {
-          return std::make_shared<MaskedComponentInstance>(std::move(ctx));
+          return std::make_shared<MaskedViewComponentInstance>(std::move(ctx));
         }
         return nullptr;
       }

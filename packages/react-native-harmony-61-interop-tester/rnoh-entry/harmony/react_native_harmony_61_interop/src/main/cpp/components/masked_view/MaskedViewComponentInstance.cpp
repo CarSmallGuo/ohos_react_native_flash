@@ -31,32 +31,37 @@
  * been slightly adapted for OHOS.
  */
 
-#ifndef HARMONY_MASKEDCOMPONENTINSTANCE_H
-#define HARMONY_MASKEDCOMPONENTINSTANCE_H
-
-#include "MaskedViewStackNode.h"
-#include "RNOH/CppComponentInstance.h"
-#include "react/renderer/components/react_native_harmony_61_interop/ShadowNodes.h"
+#include "MaskedViewComponentInstance.h"
 
 namespace rnoh {
-class MaskedComponentInstance
-    : public CppComponentInstance<facebook::react::RNCMaskedViewShadowNode> {
- private:
-  MaskedViewStackNode m_stackNode;
-  std::size_t m_contentChildrenCount = 0;
+MaskedViewComponentInstance::MaskedViewComponentInstance(Context context)
+    : CppComponentInstance(std::move(context)) {}
 
- public:
-  explicit MaskedComponentInstance(Context context);
+void MaskedViewComponentInstance::onChildInserted(
+    ComponentInstance::Shared const& childComponentInstance,
+    std::size_t index) {
+  m_stackNode.insertChild(
+      childComponentInstance->getLocalRootArkUINode(), index);
 
-  void onChildInserted(
-      ComponentInstance::Shared const& childComponentInstance,
-      std::size_t index) override;
+  if (index > 0) {
+    m_contentChildrenCount++;
+    m_stackNode.setMaskVisibility(true);
+  }
+}
 
-  void onChildRemoved(
-      ComponentInstance::Shared const& childComponentInstance) override;
+void MaskedViewComponentInstance::onChildRemoved(
+    ComponentInstance::Shared const& childComponentInstance) {
+  m_stackNode.removeChild(childComponentInstance->getLocalRootArkUINode());
 
-  MaskedViewStackNode& getLocalRootArkUINode() override;
+  if (m_contentChildrenCount > 0) {
+    m_contentChildrenCount--;
+    if (m_contentChildrenCount == 0) {
+      m_stackNode.setMaskVisibility(false);
+    }
+  }
 };
-} // namespace rnoh
 
-#endif // HARMONY_MASKEDCOMPONENTINSTANCE_H
+MaskedViewStackNode& MaskedViewComponentInstance::getLocalRootArkUINode() {
+  return m_stackNode;
+}
+} // namespace rnoh
