@@ -29,6 +29,16 @@ import AndroidDrawerLayoutNativeComponent, {
 import nullthrows from "nullthrows";
 import * as React from "react";
 
+// RNOH patch: add a wrapper View
+import type { ViewProps } from "../View/ViewPropTypes";
+import requireNativeComponent from "../../ReactNative/requireNativeComponent";
+
+export const DrawerLayoutChildWrapperView = requireNativeComponent<
+  ViewProps & {
+    postTouches: boolean,
+  },
+>("DrawerLayoutChildWrapperView");
+
 const DRAWER_STATES = ["Idle", "Dragging", "Settling"];
 
 type DrawerStates = "Idle" | "Dragging" | "Settling";
@@ -185,7 +195,7 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
     } = this.props;
     const drawStatusBar = this.props.statusBarBackgroundColor != null;
     const drawerViewWrapper = (
-      <ContainerView
+      <DrawerLayoutChildWrapperView
         style={[
           styles.drawerSubview,
           {
@@ -194,14 +204,18 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
           },
         ]}
         pointerEvents={this.state.drawerOpened ? "auto" : "none"}
+        postTouches={true}
         collapsable={false}
       >
         {renderNavigationView()}
         {drawStatusBar && <View style={styles.drawerStatusBar} />}
-      </ContainerView>
+      </DrawerLayoutChildWrapperView>
     );
     const childrenWrapper = (
-      <ContainerView style={styles.mainSubview} collapsable={false}>
+      <DrawerLayoutChildWrapperView
+        style={styles.mainSubview}
+        collapsable={false}
+      >
         {drawStatusBar && (
           <StatusBar
             translucent
@@ -217,8 +231,9 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
           />
         )}
         {this.props.children}
-      </ContainerView>
+      </DrawerLayoutChildWrapperView>
     );
+    //RNOH patch: reorder the drawer and children wrappers to conform to ArkUI's sidebarcontainer
     return (
       <AndroidDrawerLayoutNativeComponent
         {...props}

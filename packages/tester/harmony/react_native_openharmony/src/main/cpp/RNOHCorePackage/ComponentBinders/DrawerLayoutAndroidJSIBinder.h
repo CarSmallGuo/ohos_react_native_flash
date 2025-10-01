@@ -10,17 +10,17 @@
 
 namespace rnoh {
 class DrawerLayoutAndroidJSIBinder : public ViewComponentJSIBinder {
-  facebook::jsi::Object createNativeProps(facebook::jsi::Runtime& rt) override {
-    auto nativeProps = ViewComponentJSIBinder::createNativeProps(rt);
-    nativeProps.setProperty(rt, "drawerBackgroundColor", "Color");
-    nativeProps.setProperty(rt, "drawerWidth", "number");
-    return nativeProps;
-  }
-  facebook::jsi::Object createCommands(facebook::jsi::Runtime& rt) override {
-    auto commands = ViewComponentJSIBinder::createCommands(rt);
-    commands.setProperty(rt, "openDrawer", "openDrawer");
-    commands.setProperty(rt, "closeDrawer", "closeDrawer");
-    return commands;
-  }
+    facebook::jsi::Object createNativeProps(facebook::jsi::Runtime &rt) override {
+        auto nativeProps = ViewComponentJSIBinder::createNativeProps(rt);
+        nativeProps.setProperty(rt, "drawerBackgroundColor", "Color");
+        nativeProps.setProperty(rt, "drawerWidth", "number");
+        return nativeProps;
+    }
+    facebook::jsi::Object createCommands(facebook::jsi::Runtime &rt) override {
+        auto commands = ViewComponentJSIBinder::createCommands(rt);
+        commands.setProperty(rt, "openDrawer", "openDrawer");
+        commands.setProperty(rt, "closeDrawer", "closeDrawer");
+        return commands;
+    }
 };
 } // namespace rnoh
