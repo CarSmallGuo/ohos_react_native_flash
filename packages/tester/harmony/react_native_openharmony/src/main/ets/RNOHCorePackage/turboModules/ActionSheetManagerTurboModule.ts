@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { UITurboModuleContext, Tag, RNOHLogger } from '../../RNOH/ts';
+import type { UITurboModuleContext, RNOHLogger } from '../../RNOH/ts';
 import { UITurboModule } from '../../RNOH/TurboModule';
 
 
@@ -16,7 +16,7 @@ export class ActionSheetManagerTurboModule extends UITurboModule {
 
   constructor(ctx: UITurboModuleContext) {
     super(ctx);
-    this.logger = ctx.logger.clone("@@@ActionSheetManager")
+    this.logger = ctx.logger.clone("ActionSheetManager")
   }
 
   protected getConstants() {
@@ -40,8 +40,8 @@ export class ActionSheetManagerTurboModule extends UITurboModule {
     callback: (buttonIndex: number) => void,
   ) {
     this.ctx.getUIContext()?.showActionSheet({
-      title: "",
-      message: "",
+      title: options.title,
+      message: options.message,
       sheets: (options.options ?? []).map((optionName, index) => {
         return {
           title: optionName, action: () => {
@@ -72,10 +72,10 @@ export class ActionSheetManagerTurboModule extends UITurboModule {
     }) => void,
     successCallback: (completed: boolean, activityType: string | undefined) => void,
   ) {
-    this.logger.debug("showShareActionSheetWithOptions")
+    this.logger.warn("showShareActionSheetWithOptions is not supported")
   };
 
   protected dismissActionSheet() {
-    this.logger.debug("dismissActionSheet")
+    this.logger.warn("dismissActionSheet is not supported")
   };
 }

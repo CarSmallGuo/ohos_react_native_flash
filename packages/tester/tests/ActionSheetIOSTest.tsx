@@ -30,6 +30,8 @@ export function ActionSheetIOSTest() {
                     onPress={() => {
                       ActionSheetIOS.showActionSheetWithOptions(
                         {
+                          title: 'Title',
+                          message: 'Message',
                           options: BUTTONS,
                           cancelButtonIndex: CANCEL_INDEX,
                           destructiveButtonIndex: DESTRUCTIVE_INDEX,
