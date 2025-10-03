@@ -27,57 +27,48 @@
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony'
 import { RNDatePickerNative as GENERATED } from '../generated/components/RNDatePickerNative'
 
-
-const TAG: string = "RNDatePickerNative"
-
 @Component
 export struct RNDatePickerNative {
-  public static NAME: string = GENERATED.NAME
+  public static NAME: string = GENERATED.NAME;
   // ----------------------------------------
-  ctx!: RNComponentContext
-  tag: number = 0
+  ctx!: RNComponentContext;
+  tag: number = 0;
   // ----------------------------------------
-  @State private descriptor: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper
-  private unregisterDescriptorChangesListener?: () => void = undefined
-  @State selectDate: Date = new Date()
-  private eventEmitter: GENERATED.EventEmitter | undefined = undefined
-  private cleanUpCallbacks: (() => void)[] = []
+  @State private descriptor: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
+  private unregisterDescriptorChangesListener?: () => void = undefined;
+  @State selectDate: Date = new Date();
+  private eventEmitter: GENERATED.EventEmitter | undefined = undefined;
+  private cleanUpCallbacks: (() => void)[] = [];
 
   aboutToAppear() {
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag);
-    this.onDescriptorWrapperChange(this.ctx.descriptorRegistry.findDescriptorWrapperByTag<GENERATED.DescriptorWrapper>(this.tag)!)
+    this.onDescriptorWrapperChange(this.ctx.descriptorRegistry.findDescriptorWrapperByTag<GENERATED.DescriptorWrapper>(this.tag)!);
 
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (_descriptor, newDescriptorWrapper) => {
         if (newDescriptorWrapper instanceof GENERATED.DescriptorWrapper) {
-          this.ctx.logger.info(TAG, `[RNOH]: in RNDatePickerNative, subscribeToDescriptorChanges`)
-
-          this.onDescriptorWrapperChange(newDescriptorWrapper)
+          this.onDescriptorWrapperChange(newDescriptorWrapper);
         }
       }
-    ))
+    ));
 
-    this.ctx.logger.info(TAG, `[RNOH]: in RNDatePickerNative,propsout :${JSON.stringify(this.descriptor.props)}`)
+    this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`props: ${JSON.stringify(this.descriptor.props)}`);
     this.selectDate = new Date(this.descriptor.props.date);
-    this.ctx.logger.debug(TAG, `[RNOH]: RNDatePickerNative,out selectDate :${this.selectDate}`)
   }
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
-    this.descriptor = descriptor
-  }
-
-  onPageHide() {
-    this.ctx.logger.debug(TAG, `[RNOH]: in RNDatePickerNative,onPageHide`)
+    this.ctx.logger.clone(RNDatePickerNative.NAME).debug("onDescriptorWrapperChange");
+    this.descriptor = descriptor;
   }
 
   aboutToDisappear() {
-    this.ctx.logger.debug(TAG, `[RNOH]: in RNDatePickerNative,aboutToDisappear`)
-    this.unregisterDescriptorChangesListener?.()
+    this.ctx.logger.clone(RNDatePickerNative.NAME).debug("aboutToDisappear");
+    this.unregisterDescriptorChangesListener?.();
   }
 
   onDateChange(dateIn: Date) {
-    this.ctx.logger.debug(TAG, `[RNOH]: in RNDatePickerNative onChange,${JSON.stringify(dateIn)}`)
-    let time = dateIn.getTime()
+    this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`onDateChange, dateIn: ${JSON.stringify(dateIn)}`);
+    let time = dateIn.getTime();
 
     this.eventEmitter?.emit("change", {
       timestamp: time,
@@ -95,10 +86,9 @@ export struct RNDatePickerNative {
       })
         .enabled(this.descriptor.props.enabled)
         .onDateChange((value: Date) => {
-          this.selectDate = value
-          this.ctx.logger.debug(TAG,
-            `[RNOH]: in RNDatePickerNative, selected date changed to: ${JSON.stringify(value)}`)
-          this.onDateChange(this.selectDate)
+          this.selectDate = value;
+          this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`selected date changed to: ${JSON.stringify(value)}`);
+          this.onDateChange(this.selectDate);
         })
         .width("100%")
         .height("100%")

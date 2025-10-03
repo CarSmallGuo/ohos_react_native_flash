@@ -6,7 +6,6 @@
  */
 
 /**
- * [INTEROP-WRAPPER]
  * Implements the DatePickerIOS component which is removed from newer RN releases.
  * Main functionality is delegated to native components:
  *  - [TimePicker](https://developer.huawei.com/consumer/en/doc/harmonyos-references/ts-basic-components-timepicker)
