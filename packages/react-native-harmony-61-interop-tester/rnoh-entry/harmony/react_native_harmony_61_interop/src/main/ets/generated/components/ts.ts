@@ -5,4 +5,5 @@
 export * from "./RNCheckBox"
 export * from "./RNMaskedView"
 export * from "./RNPicker"
+export * from "./RNProgressView"
 export * from "./RNSegmentedControl"

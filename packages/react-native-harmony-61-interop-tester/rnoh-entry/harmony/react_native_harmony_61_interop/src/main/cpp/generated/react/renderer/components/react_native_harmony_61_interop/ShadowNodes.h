@@ -51,6 +51,17 @@ using RNPickerShadowNode = ConcreteViewShadowNode<
     RNPickerEventEmitter,
     RNPickerState>;
 
+JSI_EXPORT extern const char RNProgressViewComponentName[];
+
+/*
+ * `ShadowNode` for <RNProgressView> component.
+ */
+using RNProgressViewShadowNode = ConcreteViewShadowNode<
+    RNProgressViewComponentName,
+    RNProgressViewProps,
+    RNProgressViewEventEmitter,
+    RNProgressViewState>;
+
 JSI_EXPORT extern const char RNSegmentedControlComponentName[];
 
 /*

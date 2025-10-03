@@ -15,6 +15,7 @@ namespace facebook::react {
 extern const char RNCheckBoxComponentName[] = "RNCheckBox";
 extern const char RNMaskedViewComponentName[] = "RNMaskedView";
 extern const char RNPickerComponentName[] = "RNPicker";
+extern const char RNProgressViewComponentName[] = "RNProgressView";
 extern const char RNSegmentedControlComponentName[] = "RNSegmentedControl";
 
 } // namespace facebook::react
