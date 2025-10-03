@@ -24,7 +24,7 @@
 // Forked from https://github.com/react-native-oh-library/datetimepicker/tree/sig
 
 
-import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony'
+import { RNComponentContext, RNOHLogger, RNViewBase } from '@rnoh/react-native-openharmony'
 import { RNDatePickerNative as GENERATED } from '../generated/components/RNDatePickerNative'
 
 @Component
@@ -34,6 +34,7 @@ export struct RNDatePickerNative {
   ctx!: RNComponentContext;
   tag: number = 0;
   // ----------------------------------------
+  private logger!: RNOHLogger;
   @State private descriptor: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
   private unregisterDescriptorChangesListener?: () => void = undefined;
   @State selectDate: Date = new Date();
@@ -41,6 +42,7 @@ export struct RNDatePickerNative {
   private cleanUpCallbacks: (() => void)[] = [];
 
   aboutToAppear() {
+    this.logger = this.ctx.logger.clone(RNDatePickerNative.NAME);
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag);
     this.onDescriptorWrapperChange(this.ctx.descriptorRegistry.findDescriptorWrapperByTag<GENERATED.DescriptorWrapper>(this.tag)!);
 
@@ -52,22 +54,22 @@ export struct RNDatePickerNative {
       }
     ));
 
-    this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`props: ${JSON.stringify(this.descriptor.props)}`);
+    this.logger.debug(`props: ${JSON.stringify(this.descriptor.props)}`);
     this.selectDate = new Date(this.descriptor.props.date);
   }
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
-    this.ctx.logger.clone(RNDatePickerNative.NAME).debug("onDescriptorWrapperChange");
+    this.logger.debug("onDescriptorWrapperChange");
     this.descriptor = descriptor;
   }
 
   aboutToDisappear() {
-    this.ctx.logger.clone(RNDatePickerNative.NAME).debug("aboutToDisappear");
+    this.logger.debug("aboutToDisappear");
     this.unregisterDescriptorChangesListener?.();
   }
 
   onDateChange(dateIn: Date) {
-    this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`onDateChange, dateIn: ${JSON.stringify(dateIn)}`);
+    this.logger.debug(`onDateChange, dateIn: ${JSON.stringify(dateIn)}`);
     let time = dateIn.getTime();
 
     this.eventEmitter?.emit("change", {
@@ -87,7 +89,7 @@ export struct RNDatePickerNative {
         .enabled(this.descriptor.props.enabled)
         .onDateChange((value: Date) => {
           this.selectDate = value;
-          this.ctx.logger.clone(RNDatePickerNative.NAME).debug(`selected date changed to: ${JSON.stringify(value)}`);
+          this.logger.debug(`selected date changed to: ${JSON.stringify(value)}`);
           this.onDateChange(this.selectDate);
         })
         .width("100%")
