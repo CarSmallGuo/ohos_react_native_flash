@@ -270,5 +270,8 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get DatePickerAndroid() {
+    return require('./Libraries/Components/DatePickerAndroid/DatePickerAndroid').default
+  }
   // END: 61 specific exports
 };
