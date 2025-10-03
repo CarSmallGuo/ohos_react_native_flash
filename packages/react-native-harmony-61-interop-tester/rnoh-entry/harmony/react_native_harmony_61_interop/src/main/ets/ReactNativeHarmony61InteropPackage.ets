@@ -16,6 +16,7 @@ import { RNCheckBox } from "./components/RNCheckBox"
 import { RNTimePickerNative } from "./components/RNTimePickerNative"
 import { RNDatePickerNative } from "./components/RNDatePickerNative"
 import { RNPicker } from "./components/RNPicker"
+import { RNProgressView } from "./components/RNProgressView"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
 import { RNDatePickerAndroidModule } from "./turboModules/RNDatePickerAndroid";
 
@@ -28,7 +29,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNDatePickerNative.NAME, wrapBuilder(buildRNDatePicker))
     result.set(RNTimePickerNative.NAME, wrapBuilder(buildRNTestTimePicker))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
-    
+    result.set(RNProgressView.NAME, wrapBuilder(buildRNProgressView))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
   }
@@ -45,6 +46,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNTimePickerNative.NAME] = (ctx) => new RNC.RNTimePickerNative.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNPicker.NAME] = (ctx) => new RNC.RNPicker.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNMaskedView.NAME] = (ctx) => new RNC.RNMaskedView.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNProgressView.NAME] = (ctx) => new RNC.RNProgressView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
     return result;
   }
@@ -77,6 +79,14 @@ function buildRNTestTimePicker(ctx: ComponentBuilderContext) {
 @Builder
 function buildRNPicker(ctx: ComponentBuilderContext) {
   RNPicker({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+@Builder
+function buildRNProgressView(ctx: ComponentBuilderContext) {
+  RNProgressView({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
