@@ -8,11 +8,15 @@ import {
   RNOHPackage,
   ComponentBuilderContext,
   DescriptorWrapperFactoryByDescriptorTypeCtx,
-  DescriptorWrapperFactoryByDescriptorType
+  DescriptorWrapperFactoryByDescriptorType,
+  UITurboModuleContext,
+  UITurboModule,
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
+import { RNDatePickerAndroidModule } from "./turboModules/RNDatePickerAndroid";
+
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
@@ -22,6 +26,11 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
+  }
+
+  override getUITurboModuleFactoryByNameMap() {
+    return new Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>()
+      .set(RNDatePickerAndroidModule.NAME, (ctx) => new RNDatePickerAndroidModule(ctx));
   }
 
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
