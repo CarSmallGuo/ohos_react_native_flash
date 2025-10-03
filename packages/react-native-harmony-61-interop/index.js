@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 const restoreRemoveListener = require('./compat/restoreRemoveListener');
+const warnOnce = require('@react-native-oh/react-native-harmony/Libraries/Utilities/warnOnce');
 
 module.exports = {
   get AccessibilityInfo() {
@@ -16,6 +17,10 @@ module.exports = {
   get ActivityIndicator() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/ActivityIndicator/ActivityIndicator')
       .default;
+  },
+  get ART() {
+    warnOnce("art-not-supported", "react-native-harmony-61-interop doesn't support ART")
+    return require('./Libraries/ART/ReactNativeART');
   },
   get Alert() {
     return require('@react-native-oh/react-native-harmony/Libraries/Alert/Alert');
@@ -77,6 +82,10 @@ module.exports = {
   },
   get ImageBackground() {
     return require('@react-native-oh/react-native-harmony/Libraries/Image/ImageBackground');
+  },
+  get InputAccessoryView() {
+    return require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/InputAccessoryView')
+      .default;
   },
   get I18nManager() {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/I18nManager');
@@ -209,6 +218,9 @@ module.exports = {
   },
   get TurboModuleRegistry() {
     return require('@react-native-oh/react-native-harmony/Libraries/TurboModule/TurboModuleRegistry');
+  },
+  get TVEventHandler() {
+    return require('./Libraries/Components/AppleTV/TVEventHandler');
   },
   get UIManager() {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/UIManager');
