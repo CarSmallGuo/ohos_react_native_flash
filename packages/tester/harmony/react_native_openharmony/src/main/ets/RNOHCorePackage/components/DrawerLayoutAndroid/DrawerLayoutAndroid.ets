@@ -8,7 +8,7 @@
 import {
   ComponentBuilderContext, RNComponentContext, RNViewBase, Tag,
 } from '@rnoh/react-native-openharmony';
-import { DrawerLayoutAndroidDescriptor } from './types';
+import { DrawerLayoutAndroidDescriptor, DrawerLayoutAndroidDescriptorWrapper, DrawerPosition } from './types';
 
 
 @Builder
@@ -17,6 +17,15 @@ export function buildDrawerLayoutAndroid(ctx: ComponentBuilderContext) {
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
+}
+
+function getSideBarPosition(position: DrawerPosition | undefined): SideBarPosition {
+  console.log("here: position " + position)
+  if (position === "right") {
+    return SideBarPosition.End
+  } else {
+    return SideBarPosition.Start
+  }
 }
 
 
@@ -29,13 +38,16 @@ export struct DrawerLayoutAndroid {
   public ctx!: RNComponentContext
   public tag: number = 0
   @State descriptor: DrawerLayoutAndroidDescriptor = {} as DrawerLayoutAndroidDescriptor
+  @State private descriptorWrapper: DrawerLayoutAndroidDescriptorWrapper | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
 
   aboutToAppear() {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<DrawerLayoutAndroidDescriptor>(this.tag)
+    this.descriptorWrapper = new DrawerLayoutAndroidDescriptorWrapper(this.descriptor);
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
         this.descriptor = (newDescriptor as DrawerLayoutAndroidDescriptor)
+        this.descriptorWrapper = new DrawerLayoutAndroidDescriptorWrapper(this.descriptor);
       }
     ))
     this.cleanUpCallbacks.push(this.ctx.componentCommandReceiver.registerCommandCallback(
@@ -71,15 +83,16 @@ export struct DrawerLayoutAndroid {
         }
       }
     }
-    .sideBarWidth(this.descriptor.props.drawerWidth)
-    .minSideBarWidth(this.descriptor.props.drawerWidth)
-    .maxSideBarWidth(this.descriptor.props.drawerWidth)
+    .sideBarWidth(this.descriptorWrapper?.drawerWidth)
+    .minSideBarWidth(this.descriptorWrapper?.drawerWidth)
+    .maxSideBarWidth(this.descriptorWrapper?.drawerWidth)
     .minContentWidth(0)
     .showControlButton(false)
+    .sideBarPosition(getSideBarPosition(this.descriptorWrapper?.drawerPosition))
     .onChange((value: boolean) => {
-      console.info('status:' + value);
+
     })
-    .showSideBar(this.showSideBar)
+    .showSideBar($$this.showSideBar)
     .divider({
       strokeWidth: '1vp',
       color: Color.Gray,
