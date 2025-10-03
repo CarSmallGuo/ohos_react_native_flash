@@ -303,6 +303,10 @@ module.exports = {
   get MaskedViewIOS() {
     return require('./Libraries/Components/MaskedView/MaskedView').default;
   },
+  get DatePickerAndroid() {
+    return require('./Libraries/Components/DatePickerAndroid/DatePickerAndroid')
+      .default;
+  },
   // Top-level legacy RN61 PropTypes exports
   get ColorPropType() {
     return require('./Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
