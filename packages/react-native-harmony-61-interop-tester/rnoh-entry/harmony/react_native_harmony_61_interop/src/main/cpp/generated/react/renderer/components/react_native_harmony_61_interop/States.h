@@ -50,6 +50,18 @@ public:
 #endif
 };
 
+class RNProgressViewState {
+public:
+  RNProgressViewState() = default;
+
+#ifdef ANDROID
+  RNProgressViewState(RNProgressViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class RNSegmentedControlState {
 public:
   RNSegmentedControlState() = default;

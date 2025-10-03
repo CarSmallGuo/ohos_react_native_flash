@@ -52,6 +52,16 @@ RNPickerProps::RNPickerProps(
     selectedItemFontColor(convertRawProp(context, rawProps, "selectedItemFontColor", sourceProps.selectedItemFontColor, {})),
     selectedItemBackgroundColor(convertRawProp(context, rawProps, "selectedItemBackgroundColor", sourceProps.selectedItemBackgroundColor, {}))
       {}
+RNProgressViewProps::RNProgressViewProps(
+    const PropsParserContext &context,
+    const RNProgressViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps),
+
+    progress(convertRawProp(context, rawProps, "progress", sourceProps.progress, {0.0})),
+    progressTintColor(convertRawProp(context, rawProps, "progressTintColor", sourceProps.progressTintColor, {})),
+    trackTintColor(convertRawProp(context, rawProps, "trackTintColor", sourceProps.trackTintColor, {})),
+    isIndeterminate(convertRawProp(context, rawProps, "isIndeterminate", sourceProps.isIndeterminate, {false}))
+      {}
 RNSegmentedControlProps::RNSegmentedControlProps(
     const PropsParserContext &context,
     const RNSegmentedControlProps &sourceProps,

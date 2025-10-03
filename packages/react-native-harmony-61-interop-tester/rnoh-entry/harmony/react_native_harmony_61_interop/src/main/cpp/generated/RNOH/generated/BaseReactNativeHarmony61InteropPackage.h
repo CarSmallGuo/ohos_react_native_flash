@@ -10,6 +10,7 @@
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
 #include "RNOH/generated/components/RNMaskedViewJSIBinder.h"
 #include "RNOH/generated/components/RNPickerJSIBinder.h"
+#include "RNOH/generated/components/RNProgressViewJSIBinder.h"
 #include "RNOH/generated/components/RNSegmentedControlJSIBinder.h"
 
 namespace rnoh {
@@ -35,6 +36,7 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
             "RNCheckBox",
             "RNMaskedView",
             "RNPicker",
+            "RNProgressView",
             "RNSegmentedControl",
         };
 
@@ -65,6 +67,7 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNMaskedViewComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNProgressViewComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNSegmentedControlComponentDescriptor>(),
         };
     }
@@ -74,6 +77,7 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
             {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
             {"RNMaskedView", std::make_shared<RNMaskedViewJSIBinder>()},
             {"RNPicker", std::make_shared<RNPickerJSIBinder>()},
+            {"RNProgressView", std::make_shared<RNProgressViewJSIBinder>()},
             {"RNSegmentedControl", std::make_shared<RNSegmentedControlJSIBinder>()},
         };
     };

@@ -131,6 +131,19 @@ class RNPickerProps final : public ViewProps {
   SharedColor selectedItemBackgroundColor{};
 };
 
+class RNProgressViewProps final : public ViewProps {
+ public:
+  RNProgressViewProps() = default;
+  RNProgressViewProps(const PropsParserContext& context, const RNProgressViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  Float progress{0.0};
+  SharedColor progressTintColor{};
+  SharedColor trackTintColor{};
+  bool isIndeterminate{false};
+};
+
 struct RNSegmentedControlOptionsButtonsStruct {
   std::string text{};
 };

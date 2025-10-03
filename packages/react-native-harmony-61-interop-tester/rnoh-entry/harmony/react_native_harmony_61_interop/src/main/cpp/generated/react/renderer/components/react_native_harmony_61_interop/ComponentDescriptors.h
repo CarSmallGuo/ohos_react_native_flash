@@ -19,6 +19,7 @@ namespace facebook::react {
 using RNCheckBoxComponentDescriptor = ConcreteComponentDescriptor<RNCheckBoxShadowNode>;
 using RNMaskedViewComponentDescriptor = ConcreteComponentDescriptor<RNMaskedViewShadowNode>;
 using RNPickerComponentDescriptor = ConcreteComponentDescriptor<RNPickerShadowNode>;
+using RNProgressViewComponentDescriptor = ConcreteComponentDescriptor<RNProgressViewShadowNode>;
 using RNSegmentedControlComponentDescriptor = ConcreteComponentDescriptor<RNSegmentedControlShadowNode>;
 
 void react_native_harmony_61_interop_registerComponentDescriptorsFromCodegen(

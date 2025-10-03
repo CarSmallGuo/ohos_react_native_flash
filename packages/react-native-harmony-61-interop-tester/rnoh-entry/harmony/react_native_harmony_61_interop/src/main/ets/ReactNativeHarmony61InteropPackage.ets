@@ -12,6 +12,7 @@ import {
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
+import { RNProgressView } from "./components/RNProgressView"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
 import { RNC } from "./generated"
 
@@ -20,7 +21,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNCheckBox.NAME, wrapBuilder(buildRNCheckBox))
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
-    
+    result.set(RNProgressView.NAME, wrapBuilder(buildRNProgressView))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
   }
@@ -30,6 +31,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNCheckBox.NAME] = (ctx) => new RNC.RNCheckBox.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNPicker.NAME] = (ctx) => new RNC.RNPicker.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNMaskedView.NAME] = (ctx) => new RNC.RNMaskedView.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNProgressView.NAME] = (ctx) => new RNC.RNProgressView.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
     return result;
   }
@@ -46,6 +48,14 @@ function buildRNCheckBox(ctx: ComponentBuilderContext) {
 @Builder
 function buildRNPicker(ctx: ComponentBuilderContext) {
   RNPicker({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+@Builder
+function buildRNProgressView(ctx: ComponentBuilderContext) {
+  RNProgressView({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
