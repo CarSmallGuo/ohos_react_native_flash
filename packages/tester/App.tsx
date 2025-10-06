@@ -1,78 +1,150 @@
-import React, {useRef, useState} from 'react';
+import React from 'react';
 import {
-  Button,
-  DrawerLayoutAndroid,
-  Text,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
   StyleSheet,
   View,
 } from 'react-native';
+import * as exampleByName from './examples';
+import {NavigationContainer, Page} from './components';
+import {Benchmarker, DeepTree, SierpinskiTriangle} from './benchmarks';
+import {PortalHost, PortalProvider} from '@gorhom/portal';
+import * as testSuiteByName from './tests';
+import {Tester} from '@rnoh/testerino';
+import {Environment} from './contexts';
 
-const App = () => {
-  const drawer = useRef<DrawerLayoutAndroid>(null);
-  const [drawerPosition, setDrawerPosition] = useState<'left' | 'right'>(
-    'left',
-  );
-  const changeDrawerPosition = () => {
-    if (drawerPosition === 'left') {
-      setDrawerPosition('right');
-    } else {
-      setDrawerPosition('left');
-    }
-  };
-  console.log('here: js render');
+const {TesterExample, SequentialTester, ...remainingExampleByName} =
+  exampleByName;
 
-  const navigationView = () => (
-    <View style={[styles.container, styles.navigationContainer]}>
-      <Text style={styles.paragraph}>I'm in the Drawer!</Text>
-      <Button
-        title="Close drawer"
-        onPress={() => {
-          console.log('here: js close drawer');
-          drawer.current?.closeDrawer();
-        }}
-      />
-    </View>
-  );
-
+function App() {
   return (
-    <DrawerLayoutAndroid
-      ref={drawer}
-      drawerWidth={300}
-      drawerPosition={drawerPosition}
-      renderNavigationView={navigationView}>
-      <View style={styles.container}>
-        <Text style={styles.paragraph}>Drawer on the {drawerPosition}!</Text>
-        <Button
-          title="Change Drawer Position"
-          onPress={() => changeDrawerPosition()}
-        />
-        <Text style={styles.paragraph}>
-          Swipe from the side or press button below to see it!
-        </Text>
-        <Button
-          title="Open drawer"
-          onPress={() => drawer.current?.openDrawer()}
-        />
+    <Environment>
+      <View style={{backgroundColor: 'black'}}>
+        <StatusBar barStyle="light-content" />
+        <SafeAreaView style={{paddingBottom: 0}}>
+          <NavigationContainer>
+            <PortalProvider>
+              <View id="__harmony::ready" />
+              <Page name="CONCURRENT TESTER">
+                <TesterExample
+                  filter={({tags}) => {
+                    return !tags.includes('sequential');
+                  }}
+                />
+              </Page>
+              <Page name="CONCURRENT TESTER: DEV">
+                <TesterExample
+                  filter={({tags}) => {
+                    return !tags.includes('sequential') && tags.includes('dev');
+                  }}
+                />
+              </Page>
+              <Page name={'SEQUENTIAL TESTER [driver required]'}>
+                <SequentialTester
+                  filter={({tags}) => {
+                    return tags.includes('sequential');
+                  }}
+                />
+              </Page>
+              <Page name="SEQUENTIAL TESTER: DEV">
+                <SequentialTester
+                  filter={({tags}) => {
+                    return tags.includes('sequential') && tags.includes('dev');
+                  }}
+                />
+              </Page>
+              {Object.keys(testSuiteByName).map(testSuiteName => {
+                const TestSuite =
+                  testSuiteByName[
+                    testSuiteName as keyof typeof testSuiteByName
+                  ];
+                return (
+                  <Page
+                    key={testSuiteName}
+                    name={`${testSuiteName.replace('Test', '')}`}>
+                    <Tester
+                      style={{flex: 1}}
+                      filter={({tags}) => {
+                        return !tags.includes('sequential');
+                      }}>
+                      <ScrollView style={{flex: 1}}>
+                        <TestSuite key={testSuiteName} />
+                      </ScrollView>
+                    </Tester>
+                  </Page>
+                );
+              })}
+              <Page name="BENCHMARK: DEEP TREE">
+                <Benchmarker
+                  samplesCount={0}
+                  renderContent={refreshKey =>
+                    refreshKey % 2 === 0 ? (
+                      <DeepTree depth={9} breadth={2} id={0} wrap={1} />
+                    ) : null
+                  }
+                />
+              </Page>
+              <Page name="BENCHMARK: DEEP TREE (20 samples)">
+                <Benchmarker
+                  samplesCount={20}
+                  renderContent={refreshKey =>
+                    refreshKey % 2 === 0 ? (
+                      <DeepTree depth={6} breadth={2} id={0} wrap={1} />
+                    ) : null
+                  }
+                />
+              </Page>
+              <Page name="BENCHMARK: UPDATING COLORS">
+                <Benchmarker
+                  samplesCount={100}
+                  renderContent={refreshKey => (
+                    <SierpinskiTriangle
+                      s={150}
+                      x={150}
+                      y={75}
+                      depth={1}
+                      renderCount={refreshKey}
+                    />
+                  )}
+                />
+              </Page>
+              <Page name="BENCHMARK: UPDATING LAYOUT">
+                <Benchmarker
+                  samplesCount={200}
+                  renderContent={refreshKey => (
+                    <SierpinskiTriangle
+                      s={refreshKey}
+                      x={160}
+                      y={75}
+                      depth={1}
+                      renderCount={refreshKey}
+                    />
+                  )}
+                />
+              </Page>
+              {Object.entries(remainingExampleByName).map(
+                ([exampleName, Example]) => {
+                  return (
+                    <Page key={exampleName} name={`EXAMPLE: ${exampleName}`}>
+                      <Example />
+                    </Page>
+                  );
+                },
+              )}
+              <View
+                style={[
+                  StyleSheet.absoluteFill,
+                  {zIndex: 100, pointerEvents: 'box-none'},
+                ]}>
+                <PortalHost name="ModalHost" />
+              </View>
+            </PortalProvider>
+          </NavigationContainer>
+        </SafeAreaView>
       </View>
-    </DrawerLayoutAndroid>
+    </Environment>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  navigationContainer: {
-    backgroundColor: '#ecf0f1',
-  },
-  paragraph: {
-    padding: 16,
-    fontSize: 15,
-    textAlign: 'center',
-  },
-});
+}
 
 export default App;
