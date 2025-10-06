@@ -93,12 +93,6 @@ export struct DrawerLayoutAndroid {
 
     })
     .showSideBar($$this.showSideBar)
-    .divider({
-      strokeWidth: '1vp',
-      color: Color.Gray,
-      startMargin: '4vp',
-      endMargin: '4vp'
-    })
   }
 }
 
