@@ -21,6 +21,7 @@ const {
   Dimensions,
   Keyboard,
   Linking,
+  NativeEventEmitter,
 } = require('react-native');
 
 function tryRemove(call) {
@@ -72,6 +73,42 @@ function testLegacyListener(options) {
         subscription.remove(),
     );
     pushErrorIfPresent(errors, `${moduleName} sub.remove()`, removeSubError);
+  } catch (e) {
+    pushSetupFailed(errors, moduleName, e);
+  }
+  return {moduleName, passed: errors.length === 0, errors};
+}
+
+function testNativeEventEmitter() {
+  const moduleName = 'NativeEventEmitter';
+  const errors = [];
+  try {
+    const fakeNativeModule = {
+      addListener: (_eventType) => {},
+      removeListeners: (_count) => {},
+    };
+    const emitter = new NativeEventEmitter(fakeNativeModule);
+    const listener = () => {};
+    const subscription = emitter.addListener('rnohTestEvent1', listener);
+    // Verify removal via removeSubscription(subscription)
+    const removeSubscriptionError = tryRemove(() => {
+      emitter.removeSubscription(subscription);
+    });
+    pushErrorIfPresent(
+      errors,
+      `${moduleName} removeSubscription`,
+      removeSubscriptionError,
+    );
+    // Verify removal via removeListener(eventType, listener)
+    const secondSubscription = emitter.addListener('rnohTestEvent2', listener);
+    const removeListenerError = tryRemove(() => {
+      emitter.removeListener('rnohTestEvent2', listener);
+    });
+    pushErrorIfPresent(
+      errors,
+      `${moduleName} removeListener(eventType, listener)`,
+      removeListenerError,
+    );
   } catch (e) {
     pushSetupFailed(errors, moduleName, e);
   }
@@ -134,6 +171,7 @@ function runLegacyListenerTests() {
   modulesToTest.forEach((module) => {
     results.push(testLegacyListener(module));
   });
+  results.push(testNativeEventEmitter());
   return results;
 }
 
