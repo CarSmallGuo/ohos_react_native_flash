@@ -109,6 +109,43 @@ function testNativeEventEmitter() {
       `${moduleName} removeListener(eventType, listener)`,
       removeListenerError,
     );
+
+    // Same listener registered twice for the same eventType
+    const sameEventType = 'rnohSame';
+    let sameCount = 0;
+    const sameListener = () => {
+      sameCount++;
+    };
+    emitter.addListener(sameEventType, sameListener);
+    emitter.addListener(sameEventType, sameListener);
+    try {
+      emitter.emit(sameEventType);
+    } catch (e) {
+      pushSetupFailed(errors, moduleName, e);
+    }
+    if (sameCount !== 2) {
+      errors.push(
+        `${moduleName} same-listener first emit expected 2, got ${String(sameCount)}`,
+      );
+    }
+    const removeSameOnceErr = tryRemove(() => {
+      emitter.removeListener(sameEventType, sameListener);
+    });
+    pushErrorIfPresent(
+      errors,
+      `${moduleName} removeListener(same, listener)`,
+      removeSameOnceErr,
+    );
+    try {
+      emitter.emit(sameEventType);
+    } catch (e) {
+      pushSetupFailed(errors, moduleName, e);
+    }
+    if (sameCount !== 2) {
+      errors.push(
+        `${moduleName} same-listener second emit expected 2 (no listeners), got ${String(sameCount)}`,
+      );
+    }
   } catch (e) {
     pushSetupFailed(errors, moduleName, e);
   }
