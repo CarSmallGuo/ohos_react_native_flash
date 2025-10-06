@@ -11,7 +11,9 @@ import {
 
 export const Drawer = () => {
   const drawer = useRef<null | any>(null);
-  const [drawerPosition, setDrawerPosition] = useState('left');
+  const [drawerPosition, setDrawerPosition] = useState<'left' | 'right'>(
+    'left',
+  );
   const changeDrawerPosition = () => {
     if (drawerPosition === 'left') {
       setDrawerPosition('right');
@@ -35,7 +37,6 @@ export const Drawer = () => {
     <DrawerLayoutAndroid
       /* $FlowFixMe */
       ref={drawer}
-      accessibilityRole="drawerlayout"
       drawerWidth={300}
       drawerPosition={drawerPosition}
       drawerBackgroundColor={'lightgrey'}
