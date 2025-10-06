@@ -218,7 +218,7 @@ static void sliceChildShadowNodeViewPairsRecursivelyV2(
   for (auto const &sharedChildShadowNode : shadowNode.getChildren()) {
     auto &childShadowNode = *sharedChildShadowNode;
 
-#ifndef ANDROID
+#ifdef VIEW_CULLING_ENABLED
     // Temporary disabled on Android because the mounting infrastructure
     // is not fully ready yet.
     if (childShadowNode.getTraits().check(ShadowNodeTraits::Trait::Hidden)) {
@@ -1555,7 +1555,7 @@ static void sliceChildShadowNodeViewPairsRecursivelyLegacy(
   for (auto const &sharedChildShadowNode : shadowNode.getChildren()) {
     auto &childShadowNode = *sharedChildShadowNode;
 
-#ifndef ANDROID
+#ifdef VIEW_CULLING_ENABLED
     // Temporary disabled on Android because the mounting infrastructure
     // is not fully ready yet.
     if (childShadowNode.getTraits().check(ShadowNodeTraits::Trait::Hidden)) {
