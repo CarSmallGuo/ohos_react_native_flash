@@ -10,4 +10,4 @@ class TVEventHandler {
   disable() {}
 }
 
-module.exports = TVEventHandler
+module.exports = TVEventHandler;
