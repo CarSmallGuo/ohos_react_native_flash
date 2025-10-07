@@ -39,16 +39,16 @@ function restoreRemoveListener(target, addName, removeName) {
   }
 
   /** Map<eventType, Map<listener, Set<subscription>>> */
-  const subsByEvent = new Map();
+  const subsByListenerByEventType = new Map();
 
   // Patch add* so that we can later find the subscription.
   const originalAdd = target[addName];
   target[addName] = function patchedAdd(eventType, listener, ...rest) {
     const subscription = originalAdd.call(this, eventType, listener, ...rest);
-    let subsByListener = subsByEvent.get(eventType);
+    let subsByListener = subsByListenerByEventType.get(eventType);
     if (!subsByListener) {
       subsByListener = new Map();
-      subsByEvent.set(eventType, subsByListener);
+      subsByListenerByEventType.set(eventType, subsByListener);
     }
     let listenerSubs = subsByListener.get(listener);
     if (!listenerSubs) {
@@ -63,7 +63,7 @@ function restoreRemoveListener(target, addName, removeName) {
         try {
           return originalRemove(...args);
         } finally {
-          const subsByListener = subsByEvent.get(eventType);
+          const subsByListener = subsByListenerByEventType.get(eventType);
           if (subsByListener) {
             const listenerSubs = subsByListener.get(listener);
             if (listenerSubs) {
@@ -73,7 +73,7 @@ function restoreRemoveListener(target, addName, removeName) {
               }
             }
             if (subsByListener.size === 0) {
-              subsByEvent.delete(eventType);
+              subsByListenerByEventType.delete(eventType);
             }
           }
         }
@@ -84,7 +84,7 @@ function restoreRemoveListener(target, addName, removeName) {
 
   // Define legacy remove* API.
   target[removeName] = function legacyRemove(eventType, listener) {
-    const subsByListener = subsByEvent.get(eventType);
+    const subsByListener = subsByListenerByEventType.get(eventType);
     const listenerSubs = subsByListener ? subsByListener.get(listener) : undefined;
     if (listenerSubs && listenerSubs.size > 0) {
       // Remove all subscriptions for this (eventType, listener)
@@ -95,7 +95,7 @@ function restoreRemoveListener(target, addName, removeName) {
       }
       subsByListener.delete(listener);
       if (subsByListener.size === 0) {
-        subsByEvent.delete(eventType);
+        subsByListenerByEventType.delete(eventType);
       }
     }
   };
@@ -106,7 +106,7 @@ function restoreRemoveListener(target, addName, removeName) {
     const originalRemoveAll = target.removeAllListeners.bind(target);
     target.removeAllListeners = function patchedRemoveAllListeners(eventType) {
       const result = originalRemoveAll(eventType);
-      subsByEvent.delete(eventType);
+      subsByListenerByEventType.delete(eventType);
       return result;
     };
     // Mark as patched to keep idempotency
