@@ -334,5 +334,7 @@ class ScrollViewComponentInstance
   ComponentInstance::Weak m_keyboardAvoider;
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand =
       std::nullopt;
+  void shouldParentScrollViewDisableIntervalMomentum();
+  void onChildReachedBoundary(float childCurrentRecentScrollFrameOffset);
 };
 } // namespace rnoh

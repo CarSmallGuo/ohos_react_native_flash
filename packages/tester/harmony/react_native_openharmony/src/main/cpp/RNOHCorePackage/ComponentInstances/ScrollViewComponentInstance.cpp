@@ -114,6 +114,9 @@ void CancelingScrollViewInternalState::onScrollStop() {
 
 void ScrollViewComponentInstance::onChangeInternalState(
     std::unique_ptr<ScrollViewInternalState> internalState) {
+  if (internalState == nullptr) {
+    return;
+  }
   VLOG(2) << "ScrollViewComponentInstance(" << m_tag
           << ")::onChangeInternalState (" << m_internalState->getDebugName()
           << " => " << internalState->getDebugName() << ")";
@@ -172,6 +175,38 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
     updateContentClippedSubviews();
   }
   sendEventForNativeAnimations(scrollViewMetrics);
+  if (isAtEnd(m_currentOffset)) {
+    if (!isNestedScroll()) {
+      return;
+    }
+    shouldParentScrollViewDisableIntervalMomentum();
+  }
+}
+
+void ScrollViewComponentInstance::
+    shouldParentScrollViewDisableIntervalMomentum() {
+  auto parent = this->getParent().lock();
+  while (parent) {
+    if (parent->getComponentName() == this->getComponentName()) {
+      break;
+    }
+    parent = parent->getParent().lock();
+  }
+  m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
+  auto parentScrollViewNode =
+      std::dynamic_pointer_cast<rnoh::ScrollViewComponentInstance>(parent);
+  if (parentScrollViewNode->m_disableIntervalMomentum) {
+    parentScrollViewNode->onChildReachedBoundary(m_recentScrollFrameOffset);
+  }
+}
+
+void ScrollViewComponentInstance::onChildReachedBoundary(
+    float childCurrentRecentScrollFrameOffset) {
+  if (m_snapToOffsets.empty()) {
+    return;
+  }
+  m_recentScrollFrameOffset = childCurrentRecentScrollFrameOffset;
+  disableIntervalMomentum();
 }
 
 void ScrollViewComponentInstance::onEmitOnScrollEndDragEvent() {
