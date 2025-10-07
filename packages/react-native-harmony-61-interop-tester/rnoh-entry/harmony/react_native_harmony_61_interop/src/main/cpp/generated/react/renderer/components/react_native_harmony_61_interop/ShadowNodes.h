@@ -29,16 +29,16 @@ using RNCheckBoxShadowNode = ConcreteViewShadowNode<
     RNCheckBoxEventEmitter,
     RNCheckBoxState>;
 
-JSI_EXPORT extern const char RNCMaskedViewComponentName[];
+JSI_EXPORT extern const char RNMaskedViewComponentName[];
 
 /*
- * `ShadowNode` for <RNCMaskedView> component.
+ * `ShadowNode` for <RNMaskedView> component.
  */
-using RNCMaskedViewShadowNode = ConcreteViewShadowNode<
-    RNCMaskedViewComponentName,
-    RNCMaskedViewProps,
-    RNCMaskedViewEventEmitter,
-    RNCMaskedViewState>;
+using RNMaskedViewShadowNode = ConcreteViewShadowNode<
+    RNMaskedViewComponentName,
+    RNMaskedViewProps,
+    RNMaskedViewEventEmitter,
+    RNMaskedViewState>;
 
 JSI_EXPORT extern const char RNPickerComponentName[];
 

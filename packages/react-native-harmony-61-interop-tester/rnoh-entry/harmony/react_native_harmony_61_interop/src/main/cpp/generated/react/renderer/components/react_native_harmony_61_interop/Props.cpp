@@ -29,9 +29,9 @@ RNCheckBoxProps::RNCheckBoxProps(
     boxType(convertRawProp(context, rawProps, "boxType", sourceProps.boxType, {RNCheckBoxBoxType::Square})),
     lineWidth(convertRawProp(context, rawProps, "lineWidth", sourceProps.lineWidth, {-1}))
       {}
-RNCMaskedViewProps::RNCMaskedViewProps(
+RNMaskedViewProps::RNMaskedViewProps(
     const PropsParserContext &context,
-    const RNCMaskedViewProps &sourceProps,
+    const RNMaskedViewProps &sourceProps,
     const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
 
     
