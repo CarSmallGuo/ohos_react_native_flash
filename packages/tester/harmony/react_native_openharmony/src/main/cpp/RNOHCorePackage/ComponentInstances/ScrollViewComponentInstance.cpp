@@ -183,8 +183,7 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
   }
 }
 
-void ScrollViewComponentInstance::
-    shouldParentScrollViewDisableIntervalMomentum() {
+void ScrollViewComponentInstance::shouldParentScrollViewDisableIntervalMomentum() {
   auto parent = this->getParent().lock();
   while (parent) {
     if (parent->getComponentName() == this->getComponentName()) {
