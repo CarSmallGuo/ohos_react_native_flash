@@ -11,24 +11,27 @@
 
 #include "RNOH/EventEmitRequestHandler.h"
 namespace rnoh {
-class DrawerLayoutAndroidEventEmitRequestHandler : public EventEmitRequestHandler {
-public:
-    void handleEvent(EventEmitRequestHandler::Context const &ctx) override {
-        auto eventName = ctx.eventName;
-        auto eventEmitter =
-            ctx.shadowViewRegistry->getEventEmitter<facebook::react::AndroidDrawerLayoutEventEmitter>(ctx.tag);
-        if (eventEmitter == nullptr) {
-            return;
-        }
-
-        if (eventName == "drawerOpen") {
-            eventEmitter->onDrawerOpen({});
-        } else if (eventName == "drawerClose") {
-            eventEmitter->onDrawerClose({});
-        } else {
-            LOG(ERROR) << "Unsupported drawer layout event name: " << eventName;
-        }
+class DrawerLayoutAndroidEventEmitRequestHandler
+    : public EventEmitRequestHandler {
+ public:
+  void handleEvent(EventEmitRequestHandler::Context const& ctx) override {
+    auto eventName = ctx.eventName;
+    auto eventEmitter =
+        ctx.shadowViewRegistry
+            ->getEventEmitter<facebook::react::AndroidDrawerLayoutEventEmitter>(
+                ctx.tag);
+    if (eventEmitter == nullptr) {
+      return;
     }
+
+    if (eventName == "drawerOpen") {
+      eventEmitter->onDrawerOpen({});
+    } else if (eventName == "drawerClose") {
+      eventEmitter->onDrawerClose({});
+    } else {
+      LOG(ERROR) << "Unsupported drawer layout event name: " << eventName;
+    }
+  }
 };
 
 } // namespace rnoh
