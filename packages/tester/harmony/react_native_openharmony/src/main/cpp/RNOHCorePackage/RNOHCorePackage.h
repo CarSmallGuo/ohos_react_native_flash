@@ -39,6 +39,7 @@
 #include "RNOHCorePackage/ComponentInstances/TextComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/TextInputComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/ViewComponentInstance.h"
+#include "RNOHCorePackage/EventEmitRequestHandlers/DrawerLayoutAndroidEventEmitRequestHandler.h"
 #include "RNOHCorePackage/GlobalBinders/BlobCollectorJSIBinder.h"
 #include "RNOHCorePackage/TurboModules/AccessibilityInfoTurboModule.h"
 #include "RNOHCorePackage/TurboModules/ActionSheetManagerTurboModule.h"
@@ -76,175 +77,160 @@
 namespace rnoh {
 
 class RNOHCoreTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
- public:
-  SharedTurboModule createTurboModule(Context ctx, const std::string& name)
-      const override {
-    if (name == "AccessibilityInfo") {
-      return std::make_shared<AccessibilityInfoTurboModule>(ctx, name);
-    } else if (name == "AlertManager") {
-      return std::make_shared<AlertManagerTurboModule>(ctx, name);
-    } else if (name == "Appearance") {
-      return std::make_shared<AppearanceTurboModule>(ctx, name);
-    } else if (name == "AppState") {
-      return std::make_shared<AppStateTurboModule>(ctx, name);
-    } else if (name == "BlobModule") {
-      return std::make_shared<BlobTurboModule>(ctx, name);
-    } else if (name == "DeviceEventManager") {
-      return std::make_shared<DeviceEventManagerTurboModule>(ctx, name);
-    } else if (name == "DeviceInfo") {
-      return std::make_shared<DeviceInfoTurboModule>(ctx, name);
-    } else if (name == "ExceptionsManager") {
-      return std::make_shared<ExceptionsManagerTurboModule>(ctx, name);
-    } else if (name == "FileReaderModule") {
-      return std::make_shared<FileReaderTurboModule>(ctx, name);
-    } else if (name == "ImageLoader") {
-      return std::make_shared<ImageLoaderTurboModule>(ctx, name);
-    } else if (name == "KeyboardObserver") {
-      return std::make_shared<ArkTSTurboModule>(ctx, name);
-    } else if (name == "LinkingManager") {
-      return std::make_shared<LinkingManagerTurboModule>(ctx, name);
-    } else if (name == "NativeAnimatedTurboModule") {
-      return std::make_shared<NativeAnimatedTurboModule>(ctx, name);
-    } else if (name == "Networking") {
-      return std::make_shared<NetworkingTurboModule>(ctx, name);
-    } else if (name == "PlatformColor") {
-      return std::make_shared<PlatformColorTurboModule>(ctx, name);
-    } else if (name == "PlatformConstants") {
-      return std::make_shared<PlatformConstantsTurboModule>(ctx, name);
-    } else if (name == "SourceCode") {
-      return std::make_shared<SourceCodeTurboModule>(ctx, name);
-    } else if (name == "StatusBarManager") {
-      return std::make_shared<StatusBarTurboModule>(ctx, name);
-    } else if (name == "WebSocketModule") {
-      return std::make_shared<WebSocketTurboModule>(ctx, name);
-    } else if (name == "SafeAreaTurboModule") {
-      return std::make_shared<SafeAreaTurboModule>(ctx, name);
-    } else if (name == "I18nManager") {
-      return std::make_shared<I18nManagerTurboModule>(ctx, name);
-    } else if (name == "DevSettings") {
-      return std::make_shared<DevSettingsTurboModule>(ctx, name);
-    } else if (name == "DevMenu") {
-      return std::make_shared<DevMenuTurboModule>(ctx, name);
-    } else if (name == "LogBox") {
-      return std::make_shared<LogBoxTurboModule>(ctx, name);
-    } else if (name == "DevLoadingView") {
-      return std::make_shared<DevLoadingViewTurboModule>(ctx, name);
-    } else if (name == "Vibration") {
-      return std::make_shared<VibrationTurboModule>(ctx, name);
-    } else if (name == "ToastAndroid") {
-      return std::make_shared<ToastAndroidTurboModule>(ctx, name);
-    } else if (name == "ShareModule") {
-      return std::make_shared<ShareTurboModule>(ctx, name);
-    } else if (name == "NativeReactNativeFeatureFlagsCxx") {
-      return std::make_shared<ReactNativeFeatureFlagsTurboModule>(ctx, name);
-    } else if (name == "NativeMicrotasksCxx") {
-      return std::make_shared<MicrotasksTurboModule>(ctx, name);
-    } else if (name == "NativeIdleCallbacksCxx") {
-      return std::make_shared<IdleCallbacksCxxTurboModule>(ctx, name);
-    }
-    return nullptr;
-  };
+public:
+    SharedTurboModule createTurboModule(Context ctx, const std::string &name) const override {
+        if (name == "AccessibilityInfo") {
+            return std::make_shared<AccessibilityInfoTurboModule>(ctx, name);
+        } else if (name == "AlertManager") {
+            return std::make_shared<AlertManagerTurboModule>(ctx, name);
+        } else if (name == "Appearance") {
+            return std::make_shared<AppearanceTurboModule>(ctx, name);
+        } else if (name == "AppState") {
+            return std::make_shared<AppStateTurboModule>(ctx, name);
+        } else if (name == "BlobModule") {
+            return std::make_shared<BlobTurboModule>(ctx, name);
+        } else if (name == "DeviceEventManager") {
+            return std::make_shared<DeviceEventManagerTurboModule>(ctx, name);
+        } else if (name == "DeviceInfo") {
+            return std::make_shared<DeviceInfoTurboModule>(ctx, name);
+        } else if (name == "ExceptionsManager") {
+            return std::make_shared<ExceptionsManagerTurboModule>(ctx, name);
+        } else if (name == "FileReaderModule") {
+            return std::make_shared<FileReaderTurboModule>(ctx, name);
+        } else if (name == "ImageLoader") {
+            return std::make_shared<ImageLoaderTurboModule>(ctx, name);
+        } else if (name == "KeyboardObserver") {
+            return std::make_shared<ArkTSTurboModule>(ctx, name);
+        } else if (name == "LinkingManager") {
+            return std::make_shared<LinkingManagerTurboModule>(ctx, name);
+        } else if (name == "NativeAnimatedTurboModule") {
+            return std::make_shared<NativeAnimatedTurboModule>(ctx, name);
+        } else if (name == "Networking") {
+            return std::make_shared<NetworkingTurboModule>(ctx, name);
+        } else if (name == "PlatformColor") {
+            return std::make_shared<PlatformColorTurboModule>(ctx, name);
+        } else if (name == "PlatformConstants") {
+            return std::make_shared<PlatformConstantsTurboModule>(ctx, name);
+        } else if (name == "SourceCode") {
+            return std::make_shared<SourceCodeTurboModule>(ctx, name);
+        } else if (name == "StatusBarManager") {
+            return std::make_shared<StatusBarTurboModule>(ctx, name);
+        } else if (name == "WebSocketModule") {
+            return std::make_shared<WebSocketTurboModule>(ctx, name);
+        } else if (name == "SafeAreaTurboModule") {
+            return std::make_shared<SafeAreaTurboModule>(ctx, name);
+        } else if (name == "I18nManager") {
+            return std::make_shared<I18nManagerTurboModule>(ctx, name);
+        } else if (name == "DevSettings") {
+            return std::make_shared<DevSettingsTurboModule>(ctx, name);
+        } else if (name == "DevMenu") {
+            return std::make_shared<DevMenuTurboModule>(ctx, name);
+        } else if (name == "LogBox") {
+            return std::make_shared<LogBoxTurboModule>(ctx, name);
+        } else if (name == "DevLoadingView") {
+            return std::make_shared<DevLoadingViewTurboModule>(ctx, name);
+        } else if (name == "Vibration") {
+            return std::make_shared<VibrationTurboModule>(ctx, name);
+        } else if (name == "ToastAndroid") {
+            return std::make_shared<ToastAndroidTurboModule>(ctx, name);
+        } else if (name == "ShareModule") {
+            return std::make_shared<ShareTurboModule>(ctx, name);
+        } else if (name == "NativeReactNativeFeatureFlagsCxx") {
+            return std::make_shared<ReactNativeFeatureFlagsTurboModule>(ctx, name);
+        } else if (name == "NativeMicrotasksCxx") {
+            return std::make_shared<MicrotasksTurboModule>(ctx, name);
+        } else if (name == "NativeIdleCallbacksCxx") {
+            return std::make_shared<IdleCallbacksCxxTurboModule>(ctx, name);
+        }
+        return nullptr;
+    };
 };
 
 class RNOHCorePackage : public Package {
- public:
-  RNOHCorePackage(Package::Context ctx) : Package(ctx){};
+public:
+    RNOHCorePackage(Package::Context ctx) : Package(ctx){};
 
-  std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate()
-      override {
-    return std::make_unique<RNOHCoreTurboModuleFactoryDelegate>();
-  }
+    std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate() override {
+        return std::make_unique<RNOHCoreTurboModuleFactoryDelegate>();
+    }
 
-  ComponentInstance::Shared createComponentInstance(
-      const ComponentInstance::Context& ctx) override {
-    if (ctx.componentName == "RootView") {
-      return std::make_shared<RootViewComponentInstance>(std::move(ctx));
+    ComponentInstance::Shared createComponentInstance(const ComponentInstance::Context &ctx) override {
+        if (ctx.componentName == "RootView") {
+            return std::make_shared<RootViewComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "View") {
+            return std::make_shared<ViewComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "Paragraph") {
+            return std::make_shared<TextComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "TextInput") {
+            return std::make_shared<TextInputComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "ScrollView") {
+            return std::make_shared<ScrollViewComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "Image") {
+            return std::make_shared<ImageComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "ActivityIndicatorView") {
+            return std::make_shared<ActivityIndicatorComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "ModalHostView") {
+            return std::make_shared<ModalHostViewComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "Switch") {
+            return std::make_shared<SwitchComponentInstance>(std::move(ctx));
+        }
+        if (ctx.componentName == "PullToRefreshView") {
+            return std::make_shared<PullToRefreshViewComponentInstance>(std::move(ctx));
+        }
+        return nullptr;
     }
-    if (ctx.componentName == "View") {
-      return std::make_shared<ViewComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "Paragraph") {
-      return std::make_shared<TextComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "TextInput") {
-      return std::make_shared<TextInputComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "ScrollView") {
-      return std::make_shared<ScrollViewComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "Image") {
-      return std::make_shared<ImageComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "ActivityIndicatorView") {
-      return std::make_shared<ActivityIndicatorComponentInstance>(
-          std::move(ctx));
-    }
-    if (ctx.componentName == "ModalHostView") {
-      return std::make_shared<ModalHostViewComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "Switch") {
-      return std::make_shared<SwitchComponentInstance>(std::move(ctx));
-    }
-    if (ctx.componentName == "PullToRefreshView") {
-      return std::make_shared<PullToRefreshViewComponentInstance>(
-          std::move(ctx));
-    }
-    return nullptr;
-  }
 
-  std::vector<facebook::react::ComponentDescriptorProvider>
-  createComponentDescriptorProviders() override {
-    return {
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ViewComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ImageComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::TextComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::RawTextComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ParagraphComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::TextInputComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ScrollViewComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::PullToRefreshViewComponentDescriptor>(),
-        createModalHostViewComponentDescriptorProvider(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::SwitchComponentDescriptor>(),
-        facebook::react::concreteComponentDescriptorProvider<
-            facebook::react::ActivityIndicatorViewComponentDescriptor>()};
-  }
+    std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
+        return {facebook::react::concreteComponentDescriptorProvider<facebook::react::ViewComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::ImageComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::TextComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::RawTextComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::ParagraphComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::TextInputComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::ScrollViewComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<
+                    facebook::react::PullToRefreshViewComponentDescriptor>(),
+                createModalHostViewComponentDescriptorProvider(),
+                facebook::react::concreteComponentDescriptorProvider<facebook::react::SwitchComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<
+                    facebook::react::ActivityIndicatorViewComponentDescriptor>(),
+                facebook::react::concreteComponentDescriptorProvider<
+                    facebook::react::AndroidDrawerLayoutComponentDescriptor>()};
+    }
 
-  ComponentJSIBinderByString createComponentJSIBinderByName() override {
-    return {
-        {"RCTView", std::make_shared<ViewComponentJSIBinder>()},
-        {"RCTImageView", std::make_shared<ImageComponentJSIBinder>()},
-        {"RCTVirtualText", std::make_shared<ViewComponentJSIBinder>()},
-        {"Paragraph", std::make_shared<TextComponentJSIBinder>()},
-        {"RCTSinglelineTextInputView",
-         std::make_shared<TextInputComponentJSIBinder>()},
-        {"RCTScrollView", std::make_shared<ScrollViewComponentJSIBinder>()},
-        {"RCTMultilineTextInputView",
-         std::make_shared<TextInputComponentJSIBinder>()},
-        {"RCTScrollContentView", std::make_shared<ViewComponentJSIBinder>()},
-        {"RCTModalHostView", std::make_shared<ModalHostViewJSIBinder>()},
-        {"RCTSwitch", std::make_shared<SwitchComponentJSIBinder>()},
-        {"RCTRefreshControl", std::make_shared<PullToRefreshViewJSIBinder>()},
-        {"RCTActivityIndicatorView",
-         std::make_shared<ActivityIndicatorComponentJSIBinder>()},
-        {"AndroidDrawerLayout",
-         std::make_shared<DrawerLayoutAndroidJSIBinder>()},
-        {"DrawerLayoutChildWrapperView",
-         std::make_shared<DrawerLayoutChildWrapperViewJSIBinder>()}};
-  };
+    ComponentJSIBinderByString createComponentJSIBinderByName() override {
+        return {{"RCTView", std::make_shared<ViewComponentJSIBinder>()},
+                {"RCTImageView", std::make_shared<ImageComponentJSIBinder>()},
+                {"RCTVirtualText", std::make_shared<ViewComponentJSIBinder>()},
+                {"Paragraph", std::make_shared<TextComponentJSIBinder>()},
+                {"RCTSinglelineTextInputView", std::make_shared<TextInputComponentJSIBinder>()},
+                {"RCTScrollView", std::make_shared<ScrollViewComponentJSIBinder>()},
+                {"RCTMultilineTextInputView", std::make_shared<TextInputComponentJSIBinder>()},
+                {"RCTScrollContentView", std::make_shared<ViewComponentJSIBinder>()},
+                {"RCTModalHostView", std::make_shared<ModalHostViewJSIBinder>()},
+                {"RCTSwitch", std::make_shared<SwitchComponentJSIBinder>()},
+                {"RCTRefreshControl", std::make_shared<PullToRefreshViewJSIBinder>()},
+                {"RCTActivityIndicatorView", std::make_shared<ActivityIndicatorComponentJSIBinder>()},
+                {"AndroidDrawerLayout", std::make_shared<DrawerLayoutAndroidJSIBinder>()},
+                {"DrawerLayoutChildWrapperView", std::make_shared<DrawerLayoutChildWrapperViewJSIBinder>()}};
+    };
 
-  GlobalJSIBinders createGlobalJSIBinders(
-      const GlobalJSIBinder::Context& ctx) override {
-    return {std::make_shared<rnoh::BlobCollectorJSIBinder>(ctx)};
-  }
+    GlobalJSIBinders createGlobalJSIBinders(const GlobalJSIBinder::Context &ctx) override {
+        return {std::make_shared<rnoh::BlobCollectorJSIBinder>(ctx)};
+    }
+    EventEmitRequestHandlers createEventEmitRequestHandlers() override {
+        return {
+            std::make_shared<DrawerLayoutAndroidEventEmitRequestHandler>(),
+        };
+    }
 };
 
 } // namespace rnoh

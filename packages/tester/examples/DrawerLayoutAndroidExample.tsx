@@ -39,6 +39,12 @@ export const Drawer = () => {
       drawerPosition={drawerPosition}
       drawerBackgroundColor={'lightgrey'}
       style={{backgroundColor: 'white'}}
+      onDrawerClose={() => {
+        console.info('Drawer closed');
+      }}
+      onDrawerOpen={() => {
+        console.info('Drawer opened');
+      }}
       renderNavigationView={navigationView}>
       <View style={styles.container}>
         <Text style={[styles.paragraph]}>Drawer on the {drawerPosition}!</Text>

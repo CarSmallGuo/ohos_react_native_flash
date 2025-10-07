@@ -20,7 +20,6 @@ export function buildDrawerLayoutAndroid(ctx: ComponentBuilderContext) {
 }
 
 function getSideBarPosition(position: DrawerPosition | undefined): SideBarPosition {
-  console.log("here: position " + position)
   if (position === "right") {
     return SideBarPosition.End
   } else {
@@ -89,8 +88,12 @@ export struct DrawerLayoutAndroid {
     .minContentWidth(0)
     .showControlButton(false)
     .sideBarPosition(getSideBarPosition(this.descriptorWrapper?.drawerPosition))
-    .onChange((value: boolean) => {
-
+    .onChange((isOpen: boolean) => {
+      if (isOpen) {
+        this.ctx.rnInstance.emitComponentEvent(this.tag, "drawerOpen", {})
+      } else {
+        this.ctx.rnInstance.emitComponentEvent(this.tag, "drawerClose", {})
+      }
     })
     .showSideBar($$this.showSideBar)
   }
