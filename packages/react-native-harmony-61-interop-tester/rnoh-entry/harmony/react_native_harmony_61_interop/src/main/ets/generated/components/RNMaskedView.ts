@@ -16,8 +16,8 @@ import {
 } from '@rnoh/react-native-openharmony/ts';
 
 
-export namespace RNCMaskedView {
-  export const NAME = "RNCMaskedView" as const
+export namespace RNMaskedView {
+  export const NAME = "RNMaskedView" as const
 
   export interface DirectRawProps {
   }

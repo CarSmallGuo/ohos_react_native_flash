@@ -40,7 +40,7 @@
 
 namespace rnoh {
 class MaskedViewComponentInstance
-    : public CppComponentInstance<facebook::react::RNCMaskedViewShadowNode> {
+    : public CppComponentInstance<facebook::react::RNMaskedViewShadowNode> {
  private:
   MaskedViewStackNode m_stackNode;
   std::size_t m_contentChildrenCount = 0;

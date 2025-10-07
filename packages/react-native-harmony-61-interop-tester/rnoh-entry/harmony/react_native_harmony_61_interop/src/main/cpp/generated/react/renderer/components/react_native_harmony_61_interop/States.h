@@ -26,12 +26,12 @@ public:
 #endif
 };
 
-class RNCMaskedViewState {
+class RNMaskedViewState {
 public:
-  RNCMaskedViewState() = default;
+  RNMaskedViewState() = default;
 
 #ifdef ANDROID
-  RNCMaskedViewState(RNCMaskedViewState const &previousState, folly::dynamic data){};
+  RNMaskedViewState(RNMaskedViewState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

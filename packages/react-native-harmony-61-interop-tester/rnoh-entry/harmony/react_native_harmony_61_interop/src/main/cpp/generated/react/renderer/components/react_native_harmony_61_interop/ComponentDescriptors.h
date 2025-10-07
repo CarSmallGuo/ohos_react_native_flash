@@ -17,7 +17,7 @@
 namespace facebook::react {
 
 using RNCheckBoxComponentDescriptor = ConcreteComponentDescriptor<RNCheckBoxShadowNode>;
-using RNCMaskedViewComponentDescriptor = ConcreteComponentDescriptor<RNCMaskedViewShadowNode>;
+using RNMaskedViewComponentDescriptor = ConcreteComponentDescriptor<RNMaskedViewShadowNode>;
 using RNPickerComponentDescriptor = ConcreteComponentDescriptor<RNPickerShadowNode>;
 using RNSegmentedControlComponentDescriptor = ConcreteComponentDescriptor<RNSegmentedControlShadowNode>;
 

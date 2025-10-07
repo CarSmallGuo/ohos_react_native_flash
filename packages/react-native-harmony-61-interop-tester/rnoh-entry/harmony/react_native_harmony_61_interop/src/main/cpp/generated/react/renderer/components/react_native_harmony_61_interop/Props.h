@@ -51,10 +51,10 @@ class RNCheckBoxProps final : public ViewProps {
   int lineWidth{-1};
 };
 
-class RNCMaskedViewProps final : public ViewProps {
+class RNMaskedViewProps final : public ViewProps {
  public:
-  RNCMaskedViewProps() = default;
-  RNCMaskedViewProps(const PropsParserContext& context, const RNCMaskedViewProps &sourceProps, const RawProps &rawProps);
+  RNMaskedViewProps() = default;
+  RNMaskedViewProps(const PropsParserContext& context, const RNMaskedViewProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 

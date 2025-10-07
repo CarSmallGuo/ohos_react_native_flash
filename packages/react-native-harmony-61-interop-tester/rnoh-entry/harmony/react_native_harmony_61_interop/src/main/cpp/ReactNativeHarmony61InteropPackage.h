@@ -27,7 +27,7 @@ class ReactNativeHarmony61InteropPackage
 
       ComponentInstance::Shared create(
           ComponentInstance::Context ctx) override {
-        if (ctx.componentName == "RNCMaskedView") {
+        if (ctx.componentName == "RNMaskedView") {
           return std::make_shared<MaskedViewComponentInstance>(std::move(ctx));
         }
         return nullptr;
