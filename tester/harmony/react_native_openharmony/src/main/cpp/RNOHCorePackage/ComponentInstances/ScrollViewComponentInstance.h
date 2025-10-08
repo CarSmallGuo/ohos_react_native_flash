@@ -177,8 +177,8 @@ class ScrollViewComponentInstance
   bool isEnableScrollInteraction(bool scrollEnabled);
   bool shouldDisableScrollInteraction();
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand = std::nullopt;
-  void shouldParentScrollViewDisableIntervalMomentum();
-  void onChildReachedBoundary(float childCurrentRecentScrollFrameOffset);
+  void notifyAncestorScrollViewIfReachedBoundary();
+  void onNestedScrollViewReachedBoundary(float descendantCurrentRecentScrollFrameOffset);
 };
 
 /**

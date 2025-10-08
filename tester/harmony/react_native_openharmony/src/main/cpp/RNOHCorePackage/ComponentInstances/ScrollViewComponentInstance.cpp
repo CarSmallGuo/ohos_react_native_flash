@@ -417,30 +417,28 @@ void ScrollViewComponentInstance::onScroll() {
     if (!isNestedScroll()) {
       return;
     }
-    shouldParentScrollViewDisableIntervalMomentum();
+    notifyAncestorScrollViewIfReachedBoundary();
   }
 }
 
-void ScrollViewComponentInstance::shouldParentScrollViewDisableIntervalMomentum() {
-  auto parent = this->getParent().lock();
-  while (parent) {
-    if (parent->getComponentName() == this->getComponentName()) {
+void ScrollViewComponentInstance::notifyAncestorScrollViewIfReachedBoundary() {
+  auto ancestor = this->getParent().lock();
+  while (ancestor) {
+    if (ancestor->getComponentName() == this->getComponentName()) {
       break;
     }
-    parent = parent->getParent().lock();
+    ancestor = ancestor->getParent().lock();
   }
   m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
-  auto parentScrollViewNode = std::dynamic_pointer_cast<rnoh::ScrollViewComponentInstance>(parent);
-  if (parentScrollViewNode->m_disableIntervalMomentum) {
-    parentScrollViewNode->onChildReachedBoundary(m_recentScrollFrameOffset);
-  }
+  auto ancestorScrollView = std::dynamic_pointer_cast<rnoh::ScrollViewComponentInstance>(ancestor);
+  ancestorScrollView->onNestedScrollViewReachedBoundary(m_recentScrollFrameOffset);
 }
 
-void ScrollViewComponentInstance::onChildReachedBoundary(float  childCurrentRecentScrollFrameOffset) {
-  if (m_snapToOffsets.empty()) {
+void ScrollViewComponentInstance::onNestedScrollViewReachedBoundary(float  descendantCurrentRecentScrollFrameOffset) {
+  if (m_snapToOffsets.empty() || !m_disableIntervalMomentum) {
     return;
   }
-  m_recentScrollFrameOffset = childCurrentRecentScrollFrameOffset;
+  m_recentScrollFrameOffset = descendantCurrentRecentScrollFrameOffset;
   disableIntervalMomentum();
 }
 
