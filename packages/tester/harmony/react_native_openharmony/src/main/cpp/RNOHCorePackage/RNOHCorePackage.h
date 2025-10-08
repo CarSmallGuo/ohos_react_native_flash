@@ -82,6 +82,8 @@ class RNOHCoreTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
       const override {
     if (name == "AccessibilityInfo") {
       return std::make_shared<AccessibilityInfoTurboModule>(ctx, name);
+    } else if (name == "ActionSheetManager") {
+      return std::make_shared<ActionSheetManagerTurboModule>(ctx, name);
     } else if (name == "AlertManager") {
       return std::make_shared<AlertManagerTurboModule>(ctx, name);
     } else if (name == "Appearance") {
