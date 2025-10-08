@@ -16,6 +16,7 @@ add_subdirectory("${RNOH_CPP_DIR}" ./rn)
 
 #include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../../../react_native_harmony_61_interop/src/main/cpp" ./react-native-harmony-61-interop)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../../../react_native_tester_helpers/src/main/cpp" ./react-native-tester-helpers)
 
 file(GLOB GENERATED_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/generated/*.cpp") # this line is needed by codegen v1
 add_library(rnoh_app SHARED
@@ -26,4 +27,5 @@ add_library(rnoh_app SHARED
 target_link_libraries(rnoh_app PUBLIC rnoh)
 
 #autolink_libraries(rnoh_app)
-target_link_libraries(rnoh_app PUBLIC rnoh_interop_61)
+target_link_libraries(rnoh_app PUBLIC rnoh_interop_61 rn_tester_helpers)
+
