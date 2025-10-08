@@ -30,7 +30,7 @@ const {TesterExample, ...remainingExampleByName} = exampleByName;
 function App() {
   return (
     //<Environment>
-    <View style={{backgroundColor: 'black'}}>
+    <View style={{backgroundColor: 'red'}}>
       <StatusBar barStyle="light-content" />
       <SafeAreaView>
         <NavigationContainer>
