@@ -6,6 +6,7 @@
     "postinstall": "node ./scripts/create-build-profile",
     "dev": "react-native start --port 8085 --client-logs",
     "bundle:hermes": "react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../../node_modules/react-native/sdks/hermesc",
+    "codegen-lib": "react-native codegen-lib-harmony --no-safety-check --arkts-components-spec-paths ./specs/components --npm-package-name rnoh-tester61 --cpp-output-path ./harmony/react_native_tester_helpers/src/main/cpp/generated --ets-output-path ./harmony/react_native_tester_helpers/src/main/ets/generated",
     "harmony": "react-native run-harmony --port 8085"
   },
   "dependencies": {
