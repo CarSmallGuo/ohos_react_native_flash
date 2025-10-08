@@ -436,7 +436,7 @@ void ScrollViewComponentInstance::notifyAncestorScrollViewIfReachedBoundary() {
   }
 }
 
-void ScrollViewComponentInstance::onNestedScrollViewReachedBoundary(float  descendantCurrentRecentScrollFrameOffset) {
+void ScrollViewComponentInstance::onNestedScrollViewReachedBoundary(float descendantCurrentRecentScrollFrameOffset) {
   m_recentScrollFrameOffset = descendantCurrentRecentScrollFrameOffset;
   disableIntervalMomentum();
 }
