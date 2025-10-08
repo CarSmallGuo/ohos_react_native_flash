@@ -3,3 +3,4 @@
  */
 
 export * from "./RNDatePickerAndroid"
+export * from "./RNTimePickerAndroid"
