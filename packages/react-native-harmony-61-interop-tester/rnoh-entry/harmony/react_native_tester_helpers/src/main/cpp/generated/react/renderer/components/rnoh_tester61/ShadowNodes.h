@@ -18,15 +18,15 @@
 
 namespace facebook::react {
 
-JSI_EXPORT extern const char RNUpdatePropertiesExampleViewComponentName[];
+JSI_EXPORT extern const char UpdatePropertiesExampleViewComponentName[];
 
 /*
- * `ShadowNode` for <RNUpdatePropertiesExampleView> component.
+ * `ShadowNode` for <UpdatePropertiesExampleView> component.
  */
-using RNUpdatePropertiesExampleViewShadowNode = ConcreteViewShadowNode<
-    RNUpdatePropertiesExampleViewComponentName,
-    RNUpdatePropertiesExampleViewProps,
-    RNUpdatePropertiesExampleViewEventEmitter,
-    RNUpdatePropertiesExampleViewState>;
+using UpdatePropertiesExampleViewShadowNode = ConcreteViewShadowNode<
+    UpdatePropertiesExampleViewComponentName,
+    UpdatePropertiesExampleViewProps,
+    UpdatePropertiesExampleViewEventEmitter,
+    UpdatePropertiesExampleViewState>;
 
 } // namespace facebook::react

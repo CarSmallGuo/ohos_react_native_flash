@@ -16,8 +16,8 @@ import {
 } from '@rnoh/react-native-openharmony/ts';
 
 
-export namespace RNUpdatePropertiesExampleView {
-  export const NAME = "RNUpdatePropertiesExampleView" as const
+export namespace UpdatePropertiesExampleView {
+  export const NAME = "UpdatePropertiesExampleView" as const
 
   export interface DirectRawProps {
   }

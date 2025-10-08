@@ -7,7 +7,7 @@
 #include <react/renderer/components/rnoh_tester61/ComponentDescriptors.h>
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
-#include "RNOH/generated/components/RNUpdatePropertiesExampleViewJSIBinder.h"
+#include "RNOH/generated/components/UpdatePropertiesExampleViewJSIBinder.h"
 
 namespace rnoh {
 
@@ -29,7 +29,7 @@ class BaseRnohTester61PackageEventEmitRequestHandler : public EventEmitRequestHa
         }
 
         std::vector<std::string> supportedComponentNames = {
-            "RNUpdatePropertiesExampleView",
+            "UpdatePropertiesExampleView",
         };
 
         std::vector<std::string> supportedEventNames = {
@@ -53,13 +53,13 @@ class BaseRnohTester61Package : public Package {
 
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
-            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNUpdatePropertiesExampleViewComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::UpdatePropertiesExampleViewComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
-            {"RNUpdatePropertiesExampleView", std::make_shared<RNUpdatePropertiesExampleViewJSIBinder>()},
+            {"UpdatePropertiesExampleView", std::make_shared<UpdatePropertiesExampleViewJSIBinder>()},
         };
     };
 
