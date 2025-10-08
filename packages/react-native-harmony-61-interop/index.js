@@ -283,6 +283,10 @@ module.exports = {
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
+  get TimePickerAndroid() {
+    return require('./Libraries/Components/TimePickerAndroid/TimePickerAndroid')
+      .default;
+  },
   // Top-level legacy RN61 PropTypes exports
   get ColorPropType() {
     return require('./Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
