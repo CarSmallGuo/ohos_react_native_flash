@@ -5,6 +5,7 @@
   "description": "example description",
   "version": "1.0.0",
   "dependencies": {
-    "@rnoh/react-native-openharmony-61-interop": "file:../react_native_harmony_61_interop"
+    "@rnoh/react-native-openharmony-61-interop": "file:../react_native_harmony_61_interop",
+    "@rnoh/react-native-tester-helpers": "file:../react_native_tester_helpers"
   }
 }

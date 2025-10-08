@@ -1,0 +1,7 @@
+{
+  module: {
+    name: "react_native_tester_helpers",
+    type: 'har',
+    deviceTypes: ['default'],
+  },
+}
