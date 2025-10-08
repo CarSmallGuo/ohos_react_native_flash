@@ -55,16 +55,6 @@ class TouchEventDispatcher {
    */
   void cancelActiveTouches();
 
-  /**
-   * @internal
-   * When the RootView is being destroyed,
-   * there may be long-pressed touches that haven't been lifted,
-   * which could prevent the next touch event from being responded to.
-   * In this case, it's necessary to send a TouchEnd event before
-   * the RootView is destroyed to lift these touches.
-   */
-  void sendTouchEndEventForActiveTouches();
-
  private:
   void findTargetAndSendTouchEvent(
       TouchTarget::Shared const& rootTarget,

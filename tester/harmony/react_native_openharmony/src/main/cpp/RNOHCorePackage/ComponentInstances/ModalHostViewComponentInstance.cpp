@@ -39,7 +39,7 @@ class ModalHostTouchHandler : public UIInputEventHandler {
   }
   
   ~ModalHostTouchHandler() {
-    m_touchEventDispatcher.sendTouchEndEventForActiveTouches();
+    m_touchEventDispatcher.cancelActiveTouches();
   }
 };
 
