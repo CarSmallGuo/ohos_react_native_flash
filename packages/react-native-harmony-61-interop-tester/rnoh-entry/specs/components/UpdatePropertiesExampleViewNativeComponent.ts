@@ -8,8 +8,8 @@
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
 import type {ViewProps} from 'react-native';
 
-interface RNUpdatePropertiesExampleViewProps extends ViewProps {}
+interface UpdatePropertiesExampleViewProps extends ViewProps {}
 
-export default codegenNativeComponent<RNUpdatePropertiesExampleViewProps>(
-  'RNUpdatePropertiesExampleView',
+export default codegenNativeComponent<UpdatePropertiesExampleViewProps>(
+  'UpdatePropertiesExampleView',
 );

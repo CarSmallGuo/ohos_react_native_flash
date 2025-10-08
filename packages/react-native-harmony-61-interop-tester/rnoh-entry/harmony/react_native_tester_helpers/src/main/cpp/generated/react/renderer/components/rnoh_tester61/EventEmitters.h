@@ -13,7 +13,7 @@
 
 
 namespace facebook::react {
-class RNUpdatePropertiesExampleViewEventEmitter : public ViewEventEmitter {
+class UpdatePropertiesExampleViewEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 

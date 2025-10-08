@@ -10,18 +10,30 @@ import {
   DescriptorWrapperFactoryByDescriptorTypeCtx,
   DescriptorWrapperFactoryByDescriptorType
 } from "@rnoh/react-native-openharmony"
-
 import { RNC } from "./generated"
+import { RNUpdatePropertiesExampleView } from "./components/RNUpdatePropertiesExampleView"
 
-export default class ReactHarmony61InteropPackage extends RNOHPackage {
+export default class RNTesterHelpersPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
-
+    result.set(RNUpdatePropertiesExampleView.NAME, wrapBuilder(buildRNUpdatePropertiesExampleView))
     return result;
   }
 
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
+    result[RNUpdatePropertiesExampleView.NAME] =
+      (ctx) => new RNC.UpdatePropertiesExampleView.DescriptorWrapper(ctx.descriptor);
     return result;
   }
 }
+
+@Builder
+function buildRNUpdatePropertiesExampleView(ctx: ComponentBuilderContext) {
+  RNUpdatePropertiesExampleView({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+

@@ -14,12 +14,12 @@
 
 namespace facebook::react {
 
-class RNUpdatePropertiesExampleViewState {
+class UpdatePropertiesExampleViewState {
 public:
-  RNUpdatePropertiesExampleViewState() = default;
+  UpdatePropertiesExampleViewState() = default;
 
 #ifdef ANDROID
-  RNUpdatePropertiesExampleViewState(RNUpdatePropertiesExampleViewState const &previousState, folly::dynamic data){};
+  UpdatePropertiesExampleViewState(UpdatePropertiesExampleViewState const &previousState, folly::dynamic data){};
   folly::dynamic getDynamic() const {
     return {};
   };

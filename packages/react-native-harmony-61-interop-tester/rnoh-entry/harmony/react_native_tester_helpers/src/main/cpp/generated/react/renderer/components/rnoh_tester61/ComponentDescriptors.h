@@ -16,7 +16,7 @@
 
 namespace facebook::react {
 
-using RNUpdatePropertiesExampleViewComponentDescriptor = ConcreteComponentDescriptor<RNUpdatePropertiesExampleViewShadowNode>;
+using UpdatePropertiesExampleViewComponentDescriptor = ConcreteComponentDescriptor<UpdatePropertiesExampleViewShadowNode>;
 
 void rnoh_tester61_registerComponentDescriptorsFromCodegen(
   std::shared_ptr<const ComponentDescriptorProviderRegistry> registry);
