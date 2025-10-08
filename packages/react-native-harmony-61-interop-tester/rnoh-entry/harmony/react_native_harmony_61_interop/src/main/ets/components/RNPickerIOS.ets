@@ -5,8 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { convertColorSegmentsToString, RNComponentContext, RNViewBase } from "@rnoh/react-native-openharmony"
-import { RNPickerIOS as GENERATED } from "../generated/components/RNPickerIOS"
+import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
+import { RNPickerIOS as GENERATED } from '../generated/components/RNPickerIOS';
 
 function stringToFontStyle(style: string | undefined): FontStyle | undefined {
   if (style === undefined) {
@@ -24,11 +24,6 @@ export struct RNPickerIOS {
   // ----------------------------------------
   public ctx!: RNComponentContext
   public tag: number = 0
-  // ----------------------------------------
-  @State private descriptor: GENERATED.DescriptorWrapper =
-    {} as GENERATED.DescriptorWrapper
-  private eventEmitter: GENERATED.EventEmitter | undefined = undefined
-  private cleanUpCallbacks: (() => void)[] = []
   timer: number = 0
   changing: boolean = false
   selectIndex: number = 0
@@ -36,7 +31,12 @@ export struct RNPickerIOS {
   @State range: string[] = []
   @State selected: number = 0
   @State value: string | undefined = ''
-  private valueMap: Map<string, string> = new Map()
+  // ----------------------------------------
+  @State private descriptor: GENERATED.DescriptorWrapper =
+    {} as GENERATED.DescriptorWrapper
+  private eventEmitter: GENERATED.EventEmitter | undefined = undefined
+  private cleanUpCallbacks: (() => void)[] = []
+  private valueByName: Map<string, string> = new Map()
 
   aboutToAppear() {
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag)
@@ -50,15 +50,6 @@ export struct RNPickerIOS {
     ))
   }
 
-  private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
-    this.descriptor = descriptor
-    this.range = this.getRange()
-    this.valueMap = this.getValueMap()
-    if (this.selected !== this.descriptor.props.selectedIndex) {
-      this.selected = this.descriptor.props.selectedIndex
-    }
-  }
-
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
@@ -66,26 +57,26 @@ export struct RNPickerIOS {
   getRange(): string[] {
     const items = this.descriptor.props.items ?? []
     const range: string[] = [];
-    const items_num: number = items.length ? items.length : 0
-    for (let i = 0; i < items_num; i++) {
+    const itemsNum: number = items.length ? items.length : 0
+    for (let i = 0; i < itemsNum; i++) {
       range.push(items[i].label ?? '')
     }
     return range
   }
 
-  getValueMap(): Map<string, string> {
+  getValueByName(): Map<string, string> {
     let items = this.descriptor.props.items ?? [];
-    let valueMap: Map<string, string> = new Map()
-    let items_num: number = items.length ? items.length : 0
-    for (let i = 0; i < items_num; i++) {
-      valueMap.set(items[i].label ?? '', items[i].value ?? '')
+    let valueByName: Map<string, string> = new Map()
+    let itemsNum: number = items.length ? items.length : 0
+    for (let i = 0; i < itemsNum; i++) {
+      valueByName.set(items[i].label ?? '', items[i].value ?? '')
     }
-    return valueMap
+    return valueByName
   }
 
   getTextStyle(): PickerTextStyle {
     return {
-      color: convertColorSegmentsToString(this.descriptor.props.color.toSegments()) || "#ff182431",
+      color: this.descriptor.props.color.toRGBAString() || "#ff182431",
       font: {
         size: this.descriptor.props.fontSize || 16,
         weight: this.descriptor.props.fontWeight || FontWeight.Normal,
@@ -97,7 +88,7 @@ export struct RNPickerIOS {
 
   getSelectionStyle(): PickerTextStyle {
     return {
-      color: convertColorSegmentsToString(this.descriptor.props.selectionColor.toSegments()) || '#ff007dff',
+      color: this.descriptor.props.selectionColor.toRGBAString() || '#ff007dff',
       font: {
         size: this.descriptor.props.fontSize || 16,
         weight: this.descriptor.props.fontWeight || FontWeight.Normal,
@@ -108,7 +99,8 @@ export struct RNPickerIOS {
   }
 
   _onChange(value: string | string[], index: number | number[]): void {
-    const newValue: string = (typeof value === 'string' ? this.valueMap.get(value) : this.valueMap.get(value[0])) || '';
+    const newValue: string =
+      (typeof value === 'string' ? this.valueByName.get(value) : this.valueByName.get(value[0])) || '';
     const newIndex: number = typeof index === 'number' ? index : index[0];
     this.selectIndex = newIndex
     this.selectValue = newValue
@@ -151,6 +143,15 @@ export struct RNPickerIOS {
         .onTouch((event: TouchEvent) => this._onTouch(event))
         .width("100%")
         .height("100%")
+    }
+  }
+
+  private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
+    this.descriptor = descriptor
+    this.range = this.getRange()
+    this.valueByName = this.getValueByName()
+    if (this.selected !== this.descriptor.props.selectedIndex) {
+      this.selected = this.descriptor.props.selectedIndex
     }
   }
 }
