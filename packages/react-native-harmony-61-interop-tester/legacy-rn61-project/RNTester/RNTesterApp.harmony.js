@@ -34,6 +34,13 @@ import type {RNTesterExample} from './types/RNTesterTypes';
 import type {RNTesterAction} from './utils/RNTesterActions';
 import type {RNTesterNavigationState} from './utils/RNTesterNavigationReducer';
 
+/**
+ * Used in RCTRootViewIOSExample
+ */
+AppRegistry.registerComponent('SetPropertiesExampleApp', () =>
+  require('./examples/SetPropertiesExample/SetPropertiesExampleApp'),
+);
+
 type Props = {
   exampleFromAppetizeParams?: ?string,
 };

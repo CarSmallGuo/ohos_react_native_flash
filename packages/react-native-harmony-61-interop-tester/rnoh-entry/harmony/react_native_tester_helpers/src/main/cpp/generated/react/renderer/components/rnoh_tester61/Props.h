@@ -14,10 +14,10 @@
 
 namespace facebook::react {
 
-class RNUpdatePropertiesExampleViewProps final : public ViewProps {
+class UpdatePropertiesExampleViewProps final : public ViewProps {
  public:
-  RNUpdatePropertiesExampleViewProps() = default;
-  RNUpdatePropertiesExampleViewProps(const PropsParserContext& context, const RNUpdatePropertiesExampleViewProps &sourceProps, const RawProps &rawProps);
+  UpdatePropertiesExampleViewProps() = default;
+  UpdatePropertiesExampleViewProps(const PropsParserContext& context, const UpdatePropertiesExampleViewProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 

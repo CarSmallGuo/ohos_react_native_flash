@@ -14,9 +14,9 @@
 
 namespace facebook::react {
 
-RNUpdatePropertiesExampleViewProps::RNUpdatePropertiesExampleViewProps(
+UpdatePropertiesExampleViewProps::UpdatePropertiesExampleViewProps(
     const PropsParserContext &context,
-    const RNUpdatePropertiesExampleViewProps &sourceProps,
+    const UpdatePropertiesExampleViewProps &sourceProps,
     const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
 
     

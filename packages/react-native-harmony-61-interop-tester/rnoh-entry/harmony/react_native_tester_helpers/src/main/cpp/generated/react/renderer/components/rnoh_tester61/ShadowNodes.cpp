@@ -12,6 +12,6 @@
 
 namespace facebook::react {
 
-extern const char RNUpdatePropertiesExampleViewComponentName[] = "RNUpdatePropertiesExampleView";
+extern const char UpdatePropertiesExampleViewComponentName[] = "UpdatePropertiesExampleView";
 
 } // namespace facebook::react
