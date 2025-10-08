@@ -7,6 +7,14 @@
  * This is a controlled component version of RNCPickerHarmony
  * @format
  */
+/**
+ * NOTICE: This file is copied from @react-native-oh-tpl/picker and adapted.
+ *
+ * PickerIOS was initially part of the RN hence such copyright header is used.
+ * This component was later extracted and moved to a separate library.
+ * The copyright header above is also used in the react-native-community version, but the community version is converted to TypeScript.
+ * @react-native-oh-tpl/picker is based on from react-native-community and slightly adapted for OHOS.
+ */
 
 "use strict";
 
