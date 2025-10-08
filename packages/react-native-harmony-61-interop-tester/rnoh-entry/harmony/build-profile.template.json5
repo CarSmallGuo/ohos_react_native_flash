@@ -46,6 +46,18 @@
           ],
         },
       ],
+    },
+    {
+      name: 'react_native_harmony_61_interop',
+      srcPath: './react_native_harmony_61_interop',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
     }
   ],
 }
