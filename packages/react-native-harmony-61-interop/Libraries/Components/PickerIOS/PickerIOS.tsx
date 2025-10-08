@@ -19,7 +19,12 @@
 "use strict";
 
 import * as React from "react";
-import type { ColorValue, NativeSyntheticEvent, TextStyle, ViewProps } from "react-native";
+import type {
+  ColorValue,
+  NativeSyntheticEvent,
+  TextStyle,
+  ViewProps,
+} from "react-native";
 import { processColor, StyleSheet, View } from "react-native";
 import PickerIOSNativeComponent, {
   NativePickerItem,
@@ -117,7 +122,7 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
       return {
         value: String(child.props.value),
         label: String(child.props.label),
-        textColor: processColor(child.props.color) ?? undefined,
+        textColor: child.props.color,
         testID: child.props.testID,
       };
     });
@@ -154,21 +159,13 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
     [onChange, onValueChange]
   );
 
-  // const toNumericFontWeight = (w?: TextStyle['fontWeight']): string | undefined => {
-  //   if (w == null) return undefined;
-  //   if (w === 'normal') return 400;
-  //   if (w === 'bold') return 700;
-  //   const n = Number(w);
-  //   return Number.isFinite(n) ? n : undefined;
-  // };
-
   return (
     <View style={style}>
       <PickerIOSNativeComponent
         ref={ref}
         themeVariant={themeVariant}
         testID={testID}
-        color={itemStyle?.color}
+        color={processColor(itemStyle?.color) ?? undefined}
         textAlign={itemStyle?.textAlign}
         fontSize={itemStyle?.fontSize}
         fontWeight={itemStyle?.fontWeight as string}
@@ -180,9 +177,7 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
         numberOfLines={parsedNumberOfLines}
         selectedIndex={selectedIndex}
         selectionColor={
-          processColor(selectionColor) ??
-          processColor(itemStyle?.color) ??
-          undefined
+          processColor(selectionColor ?? itemStyle?.color) ?? undefined
         }
       />
     </View>

@@ -9,10 +9,9 @@
 "use strict";
 
 import type {
-  ColorValue,
   HostComponent,
   ProcessedColorValue,
-  ViewProps,
+  ViewProps
 } from "react-native";
 import type {
   DirectEventHandler,
@@ -38,7 +37,7 @@ export interface RNPickerIOSProps extends ViewProps {
   selectedIndex: Int32;
   selectionColor?: ProcessedColorValue;
   onChange: DirectEventHandler<RNPickerIOSonChangeEvent>;
-  color?: ColorValue;
+  color?: ProcessedColorValue;
   textAlign?: string;
   numberOfLines?: Int32;
   fontSize?: Int32;

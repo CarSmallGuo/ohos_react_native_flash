@@ -76,24 +76,24 @@ export struct RNPickerIOS {
 
   getTextStyle(): PickerTextStyle {
     return {
-      color: this.descriptor.props.color.toRGBAString() || "#ff182431",
+      color: this.descriptor.props.color.toRGBAString(),
       font: {
         size: this.descriptor.props.fontSize || 16,
         weight: this.descriptor.props.fontWeight || FontWeight.Normal,
         style: stringToFontStyle(this.descriptor.props.fontStyle) || FontStyle.Normal,
-        family: this.descriptor.props.fontFamily || 'Arial'
+        family: this.descriptor.props.fontFamily
       },
     };
   }
 
   getSelectionStyle(): PickerTextStyle {
     return {
-      color: this.descriptor.props.selectionColor.toRGBAString() || '#ff007dff',
+      color: this.descriptor.props.selectionColor.toRGBAString(),
       font: {
         size: this.descriptor.props.fontSize || 16,
         weight: this.descriptor.props.fontWeight || FontWeight.Normal,
         style: stringToFontStyle(this.descriptor.props.fontStyle) || FontStyle.Normal,
-        family: this.descriptor.props.fontFamily || 'Arial',
+        family: this.descriptor.props.fontFamily
       },
     };
   }
