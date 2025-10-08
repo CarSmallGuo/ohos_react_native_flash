@@ -8,6 +8,22 @@
  * @format
  */
 
+/**
+ * This is the patched file of DrawerLayoutAndroid for RNOH, based on the original file from React Native. Due to platform limitations, not all props are supported.
+ *
+ * Currently working:
+ * - drawerPosition
+ * - drawerWidth
+ * - drawerBackgroundColor
+ * - renderNavigationView
+ * - openDrawer/closeDrawer methods
+ * - onDrawerOpen/onDrawerClose callbacks
+ * - children
+ * - styles
+ *
+ *  NOTE: unlike the original DrawerLayoutAndroid, the Side Bar Container can't currently be opened using swipe gestures, only programmatically using openDrawer() method.
+ */
+
 import { ContainerView } from "react-native-harmony-sample-package";
 
 import type { AccessibilityRole } from "../../Components/View/ViewAccessibility";
@@ -29,7 +45,7 @@ import AndroidDrawerLayoutNativeComponent, {
 import nullthrows from "nullthrows";
 import * as React from "react";
 
-// RNOH patch: add a wrapper View
+// RNOH patch: Add a wrapper view. The wrapper view is necessary to make the drawer work in ArkUI.
 import type { ViewProps } from "../View/ViewPropTypes";
 import requireNativeComponent from "../../ReactNative/requireNativeComponent";
 

@@ -27,6 +27,21 @@ function getSideBarPosition(position: DrawerPosition | undefined): SideBarPositi
   }
 }
 
+/**
+ * Native component of DrawerLayoutAndroid, Due to platform limitations, not all RN props are supported.
+ *
+ * Currently working:
+ * - drawerPosition
+ * - drawerWidth
+ * - drawerBackgroundColor
+ * - renderNavigationView
+ * - openDrawer/closeDrawer methods
+ * - onDrawerOpen/onDrawerClose callbacks
+ * - children
+ * - styles
+ *
+ *  NOTE: unlike the original DrawerLayoutAndroid, the Side Bar Container can't currently be opened using swipe gestures, only programmatically using openDrawer() method.
+ */
 
 @Component
 export struct DrawerLayoutAndroid {

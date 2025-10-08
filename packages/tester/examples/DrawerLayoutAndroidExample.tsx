@@ -7,8 +7,10 @@ import {
   View,
 } from 'react-native';
 
-export const Drawer = () => {
+export const DrawerLayoutAndroidExample = () => {
   const drawer = useRef<null | any>(null);
+  const [drawerOpenedCount, setDrawerOpenedCount] = useState(0);
+  const [drawerClosedCount, setDrawerClosedCount] = useState(0);
   const [drawerPosition, setDrawerPosition] = useState<'left' | 'right'>(
     'left',
   );
@@ -40,10 +42,10 @@ export const Drawer = () => {
       drawerBackgroundColor={'lightgrey'}
       style={{backgroundColor: 'white'}}
       onDrawerClose={() => {
-        console.info('Drawer closed');
+        setDrawerClosedCount(drawerClosedCount + 1);
       }}
       onDrawerOpen={() => {
-        console.info('Drawer opened');
+        setDrawerOpenedCount(drawerOpenedCount + 1);
       }}
       renderNavigationView={navigationView}>
       <View style={styles.container}>
@@ -52,14 +54,15 @@ export const Drawer = () => {
           title="Change Drawer Position"
           onPress={() => changeDrawerPosition()}
         />
-        <Text style={styles.paragraph}>
-          Swipe from the side or press button below to see it!
-        </Text>
+        <Text style={styles.paragraph}>Press the button below to see it!</Text>
         <Button
           title="Open drawer"
           /* $FlowFixMe */
           onPress={() => drawer.current.openDrawer()}
         />
+        <Text style={styles.paragraph}>
+          {`Drawer opened ${drawerOpenedCount} times.\nDrawer closed ${drawerClosedCount} times.`}
+        </Text>
       </View>
     </DrawerLayoutAndroid>
   );
