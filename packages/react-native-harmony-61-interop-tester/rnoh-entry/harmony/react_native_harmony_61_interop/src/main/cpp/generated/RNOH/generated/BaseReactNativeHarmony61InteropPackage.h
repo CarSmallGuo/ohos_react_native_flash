@@ -10,6 +10,7 @@
 #include "RNOH/generated/components/RNCheckBoxJSIBinder.h"
 #include "RNOH/generated/components/RNPickerIOSJSIBinder.h"
 #include "RNOH/generated/components/RNPickerJSIBinder.h"
+#include "RNOH/generated/components/RNSegmentedControlJSIBinder.h"
 
 namespace rnoh {
 
@@ -34,12 +35,14 @@ class BaseReactNativeHarmony61InteropPackageEventEmitRequestHandler : public Eve
             "RNCheckBox",
             "RNPickerIOS",
             "RNPicker",
+            "RNSegmentedControl",
         };
 
         std::vector<std::string> supportedEventNames = {
             "valueChange",
             "change",
             "valueChange",
+            "change",
         };
 
         if (std::find(supportedComponentNames.begin(), supportedComponentNames.end(), componentName) != supportedComponentNames.end() &&
@@ -63,6 +66,7 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNCheckBoxComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerIOSComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::RNPickerComponentDescriptor>(),
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::RNSegmentedControlComponentDescriptor>(),
         };
     }
 
@@ -71,6 +75,7 @@ class BaseReactNativeHarmony61InteropPackage : public Package {
             {"RNCheckBox", std::make_shared<RNCheckBoxJSIBinder>()},
             {"RNPickerIOS", std::make_shared<RNPickerIOSJSIBinder>()},
             {"RNPicker", std::make_shared<RNPickerJSIBinder>()},
+            {"RNSegmentedControl", std::make_shared<RNSegmentedControlJSIBinder>()},
         };
     };
 

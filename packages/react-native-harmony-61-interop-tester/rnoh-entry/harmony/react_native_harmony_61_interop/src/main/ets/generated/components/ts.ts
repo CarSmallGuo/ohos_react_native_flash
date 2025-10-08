@@ -5,3 +5,4 @@
 export * from "./RNCheckBox"
 export * from "./RNPickerIOS"
 export * from "./RNPicker"
+export * from "./RNSegmentedControl"
