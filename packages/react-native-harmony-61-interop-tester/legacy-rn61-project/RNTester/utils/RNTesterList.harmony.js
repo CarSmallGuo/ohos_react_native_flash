@@ -57,10 +57,10 @@ const ComponentExamples: Array<RNTesterExample> = [
     key: 'MaskedViewExample',
     module: require('../examples/MaskedView/MaskedViewExample'),
   },
-  {
-    key: 'ModalExample',
-    module: require('../examples/Modal/ModalExample'),
-  },
+  // {
+  //   key: 'ModalExample',
+  //   module: require('../examples/Modal/ModalExample'),
+  // },
   {
     key: 'MultiColumnExample',
     module: require('../examples/MultiColumn/MultiColumnExample'),
@@ -314,12 +314,16 @@ const APIExamples: Array<RNTesterExample> = [
     module: require('../examples/XHR/XHRExample'),
   },
   {
-    key: 'LegacyListenersExample',
+    key: '[RNOH] LegacyListenersExample',
     module: require('../examples/Interop/LegacyListenersExample'),
   },
   {
-    key: 'AnimatedShimsWarningTest',
+    key: '[RNOH] AnimatedShimsWarningTest',
     module: require('../examples/Interop/AnimatedShimsWarningTest'),
+  },
+  {
+    key: '[RNOH] PropTypesShimsTest',
+    module: require('../examples/Interop/PropTypesShimsTest'),
   },
   {
     key: '[RNOH] TouchableOpacity interop test',

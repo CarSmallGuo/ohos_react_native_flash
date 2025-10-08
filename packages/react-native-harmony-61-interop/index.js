@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 const restoreRemoveListener = require('./compat/restoreRemoveListener');
+const { ensurePropTypes: withPropTypes } = require('./compat/ensurePropTypes');
 
 module.exports = {
   get AccessibilityInfo() {
@@ -12,6 +13,9 @@ module.exports = {
       require('./Libraries/Components/AccessibilityInfo/AccessibilityInfo').default;
     restoreRemoveListener(mod, 'addEventListener', 'removeEventListener');
     return mod;
+  },
+  get ActionSheetIOS() {
+    return require('@react-native-oh/react-native-harmony/Libraries/ActionSheetIOS/ActionSheetIOS');
   },
   get ActivityIndicator() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/ActivityIndicator/ActivityIndicator')
@@ -72,8 +76,9 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Lists/FlatList');
   },
   get Image() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
-      .default;
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Image/Image').default,
+    );
   },
   get ImageBackground() {
     return require('@react-native-oh/react-native-harmony/Libraries/Image/ImageBackground');
@@ -106,8 +111,7 @@ module.exports = {
       .default;
   },
   get NativeEventEmitter() {
-    return require('@react-native-oh/react-native-harmony/Libraries/EventEmitter/NativeEventEmitter')
-      .default;
+    return require('./Libraries/EventEmitter/NativeEventEmitter');
   },
   get NativeModules() {
     return require('@react-native-oh/react-native-harmony/Libraries/BatchedBridge/NativeModules');
@@ -156,8 +160,7 @@ module.exports = {
       .default;
   },
   get SegmentedControlIOS() {
-    // Placeholder
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/View');
+    return require('./Libraries/Components/SegmentedControlIOS/SegmentedControlIOS');
   },
   get Settings() {
     return require('@react-native-oh/react-native-harmony/Libraries/Settings/Settings')
@@ -183,10 +186,12 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/Performance/Systrace');
   },
   get Text() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Text/Text');
+    return withPropTypes(require('@react-native-oh/react-native-harmony/Libraries/Text/Text'));
   },
   get TextInput() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/TextInput/TextInput'),
+    );
   },
   get ToastAndroid() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/ToastAndroid/ToastAndroid.android');
@@ -196,16 +201,24 @@ module.exports = {
       .default;
   },
   get TouchableHighlight() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableHighlight'),
+    );
   },
   get TouchableNativeFeedback() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableNativeFeedback');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableNativeFeedback'),
+    );
   },
   get TouchableOpacity() {
-    return require('./Libraries/Components/Touchable/TouchableOpacity');
+    return withPropTypes(
+      require('./Libraries/Components/Touchable/TouchableOpacity'),
+    );
   },
   get TouchableWithoutFeedback() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableWithoutFeedback');
+    return withPropTypes(
+      require('@react-native-oh/react-native-harmony/Libraries/Components/Touchable/TouchableWithoutFeedback'),
+    );
   },
   get TurboModuleRegistry() {
     return require('@react-native-oh/react-native-harmony/Libraries/TurboModule/TurboModuleRegistry');
@@ -269,6 +282,19 @@ module.exports = {
   // BEGIN: 61 specific exports
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
+  },
+  // Top-level legacy RN61 PropTypes exports
+  get ColorPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
+  },
+  get EdgeInsetsPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedEdgeInsetsPropType');
+  },
+  get PointPropType() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedPointPropType');
+  },
+  get ViewPropTypes() {
+    return require('./Libraries/DeprecatedPropTypes/DeprecatedViewPropTypes');
   },
   get Slider() {
     return require('./Libraries/Components/Slider/Slider').default;
