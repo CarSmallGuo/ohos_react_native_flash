@@ -31,7 +31,6 @@ class ModalHostViewComponentInstance
   std::shared_ptr<UIInputEventHandler> m_touchHandler;
   std::shared_ptr<ArkTSMessageHandler> m_displaySizeChangeHandler;
   std::optional<ScreenOrientation> m_screenOrientation;
-  bool m_visible = false;
 
  private:
   void updateDisplayRect(
