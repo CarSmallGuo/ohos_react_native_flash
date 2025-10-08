@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 
+import { RNOHLogger } from '@rnoh/react-native-openharmony';
 import { UITurboModule, UITurboModuleContext } from '@rnoh/react-native-openharmony/ts';
 
 import { RNDatePickerAndroid as GENERATED } from '../generated/turboModules/RNDatePickerAndroid';
@@ -49,28 +50,28 @@ interface NativePickerOptions {
 
 export class RNDatePickerAndroidModule extends UITurboModule implements GENERATED.Spec {
   public static NAME: string = GENERATED.NAME
-  protected ctx!: UITurboModuleContext
+  private logger: RNOHLogger;
+
+  constructor(ctx: UITurboModuleContext) {
+    super(ctx);
+    this.logger = ctx.logger.clone(RNDatePickerAndroidModule.NAME);
+  }
 
   private openSpinner(opts: NativePickerOptions, reject: (reason?: string) => void) {
-    this.ctx.rnInstance.getRNWindow().then((value) => {
-      const ctx = (() => {
-        try {
-          return value.getUIContext()
-        } catch (error) {
-          const msg = `Exception when calling getUIContext(): ${error}`;
-          this.ctx.logger.clone("openSpinner").error(msg);
-          reject(msg);
-          return null;
-        }
-      })();
+    const ctx = this.ctx.getUIContext();
+    if (!ctx) {
+      const msg = "UI Context is null, unable to showDatePickerDialog";
+      this.logger.error(msg);
+      reject(msg);
+      return;
+    }
 
-      ctx?.showDatePickerDialog({
-        selected: opts.selected,
-        start: opts.start,
-        end: opts.end,
-        onDateAccept: opts.onAccept,
-        onCancel: opts.onCancel,
-      });
+    ctx.showDatePickerDialog({
+      selected: opts.selected,
+      start: opts.start,
+      end: opts.end,
+      onDateAccept: opts.onAccept,
+      onCancel: opts.onCancel,
     });
   }
 
@@ -86,7 +87,7 @@ export class RNDatePickerAndroidModule extends UITurboModule implements GENERATE
 
   open(opts: GENERATED.Options):
     Promise<OpenResult> {
-    this.ctx.logger.clone("open").debug();
+    this.logger.debug("open");
 
     return new Promise<OpenResult>((resolve, reject) => {
       const nativeOpts: NativePickerOptions = {
@@ -104,10 +105,17 @@ export class RNDatePickerAndroidModule extends UITurboModule implements GENERATE
         onCancel: () => resolve({ action: 'dismissedAction' })
       };
 
-      if (opts.mode == 'spinner') {
-        this.openSpinner(nativeOpts, reject);
-      } else {
-        this.openCalendar(nativeOpts);
+      switch (opts.mode) {
+        case 'spinner':
+          this.openSpinner(nativeOpts, reject);
+          break;
+        case 'calendar':
+          this.openCalendar(nativeOpts);
+          break;
+        default:
+          this.logger.warn(`Unrecognized mode "${opts.mode}" passed to DatePickerAndroid, showing "calendar" mode picker.`);
+          this.openCalendar(nativeOpts);
+          break;
       }
     });
   }
