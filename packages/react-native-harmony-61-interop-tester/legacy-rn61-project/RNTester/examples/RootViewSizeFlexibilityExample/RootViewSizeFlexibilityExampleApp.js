@@ -34,7 +34,7 @@ class RootViewSizeFlexibilityExampleApp extends React.Component<
 
     return (
       <TouchableHighlight onPress={this._onPressButton.bind(this)}>
-        <View style={viewStyle}>
+        <View style={[viewStyle]}>
           <View style={styles.center}>
             <Text style={styles.whiteText}>React Native Button</Text>
           </View>

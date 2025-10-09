@@ -86,10 +86,10 @@ exports.examples = [
       return <AppPropertiesUpdateExample />;
     },
   },
-  // {
-  //   title: "RCTRootView's size flexibility",
-  //   render(): React.Element<any> {
-  //     return <RootViewSizeFlexibilityExample />;
-  //   },
-  // },
+  {
+    title: "RCTRootView's size flexibility",
+    render(): React.Element<any> {
+      return <RootViewSizeFlexibilityExample />;
+    },
+  },
 ];

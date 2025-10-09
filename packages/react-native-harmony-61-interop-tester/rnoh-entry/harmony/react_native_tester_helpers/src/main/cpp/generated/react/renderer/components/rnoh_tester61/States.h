@@ -14,6 +14,18 @@
 
 namespace facebook::react {
 
+class FlexibleSizeExampleViewState {
+public:
+  FlexibleSizeExampleViewState() = default;
+
+#ifdef ANDROID
+  FlexibleSizeExampleViewState(FlexibleSizeExampleViewState const &previousState, folly::dynamic data){};
+  folly::dynamic getDynamic() const {
+    return {};
+  };
+#endif
+};
+
 class UpdatePropertiesExampleViewState {
 public:
   UpdatePropertiesExampleViewState() = default;

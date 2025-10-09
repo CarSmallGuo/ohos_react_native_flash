@@ -12,6 +12,7 @@
 
 namespace facebook::react {
 
+extern const char FlexibleSizeExampleViewComponentName[] = "FlexibleSizeExampleView";
 extern const char UpdatePropertiesExampleViewComponentName[] = "UpdatePropertiesExampleView";
 
 } // namespace facebook::react

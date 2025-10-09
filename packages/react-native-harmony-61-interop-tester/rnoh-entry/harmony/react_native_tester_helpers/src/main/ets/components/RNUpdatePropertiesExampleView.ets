@@ -45,18 +45,18 @@ export struct RNUpdatePropertiesExampleView {
   build() {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       Column() {
-        Button("change Color").onClick(() => {
+        Button("change color").onClick(() => {
           this.rootViewColor = this.rootViewColor === "beige" ? "purple" : "beige";
           this.ctx.rnInstance.getSurfaceHandleByAppKey("SetPropertiesExampleApp")?.setProps({
             color: this.rootViewColor
           })
         })
-          .height(20)
+          .height(32)
         RNSurface({
           ctx: this.ctx,
           surfaceConfig: { initialProps: { color: this.rootViewColor }, appKey: "SetPropertiesExampleApp" }
         })
-          .height(this.descriptor.height - 20)
+          .height(this.descriptor.height - 32)
       }
       .width("100%")
       .height("100%")

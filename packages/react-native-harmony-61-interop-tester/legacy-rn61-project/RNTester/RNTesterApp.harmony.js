@@ -41,6 +41,13 @@ AppRegistry.registerComponent('SetPropertiesExampleApp', () =>
   require('./examples/SetPropertiesExample/SetPropertiesExampleApp'),
 );
 
+/**
+ * Used in RCTRootViewIOSExample
+ */
+AppRegistry.registerComponent('RootViewSizeFlexibilityExampleApp', () =>
+  require('./examples/RootViewSizeFlexibilityExample/RootViewSizeFlexibilityExampleApp'),
+);
+
 type Props = {
   exampleFromAppetizeParams?: ?string,
 };
