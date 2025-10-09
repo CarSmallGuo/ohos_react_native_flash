@@ -12,11 +12,13 @@ import {
 } from "@rnoh/react-native-openharmony"
 import { RNC } from "./generated"
 import { RNUpdatePropertiesExampleView } from "./components/RNUpdatePropertiesExampleView"
+import { RNFlexibleSizeExampleView } from "./components/RNFlexibleSizeExampleView"
 
 export default class RNTesterHelpersPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {
     const result = new Map<string, WrappedBuilder<[ComponentBuilderContext]>>();
     result.set(RNUpdatePropertiesExampleView.NAME, wrapBuilder(buildRNUpdatePropertiesExampleView))
+    result.set(RNFlexibleSizeExampleView.NAME, wrapBuilder(buildRNFlexibleSizeExampleView))
     return result;
   }
 
@@ -24,6 +26,7 @@ export default class RNTesterHelpersPackage extends RNOHPackage {
     const result: DescriptorWrapperFactoryByDescriptorType = {}
     result[RNUpdatePropertiesExampleView.NAME] =
       (ctx) => new RNC.UpdatePropertiesExampleView.DescriptorWrapper(ctx.descriptor);
+    result[RNFlexibleSizeExampleView.NAME] = (ctx) => new RNC.FlexibleSizeExampleView.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }
@@ -36,4 +39,11 @@ function buildRNUpdatePropertiesExampleView(ctx: ComponentBuilderContext) {
   })
 }
 
+@Builder
+function buildRNFlexibleSizeExampleView(ctx: ComponentBuilderContext) {
+  RNFlexibleSizeExampleView({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
 

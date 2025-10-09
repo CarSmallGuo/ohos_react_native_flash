@@ -13,6 +13,13 @@
 
 
 namespace facebook::react {
+class FlexibleSizeExampleViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
 class UpdatePropertiesExampleViewEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
