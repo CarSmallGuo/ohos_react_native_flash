@@ -8,6 +8,7 @@
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
+#include "ffrt/cpp/pattern/job_partner.h"
 #include "RNOH/ParallelComponent.h"
 #include "extras/ApiVersionCheck.h"
 
@@ -58,27 +59,68 @@ void MountingManagerCAPI::doMount(MutationList const &mutations) {
     m_arkTsMountingManager->doMount(mutations);
 }
 
-void MountingManagerCAPI::didMount(MutationList const &mutations) {
-    {
-        auto validMutations = getValidMutations(mutations);
-        facebook::react::SystraceSection s("#RNOH::MountingManager::arkdidMount size = ", validMutations.size());
-        m_arkTsMountingManager->didMount(validMutations);
-    }
-    {
-        HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
-        m_componentInstanceProvider->clearPreallocationRequestQueue();
-    }
+void MountingManagerCAPI::didMount(MutationList const& mutations) {
+  {
+    auto validMutations = getValidMutations(mutations);
+    facebook::react::SystraceSection s(
+        "#RNOH::MountingManager::arkdidMount size = ", validMutations.size());
+    m_arkTsMountingManager->didMount(validMutations);
+  }
+  {
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_START);
+    m_componentInstanceProvider->clearPreallocationRequestQueue();
+  }
 
-    facebook::react::SystraceSection s("#RNOH::MountingManager::didMount size = ", mutations.size());
-    for (uint64_t i = 0; i < mutations.size(); ++i) {
-        auto const &mutation = mutations[i];
-        try {
+  facebook::react::SystraceSection s(
+      "#RNOH::MountingManagerCAPI::didMount size = ", mutations.size());
+  auto agent = ffrt::job_partner<2>::get_partner_of_this_thread(
+      ffrt::job_partner_attr().max_parallelism(4).qos(5));
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
+      if (IsAtLeastApi20() &&
+          (parallelComponentHandles.find(mutation.newChildShadowView.componentHandle) !=
+               parallelComponentHandles.end() ||
+           ComponentNameManager::getInstance().hasComponentName(
+               mutation.newChildShadowView.componentName))) {
+          agent->submit([this, &mutation] {
+          try {
             this->handleMutation(mutation);
-        } catch (std::exception const &e) {
-            LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type) << " failed: " << e.what();
+          } catch (std::exception const& e) {
+            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                       << "failed:" << e.what();
+          }
+        });
+      } else {
+        try {
+          this->handleMutation(mutation);
+        } catch (std::exception const& e) {
+          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                     << "failed:" << e.what();
         }
+      }
     }
-    HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
+  }
+
+  if (IsAtLeastApi20()) {
+    agent->wait();
+  }
+
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
+      try {
+        this->handleMutation(mutation);
+      } catch (std::exception const& e) {
+        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                   << "failed:" << e.what();
+      }
+    }
+  }
+
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::FABRIC_BATCH_EXECUTION_END);
 }
 
 auto MountingManagerCAPI::getValidMutations(MutationList const &mutations) -> MutationList {

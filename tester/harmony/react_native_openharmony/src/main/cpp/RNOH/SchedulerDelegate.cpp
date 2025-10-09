@@ -29,79 +29,100 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
             std::string taskTrace = "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
             if (IsAtLeastApi20()) {
                 facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didCreateMount");
-                auto job_partner =
-                    ffrt::job_partner<2>::get_main_partner(ffrt::job_partner_attr().max_parallelism(4).qos(5));
-                ShadowViewMutationList otherMutationList;
-                for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
-                    auto const &mutation = transaction->getMutations()[i];
-                    if (mutation.type == facebook::react::ShadowViewMutation::Create &&
-                        (parallelComponentHandles.find(mutation.newChildShadowView.componentHandle) !=
-                             parallelComponentHandles.end() ||
-                         ComponentNameManager::getInstance().hasComponentName(
-                             mutation.newChildShadowView.componentName))) {
-                        job_partner->submit([this, &mutation] {
-                            try {
-                                this->m_mountingManager.lock()->handleMutation(mutation);
-                            } catch (std::exception const &e) {
-                                LOG(ERROR) << "Mutation " << mutation.type << " failed: " << e.what();
-                            }
-                        });
+                // 原来的逻辑：把所有指令一次性提交到主线程，包括create和非create，需要拆分为create和非create
+                auto mutationVecs = transaction->getMutations();
+                facebook::react::ShadowViewMutationList mutationVec;
+                facebook::react::ShadowViewMutationList otherMutation;
+                // The reason for using 70 here is that the average time for each mutation
+                // creation is about 60 microseconds,and the time for 70 is 4.2 milliseconds,
+                // which corresponds to the length of half a frame
+                size_t fragmentSize = 200;
+                std::vector<facebook::react::ShadowViewMutationList> destVec;
+                auto it = mutationVecs.begin();
+                while (it != mutationVecs.end()) {
+                    if (it->type == facebook::react::ShadowViewMutation::Create) {
+                        mutationVec.push_back(*it);
                     } else {
-                        otherMutationList.push_back(mutation);
+                        otherMutation.push_back(*it);
                     }
+                    ++it;
                 }
-                job_partner->wait();
-                performOnMainThread(
-                    [transaction, otherMutationList, this](MountingManager::Shared const &mountingManager) {
-                        mountingManager->didMount(otherMutationList);
-                        mountingManager->finalizeMutationUpdates(transaction->getMutations());
-                    });
-                logTransactionTelemetryMarkers(*transaction);
-                return;
+
+              // mutationVec中存放的是Create指令
+              size_t mutationSize = mutationVec.size();
+              if (mutationSize > 0) {
+                  destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
+                  for (size_t i = 0; i < mutationSize; i += fragmentSize) {
+                      destVec.emplace_back(mutationVec.begin() + i,
+                                           mutationVec.begin() + std::min(mutationSize, i + fragmentSize));
+                  }
+                  for (const auto &mutations : destVec) {
+                      facebook::react::SystraceSection s("SchedulerDelegate performOnMainThread create");
+                      performOnMainThread([mutations, taskTrace](MountingManager::Shared const &mountingManager) {
+                          facebook::react::SystraceSection s("SchedulerDelegate exec create ", taskTrace.c_str());
+                          mountingManager->didMount(mutations);
+                          mountingManager->clearPreallocatedViews(mutations);
+                      });
+                  }
+              }
+              performOnMainThread(
+                  [otherMutation, mutationVecs, taskTrace, this](MountingManager::Shared const &mountingManager) {
+                      facebook::react::SystraceSection s("SchedulerDelegate exec other ", taskTrace.c_str());
+                      mountingManager->didMount(otherMutation);
+                      mountingManager->finalizeMutationUpdates(mutationVecs);
+                  });
+              performOnMainThread([otherMutation, mutationVecs, this](MountingManager::Shared const &mountingManager) {
+                  mountingManager->clearPreallocatedViews();
+              });
+              logTransactionTelemetryMarkers(*transaction);
+            } else {
+              auto mutationVecs = transaction->getMutations();
+              facebook::react::ShadowViewMutationList mutationVec;
+              facebook::react::ShadowViewMutationList otherMutation;
+              // The reason for using 70 here is that the average time for each mutation
+              // creation is about 60 microseconds,and the time for 70 is 4.2 milliseconds,
+              // which corresponds to the length of half a frame
+              size_t fragmentSize = 70;
+              std::vector<facebook::react::ShadowViewMutationList> destVec;
+              auto it = mutationVecs.begin();
+              while (it != mutationVecs.end()) {
+                  if (it->type == facebook::react::ShadowViewMutation::Create) {
+                      mutationVec.push_back(*it);
+                  } else {
+                      otherMutation.push_back(*it);
+                  }
+                  ++it;
+              }
+
+              // mutationVec中存放的是Create指令
+              size_t mutationSize = mutationVec.size();
+              if (mutationSize > 0) {
+                  destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
+                  for (size_t i = 0; i < mutationSize; i += fragmentSize) {
+                      destVec.emplace_back(mutationVec.begin() + i,
+                                           mutationVec.begin() + std::min(mutationSize, i + fragmentSize));
+                  }
+                  for (const auto &mutations : destVec) {
+                      facebook::react::SystraceSection s("SchedulerDelegate performOnMainThread create");
+                      performOnMainThread([mutations, taskTrace](MountingManager::Shared const &mountingManager) {
+                          facebook::react::SystraceSection s("SchedulerDelegate exec create ", taskTrace.c_str());
+                          mountingManager->didMount(mutations);
+                          mountingManager->clearPreallocatedViews(mutations);
+                      });
+                  }
+              }
+              performOnMainThread(
+                  [otherMutation, mutationVecs, taskTrace, this](MountingManager::Shared const &mountingManager) {
+                      facebook::react::SystraceSection s("SchedulerDelegate exec other ", taskTrace.c_str());
+                      mountingManager->didMount(otherMutation);
+                      mountingManager->finalizeMutationUpdates(mutationVecs);
+                  });
+              performOnMainThread([otherMutation, mutationVecs, this](MountingManager::Shared const &mountingManager) {
+                  mountingManager->clearPreallocatedViews();
+              });
+              logTransactionTelemetryMarkers(*transaction);
+              facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask t", taskId);
             }
-            auto mutationVecs = transaction->getMutations();
-            facebook::react::ShadowViewMutationList mutationVec;
-            facebook::react::ShadowViewMutationList otherMutation;
-            // The reason for using 70 here is that the average time for each mutation
-            // creation is about 60 microseconds,and the time for 70 is 4.2 milliseconds,
-            // which corresponds to the length of half a frame
-            size_t fragmentSize = 70;
-            std::vector<facebook::react::ShadowViewMutationList> destVec;
-            auto it = mutationVecs.begin();
-            while (it != mutationVecs.end()) {
-                if (it->type == facebook::react::ShadowViewMutation::Create) {
-                    mutationVec.push_back(*it);
-                } else {
-                    otherMutation.push_back(*it);
-                }
-                ++it;
-            }
-            size_t mutationSize = mutationVec.size();
-            if (mutationSize > 0) {
-                destVec.reserve((mutationSize + fragmentSize - 1) / fragmentSize);
-                for (size_t i = 0; i < mutationSize; i += fragmentSize) {
-                    destVec.emplace_back(mutationVec.begin() + i,
-                                         mutationVec.begin() + std::min(mutationSize, i + fragmentSize));
-                }
-                for (const auto &mutations : destVec) {
-                    performOnMainThread([mutations, taskTrace](MountingManager::Shared const &mountingManager) {
-                        facebook::react::SystraceSection s(taskTrace.c_str());
-                        mountingManager->didMount(mutations);
-                        mountingManager->clearPreallocatedViews(mutations);
-                    });
-                }
-            }
-            performOnMainThread(
-                [otherMutation, mutationVecs, taskTrace, this](MountingManager::Shared const &mountingManager) {
-                    facebook::react::SystraceSection s(taskTrace.c_str());
-                    mountingManager->didMount(otherMutation);
-                    mountingManager->finalizeMutationUpdates(mutationVecs);
-                });
-            performOnMainThread([otherMutation, mutationVecs, this](MountingManager::Shared const &mountingManager) {
-                mountingManager->clearPreallocatedViews();
-            });
-            logTransactionTelemetryMarkers(*transaction);
-            facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask t", taskId);
         });
     if (auto mountingManager = m_mountingManager.lock()) {
         mountingManager->clearPreallocationRequestQueue();
