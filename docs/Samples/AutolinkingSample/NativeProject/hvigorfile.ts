@@ -6,18 +6,8 @@
  */
 
 import { appTasks } from '@ohos/hvigor-ohos-plugin';
-import { createRNOHProjectPlugin } from '@rnoh/hvigor-plugin';
 
 export default {
   system: appTasks, /* Built-in plugin of Hvigor. It cannot be modified. */
-  plugins: [
-    createRNOHProjectPlugin({
-      nodeModulesPath: "../ReactProject/node_modules",
-      bundler: {
-        config: "../ReactProject/metro.config.js",
-        bundleOutput: "./entry/src/main/resources/rawfile/bundle.harmony.js",
-        assetsDest: "./entry/src/main/resources/rawfile/assets",
-      }
-    })
-  ]
+  plugins: []
 }
