@@ -41,12 +41,12 @@ import {
 import { ViewDescriptorWrapper } from './components/ts';
 import { AppearanceTurboModule } from './turboModules/AppearanceTurboModule';
 import { RNOHPackage } from '../RNOH/RNOHPackage';
-import { buildDrawerLayoutAndroid, DrawerLayoutAndroid } from './components/DrawerLayoutAndroid/DrawerLayoutAndroid';
+import { buildDrawerLayoutAndroid, RNDrawerLayoutAndroid } from './components/RNDrawerLayoutAndroid/RNDrawerLayoutAndroid';
 import { ComponentBuilderContext } from '../RNOH';
 import {
-  buildDrawerLayoutChildWrapperView,
-  DrawerLayoutChildWrapperView
-} from './components/DrawerLayoutAndroid/DrawerLayoutChildWrapperView';
+  buildRNDrawerLayoutChildWrapperView,
+  RNDrawerLayoutChildWrapperView
+} from './components/RNDrawerLayoutAndroid/RNDrawerLayoutChildWrapperView';
 
 export class RNOHCorePackage extends RNOHPackage {
   override createDescriptorWrapperFactoryByDescriptorType(): DescriptorWrapperFactoryByDescriptorType {
@@ -102,8 +102,8 @@ export class RNOHCorePackage extends RNOHPackage {
 
   override createWrappedCustomRNComponentBuilderByComponentNameMap(): Map<string, WrappedBuilder<[ComponentBuilderContext]>> {
     return new Map()
-      .set(DrawerLayoutAndroid.NAME, wrapBuilder(buildDrawerLayoutAndroid))
-      .set(DrawerLayoutChildWrapperView.NAME, wrapBuilder(buildDrawerLayoutChildWrapperView))
+      .set(RNDrawerLayoutAndroid.NAME, wrapBuilder(buildDrawerLayoutAndroid))
+      .set(RNDrawerLayoutChildWrapperView.NAME, wrapBuilder(buildRNDrawerLayoutChildWrapperView))
   }
 
   override getDebugName() {

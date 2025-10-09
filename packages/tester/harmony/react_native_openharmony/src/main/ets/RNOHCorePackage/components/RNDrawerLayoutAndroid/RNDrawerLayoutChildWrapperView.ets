@@ -1,30 +1,30 @@
 import {
   RNViewBase, RNComponentContext, ComponentBuilderContext,
 } from '@rnoh/react-native-openharmony';
-import { DrawerLayoutChildWrapperViewDescriptor } from './types';
+import { RNDrawerLayoutChildWrapperViewDescriptor } from './types';
 
 
 @Builder
-export function buildDrawerLayoutChildWrapperView(ctx: ComponentBuilderContext) {
-  DrawerLayoutChildWrapperView({
+export function buildRNDrawerLayoutChildWrapperView(ctx: ComponentBuilderContext) {
+  RNDrawerLayoutChildWrapperView({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
 }
 
 @Component
-export struct DrawerLayoutChildWrapperView {
+export struct RNDrawerLayoutChildWrapperView {
   public static readonly NAME = "DrawerLayoutChildWrapperView"
   public ctx!: RNComponentContext
   public tag: number = 0
-  @State descriptor: DrawerLayoutChildWrapperViewDescriptor = {} as DrawerLayoutChildWrapperViewDescriptor
+  @State descriptor: RNDrawerLayoutChildWrapperViewDescriptor = {} as RNDrawerLayoutChildWrapperViewDescriptor
   private cleanUpCallbacks: (() => void)[] = []
 
   aboutToAppear() {
-    this.descriptor = this.ctx.descriptorRegistry.getDescriptor<DrawerLayoutChildWrapperViewDescriptor>(this.tag)
+    this.descriptor = this.ctx.descriptorRegistry.getDescriptor<RNDrawerLayoutChildWrapperViewDescriptor>(this.tag)
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
-        this.descriptor = (newDescriptor as DrawerLayoutChildWrapperViewDescriptor)
+        this.descriptor = (newDescriptor as RNDrawerLayoutChildWrapperViewDescriptor)
       }
     ))
   }

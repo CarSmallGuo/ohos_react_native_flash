@@ -6,14 +6,14 @@
  */
 
 import {
-  ComponentBuilderContext, RNComponentContext, RNViewBase, Tag,
+  ComponentBuilderContext, RNComponentContext, RNViewBase,
 } from '@rnoh/react-native-openharmony';
-import { DrawerLayoutAndroidDescriptor, DrawerLayoutAndroidDescriptorWrapper, DrawerPosition } from './types';
+import { RNDrawerLayoutAndroidDescriptor, RNDrawerLayoutAndroidDescriptorWrapper, DrawerPosition } from './types';
 
 
 @Builder
 export function buildDrawerLayoutAndroid(ctx: ComponentBuilderContext) {
-  DrawerLayoutAndroid({
+  RNDrawerLayoutAndroid({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })
@@ -44,31 +44,31 @@ function getSideBarPosition(position: DrawerPosition | undefined): SideBarPositi
  */
 
 @Component
-export struct DrawerLayoutAndroid {
-  @State showSideBar: boolean = false;
+export struct RNDrawerLayoutAndroid {
+  @State isSideBarVisible: boolean = false;
   public static readonly NAME = "AndroidDrawerLayout";
   public ctx!: RNComponentContext
   public tag: number = 0
-  @State descriptor: DrawerLayoutAndroidDescriptor = {} as DrawerLayoutAndroidDescriptor
-  @State private descriptorWrapper: DrawerLayoutAndroidDescriptorWrapper | undefined = undefined
+  @State descriptor: RNDrawerLayoutAndroidDescriptor = {} as RNDrawerLayoutAndroidDescriptor
+  @State private descriptorWrapper: RNDrawerLayoutAndroidDescriptorWrapper | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
 
   aboutToAppear() {
-    this.descriptor = this.ctx.descriptorRegistry.getDescriptor<DrawerLayoutAndroidDescriptor>(this.tag)
-    this.descriptorWrapper = new DrawerLayoutAndroidDescriptorWrapper(this.descriptor);
+    this.descriptor = this.ctx.descriptorRegistry.getDescriptor<RNDrawerLayoutAndroidDescriptor>(this.tag)
+    this.descriptorWrapper = new RNDrawerLayoutAndroidDescriptorWrapper(this.descriptor);
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
       (newDescriptor) => {
-        this.descriptor = (newDescriptor as DrawerLayoutAndroidDescriptor)
-        this.descriptorWrapper = new DrawerLayoutAndroidDescriptorWrapper(this.descriptor);
+        this.descriptor = (newDescriptor as RNDrawerLayoutAndroidDescriptor)
+        this.descriptorWrapper = new RNDrawerLayoutAndroidDescriptorWrapper(this.descriptor);
       }
     ))
     this.cleanUpCallbacks.push(this.ctx.componentCommandReceiver.registerCommandCallback(
       this.tag,
-      (command, args: Object[]) => {
+      (command) => {
         if (command === 'closeDrawer') {
-          this.showSideBar = false;
+          this.isSideBarVisible = false;
         } else if (command === 'openDrawer') {
-          this.showSideBar = true;
+          this.isSideBarVisible = true;
         }
       }));
 
@@ -108,7 +108,7 @@ export struct DrawerLayoutAndroid {
         this.ctx.rnInstance.emitComponentEvent(this.tag, "drawerClose", {})
       }
     })
-    .showSideBar($$this.showSideBar)
+    .showSideBar($$this.isSideBarVisible)
   }
 }
 
