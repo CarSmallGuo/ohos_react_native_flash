@@ -87,11 +87,11 @@ export struct RNDrawerLayoutAndroid {
   build() {
     SideBarContainer(SideBarContainerType.Overlay) {
       if (this.descriptor.childrenTags.length == 2) {
-        this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[0])
+        this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptor.childrenTags[0])
       }
       RNViewBase({ ctx: this.ctx, tag: this.tag }) {
         if (this.descriptor.childrenTags.length == 2) {
-          this.ctx.wrappedRNComponentBuilder.builder((this.ctx as RNComponentContext), this.descriptor.childrenTags[1])
+          this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptor.childrenTags[1])
         }
       }
     }
