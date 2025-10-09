@@ -1,5 +1,8 @@
 import {
-  Descriptor, ViewBaseProps, RNViewBase, RNComponentContext,
+  Descriptor,
+  ViewBaseProps,
+  RNViewBase,
+  RNComponentContext,
 } from '@rnoh/react-native-openharmony';
 
 
@@ -14,6 +17,7 @@ export struct ContainerView {
   public static readonly NAME = "ContainerView"
   public ctx!: RNComponentContext
   public tag: number = 0
+
   @State descriptor: ContainerViewDescriptor = {} as ContainerViewDescriptor
   private cleanUpCallbacks: (() => void)[] = []
 
@@ -31,13 +35,11 @@ export struct ContainerView {
   }
 
   build() {
-    Column() {
+    Stack() {
       RNViewBase({ tag: this.tag, ctx: this.ctx }) {
         ContentSlot(this.ctx.getContentForTag(this.tag))
       }
+      Text("Custom Container").alignSelf(ItemAlign.Center)
     }
-    .width('100%')
-    .height('100%')
-    .onTouch((event: TouchEvent) => {this.ctx.rnInstance.postTouchEventMessageToCpp(this.tag, event)})
   }
 }
