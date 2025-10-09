@@ -47,11 +47,9 @@ import * as React from "react";
 import type { ViewProps } from "../View/ViewPropTypes";
 import requireNativeComponent from "../../ReactNative/requireNativeComponent";
 
-export const DrawerLayoutChildWrapperView = requireNativeComponent<
-  ViewProps & {
-    postTouches: boolean,
-  },
->("DrawerLayoutChildWrapperView");
+export const DrawerLayoutChildWrapperView = requireNativeComponent<ViewProps>(
+  "DrawerLayoutChildWrapperView"
+);
 
 const DRAWER_STATES = ["Idle", "Dragging", "Settling"];
 
@@ -218,7 +216,6 @@ class DrawerLayoutAndroid extends React.Component<Props, State> {
           },
         ]}
         pointerEvents={this.state.drawerOpened ? "auto" : "none"}
-        postTouches={true}
         collapsable={false}
       >
         {renderNavigationView()}

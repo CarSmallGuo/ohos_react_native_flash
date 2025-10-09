@@ -42,9 +42,7 @@ export struct RNDrawerLayoutChildWrapperView {
     .width('100%')
     .height('100%')
     .onTouch((event: TouchEvent) => {
-      if (this.descriptor.props.postTouches) {
-        this.ctx.rnInstance.postTouchEventMessageToCpp(this.tag, event)
-      }
+      this.ctx.rnInstance.postTouchEventMessageToCpp(this.tag, event)
     })
   }
 }

@@ -29,8 +29,6 @@ RNDrawerLayoutAndroidRawProps> {
 }
 
 
-interface RNDrawerLayoutChildWrapperViewProps extends ViewBaseProps {
-  postTouches: boolean
-}
+interface RNDrawerLayoutChildWrapperViewProps extends ViewBaseProps {}
 
 export type RNDrawerLayoutChildWrapperViewDescriptor = Descriptor<"DrawerLayoutChildWrapperView", RNDrawerLayoutChildWrapperViewProps>
