@@ -367,6 +367,7 @@ void TextInputComponentInstance::onPropsChanged(
   m_textInputNode.setId(getIdFromProps(props));
 
   if (!m_props || props->autoFocus != m_props->autoFocus){
+    m_autoFocus = props->autoFocus;
     if (m_multiline == true){
         m_textAreaNode.setAutoFocus(props->autoFocus);
     } else if (m_multiline == false) {
@@ -547,7 +548,7 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   // roughly in the same place, rather than have it move to the end of the
   // input (which is the ArkUI default behaviour)
   //auto selectionFromEnd = m_content.size() - m_selectionLocation;
-  if (m_selectionLocation == 0 && !content.empty())
+  if (m_selectionLocation == 0 && !content.empty() && m_autoFocus)
   {
     m_selectionLocation = countUtf16Characters(content);
   }
