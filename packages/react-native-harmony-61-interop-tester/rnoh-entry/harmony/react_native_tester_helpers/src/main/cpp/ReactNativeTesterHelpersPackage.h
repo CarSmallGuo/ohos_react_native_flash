@@ -13,7 +13,7 @@ namespace rnoh {
 class ReactNativeTesterHelpersPackage : public BaseRnohTester61Package {
   using Super = BaseRnohTester61Package;
 
-public:
+ public:
   ReactNativeTesterHelpersPackage(Package::Context ctx) : Super(ctx) {}
 };
 } // namespace rnoh
