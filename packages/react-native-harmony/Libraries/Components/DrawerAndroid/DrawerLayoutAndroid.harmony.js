@@ -24,8 +24,6 @@
  *  NOTE: unlike the original DrawerLayoutAndroid, the Side Bar Container can't currently be opened using swipe gestures, only programmatically using openDrawer() method.
  */
 
-import { ContainerView } from "react-native-harmony-sample-package";
-
 import type { AccessibilityRole } from "../../Components/View/ViewAccessibility";
 import type {
   MeasureInWindowOnSuccessCallback,

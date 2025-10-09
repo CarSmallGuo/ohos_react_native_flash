@@ -6,7 +6,6 @@
  */
 
 import { DescriptorWrapperFactoryByDescriptorType } from '../RNOH/ts';
-import { RNPackage } from "../RNOH/RNPackage"
 import type { AnyThreadTurboModule, UITurboModule } from '../RNOH/TurboModule';
 import type { AnyThreadTurboModuleContext, UITurboModuleContext } from "../RNOH/RNOHContext"
 import {
