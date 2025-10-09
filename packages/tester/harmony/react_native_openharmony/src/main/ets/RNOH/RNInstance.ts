@@ -453,10 +453,10 @@ export type RNInstanceOptions = {
    * Specifies native-side images used by RN application.
    * @example {
    *   "imageSourceByName": {
-   *     "native_image": "resource://app/media/native_image.png",
+   *     "legacy_image": "resource://app/media/legacy_image.png",
    *   }
    *   To render the image in react native use:
-   *   <Image source={{uri: 'native_image', width: 100, height: 100}} />
+   *   <Image source={{uri: 'legacy_image', width: 100, height: 100}} />
    * }
    */
   imageSourceByName?: Record<string, string>;

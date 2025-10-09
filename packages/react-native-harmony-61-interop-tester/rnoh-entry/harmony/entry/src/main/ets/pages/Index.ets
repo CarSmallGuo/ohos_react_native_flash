@@ -32,7 +32,7 @@ struct Index {
             createRNPackages: getRNOHPackages,
             fontResourceByFontFamily: {},
             imageSourceByName: {
-              "native_image": "resource://app/media/native_image.png",
+              "legacy_image": "resource://app/media/legacy_image.png",
             },
             enableDebugger: this.rnohCoreContext?.isDebugModeEnabled,
           },
