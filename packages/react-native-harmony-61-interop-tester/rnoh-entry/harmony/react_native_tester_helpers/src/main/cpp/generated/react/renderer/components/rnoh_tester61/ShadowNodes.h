@@ -18,6 +18,17 @@
 
 namespace facebook::react {
 
+JSI_EXPORT extern const char FlexibleSizeExampleViewComponentName[];
+
+/*
+ * `ShadowNode` for <FlexibleSizeExampleView> component.
+ */
+using FlexibleSizeExampleViewShadowNode = ConcreteViewShadowNode<
+    FlexibleSizeExampleViewComponentName,
+    FlexibleSizeExampleViewProps,
+    FlexibleSizeExampleViewEventEmitter,
+    FlexibleSizeExampleViewState>;
+
 JSI_EXPORT extern const char UpdatePropertiesExampleViewComponentName[];
 
 /*

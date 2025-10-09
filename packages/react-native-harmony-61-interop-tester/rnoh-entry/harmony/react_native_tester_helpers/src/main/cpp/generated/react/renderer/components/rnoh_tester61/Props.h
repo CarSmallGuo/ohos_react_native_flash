@@ -14,6 +14,16 @@
 
 namespace facebook::react {
 
+class FlexibleSizeExampleViewProps final : public ViewProps {
+ public:
+  FlexibleSizeExampleViewProps() = default;
+  FlexibleSizeExampleViewProps(const PropsParserContext& context, const FlexibleSizeExampleViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+};
+
 class UpdatePropertiesExampleViewProps final : public ViewProps {
  public:
   UpdatePropertiesExampleViewProps() = default;

@@ -16,6 +16,7 @@
 
 namespace facebook::react {
 
+using FlexibleSizeExampleViewComponentDescriptor = ConcreteComponentDescriptor<FlexibleSizeExampleViewShadowNode>;
 using UpdatePropertiesExampleViewComponentDescriptor = ConcreteComponentDescriptor<UpdatePropertiesExampleViewShadowNode>;
 
 void rnoh_tester61_registerComponentDescriptorsFromCodegen(

@@ -14,6 +14,13 @@
 
 namespace facebook::react {
 
+FlexibleSizeExampleViewProps::FlexibleSizeExampleViewProps(
+    const PropsParserContext &context,
+    const FlexibleSizeExampleViewProps &sourceProps,
+    const RawProps &rawProps): ViewProps(context, sourceProps, rawProps)
+
+    
+      {}
 UpdatePropertiesExampleViewProps::UpdatePropertiesExampleViewProps(
     const PropsParserContext &context,
     const UpdatePropertiesExampleViewProps &sourceProps,

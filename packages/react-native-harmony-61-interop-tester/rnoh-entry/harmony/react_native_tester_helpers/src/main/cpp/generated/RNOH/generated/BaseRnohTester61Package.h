@@ -7,6 +7,7 @@
 #include <react/renderer/components/rnoh_tester61/ComponentDescriptors.h>
 #include "RNOH/Package.h"
 #include "RNOH/ArkTSTurboModule.h"
+#include "RNOH/generated/components/FlexibleSizeExampleViewJSIBinder.h"
 #include "RNOH/generated/components/UpdatePropertiesExampleViewJSIBinder.h"
 
 namespace rnoh {
@@ -29,6 +30,7 @@ class BaseRnohTester61PackageEventEmitRequestHandler : public EventEmitRequestHa
         }
 
         std::vector<std::string> supportedComponentNames = {
+            "FlexibleSizeExampleView",
             "UpdatePropertiesExampleView",
         };
 
@@ -53,12 +55,14 @@ class BaseRnohTester61Package : public Package {
 
     std::vector<facebook::react::ComponentDescriptorProvider> createComponentDescriptorProviders() override {
         return {
+            facebook::react::concreteComponentDescriptorProvider<facebook::react::FlexibleSizeExampleViewComponentDescriptor>(),
             facebook::react::concreteComponentDescriptorProvider<facebook::react::UpdatePropertiesExampleViewComponentDescriptor>(),
         };
     }
 
     ComponentJSIBinderByString createComponentJSIBinderByName() override {
         return {
+            {"FlexibleSizeExampleView", std::make_shared<FlexibleSizeExampleViewJSIBinder>()},
             {"UpdatePropertiesExampleView", std::make_shared<UpdatePropertiesExampleViewJSIBinder>()},
         };
     };
