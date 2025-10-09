@@ -45,8 +45,6 @@ function getSideBarPosition(position: DrawerPosition | undefined): SideBarPositi
 
 @Component
 export struct DrawerLayoutAndroid {
-  @State arr: number[] = [1, 2, 3];
-  @State current: number = 1;
   @State showSideBar: boolean = false;
   public static readonly NAME = "AndroidDrawerLayout";
   public ctx!: RNComponentContext
