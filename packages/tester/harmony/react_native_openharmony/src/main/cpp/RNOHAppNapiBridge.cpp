@@ -606,7 +606,8 @@ static napi_value setSurfaceProps(napi_env env, napi_callback_info info) {
       return arkJS.getUndefined();
     }
     facebook::react::Tag surfaceId = arkJS.getDouble(args[1]);
-    auto surface = rnInstance->getSurfaceByRootTag(surfaceId); // rootTag == surfaceId
+    auto surface =
+        rnInstance->getSurfaceByRootTag(surfaceId); // rootTag == surfaceId
     surface->lock()->setProps(arkJS.getDynamic(args[2]));
     return arkJS.getNull();
   });
@@ -1085,7 +1086,7 @@ static napi_value Init(napi_env env, napi_value exports) {
        nullptr,
        napi_default,
        nullptr},
-    {"setSurfaceProps",
+      {"setSurfaceProps",
        nullptr,
        setSurfaceProps,
        nullptr,
