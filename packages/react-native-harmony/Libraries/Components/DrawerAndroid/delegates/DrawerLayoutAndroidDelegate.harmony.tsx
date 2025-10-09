@@ -1,12 +1,25 @@
 import { View } from "react-native";
-import { BaseDrawerLayoutAndroidDelegate } from "./BaseDrawerLayoutAndroidDelegate";
+import {
+  BaseDrawerLayoutAndroidDelegate,
+  DrawerLayoutAndroidDelegateInternalProps,
+} from "./BaseDrawerLayoutAndroidDelegate";
 import AndroidDrawerLayoutNativeComponent from "../AndroidDrawerLayoutNativeComponent";
 import StyleSheet from "../../../StyleSheet/StyleSheet";
 import { StatusBar } from "../../StatusBar/StatusBar";
 import React from "react";
+import { requireNativeComponent } from "../../../ReactNative/requireNativeComponent";
+import type { ViewProps } from "../../View/ViewPropTypes";
+
+const DrawerLayoutChildWrapperView = requireNativeComponent<
+  ViewProps & {
+    postTouches: boolean;
+  }
+>("DrawerLayoutChildWrapperView");
 
 export default class DrawerLayoutAndroidDelegate extends BaseDrawerLayoutAndroidDelegate {
-  renderNativeComponent(): React.ReactNode {
+  override render(
+    internalProps: DrawerLayoutAndroidDelegateInternalProps<any>
+  ): React.ReactNode {
     const propsFromCtx = this.ctx.getProps();
     const {
       drawerBackgroundColor = "white",
@@ -27,7 +40,7 @@ export default class DrawerLayoutAndroidDelegate extends BaseDrawerLayoutAndroid
             backgroundColor: drawerBackgroundColor,
           },
         ]}
-        pointerEvents={this.state.drawerOpened ? "auto" : "none"}
+        pointerEvents={internalProps.drawerOpened ? "auto" : "none"}
         postTouches={true}
         collapsable={false}
       >
@@ -61,16 +74,16 @@ export default class DrawerLayoutAndroidDelegate extends BaseDrawerLayoutAndroid
     return (
       <AndroidDrawerLayoutNativeComponent
         {...props}
-        ref={this._nativeRef}
+        ref={internalProps.nativeRef}
         drawerBackgroundColor={drawerBackgroundColor}
         drawerWidth={propsFromCtx.drawerWidth}
         drawerPosition={propsFromCtx.drawerPosition}
         drawerLockMode={propsFromCtx.drawerLockMode}
         style={[styles.base, propsFromCtx.style]}
-        onDrawerSlide={this._onDrawerSlide}
-        onDrawerOpen={this._onDrawerOpen}
-        onDrawerClose={this._onDrawerClose}
-        onDrawerStateChanged={this._onDrawerStateChanged}
+        onDrawerSlide={internalProps.onDrawerSlide}
+        onDrawerOpen={internalProps.onDrawerOpen}
+        onDrawerClose={internalProps.onDrawerClose}
+        onDrawerStateChanged={internalProps.onDrawerStateChanged}
       >
         {drawerViewWrapper}
         {childrenWrapper}
