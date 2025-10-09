@@ -45,21 +45,20 @@ function getSideBarPosition(position: DrawerPosition | undefined): SideBarPositi
 
 @Component
 export struct RNDrawerLayoutAndroid {
-  @State isSideBarVisible: boolean = false;
   public static readonly NAME = "AndroidDrawerLayout";
+  @State isSideBarVisible: boolean = false;
   public ctx!: RNComponentContext
   public tag: number = 0
-  @State descriptor: RNDrawerLayoutAndroidDescriptor = {} as RNDrawerLayoutAndroidDescriptor
-  @State private descriptorWrapper: RNDrawerLayoutAndroidDescriptorWrapper | undefined = undefined
+  @State descriptorWrapper: RNDrawerLayoutAndroidDescriptorWrapper = {} as RNDrawerLayoutAndroidDescriptorWrapper
   private cleanUpCallbacks: (() => void)[] = []
 
   aboutToAppear() {
-    this.descriptor = this.ctx.descriptorRegistry.getDescriptor<RNDrawerLayoutAndroidDescriptor>(this.tag)
-    this.descriptorWrapper = new RNDrawerLayoutAndroidDescriptorWrapper(this.descriptor);
+    this.onDescriptorWrapperChange(this.ctx.descriptorRegistry.findDescriptorWrapperByTag<RNDrawerLayoutAndroidDescriptorWrapper>(this.tag)!)
     this.cleanUpCallbacks.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag,
-      (newDescriptor) => {
-        this.descriptor = (newDescriptor as RNDrawerLayoutAndroidDescriptor)
-        this.descriptorWrapper = new RNDrawerLayoutAndroidDescriptorWrapper(this.descriptor);
+      (_descriptor, newDescriptorWrapper) => {
+        if (newDescriptorWrapper instanceof RNDrawerLayoutAndroidDescriptorWrapper) {
+          this.onDescriptorWrapperChange(newDescriptorWrapper)
+        }
       }
     ))
     this.cleanUpCallbacks.push(this.ctx.componentCommandReceiver.registerCommandCallback(
@@ -74,6 +73,10 @@ export struct RNDrawerLayoutAndroid {
 
   }
 
+  private onDescriptorWrapperChange(descriptorWrapper: RNDrawerLayoutAndroidDescriptorWrapper) {
+    this.descriptorWrapper = descriptorWrapper
+  }
+
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())
   }
@@ -86,12 +89,12 @@ export struct RNDrawerLayoutAndroid {
 
   build() {
     SideBarContainer(SideBarContainerType.Overlay) {
-      if (this.descriptor.childrenTags.length == 2) {
-        this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptor.childrenTags[0])
+      if (this.descriptorWrapper.childrenTags.length == 2) {
+        this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptorWrapper.childrenTags[0])
       }
       RNViewBase({ ctx: this.ctx, tag: this.tag }) {
-        if (this.descriptor.childrenTags.length == 2) {
-          this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptor.childrenTags[1])
+        if (this.descriptorWrapper.childrenTags.length == 2) {
+          this.ctx.wrappedRNComponentBuilder.builder(this.ctx, this.descriptorWrapper.childrenTags[1])
         }
       }
     }
