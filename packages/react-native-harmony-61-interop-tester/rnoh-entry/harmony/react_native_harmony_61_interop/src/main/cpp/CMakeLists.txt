@@ -8,6 +8,8 @@ add_library(rnoh_interop_61 SHARED ${rnoh_interop_61_SRC})
 
 target_link_libraries(rnoh_interop_61 PUBLIC rnoh)
 
+target_link_libraries(rnoh_interop_61 PUBLIC rnoh)
+
 target_include_directories(rnoh_interop_61 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${rnoh_interop_61_generated_dir}
