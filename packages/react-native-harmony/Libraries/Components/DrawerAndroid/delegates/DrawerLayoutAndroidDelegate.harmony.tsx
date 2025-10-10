@@ -5,9 +5,9 @@ import {
 } from "./BaseDrawerLayoutAndroidDelegate";
 import AndroidDrawerLayoutNativeComponent from "../AndroidDrawerLayoutNativeComponent";
 import StyleSheet from "../../../StyleSheet/StyleSheet";
-import { StatusBar } from "../../StatusBar/StatusBar";
+import StatusBar from "../../StatusBar/StatusBar";
 import React from "react";
-import { requireNativeComponent } from "../../../ReactNative/requireNativeComponent";
+import requireNativeComponent from "../../../ReactNative/requireNativeComponent";
 import type { ViewProps } from "../../View/ViewPropTypes";
 
 const DrawerLayoutChildWrapperView = requireNativeComponent<
