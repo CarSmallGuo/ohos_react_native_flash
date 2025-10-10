@@ -6,4 +6,4 @@
  */
 
 //RNOH patch: We want to use the android patch of RNC. This could be done differently but that would result in a bigger patch and/or metro problems.
-module.exports = require("./DrawerLayoutAndroid.android.js");
+module.exports = require('./DrawerLayoutAndroid.android.js');

@@ -5,9 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  RNViewBase, RNComponentContext, ComponentBuilderContext,
-} from '@rnoh/react-native-openharmony';
+import { RNViewBase } from '..';
+import { ComponentBuilderContext, RNComponentContext } from '../../../RNOH';
 import { RNDrawerLayoutChildWrapperViewDescriptor } from './types';
 
 

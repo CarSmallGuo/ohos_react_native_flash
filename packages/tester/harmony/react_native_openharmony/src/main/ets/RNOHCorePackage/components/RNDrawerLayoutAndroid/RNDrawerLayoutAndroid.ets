@@ -5,10 +5,9 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import {
-  ComponentBuilderContext, RNComponentContext, RNViewBase,
-} from '@rnoh/react-native-openharmony';
-import { RNDrawerLayoutAndroidDescriptor, RNDrawerLayoutAndroidDescriptorWrapper, DrawerPosition } from './types';
+import { RNViewBase } from '..';
+import { ComponentBuilderContext, RNComponentContext } from '../../../RNOH';
+import { RNDrawerLayoutAndroidDescriptorWrapper, DrawerPosition } from './types';
 
 
 @Builder
