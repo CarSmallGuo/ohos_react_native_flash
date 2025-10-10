@@ -8,12 +8,15 @@ import {
   RNOHPackage,
   ComponentBuilderContext,
   DescriptorWrapperFactoryByDescriptorTypeCtx,
-  DescriptorWrapperFactoryByDescriptorType
+  DescriptorWrapperFactoryByDescriptorType,
+  AnyThreadTurboModule,
+  AnyThreadTurboModuleContext,
 } from "@rnoh/react-native-openharmony"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
 import { RNC } from "./generated"
+import { RNPushNotificationIOS } from "./components/push_notification_ios/RNPushNotificationIOS"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {
@@ -22,6 +25,11 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNPicker.NAME, wrapBuilder(buildRNPicker))
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     return result;
+  }
+
+  override getAnyThreadTurboModuleFactoryByNameMap() {
+    return new Map<string, (ctx: AnyThreadTurboModuleContext) => AnyThreadTurboModule | null>()
+      .set(RNPushNotificationIOS.NAME, (ctx) => new RNPushNotificationIOS(ctx))
   }
 
   override createDescriptorWrapperFactoryByDescriptorType(_: DescriptorWrapperFactoryByDescriptorTypeCtx) {
