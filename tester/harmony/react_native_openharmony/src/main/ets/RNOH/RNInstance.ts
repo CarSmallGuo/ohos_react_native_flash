@@ -504,6 +504,7 @@ export class RNInstanceImpl implements RNInstance {
   private uiCtx: UIContext;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
+  private cacheDir: string;
 
   /**
    * @deprecated
@@ -539,6 +540,7 @@ export class RNInstanceImpl implements RNInstance {
     httpClientProvider: HttpClientProvider,
     httpClient: HttpClient | undefined, // TODO: remove "undefined" when HttpClientProvider is removed
     caPathProvider: CAPathProvider,
+    cacheDir: string,
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
@@ -549,6 +551,7 @@ export class RNInstanceImpl implements RNInstance {
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.cacheDir = cacheDir;
     if (this.shouldUseNDKToMeasureText) {
       this.enableFeatureFlag("NDK_TEXT_MEASUREMENTS")
     }
@@ -677,6 +680,7 @@ export class RNInstanceImpl implements RNInstance {
       this.arkTsComponentNames,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
+      this.cacheDir,
       this.hspModuleName ?? "",
     )
     stopTracing()
