@@ -28,7 +28,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
             int taskId = random();
             std::string taskTrace = "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
             if (IsAtLeastApi20()) {
-                facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didCreateMount");
+                facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didCreateMount ", transaction->getMutations().size());
                 auto job_partner =
                     ffrt::job_partner<2>::get_main_partner(ffrt::job_partner_attr().max_parallelism(4).qos(5));
                 ShadowViewMutationList otherMutationList;
@@ -39,6 +39,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
                              parallelComponentHandles.end() ||
                          ComponentNameManager::getInstance().hasComponentName(
                              mutation.newChildShadowView.componentName))) {
+                        facebook::react::SystraceSection s("TestXXX_SchedulerDelegate::schedulerDidFinishTransaction ffrt componentName:", mutation.newChildShadowView.componentName);
                         job_partner->submit([this, &mutation] {
                             try {
                                 this->m_mountingManager.lock()->handleMutation(mutation);
@@ -47,6 +48,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
                             }
                         });
                     } else {
+                        facebook::react::SystraceSection s("TestXXX_SchedulerDelegate::schedulerDidFinishTransaction others mutation.type: ", mutation.type, "componentName:", mutation.newChildShadowView.componentName);
                         otherMutationList.push_back(mutation);
                     }
                 }

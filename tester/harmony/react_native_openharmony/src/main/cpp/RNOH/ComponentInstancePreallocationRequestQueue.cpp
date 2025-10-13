@@ -10,6 +10,7 @@
 #include "RNOH/RNOHError.h"
 #include "ffrt/cpp/pattern/job_partner.h"
 #include "RNOH/ParallelComponent.h"
+#include <react/renderer/debug/SystraceSection.h>
 #include "extras/ApiVersionCheck.h"
 
 namespace rnoh {
@@ -26,12 +27,14 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
              parallelComponentHandles.end() ||
          ComponentNameManager::getInstance().hasComponentName(
              request.componentName))) {
+      facebook::react::SystraceSection s("TestXXX_ComponentInstancePreallocationRequestQueue::push ffrt componentName:", request.componentName);
       auto job_partner = ffrt::job_partner<1>::get_main_partner(
           ffrt::job_partner_attr().max_parallelism(2).qos(5));
       job_partner->submit<true>([delegate, request = std::move(request)] {
         delegate->processPreallocationRequest(request);
       });
     } else
+      facebook::react::SystraceSection s("TestXXX_ComponentInstancePreallocationRequestQueue::push main componentName:", request.componentName);
       delegate->onPushPreallocationRequest();
   }
 }

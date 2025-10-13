@@ -6,6 +6,7 @@
  */
 
 #include "ParallelComponent.h"
+#include <react/renderer/debug/SystraceSection.h>
 
 namespace rnoh {
 
@@ -16,6 +17,7 @@ ComponentNameManager& ComponentNameManager::getInstance() {
 
 void ComponentNameManager::addComponentName(const std::string& componentName) {
     if (componentName.empty()) return;
+    facebook::react::SystraceSection s("TestXXX_ParallelComponent::addComponentName componentName:", componentName);
     parallelComponentNames.insert(componentName);
 }
 

@@ -60,7 +60,7 @@ ShadowNode::Shared UIManager::createNode(
     SurfaceId surfaceId,
     const RawProps &rawProps,
     SharedEventTarget eventTarget) const {
-  {SystraceSection s("UIManager::createNode name = ",name);}
+  {SystraceSection s("TestXXX_UIManager::createNode name:", name, " tag:", tag);}
 
   auto &componentDescriptor = componentDescriptorRegistry_->at(name);
   auto fallbackDescriptor =
