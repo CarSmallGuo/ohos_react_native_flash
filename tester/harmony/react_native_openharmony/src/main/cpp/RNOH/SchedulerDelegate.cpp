@@ -48,7 +48,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
                             }
                         });
                     } else {
-                        facebook::react::SystraceSection s("TestXXX_SchedulerDelegate::schedulerDidFinishTransaction others mutation.type: ", mutation.type, "componentName:", mutation.newChildShadowView.componentName);
+                        facebook::react::SystraceSection s("TestXXX_SchedulerDelegate::schedulerDidFinishTransaction others mutation.type: ", mutation.type);
                         otherMutationList.push_back(mutation);
                     }
                 }
