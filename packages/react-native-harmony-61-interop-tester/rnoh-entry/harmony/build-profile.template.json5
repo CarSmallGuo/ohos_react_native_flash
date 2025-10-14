@@ -48,8 +48,8 @@
       ],
     },
     {
-      name: 'react_native_harmony_61_interop',
-      srcPath: './react_native_harmony_61_interop',
+      name: 'react_native_tester_helpers',
+      srcPath: './react_native_tester_helpers',
       targets: [
         {
           name: 'default',
