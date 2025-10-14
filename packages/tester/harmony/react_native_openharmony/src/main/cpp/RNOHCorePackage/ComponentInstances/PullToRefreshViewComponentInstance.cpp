@@ -169,7 +169,7 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(
       break;
   }
   if (auto relatedScrollView = this->getRelatedScrollView()) {
-    relatedScrollView->onPullToRefreshStateChanged(state);  
+    relatedScrollView->onPullToRefreshStateChanged(state);
   }
 }
 
@@ -198,7 +198,7 @@ void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(
     return;
   }
   if (auto relatedScrollView = this->getRelatedScrollView()) {
-    relatedScrollView->onPullToRefreshOffsetChange(offset);  
+    relatedScrollView->onPullToRefreshOffsetChange(offset);
   }
 };
 
