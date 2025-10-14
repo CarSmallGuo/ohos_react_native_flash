@@ -36,7 +36,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
 
   override getUITurboModuleFactoryByNameMap() {
     return new Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>()
-      .set(RNDatePickerAndroidModule.NAME, (ctx) => new RNDatePickerAndroidModule(ctx));
+      .set(RNDatePickerAndroidModule.NAME, (ctx) => new RNDatePickerAndroidModule(ctx))
       .set(RNTimePickerAndroidModule.NAME, (ctx) => new RNTimePickerAndroidModule(ctx));
   }
 
