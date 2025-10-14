@@ -50,7 +50,7 @@ export class LinkingManagerTurboModule extends AnyThreadTurboModule {
     const uriObject = new uri.URI(urlString);
     switch (uriObject.scheme) {
       case "tel": {
-        await call.makeCall(uriObject.ssp);
+        await call.makeCall(this.ctx.uiAbilityContext, uriObject.ssp);
         return;
       }
       case "http":
