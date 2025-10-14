@@ -33,8 +33,23 @@ export function ScrollViewTest() {
           initialState={{
             ref: createRef<ScrollView>(),
             offsetsY: [] as number[],
+            isRefreshing: false,
+            events: [] as (
+              | 'onMomentumScrollBegin'
+              | 'onMomentumScrollEnd'
+              | 'onScrollBeginDrag'
+              | 'onScrollEndDrag'
+            )[],
           }}
-          arrange={({setState, done, state}) => {
+          arrange={({setState, state}) => {
+            const pushEventName = (
+              eventName: (typeof state)['events'][number],
+            ) => {
+              setState(current => ({
+                ...current,
+                events: [...current.events, eventName],
+              }));
+            };
             return (
               <>
                 <ScrollView
@@ -47,9 +62,31 @@ export function ScrollViewTest() {
                       offsetsY: [...current.offsetsY, offsetY],
                     }));
                   }}
-                  onScrollEndDrag={() => done()}
+                  onMomentumScrollBegin={() => {
+                    pushEventName('onMomentumScrollBegin');
+                  }}
+                  onMomentumScrollEnd={() => {
+                    pushEventName('onMomentumScrollEnd');
+                  }}
+                  onScrollBeginDrag={() => {
+                    pushEventName('onScrollBeginDrag');
+                  }}
+                  onScrollEndDrag={() => {
+                    pushEventName('onScrollEndDrag');
+                  }}
                   refreshControl={
-                    <RefreshControl refreshing={false} onRefresh={() => {}} />
+                    <RefreshControl
+                      refreshing={state.isRefreshing}
+                      onRefresh={() => {
+                        setState(current => ({...current, isRefreshing: true}));
+                        setTimeout(() => {
+                          setState(current => ({
+                            ...current,
+                            isRefreshing: false,
+                          }));
+                        }, 1000);
+                      }}
+                    />
                   }>
                   {[1, 2, 3, 4, 5].map(value => {
                     return (
@@ -68,13 +105,15 @@ export function ScrollViewTest() {
               </>
             );
           }}
-          act={({state}) => {
-            driver?.swipe({
+          act={async ({state, done}) => {
+            await driver?.swipe({
               ref: state.ref,
               fromOffset: {x: 0, y: 0},
               toOffset: {x: 0, y: 100},
               speed: 5000,
             });
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            done();
           }}
           assert={({expect, state}) => {
             expect(
@@ -85,6 +124,15 @@ export function ScrollViewTest() {
               state.offsetsY.filter(offsetY => offsetY < 0).length,
               'Expected few onScroll events with a negative offset',
             ).to.be.greaterThan(5);
+            console.log(state.events);
+            expect(state.events).to.deep.equal([
+              'onScrollBeginDrag', // User initiates pull-to-refresh
+              'onScrollEndDrag', // User releases pointer
+              'onMomentumScrollBegin', // Transitions from over-drag state to the Refreshing state
+              'onMomentumScrollEnd', // Refreshing state began
+              'onMomentumScrollBegin', // Transitions back to normal
+              'onMomentumScrollEnd', // Done
+            ]);
           }}
         />
       </TestSuite>

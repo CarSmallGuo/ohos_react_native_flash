@@ -17,6 +17,8 @@
 
 namespace rnoh {
 
+class ScrollViewComponentInstance;
+
 class PullToRefreshViewComponentInstance
     : public CppComponentInstance<facebook::react::PullToRefreshViewShadowNode>,
       public RefreshNodeDelegate {
@@ -25,6 +27,7 @@ class PullToRefreshViewComponentInstance
 
   RefreshNode m_refreshNode;
   bool m_enableOnRefreshNativeEvent{true};
+  bool m_shouldIgnoreNextOffsetChange__hack__;
 
   ColumnNode m_refreshIndicatorContainerNode;
   StackNode m_refreshIndicatorBackgroundNode;
@@ -40,6 +43,7 @@ class PullToRefreshViewComponentInstance
   void updateRefreshIndicatorTitleNode(
       const std::string& title,
       facebook::react::SharedColor const& color);
+  std::shared_ptr<ScrollViewComponentInstance> getRelatedScrollView();
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;

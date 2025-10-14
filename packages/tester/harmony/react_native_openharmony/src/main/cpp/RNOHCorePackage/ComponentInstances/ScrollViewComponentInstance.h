@@ -9,6 +9,7 @@
 #include <react/renderer/components/scrollview/ScrollViewEventEmitter.h>
 #include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
 #include "RNOH/CppComponentInstance.h"
+#include "RNOH/arkui/RefreshNode.h"
 #include "RNOH/arkui/ScrollNode.h"
 #include "RNOH/arkui/StackNode.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
@@ -108,6 +109,7 @@ class DraggingScrollViewInternalState : public ScrollViewInternalState {
 
   void onDragStop() override;
   void onScroll() override;
+  void onScrollStart() override;
   void onScrollStop() override;
 };
 
@@ -286,6 +288,8 @@ class ScrollViewComponentInstance
       folly::dynamic const& args) override;
 
   void onPullToRefreshOffsetChange(float offsetY);
+  void onPullToRefreshStateChanged(
+      RefreshNodeDelegate::RefreshStatus refreshState);
   // ScrollNodeDelegate implementation
   void onScroll() override;
   void onScrollStart() override;
