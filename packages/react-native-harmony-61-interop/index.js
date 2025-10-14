@@ -85,7 +85,7 @@ module.exports = {
   },
   get Image() {
     return withPropTypes(
-      require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
+      require('./Libraries/Image/Image')
         .default
     );
   },
@@ -303,7 +303,7 @@ module.exports = {
   get MaskedViewIOS() {
     return require('./Libraries/Components/MaskedView/MaskedView').default;
   },
-  // Top-level legacy RN61 PropTypes exports
+    // Top-level legacy RN61 PropTypes exports
   get ColorPropType() {
     return require('./Libraries/DeprecatedPropTypes/DeprecatedColorPropType');
   },
