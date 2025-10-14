@@ -168,24 +168,23 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(
     default:
       break;
   }
-  this->getRelatedScrollView()->onPullToRefreshStateChanged(state);
+  if (auto relatedScrollView = this->getRelatedScrollView()) {
+    relatedScrollView->onPullToRefreshStateChanged(state);  
+  }
 }
 
 std::shared_ptr<ScrollViewComponentInstance>
 PullToRefreshViewComponentInstance::getRelatedScrollView() {
   if (this->getChildren().empty()) {
-    RNOH_ASSERT(false);
     return nullptr;
   }
   const auto& firstChild = this->getChildren()[0];
   if (firstChild == nullptr) {
-    RNOH_ASSERT(false);
     return nullptr;
   }
   auto relatedScrollView =
       std::dynamic_pointer_cast<ScrollViewComponentInstance>(firstChild);
   if (relatedScrollView == nullptr) {
-    RNOH_ASSERT(false);
     return nullptr;
   }
   return relatedScrollView;
@@ -195,9 +194,12 @@ void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(
     RefreshNode* refreshNode,
     float offset) {
   if (m_shouldIgnoreNextOffsetChange__hack__) {
+    m_shouldIgnoreNextOffsetChange__hack__ = false;
     return;
   }
-  this->getRelatedScrollView()->onPullToRefreshOffsetChange(offset);
+  if (auto relatedScrollView = this->getRelatedScrollView()) {
+    relatedScrollView->onPullToRefreshOffsetChange(offset);  
+  }
 };
 
 facebook::react::Point PullToRefreshViewComponentInstance::getCurrentOffset()
