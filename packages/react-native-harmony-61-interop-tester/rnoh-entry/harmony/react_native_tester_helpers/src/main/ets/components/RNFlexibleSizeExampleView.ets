@@ -46,7 +46,7 @@ export struct RNFlexibleSizeExampleView {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       RNSurface({
         ctx: this.ctx,
-        surfaceConfig: { appKey: "RootViewSizeFlexibilityExampleApp" },
+        surfaceConfig: { appKey: "RootViewSizeFlexibilityExampleApp", initialProps: { noFlex: true } },
       }).width("100%").height("100%")
     }
   }
