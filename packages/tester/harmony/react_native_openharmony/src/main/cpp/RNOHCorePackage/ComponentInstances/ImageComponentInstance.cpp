@@ -45,19 +45,20 @@ void ImageComponentInstance::setSources(
     return;
   }
 
-  auto newSource = m_deps->imageSourceResolver->resolveImageSource(
+  auto resolveResult = m_deps->imageSourceResolver->resolveImageSourceV2(
       *this, m_layoutMetrics, sources);
 
-  auto imageSource = newSource.uri;
+  m_imageSource = std::move(resolveResult.bestResult);
+  auto imageLocator = resolveResult.bestResultInCache.value_or(m_imageSource).uri;
   if (auto source =
-          m_deps->imageSourceResolver->getImageSourceByName(imageSource)) {
-    imageSource = *source;
-  } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
+          m_deps->imageSourceResolver->getImageSourceByName(imageLocator)) {
+    imageLocator = *source;
+  } else if (imageLocator.starts_with(ASSET_PREFIX)) {
     std::string assetsPrefix = this->getAssetsPrefix();
-    imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
+    imageLocator = assetsPrefix + imageLocator.substr(ASSET_PREFIX.size());
   }
 
-  this->getLocalRootArkUINode().setSource(imageSource);
+  this->getLocalRootArkUINode().setSource(imageLocator);
 }
 
 void ImageComponentInstance::onEventEmitterChanged(
@@ -207,14 +208,13 @@ ImageNode& ImageComponentInstance::getLocalRootArkUINode() {
 }
 
 void ImageComponentInstance::onComplete(float width, float height) {
-  auto uri = this->getLocalRootArkUINode().getUri();
   dispatchOrScheduleEvent(
       EventType::ON_LOAD, [=](facebook::jsi::Runtime& runtime) {
         auto payload = facebook::jsi::Object(runtime);
         auto source = facebook::jsi::Object(runtime);
         source.setProperty(runtime, "width", width);
         source.setProperty(runtime, "height", height);
-        source.setProperty(runtime, "uri", uri.c_str());
+        source.setProperty(runtime, "uri", m_imageSource.uri.c_str());
         payload.setProperty(runtime, "source", source);
         return payload;
       });

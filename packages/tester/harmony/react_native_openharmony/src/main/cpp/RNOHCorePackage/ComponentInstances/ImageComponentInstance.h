@@ -32,6 +32,7 @@ class ImageComponentInstance
     static ImageRawProps getFromDynamic(folly::dynamic value);
   };
   ImageRawProps m_rawProps;
+  facebook::react::ImageSource m_imageSource;
 
   void setSources(facebook::react::ImageSources const& sources);
   std::string getBundlePath();
