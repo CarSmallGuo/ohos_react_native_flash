@@ -28,11 +28,12 @@ class PullToRefreshViewComponentInstance
   RefreshNode m_refreshNode;
   bool m_enableOnRefreshNativeEvent{true};
   /**
-   * In a certain situation, a received offset is incorrect (0) which messes up
+   * In a certain situation, a received offset is incorrect, which messes up
    * the logic in ScrollViewComponentInstance responsible for recognizing some
    * event when offset == 0.
+   * This property is used to ignore that one spurious offset.
    */
-  bool m_shouldIgnoreNextOffsetChange__hack__;
+  bool m_willIgnoreNextOffsetChange__hack__{false};
 
   ColumnNode m_refreshIndicatorContainerNode;
   StackNode m_refreshIndicatorBackgroundNode;

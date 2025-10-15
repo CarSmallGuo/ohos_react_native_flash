@@ -149,7 +149,7 @@ void PullToRefreshViewComponentInstance::onRefresh() {
 
 void PullToRefreshViewComponentInstance::onRefreshStateChanged(
     RefreshStatus state) {
-  m_shouldIgnoreNextOffsetChange__hack__ = false;
+  m_willIgnoreNextOffsetChange__hack__ = false;
   switch (state) {
     case RefreshStatus::REFRESH_STATUS_DRAG: {
       m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_VISIBLE);
@@ -163,7 +163,7 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(
       m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_HIDDEN);
       break;
     case RefreshStatus::REFRESH_STATUS_REFRESH:
-      m_shouldIgnoreNextOffsetChange__hack__ = true;
+      m_willIgnoreNextOffsetChange__hack__ = true;
       break;
     default:
       break;
@@ -193,8 +193,8 @@ PullToRefreshViewComponentInstance::getRelatedScrollView() {
 void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(
     RefreshNode* refreshNode,
     float offset) {
-  if (m_shouldIgnoreNextOffsetChange__hack__) {
-    m_shouldIgnoreNextOffsetChange__hack__ = false;
+  if (m_willIgnoreNextOffsetChange__hack__) {
+    m_willIgnoreNextOffsetChange__hack__ = false;
     return;
   }
   if (auto relatedScrollView = this->getRelatedScrollView()) {
