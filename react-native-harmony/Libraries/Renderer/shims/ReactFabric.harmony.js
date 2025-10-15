@@ -21,10 +21,9 @@ let ReactFabric;
 
 if (__DEV__) {
   ReactFabric = require('../implementations/ReactFabric-dev');
-// RNOH patch begin  
+// RNOH patch  
 } else if (global._batch_to_native == true) {
   ReactFabric = require('../implementations/ReactFabric-prod-batch');
-// RNOH patch end
 } else {
   ReactFabric = require('../implementations/ReactFabric-prod');
 }

@@ -8,7 +8,7 @@
  * @format
  */
 
-// RNOH patch begin
+// RNOH patch
 import type {RootTag} from 'react-native/Libraries/Types/RootTagTypes';
 import type {IPerformanceLogger} from 'react-native/Libraries/Utilities/createPerformanceLogger';
 
@@ -22,7 +22,6 @@ import HeadlessJsTaskError from 'react-native/Libraries/ReactNative/HeadlessJsTa
 import NativeHeadlessJsTaskSupport from 'react-native/Libraries/ReactNative/NativeHeadlessJsTaskSupport';
 import renderApplication from 'react-native/Libraries/ReactNative/renderApplication';
 import {unmountComponentAtNodeAndRemoveContainer} from 'react-native/Libraries/ReactNative/RendererProxy';
-// RNOH patch end
 import invariant from 'invariant';
 
 type Task = (taskData: any) => Promise<void>;
@@ -193,13 +192,12 @@ const AppRegistry = {
     appParameters: any,
     displayMode?: number,
   ): void {
-    // RNOH patch begin
+    // RNOH patch
     if (appParameters?.initialProps?.batchToNative !== undefined) {
         global._batch_to_native = appParameters.initialProps.batchToNative;
     } else {
         global._batch_to_native = false;
     }
-    // RNOH patch end
     if (appKey !== 'LogBox') {
       const logParams = __DEV__
         ? '" with ' + JSON.stringify(appParameters)
@@ -352,9 +350,8 @@ if (!(global.RN$Bridgeless === true)) {
 
   AppRegistry.registerComponent('LogBox', () => {
     if (__DEV__) {
-      // RNOH patch begin
+      // RNOH patch
       return require('react-native/Libraries/LogBox/LogBoxInspectorContainer').default;
-      // RNOH patch end
     } else {
       return function NoOp() {
         return null;

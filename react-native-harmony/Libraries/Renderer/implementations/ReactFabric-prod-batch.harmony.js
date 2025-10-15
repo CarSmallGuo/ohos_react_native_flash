@@ -17,10 +17,9 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
   React = require("react"),
   Scheduler = require("scheduler");
 
-// RNOH patch begin
+// RNOH patch
 const pendingNodes = [];
 const pendingAppendChilds = [];
-// RNOH patch end
 
 function invokeGuardedCallbackImpl(name, func, context, a, b, c, d, e, f) {
   var funcArgs = Array.prototype.slice.call(arguments, 3);
@@ -1912,9 +1911,8 @@ function shim$1() {
 }
 var _nativeFabricUIManage = nativeFabricUIManager,
   createNode = _nativeFabricUIManage.createNode,
-  // RNOH patch begin
+  // RNOH patch
   batchCreateNode = _nativeFabricUIManage.batchCreateNode,
-  // RNOH patch end
   cloneNode = _nativeFabricUIManage.cloneNode,
   cloneNodeWithNewChildren = _nativeFabricUIManage.cloneNodeWithNewChildren,
   cloneNodeWithNewChildrenAndProps =
@@ -1922,9 +1920,8 @@ var _nativeFabricUIManage = nativeFabricUIManager,
   cloneNodeWithNewProps = _nativeFabricUIManage.cloneNodeWithNewProps,
   createChildNodeSet = _nativeFabricUIManage.createChildSet,
   appendChildNode = _nativeFabricUIManage.appendChild,
-  // RNOH patch begin
+  // RNOH patch
   batchAppendChild = _nativeFabricUIManage.batchAppendChild,
-  // RNOH patch end
   appendChildNodeToSet = _nativeFabricUIManage.appendChildToSet,
   completeRoot = _nativeFabricUIManage.completeRoot,
   registerEventHandler = _nativeFabricUIManage.registerEventHandler,
@@ -1939,7 +1936,7 @@ var _nativeFabricUIManage = nativeFabricUIManager,
     ReactNativePrivateInterface.ReactNativeViewConfigRegistry.get,
   nextReactTag = 2;
 registerEventHandler && registerEventHandler(dispatchEvent);
-// RNOH patch begin
+// RNOH patch
 function flushPendingNodes() {
   if (pendingNodes.length > 0) {
     batchCreateNode(pendingNodes);
@@ -1951,7 +1948,6 @@ function flushPendingAppendChilds() {
   batchAppendChild(pendingAppendChilds);
   pendingAppendChilds.splice(0);
 }
-// RNOH patch end
 var ReactFabricHostComponent = (function() {
   function ReactFabricHostComponent(
     tag,
@@ -2068,7 +2064,7 @@ function createTextInstance(
 ) {
   hostContext = nextReactTag;
   nextReactTag += 2;
-  // RNOH patch begin
+  // RNOH patch
   let placeholder = {};
   pendingNodes.push({
     node: placeholder,
@@ -2082,7 +2078,6 @@ function createTextInstance(
     flushPendingNodes();
   }
   return { node: placeholder };
-  // RNOH patch end
 }
 var scheduleTimeout = setTimeout,
   cancelTimeout = clearTimeout;
@@ -5403,22 +5398,20 @@ appendAllChildren = function(
       needsVisibilityToggle &&
         isHidden &&
         (instance = cloneHiddenInstance(instance));
-      // RNOH patch begin
+      // RNOH patch
       pendingAppendChilds.push({
         parentTag: parent.node,
         currentTag: instance.node,
       });
-      // RNOH patch end
     } else if (6 === node.tag) {
       instance = node.stateNode;
       if (needsVisibilityToggle && isHidden)
         throw Error("Not yet implemented.");
-      // RNOH patch begin
+      // RNOH patch
       pendingAppendChilds.push({
         parentTag: parent.node,
         currentTag: instance.node,
       });
-      // RNOH patch end
     } else if (4 !== node.tag)
       if (22 === node.tag && null !== node.memoizedState)
         (instance = node.child),
@@ -5669,7 +5662,7 @@ function completeWork(current, workInProgress, renderLanes) {
           newProps,
           type.validAttributes
         );
-        // RNOH patch begin
+        // RNOH patch
         let renderLanes_tmp = renderLanes;
         renderLanes = {};
         pendingNodes.push({
@@ -5683,7 +5676,6 @@ function completeWork(current, workInProgress, renderLanes) {
         if (pendingNodes.length % 500 == 0) {
           flushPendingNodes();
         }
-        // RNOH patch end
         current = new ReactFabricHostComponent(
           current,
           type,
