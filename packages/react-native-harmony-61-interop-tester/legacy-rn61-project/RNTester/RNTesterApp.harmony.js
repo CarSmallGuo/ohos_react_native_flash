@@ -34,9 +34,6 @@ import type {RNTesterExample} from './types/RNTesterTypes';
 import type {RNTesterAction} from './utils/RNTesterActions';
 import type {RNTesterNavigationState} from './utils/RNTesterNavigationReducer';
 
-AppRegistry.setRootViewStyleProvider((params) => {
-  return {flex: params?.initialProps?.noFlex ? undefined : 1};
-});
 
 /**
  * Used in RCTRootViewIOSExample
