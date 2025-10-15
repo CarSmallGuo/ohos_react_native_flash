@@ -17,10 +17,10 @@ const ComponentExamples: Array<RNTesterExample> = [
     key: 'ActivityIndicatorExample',
     module: require('../examples/ActivityIndicator/ActivityIndicatorExample'),
   },
-  // {
-  //   key: 'ARTExample',
-  //   module: require('../examples/ART/ARTExample'),
-  // },
+  {
+    key: 'ARTExample',
+    module: require('../examples/ART/ARTExample'),
+  },
   {
     key: 'ButtonExample',
     module: require('../examples/Button/ButtonExample'),
@@ -135,7 +135,7 @@ const ComponentExamples: Array<RNTesterExample> = [
   },
   {
     key: 'TextExample',
-    module: require('../examples/Text/TextExample'),
+    module: require('../examples/Text/TextExample.android'),
   },
   {
     key: 'TextInputExample',

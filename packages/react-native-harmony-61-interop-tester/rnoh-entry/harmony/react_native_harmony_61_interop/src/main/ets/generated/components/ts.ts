@@ -3,6 +3,7 @@
  */
 
 export * from "./RNCheckBox"
+export * from "./RNMaskedView"
 export * from "./RNPickerIOS"
 export * from "./RNPicker"
 export * from "./RNSegmentedControl"
