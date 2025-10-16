@@ -54,12 +54,22 @@ struct Index {
     return true
   }
 
+  startSecondAbility() {
+    this.rnohCoreContext!.uiAbilityContext.startAbility({
+      bundleName: 'com.rnoh.tester',
+      abilityName: 'SecondAbility'
+    });
+  }
+
   build() {
     Column() {
       if (this.rnohCoreContext && this.shouldShow) {
         if (this.rnohCoreContext?.isDebugModeEnabled) {
           RNOHErrorDialog({ ctx: this.rnohCoreContext })
         }
+        Button('Go to RNHsp Page')
+          .margin(50)
+          .onClick(()=>this.startSecondAbility())
         RNApp({
           rnInstanceConfig: {
             name: "app_name",
@@ -80,7 +90,7 @@ struct Index {
           },
           jsBundleProvider: new TraceJSBundleProviderDecorator(
             new AnyJSBundleProvider([
-              MetroJSBundleProvider.fromServerIp("localhost", 8082), // used during E2E testing
+              MetroJSBundleProvider.fromServerIp("localhost", 8081), // used during E2E testing
               new MetroJSBundleProvider(),
             /**
              * NOTE: to load the bundle from file, place it in

@@ -65,6 +65,33 @@
             ]
           }
         ]
+      },
+      {
+        "name": "SecondAbility",
+        "srcEntry": "./ets/entryability/SecondAbility.ets",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:icon",
+        "startWindowBackground": "$color:start_window_background",
+        "orientation": "auto_rotation",
+        "visible": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ],
+            "uris": [
+              {
+                "scheme": "rntester",
+                "host": "rnoh-test-linking"
+              },
+            ]
+          }
+        ]
       }
     ]
   }
