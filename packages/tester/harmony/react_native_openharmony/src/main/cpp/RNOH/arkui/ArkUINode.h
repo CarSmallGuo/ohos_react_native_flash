@@ -586,7 +586,7 @@ class ArkUINode {
    */
   virtual bool isFocused();
 
-  virtual ~ArkUINode() noexcept(false) = default;
+  virtual ~ArkUINode() noexcept(false);
 
  protected:
   void maybeThrow(int32_t status) const {
