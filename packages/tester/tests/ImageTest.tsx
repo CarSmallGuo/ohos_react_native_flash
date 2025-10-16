@@ -453,6 +453,58 @@ export const ImageTest = () => {
           expect(state).to.be.not.null;
         }}
       />
+      <TestCase.Automated
+        itShould="call onLoad on prefetched image"
+        initialState={{
+          initialUrl: REMOTE_IMAGE_URL + '?v=' + Date.now(),
+          prefetchComplete: false,
+          onLoadEvent: undefined as
+            | undefined
+            | {
+                width: number;
+                height: number;
+                uri: string;
+              },
+        }}
+        arrange={({setState, state, done}) => {
+          return (
+            <View>
+              {state.prefetchComplete &&
+                (() => (
+                  <>
+                    <Text>{JSON.stringify(state.onLoadEvent?.uri)}</Text>
+                    <Image
+                      source={{uri: state.initialUrl}}
+                      style={{width: 100, height: 100}}
+                      onLoad={event => {
+                        setState({
+                          ...state,
+                          onLoadEvent: event.nativeEvent.source,
+                        });
+                        done();
+                      }}
+                    />
+                  </>
+                ))()}
+            </View>
+          );
+        }}
+        act={async ({setState, state, done}) => {
+          await Image.prefetch(state.initialUrl).then(success => {
+            if (success) {
+              setState({...state, prefetchComplete: true});
+            } else {
+              done();
+            }
+          });
+        }}
+        assert={({expect, state}) => {
+          expect(state.prefetchComplete).to.be.true;
+          expect(state.onLoadEvent?.uri).eq(state.initialUrl);
+          expect(state.onLoadEvent?.width).eq(400);
+          expect(state.onLoadEvent?.height).eq(500);
+        }}
+      />
       <TestSuite
         name="resizeMode" // https://gl.swmansion.com/rnoh/react-native-harmony/-/issues/245
       >
