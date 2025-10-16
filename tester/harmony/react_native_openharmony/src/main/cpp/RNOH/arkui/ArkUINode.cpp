@@ -153,7 +153,7 @@ ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
   }
 }
 
-ArkUINode::~ArkUINode() noexcept {
+ArkUINode::~ArkUINode() noexcept(false) {
   for (auto eventType : NODE_EVENT_TYPES) {
     this->unregisterNodeEvent(eventType);
   }

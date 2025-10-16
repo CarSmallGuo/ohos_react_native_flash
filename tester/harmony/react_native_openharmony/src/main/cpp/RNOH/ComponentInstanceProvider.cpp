@@ -27,7 +27,7 @@ void ComponentInstanceProvider::initialize() {
   m_preallocationRequestQueue->setDelegate(this->weak_from_this());
 }
 
-ComponentInstanceProvider::~ComponentInstanceProvider() {
+ComponentInstanceProvider::~ComponentInstanceProvider() noexcept(false) {
   m_threadGuard.assertThread();
   LOG(INFO) << "~ComponentInstanceProvider";
   std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
