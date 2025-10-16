@@ -123,7 +123,9 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
 }
 
 bool isValidMimeType(const std::string& mimeType) {
-  if (mimeType.empty()) return false;
+  if (mimeType.empty()) {
+    return false;
+  }
         
   size_t slashPos = mimeType.find('/');
   if (slashPos == std::string::npos || slashPos == 0 || slashPos == mimeType.length() - 1) {
@@ -154,15 +156,12 @@ std::string processBase64Uri(const std::string& uri) {
   if (base64Pos == std::string::npos) {
     return uri;
   }
-  
   size_t mimeStart = BASE_64_PREFIX.length();
   if (base64Pos <= mimeStart) {
     // There's no MIME type, handle it as illegal. 
     return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
   }
-  
   std::string mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
-  
   // Only change to image/png when MIME type is illegal. 
   if (!isValidMimeType(mimeType)) {
     return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
