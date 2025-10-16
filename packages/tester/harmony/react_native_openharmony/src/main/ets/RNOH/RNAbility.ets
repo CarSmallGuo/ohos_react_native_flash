@@ -107,7 +107,7 @@ export abstract class RNAbility extends UIAbility {
       } : undefined,
       defaultHttpClient: this.onCreateDefaultHttpClient()
     })
-    AppStorage.setOrCreate(this.getCoreContextAppStorageKey(), this.rnInstancesCoordinator.getRNOHCoreContext())
+    AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
   }
 
   /**
@@ -115,13 +115,6 @@ export abstract class RNAbility extends UIAbility {
    */
   protected onCreateDefaultHttpClient(): undefined | HttpClient {
     return new DefaultHttpClient({ logger: this.logger });
-  }
-
-  /**
-   * @returns key used to retrieve RNOHCoreContext from AppStorage
-   */
-  protected getCoreContextAppStorageKey(): string {
-    return 'RNOHCoreContext'
   }
 
   onDestroy() {
