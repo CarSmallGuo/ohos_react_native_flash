@@ -8,8 +8,4 @@ export default class EntryAbility extends RNAbility {
   override getRNOHWorkerScriptUrl() {
     return "entry/ets/workers/RNOHWorker.ets"
   }
-
-  override getCoreContextAppStorageKey() {
-    return 'RNOHCoreContext_EntryAbility';
-  }
 }
