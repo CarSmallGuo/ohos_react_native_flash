@@ -58,7 +58,8 @@ void ImageComponentInstance::setSources(
   } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
     imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
-  } else if (imageSource.rfind(BASE_64_PREFIX, 0) == 0 && 
+  } else if (
+      imageSource.rfind(BASE_64_PREFIX, 0) == 0 &&
       imageSource.find(BASE_64_MARK) != std::string::npos) {
     imageSource = processBase64Uri(imageSource);
   }
@@ -120,20 +121,21 @@ bool isValidMimeType(const std::string& mimeType) {
   if (mimeType.empty()) {
     return false;
   }
-        
+
   size_t slashPos = mimeType.find('/');
-  if (slashPos == std::string::npos || slashPos == 0 || slashPos == mimeType.length() - 1) {
+  if (slashPos == std::string::npos || slashPos == 0 ||
+      slashPos == mimeType.length() - 1) {
     return false;
   }
-  
-  // Check MIME type before / 
+
+  // Check MIME type before /
   for (size_t i = 0; i < slashPos; ++i) {
     char c = mimeType[i];
     if (!(std::isalnum(c) || c == '.' || c == '-' || c == '+')) {
       return false;
     }
   }
-  
+
   // Check MIME type after /
   for (size_t i = slashPos + 1; i < mimeType.length(); ++i) {
     char c = mimeType[i];
@@ -141,7 +143,7 @@ bool isValidMimeType(const std::string& mimeType) {
       return false;
     }
   }
-  
+
   return true;
 }
 
@@ -152,15 +154,15 @@ std::string processBase64Uri(const std::string& uri) {
   }
   size_t mimeStart = BASE_64_PREFIX.length();
   if (base64Pos <= mimeStart) {
-    // There's no MIME type, handle it as illegal. 
+    // There's no MIME type, handle it as illegal.
     return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
   }
   std::string mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
-  // Only change to image/png when MIME type is illegal. 
+  // Only change to image/png when MIME type is illegal.
   if (!isValidMimeType(mimeType)) {
     return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
   }
-  
+
   return uri;
 }
 
