@@ -39,7 +39,7 @@ InspectorHostTarget::InspectorHostTarget(
           {.nativePageReloads = true, .prefersFuseboxFrontend = true});
 }
 
-InspectorHostTarget::~InspectorHostTarget() {
+InspectorHostTarget::~InspectorHostTarget() noexcept(false) {
   if (m_inspectorPageId.has_value()) {
     facebook::react::jsinspector_modern::getInspectorInstance().removePage(
         m_inspectorPageId.value());
