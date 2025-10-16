@@ -31,7 +31,7 @@ ThreadTaskRunner::ThreadTaskRunner(
   pthread_setname_np(handle, name.c_str());
 }
 
-ThreadTaskRunner::~ThreadTaskRunner() {
+ThreadTaskRunner::~ThreadTaskRunner() noexcept(false) {
   RNOH_ASSERT(!isOnCurrentThread());
   DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::start";
   // drop the wrapped task runner to stop the event loop
