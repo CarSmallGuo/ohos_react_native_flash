@@ -10,6 +10,7 @@
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
+#include "ffrt/cpp/pattern/job_partner.h"
 
 namespace rnoh {
 
@@ -20,7 +21,9 @@ const std::string RESFILE_PATH = "/resources/resfile/assets/";
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
-      m_imageNode(m_arkUINodeCtx) {
+      ImageSourceResolver::ImageSourceUpdateListener(
+        m_deps->imageSourceResolver),
+      m_imageNode(m_arkUINodeCtx){
   this->getLocalRootArkUINode().setNodeDelegate(this);
   this->getLocalRootArkUINode().setInterpolation(
       ARKUI_IMAGE_INTERPOLATION_HIGH);
@@ -29,36 +32,18 @@ ImageComponentInstance::ImageComponentInstance(Context context)
     facebook::react::ImportantForAccessibility::Auto);
 }
 
-std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) {
-  if(uri.find("http", 0) != 0) {
-    return uri;
+ void ImageComponentInstance::setSources(
+    facebook::react::ImageSources const& sources) {
+  // Defined layoutMetrics are necessary for determining the best source
+  // for current container dimensions
+  if (m_layoutMetrics == facebook::react::EmptyLayoutMetrics) {
+    return;
   }
 
-  if (!m_deps) {
-    return uri;
-  }
+  auto uri = m_deps->imageSourceResolver->resolveImageSource(
+      *this, m_layoutMetrics, sources);
 
-  auto rnInstance = m_deps->rnInstance.lock();
-  if (!rnInstance) {
-    return uri;
-  }
-
-  auto turboModule = rnInstance->getTurboModule("ImageLoader");
-  if (!turboModule) {
-    return uri;
-  }
-
-  auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
-  if (!arkTsTurboModule) {
-    return uri;
-  }
-
-  auto cache = arkTsTurboModule->callSync("getPrefetchResult", {uri});
-  if (!cache.isString()) {
-    return uri;
-  }
-
-  return cache.asString();
+  this->getLocalRootArkUINode().setSources(uri, getAbsolutePathPrefix(getBundlePath()));
 }
 
 std::string ImageComponentInstance::getBundlePath() {
@@ -125,8 +110,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   auto rawProps = ImageRawProps::getFromDynamic(props->rawProps);
 
   if (!m_props || m_props->sources != props->sources) {
-    std::string uri = FindLocalCacheByUri(props->sources[0].uri);
-    this->getLocalRootArkUINode().setSources(uri, getAbsolutePathPrefix(getBundlePath()));
+    setSources(props->sources);
     if (!this->getLocalRootArkUINode().getUri().empty()) {
       onLoadStart();
     }
@@ -201,10 +185,15 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   }
 }
 
+void ImageComponentInstance::onImageSourceCacheUpdate() {
+  if (m_state != nullptr) {
+    setSources({m_state->getData().getImageSource()});
+  }
+}
+
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
-  auto source = state->getData().getImageSource();
-  this->getLocalRootArkUINode().setSources(FindLocalCacheByUri(source.uri), getAbsolutePathPrefix(getBundlePath()));
+  setSources({state->getData().getImageSource()});
   this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
 }
 
