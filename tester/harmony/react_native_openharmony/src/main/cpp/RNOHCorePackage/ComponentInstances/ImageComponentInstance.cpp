@@ -22,8 +22,13 @@ const std::int32_t BASE_64_FORMAT_LENGTH = 8; // length of ";base64,"
 const std::int32_t BASE_64_MIME_TYPE_LENGTH = 6; // length of "image/"
 const std::string BASE_64_STANDARD_PREFIX = "data:image/png;base64,";
 const std::string RESFILE_PATH = "/resources/resfile/assets/";
-const std::vector<std::string> validImageTypes = {
-    "png", "jpeg", "jpg", "gif", "bmp", "webp",
+const std::unordered_set<std::string> validImageTypes = {
+    "png",
+    "jpeg",
+    "jpg",
+    "gif",
+    "bmp",
+    "webp",
 };
 
 ImageComponentInstance::ImageComponentInstance(Context context)
@@ -137,8 +142,7 @@ bool isValidMimeType(const std::string& mimeType) {
   }
   std::string imageType = mimeType.substr(BASE_64_MIME_TYPE_LENGTH);
 
-  return std::find(validImageTypes.begin(), validImageTypes.end(), imageType) !=
-      validImageTypes.end();
+  return validImageTypes.find(imageType) != validImageTypes.end();
 }
 
 std::string processBase64Uri(const std::string& uri) {
