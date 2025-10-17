@@ -18,8 +18,13 @@ const std::string INVALID_PATH_PREFIX = "invalidpathprefix/";
 const std::string RESFILE_PREFIX = "file:///data/storage/el1/bundle/";
 const std::string BASE_64_PREFIX = "data:";
 const std::string BASE_64_MARK = ";base64,";
+const std::int32_t BASE_64_FORMAT_LENGTH = 8; // length of ";base64,"
+const std::int32_t BASE_64_MIME_TYPE_LENGTH = 6; // length of "image/"
 const std::string BASE_64_STANDARD_PREFIX = "data:image/png;base64,";
 const std::string RESFILE_PATH = "/resources/resfile/assets/";
+const std::vector<std::string> validImageTypes = {
+    "png", "jpeg", "jpg", "gif", "bmp", "webp",
+};
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
@@ -126,29 +131,14 @@ bool isValidMimeType(const std::string& mimeType) {
   if (mimeType.empty()) {
     return false;
   }
-        
-  size_t slashPos = mimeType.find('/');
-  if (slashPos == std::string::npos || slashPos == 0 || slashPos == mimeType.length() - 1) {
+
+  if (mimeType.substr(0, BASE_64_MIME_TYPE_LENGTH) != "image/") {
     return false;
   }
-  
-  // Check MIME type before / 
-  for (size_t i = 0; i < slashPos; ++i) {
-    char c = mimeType[i];
-    if (!(std::isalnum(c) || c == '.' || c == '-' || c == '+')) {
-      return false;
-    }
-  }
-  
-  // Check MIME type after /
-  for (size_t i = slashPos + 1; i < mimeType.length(); ++i) {
-    char c = mimeType[i];
-    if (!(std::isalnum(c) || c == '.' || c == '-' || c == '+')) {
-      return false;
-    }
-  }
-  
-  return true;
+  std::string imageType = mimeType.substr(BASE_64_MIME_TYPE_LENGTH);
+
+  return std::find(validImageTypes.begin(), validImageTypes.end(), imageType) !=
+      validImageTypes.end();
 }
 
 std::string processBase64Uri(const std::string& uri) {
@@ -157,16 +147,13 @@ std::string processBase64Uri(const std::string& uri) {
     return uri;
   }
   size_t mimeStart = BASE_64_PREFIX.length();
-  if (base64Pos <= mimeStart) {
-    // There's no MIME type, handle it as illegal. 
-    return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
-  }
   std::string mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
-  // Only change to image/png when MIME type is illegal. 
-  if (!isValidMimeType(mimeType)) {
-    return BASE_64_STANDARD_PREFIX + uri.substr(base64Pos + 8);
+  if (base64Pos <= mimeStart || !isValidMimeType(mimeType)) {
+    // Only change to image/png when MIME type is illegal.
+    return BASE_64_STANDARD_PREFIX +
+        uri.substr(base64Pos + BASE_64_FORMAT_LENGTH);
   }
-  
+
   return uri;
 }
 
