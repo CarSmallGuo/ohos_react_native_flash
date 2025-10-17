@@ -26,7 +26,7 @@ const std::int32_t BASE_64_MIME_TYPE_LENGTH = 6; // length of "image/"
 const std::string BASE_64_STANDARD_PREFIX = "data:image/png;base64,";
 constexpr std::string_view RESFILE_PREFIX = "file:///data/storage/el1/bundle/";
 constexpr std::string_view RESFILE_PATH = "/resources/resfile/assets/";
-const std::vector<std::string> validImageTypes = {
+const std::unordered_set<std::string> validImageTypes = {
     "png",
     "jpeg",
     "jpg",
@@ -60,8 +60,7 @@ bool isValidMimeType(const std::string& mimeType) {
   }
   std::string imageType = mimeType.substr(BASE_64_MIME_TYPE_LENGTH);
 
-  return std::find(validImageTypes.begin(), validImageTypes.end(), imageType) !=
-      validImageTypes.end();
+  return validImageTypes.find(imageType) != validImageTypes.end();
 }
 
 std::string processBase64Uri(const std::string& uri) {
