@@ -21,7 +21,7 @@ EventBeat::EventBeat(
 /**
  * @thread MAIN
  */
-EventBeat::~EventBeat() {
+EventBeat::~EventBeat() noexcept(false) {
   std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
   if (m_unsubscribeUITickerListener != nullptr) {
     m_unsubscribeUITickerListener();

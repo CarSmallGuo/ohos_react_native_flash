@@ -50,7 +50,7 @@ void HarmonyTimerRegistry::createRecurringTimer(
   }
 };
 
-HarmonyTimerRegistry::~HarmonyTimerRegistry() noexcept {
+HarmonyTimerRegistry::~HarmonyTimerRegistry() noexcept(false) {
   if (m_wakeUpTask.has_value()) {
     m_taskExecutor->cancelDelayedTask(m_wakeUpTask.value());
   }
