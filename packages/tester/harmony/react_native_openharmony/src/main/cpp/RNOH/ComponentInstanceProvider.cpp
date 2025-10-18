@@ -28,11 +28,15 @@ void ComponentInstanceProvider::initialize() {
 }
 
 ComponentInstanceProvider::~ComponentInstanceProvider() noexcept(false) {
-  m_threadGuard.assertThread();
-  LOG(INFO) << "~ComponentInstanceProvider";
-  std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
-  if (m_unsubscribeUITickerListener != nullptr) {
-    m_unsubscribeUITickerListener();
+  try {
+    m_threadGuard.assertThread();
+    LOG(INFO) << "~ComponentInstanceProvider";
+    std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
+    if (m_unsubscribeUITickerListener != nullptr) {
+      m_unsubscribeUITickerListener();
+    }
+  } catch (const std::logic_error& ex) {
+    LOG(FATAL) << "logic_error in ComponentInstanceProvider::~ComponentInstanceProvider():" << ex.what();
   }
 }
 
