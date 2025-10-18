@@ -1,6 +1,8 @@
 # Changelog
 
 ## Internal: v0.77.27
+- feat: Support video frame extraction,([a50f91c0b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a50f91c0b9e471bbc15d6134135202c754af5b26))
+- fix some function to noexcept(false),([d0891d466](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d0891d46665b9b1d56599718aad4be4bdf73431e))
 - fix: Supplement null pointer protection.,([af594db33](https://gitcode.com/openharmony-sig/ohos_react_native/commit/af594db33f43cb4f0ea2e36e3d3cf45484682a2d))
 - feat: support invalid base64 image uri,([41e47d727](https://gitcode.com/openharmony-sig/ohos_react_native/commit/41e47d727b060ea40cef03a544258b2c159d5627))
 - chore: remove the symbolic link test-driver.,([a3dc5adb0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a3dc5adb08ed07c68495e92ab2bcaa4cb205b0b1))
