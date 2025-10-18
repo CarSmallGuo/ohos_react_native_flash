@@ -3,7 +3,7 @@
 #include "SchedulerDelegate.h"
 #include <react/renderer/debug/SystraceSection.h>
 #include "RNOH/Performance/HarmonyReactMarker.h"
-#include "extras/ApiVersionCheck.h"
+#include "RNOH/ApiVersionCheck.h"
 
 #include <thread>
 #include <chrono>
