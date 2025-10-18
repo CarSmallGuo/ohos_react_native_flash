@@ -7,7 +7,6 @@
 
 #include "ComponentInstancePreallocationRequestQueue.h"
 #include <optional>
-#include "FFRTConfig.h"
 #include "RNOH/RNOHError.h"
 #include "ffrt/cpp/pattern/job_partner.h"
 #include "RNOH/ParallelComponent.h"
@@ -34,8 +33,9 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
       job_partner->submit<true>([delegate, request = std::move(request)] {
         delegate->processPreallocationRequest(request);
       });
-    } else
+    } else {
       delegate->onPushPreallocationRequest();
+    }
   }
 }
 
