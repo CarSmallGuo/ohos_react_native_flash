@@ -208,7 +208,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(MountingCoordinator::Share
         else otherMutations.push_back(*it);
       }
 
-      if (IsAtLeastApi20()) {
+      if (IsAtLeastApi21()) {
         facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didCreateMount");
 
         // 1) CREATE 分批
