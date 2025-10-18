@@ -1,6 +1,8 @@
 # Changelog
 
 ## Internal: v0.77.27
+- feat: Support video frame extraction,([a50f91c0b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a50f91c0b9e471bbc15d6134135202c754af5b26))
+- fix some function to noexcept(false),([d0891d466](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d0891d46665b9b1d56599718aad4be4bdf73431e))
 - fix: Supplement null pointer protection.,([af594db33](https://gitcode.com/openharmony-sig/ohos_react_native/commit/af594db33f43cb4f0ea2e36e3d3cf45484682a2d))
 - feat(interop-61): Implement DatePickerAndroid,([7b7bc96c5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7b7bc96c5d33b5598e99049751e6d6b41b2cee0a))
 - feat(interop-61): handle 0.61 event scheme for Image.onLoad,([f76cb188f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f76cb188f1a34845abac022a7f3076e661012658))
