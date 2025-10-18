@@ -9,7 +9,7 @@ import { AnyThreadTurboModuleContext } from "../../RNOH/RNOHContext";
 import { AnyThreadTurboModule } from "../../RNOH/TurboModule";
 import type EnvironmentCallback from '@ohos.app.ability.EnvironmentCallback';
 import { AbilityConstant, ApplicationStateChangeCallback } from '@kit.AbilityKit';
-import { emitter } from '@kit.BasicServicesKit';
+import { emitter, Callback } from '@kit.BasicServicesKit';
 
 export class AppStateTurboModule extends AnyThreadTurboModule {
   public static readonly NAME = 'AppState';
@@ -34,12 +34,14 @@ export class AppStateTurboModule extends AnyThreadTurboModule {
         this.ctx.rnInstance.emitDeviceEvent("appStateDidChange", { app_state: this.getAppState() });
       },
     }
-    emitter.on("APP_STATE_FOCUS", () => {
+    let appStateFocusCallback: Callback<emitter.EventData> = (eventData: emitter.EventData) => {
       this.ctx.rnInstance.emitDeviceEvent("appStateFocusChange", true);
-    })
-    emitter.on("APP_STATE_BLUR", () => {
+    };
+    let appStateBLURCallback: Callback<emitter.EventData> = (eventData: emitter.EventData) => {
       this.ctx.rnInstance.emitDeviceEvent("appStateFocusChange", false);
-    })
+    };
+    emitter.on("APP_STATE_FOCUS", appStateFocusCallback);
+    emitter.on("APP_STATE_BLUR", appStateBLURCallback);
 
     let envCallback: EnvironmentCallback = {
       onConfigurationUpdated: () => {
@@ -53,15 +55,13 @@ export class AppStateTurboModule extends AnyThreadTurboModule {
     };
 
     let envCallbackID: number;
-    let applicationStateChangeCallbackID: number;
     if (applicationContext != undefined) {
-      applicationStateChangeCallbackID =
-        applicationContext.on('applicationStateChange', applicationStateChangeCallback);
       envCallbackID = applicationContext.on('environment', envCallback);
     }
     this.cleanUpCallbacks.push(() => {
-      applicationContext.off("applicationStateChange", applicationStateChangeCallbackID);
       applicationContext.off("environment", envCallbackID);
+      emitter.off("APP_STATE_FOCUS", appStateFocusCallback);
+      emitter.off("APP_STATE_BLUR", appStateBLURCallback);
     });
   }
 
