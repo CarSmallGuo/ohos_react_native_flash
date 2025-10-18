@@ -200,7 +200,7 @@ jsi::Value UIManagerBinding::get(
                   surfaceIdFromValue(runtime, arguments[2]),
                   RawProps(runtime, arguments[3]),
                   eventTarget));
-          });
+        });
   }
 
   // Semantic: Clones the node with *same* props and *same* children.
