@@ -41,7 +41,8 @@ ThreadTaskRunner::~ThreadTaskRunner() noexcept(false) {
     m_thread.join();
     DLOG(INFO) << "ThreadTaskRunner::~ThreadTaskRunner()::stop";
   } catch (const std::logic_error& ex) {
-    LOG(FATAL) << "logic_error in ThreadTaskRunner::~ThreadTaskRunner():" << ex.what();
+    LOG(FATAL) << "logic_error in ThreadTaskRunner::~ThreadTaskRunner():"
+               << ex.what();
   }
 }
 

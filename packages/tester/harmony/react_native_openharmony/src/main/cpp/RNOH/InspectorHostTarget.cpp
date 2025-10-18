@@ -40,13 +40,15 @@ InspectorHostTarget::InspectorHostTarget(
 }
 
 InspectorHostTarget::~InspectorHostTarget() noexcept(false) {
-  tyr{
+  try {
     if (m_inspectorPageId.has_value()) {
       facebook::react::jsinspector_modern::getInspectorInstance().removePage(
           m_inspectorPageId.value());
     }
-  } catch (const std::logic_error& ex) {
-    LOG(FATAL) << "logic_error in InspectorHostTarget::~InspectorHostTarget():" << ex.what();
+  }
+  catch (const std::logic_error& ex) {
+    LOG(FATAL) << "logic_error in InspectorHostTarget::~InspectorHostTarget():"
+               << ex.what();
   }
 }
 

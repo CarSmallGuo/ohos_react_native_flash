@@ -59,7 +59,9 @@ HarmonyTimerRegistry::~HarmonyTimerRegistry() noexcept(false) {
         TaskThread::MAIN,
         [lifecycleObserver = std::move(m_lifecycleObserver)] {});
   } catch (const std::logic_error& ex) {
-    LOG(FATAL) << "logic_error in HarmonyTimerRegistry::~HarmonyTimerRegistry():" << ex.what();
+    LOG(FATAL)
+        << "logic_error in HarmonyTimerRegistry::~HarmonyTimerRegistry():"
+        << ex.what();
   }
 }
 

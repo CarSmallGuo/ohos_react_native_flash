@@ -36,7 +36,9 @@ ComponentInstanceProvider::~ComponentInstanceProvider() noexcept(false) {
       m_unsubscribeUITickerListener();
     }
   } catch (const std::logic_error& ex) {
-    LOG(FATAL) << "logic_error in ComponentInstanceProvider::~ComponentInstanceProvider():" << ex.what();
+    LOG(FATAL)
+        << "logic_error in ComponentInstanceProvider::~ComponentInstanceProvider():"
+        << ex.what();
   }
 }
 
