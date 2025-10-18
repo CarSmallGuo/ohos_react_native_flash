@@ -45,7 +45,36 @@ ImageComponentInstance::ImageComponentInstance(Context context)
     facebook::react::ImportantForAccessibility::Auto);
 }
 
- void ImageComponentInstance::setSources(
+bool isValidMimeType(const std::string& mimeType) {
+  if (mimeType.empty()) {
+    return false;
+  }
+
+  if (mimeType.substr(0, BASE_64_MIME_TYPE_LENGTH) != "image/") {
+    return false;
+  }
+  std::string imageType = mimeType.substr(BASE_64_MIME_TYPE_LENGTH);
+
+  return validImageTypes.find(imageType) != validImageTypes.end();
+}
+
+std::string processBase64Uri(const std::string& uri) {
+  size_t base64Pos = uri.find(BASE_64_MARK);
+  if (base64Pos == std::string::npos) {
+    return uri;
+  }
+  size_t mimeStart = BASE_64_PREFIX.length();
+  std::string mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
+  if (base64Pos <= mimeStart || !isValidMimeType(mimeType)) {
+    // Only change to image/png when MIME type is illegal.
+    return BASE_64_STANDARD_PREFIX +
+        uri.substr(base64Pos + BASE_64_FORMAT_LENGTH);
+  }
+
+  return uri;
+}
+
+void ImageComponentInstance::setSources(
     facebook::react::ImageSources const& sources) {
   // Defined layoutMetrics are necessary for determining the best source
   // for current container dimensions
@@ -117,35 +146,6 @@ std::string ImageComponentInstance::getAbsolutePathPrefix(std::string const& bun
 
   std::string prefix = "file://" + bundlePath.substr(0, pos + 1);
   return prefix;
-}
-
-bool isValidMimeType(const std::string& mimeType) {
-  if (mimeType.empty()) {
-    return false;
-  }
-
-  if (mimeType.substr(0, BASE_64_MIME_TYPE_LENGTH) != "image/") {
-    return false;
-  }
-  std::string imageType = mimeType.substr(BASE_64_MIME_TYPE_LENGTH);
-
-  return validImageTypes.find(imageType) != validImageTypes.end();
-}
-
-std::string processBase64Uri(const std::string& uri) {
-  size_t base64Pos = uri.find(BASE_64_MARK);
-  if (base64Pos == std::string::npos) {
-    return uri;
-  }
-  size_t mimeStart = BASE_64_PREFIX.length();
-  std::string mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
-  if (base64Pos <= mimeStart || !isValidMimeType(mimeType)) {
-    // Only change to image/png when MIME type is illegal.
-    return BASE_64_STANDARD_PREFIX +
-        uri.substr(base64Pos + BASE_64_FORMAT_LENGTH);
-  }
-
-  return uri;
 }
 
 void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
