@@ -56,12 +56,14 @@ export class AppStateTurboModule extends AnyThreadTurboModule {
 
     let envCallbackID: number;
     if (applicationContext != undefined) {
+      applicationContext.on('applicationStateChange', applicationStateChangeCallback);
       envCallbackID = applicationContext.on('environment', envCallback);
     }
     this.cleanUpCallbacks.push(() => {
-      applicationContext.off("environment", envCallbackID);
       emitter.off("APP_STATE_FOCUS", appStateFocusCallback);
       emitter.off("APP_STATE_BLUR", appStateBLURCallback);
+      applicationContext.off("environment", envCallbackID);
+      applicationContext.off('applicationStateChange', applicationStateChangeCallback);
     });
   }
 
