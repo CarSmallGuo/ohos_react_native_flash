@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.72.95
+- Feat: Migrate appstate, I18TM, and linking TurboModules to the worker thread,([4ed720375](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4ed7203752d1fe1cca523fee000de495bb34e9df))
+- fix some function to noexcept false,([20e6ee02b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/20e6ee02bc146734c306d4fb69046e04679b1703))
+- feat: Modify the frame processing logic,([14c981c14](https://gitcode.com/openharmony-sig/ohos_react_native/commit/14c981c14a029ae60b28227b004164b55c775b76))
 - fix: Supplement null pointer protection.,([65ddc2db7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/65ddc2db7d5f8a770c8b57b278a10aaa89e6b563))
 - feat: sub-thread ArkUI component pre-creation and parallel create command execution,([becca71d6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/becca71d614f68853a4ee341fd3bebe34037b8b4))
 - Feat: ShadowTree parallelization(C++),([249642071](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2496420710042af2820880a9ac02d0fb82cbf7c1))
