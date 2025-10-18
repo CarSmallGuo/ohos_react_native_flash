@@ -34,8 +34,9 @@ void ComponentInstancePreallocationRequestQueue::push(const Request& request) {
       job_partner->submit<true>([delegate, request = std::move(request)] {
         delegate->processPreallocationRequest(request);
       });
-    } else
+    } else {
       delegate->onPushPreallocationRequest();
+    }
   }
 }
 

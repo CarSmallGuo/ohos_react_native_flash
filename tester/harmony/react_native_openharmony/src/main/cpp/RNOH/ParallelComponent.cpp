@@ -15,8 +15,9 @@ ComponentNameManager &ComponentNameManager::getInstance() {
 }
 
 void ComponentNameManager::addComponentName(const std::string &componentName) {
-    if (componentName.empty())
+    if (componentName.empty()) {
         return;
+    }
     parallelComponentNames.insert(componentName);
 }
 
