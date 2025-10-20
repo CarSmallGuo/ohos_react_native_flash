@@ -546,7 +546,7 @@ export class RNInstanceImpl implements RNInstance {
     private hspModuleName?: string,
     cacheDir?: string
   ) {
-    this.defaultProps = { concurrentRoot: !disableConcurrentRoot, batchToNative: deviceInfo.sdkApiVersion >= OH_API_LEVEL_21 };
+    this.defaultProps = { concurrentRoot: !disableConcurrentRoot, batchToNative: deviceInfo.sdkApiVersion >= 20 };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
     this.caPathProvider = caPathProvider ?? ((url: string) => '');
     this.logger = injectedLogger.clone('RNInstance');
