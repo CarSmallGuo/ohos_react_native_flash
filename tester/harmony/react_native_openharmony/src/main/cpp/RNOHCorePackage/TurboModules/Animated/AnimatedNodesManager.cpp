@@ -274,12 +274,13 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
     if (!driver) {
       continue;
     }
-    driver->runAnimationStep(frameTimeNanos);
-    auto nodeTag = driver->getAnimatedValueTag();
-    valueNodeTags.push_back(nodeTag);
-    m_nodeTagsToUpdate.insert(nodeTag);
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
+    } else {
+      driver->runAnimationStep(frameTimeNanos);
+      auto nodeTag = driver->getAnimatedValueTag();
+      valueNodeTags.push_back(nodeTag);
+      m_nodeTagsToUpdate.insert(nodeTag);
     }
   }
 
@@ -436,9 +437,11 @@ int32_t AnimatedNodesManager::getMinAcceptableFrameRate(
     const std::vector<facebook::react::Tag>& valueNodeTags) {
   int32_t finalFrameRate = 30;
   for (const auto& tag : valueNodeTags) {
-    auto& node = getValueNodeByTag(tag);
-    int32_t currentFrameRate = node.getFrameRate();
-    finalFrameRate = std::max(finalFrameRate, currentFrameRate);
+    try {
+      auto& node = getValueNodeByTag(tag);
+      int32_t currentFrameRate = node.getFrameRate();
+      finalFrameRate = std::max(finalFrameRate, currentFrameRate);
+    } catch (std::out_of_range& _e) {}
   }
   return finalFrameRate;
 }
