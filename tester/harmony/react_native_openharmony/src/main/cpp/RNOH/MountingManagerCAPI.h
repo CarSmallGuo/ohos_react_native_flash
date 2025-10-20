@@ -66,8 +66,6 @@ class MountingManagerCAPI final : public MountingManager {
 
   void didMount(MutationList const& mutations) override;
     
-  void handleMutation(Mutation const& mutation);
-    
   facebook::react::ShadowViewMutationList getValidMutations(
       facebook::react::ShadowViewMutationList const& mutations);
   bool isCAPIComponent(facebook::react::ShadowView const& shadowView);
@@ -99,6 +97,8 @@ class MountingManagerCAPI final : public MountingManager {
   void updateComponentWithShadowView(
       ComponentInstance::Shared const& componentInstance,
       facebook::react::ShadowView const& shadowView);
+
+  void handleMutation(Mutation const& mutation);
 
   void finalizeMutationUpdates(MutationList const& mutations);
 

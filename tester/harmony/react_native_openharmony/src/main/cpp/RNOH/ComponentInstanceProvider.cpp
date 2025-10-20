@@ -148,7 +148,7 @@ void ComponentInstanceProvider::processPreallocationRequest(
   auto componentInstance = m_componentInstanceFactory->create(
       shadowView.tag, shadowView.componentHandle, shadowView.componentName);
   if (componentInstance != nullptr) {
-    if (IsAtLeastApi21()) {
+    if (IsAtLeastApi20()) {
       componentInstance->setProps(shadowView.props);
     }
     std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
