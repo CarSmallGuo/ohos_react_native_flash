@@ -208,7 +208,7 @@ export const RefreshControlTest = () => {
         act={({state}) => {
           setTimeout(() => {
             driver?.click({ref: state.targetRef});
-          }, 200);
+          }, 500);
         }}
         arrange={({state, done}) => {
           return (
