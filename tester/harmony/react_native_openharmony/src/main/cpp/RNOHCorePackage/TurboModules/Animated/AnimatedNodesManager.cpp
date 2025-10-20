@@ -441,7 +441,9 @@ int32_t AnimatedNodesManager::getMinAcceptableFrameRate(
       auto& node = getValueNodeByTag(tag);
       int32_t currentFrameRate = node.getFrameRate();
       finalFrameRate = std::max(finalFrameRate, currentFrameRate);
-    } catch (std::out_of_range& _e) {}
+    } catch (std::out_of_range& _e) {
+      // if a node is not found we skip over it
+    }
   }
   return finalFrameRate;
 }
