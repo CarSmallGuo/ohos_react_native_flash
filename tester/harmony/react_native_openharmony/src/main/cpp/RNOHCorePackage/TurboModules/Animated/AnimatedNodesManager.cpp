@@ -274,13 +274,12 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
     if (!driver) {
       continue;
     }
+    driver->runAnimationStep(frameTimeNanos);
+    auto nodeTag = driver->getAnimatedValueTag();
+    valueNodeTags.push_back(nodeTag);
+    m_nodeTagsToUpdate.insert(nodeTag);
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
-    } else {
-      driver->runAnimationStep(frameTimeNanos);
-      auto nodeTag = driver->getAnimatedValueTag();
-      valueNodeTags.push_back(nodeTag);
-      m_nodeTagsToUpdate.insert(nodeTag);
     }
   }
 
