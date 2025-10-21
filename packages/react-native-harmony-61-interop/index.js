@@ -88,7 +88,7 @@ module.exports = {
   },
   get Image() {
     return withPropTypes(
-      require('@react-native-oh/react-native-harmony/Libraries/Image/Image')
+      require('./Libraries/Image/Image')
         .default
     );
   },
@@ -309,6 +309,14 @@ module.exports = {
   },
   get MaskedViewIOS() {
     return require('./Libraries/Components/MaskedView/MaskedView').default;
+  },
+  get DatePickerIOS() {
+    return require('./Libraries/Components/DatePickerIOS/DatePickerIOS')
+      .default;
+  },
+  get DatePickerAndroid() {
+    return require('./Libraries/Components/DatePickerAndroid/DatePickerAndroid')
+      .default;
   },
   // Top-level legacy RN61 PropTypes exports
   get ColorPropType() {
