@@ -1,5 +1,8 @@
 # Changelog
 
+## 6.0.0.509
+- [chore]: updated to version 6.0.0.508(0.72.90),([8ace24763](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8ace247639e658f7f481835ae5c8879a167b9cd0))
+
 ## 6.0.0.508
 - revert:fix:Fixed the issue where the content of textInput would be missing when the delete key is long-pressed in cases where the value is fixed and unchanging.,([59aee6a2d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/59aee6a2d643b91295411ed41934b7838c421e42))
 - [chore]: updated to version 6.0.0.507(0.72.89),([772034d0b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/772034d0b83910e2982530dc2ec48af5a97c3bc2))
