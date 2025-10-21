@@ -8,18 +8,20 @@ import {
 } from 'react-native';
 import {Button, TestCase} from '../components';
 
-const PropsDisplayer: typeof View = registerViewConfig('PropsDisplayer', () => {
-  return {
-    uiViewClassName: 'PropsDisplayer',
-    bubblingEventTypes: {},
-    directEventTypes: {},
-    validAttributes: {
-      ...ReactNativeViewAttributes.UIView,
-    },
-  };
-});
-
 export function RenderingTest() {
+  const [PropsDisplayer] = useState<typeof View>(() =>
+    registerViewConfig('PropsDisplayer', () => {
+      return {
+        uiViewClassName: 'PropsDisplayer',
+        bubblingEventTypes: {},
+        directEventTypes: {},
+        validAttributes: {
+          ...ReactNativeViewAttributes.UIView,
+        },
+      };
+    }),
+  );
+
   return (
     <TestSuite name="Rendering">
       <TestCase.Example itShould="change the rectangle's color every second">
