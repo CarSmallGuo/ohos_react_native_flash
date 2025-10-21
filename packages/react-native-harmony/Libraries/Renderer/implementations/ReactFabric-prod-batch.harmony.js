@@ -1565,15 +1565,21 @@ function createTextInstance(
 ) {
   hostContext = nextReactTag;
   nextReactTag += 2;
-  return {
-    node: createNode(
-      hostContext,
-      "RCTRawText",
-      rootContainerInstance,
-      { text: text },
-      internalInstanceHandle
-    )
-  };
+  // RNOH patch begin
+  let placeholder = {};
+  pendingNodes.push({
+    node: placeholder,
+    tag: hostContext,
+    uiViewClassName: "RCTRawText",
+    renderLanes: rootContainerInstance,
+    updatePayload: { text: text },
+    workInProgress: internalInstanceHandle,
+  });
+  if (pendingNodes.length % 500 == 0) {
+    flushPendingNodes();
+  }
+  return { node: placeholder };
+  // RNOH patch end
 }
 function getPublicInstance(instance) {
   return null != instance.canonical && null != instance.canonical.publicInstance
@@ -6118,7 +6124,6 @@ function updateHostContainer(current, workInProgress) {
     flushPendingNodes()
     flushPendingAppendChilds()
     //RNOH patch end
-    var newChildSet = createChildSet(portalOrRoot.containerInfo);
     current = workInProgress.stateNode;
     var container = current.containerInfo,
       newChildSet = createChildNodeSet();
