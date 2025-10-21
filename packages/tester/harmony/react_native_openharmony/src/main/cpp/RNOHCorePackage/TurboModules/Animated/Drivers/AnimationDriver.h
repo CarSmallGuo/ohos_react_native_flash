@@ -17,7 +17,7 @@ class AnimatedNodesManager;
 
 class AnimationDriver {
  public:
-  using AnimationEndCallback = std::function<void(bool, double)>;
+  using AnimationEndCallback = std::function<void(bool, std::optional<double>)>;
 
   AnimationDriver(
       facebook::react::Tag animationId,
@@ -26,7 +26,13 @@ class AnimationDriver {
       AnimationEndCallback&& endCallback);
   virtual ~AnimationDriver() {
     if (endCallback_) {
-      endCallback_(false, getAnimatedValue().getValueAsDouble());
+      std::optional<double> value = std::nullopt;
+      try {
+        value = getAnimatedValue().getValueAsDouble();
+      } catch (std::out_of_range& _e) {
+        // If the node does not exist, the value is not returned.
+      }
+      endCallback_(false, value);
     }
   };
 

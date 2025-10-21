@@ -292,8 +292,13 @@ PropUpdatesList AnimatedNodesManager::runUpdates(long long frameTimeNanos) {
 
   for (auto animationId : finishedAnimations) {
     auto const& animation = m_animationById.at(animationId);
-    animation->endCallback_(
-        true, animation->getAnimatedValue().getValueAsDouble());
+    std::optional<double> value = std::nullopt;
+    try {
+      value = animation->getAnimatedValue().getValueAsDouble();
+    } catch (std::out_of_range& _e) {
+      // If the node does not exist, the value is not returned.
+    }
+    animation->endCallback_(true, value);
     animation->endCallback_ = nullptr;
     m_animationById.erase(animationId);
   }
@@ -440,9 +445,13 @@ int32_t AnimatedNodesManager::getMinAcceptableFrameRate(
     const std::vector<facebook::react::Tag>& valueNodeTags) {
   int32_t finalFrameRate = 30;
   for (const auto& tag : valueNodeTags) {
-    auto& node = getValueNodeByTag(tag);
-    int32_t currentFrameRate = node.getFrameRate();
-    finalFrameRate = std::max(finalFrameRate, currentFrameRate);
+    try {
+      auto& node = getValueNodeByTag(tag);
+      int32_t currentFrameRate = node.getFrameRate();
+      finalFrameRate = std::max(finalFrameRate, currentFrameRate);
+    } catch (std::out_of_range& _e) {
+      // if a node is not found we skip over it
+    }
   }
   return finalFrameRate;
 }
