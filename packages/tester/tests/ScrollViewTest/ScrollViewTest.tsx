@@ -124,7 +124,6 @@ export function ScrollViewTest() {
               state.offsetsY.filter(offsetY => offsetY < 0).length,
               'Expected few onScroll events with a negative offset',
             ).to.be.greaterThan(5);
-            console.log(state.events);
             expect(state.events).to.deep.equal([
               'onScrollBeginDrag', // User initiates pull-to-refresh
               'onScrollEndDrag', // User releases pointer
