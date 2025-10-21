@@ -199,7 +199,7 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
                   httpClient: rnInstanceConfig.httpClient ?? new DefaultHttpClient({ logger: workerLogger }),
                   caPathProvider: rnInstanceConfig.caPathProvider ?? ((url: string) => ''),
                   safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
-                  lauchUri,
+                  launchUri,
                 },
                 uiTaskRunner: uiTaskRunner
               })

@@ -20,7 +20,7 @@ export class LinkingManagerTurboModule extends AnyThreadTurboModule {
     'sms']; // those exceptions are manually handled in openURL because OH doesn't support opening urls with those schemes
   private initialUrl: string | undefined;
 
-  constructor(ctx: AnyThreadTurboModule) {
+  constructor(ctx: AnyThreadTurboModuleContext) {
     super(ctx);
     this.initialUrl = ctx.launchUri;
   }
