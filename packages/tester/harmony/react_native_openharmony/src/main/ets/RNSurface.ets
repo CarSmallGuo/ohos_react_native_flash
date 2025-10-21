@@ -22,6 +22,7 @@ import { SurfaceHandle, SurfaceProps } from './RNOH/SurfaceHandle';
 import { I18nManagerTurboModule } from './RNOHCorePackage/turboModules';
 import type { SurfaceContext } from './RNOH/RNInstance';
 import { NodeContent } from '@ohos.arkui.node'
+import I18n from '@ohos.i18n';
 
 interface RootViewState {}
 
@@ -261,6 +262,9 @@ export struct RNSurface {
    * @returns Measured size of the root component
    */
   updateSurfaceConstraints(constraints: Constraints): Size {
+    let RTLAllowed = true;
+    let RTLForced = false;
+    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.ctx.uiAbilityContext.config.language));
     const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
       .isRTL;
     const surfaceContext: SurfaceContext = {

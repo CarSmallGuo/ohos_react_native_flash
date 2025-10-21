@@ -182,7 +182,8 @@ export class RNInstanceRegistry {
         rnInstanceName: options.name,
         uiAbilityContext: this.uiAbilityContext,
         architecture: "C_API",
-        assetsDest: options.assetsDest ?? DEFAULT_ASSETS_DEST
+        assetsDest: options.assetsDest ?? DEFAULT_ASSETS_DEST,
+        launchUri: this.launchUri,
       })
     }, 0)
     await workerThread.waitForMessage("RNOH_CREATE_WORKER_RN_INSTANCE_ACK",

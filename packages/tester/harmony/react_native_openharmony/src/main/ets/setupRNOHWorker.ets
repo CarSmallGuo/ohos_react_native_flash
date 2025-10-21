@@ -52,6 +52,7 @@ interface CreateRNInstanceWorkerEnvPayload {
   uiAbilityContext: common.UIAbilityContext
   architecture: "C_API"
   assetsDest: string
+  launchUri: string
 }
 
 class CreateRNInstanceWorkerEnvAckPayload {
@@ -171,7 +172,8 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
             const typedMessagePayload = messagePayload as CreateRNInstanceWorkerEnvPayload
             const rnInstanceName = typedMessagePayload.rnInstanceName;
             const rnInstanceId = typedMessagePayload.rnInstanceId;
-            const uiAbilityContext = typedMessagePayload.uiAbilityContext
+            const uiAbilityContext = typedMessagePayload.uiAbilityContext;
+            const launchUri = typedMessagePayload.launchUri;
             if (turboModuleDepsByRNInstanceId.has(rnInstanceId)) {
               throw new RNOHError({
                 whatHappened: `Tried to re-create UITaskRunner (rnInstanceId=${rnInstanceId})`,
@@ -197,6 +199,7 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
                   httpClient: rnInstanceConfig.httpClient ?? new DefaultHttpClient({ logger: workerLogger }),
                   caPathProvider: rnInstanceConfig.caPathProvider ?? ((url: string) => ''),
                   safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
+                  lauchUri,
                 },
                 uiTaskRunner: uiTaskRunner
               })
