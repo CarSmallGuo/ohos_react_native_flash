@@ -23,8 +23,8 @@ import type {
   NotificationAlert,
   NotificationRequest,
   NotificationCategory,
-} from "../../../src/private/specs/components/PushNotificationIOS";
-import RNCPushNotificationIOS from "../../../src/private/specs/components/PushNotificationIOS";
+} from "../../../src/private/specs/PushNotificationIOS";
+import RNCPushNotificationIOS from "../../../src/private/specs/PushNotificationIOS";
 
 const PushNotificationEmitter = new NativeEventEmitter(RNCPushNotificationIOS);
 
