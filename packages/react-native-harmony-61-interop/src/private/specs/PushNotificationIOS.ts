@@ -146,19 +146,19 @@ export type NotificationAction = {
   };
 };
 
-export type PermissionRequest = {
-  alert: boolean;
-  badge: boolean;
-  sound: boolean;
-  critical: boolean;
-};
-
 export interface Spec extends TurboModule {
   addNotificationRequest(notificationRequest: NotificationRequest): void;
   removeAllDeliveredNotifications(): void;
   setApplicationIconBadgeNumber(badgeNumber: number): void;
   removeDeliveredNotifications(identifiers: string[]): void;
   getDeliveredNotifications(callback: (result: object[]) => void): void;
+  checkPermissions(
+    callback: (permission: {
+      alert: boolean;
+      badge: boolean;
+      sound: boolean;
+    }) => void
+  ): void;
 
   addListener(): void;
   removeListeners(): void;

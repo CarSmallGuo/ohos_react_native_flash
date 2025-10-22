@@ -20,6 +20,8 @@ export namespace RNPushNotificationIOS {
   
     getDeliveredNotifications(callback: (result: unknown[]) => void): void;
   
+    checkPermissions(callback: (permission: {alert: boolean, badge: boolean, sound: boolean}) => void): void;
+  
     addListener(): void;
   
     removeListeners(): void;

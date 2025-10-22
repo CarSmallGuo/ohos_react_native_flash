@@ -7,6 +7,7 @@ import {
   UITurboModuleContext,
 } from "@rnoh/react-native-openharmony/ts";
 import notificationManager from "@ohos.notificationManager";
+import { BusinessError } from "@kit.BasicServicesKit";
 import {
   getNotificationRequest,
   getNotificationItems,
@@ -77,6 +78,29 @@ export class RNPushNotificationIOS
       let newArray = getNotificationItems(data);
       callback(newArray);
     });
+  }
+
+  checkPermissions(
+    callback: (permission: {
+      alert: boolean;
+      badge: boolean;
+      sound: boolean;
+    }) => void
+  ) {
+    const isNotificationEnabledCallback = (
+      err: BusinessError,
+      isEnabled: boolean
+    ): void => {
+      if (err) {
+        console.error(
+          `RNPushNotificationIOS: checkPermissions failed, code is ${err.code}, message is ${err.message}`
+        );
+      } else {
+        callback({ alert: isEnabled, badge: isEnabled, sound: isEnabled });
+      }
+    };
+
+    notificationManager.isNotificationEnabled(isNotificationEnabledCallback);
   }
 
   addListener(): void {}
