@@ -389,6 +389,28 @@ export default {
     _notifHandlers.delete(type);
   },
 
+  /**
+   * See what push permissions are currently enabled. `callback` will be
+   * invoked with a `permissions` object.
+   *
+   * See https://reactnative.dev/docs/pushnotificationios.html#checkpermissions
+   */
+  checkPermissions(
+    callback: (permision: {
+      alert: boolean;
+      badge: boolean;
+      sound: boolean;
+    }) => {}
+  ) {
+    invariant(typeof callback === "function", "Must provide a valid callback");
+    invariant(
+      RNCPushNotificationIOS,
+      "PushNotificationManager is not available."
+    );
+    
+    RNCPushNotificationIOS.checkPermissions(callback);
+  },
+
   // NOT IMPLEMENTED
 
   /**
@@ -421,27 +443,6 @@ export default {
       sound: false,
       critical: false,
     }));
-  },
-
-  /**
-   * See what push permissions are currently enabled. `callback` will be
-   * invoked with a `permissions` object.
-   *
-   * See https://reactnative.dev/docs/pushnotificationios.html#checkpermissions
-   */
-  checkPermissions(
-    callback: (permision: {
-      alert: boolean;
-      badge: boolean;
-      sound: boolean;
-    }) => {}
-  ) {
-    invariant(typeof callback === "function", "Must provide a valid callback");
-    invariant(
-      RNCPushNotificationIOS,
-      "PushNotificationManager is not available."
-    );
-    console.error("PushNotificationIOS.checkPermissions is not implmented");
   },
 
   /**

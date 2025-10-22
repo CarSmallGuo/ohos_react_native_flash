@@ -14,6 +14,7 @@ RNPushNotificationIOS::RNPushNotificationIOS(const ArkTSTurboModule::Context ctx
         ARK_METHOD_METADATA(setApplicationIconBadgeNumber, 1),
         ARK_METHOD_METADATA(removeDeliveredNotifications, 1),
         ARK_METHOD_METADATA(getDeliveredNotifications, 1),
+        ARK_METHOD_METADATA(checkPermissions, 1),
         ARK_METHOD_METADATA(addListener, 0),
         ARK_METHOD_METADATA(removeListeners, 0),
     };
