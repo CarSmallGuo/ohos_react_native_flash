@@ -15,8 +15,8 @@ import {
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNPicker } from "./components/RNPicker"
 import { RNSegmentedControl } from "./components/RNSegmentedControl"
+import { RNPushNotificationIOS } from "./turboModules/push_notification_ios/RNPushNotificationIOS"
 import { RNC } from "./generated"
-import { RNPushNotificationIOS } from "./components/push_notification_ios/RNPushNotificationIOS"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
   override createWrappedCustomRNComponentBuilderByComponentNameMap() {

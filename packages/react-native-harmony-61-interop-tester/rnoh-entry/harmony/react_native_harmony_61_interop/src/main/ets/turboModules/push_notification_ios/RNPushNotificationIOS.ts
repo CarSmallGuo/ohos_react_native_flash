@@ -7,7 +7,7 @@ import {
   AnyThreadTurboModuleContext,
 } from "@rnoh/react-native-openharmony/ts";
 import notificationManager from "@ohos.notificationManager";
-import { ConvertUtils } from "./ConvertUtils";
+import { convertNotification, getNotificationItems } from "./NotificationUtils";
 import { RNPushNotificationIOS as GENERATED } from "../../generated/turboModules/RNPushNotificationIOS";
 
 export class RNPushNotificationIOS
@@ -15,14 +15,13 @@ export class RNPushNotificationIOS
   implements GENERATED.Spec
 {
   static NAME = GENERATED.NAME;
-  utils: ConvertUtils = new ConvertUtils();
 
   constructor(protected ctx: AnyThreadTurboModuleContext) {
     super(ctx);
   }
 
   addNotificationRequest(request: GENERATED.NotificationRequest) {
-    this.utils.convertNotification(request).then((data) => {
+    convertNotification(request).then((data) => {
       if (data) {
         notificationManager.publish(data, (err) => {
           if (err) {
@@ -72,7 +71,7 @@ export class RNPushNotificationIOS
 
   getDeliveredNotifications(callback: (result: unknown[]) => void) {
     notificationManager.getActiveNotifications().then((data) => {
-      let newArray = this.utils.transformArray(data);
+      let newArray = getNotificationItems(data);
       callback(newArray);
     });
   }
