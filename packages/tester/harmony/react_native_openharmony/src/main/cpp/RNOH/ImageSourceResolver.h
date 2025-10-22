@@ -24,6 +24,39 @@ namespace rnoh {
 class ImageSourceResolver : public ArkTSMessageHub::Observer {
  public:
   using Shared = std::shared_ptr<ImageSourceResolver>;
+  bool isVideoUri(const std::string& uri) {
+    if (uri.empty()) {
+      return false;
+    }
+
+    std::string path = uri;
+    size_t paramIndex = uri.find('?');
+    if (paramIndex != std::string::npos) {
+      path = uri.substr(0, paramIndex);
+    }
+
+    size_t lastDot = path.find_last_of('.');
+    if (lastDot == std::string::npos) {
+      return false;
+    }
+
+    std::string suffix = path.substr(lastDot);
+    std::transform(suffix.begin(), suffix.end(), suffix.begin(), ::tolower);
+
+    static const std::vector<std::string> VIDEO_FORMATS = {
+      ".mp4", ".mov", ".avi", ".mpeg", ".mpg", ".mkv", ".flv", ".wmv",
+      ".m2ts", ".vob", ".ts", ".webm", ".m3u8", ".mpd", ".3gp", ".3g2",
+      ".rm", ".rmvb", ".f4v", ".mxf"
+    };
+
+    for (const auto& fmt : VIDEO_FORMATS) {
+      if (suffix == fmt) {
+        return true;
+      }
+    }
+
+    return false;
+  }
 
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
@@ -68,9 +101,13 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     }
 
     // Subscribe to get information about prefetched URIs.
-    if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
-      removeListener(&listener);
-      addListenerForURI(imageCandidate.uri, &listener);
+    if(isVideoUri(imageCandidate.uri)){
+        addListenerForURI(imageCandidate.uri, &listener); 
+    }else {
+        if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
+          removeListener(&listener);
+          addListenerForURI(imageCandidate.uri, &listener);
+        }
     }
 
     if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
