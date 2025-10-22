@@ -33,7 +33,9 @@ void EventLoopTaskRunner::runAsyncTask(Task&& task) {
   {
     std::lock_guard<std::mutex> lock(m_mutex);
     m_asyncTaskQueue.push(std::move(task));
-    m_asyncHandle->send();
+    if (m_asyncHandle) {
+        m_asyncHandle->send();
+    }
   }
 }
 
@@ -89,6 +91,9 @@ void EventLoopTaskRunner::setExceptionHandler(ExceptionHandler handler) {
 }
 
 void EventLoopTaskRunner::executeTask() {
+  if (!m_running || cleanedUp) {
+    return;
+} 
   Task task = popNextTask();
   if (task) {
     try {
@@ -100,8 +105,12 @@ void EventLoopTaskRunner::executeTask() {
       m_exceptionHandler(std::current_exception());
     }
   }
+  else if(!task){
+  return;
+  }
   std::lock_guard<std::mutex> lock(m_mutex);
-  if (!m_syncTaskQueue.empty() || !m_asyncTaskQueue.empty()) {
+   if (m_asyncHandle && m_running && !cleanedUp && 
+      (!m_syncTaskQueue.empty() || !m_asyncTaskQueue.empty())) {
     m_asyncHandle->send();
   }
 }
@@ -144,7 +153,9 @@ void EventLoopTaskRunner::waitForSyncTask(Task&& task) {
   {
     std::unique_lock<std::mutex> queueLock(m_mutex);
     m_syncTaskQueue.push(std::move(wrappedTask));
-    m_asyncHandle->send();
+    if (m_asyncHandle) {
+        m_asyncHandle->send();
+    }
   }
   auto doneLock = std::unique_lock(mtx);
   cv.wait(doneLock, [this, &done] { return done.load(); });
