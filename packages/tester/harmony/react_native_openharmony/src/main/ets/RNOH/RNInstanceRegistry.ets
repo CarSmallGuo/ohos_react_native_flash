@@ -48,6 +48,7 @@ export class RNInstanceRegistry {
   private resourceManager: resourceManager.ResourceManager
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
+  private launchUri?: string;
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -75,6 +76,7 @@ export class RNInstanceRegistry {
     this.defaultHttpClient = defaultHttpClient
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
+    this.launchUri = launchUri
   }
 
   private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
