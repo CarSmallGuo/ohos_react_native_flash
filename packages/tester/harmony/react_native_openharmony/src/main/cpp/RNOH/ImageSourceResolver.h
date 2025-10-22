@@ -44,10 +44,9 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     std::transform(suffix.begin(), suffix.end(), suffix.begin(), ::tolower);
 
     static const std::vector<std::string> VIDEO_FORMATS = {
-      ".mp4", ".mov", ".avi", ".mpeg", ".mpg", ".mkv", ".flv", ".wmv",
-      ".m2ts", ".vob", ".ts", ".webm", ".m3u8", ".mpd", ".3gp", ".3g2",
-      ".rm", ".rmvb", ".f4v", ".mxf"
-    };
+        ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
+        ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
+        ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"};
 
     for (const auto& fmt : VIDEO_FORMATS) {
       if (suffix == fmt) {
@@ -72,7 +71,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     ImageSourceUpdateListener(
         ImageSourceResolver::Shared const& imageSourceResolver)
-        : m_imageSourceResolver(imageSourceResolver){};
+        : m_imageSourceResolver(imageSourceResolver) {};
 
     ~ImageSourceUpdateListener() {
       m_imageSourceResolver->removeListener(this);
@@ -102,12 +101,12 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     // Subscribe to get information about prefetched URIs.
     if (isVideoUri(imageCandidate.uri)) {
-        addListenerForURI(imageCandidate.uri, &listener);
+      addListenerForURI(imageCandidate.uri, &listener);
     } else {
-        if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
-          removeListener(&listener);
-          addListenerForURI(imageCandidate.uri, &listener);
-        }
+      if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
+        removeListener(&listener);
+        addListenerForURI(imageCandidate.uri, &listener);
+      }
     }
 
     if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
