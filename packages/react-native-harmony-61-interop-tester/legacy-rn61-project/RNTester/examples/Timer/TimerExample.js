@@ -234,6 +234,8 @@ class TimerTester extends React.Component<TimerTesterProps> {
         Alert.alert(msg);
       } else if (Platform.OS === 'android') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
+      } else { // RNOH
+        ToastAndroid.show(msg, ToastAndroid.SHORT);
       }
       this._start = 0;
       this.forceUpdate(() => {
