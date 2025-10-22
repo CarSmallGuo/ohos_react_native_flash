@@ -3,25 +3,28 @@
 // found in the LICENSE file.
 
 import {
-  AnyThreadTurboModule,
-  AnyThreadTurboModuleContext,
+  UITurboModule,
+  UITurboModuleContext,
 } from "@rnoh/react-native-openharmony/ts";
 import notificationManager from "@ohos.notificationManager";
-import { convertNotification, getNotificationItems } from "./NotificationUtils";
+import {
+  getNotificationRequest,
+  getNotificationItems,
+} from "./NotificationUtils";
 import { RNPushNotificationIOS as GENERATED } from "../../generated/turboModules/RNPushNotificationIOS";
 
 export class RNPushNotificationIOS
-  extends AnyThreadTurboModule
+  extends UITurboModule
   implements GENERATED.Spec
 {
   static NAME = GENERATED.NAME;
 
-  constructor(protected ctx: AnyThreadTurboModuleContext) {
+  constructor(ctx: UITurboModuleContext) {
     super(ctx);
   }
 
   addNotificationRequest(request: GENERATED.NotificationRequest) {
-    convertNotification(request).then((data) => {
+    getNotificationRequest(request).then((data) => {
       if (data) {
         notificationManager.publish(data, (err) => {
           if (err) {

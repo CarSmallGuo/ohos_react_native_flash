@@ -25,20 +25,7 @@ type NotificationItem = {
   userInfo?: any;
 };
 
-type ParsedRequest = {
-  id?: number;
-  title?: string;
-  subtitle?: string;
-  body?: string;
-  deliverTime?: number;
-  badge?: number;
-  localContent?: notificationManager.NotificationContent;
-  slotType?: notificationManager.SlotType;
-  notificationRequest?: notificationManager.NotificationRequest;
-  extraInfo: { [key: string]: any };
-};
-
-export function convertNotification(
+export function getNotificationRequest(
   request: GENERATED.NotificationRequest
 ): Promise<notificationManager.NotificationRequest> {
   return new Promise((resolve, reject) => {
@@ -66,7 +53,22 @@ export function getNotificationItems(
   }, [] as NotificationItem[]);
 }
 
-function parseRequest(request: GENERATED.NotificationRequest) {
+type ParsedRequest = {
+  id?: number;
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  deliverTime?: number;
+  badge?: number;
+  localContent?: notificationManager.NotificationContent;
+  slotType?: notificationManager.SlotType;
+  notificationRequest?: notificationManager.NotificationRequest;
+  extraInfo: { [key: string]: any };
+};
+
+function parseRequest(
+  request: GENERATED.NotificationRequest
+): notificationManager.NotificationRequest {
   const parsedRequest: ParsedRequest = {
     extraInfo: {},
   };
@@ -146,6 +148,8 @@ function parseRequest(request: GENERATED.NotificationRequest) {
       isAlertOnce: !request.repeats,
     };
   }
+
+  return parsedRequest.notificationRequest;
 }
 
 function isNullOrUndefined(value: any): boolean {
