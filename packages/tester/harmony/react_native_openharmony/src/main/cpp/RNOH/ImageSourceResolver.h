@@ -101,9 +101,9 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     }
 
     // Subscribe to get information about prefetched URIs.
-    if(isVideoUri(imageCandidate.uri)){
+    if (isVideoUri(imageCandidate.uri)) {
         addListenerForURI(imageCandidate.uri, &listener); 
-    }else {
+    } else {
         if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
           removeListener(&listener);
           addListenerForURI(imageCandidate.uri, &listener);
