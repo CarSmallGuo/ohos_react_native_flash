@@ -9,6 +9,7 @@
 
 #include <folly/dynamic.h>
 
+#include "RNOHCorePackage/TurboModules/Animated/AnimatedErrors.h"
 #include "RNOHCorePackage/TurboModules/Animated/Nodes/ValueAnimatedNode.h"
 
 namespace rnoh {
@@ -29,7 +30,7 @@ class AnimationDriver {
       std::optional<double> value = std::nullopt;
       try {
         value = getAnimatedValue().getValueAsDouble();
-      } catch (std::out_of_range& _e) {
+      } catch (const AnimatedNodeNotFoundError& _e) {
         // If the node does not exist, the value is not returned.
       }
       endCallback_(false, value);

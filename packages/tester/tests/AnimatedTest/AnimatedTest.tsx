@@ -132,7 +132,7 @@ export function AnimatedTest() {
           <AnimatedAttachNativeEventTest />
         </TestCase.Example>
       </TestSuite>
-      <TestCase.Example itShould="after the loading animation ends, move square immediately when pressing button">
+      <TestCase.Example itShould="move square immediately when pressing button, after the loading animation ends">
         <RemoveNodeAndStartNewAnimatedExample />
       </TestCase.Example>
     </TestSuite>
