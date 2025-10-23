@@ -196,6 +196,12 @@ importers:
       '@react-native-oh/react-native-harmony-cli':
         specifier: workspace:*
         version: link:../../react-native-harmony-cli
+      '@rnoh/react-native-harmony-test-kit':
+        specifier: workspace:*
+        version: link:../../react-native-harmony-test-kit
+      '@rnoh/testerino':
+        specifier: workspace:*
+        version: link:../../testerino
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -236,6 +242,9 @@ importers:
       '@react-native/typescript-config':
         specifier: 0.77.1
         version: 0.77.1
+      '@rnoh/hdc-server':
+        specifier: workspace:*
+        version: link:../../hdc-server
       metro-react-native-babel-preset:
         specifier: ^0.77.0
         version: 0.77.0(@babel/core@7.26.7)

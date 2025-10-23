@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "postinstall": "node ./scripts/create-build-profile",
-    "dev": "react-native start --port 8085 --client-logs",
+    "dev": "concurrently -n 'metro,hdc-server' -c 'yellow,cyan,green' \"pnpm metro\" \"pnpm hdc-server\"",
+    "metro": "react-native start --port 8085 --client-logs",
+    "hdc-server": "hdc rport tcp:8088 tcp:8088 && npx hdc-server --port 8088",
     "bundle:hermes": "react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../../node_modules/react-native/sdks/hermesc",
     "harmony": "react-native run-harmony --port 8085"
   },
@@ -13,9 +15,12 @@
     "@react-native-oh/react-native-harmony-61-interop": "workspace:*",
     "@react-native-oh/react-native-harmony-cli": "workspace:*",
     "react": "18.3.1",
-    "react-native": "0.77.1"
+    "react-native": "0.77.1",
+    "@rnoh/testerino": "workspace:*",
+    "@rnoh/react-native-harmony-test-kit": "workspace:*"
   },
   "devDependencies": {
+    "@rnoh/hdc-server": "workspace:*",
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
