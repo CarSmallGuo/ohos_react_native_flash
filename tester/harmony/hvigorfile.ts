@@ -1,4 +1,4 @@
-import { appTasks } from '@ohos/cangjie-build-support';
+import { appTasks } from '@ohos/hvigor-ohos-plugin';
 /**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *

@@ -103,6 +103,22 @@ struct JsiValue* jsiValue_createObject(struct JsiRuntime* runtime) {
     }
 }
 
+// 创建一个数组值
+struct JsiValue* jsiValue_createArray(struct JsiRuntime* runtime, size_t length) {
+    if (!runtime) return nullptr;
+    
+    jsi::Runtime* internalRuntime = getInternalRuntime(runtime);
+    if (!internalRuntime) return nullptr;
+    
+    try {
+        // 使用JSI运行时创建数组值
+        jsi::Value* internalValue = new jsi::Value(jsi::Array(*internalRuntime, length));
+        return createJsiValueWrapper(internalValue, runtime);
+    } catch (...) {
+        return nullptr;
+    }
+}
+
 // 销毁JsiValue对象
 void jsiValue_destroy(struct JsiValue* value) {
     if (!value) return;
@@ -222,6 +238,36 @@ char* jsiValue_getString(struct JsiValue* value) {
     }
 }
 
+// 设置对象的属性
+void jsiValue_setProperty(struct JsiValue* object, const char* name, struct JsiValue* value) {
+    if (!object || !name || !value || !object->runtime) {
+        return;
+    }
+    
+    // 检查object是否为对象类型
+    if (!jsiValue_isObject(object)) {
+        return;
+    }
+    
+    jsi::Value* internalObject = getInternalValue(object);
+    jsi::Value* internalValue = getInternalValue(value);
+    jsi::Runtime* internalRuntime = getInternalRuntime(object->runtime);
+    
+    if (!internalObject || !internalValue || !internalRuntime) {
+        return;
+    }
+    
+    try {
+        // 获取jsi::Object
+        jsi::Object jsObject = internalObject->asObject(*internalRuntime);
+        // 设置属性
+        jsObject.setProperty(*internalRuntime, jsi::String::createFromUtf8(*internalRuntime, name), *internalValue);
+    } catch (...) {
+        // 发生异常时静默返回
+        return;
+    }
+}
+
 // 从JSON字符串创建JsiValue
 //struct JsiValue* jsiValue_createFromJsonUtf8(struct JsiRuntime* runtime, const unsigned char * json, size_t length) {
 //    if (!runtime || !json) return nullptr;
@@ -239,4 +285,45 @@ char* jsiValue_getString(struct JsiValue* value) {
 //        return nullptr;
 //    }
 //}
+
+// 设置数组元素
+void jsiValue_setArrayElement(struct JsiValue* array, size_t index, struct JsiValue* value) {
+    if (!array || !value || !array->runtime) {
+        return;
+    }
+    
+    // 检查array是否为对象类型
+    if (!jsiValue_isObject(array)) {
+        return;
+    }
+    
+    jsi::Value* internalArray = getInternalValue(array);
+    jsi::Value* internalValue = getInternalValue(value);
+    jsi::Runtime* internalRuntime = getInternalRuntime(array->runtime);
+    
+    if (!internalArray || !internalValue || !internalRuntime) {
+        return;
+    }
+    
+    // 确保传入的是数组类型
+    try {
+        jsi::Object jsObj = internalArray->asObject(*internalRuntime);
+        if (!jsObj.isArray(*internalRuntime)) {
+            return;
+        }
+    } catch (...) {
+        return;
+    }
+    
+    try {
+        // 获取jsi::Object（用于设置数组元素）
+        jsi::Array jsArrayObj = internalArray->asObject(*internalRuntime).asArray(*internalRuntime);
+        // 设置数组元素
+        jsArrayObj.setValueAtIndex(*internalRuntime, index, *internalValue);
+    } catch (...) {
+        // 发生异常时静默返回
+        return;
+    }
+}
+
 

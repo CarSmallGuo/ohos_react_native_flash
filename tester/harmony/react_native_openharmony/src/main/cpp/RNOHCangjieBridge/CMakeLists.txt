@@ -13,9 +13,7 @@ set(CANGJIE_BRIDGE_SOURCE
     "${CMAKE_CURRENT_SOURCE_DIR}/JsiValue4cj.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/JsiObject4cj.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReader/FileReaderBridge.cpp"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/NetworkingTurboModuleBridge.cpp"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReaderTurboModuleBridge.cpp"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReaderTurboModule.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/ImageLoaderBridge.cpp"
 )
 
 # 设置头文件
@@ -23,11 +21,8 @@ set(CANGJIE_BRIDGE_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/Promise4cj.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/JsiValue4cj.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReader/FileReaderBridge.h"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/JsiObject4cj.h"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/NetworkingTurboModuleBridge.h"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReaderTurboModuleBridge.h"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReaderTurboModule.h"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReaderTurboModuleCppFactory.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/JsiObject4cj.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/ImageLoaderBridge.h"
 )
 
 # 创建动态库

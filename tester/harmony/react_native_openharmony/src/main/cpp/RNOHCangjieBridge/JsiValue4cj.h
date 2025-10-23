@@ -50,6 +50,9 @@ struct JsiValue* jsiValue_createString(struct JsiRuntime* runtime, const char* s
 // 创建一个对象值
 struct JsiValue* jsiValue_createObject(struct JsiRuntime* runtime);
 
+// 创建一个数组值
+struct JsiValue* jsiValue_createArray(struct JsiRuntime* runtime, size_t length);
+
 // 销毁JsiValue对象
 void jsiValue_destroy(struct JsiValue* value);
 
@@ -95,6 +98,9 @@ bool jsiValue_hasProperty(struct JsiValue* object, const char* name);
 
 // 删除对象的属性
 bool jsiValue_deleteProperty(struct JsiValue* object, const char* name);
+
+// 设置数组元素
+void jsiValue_setArrayElement(struct JsiValue* array, size_t index, struct JsiValue* value);
 
 // 从JSON字符串创建JsiValue
 //struct JsiValue* jsiValue_createFromJsonUtf8(struct JsiRuntime* runtime, const unsigned char* json, size_t length);

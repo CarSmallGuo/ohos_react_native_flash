@@ -15,9 +15,10 @@ public struct JsiPromise{
         this._reject = reject
     }
 
-    public func resolve(value: CPointer<Unit>, valueKind: Int64) {
+    // 新增：使用JsiValue解析resolvePromise
+    public func resolve(value: JsiValue) {
         unsafe {
-            jsi_promise_resolve(this, value, valueKind)
+            jsi_promise_resolve_with_jsi_value(this, value)
         }
     }
 
@@ -26,11 +27,22 @@ public struct JsiPromise{
             jsi_promise_reject(this, error)
         }
     }
+
+    public func reject(error: String) {
+        unsafe {
+            let info = LibC.mallocCString(error)
+            jsi_promise_reject(this, info)
+            LibC.free(info)
+        }
+    }
 }
 
 foreign {
     // 解析Promise
     func jsi_promise_resolve(promise: JsiPromise, value: CPointer<Unit>, valueKind: Int64): Unit
+    
+    // 新增：使用JsiValue解析Promise
+    func jsi_promise_resolve_with_jsi_value(promise: JsiPromise, value: JsiValue): Unit
     
     // 拒绝Promise
     func jsi_promise_reject(promise: JsiPromise, error: CString): Unit

@@ -16,6 +16,16 @@ class JSI_EXPORT ImageLoaderTurboModule : public ArkTSTurboModule {
   ImageLoaderTurboModule(
       const ArkTSTurboModule::Context ctx,
       const std::string name);
+      
+  // 函数声明
+  static facebook::jsi::Value getConstants(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value getCacheFilePath(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value getSize(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value getSizeWithHeaders(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value prefetchImage(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value abortPrefetch(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value prefetchImageWithMetadata(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
+  static facebook::jsi::Value queryCache(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count);
 };
 
 } // namespace rnoh

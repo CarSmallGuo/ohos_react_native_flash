@@ -24,6 +24,8 @@
   [dependencies.cj_res_react_cangjie_tm]
     path = "./cj_res"
     version = "1.0.0"
+  [dependencies.reactnative_ohcj]
+    path = "../../../../react_native_openharmony/src/main/cangjie"
 
 [package]
   cjc-version = "0.48.2"

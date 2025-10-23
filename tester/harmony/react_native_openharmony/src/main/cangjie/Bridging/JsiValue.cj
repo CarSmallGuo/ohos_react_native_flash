@@ -3,8 +3,8 @@
  */
 package reactnative_ohcj.Bridging
 
-type JsiValue = CPointer<Unit>
-type JsiRuntime = CPointer<Unit>
+public type JsiValue = CPointer<Unit>
+public type JsiRuntime = CPointer<Unit>
 
 // JSI值类型常量
 public class JsiValueKind {
@@ -28,7 +28,7 @@ foreign {
     func jsiValue_createNumber(rt: JsiRuntime, value: Float64): JsiValue
     func jsiValue_createString(rt: JsiRuntime, str: CString): JsiValue
     func jsiValue_createObject(rt: JsiRuntime): JsiValue
-    func jsiValue_createArray(rt: JsiRuntime, length: Int64): JsiValue
+    func jsiValue_createArray(rt: JsiRuntime, length: UInt64): JsiValue
     
     // 类型检查函数
     func jsiValue_getType(value: JsiValue): Int32
@@ -63,3 +63,39 @@ foreign {
     // 值释放函数
     //func jsiValue_deleteValue(value: JsiValue): Unit
 }
+
+//public unsafe func createJsiValue(runtime: JsiRuntime, number: Int64): JsiValue {
+    //return jsiValue_createNumber(runtime, number)
+//}
+
+public unsafe func createJsiValue(runtime: JsiRuntime, boolean: Bool): JsiValue {
+    return jsiValue_createBoolean(runtime, boolean)
+}
+
+public unsafe func createJsiValue(runtime: JsiRuntime, number: Float64): JsiValue {
+    return jsiValue_createNumber(runtime, number)
+}
+
+public unsafe func createJsiObject(runtime: JsiRuntime): JsiValue {
+    return jsiValue_createObject(runtime)
+}
+
+public unsafe func createJsiArray(runtime: JsiRuntime, length: UInt64): JsiValue {
+    return jsiValue_createArray(runtime, length)
+}
+
+public unsafe func setJsiObjectProperty(runtime: JsiRuntime, object: JsiValue, key: String, value: JsiValue) {
+    let ckey = LibC.mallocCString(key)
+    jsiValue_setProperty(object, ckey, value)
+}
+
+public unsafe func setJsiArrayElement(runtime: JsiRuntime, array: JsiValue, index: Int64, value: JsiValue) {
+    jsiValue_setArrayElement(array, index, value)
+}
+
+public unsafe func createJsiValue(runtime: JsiRuntime, string: String): JsiValue {
+    let value = LibC.mallocCString(string)
+    return jsiValue_createString(runtime, value)
+}
+
+

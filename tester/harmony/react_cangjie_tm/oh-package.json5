@@ -8,6 +8,7 @@
   "dependencies": {
     "libark_interop_loader.so": "file:./src/main/cangjie/loader",
     "cjhyapiregister": "file:./har/CJHyAPIRegister-v1.0.1.har",
-    //"@react-native-oh/react-native-openharmony": "file:./har/react-native-openharmony-0.72.32.har"
+    "@rnoh/react-native-openharmony": "0.72.70",
+    //"@rnoh/react-native-openharmony": "file:../react_native_openharmony"
   }
 }
