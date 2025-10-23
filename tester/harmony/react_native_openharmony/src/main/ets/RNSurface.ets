@@ -294,6 +294,9 @@ struct ContentAdaptiveSurface {
     .width(this.rootComponentSize?.width)
     .height(this.rootComponentSize?.height)
     .onAreaChange((oldArea, newArea) => {
+      if(this.surfaceHandle.isDestroyed()){
+        return;
+      }
       this.surfaceOffsetX = newArea.globalPosition.x as number
       this.surfaceOffsetY = newArea.globalPosition.y as number
       this.surfaceContext!.surfaceOffsetX = this.surfaceOffsetX
