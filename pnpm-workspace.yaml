@@ -14,3 +14,5 @@ packages:
   # it seems hvigor in tester or tester-ecosystem tries to use those packages when building a project,
   # but that build fails with some internal errors.
   # - "packages/react-native-harmony-hvigor-plugin"
+
+minimumReleaseAge: 4320 # Install packages 3 days after release
