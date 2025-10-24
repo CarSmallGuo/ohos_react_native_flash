@@ -6,7 +6,7 @@
  */
 'use strict';
 
-// Opt-in polyfill for parsing 'YYYY/MM/DD' as local time (matching legacy JSC).
+// Polyfill for parsing 'YYYY/MM/DD' as local time (matching legacy JSC).
 // Enabled by importing this module.
 
 (function () {

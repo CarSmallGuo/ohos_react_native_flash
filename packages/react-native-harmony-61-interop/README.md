@@ -5,28 +5,6 @@ This package is in progress. The goal of this package is providing compatibility
 ## Guides
 
 
-### Optional polyfill: Date slash parsing (YYYY/MM/DD)
-- Default: disabled. Opt-in to parse `YYYY/MM/DD` as local time (matching legacy JSC) on engines that don't support it.
-- Enable (explicit import):
-  - Import once, as early as possible in your app entry (or via Metro prelude):
-    ```js
-    import '@react-native-oh/react-native-harmony-61-interop/polyfills/dateSlash';
-    ```
-  - To guarantee earliest load, you can also reference it from Metro:
-    ```js
-    // metro.config.js
-    const path = require('path');
-    module.exports = {
-      serializer: {
-        getModulesRunBeforeMainModule() {
-          return [require.resolve('@react-native-oh/react-native-harmony-61-interop/polyfills/dateSlash')];
-        },
-      },
-    };
-    ```
-- Scope: only exact `YYYY/MM/DD`. ISO formats (e.g. `YYYY-MM-DD`, `...T...Z`) are left to the engine.
-- DST note: local midnight is used for `YYYY/MM/DD`.
-
 ### Create a component wrapper
 1) Mirror the path of the target component from `react-native-harmony`:
 ```

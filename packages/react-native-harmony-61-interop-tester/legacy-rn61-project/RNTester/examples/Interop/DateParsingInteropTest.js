@@ -9,9 +9,6 @@
 const React = require('react');
 const {Text, View} = require('react-native');
 
-const engine = global.HermesInternal ? 'Hermes' : 'JSVM';
-console.log('RNOH JS engine =', engine);
-
 function evaluateParsing(label, input) {
   const rows = [];
 

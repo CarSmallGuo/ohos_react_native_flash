@@ -6,5 +6,4 @@
  */
 
 //@ts-check
-import '@react-native-oh/react-native-harmony-61-interop/polyfills/dateSlash';
 import "../legacy-rn61-project/index"
