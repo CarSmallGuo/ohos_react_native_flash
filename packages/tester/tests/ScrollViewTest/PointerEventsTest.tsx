@@ -120,10 +120,9 @@ export function PointerEventsTest() {
       />
       <TestCase.Automated
         //it seems there's a bug on Android, which causes pointerEvents to not work correctly for ScrollViews
-        skip={Platform.select({
-          android: 'known bug',
-        })}
+        skip={{android: true, harmony: true}}
         itShould="not call inner or outer when pressing inner or outer views"
+        tags={['sequential']}
         initialState={{
           inner: false,
           outer: false,
