@@ -18,9 +18,9 @@ import RNTesterApp from '../legacy-rn61-project/RNTester/RNTesterApp.harmony';
 import RNOHTesterApp from '../rnoh-entry/src/App';
 import {useState} from 'react';
 
-AppRegistry.registerComponent(appName, () => OfficialAndCustomTesterWrapper);
+AppRegistry.registerComponent(appName, () => RNTesterAndRNOHTesterWrapper);
 
-function OfficialAndCustomTesterWrapper() {
+const RNTesterAndRNOHTesterWrapper = () => {
   const [activeTesterName, setActiveTesterName] = useState('RNTester');
 
   return (
@@ -51,4 +51,4 @@ function OfficialAndCustomTesterWrapper() {
       {activeTesterName === 'RNTester' ? <RNTesterApp /> : <RNOHTesterApp />}
     </View>
   );
-}
+};
