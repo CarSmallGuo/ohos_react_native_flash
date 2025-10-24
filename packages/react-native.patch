@@ -4470,14 +4470,12 @@ index 527985d299021410d3de5f69c56606cc1b09f149..b7d40e2f37b344cdd93d0f2ad3e2b583
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.h
 @@ -8,7 +8,24 @@
  #pragma once
-
  #include <react/renderer/components/view/BaseViewProps.h>
 +#include <react/renderer/components/view/primitives.h>
 +#include <react/renderer/core/LayoutMetrics.h>
 +#include <react/renderer/core/Props.h>
 +#include <react/renderer/core/PropsParserContext.h>
 +#include <react/renderer/graphics/Transform.h>
-
  namespace facebook::react {
 -using HostPlatformViewProps = BaseViewProps;
 +
