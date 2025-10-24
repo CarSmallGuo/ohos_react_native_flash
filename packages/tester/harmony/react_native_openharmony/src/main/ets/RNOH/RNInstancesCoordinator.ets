@@ -104,8 +104,10 @@ export class RNInstancesCoordinator {
   static create(dependencies: RNInstancesCoordinatorDependencies,
     options?: RNInstancesCoordinatorOptions): RNInstancesCoordinator {
     const abilityName = dependencies.uiAbilityContext.abilityInfo.name;
-    if (RNInstancesCoordinator.coordinatorForAbility.has(abilityName)) {
-      throw new Error("Multiple RNInstancesCoordinator instances cannot be created in a single ability.");
+    const cachedCoordinator = RNInstancesCoordinator.coordinatorForAbility.get(abilityName);
+    if (cachedCoordinator) {
+        console.error("Multiple RNInstancesCoordinator instances cannot be created in a single ability.");
+        return cachedCoordinator;
     }
 
     dependencies.logger.info(RNOH_BANNER)
