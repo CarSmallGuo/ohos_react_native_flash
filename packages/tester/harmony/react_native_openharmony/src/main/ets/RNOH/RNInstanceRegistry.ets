@@ -63,6 +63,7 @@ export class RNInstanceRegistry {
     defaultHttpClient: HttpClient,
     resourceManager: resourceManager.ResourceManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
+    launchUri?: string,
   ) {
     this.uiAbilityContext = uiAbilityContext
     this.envId = envId
