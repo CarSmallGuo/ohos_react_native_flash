@@ -8,7 +8,10 @@
     "metro": "react-native start --port 8085 --client-logs",
     "hdc-server": "hdc rport tcp:8088 tcp:8088 && npx hdc-server --port 8088",
     "bundle:hermes": "react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../../node_modules/react-native/sdks/hermesc",
-    "harmony": "react-native run-harmony --port 8085"
+    "harmony": "react-native run-harmony --port 8085",
+    "verify": "pnpm run typecheck && pnpm run lint:js",
+    "typecheck": "tsc --noEmit",
+    "lint:js": "eslint index.js ./src --max-warnings 0"
   },
   "dependencies": {
     "@react-native-oh/react-native-harmony": "workspace:*",

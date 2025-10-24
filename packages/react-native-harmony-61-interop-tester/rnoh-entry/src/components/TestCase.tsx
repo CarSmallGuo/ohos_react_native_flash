@@ -4,9 +4,9 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { LogicalTestCase, TestCase as _TestCase } from '@rnoh/testerino';
-import { SmartManualTestCaseProps } from '@rnoh/testerino/src/react-native/ManualTestCase';
-import { SmartAutomatedTestCaseProps } from '@rnoh/testerino/src/react-native/AutomatedTestCase';
+import {LogicalTestCase, TestCase as _TestCase} from '@rnoh/testerino';
+import {SmartManualTestCaseProps} from '@rnoh/testerino/src/react-native/ManualTestCase';
+import {SmartAutomatedTestCaseProps} from '@rnoh/testerino/src/react-native/AutomatedTestCase';
 import React from 'react';
 
 export const TestCase = {
