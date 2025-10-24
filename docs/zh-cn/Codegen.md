@@ -51,7 +51,7 @@
     {
       "version": 1,
       "specPaths": [
-        // 如果你只需要为 Turbo 原生模块生成代码，请使用此值。
+        // 若仅需为 Turbo 原模块生成代码，请使用此值。
 +       "type": "modules",
         "./src/specs/v1"
       ]
@@ -59,7 +59,7 @@
     {
       "version": 2,
       "specPaths": [
-        // 如果你只需要为 Turbo 原生模块生成代码，请使用此值。
+        // 若仅需为 Turbo 原模块生成代码，请使用此值。
 +       "type": "modules",
         "./src/specs/v2"
       ]
