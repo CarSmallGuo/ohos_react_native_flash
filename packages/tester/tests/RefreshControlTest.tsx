@@ -28,7 +28,7 @@ export const RefreshControlTest = () => {
 
   return (
     <TestSuite name="RefreshControl">
-      <TestCase.Example itShould="display refresh control every second">
+      <TestCase.Example modal itShould="display refresh control every second">
         <ScrollView
           style={{height: 128, backgroundColor: 'white'}}
           refreshControl={
@@ -40,6 +40,7 @@ export const RefreshControlTest = () => {
         />
       </TestCase.Example>
       <TestCase.Example
+        modal
         itShould="display refresh control with tintColor"
         skip={{
           harmony: false,
@@ -144,7 +145,9 @@ export const RefreshControlTest = () => {
         modal>
         <RefreshControlInsideFlatListWithStylesExample />
       </TestCase.Example>
-      <TestCase.Example itShould="display background color for refresh control indicator">
+      <TestCase.Example
+        modal
+        itShould="display background color for refresh control indicator">
         <ScrollView
           style={{height: 128, backgroundColor: 'white'}}
           refreshControl={
@@ -157,6 +160,7 @@ export const RefreshControlTest = () => {
         />
       </TestCase.Example>
       <TestCase.Example
+        modal
         itShould="display pink 'I am refreshing!' text below refresh control indicator"
         skip={{
           harmony: false,
@@ -179,7 +183,9 @@ export const RefreshControlTest = () => {
         itShould="disable/enable pull to refresh on click">
         <PullToRefreshEnabledExample />
       </TestCase.Example>
-      <TestCase.Example itShould="display a large refresh control indicator">
+      <TestCase.Example
+        modal
+        itShould="display a large refresh control indicator">
         <ScrollView
           style={{height: 128, backgroundColor: 'white'}}
           refreshControl={
