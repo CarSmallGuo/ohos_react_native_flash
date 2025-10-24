@@ -4,8 +4,8 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import React, { useEffect, useState } from 'react';
-import { Driver } from '@rnoh/react-native-harmony-test-kit';
+import React, {useEffect, useState} from 'react';
+import {Driver} from '@rnoh/react-native-harmony-test-kit';
 
 export const AppParamsContext = React.createContext(undefined);
 
@@ -15,7 +15,7 @@ export type EnvCtxType = {
 
 const EnvCtx = React.createContext<EnvCtxType>({});
 
-export const Environment = ({ children }: { children: any }) => {
+export const Environment = ({children}: {children: any}) => {
   const [driver, setDriver] = useState<Driver>();
 
   useEffect(() => {
@@ -29,13 +29,12 @@ export const Environment = ({ children }: { children: any }) => {
     <EnvCtx.Provider
       value={{
         driver: driver,
-      }}
-    >
+      }}>
       {children}
     </EnvCtx.Provider>
   );
 };
 
 export function useEnvironment() {
-  return { env: React.useContext(EnvCtx)! };
+  return {env: React.useContext(EnvCtx)!};
 }

@@ -1,9 +1,9 @@
 /**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
 //@ts-check
 
 /**
@@ -11,12 +11,12 @@
  */
 // import "../legacy-rn61-project/index"
 
-import { AppRegistry, TouchableOpacity, View, Text } from 'react-native';
-import { name as appName } from '../legacy-rn61-project/app.json';
+import {AppRegistry, TouchableOpacity, View, Text} from 'react-native';
+import {name as appName} from '../legacy-rn61-project/app.json';
 //@ts-ignore
 import RNTesterApp from '../legacy-rn61-project/RNTester/RNTesterApp.harmony';
 import RNOHTesterApp from '../rnoh-entry/src/App';
-import { useState } from 'react';
+import {useState} from 'react';
 
 AppRegistry.registerComponent(appName, () => OfficialAndCustomTesterWrapper);
 
@@ -24,11 +24,11 @@ function OfficialAndCustomTesterWrapper() {
   const [activeTesterName, setActiveTesterName] = useState('RNTester');
 
   return (
-    <View style={{ flex: 1, position: 'relative' }}>
+    <View style={{flex: 1, position: 'relative'}}>
       <TouchableOpacity
         onPress={() => {
-          setActiveTesterName((current) =>
-            current === 'RNTester' ? 'RNOHTester' : 'RNTester'
+          setActiveTesterName(current =>
+            current === 'RNTester' ? 'RNOHTester' : 'RNTester',
           );
         }}
         style={{
@@ -43,9 +43,8 @@ function OfficialAndCustomTesterWrapper() {
           zIndex: 100,
           borderTopLeftRadius: 256,
           borderBottomLeftRadius: 256,
-        }}
-      >
-        <Text style={{ fontSize: 8, color: "white" }}>
+        }}>
+        <Text style={{fontSize: 8, color: 'white'}}>
           Go to {activeTesterName === 'RNTester' ? 'RNOHTester' : 'RNTester'}
         </Text>
       </TouchableOpacity>
