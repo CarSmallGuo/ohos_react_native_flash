@@ -77,9 +77,9 @@ void RNOHMarker::notifyListeners(
     const char* tag,
     double timestamp) {
   // 增加时间型日志输出
-  LOG(INFO)<<"PrefMnoitor:  markerid:"<<harmonyMarkerIdToString(markerId).c_str()
-            <<",rnInstanceId:"<<rnInstanceId<<",tag:"(tag ? tag : "")
-            <<",timestamp:"<<std::fixed<<std::setprecision(2)<<timestamp<<"ms";
+  LOG(INFO) << "PrefMnoitor:  markerid:" << harmonyMarkerIdToString(markerId).c_str()
+            << ",rnInstanceId:" << rnInstanceId << ",tag:" << (tag ? tag : "")
+            << ",timestamp:" << std::fixed << std::setprecision(2) << timestamp << "ms";
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, timestamp, 0);
@@ -92,9 +92,9 @@ void RNOHMarker::notifyListeners(
     const char* tag,
     uint64_t value) {
     // 增加数值型日志输出
-    LOG(INFO)<<"PrefMnoitor:  markerid:"<<harmonyMarkerIdToString(markerId).c_str()
-            <<",rnInstanceId:"<<rnInstanceId<<",tag:"(tag ? tag : "")
-            <<",value:"<<value;
+    LOG(INFO) << "PrefMnoitor:  markerid:" << harmonyMarkerIdToString(markerId).c_str()
+              << ",rnInstanceId:" << rnInstanceId << ",tag:" << (tag ? tag : "")
+              << ",value:" << value;
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, 0, value);

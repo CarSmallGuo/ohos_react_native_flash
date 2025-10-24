@@ -169,7 +169,6 @@ void HiTraceRNOHMarkerListener::onMarkerReceived(
     case RNOHMarkerId::INIT_REACT_RUNTIME_STOP:
       logMarkerFinish("INIT_REACT_RUNTIME", "");
       break;
-    //增加这两个指标的trace
     case RNOHMarkerId::INIT_JS_RUNTIME_START:
       logMarkerStart("INIT_JS_RUNTIME", "");
       break;
