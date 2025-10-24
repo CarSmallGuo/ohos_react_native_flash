@@ -335,6 +335,7 @@ export interface AnyThreadTurboModuleContext {
   caPathProvider: CAPathProvider;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
+  isDebugModeEnabled?: boolean;
 }
 
 /**
@@ -371,6 +372,7 @@ export type WorkerTurboModuleContextDependencies = {
   caPathProvider: CAPathProvider;
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
+  isDebugModeEnabled?: boolean;
 };
 
 /**

@@ -76,7 +76,6 @@ export class RNInstanceRegistry {
     this.defaultHttpClient = defaultHttpClient
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
-    this.launchUri = launchUri
   }
 
   private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
