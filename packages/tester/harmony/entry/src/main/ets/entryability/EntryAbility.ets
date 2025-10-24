@@ -8,4 +8,8 @@ export default class EntryAbility extends RNAbility {
   override getRNOHWorkerScriptUrl() {
     return "entry/ets/workers/RNOHWorker.ets"
   }
+
+  override onShouldDisableCleaningRNInstances(): boolean {
+    return true;
+  }
 }
