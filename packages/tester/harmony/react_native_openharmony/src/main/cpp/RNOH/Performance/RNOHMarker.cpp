@@ -8,6 +8,7 @@
 #include "RNOHMarker.h"
 #include <glog/logging.h>
 #include "RNOH/Assert.h"
+#include <iomanip>
 
 namespace rnoh {
 
@@ -75,6 +76,10 @@ void RNOHMarker::notifyListeners(
     size_t rnInstanceId,
     const char* tag,
     double timestamp) {
+  // 增加时间型日志输出
+  LOG(INFO)<<"PrefMnoitor:  markerid:"<<harmonyMarkerIdToString(markerId).c_str()
+            <<",rnInstanceId:"<<rnInstanceId<<",tag:"(tag ? tag : "")
+            <<",timestamp:"<<std::fixed<<std::setprecision(2)<<timestamp<<"ms";
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, timestamp, 0);
@@ -86,6 +91,10 @@ void RNOHMarker::notifyListeners(
     size_t rnInstanceId,
     const char* tag,
     uint64_t value) {
+    // 增加数值型日志输出
+    LOG(INFO)<<"PrefMnoitor:  markerid:"<<harmonyMarkerIdToString(markerId).c_str()
+            <<",rnInstanceId:"<<rnInstanceId<<",tag:"(tag ? tag : "")
+            <<",value:"<<value;
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, 0, value);
@@ -258,6 +267,14 @@ std::string RNOHMarker::harmonyMarkerIdToString(const RNOHMarkerId markerId) {
       return "FABRIC_UPDATE_UI_MAIN_THREAD_START";
     case RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_END:
       return "FABRIC_UPDATE_UI_MAIN_THREAD_END";
+    case RNOHMarkerId::TURBO_MODULE_SETUP_START:
+      return "TURBO_MODULE_SETUP_START";
+    case RNOHMarkerId::TURBO_MODULE_SETUP_STOP:
+      return "TURBO_MODULE_SETUP_STOP";
+    case RNOHMarkerId::INIT_JS_RUNTIME_START:
+      return "INIT_JS_RUNTIME_START";
+    case RNOHMarkerId::INIT_JS_RUNTIME_STOP:
+      return "INIT_JS_RUNTIME_STOP";
     default:
       DLOG(WARNING) << "Unknown RNOHMarkerId " << static_cast<int>(markerId);
       return "UNKNOWN";

@@ -707,6 +707,9 @@ int64_t RNInstanceInternal::getHeapUsageFromJSRuntime(jsi::Runtime& rt) const {
   try {
     auto heapInfo = rt.instrumentation().getHeapInfo(false);
     auto it = heapInfo.find("hermes_allocatedBytes");
+    //增加Hermes引擎下的JS VM数值日志
+    int64_t val = (it != heapInfo.end()) ? it->second : 0;
+    LOG(INFO)<<"PrefMonitor:JS VM in hermes Value is:"<<val;
     return (it != heapInfo.end()) ? it->second : 0;
   } catch (...) {
     DLOG(ERROR) << "Hermes getHeapInfo failed";
@@ -719,6 +722,10 @@ int64_t RNInstanceInternal::getHeapUsageFromJSRuntime(jsi::Runtime& rt) const {
       return 0;
     }
     JSVM_HeapStatistics stats;
+    //增加该引擎下的JS VM数值日志
+    auto ok=(jsvmRuntime->getHeapStatistics(&stats) == JSVM_OK);
+    int64_t val = ok ? static_cast<int64_t>(stats.usedHeapSize) : 0;
+    LOG(INFO)<<"PrefMonitor:JS VM in Ark Value is:"<<val<<",ok value is:"<<ok;
     return (jsvmRuntime->getHeapStatistics(&stats) == JSVM_OK)
         ? static_cast<int64_t>(stats.usedHeapSize)
         : 0;

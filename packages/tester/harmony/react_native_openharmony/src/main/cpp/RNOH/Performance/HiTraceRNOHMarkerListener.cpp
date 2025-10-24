@@ -169,6 +169,19 @@ void HiTraceRNOHMarkerListener::onMarkerReceived(
     case RNOHMarkerId::INIT_REACT_RUNTIME_STOP:
       logMarkerFinish("INIT_REACT_RUNTIME", "");
       break;
+    //增加这两个指标的trace
+    case RNOHMarkerId::INIT_JS_RUNTIME_START:
+      logMarkerStart("INIT_JS_RUNTIME", "");
+      break;
+    case RNOHMarkerId::INIT_JS_RUNTIME_STOP:
+      logMarkerFinish("INIT_JS_RUNTIME", "");
+      break;
+    case RNOHMarkerId::TURBO_MODULE_SETUP_START:
+      logMarkerStart("TURBO_MODULE_SETUP_START", "");
+      break;
+    case RNOHMarkerId::TURBO_MODULE_SETUP_STOP:
+      logMarkerFinish("TURBO_MODULE_SETUP_STOP", "");
+      break;
     default:
       DLOG(WARNING) << "Unexpected marker";
   }
