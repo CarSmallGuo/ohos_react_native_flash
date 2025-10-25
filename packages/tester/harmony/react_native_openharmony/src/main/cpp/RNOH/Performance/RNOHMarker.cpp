@@ -258,6 +258,14 @@ std::string RNOHMarker::harmonyMarkerIdToString(const RNOHMarkerId markerId) {
       return "FABRIC_UPDATE_UI_MAIN_THREAD_START";
     case RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_END:
       return "FABRIC_UPDATE_UI_MAIN_THREAD_END";
+    case RNOHMarkerId::TURBO_MODULE_SETUP_START:
+      return "TURBO_MODULE_SETUP_START";
+    case RNOHMarkerId::TURBO_MODULE_SETUP_STOP:
+      return "TURBO_MODULE_SETUP_STOP";
+    case RNOHMarkerId::INIT_JS_RUNTIME_START:
+      return "INIT_JS_RUNTIME_START";
+    case RNOHMarkerId::INIT_JS_RUNTIME_STOP:
+      return "INIT_JS_RUNTIME_STOP";
     default:
       DLOG(WARNING) << "Unknown RNOHMarkerId " << static_cast<int>(markerId);
       return "UNKNOWN";
