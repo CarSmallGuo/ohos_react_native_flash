@@ -55,8 +55,9 @@ TurboModuleFactory::SharedTurboModule TurboModuleFactory::create(
       this->findArkTSTurboModuleThread(name).value_or(TaskThread::JS);
   if (arkTSTurboModuleThread == TaskThread::MAIN) {
     if (auto weakSelf = instance.lock()) {
-      //增加主线程创建的turbomoudle的日志输出 
-      LOG(INFO) << "PrefMonitor:TURBOMODULE in MAIN_THREAD,this id is:" << weakSelf->getId()
+      //增加主线程创建的turbomoudle的日志输出
+      LOG(INFO) << "PrefMonitor: TURBO_MODULE in MAIN_THREAD, id="
+                << weakSelf->getId();
                 << ",this turbomoudle name is:" << name.c_str();
       RNOHMarker::logMarker(
           RNOHMarker::RNOHMarkerId::TURBO_MODULE_MAIN_THREAD,
