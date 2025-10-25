@@ -81,7 +81,7 @@ void RNOHMarker::notifyListeners(
             << harmonyMarkerIdToString(markerId).c_str()
             << ", rnInstanceId=" << rnInstanceId
             << ", tag=" << (tag ? tag : "")
-            << ", timestamp=" << std::fixed << std::setprecision(2)
+            << ", timestamp=" << std::fixed << std::setprecision(3)
             << timestamp << "ms";
   auto tagStr = tag == nullptr ? "" : std::string(tag);
   for (auto& listener : listeners) {
