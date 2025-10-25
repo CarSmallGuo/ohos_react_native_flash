@@ -12,16 +12,16 @@ namespace rnoh {
 /**
  * @ThreadSafe
  * @internal
- * @brief Check if parallelization optimization is enable by user and 
+ * @brief Check if parallelization optimization is enabled by user and API level >= 21
  *
  * @return true if API level >= 21 && user set PARALLEL_OPTIMIZATION_ENABLE, false otherwise.
  */
 inline bool IsParallelizationWorkable() {
   #ifdef PARALLELIZATION_ENABLED
-  return IsAtLeastApi21();
+    return IsAtLeastApi21();
+  #else
+    return false;
   #endif
-  return false;
 }
-
 
 } // namespace rnoh
