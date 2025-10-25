@@ -176,10 +176,10 @@ void HiTraceRNOHMarkerListener::onMarkerReceived(
       logMarkerFinish("INIT_JS_RUNTIME", "");
       break;
     case RNOHMarkerId::TURBO_MODULE_SETUP_START:
-      logMarkerStart("TURBO_MODULE_SETUP_START", "");
+      logMarkerStart("TURBO_MODULE_SETUP", "");
       break;
     case RNOHMarkerId::TURBO_MODULE_SETUP_STOP:
-      logMarkerFinish("TURBO_MODULE_SETUP_STOP", "");
+      logMarkerFinish("TURBO_MODULE_SETUP", "");
       break;
     default:
       DLOG(WARNING) << "Unexpected marker";
