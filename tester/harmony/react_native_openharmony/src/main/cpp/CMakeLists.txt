@@ -567,6 +567,6 @@ if(ALL_CONTAINERS_CLICKABLE)
 endif()
 
 if(PARALLELIZATION_ENABLE)
- message("PARALLELIZATION OPTIMIZATION is enabled!")
- target_compile_definitions(rnoh PUBLIC PARALLELIZATION_ENABLED)
+  message("PARALLELIZATION OPTIMIZATION is enabled!")
+  target_compile_definitions(rnoh PUBLIC PARALLELIZATION_ENABLED)
 endif()

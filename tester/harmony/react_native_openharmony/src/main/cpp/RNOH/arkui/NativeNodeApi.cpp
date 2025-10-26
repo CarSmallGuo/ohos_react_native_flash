@@ -15,6 +15,7 @@ ArkUI_NativeNodeAPI_1* NativeNodeApi::getInstance() {
 #ifdef C_API_ARCH
   static ArkUI_NativeNodeAPI_1* INSTANCE = nullptr;
   if (INSTANCE == nullptr) {
+#ifdef PARALLELIZATION_ENABLE
     if (IsParallelizationWorkable()) {
       OH_ArkUI_GetModuleInterface(
           ARKUI_MULTI_THREAD_NATIVE_NODE, ArkUI_NativeNodeAPI_1, INSTANCE);
@@ -22,6 +23,10 @@ ArkUI_NativeNodeAPI_1* NativeNodeApi::getInstance() {
       OH_ArkUI_GetModuleInterface(
           ARKUI_NATIVE_NODE, ArkUI_NativeNodeAPI_1, INSTANCE);
     }
+#else 
+    OH_ArkUI_GetModuleInterface(
+          ARKUI_NATIVE_NODE, ArkUI_NativeNodeAPI_1, INSTANCE);
+#endif
     if (INSTANCE == nullptr) {
       LOG(FATAL) << "Failed to get native node API instance.";
     }
