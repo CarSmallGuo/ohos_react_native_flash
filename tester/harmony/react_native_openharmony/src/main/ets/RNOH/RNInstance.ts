@@ -33,8 +33,7 @@ import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { common } from '@kit.AbilityKit'
-import { deviceInfo, emitter } from '@kit.BasicServicesKit';
-import { OH_API_LEVEL_21 } from './types';
+import { emitter } from '@kit.BasicServicesKit';
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
