@@ -41,16 +41,17 @@ add_react_common_subdir(cxxreact)
 add_react_common_subdir(jsi)
 add_react_common_subdir(callinvoker)
 add_react_common_subdir(jsinspector-modern)
+add_react_common_subdir(jsinspector-modern/tracing)
 add_react_common_subdir(react/runtime)
 add_react_common_subdir(react/runtime/nativeviewconfig)
 add_react_common_subdir(react/featureflags)
 add_react_common_subdir(react/performance/timeline)
 add_react_common_subdir(react/renderer/runtimescheduler)
 add_react_common_subdir(react/debug)
-add_react_common_subdir(react/config)
 add_react_common_subdir(react/renderer/animations)
 add_react_common_subdir(react/renderer/attributedstring)
 set(REACT_NATIVE_PLATFORM "cxx")
+    add_react_common_subdir(react/renderer/textlayoutmanager)
     add_react_common_subdir(react/renderer/components/view)
 unset(REACT_NATIVE_PLATFORM)
 add_react_common_subdir(react/renderer/componentregistry)
@@ -65,9 +66,9 @@ add_react_common_subdir(react/renderer/dom)
 add_react_common_subdir(react/renderer/element)
 set(REACT_NATIVE_PLATFORM "cxx")
     add_react_common_subdir(react/renderer/graphics)
+    add_react_common_subdir(react/renderer/imagemanager)
 unset(REACT_NATIVE_PLATFORM)
 add_react_common_subdir(react/renderer/debug)
-add_react_common_subdir(react/renderer/imagemanager)
 # add_react_common_subdir(react/renderer/components/switch)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/textinput "react_textinput_harmony")
 # add_react_common_subdir(react/renderer/components/progressbar)
@@ -83,7 +84,6 @@ add_react_common_subdir(react/renderer/components/modal)
 add_react_common_subdir(react/renderer/components/scrollview)
 add_react_common_subdir(react/renderer/leakchecker)
 add_react_common_subdir(react/renderer/observers/events)
-add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/textlayoutmanager "react_textlayoutmanager_harmony")
 add_react_common_subdir(react/utils)
 add_react_common_subdir(react/bridging)
 add_react_common_subdir(react/renderer/mapbuffer)
@@ -129,12 +129,12 @@ add_library(reactnative
 #          $<TARGET_OBJECTS:jni_lib_merge_glue>
           $<TARGET_OBJECTS:jserrorhandler>
           $<TARGET_OBJECTS:jsinspector>
+          $<TARGET_OBJECTS:jsinspector_tracing>
           $<TARGET_OBJECTS:jsireact>
           $<TARGET_OBJECTS:logger>
 #          $<TARGET_OBJECTS:mapbufferjni>
           $<TARGET_OBJECTS:react_bridging>
           $<TARGET_OBJECTS:react_codegen_rncore>
-          $<TARGET_OBJECTS:react_config>
           $<TARGET_OBJECTS:react_cxxreact>
           $<TARGET_OBJECTS:react_debug>
 #          $<TARGET_OBJECTS:react_devsupportjni>
@@ -150,6 +150,7 @@ add_library(reactnative
           $<TARGET_OBJECTS:react_performance_timeline>
           $<TARGET_OBJECTS:react_render_animations>
           $<TARGET_OBJECTS:react_render_attributedstring>
+          $<TARGET_OBJECTS:react_render_textlayoutmanager>
           $<TARGET_OBJECTS:react_render_componentregistry>
           $<TARGET_OBJECTS:react_render_consistency>
           $<TARGET_OBJECTS:react_render_core>
@@ -199,11 +200,11 @@ target_include_directories(reactnative
 #        $<TARGET_PROPERTY:glog_init,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jserrorhandler,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsinspector,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:jsinspector_tracing,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsireact,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:mapbufferjni,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_bridging,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_codegen_rncore,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_config,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_cxxreact,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_debug,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:react_devsupportjni,INTERFACE_INCLUDE_DIRECTORIES>
@@ -219,6 +220,7 @@ target_include_directories(reactnative
         $<TARGET_PROPERTY:react_performance_timeline,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_render_animations,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_render_attributedstring,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_render_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_render_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_render_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_render_consistency,INTERFACE_INCLUDE_DIRECTORIES>

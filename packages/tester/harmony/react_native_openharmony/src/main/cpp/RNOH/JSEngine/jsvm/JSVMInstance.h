@@ -8,7 +8,6 @@
 #pragma once
 
 #include <cxxreact/MessageQueueThread.h>
-#include <react/config/ReactNativeConfig.h>
 #include <react/runtime/JSRuntimeFactory.h>
 
 using namespace facebook::react;
@@ -20,7 +19,6 @@ class CrashManager;
 class JSVMInstance {
  public:
   static std::unique_ptr<JSRuntime> createJSRuntime(
-      std::shared_ptr<const ReactNativeConfig> reactNativeConfig,
       std::shared_ptr<CrashManager> crashManager,
       std::shared_ptr<facebook::react::MessageQueueThread> msgQueueThread,
       bool allocInOldGenBeforeTTI,

@@ -6,7 +6,7 @@
  */
 
 #include "ComponentInstance.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include "RNOHError.h"
 
@@ -41,7 +41,7 @@ void ComponentInstance::insertChild(
 
 void ComponentInstance::removeChild(
     ComponentInstance::Shared childComponentInstance) {
-  facebook::react::SystraceSection s("#RNOH::ComponentInstance::removeChild");
+  facebook::react::TraceSection s("#RNOH::ComponentInstance::removeChild");
 
   auto it =
       std::find(m_children.begin(), m_children.end(), childComponentInstance);

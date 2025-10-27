@@ -58,7 +58,7 @@ size_t RNInstanceCAPI::getId() {
 void RNInstanceCAPI::synchronouslyUpdateViewOnUIThread(
     facebook::react::Tag tag,
     folly::dynamic props) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceCAPI::synchronouslyUpdateViewOnUIThread");
   VLOG(2) << "RNInstanceCAPI::synchronouslyUpdateViewOnUIThread";
   RNOH_ASSERT(m_taskExecutor->getCurrentTaskThread() == TaskThread::MAIN);
@@ -137,7 +137,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float pixelRatio,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceCAPI::updateSurfaceConstraints");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {
@@ -165,7 +165,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float pixelRatio,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceCAPI::updateSurfaceConstraints");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {
@@ -215,7 +215,7 @@ void RNInstanceCAPI::setSurfaceProps(
     facebook::react::Tag surfaceId,
     folly::dynamic&& props) {
   DLOG(INFO) << "RNInstanceCAPI::setSurfaceProps";
-  facebook::react::SystraceSection s("#RNOH::RNInstanceCAPI::setSurfaceProps");
+  facebook::react::TraceSection s("#RNOH::RNInstanceCAPI::setSurfaceProps");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {
     return;
@@ -247,7 +247,7 @@ void RNInstanceCAPI::setSurfaceDisplayMode(
     facebook::react::Tag surfaceId,
     facebook::react::DisplayMode displayMode) {
   DLOG(INFO) << "RNInstanceCAPI::setSurfaceDisplayMode";
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceCAPI::setSurfaceDisplayMode");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {

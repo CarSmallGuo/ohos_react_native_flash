@@ -6,7 +6,7 @@
  */
 
 #include "VSyncListener.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 
 namespace rnoh {
 
@@ -19,7 +19,7 @@ void VSyncListener::scheduleNextVsync() {
   }
   m_vsyncHandle.requestFrame(
       [](long long timestamp, void* data) {
-        facebook::react::SystraceSection s(
+        facebook::react::TraceSection s(
             "#RNOH::VSyncListener::scheduleNextVSync::lambda");
         auto weakSelf = static_cast<std::weak_ptr<VSyncListener>*>(data);
         if (auto self = weakSelf->lock()) {

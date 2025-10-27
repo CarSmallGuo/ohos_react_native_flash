@@ -10,7 +10,7 @@
  */
 #pragma once
 #include <arkui/native_type.h>
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <react/renderer/components/view/TouchEventEmitter.h>
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/core/EventEmitter.h>
@@ -563,11 +563,11 @@ class CppComponentInstance : public ComponentInstance,
    * @param state The new state for the component.
    */
   virtual void onStateChanged(SharedConcreteState const& /*state*/) {
-    facebook::react::SystraceSection s(std::string(
-                                           "#RNOH::CppComponentInstance(" +
-                                           this->getComponentName() +
-                                           ")::onStateChanged")
-                                           .c_str());
+    facebook::react::TraceSection s(std::string(
+                                        "#RNOH::CppComponentInstance(" +
+                                        this->getComponentName() +
+                                        ")::onStateChanged")
+                                        .c_str());
   };
 
   /**
@@ -587,11 +587,11 @@ class CppComponentInstance : public ComponentInstance,
    * children. The result is cached for efficiency.
    */
   void calculateBoundingBox() {
-    facebook::react::SystraceSection s(std::string(
-                                           "#RNOH::CppComponentInstance(" +
-                                           this->getComponentName() +
-                                           ")::calculateBoundingBox")
-                                           .c_str());
+    facebook::react::TraceSection s(std::string(
+                                        "#RNOH::CppComponentInstance(" +
+                                        this->getComponentName() +
+                                        ")::calculateBoundingBox")
+                                        .c_str());
     auto newBoundingBox = getHitRect();
     if (!m_isClipping) {
       for (auto& child : m_children) {
