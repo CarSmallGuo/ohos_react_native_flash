@@ -29,31 +29,18 @@ class MountingManager {
   class Weak {
    public:
     Weak() = default;
-    Weak(
+    explicit Weak(
         std::weak_ptr<MountingManager> weakPtr,
         std::weak_ptr<std::atomic<bool>> willBeDestroyed)
         : m_weakPtr(weakPtr), m_willBeDestroyed(willBeDestroyed) {}
 
-    std::shared_ptr<MountingManager> lock() const {
+    std::shared_ptr<MountingManager> lock() const noexcept {
       auto willBeDestroyed = m_willBeDestroyed.lock();
       if (!willBeDestroyed || willBeDestroyed->load()) {
         return nullptr;
       }
       return m_weakPtr.lock();
     }
-
-    bool expired() const {
-      return m_weakPtr.expired();
-    }
-
-    void reset() {
-      m_weakPtr.reset();
-    }
-
-    long use_count() const {
-      return m_weakPtr.use_count();
-    }
-
    private:
     std::weak_ptr<MountingManager> m_weakPtr;
     std::weak_ptr<std::atomic<bool>> m_willBeDestroyed;
