@@ -649,7 +649,7 @@ const DiffClamp = () => {
   const clamped = Animated.diffClamp(square1Anim, 0, 50);
   const [direction, setDirection] = useState('left');
 
-  const animation = React.useRef<Animated.CompositeAnimation>();
+  const animation = React.useRef<Animated.CompositeAnimation | null>(null);
 
   const handleAnimation = () => {
     animation.current?.stop();
@@ -659,7 +659,7 @@ const DiffClamp = () => {
       useNativeDriver: true,
     });
     setDirection(direction === 'left' ? 'right' : 'left');
-    animation.current.start();
+    animation.current?.start();
   };
 
   return (

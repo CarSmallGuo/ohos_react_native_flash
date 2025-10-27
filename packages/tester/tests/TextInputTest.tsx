@@ -1352,7 +1352,7 @@ export function TextInputTest() {
 
 const createSingleAndMultilineTest = (
   name: string,
-  render: (name: string, multiline: boolean) => JSX.Element,
+  render: (name: string, multiline: boolean) => React.ReactElement,
 ) => {
   return (
     <>
