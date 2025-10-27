@@ -1,6 +1,9 @@
 # Changelog
 
 ## 6.0.1.111
+- [chore]: updated to version 6.0.1.111 (0.72.97),([416a3fb1d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/416a3fb1dc4c065f4cacb51a40bd8180b72d5289))
+
+## 6.0.1.111
 - feat: Add PARALLELIZATION_ENABLE build flag for runtime parallelization control,([b2df733dd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b2df733ddc281b1624208422b44ad72840254da4))
 - docs: usage of ALL_CONTAINERS_CLICKABLE.,([b041592bb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b041592bbb29e0c2acac7567e35693e5d76889ac))
 - fix: Custom component named at the beginning of RCT crashes,([50800a854](https://gitcode.com/openharmony-sig/ohos_react_native/commit/50800a8541688fc90f2862fa8b625608e86ddf1e))
