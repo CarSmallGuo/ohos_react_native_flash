@@ -81,7 +81,7 @@ export class Driver {
     toOffset,
     speed = 600,
   }: {
-    ref: React.RefObject<React.Component<any>>;
+    ref: React.RefObject<any>;
     fromOffset: Offset;
     toOffset: Offset;
     speed?: number;
@@ -92,7 +92,7 @@ export class Driver {
   }
 
   private getAbsolutePosition(
-    ref: React.RefObject<React.Component<any>>,
+    ref: React.RefObject<any>,
     offset: Offset = {x: 0, y: 0},
   ): Promise<{x: number; y: number}> {
     return new Promise((resolve, reject) => {
@@ -118,7 +118,7 @@ export class Driver {
     ref,
     offset,
   }: {
-    ref: React.RefObject<React.Component<any>>;
+    ref: React.RefObject<any>;
     offset?: Offset;
   }): Promise<void> {
     const {x, y} = await this.getAbsolutePosition(ref, offset);
@@ -129,7 +129,7 @@ export class Driver {
     ref,
     offset,
   }: {
-    ref: React.RefObject<React.Component<any>>;
+    ref: React.RefObject<any>;
     offset?: Offset;
   }): Promise<void> {
     const {x, y} = await this.getAbsolutePosition(ref, offset);
@@ -164,7 +164,7 @@ export class Driver {
     return keyEventChain;
   }
 
-  async inputText(ref: React.RefObject<React.Component<any>>, text: string) {
+  async inputText(ref: React.RefObject<any>, text: string) {
     const {x, y} = await this.getAbsolutePosition(ref);
     await this.hdcClient.uiTest().uiInput().inputText(x, y, text);
   }

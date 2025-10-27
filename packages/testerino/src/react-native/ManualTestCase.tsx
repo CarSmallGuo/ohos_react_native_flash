@@ -1,4 +1,4 @@
-import {useContext, useEffect, useState} from 'react';
+import {useContext, useEffect, useState, type ReactElement} from 'react';
 import {TestCaseState} from '../core';
 import {TestCaseContext} from './TestingContext';
 import {AssertionError, expect as expect_} from 'chai';
@@ -15,7 +15,7 @@ export type SmartManualTestCaseProps<TState> = {
     state: TState;
     setState: React.Dispatch<React.SetStateAction<TState>>;
     reset: () => void;
-  }) => JSX.Element;
+  }) => ReactElement;
   assert: (utils: {
     expect: typeof expect_;
     state: TState;
