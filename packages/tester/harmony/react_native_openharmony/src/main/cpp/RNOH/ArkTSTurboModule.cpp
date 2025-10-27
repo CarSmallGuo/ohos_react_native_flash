@@ -7,7 +7,7 @@
 
 #include <ReactCommon/CallbackWrapper.h>
 #include <ReactCommon/TurboModuleUtils.h>
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include <jsi/JSIDynamic.h>
 #include <exception>
@@ -50,10 +50,10 @@ jsi::Value ArkTSTurboModule::call(
     const std::string& methodName,
     const jsi::Value* jsiArgs,
     size_t argsCount) {
-  react::SystraceSection s(std::string(
-                               "#RNOH::ArkTSTurboModule::call (" + this->name_ +
-                               "::" + methodName + ")")
-                               .c_str());
+  react::TraceSection s(std::string(
+                            "#RNOH::ArkTSTurboModule::call (" + this->name_ +
+                            "::" + methodName + ")")
+                            .c_str());
   auto args = convertJSIValuesToIntermediaryValues(
       runtime, m_ctx.jsInvoker, jsiArgs, argsCount);
   return jsi::valueFromDynamic(runtime, callSync(methodName, std::move(args)));
@@ -64,10 +64,10 @@ jsi::Value ArkTSTurboModule::call(
 folly::dynamic ArkTSTurboModule::callSync(
     const std::string& methodName,
     std::vector<IntermediaryArg> args) {
-  react::SystraceSection s(std::string(
-                               "#RNOH::ArkTSTurboModule::callSync (" +
-                               this->name_ + "::" + methodName + ")")
-                               .c_str());
+  react::TraceSection s(std::string(
+                            "#RNOH::ArkTSTurboModule::callSync (" +
+                            this->name_ + "::" + methodName + ")")
+                            .c_str());
   auto start = std::chrono::high_resolution_clock::now();
 
   if (!m_ctx.arkTSTurboModuleInstanceRef) {
@@ -104,10 +104,10 @@ void rnoh::ArkTSTurboModule::scheduleCall(
     const std::string& methodName,
     const facebook::jsi::Value* jsiArgs,
     size_t argsCount) {
-  react::SystraceSection s(std::string(
-                               "#RNOH::ArkTSTurboModule::scheduleCall (" +
-                               this->name_ + "::" + methodName + ")")
-                               .c_str());
+  react::TraceSection s(std::string(
+                            "#RNOH::ArkTSTurboModule::scheduleCall (" +
+                            this->name_ + "::" + methodName + ")")
+                            .c_str());
   if (!m_ctx.arkTSTurboModuleInstanceRef) {
     auto errorMsg = "Couldn't find turbo module '" + name_ +
         "' on ArkUI side. Did you link RNPackage that provides this turbo module?";
@@ -144,10 +144,10 @@ jsi::Value ArkTSTurboModule::callAsync(
     const std::string& methodName,
     const jsi::Value* jsiArgs,
     size_t argsCount) {
-  react::SystraceSection s(std::string(
-                               "#RNOH::ArkTSTurboModule::callAsync (" +
-                               this->name_ + "::" + methodName + ")")
-                               .c_str());
+  react::TraceSection s(std::string(
+                            "#RNOH::ArkTSTurboModule::callAsync (" +
+                            this->name_ + "::" + methodName + ")")
+                            .c_str());
   if (!m_ctx.arkTSTurboModuleInstanceRef) {
     auto errorMsg = "Couldn't find turbo module '" + name_ +
         "' on ArkUI side. Did you link RNPackage that provides this turbo module?";

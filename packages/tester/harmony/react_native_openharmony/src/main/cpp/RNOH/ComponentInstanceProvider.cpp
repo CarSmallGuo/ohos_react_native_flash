@@ -6,7 +6,7 @@
  */
 
 #include "ComponentInstanceProvider.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 
 using namespace rnoh;
 
@@ -103,7 +103,7 @@ void rnoh::ComponentInstanceProvider::clearPreallocatedViews() {
 
 void ComponentInstanceProvider::onUITick(
     UITicker::Timestamp recentVSyncTimestamp) {
-  facebook::react::SystraceSection s("ComponentInstanceProvider::onUITick");
+  facebook::react::TraceSection s("ComponentInstanceProvider::onUITick");
   m_threadGuard.assertThread();
   if (m_preallocationRequestQueue->isEmpty()) {
     std::lock_guard lock(m_unsubscribeUITickerListenerMtx);

@@ -12,7 +12,7 @@
 #include <memory>
 #include <thread>
 
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include "RNOH/Assert.h"
 #include "RNOH/ComponentInstance.h"

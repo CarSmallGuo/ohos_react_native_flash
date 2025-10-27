@@ -7,7 +7,7 @@
 
 #pragma
 
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <vector>
 
 namespace rnoh {
@@ -55,7 +55,7 @@ class Subject {
   }
 
   void notifyObservers(PayloadT const& payload) {
-    facebook::react::SystraceSection s("#RNOH::Subject::notifyObservers");
+    facebook::react::TraceSection s("#RNOH::Subject::notifyObservers");
     for (auto observer : m_observers) {
       observer->onUpdate(payload);
     }

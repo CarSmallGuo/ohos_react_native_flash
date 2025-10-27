@@ -263,7 +263,7 @@ export class RNInstancesCoordinator {
 
     
     this.rnohCoreContext = new InternalRNOHCoreContext({
-      reactNativeVersion: "0.77.1",
+      reactNativeVersion: "0.78.3",
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
       logger: this.rawLogger,
       uiAbilityContext: this.uiAbilityContext,

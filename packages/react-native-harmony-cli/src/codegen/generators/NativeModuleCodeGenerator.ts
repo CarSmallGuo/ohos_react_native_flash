@@ -70,9 +70,9 @@ export class NativeModuleCodeGenerator implements SpecCodeGenerator {
         members: enumSpec.members.map((member) => ({
           name: member.name,
           value:
-            typeof member.value === 'string'
-              ? wrapWithQuotes(member.value)
-              : member.value.toString(),
+            member.value.type === 'StringLiteralTypeAnnotation'
+              ? wrapWithQuotes(member.value.value)
+              : member.value.value.toString(),
         })),
       });
     });

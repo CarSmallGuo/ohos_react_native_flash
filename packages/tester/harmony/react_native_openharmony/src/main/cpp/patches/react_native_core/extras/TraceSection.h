@@ -10,10 +10,10 @@
 #include <string>
 #include "hitrace/trace.h"
 
-struct CustomSystraceSection {
+struct CustomTraceSection {
  public:
   template <typename... ConvertsToStringPiece>
-  inline explicit CustomSystraceSection(
+  inline explicit CustomTraceSection(
       const char* name,
       ConvertsToStringPiece&&... args) {
     std::ostringstream oss;
@@ -22,11 +22,11 @@ struct CustomSystraceSection {
     OH_HiTrace_StartTrace(oss.str().c_str());
   }
 
-  inline explicit CustomSystraceSection(const char* name) {
+  inline explicit CustomTraceSection(const char* name) {
     OH_HiTrace_StartTrace(name);
   }
 
-  ~CustomSystraceSection() {
+  ~CustomTraceSection() {
     OH_HiTrace_FinishTrace();
   }
 };
