@@ -1,4 +1,6 @@
 import {
+  type ReactElement,
+  type ReactNode,
   FC,
   useContext,
   Children,
@@ -12,10 +14,23 @@ import {TestingContext} from './TestingContext';
 import {TestCaseResultType} from '../core';
 import {getTestCaseTypeFromProps} from './TestCase';
 
+type TestCaseElement = ReactElement<Record<string, any>>;
+
+const isTestCaseElement = (
+  child: ReactNode,
+): child is ReactElement<Record<string, any>> =>
+  isValidElement(child) &&
+  typeof child.props === 'object' &&
+  child.props !== null;
+
 function shouldChangeCurrentChild(
   result: TestCaseResultType,
-  child: any,
+  child: TestCaseElement | undefined,
 ): boolean {
+  if (!child) {
+    return false;
+  }
+
   if (!getTestCaseTypeFromProps(child.props)) {
     return false;
   }
@@ -32,12 +47,12 @@ function shouldChangeCurrentChild(
   return true;
 }
 
-export const TestSuite: FC<{name: string; children: any}> = ({
+export const TestSuite: FC<{name: string; children: ReactNode}> = ({
   name,
   children,
 }) => {
   const [currentChildIndex, setCurrentChildIndex] = useState(0);
-  const childArray = Children.toArray(children);
+  const childElements = Children.toArray(children).filter(isTestCaseElement);
   const testingContext = useContext(TestingContext)!;
   const testSuiteContext = useContext(TestSuiteContext);
   const parentTestSuiteId = testSuiteContext?.testSuiteId;
@@ -47,10 +62,7 @@ export const TestSuite: FC<{name: string; children: any}> = ({
     typeof testingContext?.isSequential === 'object' &&
     testingContext.isSequential.pauseOnFailure;
 
-  const filteredChildren = childArray.filter((child, _) => {
-    if (!isValidElement(child)) {
-      return false;
-    }
+  const filteredChildren = childElements.filter(child => {
     const testCaseType = getTestCaseTypeFromProps(child.props);
 
     if (testCaseType === null) {
@@ -86,7 +98,7 @@ export const TestSuite: FC<{name: string; children: any}> = ({
     }
 
     if (
-      isValidElement(currentChild) &&
+      currentChild &&
       getTestCaseTypeFromProps(currentChild.props) === 'example'
     ) {
       setShowNextTestButton(true);
