@@ -8,84 +8,84 @@
 
 const React = require('react');
 const {Text, View} = require('react-native');
+const OK = {color: '#1a7f37'};
+const BAD = {color: '#d1242f'};
 
-function evaluateParsing(label, input) {
-  const rows = [];
-
-  // Date.parse → timestamp (ms) or NaN
-  let parseTs = NaN;
+// Shared helpers
+function analyzeDateInput(input) {
+  let epochMs = NaN;
   try {
-    parseTs = Date.parse(input);
+    epochMs = Date.parse(input);
   } catch (e) {
-    parseTs = NaN;
+    epochMs = NaN;
   }
-  const parseValue = Number.isFinite(parseTs) ? String(parseTs) : 'NaN';
-  rows.push(['Date.parse', parseValue]);
 
-  // new Date(string) → ISO string or 'Invalid Date'
-  let dateValue = 'Invalid Date';
+  let dateString = 'Invalid Date';
   try {
     const d = new Date(input);
     if (Number.isFinite(d.getTime())) {
-      dateValue = d.toISOString() + ' (ms=' + d.getTime() + ')';
+      dateString = d.toISOString();
     }
-  } catch (e) {
-    dateValue = 'Invalid Date';
-  }
-  rows.push(['new Date(string)', dateValue]);
+  } catch (e) {}
+
+  return {
+    epochMs,
+    dateString,
+    okParse: Number.isFinite(epochMs),
+    okDate: dateString !== 'Invalid Date',
+  };
+}
+
+function renderRow([name, value, ok]) {
+  return (
+    <Text key={name} style={ok ? OK : BAD}>
+      {name}: {value}
+    </Text>
+  );
+}
+
+function evaluateParsing(label, input) {
+  const {epochMs, dateString, okParse, okDate} = analyzeDateInput(input);
+  const rows = [
+    ['Date.parse', okParse ? String(epochMs) : 'NaN', okParse],
+    ['new Date()', dateString, okDate],
+  ];
 
   return (
     <View key={label} style={{marginTop: 8}}>
       <Text style={{fontWeight: '600'}}>{label}</Text>
       <Text>input: {input}</Text>
-      {rows.map(([name, value]) => (
-        <Text key={name}>
-          {name}: {value}
-        </Text>
-      ))}
+      {rows.map(renderRow)}
     </View>
   );
 }
 
 function evaluatePair(label, dashInput, slashInput) {
-  const rows = [];
-  const dashParse = Number.isFinite(Date.parse(dashInput)) ? Date.parse(dashInput) : NaN;
-  const slashParse = Number.isFinite(Date.parse(slashInput)) ? Date.parse(slashInput) : NaN;
+  const dash = analyzeDateInput(dashInput);
+  const slash = analyzeDateInput(slashInput);
 
-  let dashIso = 'Invalid Date';
-  let slashIso = 'Invalid Date';
-  try {
-    const d = new Date(dashInput);
-    if (Number.isFinite(d.getTime())) {
-      dashIso = d.toISOString() + ' (ms=' + d.getTime() + ')';
-    }
-  } catch (e) {}
-  try {
-    const s = new Date(slashInput);
-    if (Number.isFinite(s.getTime())) {
-      slashIso = s.toISOString() + ' (ms=' + s.getTime() + ')';
-    }
-  } catch (e) {}
+  const deltaMs =
+    dash.okParse && slash.okParse ? slash.epochMs - dash.epochMs : NaN;
+  const deltaHours = Number.isFinite(deltaMs) ? deltaMs / 3600000 : NaN;
 
-  const deltaMs = Number.isFinite(dashParse) && Number.isFinite(slashParse)
-    ? (slashParse - dashParse)
-    : NaN;
-  const deltaHours = Number.isFinite(deltaMs) ? (deltaMs / 3600000) : NaN;
-
-  rows.push(['- Date.parse(dash)', String(dashParse)]);
-  rows.push(['- Date.parse(slash)', String(slashParse)]);
-  rows.push(['- new Date(dash)', dashIso]);
-  rows.push(['- new Date(slash)', slashIso]);
-  rows.push(['Δ hours (slash - dash)', Number.isFinite(deltaHours) ? String(deltaHours) : 'NaN']);
+  const rows = [
+    ['- Date.parse(dash) ', String(dash.epochMs), dash.okParse],
+    ['- Date.parse(slash)', String(slash.epochMs), slash.okParse],
+    ['- new Date(dash) ', dash.dateString, dash.okDate],
+    ['- new Date(slash)', slash.dateString, slash.okDate],
+    [
+      'Δ hours (slash - dash)',
+      Number.isFinite(deltaHours) ? String(deltaHours) : 'NaN',
+      Number.isFinite(deltaHours),
+    ],
+  ];
 
   return (
     <View key={label} style={{marginTop: 12}}>
       <Text style={{fontWeight: '600'}}>{label}</Text>
-      <Text>dash: {dashInput}</Text>
-      <Text>slash: {slashInput}</Text>
-      {rows.map(([name, value]) => (
-        <Text key={name}>{name}: {value}</Text>
-      ))}
+      <Text>dash input : {dashInput}</Text>
+      <Text>slash input: {slashInput}</Text>
+      {rows.map(renderRow)}
     </View>
   );
 }
@@ -99,10 +99,10 @@ const DateParsingInteropTest = () => {
     ['YYYY-MM-DD', '2024-01-15'],
     ['YYYY/MM/DD', '2024/01/15'],
     // ['YYYY-MM-DDTHH:mm:ssZ', '2024-01-15T12:34:56Z'],
-    // ['YYYY/MM/DD HH:mm:ss', '2024/01/15 12:34:56'],
+    // ['YYYY/MM/DD HH:mm:ss', '2024/01/15 12:34:56'],  // unsupported at the moment
     // Template literals
-    ['TL YYYY-MM-DD', `${yyyy}-${mm}-${dd}`],
-    ['TL YYYY/MM/DD', `${yyyy}/${mm}/${dd}`],
+    ['YYYY-MM-DD template literal', `${yyyy}-${mm}-${dd}`],
+    ['YYYY/MM/DD template literal', `${yyyy}/${mm}/${dd}`],
     // ['TL YYYY-MM-DDTHH:mm:ssZ', `${yyyy}-${mm}-${dd}T12:34:56Z`],
     // ['TL YYYY/MM/DD HH:mm:ss', `${yyyy}/${mm}/${dd} 12:34:56`],
   ];
@@ -110,25 +110,36 @@ const DateParsingInteropTest = () => {
   const EngineBadge = () => {
     const engine = global.HermesInternal ? 'Hermes' : 'JSC/JSVM';
     return <Text style={{opacity: 0.5}}>Engine: {engine}</Text>;
-  }
+  };
   const supportsSlashProbe = (() => {
-    try { return !Number.isNaN(Date.parse('2000/01/02')); } catch (e) { return false; }
+    try {
+      return !Number.isNaN(Date.parse('2000/01/02'));
+    } catch (e) {
+      return false;
+    }
   })();
 
   return (
     <View style={{padding: 12}}>
       <EngineBadge />
-      <Text style={{opacity: 0.5}}>Slash supported (probe 2000/01/02): {String(supportsSlashProbe)}</Text>
+      <Text style={{opacity: 0.5}}>
+        Slash supported (probe 2000/01/02): {String(supportsSlashProbe)}
+      </Text>
       <Text style={{fontWeight: '600'}}>[RNOH] Date parsing behavior</Text>
-      <Text>Compare parsing of hyphen vs slash date formats.</Text>
-      {cases.map(([label, input]) => evaluateParsing(`${label} (${input})`, input))}
-      {evaluatePair('Dash vs Slash (pair comparison)', '2024-01-15', '2024/01/15')}
+      <Text>Compare parsing of dash (-) vs slash (/) date formats.</Text>
+      {cases.map(([label, input]) => evaluateParsing(label, input))}
+      {evaluatePair(
+        'Dash vs Slash (pair comparison)',
+        '2024-01-15',
+        '2024/01/15',
+      )}
     </View>
   );
 };
 
 exports.title = '[RNOH] Date parsing behavior';
-exports.description = 'Compares Date.parse and new Date for YYYY-MM-DD vs YYYY/MM/DD.';
+exports.description =
+  'Compares Date.parse and new Date for YYYY-MM-DD vs YYYY/MM/DD.';
 exports.examples = [
   {
     title: 'Run',
