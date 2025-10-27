@@ -7,7 +7,7 @@
 
 #include "PullToRefreshViewComponentInstance.h"
 #include <react/renderer/components/rncore/Props.h>
-#include "ScrollViewComponentInstance.h"
+#include "ScrollViewComponentInstance/ScrollViewComponentInstance.h"
 
 using namespace rnoh;
 
