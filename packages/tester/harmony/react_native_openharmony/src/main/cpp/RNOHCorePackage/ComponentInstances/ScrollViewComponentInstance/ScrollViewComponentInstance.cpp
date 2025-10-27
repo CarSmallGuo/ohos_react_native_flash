@@ -11,10 +11,11 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <cmath>
 #include <optional>
-#include "PullToRefreshViewComponentInstance.h"
+#include "LeastSquareSolver.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
-#include "ViewComponentInstance.h"
-#include "conversions.h"
+#include "RNOHCorePackage/ComponentInstances/PullToRefreshViewComponentInstance.h"
+#include "RNOHCorePackage/ComponentInstances/ViewComponentInstance.h"
+#include "RNOHCorePackage/ComponentInstances/conversions.h"
 
 namespace rnoh {
 
@@ -121,17 +122,20 @@ void ScrollViewComponentInstance::onChangeInternalState(
 }
 
 void ScrollViewComponentInstance::onEmitMomentumScrollBegin() {
-  m_eventEmitter->onMomentumScrollBegin(this->getScrollViewMetrics());
+  auto scrollViewMetrics = getScrollViewMetrics();
+  emitScrollEvent("momentumScrollBegin", scrollViewMetrics);
 }
 
 void ScrollViewComponentInstance::onEmitOnMomentumScrollEndEvent() {
   auto scrollViewMetrics = getScrollViewMetrics();
-  m_eventEmitter->onMomentumScrollEnd(scrollViewMetrics);
+  emitScrollEvent("momentumScrollEnd", scrollViewMetrics);
   updateStateWithContentOffset(scrollViewMetrics.contentOffset);
 }
 
 void ScrollViewComponentInstance::onEmitOnScrollBeginDragEvent() {
-  m_eventEmitter->onScrollBeginDrag(this->getScrollViewMetrics());
+  m_velocityTracker.reset();
+  auto scrollViewMetrics = getScrollViewMetrics();
+  emitScrollEvent("scrollBeginDrag", scrollViewMetrics);
 }
 
 void ScrollViewComponentInstance::onEmitOnScrollEvent() {
@@ -158,9 +162,7 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
             << scrollViewMetrics.contentSize.height
             << "; containerSize: " << scrollViewMetrics.containerSize.width
             << ", " << scrollViewMetrics.containerSize.height << ")";
-    if (m_eventEmitter) {
-      m_eventEmitter->onScroll(scrollViewMetrics);
-    }
+    emitScrollEvent("scroll", scrollViewMetrics);
     // Similar millisecond checks are used on Android implementation
     static const int singleTimeframe = 17;
     if (now - m_lastStateUpdateTimeMs >= 3 * singleTimeframe) {
@@ -179,9 +181,7 @@ void ScrollViewComponentInstance::onEmitOnScrollEndDragEvent() {
     disableIntervalMomentum();
   }
   auto scrollViewMetrics = getScrollViewMetrics();
-  if (m_eventEmitter) {
-    m_eventEmitter->onScrollEndDrag(scrollViewMetrics);
-  }
+  emitScrollEvent("scrollEndDrag", scrollViewMetrics);
   updateStateWithContentOffset(scrollViewMetrics.contentOffset);
 }
 
@@ -781,9 +781,16 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
   dynamic containerSize =
       dynamic::object("width", scrollViewMetrics.containerSize.width)(
           "height", scrollViewMetrics.containerSize.height);
+
+  auto currentOffset = getScrollOffset();
+  m_velocityTracker.add(currentOffset.x, currentOffset.y);
+  auto velocity = m_velocityTracker.getVelocity();
+  dynamic velocityObj =
+      dynamic::object("x", velocity.first)("y", velocity.second);
   dynamic payload = dynamic::object("contentSize", contentSize)(
       "contentOffset", contentOffset)("contentInset", contentInset)(
-      "containerSize", containerSize)("zoomScale", scrollViewMetrics.zoomScale)(
+      "containerSize", containerSize)("velocity", velocityObj)(
+      "zoomScale", scrollViewMetrics.zoomScale)(
       "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll);
   return payload;
 }
@@ -1069,6 +1076,17 @@ facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
     scrollOffset.y = m_onPullToRefreshOffsetY.value() * (-1);
   }
   return scrollOffset;
+}
+
+void ScrollViewComponentInstance::emitScrollEvent(
+    const std::string& eventName,
+    const facebook::react::ScrollViewEventEmitter::Metrics& metrics) {
+  if (!m_eventEmitter) {
+    return;
+  }
+
+  auto customPayload = getScrollEventPayload(metrics);
+  m_eventEmitter->dispatchEvent(eventName, customPayload);
 }
 
 } // namespace rnoh
