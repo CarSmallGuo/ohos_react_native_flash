@@ -6,7 +6,7 @@
  */
 
 #include "RNOH/MutationsToNapiConverter.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include "MutationsToNapiConverter.h"
 #include "RNOH/ArkJS.h"
 #include "RNOH/BaseComponentNapiBinder.h"
@@ -21,8 +21,7 @@ MutationsToNapiConverter::MutationsToNapiConverter(
 napi_value MutationsToNapiConverter::convert(
     napi_env env,
     react::ShadowViewMutationList const& mutations) const {
-  facebook::react::SystraceSection s(
-      "#RNOH::MutationsToNapiConverter::convert");
+  facebook::react::TraceSection s("#RNOH::MutationsToNapiConverter::convert");
   std::vector<napi_value> napiMutations;
   ArkJS arkJS(env);
   for (auto& mutation : mutations) {
@@ -37,7 +36,7 @@ napi_value MutationsToNapiConverter::convert(
       }
       case react::ShadowViewMutation::Type::Remove: {
         objBuilder.addProperty("childTag", mutation.oldChildShadowView.tag)
-            .addProperty("parentTag", mutation.parentShadowView.tag);
+            .addProperty("parentTag", mutation.parentTag);
         break;
       }
       case react::ShadowViewMutation::Type::Update: {
@@ -48,7 +47,7 @@ napi_value MutationsToNapiConverter::convert(
       }
       case react::ShadowViewMutation::Type::Insert: {
         objBuilder.addProperty("childTag", mutation.newChildShadowView.tag)
-            .addProperty("parentTag", mutation.parentShadowView.tag)
+            .addProperty("parentTag", mutation.parentTag)
             .addProperty("index", mutation.index);
         break;
       }

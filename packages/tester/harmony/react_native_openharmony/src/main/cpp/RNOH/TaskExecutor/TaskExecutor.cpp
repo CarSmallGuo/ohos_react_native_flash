@@ -6,7 +6,7 @@
  */
 
 #include "TaskExecutor.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include "NapiTaskRunner.h"
 #include "RNOH/Assert.h"
@@ -50,13 +50,13 @@ void TaskExecutor::setTaskThreadPriority(QoS_Level level) {
 }
 
 void TaskExecutor::runTask(TaskThread thread, Task&& task) {
-  facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask");
+  facebook::react::TraceSection s("#RNOH::TaskExecutor::runTask");
   auto taskRunner = this->getTaskRunner(thread);
   taskRunner->runAsyncTask(std::move(task));
 }
 
 void TaskExecutor::runSyncTask(TaskThread thread, Task&& task) {
-  facebook::react::SystraceSection s("#RNOH::TaskExecutor::runSyncTask");
+  facebook::react::TraceSection s("#RNOH::TaskExecutor::runSyncTask");
   auto waitsOnThread = m_waitsOnThread[thread];
   if (waitsOnThread.has_value() && isOnTaskThread(waitsOnThread.value())) {
     throw RNOHError("Deadlock detected");
@@ -98,14 +98,13 @@ void TaskExecutor::cancelDelayedTask(DelayedTask taskId) {
 }
 
 bool TaskExecutor::isOnTaskThread(TaskThread thread) const {
-  facebook::react::SystraceSection s("#RNOH::TaskExecutor::isOnTaskThread");
+  facebook::react::TraceSection s("#RNOH::TaskExecutor::isOnTaskThread");
   const auto& runner = m_taskRunners[thread];
   return runner && runner->isOnCurrentThread();
 }
 
 std::optional<TaskThread> TaskExecutor::getCurrentTaskThread() const {
-  facebook::react::SystraceSection s(
-      "#RNOH::TaskExecutor::getCurrentTaskThread");
+  facebook::react::TraceSection s("#RNOH::TaskExecutor::getCurrentTaskThread");
   if (isOnTaskThread(TaskThread::MAIN)) {
     return TaskThread::MAIN;
   } else if (isOnTaskThread(TaskThread::JS)) {
@@ -120,8 +119,7 @@ std::optional<TaskThread> TaskExecutor::getCurrentTaskThread() const {
 }
 
 void TaskExecutor::setExceptionHandler(ExceptionHandler handler) {
-  facebook::react::SystraceSection s(
-      "#RNOH::TaskExecutor::setExceptionHandler");
+  facebook::react::TraceSection s("#RNOH::TaskExecutor::setExceptionHandler");
   for (auto& taskRunner : m_taskRunners) {
     if (taskRunner) {
       taskRunner->setExceptionHandler(handler);

@@ -9,9 +9,6 @@ class RNFeatureFlags : public facebook::react::ReactNativeFeatureFlagsDefaults {
   bool enableFabricRenderer() override {
     return true;
   }
-  bool enableFabricRendererExclusively() override {
-    return true;
-  }
   bool useTurboModules() override {
     return true;
   }

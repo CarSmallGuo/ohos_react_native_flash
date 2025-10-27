@@ -6,7 +6,7 @@
  */
 
 #include "SchedulerDelegate.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include "MountingManager.h"
 #include "RNOH/Performance/RNOHMarker.h"
 
@@ -70,7 +70,7 @@ void SchedulerDelegate::reportMount(
 
 void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
     const ShadowNode& shadowNode) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
   auto preallocationRequestQueue = m_weakPreallocationRequestQueue.lock();
   if (preallocationRequestQueue == nullptr) {
@@ -87,7 +87,7 @@ void SchedulerDelegate::schedulerDidDispatchCommand(
     const ShadowView& shadowView,
     std::string const& commandName,
     folly::dynamic const& args) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidDispatchCommand");
   performOnMainThread([shadowView, commandName, args](
                           MountingManager::Shared const& mountingManager) {
@@ -108,7 +108,7 @@ void SchedulerDelegate::schedulerDidSetIsJSResponder(
     ShadowView const& shadowView,
     bool isJSResponder,
     bool blockNativeResponder) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidSetIsJSResponder");
   performOnMainThread([shadowView, isJSResponder, blockNativeResponder](
                           MountingManager::Shared const& mountingManager) {
@@ -119,7 +119,7 @@ void SchedulerDelegate::schedulerDidSetIsJSResponder(
 
 void SchedulerDelegate::performTransaction(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::SchedulerDelegate::performTransaction");
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
@@ -166,7 +166,7 @@ void SchedulerDelegate::performTransaction(
             performOnMainThread(
                 [mutations, this, taskTrace](
                     MountingManager::Shared const& mountingManager) {
-                  facebook::react::SystraceSection s(taskTrace.c_str());
+                  facebook::react::TraceSection s(taskTrace.c_str());
                   mountingManager->didMount(mutations);
                   this->reportMount(mutations);
                 });
@@ -175,13 +175,13 @@ void SchedulerDelegate::performTransaction(
         performOnMainThread(
             [otherMutations, this, taskTrace](
                 MountingManager::Shared const& mountingManager) {
-              facebook::react::SystraceSection s(taskTrace.c_str());
+              facebook::react::TraceSection s(taskTrace.c_str());
               mountingManager->didMount(otherMutations);
               this->reportMount(otherMutations);
               mountingManager->clearPreallocatedViews();
             });
         logTransactionTelemetryMarkers(transaction);
-        facebook::react::SystraceSection s(
+        facebook::react::TraceSection s(
             ("#RNOH::TaskExecutor::runTask t" + std::to_string(taskId))
                 .c_str());
       });
@@ -189,7 +189,7 @@ void SchedulerDelegate::performTransaction(
 
 void SchedulerDelegate::schedulerShouldRenderTransactions(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
   if (m_transactionState->transactionInFlight) {
     m_transactionState->followUpTransactionRequired = true;

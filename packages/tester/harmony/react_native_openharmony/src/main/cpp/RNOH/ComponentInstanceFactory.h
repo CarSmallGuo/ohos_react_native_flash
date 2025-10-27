@@ -9,7 +9,7 @@
  * Used only in C-API based Architecture.
  */
 #pragma once
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include <memory>

@@ -6,7 +6,7 @@
  */
 
 #include "ArkUISurface.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include <react/renderer/components/root/RootComponentDescriptor.h>
 #include "NativeNodeApi.h"
@@ -64,7 +64,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
         actionName = "DOWN";
         break;
     }
-    facebook::react::SystraceSection s(
+    facebook::react::TraceSection s(
         (std::string("#RNOH::ArkUISurface::onTouchEvent::") + actionName)
             .c_str());
     m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
