@@ -18,7 +18,7 @@ class JSEngineProvider : public JSRuntimeFactory {
 #if USE_HERMES
   JSEngineProvider() : m_instance(std::make_unique<InstanceT>()){};
 #else
-  JSEngineProvider(folly::dynamic initOptions)
+  explicit JSEngineProvider(folly::dynamic initOptions)
       : m_instance(std::make_unique<InstanceT>()), m_initOptions(initOptions){};
 #endif
 

@@ -1060,13 +1060,13 @@ function PointerEventsView(props: {
   disableOuterContainerTouch?: boolean;
   pointerEventsOuter?: 'box-none' | 'none' | 'box-only' | 'auto';
   pointerEventsInner?: 'box-none' | 'none' | 'box-only' | 'auto';
-  outerRef?: React.RefObject<View>;
-  innerRef?: React.RefObject<View>;
+  outerRef?: React.RefObject<View | null>;
+  innerRef?: React.RefObject<View | null>;
   done: () => void;
   setState: React.Dispatch<
     React.SetStateAction<{
-      innerRef: React.RefObject<View>;
-      outerRef: React.RefObject<View>;
+      innerRef: React.RefObject<View | null>;
+      outerRef: React.RefObject<View | null>;
       inner: boolean;
       outer: boolean;
       outerContainer: boolean;

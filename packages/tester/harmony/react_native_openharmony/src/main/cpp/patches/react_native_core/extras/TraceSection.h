@@ -18,7 +18,9 @@ struct CustomTraceSection {
       ConvertsToStringPiece&&... args) {
     std::ostringstream oss;
     (void)(oss << name);
-    ([&] { oss << "[" << args << "]"; }(), ...);
+    ([&] {
+      oss << "[" << args << "]";
+    }(), ...);
     OH_HiTrace_StartTrace(oss.str().c_str());
   }
 
