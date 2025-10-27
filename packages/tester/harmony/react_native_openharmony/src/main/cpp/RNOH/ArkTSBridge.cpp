@@ -8,7 +8,7 @@
 #include "ArkTSBridge.h"
 
 #include <boost/exception/diagnostic_information.hpp>
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include <jsi/jsi.h>
 #include <react/debug/flags.h>
@@ -92,7 +92,7 @@ void ArkTSBridge::handleError(std::exception_ptr ex) {
 }
 
 void ArkTSBridge::handleError(
-    const facebook::react::JsErrorHandler::ParsedError& error) {
+    const facebook::react::JsErrorHandler::ProcessedError& error) {
   m_threadGuard.assertThread();
   m_arkJS.getObject(m_arkTSBridgeRef)
       .call(
@@ -103,7 +103,7 @@ void ArkTSBridge::handleError(
 
 auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   m_threadGuard.assertThread();
-  facebook::react::SystraceSection s("#RNOH::ArkTSBridge::getDisplayMetrics");
+  facebook::react::TraceSection s("#RNOH::ArkTSBridge::getDisplayMetrics");
   auto napiBridgeObject = m_arkJS.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
       m_arkJS.getObjectProperty(napiBridgeObject, "getDisplayMetrics");

@@ -111,10 +111,9 @@ void RNInstanceInternal::start() {
           binder->createBindings(rt, turboModuleProvider);
         }
       });
-
   auto textMeasurer =
       m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "textLayoutManagerDelegate");
+          "TextLayoutManager");
 
   RNOH_ASSERT(textMeasurer != nullptr);
 
@@ -137,21 +136,22 @@ void RNInstanceInternal::initialize() {
   m_eventDispatcher = std::make_shared<EventDispatcher>();
   m_jsQueue = std::make_shared<MessageQueueThread>(m_taskExecutor);
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::REACT_BRIDGE_LOADING_START);
-  auto onJSError =
-      [this](jsi::Runtime& runtime, const JsErrorHandler::ParsedError& error) {
-        m_taskExecutor->runSyncTask(TaskThread::MAIN, [&error, this]() {
-          m_arkTSBridge->handleError(error);
-        });
-        std::ostringstream msg;
-        msg << error.message;
-        for (const auto& stackFrame : error.stack) {
-          msg << "\n"
-              << stackFrame.file.value_or("UNKNOWN_FILE") << " "
-              << stackFrame.lineNumber.value_or(-1) << " ("
-              << stackFrame.methodName << ")";
-        }
-        LOG(ERROR) << "Error raised when executing JS: " << msg.str();
-      };
+  auto onJSError = [this](
+                       jsi::Runtime& runtime,
+                       const JsErrorHandler::ProcessedError& error) {
+    m_taskExecutor->runSyncTask(TaskThread::MAIN, [&error, this]() {
+      m_arkTSBridge->handleError(error);
+    });
+    std::ostringstream msg;
+    msg << error.message;
+    for (const auto& stackFrame : error.stack) {
+      msg << "\n"
+          << stackFrame.file.value_or("UNKNOWN_FILE") << " "
+          << stackFrame.lineNumber.value_or(-1) << " (" << stackFrame.methodName
+          << ")";
+    }
+    LOG(ERROR) << "Error raised when executing JS: " << msg.str();
+  };
 
   auto jsRuntime = m_jsEngineProvider->createJSRuntime(m_jsQueue);
   auto timerRegistry = std::make_unique<HarmonyTimerRegistry>(m_taskExecutor);
@@ -222,8 +222,7 @@ void RNInstanceInternal::callJSFunction(
     std::string module,
     std::string method,
     folly::dynamic params) {
-  facebook::react::SystraceSection s(
-      "#RNOH::RNInstanceInternal::callJSFunction");
+  facebook::react::TraceSection s("#RNOH::RNInstanceInternal::callJSFunction");
   m_reactInstance->callFunctionOnModule(
       std::move(module), std::move(method), std::move(params));
 }
@@ -240,7 +239,7 @@ void RNInstanceInternal::updateState(
     std::string const& componentName,
     facebook::react::Tag tag,
     napi_value newState) {
-  facebook::react::SystraceSection s("#RNOH::RNInstanceInternal::updateState");
+  facebook::react::TraceSection s("#RNOH::RNInstanceInternal::updateState");
   if (auto state =
           m_shadowViewRegistry->getFabricState<facebook::react::State>(tag)) {
     m_mutationsToNapiConverter->updateState(
@@ -250,7 +249,7 @@ void RNInstanceInternal::updateState(
 
 void RNInstanceInternal::onUITick(
     UITicker::Timestamp /*recentVSyncTimestamp*/) {
-  facebook::react::SystraceSection s("#RNOH::RNInstanceInternal::onUITick");
+  facebook::react::TraceSection s("#RNOH::RNInstanceInternal::onUITick");
   if (m_scheduler != nullptr) {
     m_scheduler->animationTick();
   }
@@ -366,7 +365,7 @@ void RNInstanceInternal::emitComponentEvent(
     std::string eventName,
     napi_value payload) {
   DLOG(INFO) << "RNInstanceInternal::emitComponentEvent";
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceInternal::emitComponentEvent");
   EventEmitRequestHandler::Context ctx{
       .env = env,
@@ -392,8 +391,7 @@ void RNInstanceInternal::emitComponentEvent(
 void RNInstanceInternal::onMemoryLevel(size_t memoryLevel) {
   // Android memory levels are 5, 10, 15, while Ark's are 0, 1, 2
   static const int memoryLevels[] = {5, 10, 15};
-  facebook::react::SystraceSection s(
-      "#RNOH::RNInstanceInternal::onMemoryLevel");
+  facebook::react::TraceSection s("#RNOH::RNInstanceInternal::onMemoryLevel");
   if (m_reactInstance) {
     m_reactInstance->handleMemoryPressureJs(memoryLevels[memoryLevel]);
   }
@@ -433,7 +431,7 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   }
   auto textMeasurer =
       m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "textLayoutManagerDelegate");
+          "TextLayoutManager");
   if (!textMeasurer) {
     return;
   }
@@ -471,7 +469,7 @@ void RNInstanceInternal::removeArkTSMessageHandler(
 void RNInstanceInternal::handleArkTSMessage(
     const std::string& name,
     folly::dynamic const& payload) {
-  facebook::react::SystraceSection s("RNInstanceInternal::handleArkTSMessage");
+  facebook::react::TraceSection s("RNInstanceInternal::handleArkTSMessage");
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
   }
@@ -488,7 +486,7 @@ void RNInstanceInternal::handleArkTSMessage(
  * @brief Call it when the animation is start
  */
 void RNInstanceInternal::onAnimationStarted() {
-  facebook::react::SystraceSection s("RNInstanceInternal::onAnimationStarted");
+  facebook::react::TraceSection s("RNInstanceInternal::onAnimationStarted");
   if (m_unsubscribeUITickListener != nullptr) {
     return;
   }
@@ -509,7 +507,7 @@ void RNInstanceInternal::onAnimationStarted() {
  * @brief Call it when the animation is finished
  */
 void RNInstanceInternal::onAllAnimationsComplete() {
-  facebook::react::SystraceSection s(
+  facebook::react::TraceSection s(
       "#RNOH::RNInstanceInternal::onAllAnimationsComplete");
   if (m_unsubscribeUITickListener == nullptr) {
     return;

@@ -245,7 +245,8 @@ void ImageComponentInstance::onImageSourceCacheUpdate() {
 void ImageComponentInstance::onStateChanged(SharedConcreteState const& state) {
   CppComponentInstance::onStateChanged(state);
   setSources({state->getData().getImageSource()});
-  this->getLocalRootArkUINode().setBlur(state->getData().getBlurRadius());
+  this->getLocalRootArkUINode().setBlur(
+      state->getData().getImageRequestParams().blurRadius);
 }
 
 ImageNode& ImageComponentInstance::getLocalRootArkUINode() {

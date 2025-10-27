@@ -341,13 +341,11 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
 #if USE_HERMES
     DLOG(INFO) << "Using HermesInstance";
     auto jsEngineProvider =
-        std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>(
-            std::make_shared<facebook::react::EmptyReactNativeConfig>());
+        std::make_shared<JSEngineProvider<facebook::react::HermesInstance>>();
 #else
     DLOG(INFO) << "Using JSVMInstance";
     auto jsEngineProvider =
         std::make_shared<JSEngineProvider<jsvm::JSVMInstance>>(
-            std::make_shared<facebook::react::EmptyReactNativeConfig>(),
             arkJS.getDynamic(args[11]));
 #endif
     auto imageSourceByNameEntries = arkJS.getObjectProperties(args[13]);

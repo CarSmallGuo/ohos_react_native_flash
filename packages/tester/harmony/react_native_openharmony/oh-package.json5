@@ -4,13 +4,13 @@
   devDependencies: {},
   name: '@rnoh/react-native-openharmony',
   description: 'React Native for OpenHarmony',
-  author: "rnoh",
+  author: 'rnoh',
   ohos: {
     org: '',
   },
   type: 'module',
-  version: '0.77.29',
+  version: '0.78.3',
   dependencies: {},
   main: 'index.ets',
-  repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/0.77.1-rc.1-ohos'
+  repository: 'https: //gitcode.com/openharmony-sig/ohos_react_native/tree/0.77.1-rc.1-ohos',
 }

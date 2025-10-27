@@ -19,7 +19,7 @@ class ArkTSErrorHandler {
   virtual void handleError(std::exception_ptr ex) = 0;
 
   virtual void handleError(
-      const facebook::react::JsErrorHandler::ParsedError&) = 0;
+      const facebook::react::JsErrorHandler::ProcessedError&) = 0;
 };
 
 /**
@@ -41,7 +41,7 @@ class ArkTSBridge final : public DisplayMetricsManager,
   void handleError(std::exception_ptr ex) override;
 
   void handleError(
-      const facebook::react::JsErrorHandler::ParsedError&) override;
+      const facebook::react::JsErrorHandler::ProcessedError&) override;
 
   DisplayMetrics getDisplayMetrics() override;
 

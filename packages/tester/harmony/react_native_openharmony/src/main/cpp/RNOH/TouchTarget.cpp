@@ -6,7 +6,7 @@
  */
 
 #include "TouchTarget.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 
 std::optional<facebook::react::Transform> invertTransform(
     const facebook::react::Transform& transform);
@@ -17,7 +17,7 @@ static constexpr auto infinity =
 auto rnoh::TouchTarget::computeChildPoint(
     Point const& point,
     TouchTarget::Shared const& child) const -> Point {
-  facebook::react::SystraceSection s("RNOH::TouchTarget::computeChildPoint");
+  facebook::react::TraceSection s("RNOH::TouchTarget::computeChildPoint");
   auto childLayout = child->getLayoutMetrics();
   auto childTransform = child->getTransform();
 

@@ -431,7 +431,7 @@ class ArkJS {
    * @return Corresponding `napi_value` for the ParsedError
    */
   napi_value createFromParsedError(
-      const facebook::react::JsErrorHandler::ParsedError&);
+      const facebook::react::JsErrorHandler::ProcessedError&);
 
   /**
    * @brief Creates a NAPI value from a `rnoh::Result<napi_value>`.

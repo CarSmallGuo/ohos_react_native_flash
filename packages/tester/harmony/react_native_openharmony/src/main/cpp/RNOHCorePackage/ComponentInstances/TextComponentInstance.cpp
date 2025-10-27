@@ -168,8 +168,8 @@ void TextComponentInstance::onStateChanged(
   }
   auto const& paragraphLayoutManager = stateData.layoutManager.lock();
 
-  auto textMeasurer = static_cast<TextMeasurer*>(
-      paragraphLayoutManager->getNativeTextLayoutManager());
+  auto textMeasurer =
+      static_cast<const TextMeasurer*>(paragraphLayoutManager.get());
   RNOH_ASSERT(textMeasurer);
 
   this->disposeTextStorage();
