@@ -293,7 +293,7 @@ type OnLayoutViewProps<T> = {
 };
 const OnLayoutView = forwardRef<
   View,
-  OnLayoutViewProps<{innerRef: React.RefObject<View>}>
+  OnLayoutViewProps<{innerRef: React.RefObject<View | null>}>
 >((props, ref) => {
   const [width, setWidth] = useState(100);
 

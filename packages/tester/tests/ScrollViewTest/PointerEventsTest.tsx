@@ -168,7 +168,7 @@ const PointerEventsView = forwardRef<
         inner: boolean;
         outer: boolean;
         outerContainer: boolean;
-        scrollViewRef: React.RefObject<ScrollView>; // Added this to match TestCase.Automated
+        scrollViewRef: React.RefObject<ScrollView | null>; // Added this to match TestCase.Automated
       }>
     >;
     reset: () => void;
