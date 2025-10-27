@@ -11,7 +11,9 @@
 
 (function () {
   try {
-    const {polyfillGlobal} = require('@react-native-oh/react-native-harmony/Libraries/Utilities/PolyfillFunctions');
+    const {
+      polyfillGlobal,
+    } = require('@react-native-oh/react-native-harmony/Libraries/Utilities/PolyfillFunctions');
 
     const OrigDate = global.Date;
 
@@ -60,7 +62,7 @@
       PatchedDate.prototype = OrigDate.prototype;
 
       // Copy static properties (UTC, now, parse, etc.)
-      Object.getOwnPropertyNames(OrigDate).forEach((k) => {
+      Object.getOwnPropertyNames(OrigDate).forEach(k => {
         if (!(k in PatchedDate)) {
           PatchedDate[k] = OrigDate[k];
         }
@@ -81,5 +83,3 @@
     // Fail closed; never crash app due to polyfill
   }
 })();
-
-
