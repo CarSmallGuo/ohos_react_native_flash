@@ -14,70 +14,71 @@ import std.collection.HashMap
 
 let err: CString = unsafe{LibC.mallocCString("package ImageLoader should init first")}
 
+// 定义ImageSize结构体
 @C
-func CGetSize(jsiruntime: CPointer<Unit>, uri: CString, promise: JsiPromise): Unit {
-    if(let Some(module) <- turboModule) {
-        try {
-            //let result = module.getSize(uri.toString())
-            let result = [1,2]
-            unsafe {
-                let resultArray = createJsiArray(jsiruntime, 2u64)
-                let element1 = createJsiValue(jsiruntime, Float64(result[0]))
-                let element2 = createJsiValue(jsiruntime, Float64(result[1]))
-                setJsiArrayElement(jsiruntime, resultArray, 0, element1)
-                setJsiArrayElement(jsiruntime, resultArray, 1, element2)
-                promise.resolve(resultArray)
-                // TODO： 资源释放
-            }
-        }catch(e: Exception) {
-            promise.reject(e.toString())
-        }
-    } else {
-        promise.reject(err)
+struct ImageSize{
+    let width: Int32
+    let height: Int32
+
+    init(width: Int32, height: Int32){
+        this.width = width
+        this.height = height
     }
 }
 
 @C
-func CGetSizeWithHeaders(jsiruntime: CPointer<Unit>, uri: CString, headers: CString, promise: JsiPromise): Unit {
+func CGetSize(uri: CString): ImageSize {
+    if(let Some(module) <- turboModule) {
+        try {
+            let result = module.getSize(uri.toString())
+            return ImageSize(
+                 Int32(result[0]),
+                 Int32(result[1])
+            )
+        }catch(e: Exception) {
+            // 发生异常时返回默认值
+            return ImageSize(-1, -1)
+        }
+    } else {
+        // 模块未初始化时返回默认值
+        return ImageSize(-1, -1)
+    }
+}
+
+@C
+func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
     if(let Some(module) <- turboModule) {
         try {
             let headerString = headers.toString()
-            let headerMap = unsafe { HashMap<String, String>.fromJson(JsonReader(ByteBuffer(headerString.rawData())))}
+            let headerMap = unsafe { HashMap<String, String>.fromJson(JsonReader(ByteBuffer(headerString.rawData())))} 
 
             let result = module.getSizeWithHeaders(uri.toString(), headerMap)
-            // headers 应该是map
-            unsafe {
-                let resultArray = createJsiArray(jsiruntime, 2)
-                let element1 = createJsiValue(jsiruntime, Float64(result[0]))
-                let element2 = createJsiValue(jsiruntime, Float64(result[1]))
-                setJsiArrayElement(jsiruntime, resultArray, 0, element1)
-                setJsiArrayElement(jsiruntime, resultArray, 1, element2)
-                promise.resolve(resultArray)
-                // TODO： 资源释放
-            }
+            // 直接返回ImageSize结构体
+            return ImageSize(result[0], result[1])
         }catch(e: Exception) {
-            promise.reject(e.toString())
+            // 发生异常时返回默认值
+            return ImageSize(-1, -1)
         }
     } else {
-        promise.reject(err)
+        // 模块未初始化时返回默认值
+        return ImageSize(-1, -1)
     }
 }
 
 @C
-func CPrefetchImage(jsiruntime: CPointer<Unit>, uri: CString, promise: JsiPromise): Unit {
+func CPrefetchImage(uri: CString): Bool {
     if(let Some(module) <- turboModule) {
         try {
-            module.prefetchImage(uri.toString())
-            unsafe {
-                let result = createJsiValue(jsiruntime, true)
-                promise.resolve(result)
-                // TODO： 资源释放
-            }
+            let result = module.prefetchImage(uri.toString())
+            // 直接返回布尔值
+            return result
         }catch(e: Exception) {
-            promise.reject(e.toString())
+            // 发生异常时返回false
+            return false
         }
     } else {
-        promise.reject(err)
+        // 模块未初始化时返回false
+        return false
     }
 }
 

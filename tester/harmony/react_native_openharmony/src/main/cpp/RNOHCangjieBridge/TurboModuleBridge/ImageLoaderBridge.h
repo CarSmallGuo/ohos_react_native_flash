@@ -13,6 +13,12 @@
 
 #include "../Promise4cj.h"
 
+// 定义ImageSize结构体
+struct ImageSize {
+    int32_t width;  // 使用Int32
+    int32_t height; // 使用Int32
+};
+
 // 定义JsiPromise类型
 // typedef void* JsiPromise;
 
@@ -23,9 +29,9 @@
 // }
 
 // 定义回调函数类型
-typedef void (*GetSizeCallback)(const void* jsiruntime, const char* uri, JsiPromise promise);
-typedef void (*GetSizeWithHeadersCallback)(const void* jsiruntime, const char* uri, const char* headers, JsiPromise promise);
-typedef void (*PrefetchImageCallback)(const void* jsiruntime, const char* uri, JsiPromise promise);
+typedef ImageSize (*GetSizeCallback)(const char* uri);
+typedef ImageSize (*GetSizeWithHeadersCallback)(const char* uri, const char* headers);
+typedef bool (*PrefetchImageCallback)(const char* uri);
 typedef void (*AbortPrefetchCallback)(const void* jsiruntime, long long uri, JsiPromise promise);
 typedef void (*PrefetchImageWithMetadataCallback)(const void* jsiruntime, const char* uri, const char* metadata, JsiPromise promise);
 typedef void (*QueryCacheCallback)(const void* jsiruntime, const char* uris, JsiPromise promise);
@@ -42,9 +48,9 @@ extern "C" {
 
 // 声明提供给外部调用的接口，放在ImageLoaderBridge名字空间中
 namespace ImageLoaderBridge {
-    void getSize(const void* jsiruntime, const char* uri, JsiPromise promise);
-    void getSizeWithHeaders(const void* jsiruntime, const char* uri, const char* headers, JsiPromise promise);
-    void prefetchImage(const void* jsiruntime, const char* uri, JsiPromise promise);
+    ImageSize getSize(const char* uri);
+    ImageSize getSizeWithHeaders(const char* uri, const char* headers);
+    bool prefetchImage(const char* uri);
     void abortPrefetch(const void* jsiruntime, long long uri, JsiPromise promise);
     void prefetchImageWithMetadata(const void* jsiruntime, const char* uri, const char* metadata, JsiPromise promise);
     void queryCache(const void* jsiruntime, const char* uris, JsiPromise promise);

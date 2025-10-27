@@ -11,9 +11,9 @@ import reactnative_ohcj.Bridging.*
 
 foreign {
     // 注册回调函数的接口
-    func registerGetSizeCallback(callback: CFunc<(JsiRuntime, CString, JsiPromise) -> Unit>): Unit
-    func registerGetSizeWithHeadersCallback(callback: CFunc<(JsiRuntime, CString, CString, JsiPromise) -> Unit>): Unit
-    func registerPrefetchImageCallback(callback: CFunc<(JsiRuntime, CString, JsiPromise) -> Unit>): Unit
+    func registerGetSizeCallback(callback: CFunc<(CString) -> ImageSize>): Unit
+    func registerGetSizeWithHeadersCallback(callback: CFunc<(CString, CString) -> ImageSize>): Unit
+    func registerPrefetchImageCallback(callback: CFunc<(CString) -> Bool>): Unit
     func registerAbortPrefetchCallback(callback: CFunc<(JsiRuntime, Int64, JsiPromise) -> Unit>): Unit
     func registerPrefetchImageWithMetadataCallback(callback: CFunc<(JsiRuntime, CString, CString, JsiPromise) -> Unit>): Unit
     func registerQueryCacheCallback(callback: CFunc<(JsiRuntime, CString, JsiPromise) -> Unit>): Unit

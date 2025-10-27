@@ -11,6 +11,9 @@
 #include "RNOHCangjieBridge/Promise4cj.h"
 #include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
 
+// 导入ImageSize结构体
+typedef struct ImageSize ImageSize;
+
 using namespace rnoh;
 using namespace facebook;
 
@@ -48,6 +51,7 @@ facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt,
         auto reject = promise.getPropertyAsFunction(rt, "reject");
         return reject.call(rt, jsi::String::createFromUtf8(rt, "getSize: uri must be a string"));
     }
+    
     // 提取uri参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
@@ -61,16 +65,27 @@ facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
+                
                 // 获取 resolve 和 reject 函数
                 jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
                 jsi::Function reject = executorArgs[1].asObject(runtime).asFunction(runtime);
-                JsiPromise promise{(void*)&runtime, (void*)&resolve, (void*)&reject};
                 // 调用仓颉的getSize方法
-                ImageLoaderBridge::getSize((void*)&runtime, uri.c_str(), promise);
-                //jsi::Array internalValue = jsi::Array(runtime, 2);
                 
-                // 调用 resolve 方法并传递 internalValue
-                //resolve.call(runtime, resolve, internalValue);
+                ImageSize imageSize = ImageLoaderBridge::getSize(uri.c_str());
+                
+                if(imageSize.width < 0) {
+                    reject.call(runtime, jsi::String::createFromUtf8(rt, "internal error"));
+                    return jsi::Value::undefined();
+
+                }
+                
+                // 创建包含width和height的对象
+                jsi::Object resultObj(runtime);
+                resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
+                resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                
+                // 调用 resolve 方法并传递结果对象
+                resolve.call(runtime, resultObj);
                 
                 return jsi::Value::undefined();
             }
@@ -99,15 +114,16 @@ facebook::jsi::Value ImageLoaderTurboModule::getSizeWithHeaders(facebook::jsi::R
         jsi::Array keys = headersObj.getPropertyNames(rt);
         std::string headersStr = "{";
         
-        // for (size_t i = 0; i < keys.length(rt); i++) {
-        //     if (i > 0) {
-        //         headersStr += ",";
-        //     }
-        //     jsi::String key = keys.getValueAtIndex(rt, i).asString(rt);
-        //     jsi::Value value = headersObj.getProperty(rt, key);
-        //     headersStr += '"' + key.utf8(rt) + '":"' + (value.isString() ? value.asString(rt).utf8(rt) : std::to_string(value.asNumber())) + '"';
-        // }
-        // headersStr += "}";
+        // 构建headers的JSON字符串
+        for (size_t i = 0; i < keys.length(rt); i++) {
+            if (i > 0) {
+                headersStr += ",";
+            }
+            jsi::String key = keys.getValueAtIndex(rt, i).asString(rt);
+            jsi::Value value = headersObj.getProperty(rt, key);
+            headersStr += std::string("\"") + key.utf8(rt) + std::string("\":\"") + (value.isString() ? value.asString(rt).utf8(rt) : std::to_string(value.asNumber())) + std::string("\"");
+        }
+        headersStr += "}";
         
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
@@ -122,9 +138,20 @@ facebook::jsi::Value ImageLoaderTurboModule::getSizeWithHeaders(facebook::jsi::R
                 // 获取 resolve 和 reject 函数
                 jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
                 jsi::Function reject = executorArgs[1].asObject(runtime).asFunction(runtime);
-                JsiPromise promise{(void*)&runtime, (void*)&resolve, (void*)&reject};
                 // 调用仓颉的getSizeWithHeaders方法
-                //ImageLoaderBridge::getSizeWithHeaders((void*)&runtime, uri.c_str(), headersStr.c_str(), promise);
+                ImageSize imageSize = ImageLoaderBridge::getSizeWithHeaders(uri.c_str(), headersStr.c_str());
+                if(imageSize.width < 0) {
+                    reject.call(runtime, jsi::String::createFromUtf8(runtime, "internal error"));
+                    return jsi::Value::undefined();
+                }
+                
+                // 创建包含width和height的对象
+                jsi::Object resultObj(runtime);
+                resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
+                resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                
+                // 调用 resolve 方法并传递结果对象
+                resolve.call(runtime, resultObj);
                 
                 return jsi::Value::undefined();
             }
@@ -149,26 +176,35 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
     try {
         auto uri = args[0].asString(rt).utf8(rt);
         
+        // 创建Promise对象
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, uri, count](
+            [&rt, uri](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 和 reject 函数
+                // 获取 resolve 函数
                 jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
-                jsi::Function reject = executorArgs[1].asObject(runtime).asFunction(runtime);
-                JsiPromise promise{(void*)&runtime, (void*)&resolve, (void*)&reject};
-                // 调用仓颉的prefetch方法
-                //ImageLoaderBridge::prefetchImage((void*)&runtime, uri.c_str(), promise);
                 
+                // 调用同步的prefetchImage接口获取结果
+                //bool result = ImageLoaderBridge::prefetchImage(uri.c_str());
+                
+//                // 根据结果创建返回值
+//                if (result) {
+//                    // 如果成功，返回true
+//                    resolve.call(runtime, jsi::Value(true));
+//                } else {
+//                    // 如果失败，返回false
+//                    resolve.call(runtime, jsi::Value(false));
+//                }
                 return jsi::Value::undefined();
             }
         );
+        
         // 创建并返回 Promise 对象
         return promise.callAsConstructor(rt, executor);
     } catch (const std::exception& e) {
@@ -263,7 +299,7 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImageWithMetadata(facebook:
                 JsiPromise promise{(void*)&runtime, (void*)&resolve, (void*)&reject};
                 // 调用仓颉的prefetch方法（带metadata）
                 // 注意：由于ImageLoaderBridge.h中没有prefetchWithMetadata接口，暂时使用prefetch
-                //ImageLoaderBridge::prefetchImageWithMetadata((void*)&runtime, uri.c_str(), metadataStr.c_str(), promise);
+                ImageLoaderBridge::prefetchImageWithMetadata((void*)&runtime, uri.c_str(), metadataStr.c_str(), promise);
                 
                 return jsi::Value::undefined();
             }

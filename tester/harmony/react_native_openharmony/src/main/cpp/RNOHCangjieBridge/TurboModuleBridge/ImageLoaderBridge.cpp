@@ -41,27 +41,32 @@ extern "C" void registerQueryCacheCallback(QueryCacheCallback callback) {
 
 // 实现提供给外部调用的接口，放在ImageLoaderBridge名字空间中
 namespace ImageLoaderBridge {
-    void getSize(const void* jsiruntime, const char* uri, JsiPromise promise) {
+    ImageSize getSize(const char* uri) {
         if (g_getSizeCallback != nullptr) {
-            g_getSizeCallback(jsiruntime, uri, promise);
+            return g_getSizeCallback(uri);
         } else {
-            jsi_promise_reject(promise, "GetSize callback not registered");
+            // 如果回调未注册，返回默认值
+            ImageSize defaultSize = {-1, -1};
+            return defaultSize;
         }
     }
 
-    void getSizeWithHeaders(const void* jsiruntime, const char* uri, const char* headers, JsiPromise promise) {
+    ImageSize getSizeWithHeaders(const char* uri, const char* headers) {
         if (g_getSizeWithHeadersCallback != nullptr) {
-            g_getSizeWithHeadersCallback(jsiruntime, uri, headers, promise);
+            return g_getSizeWithHeadersCallback(uri, headers);
         } else {
-            jsi_promise_reject(promise, "GetSizeWithHeaders callback not registered");
+            // 如果回调未注册，返回默认值
+            ImageSize defaultSize = {-1, -1};
+            return defaultSize;
         }
     }
 
-    void prefetchImage(const void* jsiruntime, const char* uri, JsiPromise promise) {
+    bool prefetchImage(const char* uri) {
         if (g_prefetchImageCallback != nullptr) {
-            g_prefetchImageCallback(jsiruntime, uri, promise);
+            return g_prefetchImageCallback(uri);
         } else {
-            jsi_promise_reject(promise, "PrefetchImage callback not registered");
+            // 如果回调未注册，返回false
+            return false;
         }
     }
 

@@ -98,4 +98,3 @@ public unsafe func createJsiValue(runtime: JsiRuntime, string: String): JsiValue
     return jsiValue_createString(runtime, value)
 }
 
-
