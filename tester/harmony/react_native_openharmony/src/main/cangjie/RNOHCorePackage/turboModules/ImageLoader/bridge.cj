@@ -67,10 +67,10 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
 }
 
 @C
-func CPrefetchImage(uri: CString): Bool {
+func CPrefetchImage(uri: CString, requestid: Int64): Bool {
     if (let Some(module) <- turboModule) {
         try {
-            let result = module.prefetchImage(uri.toString())
+            let result = module.prefetchImage(uri.toString(), requestId: requestid)
             // 直接返回布尔值
             return result
         } catch (e: Exception) {

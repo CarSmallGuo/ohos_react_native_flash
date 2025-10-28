@@ -19,7 +19,8 @@ func initGlobalFuncs(runtime: JSContext, callInfo: JSCallInfo): JSValue {
     let abilityContext = createAbilityContextFromJSValue(runtime, callInfo[0])
     let jsEnv = runtime.getNapiEnv()
     let jsValue = arkTsValuetoNapiValue(jsEnv, callInfo[0])
-    let stageContext = getContextStageMode(jsEnv, jsValue)
+    //let stageContext = getContextStageMode(jsEnv, jsValue)
+    let stageContext = getStageContext(abilityContext)
     if(stageContext.isNull()) {
         throw Exception("getContextStageMode null")
     }

@@ -61,9 +61,9 @@ namespace ImageLoaderBridge {
         }
     }
 
-    bool prefetchImage(const char* uri) {
+    bool prefetchImage(const char* uri, long long requestId) {
         if (g_prefetchImageCallback != nullptr) {
-            return g_prefetchImageCallback(uri);
+            return g_prefetchImageCallback(uri, requestId);
         } else {
             // 如果回调未注册，返回false
             return false;

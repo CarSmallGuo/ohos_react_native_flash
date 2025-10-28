@@ -1,14 +1,10 @@
 package reactnative_ohcj.RemoteImageLoader
 
-internal import ohos.ability.*
 internal import ohos.base.*
 internal import ohos.file_fs.FileFs
-internal import ohos.resource_manager.*
-internal import ohos.state_manage.*
+import ohos.hilog.*
 internal import reactnative_ohcj.RNOH.{fetchDataFromUrl, FetchOptions, FetchResult}
 internal import std.collection.*
-internal import std.console.*
-internal import stdx.encoding.json.*
 internal import reactnative_ohcj.RNOH.RNOHContext
 import ohos.image.*
 import ohos.request.agent.*
@@ -58,10 +54,10 @@ public class RemoteImageLoader {
         return resultData
     }
 
-//    public func getPixelMap(uri: String): PixelMap {
-//        let imageSource: RemoteImageSource = this.getImageSource(uri)
-//        return imageSource.getPixelMap()
-//    }
+    //    public func getPixelMap(uri: String): PixelMap {
+    //        let imageSource: RemoteImageSource = this.getImageSource(uri)
+    //        return imageSource.getPixelMap()
+    //    }
 
     public func getImageSource(uri: String, headers!: Option<HashMap<String, String>> = None<HashMap<String, String>>): RemoteImageSource {
         if (uri.startsWith("data:")) {
@@ -80,14 +76,18 @@ public class RemoteImageLoader {
             request.get()
         }
 
-        if (this.diskCache.has(uri)) {
+        if (this
+            .diskCache
+            .has(uri)) {
             let location: String = "file://${this.diskCache.getLocation(uri)}"
             let imageSource: ImageSource = createImageSource(location)
             // if (imageSource.isNone()) {
             //     throw RemoteImageLoaderError("Couldn't create ImageSource")
             // }
             let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
-            this.memoryCache.set(uri, remoteImageSource)
+            this
+                .memoryCache
+                .set(uri, remoteImageSource)
             return remoteImageSource
         }
 
@@ -97,33 +97,45 @@ public class RemoteImageLoader {
         // it's possible the source is now in the cache.
         // Check it first before creating a new source
         // again
-        if (this.memoryCache.has(uri)) {
-            return this.memoryCache.get(uri).getOrThrow()
+        if (this
+            .memoryCache
+            .has(uri)) {
+            return this
+                .memoryCache
+                .get(uri)
+                .getOrThrow()
         }
 
-        let imageSource: ImageSource = createImageSource(String.fromUtf8(response.result.getOrThrow()))
+        let imageSource: ImageSource = createImageSource(String.fromUtf8(response
+            .result
+            .getOrThrow()))
 
         // NOTE: workaround for `Image` component not supporting redirects or ImageSource sources.
         // If the image is an animated GIF, we cannot convert it to a PixelMap
         // since that would display a single frame only.
         // Instead, when redirected, we attach the `location` url to the imageSource object
         // and use it as the source parameter for `Image`
-        let location: String = response.headers.getOrThrow().get("location") ?? uri
+        let location: String = response
+            .headers
+            .getOrThrow()
+            .get("location") ?? uri
         let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
-        this.memoryCache.set(uri, remoteImageSource)
+        this
+            .memoryCache
+            .set(uri, remoteImageSource)
 
         if (!this.activePrefetchByUrl.contains(uri) && !this.diskCache.has(uri)) {
             // some other component might have prefetched it
             spawn {
                 =>
-                let fsave = spawn {
-                    =>
-                    this.saveFile(uri, response.result.getOrThrow())
-                    true
-                }
-                this.activePrefetchByUrl.add(uri, fsave)
-                fsave.get()
-                this.activePrefetchByUrl.remove(uri)
+                    let fsave = spawn {
+                        =>
+                            this.saveFile(uri, response.result.getOrThrow())
+                            true
+                    }
+                    this.activePrefetchByUrl.add(uri, fsave)
+                    fsave.get()
+                    this.activePrefetchByUrl.remove(uri)
             }
         }
 
@@ -151,7 +163,9 @@ public class RemoteImageLoader {
     }
 
     public func prefetch(uri: String, requestId: Int64): Bool {
-        if (this.diskCache.has(uri)) {
+        if (this
+            .diskCache
+            .has(uri)) {
             return true
         }
 
@@ -161,8 +175,12 @@ public class RemoteImageLoader {
         }
 
         // // evict the image from cache if present
-        if (this.memoryCache.has(uri)) {
-            this.memoryCache.remove(uri)
+        if (this
+            .memoryCache
+            .has(uri)) {
+            this
+                .memoryCache
+                .remove(uri)
         }
 
         let promise: Bool = this.downloadFile(uri, requestId)
@@ -174,34 +192,38 @@ public class RemoteImageLoader {
     }
 
     private func performDownload(url: String, filePath: String, requestId: Int64): Unit {
-        let Semp = Semaphore(1)
-        Semp.acquire(amount: 1)
-        let downloadTask = create(
-            this.context.stageContext,
-            Config(
-                action: Action.DOWNLOAD,
-                url: url,
-                saveas: filePath
+        try {
+            Hilog.info(0, "RemoteImageLoader", "performDownload url: ${url}, filePath: ${filePath}")
+            let Semp = Semaphore(1)
+            Semp.acquire(amount: 1)
+            let downloadTask = create(
+                this.context.stageContext,
+                Config(
+                    action: Action.DOWNLOAD,
+                    url: url,
+                    saveas: filePath
+                )
             )
-        )
 
-        this.abortPrefetchByUrl.add(requestId, downloadTask)
+            this.abortPrefetchByUrl.add(requestId, downloadTask)
+            let callback = DownloadCallback(this, requestId, Semp)
 
-        let callback = DownloadCallback(this, requestId, Semp)
+            downloadTask.on("response", callback)
+            // 等待执行结果
 
-        downloadTask.on("complete", callback)
-        downloadTask.on("remove", callback)
-        downloadTask.on("fail", callback)
-
-        // 等待执行结果
-        downloadTask.start()
-        Semp.acquire(amount: 1)
-        return
+            downloadTask.start()
+            Semp.acquire(amount: 1)
+            return
+        } catch (e: Exception) {
+            Hilog.info(0, "RemoteImageLoader", "performDownload err: ${e.toString()}")
+        }
     }
 
     private func downloadFile(uri: String, requestId: Int64): Bool {
         let path: String = this.diskCache.getLocation(uri)
         let tempPath: String = path + "_tmp"
+
+        Hilog.info(0, "RemoteImageLoader", "downloadFile uri: ${uri}, path: ${path}")
 
         try {
             // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
@@ -214,25 +236,32 @@ public class RemoteImageLoader {
 
             FileFs.moveFile(tempPath, path)
             this.diskCache.set(uri, true)
+
+            return true
         } catch (error: Exception) {
+            Hilog.info(0, "RemoteImageLoader", "downloadFile uri: ${uri}, path: ${path}, errinfo: ${error.toString()}")
             return false
         }
-
-        return true
     }
 
     public func queryCache(uri: String): Option<String> {
-        if (this.diskCache.has(uri)) {
+        if (this
+            .diskCache
+            .has(uri)) {
             return Some<String>("disk")
         }
-        if (this.memoryCache.has(uri)) {
+        if (this
+            .memoryCache
+            .has(uri)) {
             return Some<String>("memory")
         }
         return None<String>
     }
 
     public func getPrefetchResult(uri: String): String {
-        if (this.diskCache.has(uri)) {
+        if (this
+            .diskCache
+            .has(uri)) {
             return "file://${this.diskCache.getLocation(uri)}"
         }
         return uri
@@ -243,6 +272,7 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
     public let loader: RemoteImageLoader
     public let requestId: Int64
     private let semp: Semaphore
+
     public init(loader: RemoteImageLoader, requestId: Int64, semp: Semaphore) {
         this.loader = loader
         this.requestId = requestId
@@ -250,7 +280,9 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
     }
 
     public open func invoke(res: HttpResponseMessage): Unit {
+        Hilog.info(0, "RemoteImageLoader", "downloadFile invoke")
         this.loader.abortPrefetchByUrl.remove(this.requestId)
+
         semp.release(amount: 1)
         if (res.statusCode != 200) {
             throw Exception("download fail: ${res.statusCode}")

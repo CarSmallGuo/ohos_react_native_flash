@@ -173,9 +173,13 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
         return reject.call(rt, jsi::String::createFromUtf8(rt, "prefetchImage: uri must be a string"));
     }
     
-    // 提取uri参数
+    // 提取uri参数和可选的requestId参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
+        long long requestId = 0; // 默认值为0
+        if (count >= 2 && args[1].isNumber()) {
+            requestId = static_cast<long long>(args[1].asNumber());
+        }
         
         // 创建Promise对象
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
@@ -183,7 +187,7 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, uri](
+            [&rt, uri, requestId](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
@@ -191,8 +195,8 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
                 // 获取 resolve 函数
                 jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
                 
-                // 调用同步的prefetchImage接口获取结果
-                bool result = ImageLoaderBridge::prefetchImage(uri.c_str());
+                // 调用同步的prefetchImage接口获取结果，传入requestId参数
+                bool result = ImageLoaderBridge::prefetchImage(uri.c_str(), requestId);
                 resolve.call(runtime, jsi::Value(result));
                 return jsi::Value::undefined();
             }
