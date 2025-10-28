@@ -23,7 +23,7 @@ import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboM
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
 import { ResponderLockDispatcher } from './ResponderLockDispatcher'
 import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter } from './RNOHError'
+import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
 import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
@@ -367,6 +367,10 @@ export interface RNInstance {
    * @returns The RN Window associated with this RNInstance.
   */
   getRNWindow(): Promise<window.Window>;
+
+  setBindString(tag: string): void;
+
+  getBindString(): string | undefined;
 }
 
 /**
@@ -544,6 +548,9 @@ export class RNInstanceImpl implements RNInstance {
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
+  private bindString: string = "";
+  private lastBundleUrl ?: string;
+  private BINDSTRING_MAX_BYTES = 256;
 
   constructor(
     private envId: number,
@@ -964,6 +971,7 @@ export class RNInstanceImpl implements RNInstance {
       }
       this.initialBundleUrl =
         this.initialBundleUrl ?? bundleURL;
+      this.lastBundleUrl = bundleURL;
 
       if (!this.isDebugModeEnabled
         && this.jsEngineName === 'hermes' &&
@@ -1011,6 +1019,11 @@ export class RNInstanceImpl implements RNInstance {
         rnInstanceId: this.id,
         bundleURL: jsBundleProvider.getURL()
       });
+      this.logger.info(
+        `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`
+        + ` | url=${this.lastBundleUrl}`
+        + (this.bindString ? ` | bindString=${this.bindString}` : ``)
+      );
     } catch (err) {
       this.bundleExecutionStatusByBundleURL.delete(bundleURL);
       if (err instanceof JSBundleProviderError) {
@@ -1182,8 +1195,38 @@ export class RNInstanceImpl implements RNInstance {
     return this.rnInstanceErrorEventEmitter.subscribe("NEW_ERROR", listener)
   }
 
+  private toStackString(s: string | RNOHErrorStack | undefined) {
+    return typeof s === 'string' ? s : (s?.toString() ?? '');
+  }
+
+  private buildErrorHeader(): string {
+    return [
+      '[RNOH ERROR CONTEXT]',
+      `instanceName=${this.getName() ?? '<anonymous>'}`,
+      `instanceId=${this.getId()}`,
+      `bundleUrl=${this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>'}`,
+      ...(this.bindString ? [`bindString=${this.bindString}`] : []),
+      ''
+    ].join('\n');
+  }
+
+  private enrichForReporting(err: RNOHError): RNOHError {
+    const header = this.buildErrorHeader();
+    const stackStr = this.toStackString(err.getStack());
+    const origExtra = typeof (err as any).getExtraData === 'function'
+      ? (err as any).getExtraData()
+      : undefined;
+
+    return new RNOHError({
+      whatHappened: err.getMessage(),
+      howCanItBeFixed: err.getSuggestions(),
+      customStack: header + stackStr,
+      extraData: origExtra
+    });
+  }
+
   public reportRNOHError(rnohError: RNOHError) {
-    const rnInstanceError = new RNInstanceError(rnohError, { name: this.name, id: this.id });
+    const rnInstanceError = new RNInstanceError(this.enrichForReporting(rnohError), { name: this.name, id: this.id });
     this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
     this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError)
   }
@@ -1306,5 +1349,62 @@ export class RNInstanceImpl implements RNInstance {
  */
   public getPerformanceMetricsSnapshot() {
     return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
+  }
+
+  private static utf8NextLenAndUnitsInBindstring(str: string, i: number): { bytes: number; units: number } {
+    const u = str.charCodeAt(i);
+    if (u <= 0x7F) return { bytes: 1, units: 1 };
+    if (u <= 0x7FF) return { bytes: 2, units: 1 };
+    if (u >= 0xD800 && u <= 0xDBFF) {
+      const v = str.charCodeAt(i + 1);
+      if (v >= 0xDC00 && v <= 0xDFFF) {
+        return { bytes: 4, units: 2 };
+      }
+      return { bytes: 3, units: 1 };
+    }
+    if (u >= 0xDC00 && u <= 0xDFFF) return { bytes: 3, units: 1 };
+    return { bytes: 3, units: 1 };
+  }
+
+  private static utf8ByteLenInBindstring(str: string): number {
+    let bytes = 0;
+    for (let i = 0; i < str.length; ) {
+      const { bytes: b, units } = this.utf8NextLenAndUnitsInBindstring(str, i);
+      bytes += b;
+      i += units;
+    }
+    return bytes;
+  }
+
+  private static truncateUtf8InBindstring(str: string, maxBytes: number): string {
+    let bytes = 0;
+    let i = 0;
+    let out = '';
+    while (i < str.length) {
+      const { bytes: b, units } = this.utf8NextLenAndUnitsInBindstring(str, i);
+      if (bytes + b > maxBytes) break;
+      out += (units === 1) ? str[i] : str.substring(i, i + 2);
+      bytes += b;
+      i += units;
+    }
+    return out;
+  }
+
+  public setBindString(str: string): void {
+    const len = RNInstanceImpl.utf8ByteLenInBindstring(str);
+    if (len <= this.BINDSTRING_MAX_BYTES) {
+      this.bindString = str;
+      return;
+    }
+    const truncated = RNInstanceImpl.truncateUtf8InBindstring(str, this.BINDSTRING_MAX_BYTES);
+    this.bindString = truncated;
+    this.logger.warn(
+      `[RNInstance:${this.getName() ?? this.getId()}] bindString exceeded ${this.BINDSTRING_MAX_BYTES} bytes `
+      + `(was ${len}); truncated.`
+    );
+  }
+
+  public getBindString(): string | undefined {
+    return this.bindString;
   }
 }
