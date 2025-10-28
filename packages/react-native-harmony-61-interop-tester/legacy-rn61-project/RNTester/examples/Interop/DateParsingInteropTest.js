@@ -7,9 +7,12 @@
 'use strict';
 
 const React = require('react');
-const {Text, View} = require('react-native');
-const OK = {color: '#1a7f37'};
-const BAD = {color: '#d1242f'};
+const {Text, View, StyleSheet} = require('react-native');
+
+const styles = StyleSheet.create({
+  pass: {color: '#1a7f37'},
+  fail: {color: '#d1242f'},
+});
 
 // Shared helpers
 function analyzeDateInput(input) {
@@ -38,7 +41,7 @@ function analyzeDateInput(input) {
 
 function renderRow([name, value, ok]) {
   return (
-    <Text key={name} style={ok ? OK : BAD}>
+    <Text key={name} style={ok ? styles.pass : styles.fail}>
       {name}: {value}
     </Text>
   );
