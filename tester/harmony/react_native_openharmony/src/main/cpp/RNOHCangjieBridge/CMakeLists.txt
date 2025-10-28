@@ -71,6 +71,6 @@ add_custom_command(
     TARGET ${CANGJIE_BRIDGE_LIB_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy
             $<TARGET_FILE:${CANGJIE_BRIDGE_LIB_NAME}>
-            "d:/ohos_react_cjnative/tester/harmony/react_native_openharmony/libs/$<TARGET_FILE_NAME:${CANGJIE_BRIDGE_LIB_NAME}>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../../../libs/$<TARGET_FILE_NAME:${CANGJIE_BRIDGE_LIB_NAME}>"
     COMMENT "Copying ${CANGJIE_BRIDGE_LIB_NAME} to libs directory"
 )
