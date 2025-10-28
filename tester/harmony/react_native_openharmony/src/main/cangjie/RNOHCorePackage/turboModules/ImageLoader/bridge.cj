@@ -12,6 +12,7 @@ import stdx.encoding.json.stream.*
 import std.io.*
 import std.collection.HashMap
 import std.regex.*
+import ohos.hilog.Hilog
 
 let err: CString = unsafe { LibC.mallocCString("package ImageLoader should init first") }
 
@@ -123,7 +124,8 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             let maches = regex.findAll(uris.toString(), group: false)
             let arr_uri = Array<String>(maches.size, {i => String()})
             for (i in 0..maches.size) {
-                arr_uri[i] = maches[i].matchString()
+                let matchstring = maches[i].matchString()
+                arr_uri[i] = matchstring[1..matchstring.size -1]
             }
 
             let result = module.queryCache(arr_uri)
@@ -147,6 +149,7 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             }
 
             sb.append("}")
+            Hilog.info(0, "ImageLoaderTurboModule", "querycache result: ${sb}")
             // need to free
             return unsafe { LibC.mallocCString(sb.toString()).getChars() }
         } catch (e: Exception) {

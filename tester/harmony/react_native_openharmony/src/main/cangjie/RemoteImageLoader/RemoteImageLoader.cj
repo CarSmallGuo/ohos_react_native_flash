@@ -76,18 +76,14 @@ public class RemoteImageLoader {
             request.get()
         }
 
-        if (this
-            .diskCache
-            .has(uri)) {
+        if (this.diskCache.has(uri)) {
             let location: String = "file://${this.diskCache.getLocation(uri)}"
             let imageSource: ImageSource = createImageSource(location)
             // if (imageSource.isNone()) {
             //     throw RemoteImageLoaderError("Couldn't create ImageSource")
             // }
             let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
-            this
-                .memoryCache
-                .set(uri, remoteImageSource)
+            this.memoryCache.set(uri, remoteImageSource)
             return remoteImageSource
         }
 
@@ -97,32 +93,20 @@ public class RemoteImageLoader {
         // it's possible the source is now in the cache.
         // Check it first before creating a new source
         // again
-        if (this
-            .memoryCache
-            .has(uri)) {
-            return this
-                .memoryCache
-                .get(uri)
-                .getOrThrow()
+        if (this.memoryCache.has(uri)) {
+            return this.memoryCache.get(uri).getOrThrow()
         }
 
-        let imageSource: ImageSource = createImageSource(String.fromUtf8(response
-            .result
-            .getOrThrow()))
+        let imageSource: ImageSource = createImageSource(String.fromUtf8(response.result.getOrThrow()))
 
         // NOTE: workaround for `Image` component not supporting redirects or ImageSource sources.
         // If the image is an animated GIF, we cannot convert it to a PixelMap
         // since that would display a single frame only.
         // Instead, when redirected, we attach the `location` url to the imageSource object
         // and use it as the source parameter for `Image`
-        let location: String = response
-            .headers
-            .getOrThrow()
-            .get("location") ?? uri
+        let location: String = response.headers.getOrThrow().get("location") ?? uri
         let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
-        this
-            .memoryCache
-            .set(uri, remoteImageSource)
+        this.memoryCache.set(uri, remoteImageSource)
 
         if (!this.activePrefetchByUrl.contains(uri) && !this.diskCache.has(uri)) {
             // some other component might have prefetched it
@@ -245,23 +229,17 @@ public class RemoteImageLoader {
     }
 
     public func queryCache(uri: String): Option<String> {
-        if (this
-            .diskCache
-            .has(uri)) {
+        if (this.diskCache.has(uri)) {
             return Some<String>("disk")
         }
-        if (this
-            .memoryCache
-            .has(uri)) {
+        if (this.memoryCache.has(uri)) {
             return Some<String>("memory")
         }
         return None<String>
     }
 
     public func getPrefetchResult(uri: String): String {
-        if (this
-            .diskCache
-            .has(uri)) {
+        if (this.diskCache.has(uri)) {
             return "file://${this.diskCache.getLocation(uri)}"
         }
         return uri
