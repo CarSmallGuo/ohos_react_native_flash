@@ -42,21 +42,19 @@
       const origParse = OrigDate.parse;
 
       // Constructor wrapper
-      const PatchedDate = function DatePolyfill() {
+      const PatchedDate = function DatePolyfill(...args) {
         // If called with `new`, construct
         if (new.target) {
-          if (arguments.length === 1 && typeof arguments[0] === 'string') {
-            const n = parseSlash(arguments[0]);
+          if (args.length === 1 && typeof args[0] === 'string') {
+            const n = parseSlash(args[0]);
             if (n != null) {
               return new OrigDate(n);
             }
           }
-          // eslint-disable-next-line prefer-rest-params
-          return new OrigDate(...arguments);
+          return new OrigDate(...args);
         }
         // If called as a function, behave like native Date()
-        // eslint-disable-next-line prefer-rest-params
-        return OrigDate.apply(OrigDate, arguments);
+        return OrigDate.apply(OrigDate, args);
       };
 
       PatchedDate.prototype = OrigDate.prototype;
