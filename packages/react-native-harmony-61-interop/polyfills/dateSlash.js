@@ -81,5 +81,11 @@
     });
   } catch (e) {
     // Fail closed; never crash app due to polyfill
+    try {
+      const msg =
+        '[dateSlash] Failed to initialize Date polyfill: ' +
+        String(e && e.message ? e.message : e);
+      console.warn(msg);
+    } catch (_) {}
   }
 })();
