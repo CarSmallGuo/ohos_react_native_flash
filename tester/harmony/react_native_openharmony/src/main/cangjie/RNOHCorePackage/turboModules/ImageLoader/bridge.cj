@@ -11,16 +11,17 @@ import reactnative_ohcj.Bridging.*
 import stdx.encoding.json.stream.*
 import std.io.*
 import std.collection.HashMap
+import std.regex.*
 
-let err: CString = unsafe{LibC.mallocCString("package ImageLoader should init first")}
+let err: CString = unsafe { LibC.mallocCString("package ImageLoader should init first") }
 
 // 定义ImageSize结构体
 @C
-struct ImageSize{
+struct ImageSize {
     let width: Int32
     let height: Int32
 
-    init(width: Int32, height: Int32){
+    init(width: Int32, height: Int32) {
         this.width = width
         this.height = height
     }
@@ -28,14 +29,14 @@ struct ImageSize{
 
 @C
 func CGetSize(uri: CString): ImageSize {
-    if(let Some(module) <- turboModule) {
+    if (let Some(module) <- turboModule) {
         try {
             let result = module.getSize(uri.toString())
             return ImageSize(
-                 Int32(result[0]),
-                 Int32(result[1])
+                Int32(result[0]),
+                Int32(result[1])
             )
-        }catch(e: Exception) {
+        } catch (e: Exception) {
             // 发生异常时返回默认值
             return ImageSize(-1, -1)
         }
@@ -47,15 +48,15 @@ func CGetSize(uri: CString): ImageSize {
 
 @C
 func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
-    if(let Some(module) <- turboModule) {
+    if (let Some(module) <- turboModule) {
         try {
             let headerString = headers.toString()
-            let headerMap = unsafe { HashMap<String, String>.fromJson(JsonReader(ByteBuffer(headerString.rawData())))} 
+            let headerMap = unsafe { HashMap<String, String>.fromJson(JsonReader(ByteBuffer(headerString.rawData()))) }
 
             let result = module.getSizeWithHeaders(uri.toString(), headerMap)
             // 直接返回ImageSize结构体
             return ImageSize(result[0], result[1])
-        }catch(e: Exception) {
+        } catch (e: Exception) {
             // 发生异常时返回默认值
             return ImageSize(-1, -1)
         }
@@ -67,12 +68,12 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
 
 @C
 func CPrefetchImage(uri: CString): Bool {
-    if(let Some(module) <- turboModule) {
+    if (let Some(module) <- turboModule) {
         try {
             let result = module.prefetchImage(uri.toString())
             // 直接返回布尔值
             return result
-        }catch(e: Exception) {
+        } catch (e: Exception) {
             // 发生异常时返回false
             return false
         }
@@ -83,26 +84,15 @@ func CPrefetchImage(uri: CString): Bool {
 }
 
 @C
-func CAbortPrefetch(jsiruntime: CPointer<Unit>, uri: Int64, promise: JsiPromise): Unit {
-    if(let Some(module) <- turboModule) {
-        try {
-            module.abortPrefetch(uri)
-            unsafe {
-                let result = createJsiValue(jsiruntime, true)
-                promise.resolve(result)
-                // TODO： 资源释放
-            }
-        }catch(e: Exception) {
-            promise.reject(e.toString())
-        }
-    } else {
-        promise.reject(err)
+func CAbortPrefetch(uri: Int64): Unit {
+    if (let Some(module) <- turboModule) {
+        module.abortPrefetch(uri)
     }
 }
 
 @C
 func CPrefetchImageWithMetadata(jsiruntime: CPointer<Unit>, uri: CString, metadata: CString, promise: JsiPromise): Unit {
-    if(let Some(module) <- turboModule) {
+    if (let Some(module) <- turboModule) {
         try {
             //module.prefetchImageWithMetadata(uri.toString(), metadata.toString())
             unsafe {
@@ -110,7 +100,7 @@ func CPrefetchImageWithMetadata(jsiruntime: CPointer<Unit>, uri: CString, metada
                 promise.resolve(result)
                 // TODO： 资源释放
             }
-        }catch(e: Exception) {
+        } catch (e: Exception) {
             promise.reject(e.toString())
         }
     } else {
@@ -119,28 +109,49 @@ func CPrefetchImageWithMetadata(jsiruntime: CPointer<Unit>, uri: CString, metada
 }
 
 /*
-* uris: Json类型的字符串数组
-*/
+ * uris: Json类型的字符串数组
+ */
 @C
-func CQueryCache(jsiruntime: CPointer<Unit>, uris: CString, promise: JsiPromise): Unit {
-    if(let Some(module) <- turboModule) {
+func CQueryCache(uris: CString): CPointer<Byte> {
+    if (let Some(module) <- turboModule) {
         try {
             // 
-            let uri_array = uris.toString().split(",")
-            let result = module.queryCache(uri_array)
-            unsafe {
-                let resultObj = createJsiObject(jsiruntime)
-                for(item in result) {
-                    let value = createJsiValue(jsiruntime, item[1])
-                    setJsiObjectProperty(jsiruntime, resultObj, item[0], value)
-                }
-                promise.resolve(resultObj)
-                // TODO： 资源释放
+            // 使用JSON.parse解析JSON字符串数组
+            // 使用正则表达式从JSON字符串数组中提取所有字符串值
+            // 匹配JSON数组中所有用双引号包围的字符串
+            let regex = Regex("\"([^\"]*)\"")
+            let maches = regex.findAll(uris.toString(), group: false)
+            let arr_uri = Array<String>(maches.size, {i => String()})
+            for (i in 0..maches.size) {
+                arr_uri[i] = maches[i].matchString()
             }
-        }catch(e: Exception) {
-            promise.reject(e.toString())
+
+            let result = module.queryCache(arr_uri)
+            let sb = StringBuilder()
+            sb.append("{")
+            var it = result.iterator()
+            while (true) {
+                if (let Some(value) <- it.next()) {
+                    sb.append("\"")
+                    sb.append(value[0])
+                    sb.append("\":")
+                    sb.append("\"")
+                    sb.append(value[1])
+                    sb.append("\"")
+                    if (it.next().isSome()) {
+                        sb.append(",")
+                    }
+                } else {
+                    break;
+                }
+            }
+
+            sb.append("}")
+            // need to free
+            return unsafe { LibC.mallocCString(sb.toString()).getChars() }
+        } catch (e: Exception) {
+            return CPointer<Byte>()
         }
-    } else {
-        promise.reject(err)
     }
+    return CPointer<Byte>()
 }

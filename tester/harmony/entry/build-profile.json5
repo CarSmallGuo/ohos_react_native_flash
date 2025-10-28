@@ -7,6 +7,14 @@
       "cppFlags": "-s",
       //"abiFilters": ["arm64-v8a","x86_64"]
     },
+    "nativeLib": {
+      "filter": {
+        "select": [{
+          "package": "react_cangjie_bridge",
+          "include": ["libreact_cangjie_bridge.so"]
+        }]
+      }
+    }
   },
   "targets": [
     {

@@ -4,7 +4,7 @@
       path = "../../../libs/"
 
 [package]
-  compile-option = "--dy-std"
+  compile-option = "--dy-std -Oz"
   name = "reactnative_ohcj"
   description = "CangjieUI Application"
   output-type = "dynamic"

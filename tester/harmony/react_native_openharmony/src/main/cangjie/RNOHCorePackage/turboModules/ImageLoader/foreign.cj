@@ -14,7 +14,7 @@ foreign {
     func registerGetSizeCallback(callback: CFunc<(CString) -> ImageSize>): Unit
     func registerGetSizeWithHeadersCallback(callback: CFunc<(CString, CString) -> ImageSize>): Unit
     func registerPrefetchImageCallback(callback: CFunc<(CString) -> Bool>): Unit
-    func registerAbortPrefetchCallback(callback: CFunc<(JsiRuntime, Int64, JsiPromise) -> Unit>): Unit
+    func registerAbortPrefetchCallback(callback: CFunc<(Int64) -> Unit>): Unit
     func registerPrefetchImageWithMetadataCallback(callback: CFunc<(JsiRuntime, CString, CString, JsiPromise) -> Unit>): Unit
-    func registerQueryCacheCallback(callback: CFunc<(JsiRuntime, CString, JsiPromise) -> Unit>): Unit
+    func registerQueryCacheCallback(callback: CFunc<(CString) -> CPointer<Byte>>): Unit
 }

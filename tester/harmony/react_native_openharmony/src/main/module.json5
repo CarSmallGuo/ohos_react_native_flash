@@ -5,6 +5,7 @@
     "deviceTypes": [
       "default"
     ],
+    // "compressNativeLibs": true, // true
     "requestPermissions": [
       {"name": "ohos.permission.INTERNET"},
       {

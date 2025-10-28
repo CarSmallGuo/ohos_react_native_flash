@@ -3,6 +3,7 @@ package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 import reactnative_ohcj.RemoteImageLoader.*
 
 import std.collection.HashMap
+import ohos.hilog.Hilog
 
 var turboModule: ?ImageLoaderTurboModule = None
 
@@ -52,6 +53,7 @@ public class ImageLoaderTurboModule {
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, String> {
+        Hilog.info(0, "ImageLoaderTurboModule", "queryCache: args ${uris.toString()}")
         let map = HashMap<String, String>()
         for(uri in uris) {
             if (let Some(cache) <- this.imageLoader.queryCache(uri)) {

@@ -24,24 +24,24 @@ public class RemoteImageSource {
     }
 
     // Note: asynchronous call is removed
-    public func getPixelMap(): PixelMap {
-        if(let Some(map) <- pixelMap) {
-            return map
-        }
-        return this.createPixelMap()
-    }
+//    public func getPixelMap(): PixelMap {
+//        if(let Some(map) <- pixelMap) {
+//            return map
+//        }
+//        return this.createPixelMap()
+//    }
 
     // Note: asynchronous call is removed
-    private func createPixelMap(): PixelMap {
-        var pixelMap: PixelMap = 
-            if (this.imageSource.getFrameCount() == 1) {
-                this.imageSource.createPixelMap()
-            } else {
-                throw Exception("Cannot create a PixelMap for an animated image")
-            }
-            
-        this.pixelMap = Some(pixelMap)
-        return pixelMap
-    }
+//    private func createPixelMap(): PixelMap {
+//        var pixelMap: PixelMap =
+//            if (this.imageSource.getFrameCount() == 1) {
+//                this.imageSource.createPixelMap()
+//            } else {
+//                throw Exception("Cannot create a PixelMap for an animated image")
+//            }
+//
+//        this.pixelMap = Some(pixelMap)
+//        return pixelMap
+//    }
 }
 

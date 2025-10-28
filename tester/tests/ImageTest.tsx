@@ -624,7 +624,7 @@ const ImageExampleCase = ({
     <Image
       style={{borderRadius: 8, borderWidth: 1, height: 150}}
       source={source}
-      onError={e => console.error(e.nativeEvent.error)}
+      onError={e => console.error(e.nativeEvent.error + JSON.stringify(source))}
       // resizeMode="contain"
     />
   </TestCase.Example>

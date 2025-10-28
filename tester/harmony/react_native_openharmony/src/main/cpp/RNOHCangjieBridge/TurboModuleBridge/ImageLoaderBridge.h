@@ -32,9 +32,9 @@ struct ImageSize {
 typedef ImageSize (*GetSizeCallback)(const char* uri);
 typedef ImageSize (*GetSizeWithHeadersCallback)(const char* uri, const char* headers);
 typedef bool (*PrefetchImageCallback)(const char* uri);
-typedef void (*AbortPrefetchCallback)(const void* jsiruntime, long long uri, JsiPromise promise);
+typedef void (*AbortPrefetchCallback)(long long id);
 typedef void (*PrefetchImageWithMetadataCallback)(const void* jsiruntime, const char* uri, const char* metadata, JsiPromise promise);
-typedef void (*QueryCacheCallback)(const void* jsiruntime, const char* uris, JsiPromise promise);
+typedef char* (*QueryCacheCallback)(const char* uri);
 
 // 声明注册回调函数的接口
 extern "C" {
@@ -51,9 +51,9 @@ namespace ImageLoaderBridge {
     ImageSize getSize(const char* uri);
     ImageSize getSizeWithHeaders(const char* uri, const char* headers);
     bool prefetchImage(const char* uri);
-    void abortPrefetch(const void* jsiruntime, long long uri, JsiPromise promise);
+    void abortPrefetch(long long id);
     void prefetchImageWithMetadata(const void* jsiruntime, const char* uri, const char* metadata, JsiPromise promise);
-    void queryCache(const void* jsiruntime, const char* uris, JsiPromise promise);
+    char* queryCache(const char* uri);
 }
 
 #endif // IMAGE_LOADER_BRIDGE_H

@@ -58,10 +58,10 @@ public class RemoteImageLoader {
         return resultData
     }
 
-    public func getPixelMap(uri: String): PixelMap {
-        let imageSource: RemoteImageSource = this.getImageSource(uri)
-        return imageSource.getPixelMap()
-    }
+//    public func getPixelMap(uri: String): PixelMap {
+//        let imageSource: RemoteImageSource = this.getImageSource(uri)
+//        return imageSource.getPixelMap()
+//    }
 
     public func getImageSource(uri: String, headers!: Option<HashMap<String, String>> = None<HashMap<String, String>>): RemoteImageSource {
         if (uri.startsWith("data:")) {

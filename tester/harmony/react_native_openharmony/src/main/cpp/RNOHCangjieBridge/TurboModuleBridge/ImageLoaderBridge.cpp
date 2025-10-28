@@ -70,11 +70,9 @@ namespace ImageLoaderBridge {
         }
     }
 
-    void abortPrefetch(const void* jsiruntime, long long uri, JsiPromise promise) {
+    void abortPrefetch(long long id) {
         if (g_abortPrefetchCallback != nullptr) {
-            g_abortPrefetchCallback(jsiruntime, uri, promise);
-        } else {
-            jsi_promise_reject(promise, "AbortPrefetch callback not registered");
+            g_abortPrefetchCallback(id);
         }
     }
 
@@ -86,11 +84,12 @@ namespace ImageLoaderBridge {
         }
     }
 
-    void queryCache(const void* jsiruntime, const char* uris, JsiPromise promise) {
+    char* queryCache(const char* uri) {
         if (g_queryCacheCallback != nullptr) {
-            g_queryCacheCallback(jsiruntime, uris, promise);
+            return g_queryCacheCallback(uri);
         } else {
-            jsi_promise_reject(promise, "QueryCache callback not registered");
+            // 如果回调未注册，返回空字符串
+            return NULL;
         }
     }
 }
