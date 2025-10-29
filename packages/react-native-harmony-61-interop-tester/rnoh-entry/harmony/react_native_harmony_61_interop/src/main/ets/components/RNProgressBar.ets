@@ -99,6 +99,7 @@ export struct RNProgressBar {
     this.barModel.bgColor = makeBgColor(color).toRGBAString();
 
     if (!this.descriptorWrapper.props.indeterminate) {
+      // HACK: a small enough value of `progress` (like 0) prevents the bar from rendering properly
       this.progress = Math.max(Math.floor(this.descriptorWrapper.props.progress * 100), 0.1);
       this.barModel.setProgress?.(this.progress);
     }
