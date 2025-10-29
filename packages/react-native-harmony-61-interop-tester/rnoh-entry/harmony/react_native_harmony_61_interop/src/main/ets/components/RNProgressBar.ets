@@ -86,10 +86,7 @@ export struct RNProgressBar {
 
   init() {
     this.logger.debug("init");
-    this.logger.debug("props: ", JSON.stringify(this.descriptor.props), " ",
-      JSON.stringify(this.descriptorWrapper.props));
-
-    this.barModel.style = MaterialProgressStyle.MaterialHorizontal;
+    this.logger.debug(`props: ${JSON.stringify(this.descriptorWrapper.props)}`);
 
     this.barModel.indeterminateAngle = this.descriptorWrapper.props.indeterminate;
     this.barModel.indeterminate = false;
@@ -116,6 +113,8 @@ export struct RNProgressBar {
     }) {
       Flex({ direction: FlexDirection.Column }) {
         MaterialProgressBar({
+          // IMPORTANT: creating the model here directly might cause rendering issues,
+          // It is more stable to just make it a member field of the component.
           modelBuild: this.barModel
         })
           .width('100%')
