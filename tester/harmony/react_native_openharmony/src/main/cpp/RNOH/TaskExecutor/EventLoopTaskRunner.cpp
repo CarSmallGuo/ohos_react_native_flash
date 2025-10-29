@@ -91,9 +91,6 @@ void EventLoopTaskRunner::setExceptionHandler(ExceptionHandler handler) {
 }
 
 void EventLoopTaskRunner::executeTask() {
-  if (!m_running || cleanedUp) {
-    return;
-} 
   Task task = popNextTask();
   if (task) {
     try {
@@ -104,9 +101,6 @@ void EventLoopTaskRunner::executeTask() {
     } catch (...) {
       m_exceptionHandler(std::current_exception());
     }
-  }
-  else if(!task){
-  return;
   }
   std::lock_guard<std::mutex> lock(m_mutex);
    if (m_asyncHandle && m_running && !cleanedUp && 
