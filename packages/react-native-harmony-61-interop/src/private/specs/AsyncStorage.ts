@@ -1,14 +1,13 @@
 /**
- * NOTICE: This file is copied from @react-native-oh-tpl/async-storage and adapted.
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
- * AsyncStorage was initially part of React Native, which is why this copyright header is used.
- * It was later extracted and moved to a separate library.
- * @react-native-oh-tpl/async-storage is based on @react-native-async-storage/async-storage and has been slightly adapted for OHOS.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 import type { TurboModule } from "react-native";
 import { TurboModuleRegistry } from "react-native";
-import type { ErrorLike } from "./types";
+import type { ErrorLike } from "../../../Libraries/Storage/types";
 
 export interface Spec extends TurboModule {
   multiGet: (
@@ -33,4 +32,6 @@ export interface Spec extends TurboModule {
   clear: (callback: (error?: ErrorLike[]) => void) => void;
 }
 
-export default TurboModuleRegistry.get<Spec>("RNCAsyncStorage");
+export default TurboModuleRegistry.getEnforcing<Spec>("RNAsyncStorage");
+
+

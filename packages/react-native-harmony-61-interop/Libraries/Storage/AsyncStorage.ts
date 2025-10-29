@@ -1,5 +1,4 @@
 /**
- * Copyright (c) Nicolas Gallagher.
  * Copyright (c) Facebook, Inc. and its affiliates.
  *
  * This source code is licensed under the MIT license found in the
@@ -13,185 +12,206 @@
  * @react-native-oh-tpl/async-storage is based on @react-native-async-storage/async-storage and has been slightly adapted for OHOS.
  */
 
-import mergeOptions from "merge-options";
+import { convertError, convertErrors } from "./helpers";
+import RCTAsyncStorage from "../../src/private/specs/AsyncStorage";
 import type {
-  AsyncStorageStatic,
+  CallbackWithResult,
+  Callback,
   MultiCallback,
   MultiGetCallback,
+  ErrorLike,
+  KeyValuePair,
 } from "./types";
 
-// eslint-disable-next-line @typescript-eslint/ban-types
-type OnMultiResult = Function;
-// eslint-disable-next-line @typescript-eslint/ban-types
-type OnResult = Function;
-
-const merge = mergeOptions.bind({
-  concatArrays: true,
-  ignoreUndefined: true,
-});
-
-function mergeLocalStorageItem(key: string, value: string) {
-  const oldValue = window.localStorage.getItem(key);
-  if (oldValue) {
-    const oldObject = JSON.parse(oldValue);
-    const newObject = JSON.parse(value);
-    const nextValue = JSON.stringify(merge(oldObject, newObject));
-    window.localStorage.setItem(key, nextValue);
-  } else {
-    window.localStorage.setItem(key, value);
-  }
+if (!RCTAsyncStorage) {
+  throw new Error("AsyncStorage is null");
 }
 
-function createPromise<Result, Callback extends OnResult>(
-  getValue: () => Result,
-  callback?: Callback
-): Promise<Result> {
-  return new Promise((resolve, reject) => {
-    try {
-      const value = getValue();
-      callback?.(null, value);
-      resolve(value);
-    } catch (err) {
-      callback?.(err);
-      reject(err);
-    }
-  });
-}
-
-function createPromiseAll<
-  ReturnType,
-  Result,
-  ResultProcessor extends OnMultiResult,
->(
-  promises: Promise<Result>[],
-  callback?: MultiCallback | MultiGetCallback,
-  processResult?: ResultProcessor
-): Promise<ReturnType> {
-  return Promise.all(promises).then(
-    (result) => {
-      const value = processResult?.(result) ?? null;
-      callback?.(null, value);
-      return Promise.resolve(value);
+const AsyncStorage = (() => {
+  return {
+    getItem: (
+      key: string,
+      callback?: CallbackWithResult<string>
+    ): Promise<string | null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiGet(
+          [key],
+          (errors?: ErrorLike[], result?: string[][]) => {
+            const value = result?.[0]?.[1] ? result[0][1] : null;
+            const errs = convertErrors(errors);
+            callback?.(errs?.[0], value);
+            if (errs) {
+              reject(errs[0]);
+            } else {
+              resolve(value);
+            }
+          }
+        );
+      });
     },
-    (errors) => {
-      callback?.(errors);
-      return Promise.reject(errors);
-    }
-  );
-}
 
-const AsyncStorage: AsyncStorageStatic = {
-  /**
-   * Fetches `key` value.
-   */
-  getItem: (key, callback) => {
-    return createPromise(() => window.localStorage.getItem(key), callback);
-  },
+    setItem: (
+      key: string,
+      value: string,
+      callback?: Callback
+    ): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiSet([[key, value]], (errors?: ErrorLike[]) => {
+          const errs = convertErrors(errors);
+          callback?.(errs?.[0]);
+          if (errs) {
+            reject(errs[0]);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Sets `value` for `key`.
-   */
-  setItem: (key, value, callback) => {
-    return createPromise(() => {
-      window.localStorage.setItem(key, value);
-      return null;
-    }, callback);
-  },
+    removeItem: (key: string, callback?: Callback): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiRemove([key], (errors?: ErrorLike[]) => {
+          const errs = convertErrors(errors);
+          callback?.(errs?.[0]);
+          if (errs) {
+            reject(errs[0]);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Removes a `key`
-   */
-  removeItem: (key, callback) => {
-    return createPromise(() => {
-      window.localStorage.removeItem(key);
-      return null;
-    }, callback);
-  },
+    mergeItem: (
+      key: string,
+      value: string,
+      callback?: Callback
+    ): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiMerge([[key, value]], (errors?: ErrorLike[]) => {
+          const errs = convertErrors(errors);
+          callback?.(errs?.[0]);
+          if (errs) {
+            reject(errs[0]);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Merges existing value with input value, assuming they are stringified JSON.
-   */
-  mergeItem: (key, value, callback) => {
-    return createPromise(() => {
-      mergeLocalStorageItem(key, value);
-      return null;
-    }, callback);
-  },
+    clear: (callback?: Callback): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.clear((errors?: ErrorLike[]) => {
+          const errs = convertErrors(errors);
+          callback?.(errs?.[0]);
+          if (errs) {
+            reject(errs[0]);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Erases *all* AsyncStorage for the domain.
-   */
-  clear: (callback) => {
-    return createPromise(() => {
-      window.localStorage.clear();
-      return null;
-    }, callback);
-  },
+    getAllKeys: (
+      callback?: CallbackWithResult<readonly string[]>
+    ): Promise<readonly string[]> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.getAllKeys(
+          (errors?: ErrorLike[], result?: [string, string][]) => {
+            const errs = convertErrors(errors);
+            const keys = result?.map(([key]) => key);
+            callback?.(errs?.[0], keys);
+            if (errs) {
+              reject(errs[0]);
+            } else {
+              resolve(keys ?? []);
+            }
+          }
+        );
+      });
+    },
 
-  /**
-   * Gets *all* keys known to the app, for all callers, libraries, etc.
-   */
-  getAllKeys: (callback) => {
-    return createPromise(() => {
-      const numberOfKeys = window.localStorage.length;
-      const keys: string[] = [];
-      for (let i = 0; i < numberOfKeys; i += 1) {
-        const key = window.localStorage.key(i) || "";
-        keys.push(key);
-      }
-      return keys;
-    }, callback);
-  },
+    flushGetRequests: () => undefined,
 
-  /**
-   * (stub) Flushes any pending requests using a single batch call to get the data.
-   */
-  flushGetRequests: () => undefined,
+    multiGet: (
+      keys: readonly string[],
+      callback?: MultiGetCallback
+    ): Promise<readonly KeyValuePair[]> => {
+      return new Promise((resolve) => {
+        RCTAsyncStorage.multiGet(
+          keys.map((key) => key as string),
+          (errors?: ErrorLike[], result?: string[][]) => {
+            const map: Record<string, string | null> = {};
+            result?.forEach(([key, value]) => {
+              const normalized = value === "" ? null : value;
+              map[key] = normalized as string | null;
+              return value;
+            });
+            const requestResult = keys.map<KeyValuePair>((key) => [
+              key,
+              map[key],
+            ]);
+            const errs = convertErrors(errors);
+            callback?.(errs, requestResult);
+            resolve(requestResult);
+          }
+        );
+      });
+    },
 
-  /**
-   * multiGet resolves to an array of key-value pair arrays that matches the
-   * input format of multiSet.
-   *
-   *   multiGet(['k1', 'k2']) -> [['k1', 'val1'], ['k2', 'val2']]
-   */
-  multiGet: (keys, callback) => {
-    const promises = keys.map((key) => AsyncStorage.getItem(key));
-    const processResult = (result: string[]) =>
-      result.map((value, i) => [keys[i], value]);
-    return createPromiseAll(promises, callback, processResult);
-  },
+    multiSet: (
+      keyValuePairs: [string, string][],
+      callback?: MultiCallback
+    ): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiSet(keyValuePairs, (errors?: ErrorLike[]) => {
+          const error = convertErrors(errors);
+          callback?.(error);
+          if (error) {
+            reject(error);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Takes an array of key-value array pairs.
-   *   multiSet([['k1', 'val1'], ['k2', 'val2']])
-   */
-  multiSet: (keyValuePairs, callback) => {
-    const promises = keyValuePairs.map((item) =>
-      AsyncStorage.setItem(item[0], item[1])
-    );
-    return createPromiseAll(promises, callback);
-  },
+    multiRemove: (
+      keys: readonly string[],
+      callback?: MultiCallback
+    ): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiRemove(keys, (errors?: ErrorLike[]) => {
+          const error = convertErrors(errors);
+          callback?.(error);
+          if (error) {
+            reject(error);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
 
-  /**
-   * Delete all the keys in the `keys` array.
-   */
-  multiRemove: (keys, callback) => {
-    const promises = keys.map((key) => AsyncStorage.removeItem(key));
-    return createPromiseAll(promises, callback);
-  },
-
-  /**
-   * Takes an array of key-value array pairs and merges them with existing
-   * values, assuming they are stringified JSON.
-   *
-   *   multiMerge([['k1', 'val1'], ['k2', 'val2']])
-   */
-  multiMerge: (keyValuePairs, callback) => {
-    const promises = keyValuePairs.map((item) =>
-      AsyncStorage.mergeItem(item[0], item[1])
-    );
-    return createPromiseAll(promises, callback);
-  },
-};
+    multiMerge: (
+      keyValuePairs: [string, string][],
+      callback?: MultiCallback
+    ): Promise<null> => {
+      return new Promise((resolve, reject) => {
+        RCTAsyncStorage.multiMerge(keyValuePairs, (errors?: ErrorLike[]) => {
+          const error = convertErrors(errors);
+          callback?.(error);
+          if (error) {
+            reject(error);
+          } else {
+            resolve(null);
+          }
+        });
+      });
+    },
+  };
+})();
 
 export default AsyncStorage;
