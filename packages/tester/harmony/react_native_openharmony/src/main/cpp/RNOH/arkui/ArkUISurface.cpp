@@ -14,6 +14,7 @@
 #include "RNOH/Performance/RNOHMarker.h"
 #include "TouchEventDispatcher.h"
 #include "UIInputEventHandler.h"
+#include "RNOH/ParallelCheck.h"
 
 namespace rnoh {
 

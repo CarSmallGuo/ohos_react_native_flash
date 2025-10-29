@@ -12,6 +12,11 @@ option(WITH_HITRACE_REACT_MARKER
 option(ALL_CONTAINERS_CLICKABLE
        "ColumnNode, CustomNode, and StackNode are clickable" ON)
 
+if(PARALLELIZATION_ENABLE)
+  message("PARALLELIZATION OPTIMIZATION is enabled!")
+  target_compile_definitions(rnoh PUBLIC PARALLELIZATION_ENABLED)
+endif()
+
 if(NOT DEFINED USE_HERMES)
   set(USE_HERMES ON)
 endif()

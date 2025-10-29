@@ -50,4 +50,6 @@ target_link_libraries(react_render_uimanager
         rrc_root
         rrc_view
         runtimeexecutor
+        ffrt::ffrt_cpp
+        libffrt.z.so
 )

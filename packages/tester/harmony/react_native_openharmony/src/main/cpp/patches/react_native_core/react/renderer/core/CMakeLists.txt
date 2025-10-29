@@ -42,4 +42,5 @@ target_link_libraries(react_render_core
         react_render_runtimescheduler
         react_utils
         runtimeexecutor
+        ffrt::ffrt_cpp
         libffrt.z.so)
