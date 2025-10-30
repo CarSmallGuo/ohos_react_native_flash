@@ -58,7 +58,6 @@ ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
   m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
 }
 
-// ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 //  Called from PullToRefresh
 
 void ScrollViewComponentInstance::onPullToRefreshOffsetChange(float offsetY) {
@@ -462,6 +461,13 @@ void ScrollViewComponentInstance::onScrollStop() {
     sendEventForNativeAnimations(scrollViewMetrics);
   }
     updateContentClippedSubviews();
+  /**
+   * m_onPullToRefreshOffsetY is cleared here not in onPullToRefreshOffsetChange
+   * to ignore contentOffsetY in the first onScroll after releasing a pointer
+   * during the pull-to-refresh action. That first value causes a flicker in a
+   * sticky component.
+   */
+  m_onPullToRefreshOffsetY = std::nullopt;
 }
 
 float ScrollViewComponentInstance::onScrollFrameBegin(
