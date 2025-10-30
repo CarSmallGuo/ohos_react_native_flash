@@ -57,8 +57,7 @@ export struct RNProgressBar {
   @State descriptor: GENERATED.Descriptor = {} as GENERATED.Descriptor;
   @State private descriptorWrapper: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
   private cleanUpCallbacks: (() => void)[] = [];
-  private barModel: MaterialProgress.MaterialModel =
-    new MaterialProgress.MaterialModel().setStyle!(MaterialProgressStyle.MaterialHorizontal);
+  private barModel: MaterialProgress.MaterialModel = new MaterialProgress.MaterialModel();
   @State private progress: number = 30;
 
   aboutToAppear() {
@@ -81,6 +80,8 @@ export struct RNProgressBar {
     this.logger.debug(`onDescriptorWrapperChange, props: ${JSON.stringify(this.descriptorWrapper.props)}`);
     this.descriptorWrapper = descriptorWrapper;
 
+    this.barModel.style = MaterialProgressStyle.MaterialHorizontal;
+
     this.barModel.indeterminateAngle = this.descriptorWrapper.props.indeterminate;
     this.barModel.indeterminate = false;
 
@@ -94,7 +95,6 @@ export struct RNProgressBar {
       this.barModel.setProgress?.(this.progress);
     }
   }
-
 
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())
