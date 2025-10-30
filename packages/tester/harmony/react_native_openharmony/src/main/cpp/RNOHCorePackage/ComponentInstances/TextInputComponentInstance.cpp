@@ -44,6 +44,8 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
   m_textInputNode.setBackgroundColor(facebook::react::clearColor());
   m_textAreaNode.setCaretColor(facebook::react::blackColor());
   m_textInputNode.setCaretColor(facebook::react::blackColor());
+  m_textInputNode.setInputFilter(".*");
+  m_textAreaNode.setInputFilter(".*");
 }
 
 void TextInputComponentInstance::onChange(
