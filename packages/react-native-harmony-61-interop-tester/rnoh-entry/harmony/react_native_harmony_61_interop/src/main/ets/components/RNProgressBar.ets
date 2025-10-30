@@ -80,6 +80,9 @@ export struct RNProgressBar {
     this.logger.debug(`onDescriptorWrapperChange, props: ${JSON.stringify(this.descriptorWrapper.props)}`);
     this.descriptorWrapper = descriptorWrapper;
 
+    // HACK: Setting style once is not enough for some reason,
+    // and the progress will revert to circular style.
+    // Hence this line
     this.barModel.style = MaterialProgressStyle.MaterialHorizontal;
 
     this.barModel.indeterminateAngle = this.descriptorWrapper.props.indeterminate;
