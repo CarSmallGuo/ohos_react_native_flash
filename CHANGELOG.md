@@ -1,5 +1,8 @@
 # Changelog
 
+## Internal: v0.77.30
+
+
 ## Internal: v0.77.22
 - revert:fix:Fixed the issue where the content of textInput would be missing when the delete key is long-pressed in cases where the value is fixed and unchanging.,([86f3498a8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/86f3498a8e12e51ab3e2f4dd770c755fa3c26581))
 - fix(61): CheckBox default disabled color,([22c58fe61](https://gitcode.com/openharmony-sig/ohos_react_native/commit/22c58fe615bc38bef831e11e3e342ce10cc2a9ce))
