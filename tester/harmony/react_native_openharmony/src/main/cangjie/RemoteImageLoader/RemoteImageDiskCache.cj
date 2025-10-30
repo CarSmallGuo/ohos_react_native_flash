@@ -8,6 +8,7 @@ import std.regex.*
 import std.fs.*
 import std.time.*
 import ohos.hilog.Hilog
+import std.time.*
 
 let EMPTY_CACHE_KEY: String = ""
 
@@ -54,7 +55,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
             //console.warn('Cache key not provided, not using cache');
             return;
         }
-        Hilog.info(0, "RemoteImageDiskCache", "set cache ${cachedKey} ,value ${value}")
+        // Hilog.info(0, "RemoteImageDiskCache", "set cache ${cachedKey} ,value ${value}")
         return super.set(cachedKey, value);
     }
 

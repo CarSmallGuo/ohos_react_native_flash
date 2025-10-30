@@ -5,6 +5,7 @@ internal import ohos.file_fs.FileFs
 import ohos.hilog.*
 internal import reactnative_ohcj.RNOH.{fetchDataFromUrl, FetchOptions, FetchResult}
 internal import std.collection.*
+import std.collection.concurrent.*
 internal import reactnative_ohcj.RNOH.RNOHContext
 import ohos.image.*
 import ohos.request.agent.*
@@ -12,9 +13,9 @@ import std.sync.*
 import std.time.DateTime
 
 public class RemoteImageLoader {
-    let activeRequestByUrl: HashMap<String, Future<FetchResult>> = HashMap<String, Future<FetchResult>>()
-    let activePrefetchByUrl: HashMap<String, Future<Bool>> = HashMap<String, Future<Bool>>()
-    let abortPrefetchByUrl: HashMap<Int64, Task> = HashMap<Int64, Task>()
+    let activeRequestByUrl: ConcurrentHashMap<String, Future<FetchResult>> = ConcurrentHashMap<String, Future<FetchResult>>()
+    let activePrefetchByUrl: ConcurrentHashMap<String, Future<Bool>> = ConcurrentHashMap<String, Future<Bool>>()
+    let abortPrefetchByUrl: ConcurrentHashMap<Int64, Task> = ConcurrentHashMap<Int64, Task>()
 
     let memoryCache: RemoteImageMemoryCache
     let diskCache: RemoteImageDiskCache

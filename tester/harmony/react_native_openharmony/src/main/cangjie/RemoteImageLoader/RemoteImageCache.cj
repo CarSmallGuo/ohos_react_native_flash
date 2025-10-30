@@ -3,11 +3,11 @@ package reactnative_ohcj.RemoteImageLoader
 internal import std.collection.*
 
 public open class RemoteImageCache<T> {
-    protected var data: HashMap<String, T> = HashMap<String, T>()
+    protected var data: TinyLinkedHashMap<String, T> = TinyLinkedHashMap<String, T>()
     protected var maxSize: Int64 = 0
 
     public init(maxSize: Int64) {
-        this.data = HashMap<String, T>()
+        this.data = TinyLinkedHashMap<String, T>()
         this.maxSize = maxSize
     }
 
@@ -17,7 +17,7 @@ public open class RemoteImageCache<T> {
         // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
         // TODO
         if(this.data.size > this.maxSize) {
-
+            data.removeFirst()
         }
     }
 

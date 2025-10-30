@@ -25,7 +25,7 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
 
     // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
     filenames
-      //.map(filename => filename.replace('/', ''))
+      .map(filename => filename.replace('/', ''))
       .forEach(filename => {
         this.set(filename, true);
       });
