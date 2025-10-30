@@ -1,5 +1,4 @@
-#ifndef RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_VELOCITYTRACKER_H
-#define RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_VELOCITYTRACKER_H
+#pragma once
 
 // Implementation taken from react-native-gesture-handler VelocityTracker
 // https://github.com/software-mansion/react-native-gesture-handler/blob/main/packages/react-native-gesture-handler/src/web/tools/VelocityTracker.ts
@@ -123,4 +122,4 @@ class VelocityTracker {
 
 } // namespace rnoh
 
-#endif // RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_VELOCITYTRACKER_H
+ 
