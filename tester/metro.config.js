@@ -7,7 +7,8 @@
 
 const {mergeConfig, getDefaultConfig} = require('@react-native/metro-config');
 const {createHarmonyMetroConfig} = require('react-native-harmony/metro.config');
-
+let defaultConfig = getDefaultConfig(__dirname);
+defaultConfig.resolver.assetExts.push('txt');
 /**
  * @type {import("metro-config").ConfigT}
  */
@@ -23,7 +24,7 @@ const config = {
 };
 
 module.exports = mergeConfig(
-  getDefaultConfig(__dirname),
+  defaultConfig,
   createHarmonyMetroConfig({
     reactNativeHarmonyPackageName: 'react-native-harmony',
   }),

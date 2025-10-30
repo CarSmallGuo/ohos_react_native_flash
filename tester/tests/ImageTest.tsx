@@ -25,6 +25,8 @@ const MULTI_DENSITY_IMAGE_ASSET_ID = require('../assets/fig-without-poppy.jpeg')
 const REMOTE_IMAGE_URL = 'https://www-file.huawei.com/admin/asset/v1/pro/view/cf664fa875d34891bfa67025ddf46c88.jpg'
 const BASE64_IMAGE_STRING =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
+// const BASE64_IMAGE_STRING_DATA = require("../assets/1.txt")
+// const BASE64_IMAGE_STRING = `data:image/jpeg;base64,${BASE64_IMAGE_STRING_DATA}`;
 const LARGE_REMOTE_IMAGE_URL =
   'https://images.unsplash.com/photo-1556740749-887f6717d7e4';
 const REMOTE_REDIRECT_IMAGE_URL = 'http://placeholder.com/350x150';
@@ -33,7 +35,6 @@ const REMOTE_GIF_URL =
 const DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==';
 const FILE_URI = 'file:///data/storage/el2/base/files/pravatar-131.jpg';
-
 export const ImageTest = () => {
   return (
     <TestSuite name="Image">
@@ -124,6 +125,42 @@ export const ImageTest = () => {
           });
         }}
       />
+      {/* <TestCase.Logical
+        itShould="retrieve base64 image size with large file"
+        fn={({expect}) => {
+          async function func(resolve, reject) {
+            try {
+              const txtAssets = require('../assets/1.txt');
+              const uri = (Image as any).resolveAssetSource(txtAssets).uri as string;
+              const res = await fetch(uri);
+              const base64Content = await res.text();
+              let NUM = 10;
+              let i = 0;
+              for (let j = 0; j < NUM; j++) {
+                Image.getSize(
+                'data:image/jpeg;base64,' + base64Content,
+                (width, height) => {
+                  expect(width).to.be.greaterThan(10);
+                  expect(height).to.be.greaterThan(10);
+                  i++;
+                  if (i === NUM) {
+                    resolve();
+                  }
+                },
+                e => {
+                  reject(e)
+                },
+              );
+              }
+            } catch(e) {
+              expect(e).to.be.undefined;
+            }
+          }
+          return new Promise((resolve, reject) => {
+            func(resolve, reject);
+          })
+        }}
+      /> */}
       <TestCase.Logical
         itShould="retrieve base64 image size (withHeaders)"
         fn={({expect}) => {

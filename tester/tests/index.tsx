@@ -25,6 +25,7 @@ export * from './FlatListTest';
 export * from './I18nManagerTest';
 export * from './ImageBackgroundTest';
 export * from './ImageTest';
+export * from "./ImageWaterFallTest";
 export * from './InteractionManagerTest';
 export * from './InternalTest';
 export * from './KeyboardAvoidingViewTest';
