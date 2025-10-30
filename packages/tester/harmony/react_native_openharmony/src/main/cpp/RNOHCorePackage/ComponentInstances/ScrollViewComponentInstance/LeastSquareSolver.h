@@ -5,18 +5,12 @@
 // https://github.com/software-mansion/react-native-gesture-handler/blob/main/packages/react-native-gesture-handler/src/web/tools/LeastSquareSolver.ts
 
 #include <cmath>
-#include <cstdint>
 #include <optional>
 #include <vector>
 
 namespace rnoh {
 
 class Vector {
- private:
-  size_t offset_;
-  size_t length_;
-  std::vector<double> elements_;
-
  public:
   Vector(size_t length) : offset_(0), length_(length) {
     elements_.resize(length);
@@ -31,7 +25,7 @@ class Vector {
     return result;
   }
 
-  double get(size_t index) const {
+  double get(size_t index) const noexcept {
     return elements_[offset_ + index];
   }
 
@@ -50,19 +44,20 @@ class Vector {
   double norm() const noexcept {
     return std::sqrt(dot(*this));
   }
+
+ private:
+  size_t offset_;
+  size_t length_;
+  std::vector<double> elements_;
 };
 
 class Matrix {
- private:
-  size_t columns_;
-  std::vector<double> elements_;
-
  public:
   Matrix(size_t rows, size_t columns) : columns_(columns) {
     elements_.resize(rows * columns);
   }
 
-  double get(size_t row, size_t column) const {
+  double get(size_t row, size_t column) const noexcept {
     return elements_[row * columns_ + column];
   }
 
@@ -73,6 +68,10 @@ class Matrix {
   Vector getRow(size_t row) const {
     return Vector::fromVOL(elements_, row * columns_, columns_);
   }
+
+ private:
+  size_t columns_;
+  std::vector<double> elements_;
 };
 
 // An nth degree polynomial fit to a dataset.
@@ -94,21 +93,11 @@ class PolynomialFit {
 
 // Uses the least-squares algorithm to fit a polynomial to a set of data.
 class LeastSquareSolver {
- private:
-  // The x-coordinates of each data point.
-  std::vector<double> x_;
-  // The y-coordinates of each data point.
-  std::vector<double> y_;
-  // The weight to use for each data point.
-  std::vector<double> w_;
-
-  static constexpr double PRECISION_ERROR_TOLERANCE = 1e-10;
-
  public:
   // Creates a least-squares solver.
   //
   // The [x], [y], and [w] arguments must not be null.
-  LeastSquareSolver(
+  explicit LeastSquareSolver(
       const std::vector<double>& x,
       const std::vector<double>& y,
       const std::vector<double>& w)
@@ -148,9 +137,9 @@ class LeastSquareSolver {
         q.set(j, h, a.get(j, h));
       }
       for (size_t i = 0; i < j; ++i) {
-        double dot = q.getRow(j).dot(q.getRow(i));
+        double dotProduct = q.getRow(j).dot(q.getRow(i));
         for (size_t h = 0; h < m; ++h) {
-          q.set(j, h, q.get(j, h) - dot * q.get(i, h));
+          q.set(j, h, q.get(j, h) - dotProduct * q.get(i, h));
         }
       }
 
@@ -164,8 +153,8 @@ class LeastSquareSolver {
       for (size_t h = 0; h < m; ++h) {
         q.set(j, h, q.get(j, h) * inverseNorm);
       }
-      for (size_t i = 0; i < n; ++i) {
-        r.set(j, i, i < j ? 0.0 : q.getRow(j).dot(a.getRow(i)));
+      for (size_t i = j; i < n; ++i) {
+        r.set(j, i, q.getRow(j).dot(a.getRow(i)));
       }
     }
 
@@ -185,6 +174,16 @@ class LeastSquareSolver {
 
     return result;
   }
+
+ private:
+  // The x-coordinates of each data point.
+  std::vector<double> x_;
+  // The y-coordinates of each data point.
+  std::vector<double> y_;
+  // The weight to use for each data point.
+  std::vector<double> w_;
+
+  static constexpr double PRECISION_ERROR_TOLERANCE = 1e-10;
 };
 
 } // namespace rnoh
