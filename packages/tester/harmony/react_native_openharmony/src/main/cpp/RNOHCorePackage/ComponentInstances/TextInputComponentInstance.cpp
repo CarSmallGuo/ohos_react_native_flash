@@ -125,6 +125,9 @@ void TextInputComponentInstance::onWillDelete(
     keyPressMetrics.text = "";
     keyPressMetrics.eventCount = m_nativeEventCount;
     m_eventEmitter->onKeyPress(keyPressMetrics);
+    // Use the onChange event to synchronize eventCount to ensure normal
+    // rendering during long-press deletion.
+    m_eventEmitter->onChange(getTextInputMetrics());
   }
 }
 
