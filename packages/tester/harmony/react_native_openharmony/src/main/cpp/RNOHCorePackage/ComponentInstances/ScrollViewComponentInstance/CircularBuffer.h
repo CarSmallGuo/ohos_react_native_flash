@@ -4,18 +4,11 @@
 // Implementation taken from react-native-gesture-handler CircularBuffer
 // https://github.com/software-mansion/react-native-gesture-handler/blob/main/packages/react-native-gesture-handler/src/web/tools/CircularBuffer.ts
 
-#include <cstdint>
 #include <vector>
 
 namespace rnoh {
 template <typename T>
 class CircularBuffer {
- private:
-  size_t capacity_;
-  std::vector<T> buffer_;
-  size_t index_;
-  size_t size_;
-
  public:
   explicit CircularBuffer(size_t size) : capacity_(size), index_(0), size_(0) {
     buffer_.resize(size);
@@ -44,6 +37,12 @@ class CircularBuffer {
   size_t size() const noexcept {
     return size_;
   }
+
+ private:
+  size_t capacity_;
+  std::vector<T> buffer_;
+  size_t index_;
+  size_t size_;
 };
 
 } // namespace rnoh

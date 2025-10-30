@@ -4,6 +4,7 @@
 // Implementation taken from react-native-gesture-handler VelocityTracker
 // https://github.com/software-mansion/react-native-gesture-handler/blob/main/packages/react-native-gesture-handler/src/web/tools/VelocityTracker.ts
 
+#include <sys/types.h>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -22,10 +23,10 @@ struct AdaptedEvent {
 
 class VelocityTracker {
  private:
-  double assumePointerMoveStoppedMilliseconds_ = 40.0;
-  size_t historySize_ = 20;
-  double horizonMilliseconds_ = 300.0;
-  size_t minSampleSize_ = 3;
+  static constexpr double assumePointerMoveStoppedMilliseconds_ = 40.0;
+  static constexpr size_t historySize_ = 20;
+  static constexpr double horizonMilliseconds_ = 300.0;
+  static constexpr size_t minSampleSize_ = 3;
 
   CircularBuffer<AdaptedEvent> samples_;
 
@@ -63,12 +64,12 @@ class VelocityTracker {
   std::optional<std::pair<double, double>> getVelocityEstimate() {
     std::vector<double> x, y, w, time;
 
-    size_t sampleCount = 0;
-    int64_t index = static_cast<int64_t>(samples_.size()) - 1;
-
     if (samples_.size() == 0) {
       return std::nullopt;
     }
+
+    size_t sampleCount = 0;
+    ssize_t index = static_cast<ssize_t>(samples_.size()) - 1;
 
     const AdaptedEvent& newestSample = samples_.get(index);
     AdaptedEvent previousSample = newestSample;
