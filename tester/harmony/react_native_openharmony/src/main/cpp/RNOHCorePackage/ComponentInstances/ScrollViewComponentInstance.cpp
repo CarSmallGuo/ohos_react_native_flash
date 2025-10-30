@@ -58,7 +58,6 @@ ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
   m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
 }
 
-// ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 //  Called from PullToRefresh
 
 void ScrollViewComponentInstance::onPullToRefreshOffsetChange(float offsetY) {
