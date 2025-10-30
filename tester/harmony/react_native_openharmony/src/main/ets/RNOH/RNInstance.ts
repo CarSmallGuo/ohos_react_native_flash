@@ -362,8 +362,19 @@ export interface RNInstance {
    */
   getRNWindow(): Promise<window.Window>;
 
-  setBindString(tag: string): void;
+  /**
+   * Binds an application-defined string to this RNInstance.
+   * The string will be attached to subsequent RNOH errors reported via
+   * reportRNOHError(...) so that JS runtime errors can be correlated with a specific bundle.
+   *
+   * Note: the string may be truncated to 256 chars before being stored.
+   */
+  setBindString(bindString: string): void;
 
+  /**
+   * @returns the application-defined string previously bound to this RNInstance
+   * using setBindString(...). If no string has been bound yet, an empty string or undefined is returned.
+   */
   getBindString(): string | undefined;
 }
 
@@ -1064,7 +1075,7 @@ export class RNInstanceImpl implements RNInstance {
     return this.rnInstanceErrorEventEmitter.subscribe("NEW_ERROR", listener)
   }
 
-  private toStackString(s: string | RNOHErrorStack | undefined) {
+  private toStackString(s: string | RNOHErrorStack | undefined): string {
     return typeof s === 'string' ? s : (s?.toString() ?? '');
   }
 
@@ -1079,7 +1090,7 @@ export class RNInstanceImpl implements RNInstance {
     ].join('\n');
   }
 
-  private enrichForReporting(err: RNOHError): RNOHError {
+  private buildReportableError(err: RNOHError): RNOHError {
     const header = this.buildErrorHeader();
     const stackStr = this.toStackString(err.getStack());
     const origExtra = typeof (err as any).getExtraData === 'function'
@@ -1095,7 +1106,7 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public reportRNOHError(rnohError: RNOHError) {
-    const rnInstanceError = new RNInstanceError(this.enrichForReporting(rnohError), { name: this.name, id: this.id });
+    const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
     this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
     this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError)
   }
@@ -1169,56 +1180,15 @@ export class RNInstanceImpl implements RNInstance {
     }
   }
 
-  private static utf8NextLenAndUnitsInBindstring(str: string, i: number): { bytes: number; units: number } {
-    const u = str.charCodeAt(i);
-    if (u <= 0x7F) return { bytes: 1, units: 1 };
-    if (u <= 0x7FF) return { bytes: 2, units: 1 };
-    if (u >= 0xD800 && u <= 0xDBFF) {
-      const v = str.charCodeAt(i + 1);
-      if (v >= 0xDC00 && v <= 0xDFFF) {
-        return { bytes: 4, units: 2 };
-      }
-      return { bytes: 3, units: 1 };
-    }
-    if (u >= 0xDC00 && u <= 0xDFFF) return { bytes: 3, units: 1 };
-    return { bytes: 3, units: 1 };
-  }
-
-  private static utf8ByteLenInBindstring(str: string): number {
-    let bytes = 0;
-    for (let i = 0; i < str.length; ) {
-      const { bytes: b, units } = this.utf8NextLenAndUnitsInBindstring(str, i);
-      bytes += b;
-      i += units;
-    }
-    return bytes;
-  }
-
-  private static truncateUtf8InBindstring(str: string, maxBytes: number): string {
-    let bytes = 0;
-    let i = 0;
-    let out = '';
-    while (i < str.length) {
-      const { bytes: b, units } = this.utf8NextLenAndUnitsInBindstring(str, i);
-      if (bytes + b > maxBytes) break;
-      out += (units === 1) ? str[i] : str.substring(i, i + 2);
-      bytes += b;
-      i += units;
-    }
-    return out;
-  }
-
-  public setBindString(str: string): void {
-    const len = RNInstanceImpl.utf8ByteLenInBindstring(str);
-    if (len <= this.BINDSTRING_MAX_BYTES) {
-      this.bindString = str;
+  public setBindString(bindString: string): void {
+    if (bindString.length <= this.BINDSTRING_MAX_BYTES) {
+      this.bindString = bindString;
       return;
     }
-    const truncated = RNInstanceImpl.truncateUtf8InBindstring(str, this.BINDSTRING_MAX_BYTES);
+    const truncated = bindString.slice(0, this.BINDSTRING_MAX_BYTES);
     this.bindString = truncated;
     this.logger.warn(
-      `[RNInstance:${this.getName() ?? this.getId()}] bindString exceeded ${this.BINDSTRING_MAX_BYTES} bytes `
-      + `(was ${len}); truncated.`
+      `[RNInstance:${this.getName() ?? this.getId()}] bindString exceeded ${this.BINDSTRING_MAX_BYTES} chars (was ${bindString.length}); truncated.`
     );
   }
 
