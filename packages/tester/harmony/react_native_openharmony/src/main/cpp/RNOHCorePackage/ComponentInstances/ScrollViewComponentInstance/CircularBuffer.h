@@ -1,5 +1,4 @@
-#ifndef RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_CIRCULARBUFFER_H
-#define RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_CIRCULARBUFFER_H
+#pragma once
 
 // Implementation taken from react-native-gesture-handler CircularBuffer
 // https://github.com/software-mansion/react-native-gesture-handler/blob/main/packages/react-native-gesture-handler/src/web/tools/CircularBuffer.ts
@@ -47,4 +46,4 @@ class CircularBuffer {
 
 } // namespace rnoh
 
-#endif // RNOHCOREPACKAGE_COMPONENTINSTANCES_SCROLLVIEWCOMPONENTINSTANCE_CIRCULARBUFFER_H
+ 
