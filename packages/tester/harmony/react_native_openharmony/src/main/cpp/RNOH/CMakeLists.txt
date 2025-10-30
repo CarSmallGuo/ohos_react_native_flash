@@ -28,7 +28,6 @@ target_link_libraries(
          folly
          reactnative
          c++_shared
-         react_render_mounting
          ffrt::ffrt_cpp
          libffrt.z.so
          )
