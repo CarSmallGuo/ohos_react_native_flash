@@ -1,10 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import Waterfall, { type WaterfallItem } from './WaterFall/ImageWaterFall';
 
 export function ImageWaterFallTest() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [page, setPage] = useState(1);
+  const [ready, setReady] = useState(false);
+  const [prefetchTime, setPrefetchTime] = useState(0);
 
   const photos: WaterfallItem[] = useMemo(
     () => [
@@ -62,6 +64,20 @@ export function ImageWaterFallTest() {
     [page]
   );
 
+  // 预加载图片，首屏体验极致
+  React.useEffect(() => {
+    setReady(false);
+    const startTime = Date.now();
+    Promise.all(
+      photos.map(photo => Image.prefetch(photo.uri).catch(() => null))
+    )
+      .then(() => {
+        setReady(true);
+        setPrefetchTime(Date.now() - startTime);
+      })
+      .catch(() => setReady(true));
+  }, [page]);
+
   const handleFetchMore = useCallback(() => {
     // Simulate pagination by incrementing page; memoized photos depend on page
     setPage((p) => p + 1);
@@ -78,19 +94,25 @@ export function ImageWaterFallTest() {
 
   return (
     <View style={styles.container}>
-      <Waterfall
-        data={photos}
-        onEndReached={handleFetchMore}
-        onRefresh={handleRefresh}
-        refreshing={isRefreshing}
-        renderOverlay={({ item }) => (
-          <View style={styles.overlay}>
-            <Text style={styles.overlayText}>#{item.id}</Text>
-          </View>
-        )}
-        ListHeaderComponent={<Text style={styles.header}>Image Waterfall Demo</Text>}
-        ListFooterComponent={<Text style={styles.footer}>Loaded page {page}</Text>}
-      />
+      {!ready ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 16, color: '#888' }}>图片预加载中…</Text>
+        </View>
+      ) : (
+        <Waterfall
+          data={photos}
+          onEndReached={handleFetchMore}
+          onRefresh={handleRefresh}
+          refreshing={isRefreshing}
+          renderOverlay={({ item }) => (
+            <View style={styles.overlay}>
+              <Text style={styles.overlayText}>#{item.id}</Text>
+            </View>
+          )}
+          ListHeaderComponent={<Text style={styles.header}>Image Waterfall Dem, prefetch time: {prefetchTime} ms</Text>}
+          ListFooterComponent={<Text style={styles.footer}>Loaded page {page}</Text>}
+        />
+      )}
     </View>
   );
 }

@@ -142,6 +142,7 @@ export class RemoteImageLoader {
   }
 
   public async prefetch(uri: string, requestId: number): Promise<boolean> {
+    let startTime = Date.now();
     if (this.diskCache.has(uri)) {
       return true;
     }
@@ -161,6 +162,8 @@ export class RemoteImageLoader {
       this.activePrefetchByUrl.delete(uri);
       const fileUri = `file://${this.diskCache.getLocation(uri)}`;
       this.onDiskCacheUpdate({remoteUri: uri, fileUri})
+      let endTime = Date.now();
+      console.error(`[RNOH Test] - [ArkTS] prefetch time: ${endTime - startTime} ms, uri: ${uri}`)
     });
 
     return await promise;

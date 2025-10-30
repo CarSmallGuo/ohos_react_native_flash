@@ -117,6 +117,7 @@ export abstract class RNAbility extends UIAbility {
     AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
 
     // 拉起仓颉功能
+    //
     let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
     cjbridge.initGlobalFuncs(this.context)
   }

@@ -44,10 +44,19 @@ export class ImageLoaderTurboModule extends UITurboModule {
   }
 
   public async getSize(uri: string): Promise<number[]> {
+    let startTime = Date.now();
+    console.error(`[getSize] ArkTS Test Start`);
     if (uri && uri.length > 0) {
       const imageSource = await this.imageLoader.getImageSource(uri)
-      const imageInfo = await imageSource.getImageSource().getImageInfo()
-      return [imageInfo.size.width, imageInfo.size.height]
+      try {
+        const imageInfo = await imageSource.getImageSource().getImageInfo()
+        let endTime = Date.now();
+        console.error(`[getSize] getSize: ${endTime - startTime} miliseconds`);
+        return [imageInfo.size.width, imageInfo.size.height]
+      } catch (e) {
+        console.error(`[getSize] getImageInfo exception: ${e}`)
+        throw 'Cannot get info of the image'
+      }
     } else {
       throw 'Cannot get the size of an image for an empty URI'
     }

@@ -9,6 +9,7 @@ internal import reactnative_ohcj.RNOH.RNOHContext
 import ohos.image.*
 import ohos.request.agent.*
 import std.sync.*
+import std.time.DateTime
 
 public class RemoteImageLoader {
     let activeRequestByUrl: HashMap<String, Future<FetchResult>> = HashMap<String, Future<FetchResult>>()
@@ -179,6 +180,7 @@ public class RemoteImageLoader {
         try {
             Hilog.info(0, "RemoteImageLoader", "performDownload url: ${url}, filePath: ${filePath}")
             let Semp = Semaphore(1)
+            let startTime = DateTime.now()
             Semp.acquire(amount: 1)
             let downloadTask = create(
                 this.context.stageContext,
@@ -197,6 +199,8 @@ public class RemoteImageLoader {
 
             downloadTask.start()
             Semp.acquire(amount: 1)
+            let endTime = DateTime.now()
+            Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] - [performDownload] time: ${endTime - startTime}, uri: ${url}")
             return
         } catch (e: Exception) {
             Hilog.info(0, "RemoteImageLoader", "performDownload err: ${e.toString()}")
@@ -215,9 +219,7 @@ public class RemoteImageLoader {
             if (FileFs.access(tempPath)) {
                 FileFs.unlink(tempPath)
             }
-
             this.performDownload(uri, tempPath, requestId)
-
             FileFs.moveFile(tempPath, path)
             this.diskCache.set(uri, true)
 

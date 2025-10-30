@@ -4,6 +4,7 @@ import reactnative_ohcj.RemoteImageLoader.*
 
 import std.collection.HashMap
 import ohos.hilog.Hilog
+import std.time.DateTime
 
 var turboModule: ?ImageLoaderTurboModule = None
 
@@ -49,7 +50,11 @@ public class ImageLoaderTurboModule {
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        return this.imageLoader.prefetch(uri, requestId);
+//        let startTime = DateTime.now()
+        let data = this.imageLoader.prefetch(uri, requestId);
+//        let endTime = DateTime.now()
+//        Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] prefetch time: ${endTime - startTime}, uri: ${uri}")
+        return data;
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, String> {
