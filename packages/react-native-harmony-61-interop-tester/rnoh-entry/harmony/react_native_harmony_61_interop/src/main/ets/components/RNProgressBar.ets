@@ -56,7 +56,6 @@ export struct RNProgressBar {
   private logger!: RNOHLogger;
   @State descriptor: GENERATED.Descriptor = {} as GENERATED.Descriptor;
   @State private descriptorWrapper: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
-  private eventEmitter: GENERATED.EventEmitter | undefined = undefined;
   private cleanUpCallbacks: (() => void)[] = [];
   private barModel: MaterialProgress.MaterialModel =
     new MaterialProgress.MaterialModel().setStyle!(MaterialProgressStyle.MaterialHorizontal);
@@ -64,7 +63,6 @@ export struct RNProgressBar {
 
   aboutToAppear() {
     this.logger = this.ctx.logger.clone(RNProgressBar.NAME);
-    this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag)
 
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<GENERATED.Descriptor>(this.tag);
     this.onDescriptorWrapperChange(new GENERATED.DescriptorWrapper(this.descriptor));
@@ -80,13 +78,8 @@ export struct RNProgressBar {
   }
 
   private onDescriptorWrapperChange(descriptorWrapper: GENERATED.DescriptorWrapper) {
+    this.logger.debug(`onDescriptorWrapperChange, props: ${JSON.stringify(this.descriptorWrapper.props)}`);
     this.descriptorWrapper = descriptorWrapper;
-    this.init();
-  }
-
-  init() {
-    this.logger.debug("init");
-    this.logger.debug(`props: ${JSON.stringify(this.descriptorWrapper.props)}`);
 
     this.barModel.indeterminateAngle = this.descriptorWrapper.props.indeterminate;
     this.barModel.indeterminate = false;
@@ -101,6 +94,7 @@ export struct RNProgressBar {
       this.barModel.setProgress?.(this.progress);
     }
   }
+
 
   aboutToDisappear() {
     this.cleanUpCallbacks.forEach(cb => cb())

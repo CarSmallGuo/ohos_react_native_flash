@@ -66,12 +66,8 @@ export struct RNProgressWheel {
   }
 
   private onDescriptorWrapperChange(descriptorWrapper: GENERATED.DescriptorWrapper) {
+    this.logger.debug(`onDescriptorWrapperChange, props: ${JSON.stringify(this.descriptorWrapper.props)}`);
     this.descriptorWrapper = descriptorWrapper;
-    this.init();
-  }
-
-  init() {
-    this.logger.debug("init");
 
     let diameter =
       Math.min(this.descriptor.layoutMetrics.frame.size.width, this.descriptor.layoutMetrics.frame.size.height);
