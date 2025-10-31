@@ -1,60 +1,145 @@
-# react-native-harmony-61-interop
+# @react-native-oh/react-native-harmony-61-interop
 
-This package is in progress. The goal of this package is providing compatibility with React Native 0.61.
+This package is designed for React Native application developers maintaining a project that still uses React Native 0.61 or a similar version. @react-native-oh/react-native-harmony-61-interop restores React Native 61 API on top of react-native-harmony (0.77).
 
-## Guides
+## Prerequisites
+
+This guide assumes the reader has prepared React Native OpenHarmony (RNOH) development environment and has run their first RNOH app.
+
+The reader is also expected to find external libraries based on their RN 61 project that support RNOH@77 and provide a compatible API. You can find a list of libraries compatible with RNOH here https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88.
 
 
-### Create a component wrapper
-1) Mirror the path of the target component from `react-native-harmony`:
+## Project Structure
+
+You need to create a new NPM project for the RNOH project, because peer dependencies of RN@77 collide with peer dependencies of RN@0.61. This can be achieved in two ways.
+
+### RNOH project next to existing RN 61 project
+
 ```
-packages/react-native-harmony-61-interop/Libraries/Components/View/View.js
-```
-2) Implement the wrapper and forward refs/props to the underlying `react-native-harmony` component:
-```js
-/**
- * [INTEROP-WRAPPER]
- * Wraps Harmony View to adapt RN 0.61 semantics.
- */
-import React from 'react';
-import RNOHView from '@react-native-oh/react-native-harmony/Libraries/Components/View/View';
-
-const View = React.forwardRef(function ViewWrapper({ newProp, style, ...props }, ref) {
-  const patchedStyle = newProp === 'active'
-    ? [{ borderColor: 'red', borderWidth: 2, backgroundColor: 'gray' }, style]
-    : style;
-  return <RNOHView ref={ref} {...props} style={patchedStyle} />;
-});
-
-export default View;
-```
-3. Update `packages/react-native-harmony-61-interop/index.js` and provide a path to the wrapper component:
-```js
- get View() {
-    return require('./Libraries/Components/View/View').default;
-  },
+.
+├── legacy-rn61-awesome-project/
+│   ├── android
+│   ├── ios
+│   ├── node_modules
+│   ├── src
+│   ├── index.js
+│   └── package.json
+└── RNOHAwesomeProject/
+    ├── harmony
+    ├── node_modules
+    ├── index.js
+    └── package.json
 ```
 
-### Patch an internal JS module
-1) Mirror the original relative path:
-```
-packages/react-native-harmony-61-interop/Libraries/Image/ImageSourceUtils.js
-```
-2) Import from `react-native-harmony` and re-export with your modifications:
-```js
-/**
- * [INTEROP-PATCH]
- * Patches `getImageSourcesFromImageProps` for RN 0.61 compatibility/logging.
- */
-const RNOHImageSourceUtils = require('@react-native-oh/react-native-harmony/Libraries/Image/ImageSourceUtils');
+### RNOH project inside RN 61 project
 
-export function getImageSourcesFromImageProps(imageProps) {
-  console.log('[INTEROP-PATCH] getImageSourcesFromImageProps');
-  return RNOHImageSourceUtils.getImageSourcesFromImageProps(imageProps);
-}
+```
+.
+└── legacy-rn61-awesome-project/
+    ├── android
+    ├── ios
+    ├── node_modules
+    ├── RNOHAwesomeProject/
+    │   ├── harmony
+    │   ├── node_modules
+    │   ├── index.js
+    │   └── package.json
+    ├── src
+    ├── index.js
+    └── package.json
 ```
 
-### Notes:
-- Do not import from this interop package inside interop files; import only from `@react-native-oh/react-native-harmony/...` to avoid cycles.
-- Mirror the file layout of `@react-native-oh/react-native-harmony` under this package.
-- Wrappers import from `@react-native-oh/react-native-harmony` and re-export a compatible API for RN 0.61'.
+## Getting Started
+Assumption: The RNOH project will be installed next to an existing RN 61 project.
+
+1. Open terminal and navigate to a directory where RNOHAwesomeProject should be created
+1. Initialize RNOH project by running the following snippet (check the RNOH documentation how to setup your environment)
+    ```
+      npx --yes @react-native-community/cli@latest init RNOHAwesomeProject --version 0.77.1 --skip-install &&
+      cd ./RNOHAwesomeProject &&
+      npm i @react-native-oh/react-native-harmony@0.77 @react-native-oh/react-native-harmony-cli@0.77 -D &&
+      npx react-native init-harmony --bundle-name com.rnoh.awesome_project
+    ```
+1. Inside "RNOHAwesomeProject" perform the following steps:
+    1. (Optional) Remove Android and iOS specific files from "RNOHAwesomeProject"
+   
+    1. Install `@react-native-oh/react-native-interop-61-interop`: <!-- Merge this step with step 2 before release -->
+        ```
+        npm i @react-native-oh/react-native-interop-61-interop
+        ```
+
+    1. Modify `index.js` to use the code from "legacy-rn61-awesome-project" project:
+        ```js
+        import "../legacy-rn61-awesome-project/index" // <= UPDATE ME
+        ```
+
+    1. Replace `metro.config.js` with the content below (and update directory name to your project) to use assets from "legacy-rn61-awesome-project" and node_modules from the RNOH project:
+        ```js
+        /**
+         * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+        *
+        * This source code is licensed under the MIT license found in the
+        * LICENSE file in the root directory of this source tree.
+        */
+        const { mergeConfig, getDefaultConfig } = require('@react-native/metro-config');
+        const {
+          createHarmonyMetroConfig,
+        } = require('@react-native-oh/react-native-harmony/metro.config');
+        const pathUtils = require('node:path');
+
+        const rnoh61ProjectRoot = __dirname;
+
+        module.exports = mergeConfig(
+          getDefaultConfig(__dirname),
+          createHarmonyMetroConfig({
+            reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony',
+          }),
+          {
+            transformer: {
+              getTransformOptions: async () => ({
+                transform: {
+                  experimentalImportSupport: false,
+                  inlineRequires: true,
+                },
+              }),
+            },
+            watchFolders: [
+              /**
+               * RNOH_APP: By default, Metro doesn't see files above the project root.
+              * If you integrate RNOH 61 Interop package, you may need to add this file to your configuration.
+              */
+              pathUtils.resolve(__dirname, '..', 'legacy-rn61-awesome-project'), // <= UPDATE ME
+            ],
+            server: {
+              rewriteRequestUrl: (url) => {
+                /**
+                 * RNOH_APP: This is needed to make images loaded from Metro server work.
+                * Metro provides assets by listening on requests with the following format: `assets/<path-relative-to-project-root>`
+                * However, when assets are outside the project root, "assets/.." cancels out. Changing `projectRoot` in Metro config also fixes this problem,
+                * but introduces different, transpilation problem.
+                */
+                let newUrl = url.replace(
+                  'legacy-rn61-awesome-project', // <= UPDATE ME
+                  'assets/../legacy-rn61-awesome-project' // <= UPDATE ME
+                );
+                return newUrl;
+              },
+            },
+            resolver: {
+              nodeModulesPaths: [
+                /**
+                 * RNOH_APP: This configuration tells Metro where RNOH 0.77 dependencies can be found.
+                */
+                pathUtils.resolve(rnoh61ProjectRoot, 'node_modules'),
+              ],
+              /**
+               * RNOH_APP: node_modules from the legacy project can't be used. If this configuration is not provided,
+              * Metro will use 2 different "reacts" likely resulting in "Invalid hook call" error.
+              */
+              blockList: [/legacy-rn61-awesome-project\/node_modules/], // <= UPDATE ME
+            },
+          }
+        );
+        ```
+      1. Install and link external libraries used in the 61 project that support RNOH and provide a compatible API.
+      1. Run the OpenHarmony project.
