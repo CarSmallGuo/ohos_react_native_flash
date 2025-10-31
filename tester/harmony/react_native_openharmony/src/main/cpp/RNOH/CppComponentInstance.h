@@ -494,6 +494,10 @@ class CppComponentInstance : public ComponentInstance,
     } else {
       // Do nothing here.
     }
+    
+    if (!old || old->hitSlop != props->hitSlop) {
+      this->getLocalRootArkUINode().setResponseRegion(getHitRect(concreteProps));
+    }
 
     auto rawProps = ViewRawProps::getFromDynamic(props->rawProps);
     if (m_rawProps.needsOffscreenAlphaCompositing !=
@@ -570,14 +574,15 @@ class CppComponentInstance : public ComponentInstance,
     }
   }
 
-  facebook::react::Rect getHitRect() const {
+  facebook::react::Rect getHitRect(SharedConcreteProps const& concreteProps = nullptr) const {
     facebook::react::Point origin = {0, 0};
     auto size = m_layoutMetrics.frame.size;
-    if (m_props) {
-      origin -= {m_props->hitSlop.left, m_props->hitSlop.top};
+    auto props = concreteProps ? concreteProps : m_props;
+    if (props) {
+      origin -= {props->hitSlop.left, props->hitSlop.top};
       size +=
-          {m_props->hitSlop.right + m_props->hitSlop.left,
-           m_props->hitSlop.top + m_props->hitSlop.bottom};
+          {props->hitSlop.right + props->hitSlop.left,
+           props->hitSlop.top + props->hitSlop.bottom};
     }
     return {origin, size};
   };

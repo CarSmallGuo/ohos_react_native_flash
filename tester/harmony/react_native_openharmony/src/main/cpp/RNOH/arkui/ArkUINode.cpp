@@ -408,6 +408,22 @@ ArkUINode& ArkUINode::setHitTestMode(
   return *this;
 }
 
+ArkUINode& ArkUINode::setResponseRegion(
+      facebook::react::Rect const& hitRect) {
+  auto origin = hitRect.origin;
+  auto size = hitRect.size;
+  ArkUI_NumberValue responseRegionItemValue[] = {
+      {.f32 = static_cast<float>(origin.x)},
+      {.f32 = static_cast<float>(origin.y)},
+      {.f32 = static_cast<float>(size.width)},
+      {.f32 = static_cast<float>(size.height)}};
+  ArkUI_AttributeItem responseRegionItem = {
+      .value = responseRegionItemValue,
+      .size = sizeof(responseRegionItemValue) / sizeof(ArkUI_NumberValue)};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_RESPONSE_REGION, &responseRegionItem);
+  return *this;
+}
+
 ArkUINode& ArkUINode::setAccessibilityRole(std::string const& roleName) {
   if (roleName == "none") {
     m_nodeApi->resetAttribute(m_nodeHandle, NODE_ACCESSIBILITY_ROLE);

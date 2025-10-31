@@ -120,6 +120,8 @@ class ArkUINode {
       facebook::react::Float pointScaleFactor);
   virtual ArkUINode& setHitTestMode(
       facebook::react::PointerEventsMode const& pointerEvents);
+  virtual ArkUINode& setResponseRegion(
+      facebook::react::Rect const& hitRect);
   virtual ArkUINode& setAccessibilityActions(
       const std::vector<facebook::react::AccessibilityAction>& rnActions);
   virtual ArkUINode& setAccessibilityDescription(
