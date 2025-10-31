@@ -65,7 +65,7 @@ Assumption: The RNOH project will be installed next to an existing RN 61 project
    
     1. Install `@react-native-oh/react-native-interop-61-interop`: <!-- Merge this step with step 2 before release -->
         ```
-        npm i @react-native-oh/react-native-interop-61-interop
+        npm i @react-native-oh/react-native-interop-61-interop@0.77
         ```
 
     1. Modify `index.js` to use the code from "legacy-rn61-awesome-project" project:
