@@ -103,7 +103,7 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
     React.useRef<React.ElementRef<typeof PickerIOSNativeComponent>>(null);
 
   const ref = useMergeRefs(nativePickerRef, forwardedRef);
-  
+
   const items = React.useMemo((): NativePickerItem[] => {
     return React.Children.toArray(children).map((child: any) => ({
       value: String(child.props.value),
@@ -114,7 +114,13 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
   }, [children]);
 
   const selectedIndex = React.useMemo((): number => {
-    return items.findIndex((item) => item.value === String(selectedValue)) ?? 0;
+    if (selectedValue === undefined) {
+      return 0;
+    } else {
+      return (
+        items.findIndex((item) => item.value === String(selectedValue)) ?? 0
+      );
+    }
   }, [items, selectedValue]);
 
   let parsedNumberOfLines = Math.round(numberOfLines ?? 1);
