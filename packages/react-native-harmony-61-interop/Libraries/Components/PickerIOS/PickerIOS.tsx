@@ -111,7 +111,7 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
       textColor: child.props.color,
       testID: child.props.testID,
     }));
-  }, [children, selectedValue]);
+  }, [children]);
 
   const selectedIndex = React.useMemo((): number => {
     return items.findIndex((item) => item.value === String(selectedValue)) ?? 0;
