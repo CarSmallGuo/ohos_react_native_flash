@@ -30,6 +30,9 @@ void jsi_promise_resolve(JsiPromise promise, const void* value, int valuekind);
 // Promise 解析函数（接受JsiValue参数）
 void jsi_promise_resolve_with_jsi_value(JsiPromise promise, struct JsiValue* jsiValue);
 
+// Promise 解析函数（接受布尔值参数）
+int jsi_promise_resolve_boolean(JsiPromise promise, bool value);
+
 // Promise 拒绝函数，用于将 Promise 标记为失败状态
 void jsi_promise_reject(JsiPromise promise, const char* error);
 

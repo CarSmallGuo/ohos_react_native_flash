@@ -68,14 +68,31 @@ export function ImageWaterFallTest() {
   React.useEffect(() => {
     setReady(false);
     const startTime = Date.now();
+    console.log(`开始预加载第${page}页的图片，共${photos.length}张`);
     Promise.all(
-      photos.map(photo => Image.prefetch(photo.uri).catch(() => null))
+      photos.map((photo, index) => {
+        console.log(`预加载图片 ${index + 1}/${photos.length}: ${photo.uri}`);
+        return Image.prefetch(photo.uri)
+          .then(() => {
+            console.log(`预加载成功 ${index + 1}/${photos.length}: ${photo.uri}`);
+            return null;
+          })
+          .catch((error) => {
+            console.log(`预加载失败 ${index + 1}/${photos.length}: ${photo.uri}, 错误:`, error);
+            return null;
+          });
+      })
     )
       .then(() => {
+        const endTime = Date.now() - startTime;
+        console.log(`第${page}页图片预加载完成，耗时${endTime}ms`);
         setReady(true);
-        setPrefetchTime(Date.now() - startTime);
+        setPrefetchTime(endTime);
       })
-      .catch(() => setReady(true));
+      .catch((error) => {
+        console.log(`预加载过程发生错误:`, error);
+        setReady(true);
+      });
   }, [page]);
 
   const handleFetchMore = useCallback(() => {

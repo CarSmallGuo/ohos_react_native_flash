@@ -197,14 +197,20 @@ export class RemoteImageLoader {
     const tempPath = path + '_tmp';
 
     try {
+
       // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
       // as request.downloadFile does not clean up failed downloads automatically.
       if (fs.accessSync(tempPath)){
         await fs.unlink(tempPath);
       }
+      let startTime = Date.now();
+
       await this.performDownload({ url: uri, filePath: tempPath }, requestId);
       // Move the file to the final location and remove the temporary file
       await fs.moveFile(tempPath, path);
+      let endTime = Date.now();
+      console.error(`[downloadFile] downloadFile: ${endTime - startTime} miliseconds`);
+
       this.diskCache.set(uri);
     } catch (e) {
       return Promise.reject(e);

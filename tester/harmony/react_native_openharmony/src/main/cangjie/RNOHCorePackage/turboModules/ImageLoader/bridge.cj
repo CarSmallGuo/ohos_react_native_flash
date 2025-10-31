@@ -69,19 +69,29 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
 
 @C
 func CPrefetchImage(uri: CString, requestid: Int64): Bool {
-    if (let Some(module) <- turboModule) {
-        try {
-            let result = module.prefetchImage(uri.toString(), requestId: requestid)
-            // 直接返回布尔值
-            return result
-        } catch (e: Exception) {
-            // 发生异常时返回false
-            return false
+    //let promisebox = Promise(promise)
+    let _uri = uri.toString()
+    //spawn {
+        Hilog.info(0, "CPrefetchImage", "start prefetchimage ${_uri}")
+        if (let Some(module) <- turboModule) {
+            try {
+                let result = module.prefetchImage(_uri, requestId: requestid)
+                Hilog.info(0, "CPrefetchImage", "end prefetchimage ${_uri}")
+                return result
+
+                // 使用promise返回结果
+                //let r = promisebox.resolve(result)
+                //Hilog.info(0, "CPrefetchImage", "resolve ${r}")
+            } catch (e: Exception) {
+                // 发生异常时拒绝promise
+                //promise.reject(e.toString())
+            }
+        } else {
+            // 模块未初始化时拒绝promise
+            //promise.reject(err)
         }
-    } else {
-        // 模块未初始化时返回false
-        return false
-    }
+    return false
+    //}
 }
 
 @C
@@ -125,7 +135,7 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             let arr_uri = Array<String>(maches.size, {i => String()})
             for (i in 0..maches.size) {
                 let matchstring = maches[i].matchString()
-                arr_uri[i] = matchstring[1..matchstring.size -1]
+                arr_uri[i] = matchstring[1..matchstring.size - 1]
             }
 
             let result = module.queryCache(arr_uri)
@@ -157,4 +167,18 @@ func CQueryCache(uris: CString): CPointer<Byte> {
         }
     }
     return CPointer<Byte>()
+}
+
+
+
+class Promise{
+    let data: JsiPromise
+
+    init(data: JsiPromise) {
+        this.data = data
+    }
+
+    func resolve(value: Bool): Int32 {
+        data.resolve(value)
+    }
 }

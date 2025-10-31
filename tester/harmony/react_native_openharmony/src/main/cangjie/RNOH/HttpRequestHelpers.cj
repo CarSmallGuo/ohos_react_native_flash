@@ -6,6 +6,8 @@ package reactnative_ohcj.RNOH
 import std.collection.*
 import ohos.net.http.*
 import std.sync.*
+import std.time.*
+import ohos.hilog.*
 
 public struct FetchOptions {
     let headers: ?HashMap<String, String>
@@ -52,6 +54,7 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     // var result = Array<Byte>()
     // var headers: ?HashMap<String, String> = None
     // var responseCode: ?UInt32 = None
+    let startTime = DateTime.now()
 
     func cleanUp() {
         httpRequest.destroy()
@@ -59,6 +62,8 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
 
     func maybeResolve() {
         if (result.resolved) {
+            let endTime = DateTime.now()
+            Hilog.error(0, "fetchDataFromUrl", "[fetchDataFromUrl] - [maybeResolve] prefetch time: ${endTime - startTime}")
             Semp.release(amount: 1)
             cleanUp();
         }
@@ -109,6 +114,8 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     }
     // 等待执行结果
     Semp.acquire(amount: 1)
+    let endTime = DateTime.now()
+    Hilog.error(0, "fetchDataFromUrl", "[fetchDataFromUrl] - [end] prefetch time: ${endTime - startTime}")
 
     return result
 }

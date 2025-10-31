@@ -10,6 +10,7 @@
 
 #include "RNOHCangjieBridge/Promise4cj.h"
 #include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
+#include <thread> // 添加thread头文件以支持std::thread
 
 // 导入ImageSize结构体
 typedef struct ImageSize ImageSize;
@@ -52,7 +53,6 @@ facebook::jsi::Value ImageLoaderTurboModule::getCacheFilePath(facebook::jsi::Run
 }
 
 facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
-    //return static_cast<ArkTSTurboModule&>(turboModule).callAsync(rt, "getSize", args, count);
     // 参数检查
     if (count < 1 || !args[0].isString()) {
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
@@ -63,38 +63,62 @@ facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt,
     // 提取uri参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
+        
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, uri, count](
+            [callInvoker, uri](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
                 
-                // 获取 resolve 和 reject 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
-                jsi::Function reject = executorArgs[1].asObject(runtime).asFunction(runtime);
-                // 调用仓颉的getSize方法
+                // 获取resolve和reject函数
+                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+            
+                auto resolver = [&runtime, resolvevalue, callInvoker](ImageSize imageSize) {
+                    callInvoker->invokeAsync([&runtime, resolvevalue, imageSize](){
+                        // 创建包含width和height的对象
+                        jsi::Object resultObj(runtime);
+                        resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
+                        resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                        
+                        // 调用 resolve 方法并传递结果对象
+                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
+                    });
+                };
+            
+                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+                    });
+                };
+            
+                // 保存需要的数据副本
+                std::string uriCopy = uri;
                 
-                ImageSize imageSize = ImageLoaderBridge::getSize(uri.c_str());
+                // 创建线程异步执行getSize操作
+                std::thread([resolver, rejecter, uriCopy]() {
+                    try {
+                        // 在新线程中执行getSize操作
+                        ImageSize imageSize = ImageLoaderBridge::getSize(uriCopy.c_str());
+                        
+                        if(imageSize.width < 0) {
+                            rejecter("internal error");
+                        } else {
+                            resolver(imageSize);
+                        }
+                    } catch (const std::exception& e) {
+                        // 在出现异常时拒绝Promise
+                        rejecter(e.what());
+                    }
+                }).detach();
                 
-                if(imageSize.width < 0) {
-                    reject.call(runtime, jsi::String::createFromUtf8(rt, "internal error"));
-                    return jsi::Value::undefined();
-
-                }
-                
-                // 创建包含width和height的对象
-                jsi::Object resultObj(runtime);
-                resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
-                resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
-                
-                // 调用 resolve 方法并传递结果对象
-                resolve.call(runtime, resultObj);
-                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
@@ -109,58 +133,85 @@ facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt,
 
 facebook::jsi::Value ImageLoaderTurboModule::getSizeWithHeaders(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
     // 参数检查
-    if (count < 2 || !args[0].isString() || !args[1].isObject()) {
+    if (count < 1 || !args[0].isString()) {
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto reject = promise.getPropertyAsFunction(rt, "reject");
-        return reject.call(rt, jsi::String::createFromUtf8(rt, "getSizeWithHeaders: uri must be a string and headers must be an object"));
+        return reject.call(rt, jsi::String::createFromUtf8(rt, "getSizeWithHeaders: uri must be a string"));
     }
-    // 提取uri和headers参数
+    
+    // 提取uri参数和headers参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
-        // 将headers对象转换为JSON字符串
-        jsi::Object headersObj = args[1].asObject(rt);
-        jsi::Array keys = headersObj.getPropertyNames(rt);
-        std::string headersStr = "{";
+        std::unordered_map<std::string, std::string> headers;
         
-        // 构建headers的JSON字符串
-        for (size_t i = 0; i < keys.length(rt); i++) {
-            if (i > 0) {
-                headersStr += ",";
+        // 处理headers参数（如果提供）
+        if (count > 1 && args[1].isObject()) {
+            auto headersObj = args[1].asObject(rt);
+            auto propertyNames = headersObj.getPropertyNames(rt);
+            for (size_t i = 0; i < propertyNames.size(rt); i++) {
+                auto propName = propertyNames.getValueAtIndex(rt, i).asString(rt).utf8(rt);
+                auto propValue = headersObj.getProperty(rt, propName.c_str()).asString(rt).utf8(rt);
+                headers[propName] = propValue;
             }
-            jsi::String key = keys.getValueAtIndex(rt, i).asString(rt);
-            jsi::Value value = headersObj.getProperty(rt, key);
-            headersStr += std::string("\"") + key.utf8(rt) + std::string("\":\"") + (value.isString() ? value.asString(rt).utf8(rt) : std::to_string(value.asNumber())) + std::string("\"");
         }
-        headersStr += "}";
+        
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
         
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, uri, headersStr, count](
+            [callInvoker, uri, headers](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 和 reject 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
-                jsi::Function reject = executorArgs[1].asObject(runtime).asFunction(runtime);
-                // 调用仓颉的getSizeWithHeaders方法
-                ImageSize imageSize = ImageLoaderBridge::getSizeWithHeaders(uri.c_str(), headersStr.c_str());
-                if(imageSize.width < 0) {
-                    reject.call(runtime, jsi::String::createFromUtf8(runtime, "internal error"));
-                    return jsi::Value::undefined();
-                }
                 
-                // 创建包含width和height的对象
-                jsi::Object resultObj(runtime);
-                resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
-                resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                // 获取resolve和reject函数
+//                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+//                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+//            
+//                auto resolver = [&runtime, resolvevalue, callInvoker](ImageSize imageSize) {
+//                    callInvoker->invokeAsync([&runtime, resolvevalue, imageSize](){
+//                        // 创建包含width和height的对象
+//                        jsi::Object resultObj(runtime);
+//                        resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
+//                        resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+//                        
+//                        // 调用 resolve 方法并传递结果对象
+//                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
+//                    });
+//                };
+//            
+//                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+//                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+//                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+//                    });
+//                };
+//            
+//                // 保存需要的数据副本
+//                std::string uriCopy = uri;
+//                std::unordered_map<std::string, std::string> headersCopy = headers;
+//                
+//                // 创建线程异步执行getSizeWithHeaders操作
+//                std::thread([resolver, rejecter, uriCopy, headersCopy]() {
+//                    try {
+//                        // 在新线程中执行getSizeWithHeaders操作
+//                        ImageSize imageSize = ImageLoaderBridge::getSizeWithHeaders(uriCopy.c_str(), headersCopy);
+//                        
+//                        if(imageSize.width < 0) {
+//                            rejecter("internal error");
+//                        } else {
+//                            resolver(imageSize);
+//                        }
+//                    } catch (const std::exception& e) {
+//                        // 在出现异常时拒绝Promise
+//                        rejecter(e.what());
+//                    }
+//                }).detach();
                 
-                // 调用 resolve 方法并传递结果对象
-                resolve.call(runtime, resultObj);
-                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
@@ -189,27 +240,54 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
             requestId = static_cast<long long>(args[1].asNumber());
         }
         
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
+        
         // 创建Promise对象
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
+        
+        // 创建executor函数
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, uri, requestId](
+            [callInvoker, uri, requestId](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
+                // 获取resolve和reject函数
+                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+            
+                auto resolver = [&runtime, resolvevalue, callInvoker](bool result) {
+                    callInvoker->invokeAsync([&runtime, resolvevalue,result](){
+                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::Value(result));
+                    });
+                };
+            
+            
+                // 保存需要的数据副本
+                std::string uriCopy = uri;
+                double requestIdCopy = requestId;
                 
-                // 调用同步的prefetchImage接口获取结果，传入requestId参数
-                bool result = ImageLoaderBridge::prefetchImage(uri.c_str(), requestId);
-                resolve.call(runtime, jsi::Value(result));
+                // 创建线程异步执行prefetchImage操作
+                std::thread([&runtime, resolver, uriCopy, requestIdCopy]() {
+                    try {
+                        // 在新线程中执行prefetchImage操作
+                        auto result = ImageLoaderBridge::prefetchImage(uriCopy.c_str(), requestIdCopy);
+                        
+                        // 使用Promise的resolve方法，它内部会处理线程安全问题
+                        resolver(result);
+                    } catch (const std::exception& e) {
+                        // 在出现异常时拒绝Promise
+
+                    }
+                }).detach();
+                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
-        
         // 创建并返回 Promise 对象
         return promise.callAsConstructor(rt, executor);
     } catch (const std::exception& e) {
@@ -224,28 +302,57 @@ facebook::jsi::Value ImageLoaderTurboModule::abortPrefetch(facebook::jsi::Runtim
     if (count < 1 || !args[0].isNumber()) {
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto reject = promise.getPropertyAsFunction(rt, "reject");
-        return reject.call(rt, jsi::String::createFromUtf8(rt, "abortPrefetch: uri must be a number"));
+        return reject.call(rt, jsi::String::createFromUtf8(rt, "abortPrefetch: requestId must be a number"));
     }
-    // 提取uri参数
+    
+    // 提取requestId参数
     try {
-        auto id = static_cast<long long>(args[0].asNumber());
+        auto requestId = static_cast<long long>(args[0].asNumber());
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
         
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, id, count](
+            [callInvoker, requestId](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 和 reject 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
-                // 调用仓颉的abortPrefetch方法
-                ImageLoaderBridge::abortPrefetch(id);
-                // 调用resolve方法
-                resolve.call(runtime, jsi::Value::undefined());
+                
+                // 获取resolve和reject函数
+                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+            
+                auto resolver = [&runtime, resolvevalue, callInvoker]() {
+                    callInvoker->invokeAsync([&runtime, resolvevalue](){
+                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::Value());
+                    });
+                };
+            
+                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+                    });
+                };
+            
+                // 保存需要的数据副本
+                long long requestIdCopy = requestId;
+                
+                // 创建线程异步执行abortPrefetch操作
+                std::thread([resolver, rejecter, requestIdCopy]() {
+                    try {
+                        // 在新线程中执行abortPrefetch操作
+                        ImageLoaderBridge::abortPrefetch(requestIdCopy);
+                        resolver();
+                    } catch (const std::exception& e) {
+                        // 在出现异常时拒绝Promise
+                        rejecter(e.what());
+                    }
+                }).detach();
+                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
@@ -258,52 +365,62 @@ facebook::jsi::Value ImageLoaderTurboModule::abortPrefetch(facebook::jsi::Runtim
     }
 }
 
-// 不支持的功能
 facebook::jsi::Value ImageLoaderTurboModule::prefetchImageWithMetadata(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
     // 参数检查
-//    if (count < 1 || !args[0].isString()) {
-//        auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
-//        auto reject = promise.getPropertyAsFunction(rt, "reject");
-//        return reject.call(rt, jsi::String::createFromUtf8(rt, "prefetchImageWithMetadata: uri must be a string"));
-//    }
+    if (count < 1 || !args[0].isString()) {
+        auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
+        auto reject = promise.getPropertyAsFunction(rt, "reject");
+        return reject.call(rt, jsi::String::createFromUtf8(rt, "prefetchImageWithMetadata: uri must be a string"));
+    }
+    
     // 提取uri参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
-        
-        // 处理可选的metadata参数（如果有）
-        std::string metadataStr = "{}";
-//        if (count >= 2 && args[1].isObject()) {
-//            jsi::Object metadataObj = args[1].asObject(rt);
-//            jsi::Array keys = metadataObj.getPropertyNames(rt);
-//            metadataStr = "{";
-//            
-////            for (size_t i = 0; i < keys.length(rt); i++) {
-////                if (i > 0) {
-////                    metadataStr += ",";
-////                }
-////                jsi::String key = keys.getValueAtIndex(rt, i).asString(rt);
-////                jsi::Value value = metadataObj.getProperty(rt, key);
-////                metadataStr += '"' + key.utf8(rt) + '":"' + (value.isString() ? value.asString(rt).utf8(rt) : std::to_string(value.asNumber())) + '"';
-////            }
-//            metadataStr += "}";
-//        }
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
         
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, uri, metadataStr, count](
+            [callInvoker, uri](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 和 reject 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
                 
-                // 调用resolve方法返回false
-                resolve.call(runtime, jsi::Value(false));
+                // 获取resolve和reject函数
+                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+            
+                auto resolver = [&runtime, resolvevalue, callInvoker](bool result) {
+                    callInvoker->invokeAsync([&runtime, resolvevalue, result](){
+                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::Value(result));
+                    });
+                };
+            
+                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+                    });
+                };
+            
+                // 保存需要的数据副本
+                std::string uriCopy = uri;
                 
+                // 创建线程异步执行prefetchImageWithMetadata操作
+                std::thread([resolver, rejecter, uriCopy]() {
+                    try {
+                        // 在新线程中执行prefetchImageWithMetadata操作
+                        //bool result = ImageLoaderBridge::prefetchImageWithMetadata(uriCopy.c_str());
+                        resolver(false);
+                    } catch (const std::exception& e) {
+                        // 在出现异常时拒绝Promise
+                        rejecter(e.what());
+                    }
+                }).detach();
+                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
@@ -318,57 +435,106 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImageWithMetadata(facebook:
 
 facebook::jsi::Value ImageLoaderTurboModule::queryCache(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
     // 参数检查
-//    if (count < 1 || !args[0].isArray(rt)) {
-//        auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
-//        auto reject = promise.getPropertyAsFunction(rt, "reject");
-//        return reject.call(rt, jsi::String::createFromUtf8(rt, "queryCache: uris must be an array"));
-//    }
-    // 提取uris数组
+    if (count < 1 || !args[0].asObject(rt).isArray(rt)) {
+        auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
+        auto reject = promise.getPropertyAsFunction(rt, "reject");
+        return reject.call(rt, jsi::String::createFromUtf8(rt, "queryCache: uris must be an array"));
+    }
+    
+    // 提取uris数组参数
     try {
-        jsi::Array urisArray = args[0].asObject(rt).asArray(rt);
+        auto urisArray = args[0].asObject(rt).asArray(rt);
+        std::vector<std::string> uris;
         
-        // 将uris转换为JSON数组
-        std::string urisStr = "[";
-        for (size_t i = 0; i < urisArray.length(rt); i++) {
-            if (i > 0) {
-                urisStr += ", ";
-            }
-            jsi::Value uriValue = urisArray.getValueAtIndex(rt, i);
+        // 将JS数组转换为C++向量
+        for (size_t i = 0; i < urisArray.size(rt); i++) {
+            auto uriValue = urisArray.getValueAtIndex(rt, i);
             if (uriValue.isString()) {
-                // 添加引号以符合JSON字符串格式
-                urisStr += "\"" + uriValue.asString(rt).utf8(rt) + "\"";
-            } else {
-                // 处理非字符串值，添加空字符串
-                urisStr += "\"\"";
+                uris.push_back(uriValue.asString(rt).utf8(rt));
             }
         }
-        urisStr += "]";
+        
+        const auto callInvoker = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->jsInvoker_;
         
         auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
         auto executor = jsi::Function::createFromHostFunction(
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [&rt, &turboModule, urisStr, count](
+            [callInvoker, uris](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
-                // 获取 resolve 和 reject 函数
-                jsi::Function resolve = executorArgs[0].asObject(runtime).asFunction(runtime);
-                // 调用仓颉的queryCache方法
-                auto result = ImageLoaderBridge::queryCache(urisStr.c_str());
                 
-                free(result);
+                // 获取resolve和reject函数
+                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+            
+                auto resolver = [&runtime, resolvevalue, callInvoker](const std::string& resultJson) {
+                    callInvoker->invokeAsync([&runtime, resolvevalue, resultJson](){
+                        // 解析JSON字符串并返回结果
+                        try {
+                            // 简单的实现，假设ImageLoaderBridge::queryCache返回的是JSON字符串
+                            // 在实际使用中，可能需要更复杂的JSON解析
+                            // 这里直接返回空对象作为示例
+                            jsi::Object resultObj(runtime);
+                            resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
+                        } catch (const std::exception& e) {
+                            // 解析失败时返回空对象
+                            jsi::Object emptyObj(runtime);
+                            resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, emptyObj);
+                        }
+                    });
+                };
+            
+                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+                    });
+                };
+            
+                // 保存需要的数据副本
+                std::vector<std::string> urisCopy = uris;
                 
+                // 创建线程异步执行queryCache操作
+                std::thread([resolver, rejecter, urisCopy]() {
+                    try {
+                        // 在新线程中执行queryCache操作
+                        // 将uris向量转换为适合ImageLoaderBridge::queryCache的格式
+                        // 这里假设需要构建一个逗号分隔的字符串
+                        std::string urisStr = "[";
+                        for (size_t i = 0; i < urisCopy.size(); i++) {
+                            if (i > 0) urisStr += ",";
+                            urisStr += '"' + urisCopy[i] + '"';
+                        }
+                        urisStr += "]";
+                        
+                        // 调用ImageLoaderBridge::queryCache
+                        char* result = ImageLoaderBridge::queryCache(urisStr.c_str());
+                        if (result != nullptr) {
+                            std::string resultStr(result);
+                            free(result);
+                            resolver(resultStr);
+                        } else {
+                            resolver("{}"); // 返回空对象
+                        }
+                    } catch (const std::exception& e) {
+                        // 在出现异常时拒绝Promise
+                        rejecter(e.what());
+                    }
+                }).detach();
+                
+                // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
             }
         );
         // 创建并返回 Promise 对象
         return promise.callAsConstructor(rt, executor);
     } catch (const std::exception& e) {
-        // 发生异常时返回空字符串
-        return jsi::String::createFromUtf8(rt, "");
+        auto promise = rt.global().getPropertyAsFunction(rt, "Promise");
+        auto reject = promise.getPropertyAsFunction(rt, "reject");
+        return reject.call(rt, jsi::String::createFromUtf8(rt, e.what()));
     }
 }
 

@@ -22,6 +22,12 @@ public struct JsiPromise{
         }
     }
 
+    public func resolve(value: Bool): Int32 {
+        unsafe {
+            jsi_promise_resolve_boolean(this, value)
+        }
+    }
+
     public func reject(error: CString) {
         unsafe {
             jsi_promise_reject(this, error)
@@ -46,4 +52,6 @@ foreign {
     
     // 拒绝Promise
     func jsi_promise_reject(promise: JsiPromise, error: CString): Unit
+
+    func jsi_promise_resolve_boolean(promise: JsiPromise, value: Bool): Int32
 }

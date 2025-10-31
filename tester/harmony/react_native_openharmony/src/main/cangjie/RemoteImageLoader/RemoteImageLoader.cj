@@ -148,9 +148,7 @@ public class RemoteImageLoader {
     }
 
     public func prefetch(uri: String, requestId: Int64): Bool {
-        if (this
-            .diskCache
-            .has(uri)) {
+        if (this.diskCache.has(uri)) {
             return true
         }
 
@@ -160,12 +158,8 @@ public class RemoteImageLoader {
         }
 
         // // evict the image from cache if present
-        if (this
-            .memoryCache
-            .has(uri)) {
-            this
-                .memoryCache
-                .remove(uri)
+        if (this.memoryCache.has(uri)) {
+            this.memoryCache.remove(uri)
         }
 
         let promise: Bool = this.downloadFile(uri, requestId)
@@ -200,7 +194,7 @@ public class RemoteImageLoader {
             downloadTask.start()
             Semp.acquire(amount: 1)
             let endTime = DateTime.now()
-            Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] - [performDownload] time: ${endTime - startTime}, uri: ${url}")
+            Hilog.error(0, "RemoteImageLoader", "[RNOH Test] - [Cangjie] - [performDownload] time: ${endTime - startTime}, uri: ${url}")
             return
         } catch (e: Exception) {
             Hilog.info(0, "RemoteImageLoader", "performDownload err: ${e.toString()}")

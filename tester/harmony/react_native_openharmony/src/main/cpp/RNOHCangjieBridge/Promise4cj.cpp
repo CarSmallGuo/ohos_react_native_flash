@@ -83,14 +83,37 @@ extern "C" {
         }
     }
 
+    // Promise 解析函数（接受布尔值参数）
+    int jsi_promise_resolve_boolean(JsiPromise promise, bool value) {
+        // 安全检查，避免空指针访问
+        if (promise._call != nullptr) {
+            try {
+                // 将_call视为facebook::react::Promise对象指针
+                auto cppPromise = static_cast<facebook::react::Promise*>(promise._call);
+            
+                cppPromise->resolve(value);
+                //cppPromise->allowRelease();
+                return 1;
+            } catch (...) {
+                // 捕获所有异常，防止崩溃
+                return 0;
+            }
+        }
+        return 2;
+    }
+
     void jsi_promise_reject(JsiPromise promise, const char* error) {
         // 安全检查，避免空指针访问
-        if (error == nullptr || promise.runtime == nullptr) {
+        if (error == nullptr || promise._reject == nullptr) {
             return;
         }
 
-        // 直接使用promise结构体，不需要指针解引用
-        auto cppPromise = static_cast<Promise*>(promise._reject);
-        cppPromise->reject(error);
+        try {
+            // 将_reject视为facebook::react::Promise对象指针
+            auto cppPromise = static_cast<facebook::react::Promise*>(promise._reject);
+            cppPromise->reject(error);
+        } catch (...) {
+            // 捕获所有异常，防止崩溃
+        }
     }
 }

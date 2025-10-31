@@ -50,10 +50,10 @@ public class ImageLoaderTurboModule {
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-//        let startTime = DateTime.now()
+        let startTime = DateTime.now()
         let data = this.imageLoader.prefetch(uri, requestId);
-//        let endTime = DateTime.now()
-//        Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] prefetch time: ${endTime - startTime}, uri: ${uri}")
+        let endTime = DateTime.now()
+        Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] prefetch time: ${endTime - startTime}, uri: ${uri}")
         return data;
     }
 

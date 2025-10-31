@@ -62,12 +62,14 @@ namespace ImageLoaderBridge {
     }
 
     bool prefetchImage(const char* uri, long long requestId) {
-        if (g_prefetchImageCallback != nullptr) {
-            return g_prefetchImageCallback(uri, requestId);
-        } else {
-            // 如果回调未注册，返回false
-            return false;
-        }
+        //if (g_prefetchImageCallback != nullptr) {
+            // 调用回调函数，传入JsiPromise对象、uri和requestId
+            // 注意：JsiPromise中现在存储的是React Native的Promise对象，它会处理线程安全问题
+           return g_prefetchImageCallback(uri, requestId);
+        // } else {
+        //     // 如果回调未注册，拒绝promise
+        //     jsi_promise_reject(promise, "PrefetchImage callback not registered");
+        // }
     }
 
     void abortPrefetch(long long id) {

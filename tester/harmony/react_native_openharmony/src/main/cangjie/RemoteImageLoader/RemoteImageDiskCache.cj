@@ -79,7 +79,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
 
     private func getCacheKey(uri: String): String {
         let reg = Regex("[^a-zA-Z0-9 -]")
-        reg.replace(uri, "")
+        reg.replaceAll(uri, "")
     }
 
 }
