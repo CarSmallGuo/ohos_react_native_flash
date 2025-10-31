@@ -1,3 +1,12 @@
+#ifndef LEASTSQUARESOLVER_H
+#define LEASTSQUARESOLVER_H
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 #pragma once
 
 // Implementation taken from react-native-gesture-handler LeastSquareSolver
@@ -85,7 +94,7 @@ class PolynomialFit {
   // Creates a polynomial fit of the given degree.
   //
   // There are n + 1 coefficients in a fit of degree n.
-  PolynomialFit(size_t degree) {
+  explicit PolynomialFit(size_t degree) {
     coefficients.resize(degree + 1);
   }
 };
@@ -148,7 +157,7 @@ class LeastSquareSolver {
         return std::nullopt;
       }
 
-      double inverseNorm = 1.0 / norm;
+      double inverseNorm = (norm == 0.0) ? 0.0 : 1.0 / norm;
       for (size_t h = 0; h < m; ++h) {
         q.set(j, h, q.get(j, h) * inverseNorm);
       }
@@ -186,3 +195,5 @@ class LeastSquareSolver {
 };
 
 } // namespace rnoh
+
+#endif // LEASTSQUARESOLVER_H

@@ -1,3 +1,13 @@
+#ifndef CIRCULARBUFFER_H
+#define CIRCULARBUFFER_H
+
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 #pragma once
 
 // Implementation taken from react-native-gesture-handler CircularBuffer
@@ -45,3 +55,5 @@ class CircularBuffer {
 };
 
 } // namespace rnoh
+
+#endif // CIRCULARBUFFER_H
