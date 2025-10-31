@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <sstream>
 #include <utility>
-#include "ScrollViewComponentInstance/ScrollViewComponentInstance.h"
+#include "ScrollView/ScrollViewComponentInstance.h"
 #include "conversions.h"
 #include "react/renderer/components/textinput/primitives.h"
 

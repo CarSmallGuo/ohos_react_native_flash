@@ -34,7 +34,7 @@
 #include "RNOHCorePackage/ComponentInstances/ModalHostViewComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/PullToRefreshViewComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/RootViewComponentInstance.h"
-#include "RNOHCorePackage/ComponentInstances/ScrollViewComponentInstance/ScrollViewComponentInstance.h"
+#include "RNOHCorePackage/ComponentInstances/ScrollView/ScrollViewComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/SwitchComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/TextComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/TextInputComponentInstance.h"
