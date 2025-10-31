@@ -464,7 +464,7 @@ After the execution is complete, the `oh_modules` folder is generated in the pro
 
     −     Method 1: Use DevEco Studio to place the target file in the application installation path. For details, see [Resource Categories and Access](https://gitee.com/openharmony/docs/blob/master/en/application-dev/quick-start/resource-categories-and-access.md).
 
-    −     Method 2: Use the hdc tool to push files to the application sandbox directory on the device, which can be implemented using the following send command. This method is more flexible. The push command is as follows. The sandbox directory can be queried by [pushing files to the application sandbox](https://gitee.com/openharmony/docs/blob/master/en/application-dev/file-management/send-file-to-app-sandbox.md):
+    −     Method 2: Use the hdc tool to push files to the application sandbox directory on the device, which can be implemented using the following send command. This method is more flexible. The push command is as follows. The sandbox directory can be queried by [pushing files to the application sandbox](https://gitee.com/openharmony/docs/blob/master/en/application-dev/file-management/send-file-to-app-sandbox-sys.md):
 
     ```bash
     hdc file send ${Local directory for pushing files} ${Sandbox directory}
