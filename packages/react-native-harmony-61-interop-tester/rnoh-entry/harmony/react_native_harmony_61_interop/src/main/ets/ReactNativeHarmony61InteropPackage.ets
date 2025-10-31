@@ -12,7 +12,7 @@ import {
   UITurboModuleContext,
   UITurboModule,
 } from "@rnoh/react-native-openharmony"
-import { AsyncStorageTurboModule, NAME as ASYNC_STORAGE_NAME } from "./turboModules/async_storage/AsyncStorageTurboModule"
+import { AsyncStorageTurboModule } from "./turboModules/async_storage/AsyncStorageTurboModule"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNTimePickerNative } from "./components/RNTimePickerNative"
 import { RNDatePickerNative } from "./components/RNDatePickerNative"
