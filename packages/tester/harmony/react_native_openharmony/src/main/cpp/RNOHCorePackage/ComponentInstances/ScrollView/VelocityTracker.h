@@ -1,3 +1,13 @@
+#ifndef VELOCITYTRACKER_H
+#define VELOCITYTRACKER_H
+
+/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
 #pragma once
 
 // Implementation taken from react-native-gesture-handler VelocityTracker
@@ -61,7 +71,10 @@ class VelocityTracker {
   //
   // Returns null if there is no data on which to base an estimate.
   std::optional<std::pair<double, double>> getVelocityEstimate() {
-    std::vector<double> x, y, w, time;
+    std::vector<double> x;
+    std::vector<double> y;
+    std::vector<double> w;
+    std::vector<double> time;
 
     if (samples_.size() == 0) {
       return std::nullopt;
@@ -95,8 +108,9 @@ class VelocityTracker {
 
       sampleCount++;
       index--;
-      if (index < 0)
+      if (index < 0) {
         break;
+      }
     }
 
     if (sampleCount >= minSampleSize_) {
@@ -121,3 +135,5 @@ class VelocityTracker {
 };
 
 } // namespace rnoh
+
+#endif // VELOCITYTRACKER_H
