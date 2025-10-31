@@ -9,19 +9,11 @@ set(CANGJIE_BRIDGE_LIB_NAME "react_cangjie_bridge")
 
 # 设置源文件
 set(CANGJIE_BRIDGE_SOURCE
-    "${CMAKE_CURRENT_SOURCE_DIR}/Promise4cj.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/JsiValue4cj.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/JsiObject4cj.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReader/FileReaderBridge.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/ImageLoaderBridge.cpp"
 )
 
 # 设置头文件
 set(CANGJIE_BRIDGE_HEADERS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Promise4cj.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/JsiValue4cj.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/FileReader/FileReaderBridge.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/JsiObject4cj.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/ImageLoaderBridge.h"
 )
 

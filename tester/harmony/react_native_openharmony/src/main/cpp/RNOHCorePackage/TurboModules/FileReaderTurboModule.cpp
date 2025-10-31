@@ -9,11 +9,8 @@
 #include <chrono>
 #include "RNOH/NativeLogger.h"
 
-#include <../RNOHCangjieBridge/TurboModuleBridge/FileReader/FileReaderBridge.h>
-
 namespace rnoh {
 using namespace facebook;
-using namespace cangjie;
 
 FileReaderTurboModule::FileReaderTurboModule(
     const ArkTSTurboModule::Context ctx,

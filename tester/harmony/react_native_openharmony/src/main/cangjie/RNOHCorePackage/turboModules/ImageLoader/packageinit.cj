@@ -16,7 +16,6 @@ public func packageInit(context: RNOHContext): Unit {
         registerGetSizeWithHeadersCallback(CGetSizeWithHeaders)
         registerPrefetchImageCallback(CPrefetchImage)
         registerAbortPrefetchCallback(CAbortPrefetch)
-        registerPrefetchImageWithMetadataCallback(CPrefetchImageWithMetadata)
         registerQueryCacheCallback(CQueryCache)
     }
 }

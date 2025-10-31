@@ -7,14 +7,11 @@
 
 package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
-import reactnative_ohcj.Bridging.*
 import stdx.encoding.json.stream.*
 import std.io.*
 import std.collection.HashMap
 import std.regex.*
 import ohos.hilog.Hilog
-
-let err: CString = unsafe { LibC.mallocCString("package ImageLoader should init first") }
 
 // 定义ImageSize结构体
 @C
@@ -69,29 +66,16 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
 
 @C
 func CPrefetchImage(uri: CString, requestid: Int64): Bool {
-    //let promisebox = Promise(promise)
     let _uri = uri.toString()
-    //spawn {
-        Hilog.info(0, "CPrefetchImage", "start prefetchimage ${_uri}")
-        if (let Some(module) <- turboModule) {
-            try {
-                let result = module.prefetchImage(_uri, requestId: requestid)
-                Hilog.info(0, "CPrefetchImage", "end prefetchimage ${_uri}")
-                return result
-
-                // 使用promise返回结果
-                //let r = promisebox.resolve(result)
-                //Hilog.info(0, "CPrefetchImage", "resolve ${r}")
-            } catch (e: Exception) {
-                // 发生异常时拒绝promise
-                //promise.reject(e.toString())
-            }
-        } else {
-            // 模块未初始化时拒绝promise
-            //promise.reject(err)
+    if (let Some(module) <- turboModule) {
+        try {
+            let result = module.prefetchImage(_uri, requestId: requestid)
+            return result
+        } catch (e: Exception) {
+            Hilog.error(0, "CPrefetchImage", e.toString())
         }
+    }
     return false
-    //}
 }
 
 @C
@@ -101,23 +85,6 @@ func CAbortPrefetch(uri: Int64): Unit {
     }
 }
 
-@C
-func CPrefetchImageWithMetadata(jsiruntime: CPointer<Unit>, uri: CString, metadata: CString, promise: JsiPromise): Unit {
-    if (let Some(module) <- turboModule) {
-        try {
-            //module.prefetchImageWithMetadata(uri.toString(), metadata.toString())
-            unsafe {
-                let result = createJsiValue(jsiruntime, false)
-                promise.resolve(result)
-                // TODO： 资源释放
-            }
-        } catch (e: Exception) {
-            promise.reject(e.toString())
-        }
-    } else {
-        promise.reject(err)
-    }
-}
 
 /*
  * uris: Json类型的字符串数组
@@ -159,7 +126,6 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             }
 
             sb.append("}")
-            Hilog.info(0, "ImageLoaderTurboModule", "querycache result: ${sb}")
             // need to free
             return unsafe { LibC.mallocCString(sb.toString()).getChars() }
         } catch (e: Exception) {
@@ -169,16 +135,3 @@ func CQueryCache(uris: CString): CPointer<Byte> {
     return CPointer<Byte>()
 }
 
-
-
-class Promise{
-    let data: JsiPromise
-
-    init(data: JsiPromise) {
-        this.data = data
-    }
-
-    func resolve(value: Bool): Int32 {
-        data.resolve(value)
-    }
-}

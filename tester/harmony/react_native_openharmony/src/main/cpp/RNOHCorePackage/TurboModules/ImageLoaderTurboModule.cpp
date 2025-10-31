@@ -8,7 +8,6 @@
 #include "ImageLoaderTurboModule.h"
 #include "RNOH/ArkTSTurboModule.h"
 
-#include "RNOHCangjieBridge/Promise4cj.h"
 #include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
 #include <thread> // 添加thread头文件以支持std::thread
 
@@ -48,8 +47,8 @@ facebook::jsi::Value ImageLoaderTurboModule::getConstants(facebook::jsi::Runtime
 }
 
 facebook::jsi::Value ImageLoaderTurboModule::getCacheFilePath(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
-    return static_cast<ArkTSTurboModule&>(turboModule).call(rt, "getCacheFilePath", args, count);
-    // return jsi::Value::undefined();
+    //return static_cast<ArkTSTurboModule&>(turboModule).call(rt, "getCacheFilePath", args, count);
+    return jsi::Value::undefined();
 }
 
 facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt, facebook::react::TurboModule& turboModule, const facebook::jsi::Value* args, size_t count) {
