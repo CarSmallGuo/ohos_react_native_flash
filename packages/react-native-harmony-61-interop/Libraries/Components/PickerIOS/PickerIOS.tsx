@@ -103,58 +103,29 @@ const PickerHarmonyWithForwardedRef = React.forwardRef<
     React.useRef<React.ElementRef<typeof PickerIOSNativeComponent>>(null);
 
   const ref = useMergeRefs(nativePickerRef, forwardedRef);
-
-  const [nativeSelectedIndex, setNativeSelectedIndex] = React.useState<{
-    value: number | null;
-  }>({
-    value: null,
-  });
-
-  const [items, selectedIndex] = React.useMemo((): [
-    NativePickerItem[],
-    number,
-  ] => {
-    let selectedIndex = 0;
-    const items = React.Children.toArray(children).map((child: any, index) => {
-      if (String(child.props.value) === String(selectedValue)) {
-        selectedIndex = index;
-      }
-      return {
-        value: String(child.props.value),
-        label: String(child.props.label),
-        textColor: child.props.color,
-        testID: child.props.testID,
-      };
-    });
-    return [items, selectedIndex];
+  
+  const items = React.useMemo((): NativePickerItem[] => {
+    return React.Children.toArray(children).map((child: any) => ({
+      value: String(child.props.value),
+      label: String(child.props.label),
+      textColor: child.props.color,
+      testID: child.props.testID,
+    }));
   }, [children, selectedValue]);
+
+  const selectedIndex = React.useMemo((): number => {
+    return items.findIndex((item) => item.value === String(selectedValue)) ?? 0;
+  }, [items, selectedValue]);
 
   let parsedNumberOfLines = Math.round(numberOfLines ?? 1);
   if (parsedNumberOfLines < 1) {
     parsedNumberOfLines = 1;
   }
 
-  React.useLayoutEffect(() => {
-    let jsValue = 0;
-    React.Children.toArray(children).forEach(function (
-      child: any,
-      index: number
-    ) {
-      if (String(child.props.value) === String(selectedValue)) {
-        jsValue = index;
-      }
-    });
-
-    nativePickerRef.current?.setNativeProps({
-      selectedIndex: jsValue,
-    });
-  }, [selectedValue, nativeSelectedIndex, children]);
-
   const _onChange = React.useCallback(
     (event: PickerHarmonyChangeEvent) => {
       onChange?.(event);
       onValueChange?.(event.nativeEvent.newValue, event.nativeEvent.newIndex);
-      setNativeSelectedIndex({ value: event.nativeEvent.newIndex });
     },
     [onChange, onValueChange]
   );
