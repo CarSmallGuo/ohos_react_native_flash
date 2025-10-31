@@ -375,13 +375,13 @@ export interface RNInstance {
    *
    * Note: the string may be truncated to 256 chars to before being stored.
    */
-  setBindString(bindString: string): void;
+  setAttachedLable(attachedLable: string): void;
 
   /**
    * @returns the application-defined string previously bound to this RNInstance
-   * using setBindString(...). If no string has been bound yet, an empty string or undefined is returned.
+   * using setAttachedLable(...). If no string has been bound yet, an empty string or undefined is returned.
    */
-  getBindString(): string | undefined;
+  getAttachedLable(): string | undefined;
 }
 
 /**
@@ -559,9 +559,9 @@ export class RNInstanceImpl implements RNInstance {
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
-  private bindString: string = "";
+  private attachedLable: string = "";
   private lastBundleUrl ?: string;
-  private BINDSTRING_MAX_BYTES = 256;
+  private ATTACHEDLABLE_MAX_BYTES = 256;
 
   constructor(
     private envId: number,
@@ -1031,9 +1031,11 @@ export class RNInstanceImpl implements RNInstance {
         bundleURL: jsBundleProvider.getURL()
       });
       this.logger.info(
-        `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`
-        + ` | url=${this.lastBundleUrl}`
-        + (this.bindString ? ` | bindString=${this.bindString}` : ``)
+        `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`,
+        {
+          bundleUrl: this.lastBundleUrl ?? '<unknown>',
+          attachedLable: this.attachedLable || '',
+        }
       );
     } catch (err) {
       this.bundleExecutionStatusByBundleURL.delete(bundleURL);
@@ -1216,7 +1218,7 @@ export class RNInstanceImpl implements RNInstance {
       `instanceName=${this.getName() ?? '<anonymous>'}`,
       `instanceId=${this.getId()}`,
       `bundleUrl=${this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>'}`,
-      ...(this.bindString ? [`bindString=${this.bindString}`] : []),
+      ...(this.attachedLable ? [`attachedLable=${this.attachedLable}`] : []),
       ''
     ].join('\n');
   }
@@ -1362,19 +1364,19 @@ export class RNInstanceImpl implements RNInstance {
     return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
   }
 
-  public setBindString(bindString: string): void {
-    if (bindString.length <= this.BINDSTRING_MAX_BYTES) {
-      this.bindString = bindString;
+  public setAttachedLable(attachedLable: string): void {
+    if (attachedLable.length <= this.ATTACHEDLABLE_MAX_BYTES) {
+      this.attachedLable = attachedLable;
       return;
     }
-    const truncated = bindString.slice(0, this.BINDSTRING_MAX_BYTES);
-    this.bindString = truncated;
+    const truncated = attachedLable.slice(0, this.ATTACHEDLABLE_MAX_BYTES);
+    this.attachedLable = truncated;
     this.logger.warn(
-      `[RNInstance:${this.getName() ?? this.getId()}] bindString exceeded ${this.BINDSTRING_MAX_BYTES} chars (was ${bindString.length}); truncated.`
+      `[RNInstance:${this.getName() ?? this.getId()}] attachedLable exceeded ${this.ATTACHEDLABLE_MAX_BYTES} chars (was ${attachedLable.length}); truncated.`
     );
   }
 
-  public getBindString(): string | undefined {
-    return this.bindString;
+  public getAttachedLable(): string | undefined {
+    return this.attachedLable;
   }
 }
