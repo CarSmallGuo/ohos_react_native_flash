@@ -10,7 +10,9 @@ export function ActivityIndicatorTest() {
       <TestCase.Example itShould="display small, gray and animated loading indicator">
         <ActivityIndicator style={{marginVertical: 16}} />
       </TestCase.Example>
-      <TestCase.Example itShould="enable and disable loading every 500 ms">
+      <TestCase.Example
+        modal
+        itShould="enable and disable loading every 500 ms">
         <Interval
           ms={500}
           render={refreshKey => {
