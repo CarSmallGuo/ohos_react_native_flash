@@ -375,7 +375,7 @@ export interface RNInstance {
    * @returns the application-defined string previously bound to this RNInstance
    * using setAttachedLabel(...). If no string has been bound yet, an empty string or undefined is returned.
    */
-  getAttachedLabel(): string | undefined;
+  getAttachedLabel(): string;
 }
 
 /**
@@ -1194,7 +1194,7 @@ export class RNInstanceImpl implements RNInstance {
     );
   }
 
-  public getAttachedLabel(): string | undefined {
+  public getAttachedLabel(): string {
     return this.attachedLabel;
   }
 }
