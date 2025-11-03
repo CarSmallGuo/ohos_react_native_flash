@@ -3,11 +3,7 @@ import {Animated, View, Text, PanResponder, Pressable} from 'react-native';
 import {TestSuite} from '@rnoh/testerino';
 import {Button, Effect, TestCase} from '../../components';
 
-export function AnimatedValueTestCore({
-  renderInterpolateTests,
-}: {
-  renderInterpolateTests?: () => React.ReactNode;
-}) {
+export function AnimatedValueTestCore() {
   return (
     <>
       <TestSuite name="Animated.Value">
@@ -26,8 +22,6 @@ export function AnimatedValueTestCore({
             <ListenerView singular={true} />
           </TestCase.Example>
         </TestSuite>
-
-        <TestSuite name="interpolate">{renderInterpolateTests?.()}</TestSuite>
 
         <TestSuite name="setOffset">
           <TestCase.Example itShould="move square 200px to the right on pressing setOffset">

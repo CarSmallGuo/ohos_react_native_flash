@@ -77,7 +77,7 @@ function ManualCustomComponentImplementationTest() {
           size={64}
         />
       </TestCase.Example>
-      <TestCase.Example itShould="show and hide red rectangle">
+      <TestCase.Example modal itShould="show and hide red rectangle">
         <View style={{height: 64}}>
           {refreshKey % 2 === 0 && (
             <SampleComponent
@@ -407,7 +407,9 @@ function ContainerViewTest() {
 
   return (
     <TestSuite name="Custom container component">
-      <TestCase.Example itShould="display a custom component with children">
+      <TestCase.Example
+        modal
+        itShould="display a custom component with children">
         <ContainerView>
           <View style={{width: 100, height: 100, backgroundColor: 'red'}} />
           <Text>Content</Text>

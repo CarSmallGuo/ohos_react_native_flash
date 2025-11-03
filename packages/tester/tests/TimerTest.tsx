@@ -177,7 +177,7 @@ export function TimerTest() {
           ).to.be.eq(0);
         }}
       />
-      <TestCase.Example itShould="display the average delay of timer">
+      <TestCase.Example modal itShould="display the average delay of timer">
         <DelayExample />
       </TestCase.Example>
     </TestSuite>
