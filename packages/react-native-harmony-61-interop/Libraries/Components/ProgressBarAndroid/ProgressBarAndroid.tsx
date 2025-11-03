@@ -67,6 +67,19 @@ export type ProgressBarAndroidProps = Readonly<
 >;
 // #endregion
 
+const styleAttrToHeight = (styleAttr: AnimatingStyle["styleAttr"]) => {
+  const attrHeight = {
+    Horizontal: 16,
+    Small: 16,
+    SmallInverse: 16,
+    Normal: 48,
+    Inverse: 48,
+    Large: 76,
+    LargeInverse: 76,
+  };
+  return attrHeight[styleAttr] ?? 16;
+};
+
 /**
   * React component that wraps the Android-only `ProgressBar`. This component is
   * used to indicate that the app is loading or there is activity in the app.
@@ -92,19 +105,6 @@ export type ProgressBarAndroidProps = Readonly<
   */
 const ProgressBarAndroid = React.forwardRef(
   (props: ProgressBarAndroidProps, forwardedRef) => {
-    const styleAttrToHeight = (styleAttr: AnimatingStyle["styleAttr"]) => {
-      const attrHeight = {
-        Horizontal: 16,
-        Small: 16,
-        SmallInverse: 16,
-        Normal: 48,
-        Inverse: 48,
-        Large: 76,
-        LargeInverse: 76,
-      };
-      return attrHeight[styleAttr] ?? 16;
-    };
-
     // set default values
     const {
       color = "#008577",
