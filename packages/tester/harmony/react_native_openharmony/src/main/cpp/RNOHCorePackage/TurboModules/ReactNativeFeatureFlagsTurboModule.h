@@ -19,7 +19,6 @@ class JSI_EXPORT ReactNativeFeatureFlagsTurboModule : public TurboModule {
       const std::string name);
 
   bool enableBridgelessArchitecture();
-  bool disableEventLoopOnBridgeless();
 };
 
 } // namespace rnoh
