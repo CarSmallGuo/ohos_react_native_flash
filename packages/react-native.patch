@@ -4840,6 +4840,7 @@ index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061
 -  };
 -}
 -
+
 diff --git a/packages/react-native-harmony/Libraries/ReactNative/AppRegistry.js b/packages/react-native-harmony/Libraries/ReactNative/AppRegistry.js
 index 6c18c8d61..5549d41c6 100644
 --- a/packages/react-native-harmony/Libraries/ReactNative/AppRegistry.js
