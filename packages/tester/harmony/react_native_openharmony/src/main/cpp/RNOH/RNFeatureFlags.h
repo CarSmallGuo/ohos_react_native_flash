@@ -15,8 +15,5 @@ class RNFeatureFlags : public facebook::react::ReactNativeFeatureFlagsDefaults {
   bool useNativeViewConfigsInBridgelessMode() override {
     return true;
   }
-  bool enableFixForViewCommandRace() override {
-    return true;
-  }
 };
 } // namespace rnoh

@@ -20,31 +20,17 @@ jsi::Value enableBridgelessArchitecture(
   return self->enableBridgelessArchitecture();
 }
 
-jsi::Value disableEventLoopOnBridgeless(
-    facebook::jsi::Runtime& rt,
-    react::TurboModule& turboModule,
-    const facebook::jsi::Value* args,
-    size_t count) {
-  auto self = static_cast<ReactNativeFeatureFlagsTurboModule*>(&turboModule);
-  return self->disableEventLoopOnBridgeless();
-}
-
 ReactNativeFeatureFlagsTurboModule::ReactNativeFeatureFlagsTurboModule(
     const TurboModule::Context ctx,
     const std::string name)
     : rnoh::TurboModule(ctx, name) {
   methodMap_ = {
-      {"enableBridgelessArchitecture", {0, rnoh::enableBridgelessArchitecture}},
-      {"disableEventLoopOnBridgeless", {0, rnoh::disableEventLoopOnBridgeless}},
-  };
+      {"enableBridgelessArchitecture",
+       {0, rnoh::enableBridgelessArchitecture}}};
 }
 
 bool ReactNativeFeatureFlagsTurboModule::enableBridgelessArchitecture() {
   return react::ReactNativeFeatureFlags::enableBridgelessArchitecture();
-}
-
-bool ReactNativeFeatureFlagsTurboModule::disableEventLoopOnBridgeless() {
-  return react::ReactNativeFeatureFlags::disableEventLoopOnBridgeless();
 }
 
 } // namespace rnoh
