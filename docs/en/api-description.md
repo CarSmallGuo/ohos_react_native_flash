@@ -682,13 +682,13 @@ setAttachedLabel(attachedLabel: string): void
 ```
 
 Attaches a developer-defined string label to the current RNInstance.
-Subsequent errors reported via reportRNOHError(...) from this instance will automatically include this label (to quickly correlate a specific bundle/scene), making it easier to locate the source in logs and subscriber callbacks.
+Subsequent errors reported via reportRNOHError from this instance will automatically include this label (to quickly correlate a specific bundle/scene), making it easier to locate the source in logs and subscriber callbacks.
 
 ##### Parameter
 
 | Parameter | Type  | Required| Description      |
 | ------- | ------ | ---- | ---------- |
-| attachedLabel | string | Yes  | The custom label to bind to this instance; values longer than 256 characters are truncated. |
+| attachedLabel | string | Yes  | The custom label to bind to this instance; values longer than 256 characters emit a warning and are truncated. |
 
 #### getAttachedLabel
 
@@ -696,7 +696,7 @@ Subsequent errors reported via reportRNOHError(...) from this instance will auto
 getAttachedLabel(): string
 ```
 
-Returns the custom label previously set on this RNInstance via setAttachedLabel(...).
+Returns the custom label previously set on this RNInstance via setAttachedLabel method.
 
 ## RNOHCoreContext
 
