@@ -7,6 +7,8 @@
 
 import {RemoteImageCache} from './RemoteImageCache';
 import fs from '@ohos.file.fs';
+import hilog from '@ohos.hilog';
+import { systemDateTime } from '@kit.BasicServicesKit';
 
 const EMPTY_CACHE_KEY = '';
 
@@ -14,16 +16,23 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
   private cacheDir: string;
 
   constructor(maxSize: number, cacheDir: string) {
+    const startTime = systemDateTime.getTime(true);
+    hilog.info(0x0000, 'RemoteImageDiskCache', 'constructor start');
+
     super(maxSize);
     this.cacheDir = cacheDir;
     const filenames: string[] = fs.listFileSync(cacheDir);
 
     // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
     filenames
-      .map(filename => filename.replace('/', ''))
+      //.map(filename => filename.replace('/', ''))
       .forEach(filename => {
         this.set(filename, true);
       });
+
+    const endTime = systemDateTime.getTime(true);
+    const executionTimeMicroseconds = (endTime - startTime) / 1000;
+    hilog.info(0x0000, 'RemoteImageDiskCache', ` arkts initalize ${this.size()} cost time: ${executionTimeMicroseconds}μs`);
   }
 
   remove(key: string): void {

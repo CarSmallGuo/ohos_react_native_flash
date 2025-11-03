@@ -5,6 +5,8 @@ internal import std.console.*
 
 import ohos.file_fs.*
 import std.regex.*
+import std.fs.*
+import std.time.*
 import ohos.hilog.Hilog
 
 let EMPTY_CACHE_KEY: String = ""
@@ -16,11 +18,16 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     public init(maxSize: Int64, cacheDir: String) {
         super(maxSize)
         this.cacheDir = cacheDir
-        let fileNames = FileFs.listFile(cacheDir)
-        //为什么要替换 ‘/’
-        for(filename in fileNames) {
-            this.set(filename.replace("//", ""), true)
-        }
+
+        let starttime = DateTime.now()
+
+        Directory.walk(cacheDir, {
+            info =>
+                this.set(info.name.replace("//", ""), true)
+                true
+        })
+        let totaltime = (DateTime.now() - starttime).toMicroseconds()
+        Hilog.info(0, "RemoteImageDiskCache", "${cacheDir} initalize ${this.size()} cost ${totaltime} microseconds")
     }
 
     public func remove(key: String): Unit {
