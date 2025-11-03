@@ -1,6 +1,8 @@
 # Changelog
 
 ## v0.77.31
+- revert: Restore 0.77-compatible task runner destructors,([81d3b02cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/81d3b02cd5ba256c3f273c6230247de3ddf86407))
+- feat: Callbacks with Bundle and User's attachedLable INFO,([3b2e939bc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b2e939bc5595b5fe0a81e529cfd8df156a6b6f8))
 - chore: improve concurrent tester performance,([c2673c412](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c2673c4129f383b604b08073c41118498f73cd8a))
 - [ 0.77][Fix]fix the issue where long-press deletion modifies the value when textInput is bound to a constant.,([472c0a8c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/472c0a8c896bb96c4e6b91d80009dd82bf75b41c))
 - feat(interop-61): add Date polyfill to support dates with slashes,([17be28a55](https://gitcode.com/openharmony-sig/ohos_react_native/commit/17be28a552584de3ccf311ee4a05a637879a987b))
