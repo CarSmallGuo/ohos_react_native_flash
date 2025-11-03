@@ -129,10 +129,11 @@ jsi::Value startAnimatingNode(
   }
   auto callback = std::make_shared<jsi::Function>(
       std::move(args[3].getObject(rt).getFunction(rt)));
-  auto endCallback = [&rt, callback = std::move(callback)](bool finished, double value) {
+  auto endCallback = [&rt, callback = std::move(callback)](
+                         bool finished, double value) {
     auto result = jsi::Object(rt);
     result.setProperty(rt, "finished", jsi::Value(finished));
-        result.setProperty(rt, "value", value);
+    result.setProperty(rt, "value", value);
     callback->call(rt, {std::move(result)});
   };
   self->startAnimatingNode(
@@ -442,13 +443,14 @@ void NativeAnimatedTurboModule::startAnimatingNode(
     folly::dynamic const& config,
     EndCallback&& endCallback) {
   auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback =
-                               std::move(endCallback)](bool finished, double value) mutable {
+                           endCallback = std::move(endCallback)](
+                              bool finished, double value) mutable {
     // callbacks passed from JS need to be called through the jsInvoker
     // to ensure proper handling by React
-    jsInvoker->invokeAsync([finished,value, endCallback = std::move(endCallback)] {
-      endCallback(finished, value);
-    });
+    jsInvoker->invokeAsync(
+        [finished, value, endCallback = std::move(endCallback)] {
+          endCallback(finished, value);
+        });
   };
   auto lock = acquireLock();
   m_animatedNodesManager.startAnimatingNode(
