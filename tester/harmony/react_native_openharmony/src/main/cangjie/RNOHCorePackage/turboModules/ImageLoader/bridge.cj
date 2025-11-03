@@ -46,10 +46,11 @@ func CGetSize(uri: CString): ImageSize {
 
 @C
 func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
+
     if (let Some(module) <- turboModule) {
         try {
             let headerString = headers.toString()
-            let headerMap = unsafe { HashMap<String, String>.fromJson(JsonReader(ByteBuffer(headerString.rawData()))) }
+            let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{headerString.rawData()})))
 
             let result = module.getSizeWithHeaders(uri.toString(), headerMap)
             // 直接返回ImageSize结构体
@@ -126,6 +127,7 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             }
 
             sb.append("}")
+            Hilog.info(0, "CQueryCache", "CQueryCache result ${sb}")
             // need to free
             return unsafe { LibC.mallocCString(sb.toString()).getChars() }
         } catch (e: Exception) {

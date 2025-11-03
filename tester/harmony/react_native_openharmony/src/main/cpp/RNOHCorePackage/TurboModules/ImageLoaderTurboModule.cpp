@@ -82,9 +82,9 @@ facebook::jsi::Value ImageLoaderTurboModule::getSize(facebook::jsi::Runtime& rt,
                 auto resolver = [&runtime, resolvevalue, callInvoker](ImageSize imageSize) {
                     callInvoker->invokeAsync([&runtime, resolvevalue, imageSize](){
                         // 创建包含width和height的对象
-                        jsi::Object resultObj(runtime);
-                        resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
-                        resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                        jsi::Array resultObj(runtime, 2);
+                        resultObj.setValueAtIndex(runtime, 0, jsi::Value(imageSize.width));
+                        resultObj.setValueAtIndex(runtime, 1, jsi::Value(imageSize.height));
                         
                         // 调用 resolve 方法并传递结果对象
                         resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
@@ -141,16 +141,16 @@ facebook::jsi::Value ImageLoaderTurboModule::getSizeWithHeaders(facebook::jsi::R
     // 提取uri参数和headers参数
     try {
         auto uri = args[0].asString(rt).utf8(rt);
-        std::unordered_map<std::string, std::string> headers;
         
         // 处理headers参数（如果提供）
+        std::string headersJson = "{}";
         if (count > 1 && args[1].isObject()) {
-            auto headersObj = args[1].asObject(rt);
-            auto propertyNames = headersObj.getPropertyNames(rt);
-            for (size_t i = 0; i < propertyNames.size(rt); i++) {
-                auto propName = propertyNames.getValueAtIndex(rt, i).asString(rt).utf8(rt);
-                auto propValue = headersObj.getProperty(rt, propName.c_str()).asString(rt).utf8(rt);
-                headers[propName] = propValue;
+            // 使用JavaScript的JSON.stringify()方法将headers对象转换为JSON字符串
+            auto jsonObj = rt.global().getPropertyAsObject(rt, "JSON");
+            auto stringify = jsonObj.getPropertyAsFunction(rt, "stringify");
+            auto jsonString = stringify.call(rt, args[1]);
+            if (jsonString.isString()) {
+                headersJson = jsonString.asString(rt).utf8(rt);
             }
         }
         
@@ -161,54 +161,54 @@ facebook::jsi::Value ImageLoaderTurboModule::getSizeWithHeaders(facebook::jsi::R
             rt,
             jsi::PropNameID::forAscii(rt, "executor"),
             2, // resolve 和 reject 两个参数
-            [callInvoker, uri, headers](
+            [callInvoker, uri, headersJson](
                 jsi::Runtime& runtime,
                 const jsi::Value& thisValue,
                 const jsi::Value* executorArgs,
                 size_t executorArgsCount) -> jsi::Value {
                 
                 // 获取resolve和reject函数
-//                auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
-//                auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
-//            
-//                auto resolver = [&runtime, resolvevalue, callInvoker](ImageSize imageSize) {
-//                    callInvoker->invokeAsync([&runtime, resolvevalue, imageSize](){
-//                        // 创建包含width和height的对象
-//                        jsi::Object resultObj(runtime);
-//                        resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
-//                        resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
-//                        
-//                        // 调用 resolve 方法并传递结果对象
-//                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
-//                    });
-//                };
-//            
-//                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
-//                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
-//                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
-//                    });
-//                };
-//            
-//                // 保存需要的数据副本
-//                std::string uriCopy = uri;
-//                std::unordered_map<std::string, std::string> headersCopy = headers;
-//                
-//                // 创建线程异步执行getSizeWithHeaders操作
-//                std::thread([resolver, rejecter, uriCopy, headersCopy]() {
-//                    try {
-//                        // 在新线程中执行getSizeWithHeaders操作
-//                        ImageSize imageSize = ImageLoaderBridge::getSizeWithHeaders(uriCopy.c_str(), headersCopy);
-//                        
-//                        if(imageSize.width < 0) {
-//                            rejecter("internal error");
-//                        } else {
-//                            resolver(imageSize);
-//                        }
-//                    } catch (const std::exception& e) {
-//                        // 在出现异常时拒绝Promise
-//                        rejecter(e.what());
-//                    }
-//                }).detach();
+               auto resolvevalue = std::make_shared<jsi::Value>(executorArgs[0].asObject(runtime));
+               auto rejectvalue = std::make_shared<jsi::Value>(executorArgs[1].asObject(runtime));
+           
+               auto resolver = [&runtime, resolvevalue, callInvoker](ImageSize imageSize) {
+                   callInvoker->invokeAsync([&runtime, resolvevalue, imageSize](){
+                       // 创建包含width和height的对象
+                       jsi::Object resultObj(runtime);
+                       resultObj.setProperty(runtime, "width", jsi::Value(imageSize.width));
+                       resultObj.setProperty(runtime, "height", jsi::Value(imageSize.height));
+                       
+                       // 调用 resolve 方法并传递结果对象
+                       resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
+                   });
+               };
+           
+               auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                   callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                       rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
+                   });
+               };
+           
+               // 保存需要的数据副本
+               std::string uriCopy = uri;
+               std::string headersJsonCopy = headersJson;
+               
+               // 创建线程异步执行getSizeWithHeaders操作
+               std::thread([resolver, rejecter, uriCopy, headersJsonCopy]() {
+                   try {
+                       // 在新线程中执行getSizeWithHeaders操作
+                       ImageSize imageSize = ImageLoaderBridge::getSizeWithHeaders(uriCopy.c_str(), headersJsonCopy.c_str());
+
+                       if(imageSize.width < 0) {
+                           rejecter("internal error");
+                       } else {
+                           resolver(imageSize);
+                       }
+                   } catch (const std::exception& e) {
+                       // 在出现异常时拒绝Promise
+                       rejecter(e.what());
+                   }
+               }).detach();
                 
                 // 返回undefined，JS端通过Promise获取结果
                 return jsi::Value::undefined();
@@ -260,7 +260,13 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
             
                 auto resolver = [&runtime, resolvevalue, callInvoker](bool result) {
                     callInvoker->invokeAsync([&runtime, resolvevalue,result](){
-                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::Value(result));
+                        resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::Value(true));
+                    });
+                };
+
+                auto rejecter = [&runtime, rejectvalue, callInvoker](const std::string& error) {
+                    callInvoker->invokeAsync([&runtime, rejectvalue, error](){
+                        rejectvalue->asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, error));
                     });
                 };
             
@@ -270,13 +276,17 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
                 double requestIdCopy = requestId;
                 
                 // 创建线程异步执行prefetchImage操作
-                std::thread([&runtime, resolver, uriCopy, requestIdCopy]() {
+                std::thread([&runtime, resolver, rejecter, uriCopy, requestIdCopy]() {
                     try {
                         // 在新线程中执行prefetchImage操作
                         auto result = ImageLoaderBridge::prefetchImage(uriCopy.c_str(), requestIdCopy);
+                        if (result) {
+                            // 使用Promise的resolve方法，它内部会处理线程安全问题
+                            resolver(result);
+                        } else {
+                            rejecter(std::string("error"));
+                        }
                         
-                        // 使用Promise的resolve方法，它内部会处理线程安全问题
-                        resolver(result);
                     } catch (const std::exception& e) {
                         // 在出现异常时拒绝Promise
 
@@ -474,10 +484,10 @@ facebook::jsi::Value ImageLoaderTurboModule::queryCache(facebook::jsi::Runtime& 
                     callInvoker->invokeAsync([&runtime, resolvevalue, resultJson](){
                         // 解析JSON字符串并返回结果
                         try {
-                            // 简单的实现，假设ImageLoaderBridge::queryCache返回的是JSON字符串
-                            // 在实际使用中，可能需要更复杂的JSON解析
-                            // 这里直接返回空对象作为示例
-                            jsi::Object resultObj(runtime);
+                            // 使用JavaScript的JSON.parse方法将JSON字符串转换为对象
+                            auto jsonObj = runtime.global().getPropertyAsObject(runtime, "JSON");
+                            auto parse = jsonObj.getPropertyAsFunction(runtime, "parse");
+                            jsi::Value resultObj = parse.call(runtime, jsi::String::createFromUtf8(runtime, resultJson));
                             resolvevalue->asObject(runtime).asFunction(runtime).call(runtime, resultObj);
                         } catch (const std::exception& e) {
                             // 解析失败时返回空对象
