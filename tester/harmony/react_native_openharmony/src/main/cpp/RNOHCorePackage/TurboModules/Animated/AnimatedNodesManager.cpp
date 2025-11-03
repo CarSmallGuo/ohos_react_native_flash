@@ -227,7 +227,7 @@ void AnimatedNodesManager::startAnimatingNode(
     facebook::react::Tag animationId,
     facebook::react::Tag nodeTag,
     folly::dynamic const& config,
-    std::function<void(bool)>&& endCallback) {
+    EndCallback&& endCallback) {
   auto type = config["type"].asString();
   auto& node = getValueNodeByTag(nodeTag);
 
