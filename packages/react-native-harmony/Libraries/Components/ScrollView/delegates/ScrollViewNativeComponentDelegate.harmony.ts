@@ -5,7 +5,7 @@
 import { BaseScrollViewNativeComponentDelegate } from './BaseScrollViewNativeComponentDelegate';
 
 export default class ScrollViewNativeComponentDelegate extends BaseScrollViewNativeComponentDelegate {
-  override getIntenalViewConfig() {
+  override getInternalViewConfig() {
     return {
       uiViewClassName: 'RCTScrollView',
       bubblingEventTypes: {},
