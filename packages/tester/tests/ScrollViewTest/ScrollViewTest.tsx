@@ -159,6 +159,11 @@ export function ScrollViewTest() {
       <OverScrollTest />
       <TestCase.Example
         modal
+        itShould="expose nativeEvent.velocity in ScrollView events">
+        <VelocityPreview />
+      </TestCase.Example>
+      <TestCase.Example
+        modal
         itShould="maintain scroll position when adding/removing elements">
         <AppendingList />
       </TestCase.Example>
@@ -176,6 +181,29 @@ export function ScrollViewTest() {
     </TestSuite>
   );
 }
+const VelocityPreview = () => {
+  const [label, setLabel] = useState('-');
+  const onAnyScroll = (e: any) => {
+    const v = (e.nativeEvent as any)?.velocity;
+    if (v && typeof v.x === 'number' && typeof v.y === 'number') {
+      setLabel(`${v.x.toFixed(2)}, ${v.y.toFixed(2)}`);
+    }
+  };
+  return (
+    <View style={{padding: 8}}>
+      <Text>{`velocity: ${label}`}</Text>
+      <ScrollView
+        style={{height: 140}}
+        onScrollBeginDrag={onAnyScroll}
+        onScroll={onAnyScroll}
+        onScrollEndDrag={onAnyScroll}
+        onMomentumScrollBegin={onAnyScroll}
+        onMomentumScrollEnd={onAnyScroll}
+        scrollEventThrottle={16}
+      />
+    </View>
+  );
+};
 
 const Item = (props: {label: string; mode: 'dark' | 'light'}) => {
   const stylesheet = StyleSheet.create({
