@@ -1,3 +1,5 @@
+This document is a concise guide for developers contributing to @react-native-oh/react-native-harmony-61-interop.
+
 ### Create a component wrapper
 1) Mirror the path of the target component from `react-native-harmony`:
 ```
