@@ -369,13 +369,13 @@ export interface RNInstance {
    *
    * Note: the string may be truncated to 256 chars before being stored.
    */
-  setAttachedLable(attachedLable: string): void;
+  setAttachedLabel(attachedLabel: string): void;
 
   /**
    * @returns the application-defined string previously bound to this RNInstance
-   * using setAttachedLable(...). If no string has been bound yet, an empty string or undefined is returned.
+   * using setAttachedLabel(...). If no string has been bound yet, an empty string or undefined is returned.
    */
-  getAttachedLable(): string | undefined;
+  getAttachedLabel(): string | undefined;
 }
 
 /**
@@ -520,9 +520,9 @@ export class RNInstanceImpl implements RNInstance {
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
   private cacheDir?: string;
-  private attachedLable: string = "";
+  private attachedLabel: string = "";
   private lastBundleUrl ?: string;
-  private ATTACHEDLABLE_MAX_BYTES = 256;
+  private ATTACHEDLABEL_MAX_BYTES = 256;
   /**
    * @deprecated
    */
@@ -919,7 +919,7 @@ export class RNInstanceImpl implements RNInstance {
         `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`,
         {
           bundleUrl: this.lastBundleUrl ?? '<unknown>',
-          attachedLable: this.attachedLable || '',
+          attachedLabel: this.attachedLabel || '',
         }
       );
     } catch (err) {
@@ -1087,7 +1087,7 @@ export class RNInstanceImpl implements RNInstance {
       `instanceName=${this.getName() ?? '<anonymous>'}`,
       `instanceId=${this.getId()}`,
       `bundleUrl=${this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>'}`,
-      ...(this.attachedLable ? [`attachedLable=${this.attachedLable}`] : []),
+      ...(this.attachedLabel ? [`attachedLabel=${this.attachedLabel}`] : []),
       ''
     ].join('\n');
   }
@@ -1182,20 +1182,20 @@ export class RNInstanceImpl implements RNInstance {
     }
   }
 
-  public setAttachedLable(attachedLable: string): void {
-    if (attachedLable.length <= this.ATTACHEDLABLE_MAX_BYTES) {
-      this.attachedLable = attachedLable;
+  public setAttachedLabel(attachedLabel: string): void {
+    if (attachedLabel.length <= this.ATTACHEDLABEL_MAX_BYTES) {
+      this.attachedLabel = attachedLabel;
       return;
     }
-    const truncated = attachedLable.slice(0, this.ATTACHEDLABLE_MAX_BYTES);
-    this.attachedLable = truncated;
+    const truncated = attachedLabel.slice(0, this.ATTACHEDLABEL_MAX_BYTES);
+    this.attachedLabel = truncated;
     this.logger.warn(
-      `[RNInstance:${this.getName() ?? this.getId()}] attachedLable exceeded ${this.ATTACHEDLABLE_MAX_BYTES} chars (was ${attachedLable.length}); truncated.`
+      `[RNInstance:${this.getName() ?? this.getId()}] attachedLabel exceeded ${this.ATTACHEDLABEL_MAX_BYTES} chars (was ${attachedLabel.length}); truncated.`
     );
   }
 
-  public getAttachedLable(): string | undefined {
-    return this.attachedLable;
+  public getAttachedLabel(): string | undefined {
+    return this.attachedLabel;
   }
 }
 
