@@ -127,4 +127,4 @@ class AssetSourceResolver {
   }
 }
 
-module.exports = AssetSourceResolver;
+export default AssetSourceResolver;

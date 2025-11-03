@@ -32,10 +32,12 @@ add_compile_definitions(
 
 add_react_common_subdir(yoga)
 add_library(yoga ALIAS yogacore)
+add_react_common_subdir(oscompat)
 add_react_common_subdir(runtimeexecutor)
 add_react_common_subdir(reactperflogger)
 add_react_common_subdir(logger)
 add_react_common_subdir(jsiexecutor)
+add_react_common_subdir(jsitooling)
 add_react_common_subdir(cxxreact)
 # add_react_common_subdir(jsc)
 add_react_common_subdir(jsi)
@@ -102,19 +104,19 @@ target_include_directories(react_nativemodule_core
 if(WITH_HITRACE_SYSTRACE OR WITH_HITRACE_REACT_MARKER)
   target_link_libraries(react_cxxreact libhitrace_ndk.z.so)
   target_link_libraries(react_nativemodule_core libhitrace_ndk.z.so)
-  target_link_libraries(react_render_debug libhitrace_ndk.z.so)
+  target_link_libraries(react_renderer_debug libhitrace_ndk.z.so)
   if(WITH_HITRACE_SYSTRACE)
     set(WITH_CUSTOM_SYSTRACE 1)
     target_compile_definitions(react_cxxreact PUBLIC WITH_CUSTOM_SYSTRACE)
     target_compile_definitions(react_nativemodule_core
                                PUBLIC WITH_CUSTOM_SYSTRACE)
-    target_compile_definitions(react_render_debug PUBLIC WITH_CUSTOM_SYSTRACE)
+    target_compile_definitions(react_renderer_debug PUBLIC WITH_CUSTOM_SYSTRACE)
   endif()
   if(WITH_HITRACE_REACT_MARKER)
     target_compile_definitions(react_cxxreact PUBLIC WITH_HITRACE_REACT_MARKER)
     target_compile_definitions(react_nativemodule_core
                                PUBLIC WITH_HITRACE_REACT_MARKER)
-    target_compile_definitions(react_render_debug
+    target_compile_definitions(react_renderer_debug
                                PUBLIC WITH_HITRACE_REACT_MARKER)
   endif()
 endif()
@@ -129,9 +131,11 @@ add_library(reactnative
 #          $<TARGET_OBJECTS:jni_lib_merge_glue>
           $<TARGET_OBJECTS:jserrorhandler>
           $<TARGET_OBJECTS:jsinspector>
+          $<TARGET_OBJECTS:jsitooling>
           $<TARGET_OBJECTS:jsinspector_tracing>
           $<TARGET_OBJECTS:jsireact>
           $<TARGET_OBJECTS:logger>
+          $<TARGET_OBJECTS:oscompat>
 #          $<TARGET_OBJECTS:mapbufferjni>
           $<TARGET_OBJECTS:react_bridging>
           $<TARGET_OBJECTS:react_codegen_rncore>
@@ -148,27 +152,27 @@ add_library(reactnative
 #          $<TARGET_OBJECTS:react_nativemodule_microtasks>
 #          $<TARGET_OBJECTS:react_newarchdefaults>
           $<TARGET_OBJECTS:react_performance_timeline>
-          $<TARGET_OBJECTS:react_render_animations>
-          $<TARGET_OBJECTS:react_render_attributedstring>
-          $<TARGET_OBJECTS:react_render_textlayoutmanager>
-          $<TARGET_OBJECTS:react_render_componentregistry>
-          $<TARGET_OBJECTS:react_render_consistency>
-          $<TARGET_OBJECTS:react_render_core>
-          $<TARGET_OBJECTS:react_render_debug>
-          $<TARGET_OBJECTS:react_render_dom>
-          $<TARGET_OBJECTS:react_render_element>
-          $<TARGET_OBJECTS:react_render_graphics>
-          $<TARGET_OBJECTS:react_render_imagemanager>
-          $<TARGET_OBJECTS:react_render_leakchecker>
-          $<TARGET_OBJECTS:react_render_mapbuffer>
-          $<TARGET_OBJECTS:react_render_mounting>
-          $<TARGET_OBJECTS:react_render_observers_events>
-          $<TARGET_OBJECTS:react_render_runtimescheduler>
-          $<TARGET_OBJECTS:react_render_scheduler>
-          $<TARGET_OBJECTS:react_render_telemetry>
-          $<TARGET_OBJECTS:react_render_textlayoutmanager>
-          $<TARGET_OBJECTS:react_render_uimanager>
-          $<TARGET_OBJECTS:react_render_uimanager_consistency>
+          $<TARGET_OBJECTS:react_renderer_animations>
+          $<TARGET_OBJECTS:react_renderer_attributedstring>
+          $<TARGET_OBJECTS:react_renderer_textlayoutmanager>
+          $<TARGET_OBJECTS:react_renderer_componentregistry>
+          $<TARGET_OBJECTS:react_renderer_consistency>
+          $<TARGET_OBJECTS:react_renderer_core>
+          $<TARGET_OBJECTS:react_renderer_debug>
+          $<TARGET_OBJECTS:react_renderer_dom>
+          $<TARGET_OBJECTS:react_renderer_element>
+          $<TARGET_OBJECTS:react_renderer_graphics>
+          $<TARGET_OBJECTS:react_renderer_imagemanager>
+          $<TARGET_OBJECTS:react_renderer_leakchecker>
+          $<TARGET_OBJECTS:react_renderer_mapbuffer>
+          $<TARGET_OBJECTS:react_renderer_mounting>
+          $<TARGET_OBJECTS:react_renderer_observers_events>
+          $<TARGET_OBJECTS:react_renderer_runtimescheduler>
+          $<TARGET_OBJECTS:react_renderer_scheduler>
+          $<TARGET_OBJECTS:react_renderer_telemetry>
+          $<TARGET_OBJECTS:react_renderer_textlayoutmanager>
+          $<TARGET_OBJECTS:react_renderer_uimanager>
+          $<TARGET_OBJECTS:react_renderer_uimanager_consistency>
           $<TARGET_OBJECTS:react_utils>
 #          $<TARGET_OBJECTS:reactnativeblob>
 #          $<TARGET_OBJECTS:reactnativejni>
@@ -200,8 +204,10 @@ target_include_directories(reactnative
 #        $<TARGET_PROPERTY:glog_init,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jserrorhandler,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsinspector,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:jsitooling,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsinspector_tracing,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsireact,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:oscompat,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:mapbufferjni,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_bridging,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_codegen_rncore,INTERFACE_INCLUDE_DIRECTORIES>
@@ -218,28 +224,28 @@ target_include_directories(reactnative
 #        $<TARGET_PROPERTY:react_nativemodule_microtasks,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:react_newarchdefaults,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_performance_timeline,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_animations,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_attributedstring,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_consistency,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_core,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_debug,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_dom,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_element,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_graphics,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_imagemanager,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_leakchecker,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_mapbuffer,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_mounting,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_observers_events,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_runtimescheduler,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_scheduler,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_telemetry,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_uimanager,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_render_uimanager_consistency,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_animations,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_attributedstring,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_consistency,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_core,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_debug,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_dom,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_element,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_graphics,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_imagemanager,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_leakchecker,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_mapbuffer,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_mounting,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_observers_events,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_runtimescheduler,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_scheduler,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_telemetry,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_uimanager,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:react_renderer_uimanager_consistency,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_utils,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:reactnativeblob,INTERFACE_INCLUDE_DIRECTORIES>
 #        $<TARGET_PROPERTY:reactnativejni,INTERFACE_INCLUDE_DIRECTORIES>

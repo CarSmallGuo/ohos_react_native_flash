@@ -27,6 +27,6 @@
     "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
     "@types/react": "^19.0.0",
     "react": "19.0.0",
-    "react-native": "0.78.3"
+    "react-native": "0.79.5"
   }
 }

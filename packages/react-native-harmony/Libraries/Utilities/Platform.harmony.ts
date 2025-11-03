@@ -7,12 +7,12 @@
 
 import { NativePlatformConstantsHarmony } from './NativePlatformConstantsHarmony.harmony';
 import type {
-  PlatformHarmonyStatic,
-  PlatformHarmonyConstants,
-  PlatformOSType,
-} from './Platform';
+  Platform as PlatformType,
+  PlatformSelectSpec,
+} from './PlatformTypes';
 
-module.exports = {
+
+const Platform: PlatformType = {
   _constants: undefined,
   OS: 'harmony',
 
@@ -42,17 +42,13 @@ module.exports = {
     return false;
   },
 
-  select<T>(
-    spec:
-      | ({ [platform in PlatformOSType]?: T } & { default: T })
-      | { [platform in PlatformOSType]: T }
-  ) {
+  select<T>(spec: PlatformSelectSpec<T>): T {
     return 'harmony' in spec
       ? spec.harmony
       : 'native' in spec
         ? spec.native
         : spec.default;
   },
-} satisfies PlatformHarmonyStatic & {
-  _constants: undefined | PlatformHarmonyConstants;
 };
+
+export default Platform;

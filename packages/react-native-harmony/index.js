@@ -20,14 +20,14 @@ module.exports = {
       .default;
   },
   get ActionSheetIOS() {
-    return require('./Libraries/ActionSheetIOS/ActionSheetIOS');
+    return require('./Libraries/ActionSheetIOS/ActionSheetIOS').default;
   },
   get ActivityIndicator() {
     return require('./Libraries/Components/ActivityIndicator/ActivityIndicator')
       .default;
   },
   get Alert() {
-    return require('./Libraries/Alert/Alert');
+    return require('./Libraries/Alert/Alert').default;
   },
   get Animated() {
     return require('./Libraries/Animated/Animated').default;
@@ -36,10 +36,10 @@ module.exports = {
     return require('./Libraries/Utilities/Appearance');
   },
   get AppRegistry() {
-    return require('./Libraries/ReactNative/AppRegistry');
+    return require('./Libraries/ReactNative/AppRegistry').default;
   },
   get AppState() {
-    return require('./Libraries/AppState/AppState');
+    return require('./Libraries/AppState/AppState').default;
   },
   get BackHandler() {
     return require('./Libraries/Utilities/BackHandler').default;
@@ -48,7 +48,7 @@ module.exports = {
     return require('./Libraries/Components/Button').default;
   },
   get DevSettings() {
-    return require('./Libraries/Utilities/DevSettings');
+    return require('./Libraries/Utilities/DevSettings').default;
   },
   get Dimensions() {
     return require('./Libraries/Utilities/Dimensions').default;
@@ -57,7 +57,8 @@ module.exports = {
     return require('./Libraries/EventEmitter/RCTDeviceEventEmitter').default;
   },
   get DrawerLayoutAndroid() {
-    return require('./Libraries/Components/DrawerAndroid/DrawerLayoutAndroid');
+    return require('./Libraries/Components/DrawerAndroid/DrawerLayoutAndroid')
+      .default;
   },
   get Easing() {
     return require('./Libraries/Animated/Easing').default;
@@ -66,35 +67,35 @@ module.exports = {
     return require('./Libraries/ReactNative/RendererProxy').findNodeHandle;
   },
   get FlatList() {
-    return require('./Libraries/Lists/FlatList');
+    return require('./Libraries/Lists/FlatList').default;
   },
   get Image() {
     return require('./Libraries/Image/Image').default;
   },
   get ImageBackground() {
-    return require('./Libraries/Image/ImageBackground');
+    return require('./Libraries/Image/ImageBackground').default;
   },
   get InputAccessoryView() {
     return require('./Libraries/Components/TextInput/InputAccessoryView')
       .default;
   },
   get I18nManager() {
-    return require('./Libraries/ReactNative/I18nManager');
+    return require('./Libraries/ReactNative/I18nManager').default;
   },
   get LayoutAnimation() {
-    return require('./Libraries/LayoutAnimation/LayoutAnimation');
+    return require('./Libraries/LayoutAnimation/LayoutAnimation').default;
   },
   get Linking() {
-    return require('./Libraries/Linking/Linking');
+    return require('./Libraries/Linking/Linking').default;
   },
   get LogBox() {
     return require('./Libraries/LogBox/LogBox').default;
   },
   get Modal() {
-    return require('./Libraries/Modal/Modal');
+    return require('./Libraries/Modal/Modal').default;
   },
   get Keyboard() {
-    return require('./Libraries/Components/Keyboard/Keyboard');
+    return require('./Libraries/Components/Keyboard/Keyboard').default;
   },
   get KeyboardAvoidingView() {
     return require('./Libraries/Components/Keyboard/KeyboardAvoidingView')
@@ -104,13 +105,13 @@ module.exports = {
     return require('./Libraries/EventEmitter/NativeEventEmitter').default;
   },
   get NativeModules() {
-    return require('./Libraries/BatchedBridge/NativeModules');
+    return require('./Libraries/BatchedBridge/NativeModules').default;
   },
   get PixelRatio() {
     return require('./Libraries/Utilities/PixelRatio').default;
   },
   get Platform() {
-    return require('./Libraries/Utilities/Platform');
+    return require('./Libraries/Utilities/Platform').default;
   },
   get PlatformColor() {
     return require('./Libraries/StyleSheet/PlatformColorValueTypes')
@@ -120,7 +121,8 @@ module.exports = {
     return require('./Libraries/Components/Pressable/Pressable').default;
   },
   get RefreshControl() {
-    return require('./Libraries/Components/RefreshControl/RefreshControl');
+    return require('./Libraries/Components/RefreshControl/RefreshControl')
+      .default;
   },
   get requireNativeComponent() {
     return require('./Libraries/ReactNative/requireNativeComponent').default;
@@ -135,16 +137,16 @@ module.exports = {
     return require('./Libraries/Settings/Settings').default;
   },
   get Share() {
-    return require('./Libraries/Share/Share');
+    return require('./Libraries/Share/Share').default;
   },
   get ScrollView() {
-    return require('./Libraries/Components/ScrollView/ScrollView');
+    return require('./Libraries/Components/ScrollView/ScrollView').default;
   },
   get StatusBar() {
-    return require('./Libraries/Components/StatusBar/StatusBar');
+    return require('./Libraries/Components/StatusBar/StatusBar').default;
   },
   get StyleSheet() {
-    return require('./Libraries/StyleSheet/StyleSheet');
+    return require('./Libraries/StyleSheet/StyleSheet').default;
   },
   get Switch() {
     return require('./Libraries/Components/Switch/Switch').default;
@@ -153,34 +155,38 @@ module.exports = {
     return require('./Libraries/Performance/Systrace');
   },
   get Text() {
-    return require('./Libraries/Text/Text');
+    return require('./Libraries/Text/Text').default;
   },
   get TextInput() {
-    return require('./Libraries/Components/TextInput/TextInput');
+    return require('./Libraries/Components/TextInput/TextInput').default;
   },
   get ToastAndroid() {
-    return require('./Libraries/Components/ToastAndroid/ToastAndroid.android');
+    return require('./Libraries/Components/ToastAndroid/ToastAndroid.android')
+      .default;
   },
   get Touchable() {
     return require('./Libraries/Components/Touchable/Touchable').default;
   },
   get TouchableHighlight() {
-    return require('./Libraries/Components/Touchable/TouchableHighlight');
+    return require('./Libraries/Components/Touchable/TouchableHighlight')
+      .default;
   },
   get TouchableNativeFeedback() {
-    return require('./Libraries/Components/Touchable/TouchableNativeFeedback');
+    return require('./Libraries/Components/Touchable/TouchableNativeFeedback')
+      .default;
   },
   get TouchableOpacity() {
-    return require('./Libraries/Components/Touchable/TouchableOpacity');
+    return require('./Libraries/Components/Touchable/TouchableOpacity').default;
   },
   get TouchableWithoutFeedback() {
-    return require('./Libraries/Components/Touchable/TouchableWithoutFeedback');
+    return require('./Libraries/Components/Touchable/TouchableWithoutFeedback')
+      .default;
   },
   get TurboModuleRegistry() {
     return require('./Libraries/TurboModule/TurboModuleRegistry');
   },
   get UIManager() {
-    return require('./Libraries/ReactNative/UIManager');
+    return require('./Libraries/ReactNative/UIManager').default;
   },
   get unstable_batchedUpdates() {
     return require('./Libraries/ReactNative/RendererProxy')
@@ -196,10 +202,10 @@ module.exports = {
     return require('./Libraries/Utilities/useWindowDimensions').default;
   },
   get View() {
-    return require('./Libraries/Components/View/View');
+    return require('./Libraries/Components/View/View').default;
   },
   get InteractionManager() {
-    return require('./Libraries/Interaction/InteractionManager');
+    return require('./Libraries/Interaction/InteractionManager').default;
   },
   get PanResponder() {
     return require('./Libraries/Interaction/PanResponder').default;
@@ -211,10 +217,10 @@ module.exports = {
     return require('./Libraries/Lists/SectionList').default;
   },
   get Vibration() {
-    return require('./Libraries/Vibration/Vibration');
+    return require('./Libraries/Vibration/Vibration').default;
   },
   get VirtualizedList() {
-    return require('./Libraries/Lists/VirtualizedList');
+    return require('./Libraries/Lists/VirtualizedList').default;
   },
   // BEGIN: react-native-harmony specific exports
   get registerViewConfig() {
