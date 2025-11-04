@@ -11,6 +11,7 @@
 #include <react/renderer/core/RawProps.h>
 
 #include <glog/logging.h>
+// RNOH patch add header file
 #include "ffrt/cpp/pattern/job_partner.h"
 
 namespace facebook::react {
@@ -113,6 +114,7 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
       return;
 
     case RawProps::Mode::JSI: {
+      // RNOH patch begin
       auto f = [&] {
         auto& runtime = *rawProps.runtime_;
         if (!rawProps.value_.isObject()) {
@@ -145,6 +147,7 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
       };
 
       ffrt::job_partner<>::submit_to_master(f);
+      // RNOH patch end
       break;
     }
 

@@ -14,7 +14,7 @@ add_compile_options(
         -Wpedantic
         -Wno-unused-local-typedef
         -DLOG_TAG=\"Fabric\")
-
+# RNOH patch begin
 file(GLOB react_render_uimanager_SRC CONFIGURE_DEPENDS
     *.cpp
     ${REACT_COMMON_DIR}/react/renderer/uimanager/*.cpp)
@@ -22,13 +22,13 @@ file(GLOB react_render_uimanager_SRC CONFIGURE_DEPENDS
 list(REMOVE_ITEM react_render_uimanager_SRC
     ${REACT_COMMON_DIR}/react/renderer/uimanager/UIManagerBinding.cpp
     ${REACT_COMMON_DIR}/react/renderer/uimanager/UIManager.cpp)
-
+# RNOH patch end
 add_library(react_render_uimanager OBJECT ${react_render_uimanager_SRC})
-
+# RNOH patch begin
 target_include_directories(react_render_uimanager
     PUBLIC .
     ${REACT_COMMON_DIR}/react/renderer/uimanager)
-
+# RNOH patch end
 target_link_libraries(react_render_uimanager
         glog
         folly_runtime
@@ -50,6 +50,8 @@ target_link_libraries(react_render_uimanager
         rrc_root
         rrc_view
         runtimeexecutor
+        # RNOH patch begin
         ffrt::ffrt_cpp
         libffrt.z.so
+        # RNOH patch end
 )

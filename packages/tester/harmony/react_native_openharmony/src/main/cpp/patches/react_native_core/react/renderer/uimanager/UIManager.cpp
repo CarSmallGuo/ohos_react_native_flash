@@ -18,6 +18,8 @@
 #include <react/renderer/uimanager/UIManagerBinding.h>
 #include <react/renderer/uimanager/UIManagerCommitHook.h>
 #include <react/renderer/uimanager/UIManagerMountHook.h>
+// RNOH patch add header file
+#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
 
 #include <glog/logging.h>
 
@@ -71,7 +73,9 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
     SurfaceId surfaceId,
     RawProps rawProps,
     InstanceHandle::Shared instanceHandle) const {
+  // RNOH patch begin
   {SystraceSection s("UIManager::createNode componentName = ",name);}
+  // RNOH patch end
 
   auto& componentDescriptor = componentDescriptorRegistry_->at(name);
   auto fallbackDescriptor =
@@ -106,7 +110,11 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
   if (leakChecker_) {
     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
   }
-
+  // RNOH patch begin
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
+  }
+  // RNOH patch end
   return shadowNode;
 }
 
@@ -174,7 +182,12 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
           .children = children,
           .runtimeShadowNodeReference = false,
       });
-
+  // RNOH patch begin
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidCloneShadowNode(
+        shadowNode, *clonedShadowNode);
+  }
+  // RNOH patch end
   return clonedShadowNode;
 }
 
@@ -185,7 +198,12 @@ void UIManager::appendChild(
 
   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
-
+  // RNOH patch begin
+  for (auto* nodeOperationHook : nodeOperationHooks_) {
+    nodeOperationHook->uiManagerDidAppendChildNode(
+        *parentShadowNode, *childShadowNode);
+  }
+  // RNOH patch end
 }
 
 void UIManager::completeSurface(
@@ -593,6 +611,29 @@ void UIManager::unregisterCommitHook(UIManagerCommitHook& commitHook) {
   commitHooks_.erase(iterator);
   commitHook.commitHookWasUnregistered(*this);
 }
+// RNOH patch begin
+void UIManager::registerNodeOperationHook(
+    UIManagerNodeOperationHook& nodeOperationHook) {
+  std::unique_lock lock(nodeOperationHookMutex_);
+  react_native_assert(
+      std::find(
+          nodeOperationHooks_.begin(),
+          nodeOperationHooks_.end(),
+          &nodeOperationHook) == nodeOperationHooks_.end());
+  nodeOperationHooks_.push_back(&nodeOperationHook);
+}
+
+void UIManager::unregisterNodeOperationHook(
+    UIManagerNodeOperationHook& nodeOperationHook) {
+  std::unique_lock lock(nodeOperationHookMutex_);
+  auto iterator = std::find(
+      nodeOperationHooks_.begin(),
+      nodeOperationHooks_.end(),
+      &nodeOperationHook);
+  react_native_assert(iterator != nodeOperationHooks_.end());
+  nodeOperationHooks_.erase(iterator);
+}
+// RNOH patch end
 
 void UIManager::registerMountHook(UIManagerMountHook& mountHook) {
   std::unique_lock lock(mountHookMutex_);

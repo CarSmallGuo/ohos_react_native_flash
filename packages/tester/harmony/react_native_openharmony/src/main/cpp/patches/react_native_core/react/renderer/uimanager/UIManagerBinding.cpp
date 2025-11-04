@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "UIManagerBinding.h"
+#include <react/renderer/uimanager/UIManagerBinding.h>
 
 #include <cxxreact/SystraceSection.h>
 #include <glog/logging.h>
@@ -19,7 +19,7 @@
 
 #include <utility>
 
-#include "bindingUtils.h"
+#include <react/renderer/uimanager/bindingUtils.h>
 #include "ffrt/cpp/pattern/job_partner.h"
 #include "RNOH/FFRTConfig.h"
 inline auto g_prehot = ffrt::submit_h(

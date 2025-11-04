@@ -13,7 +13,7 @@ add_compile_options(
         -Wall
         -Wpedantic
         -DLOG_TAG=\"Fabric\")
-
+# RNOH patch begin
 file(GLOB react_render_core_SRC CONFIGURE_DEPENDS
     *.cpp
     ${REACT_COMMON_DIR}/react/renderer/core/*.cpp)
@@ -21,13 +21,11 @@ file(GLOB react_render_core_SRC CONFIGURE_DEPENDS
 list(REMOVE_ITEM react_render_core_SRC
     ${REACT_COMMON_DIR}/react/renderer/core/RawProps.cpp
     ${REACT_COMMON_DIR}/react/renderer/core/RawPropsParser.cpp)
-
+# RNOH patch end
 add_library(react_render_core OBJECT ${react_render_core_SRC})
 
 target_include_directories(react_render_core
-    PUBLIC .
-    ${REACT_COMMON_DIR}/react/renderer/core)
-
+        PUBLIC ${REACT_COMMON_DIR}/react/renderer/core)
 target_link_libraries(react_render_core
         folly_runtime
         glog
@@ -42,5 +40,7 @@ target_link_libraries(react_render_core
         react_render_runtimescheduler
         react_utils
         runtimeexecutor
+        # RNOH patch begin
         ffrt::ffrt_cpp
         libffrt.z.so)
+        # RNOH patch end

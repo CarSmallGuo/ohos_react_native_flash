@@ -13,19 +13,18 @@ add_compile_options(
         -Wall
         -Wpedantic
         -DLOG_TAG=\"Fabric\")
-file(GLOB react_render_mounting_SRC CONFIGURE_DEPENDS
+# RNOH patch begin
+file(GLOB react_render_mounting_SRC CONFIGURE_DEPENDS 
         *.cpp
         ${REACT_COMMON_DIR}/react/renderer/mounting/*.cpp
         ${REACT_COMMON_DIR}/react/renderer/mounting/stubs/*.cpp)
-message("patch react_render_mounting_SRC: ${react_render_mounting_SRC} ")
 list(REMOVE_ITEM react_render_mounting_SRC
     ${REACT_COMMON_DIR}/react/renderer/mounting/TelemetryController.cpp)
-
+# RNOH patch end
 add_library(react_render_mounting OBJECT ${react_render_mounting_SRC})
 
 target_include_directories(react_render_mounting PRIVATE .)
 target_include_directories(react_render_mounting PUBLIC ${REACT_COMMON_DIR})
-target_include_directories(react_render_mounting PUBLIC ${REACT_COMMON_DIR}/react/renderer/mounting)
 
 target_link_libraries(react_render_mounting
         folly_runtime

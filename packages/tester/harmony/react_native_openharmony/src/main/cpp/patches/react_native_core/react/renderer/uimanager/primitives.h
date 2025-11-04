@@ -36,7 +36,7 @@ inline static ShadowNode::Shared shadowNodeFromValue(
   if (value.isNull()) {
     return nullptr;
   }
-
+  // RNOH patch begin
   auto obj = value.getObject(runtime);
   if (obj.hasProperty(runtime, "cobj")) {
     auto cobjValue = obj.getProperty(runtime, "cobj");
@@ -49,6 +49,7 @@ inline static ShadowNode::Shared shadowNodeFromValue(
     }
   }
   return obj.getNativeState<ShadowNodeWrapper>(runtime)->shadowNode;
+  // RNOH patch end
 }
 
 inline static jsi::Value valueFromShadowNode(
