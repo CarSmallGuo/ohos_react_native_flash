@@ -8,7 +8,12 @@ import {
 } from 'react-native';
 import * as exampleByName from './examples';
 import {NavigationContainer, Page} from './components';
-import {Benchmarker, DeepTree, SierpinskiTriangle} from './benchmarks';
+import {
+  Benchmarker,
+  BinaryTextTree,
+  DeepTree,
+  SierpinskiTriangle,
+} from './benchmarks';
 import {PortalHost, PortalProvider} from '@gorhom/portal';
 import * as testSuiteByName from './tests';
 import {Tester} from '@rnoh/testerino';
@@ -122,6 +127,9 @@ function App() {
                     />
                   )}
                 />
+              </Page>
+              <Page name="BENCHMARK: DEEP TEXT TREE">
+                <BinaryTextTree />
               </Page>
               {Object.entries(remainingExampleByName).map(
                 ([exampleName, Example]) => {
