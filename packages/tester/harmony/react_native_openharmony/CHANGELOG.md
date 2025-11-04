@@ -1,5 +1,11 @@
 # Changelog
 
+## Internal: v0.77.31
+- revert: Restore 0.77-compatible task runner destructors,([81d3b02cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/81d3b02cd5ba256c3f273c6230247de3ddf86407))
+- feat: Callbacks with Bundle and User's attachedLable INFO,([3b2e939bc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b2e939bc5595b5fe0a81e529cfd8df156a6b6f8))
+- [ 0.77][Fix]fix the issue where long-press deletion modifies the value when textInput is bound to a constant.,([472c0a8c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/472c0a8c896bb96c4e6b91d80009dd82bf75b41c))
+- [chore]: updated to version 6.0.1.112 (0.77.29),([9e670a485](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9e670a485703e9b9b17bf2f35309b7a9cfbc3a72))
+
 ## Internal: v0.77.29
 - Revert: fix libjsvm.so Mapping error,([b292b51b0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b292b51b036373af16f3321cac8a7edb3e19be58))
 - [chore]: updated to version 6.0.1.111 (0.77.28),([7f8455d30](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7f8455d30052222f2c7a42c26c6f21a7a1b31c55))
