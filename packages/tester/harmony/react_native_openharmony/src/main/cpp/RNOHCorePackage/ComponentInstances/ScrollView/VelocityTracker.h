@@ -52,6 +52,10 @@ class VelocityTracker {
   }
 
   std::pair<double, double> getVelocity() {
+    // Returns velocity units:
+    // - iOS: points per second (pt/s)
+    // - Android: logical pixels per millisecond (px/ms)
+    // - Harmony (ArkUI): logical pixels (px/ms), matching Android
     auto estimate = getVelocityEstimate();
     if (estimate.has_value()) {
       return *estimate;
