@@ -6,7 +6,7 @@ list(FILTER RNOH_SRC_FILES EXCLUDE REGEX "JSEngine/.*$")
 add_library(
   rnoh_core SHARED
   ${RNOH_SRC_FILES})
-target_include_directories(rnoh_core PUBLIC "${RNOH_CPP_DIR}" "${RNOH_APP_DIR}")
+target_include_directories(rnoh_core PUBLIC "${patches_dir}/react_native_core" "${RNOH_CPP_DIR}" "${RNOH_APP_DIR}")
 
 target_link_libraries(
   rnoh_core
