@@ -91,6 +91,14 @@ class UIManager final : public ShadowTreeDelegate {
   void unregisterCommitHook(UIManagerCommitHook& commitHook);
 
   /*
+   * RNOH patch
+   * Registers and unregisters a node operation hook.
+   */
+  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
+  void unregisterNodeOperationHook(
+      UIManagerNodeOperationHook& nodeOperationHook); 
+
+  /*
    * Registers and unregisters a mount hook.
    */
   void registerMountHook(UIManagerMountHook& mountHook);

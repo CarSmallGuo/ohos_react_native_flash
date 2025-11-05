@@ -27,7 +27,7 @@ add_library(react_render_uimanager OBJECT ${react_render_uimanager_SRC})
 # RNOH patch begin
 target_include_directories(react_render_uimanager
     PUBLIC .
-    ${REACT_COMMON_DIR}/react/renderer/uimanager)
+    ${REACT_COMMON_DIR})
 # RNOH patch end
 target_link_libraries(react_render_uimanager
         glog
