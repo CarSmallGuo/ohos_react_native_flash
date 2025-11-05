@@ -71,6 +71,12 @@ void DraggingScrollViewInternalState::onScroll() {
   m_instance->onEmitOnScrollEvent();
 };
 
+void DraggingScrollViewInternalState::onScrollStart() {
+  m_instance->onEmitOnScrollEndDragEvent();
+  m_instance->onChangeInternalState(
+      std::make_unique<SettlingScrollViewInternalState>(m_instance));
+};
+
 void DraggingScrollViewInternalState::onScrollStop() {
   m_instance->onEmitOnScrollEndDragEvent();
   m_instance->onChangeInternalState(
@@ -190,7 +196,35 @@ void ScrollViewComponentInstance::onEmitOnScrollEndDragEvent() {
 
 void ScrollViewComponentInstance::onPullToRefreshOffsetChange(float offsetY) {
   m_onPullToRefreshOffsetY = offsetY;
+  if (offsetY == 0) {
+    m_internalState->onScrollStop();
+  }
   m_internalState->onScroll();
+}
+
+void ScrollViewComponentInstance::onPullToRefreshStateChanged(
+    RefreshNodeDelegate::RefreshStatus state) {
+  using RefreshState = RefreshNodeDelegate::RefreshStatus;
+  switch (state) {
+    case RefreshState::REFRESH_STATUS_INACTIVE: {
+      if (m_onPullToRefreshOffsetY.value_or(0) > 0) {
+        m_internalState->onScrollStart();
+      }
+      break;
+    }
+    case RefreshState::REFRESH_STATUS_DRAG: {
+      m_internalState->onDragStart();
+      break;
+    }
+    case RefreshState::REFRESH_STATUS_REFRESH: {
+      m_internalState->onScrollStop();
+      break;
+    }
+    case RefreshState::REFRESH_STATUS_DONE: {
+      m_internalState->onScrollStart();
+      break;
+    }
+  }
 }
 
 // ——————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
@@ -209,13 +243,6 @@ void ScrollViewComponentInstance::onScroll() {
   }
   m_internalState->onScroll();
   m_onScrollCallsAfterFrameBeginCallCounter++;
-  /**
-   * m_onPullToRefreshOffsetY is cleared here not in onPullToRefreshOffsetChange
-   * to ignore contentOffsetY in the first onScroll after releasing a pointer
-   * during the pull-to-refresh action. That first value causes a flicker in a
-   * sticky component.
-   */
-  m_onPullToRefreshOffsetY = std::nullopt;
 }
 
 bool ScrollViewComponentInstance::shouldDisableScrollInteraction() {
@@ -1066,7 +1093,7 @@ facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
   auto scrollOffset = m_scrollNode.getScrollOffset();
   scrollOffset.x = adjustOffsetIfRTL(scrollOffset.x);
   if (m_onPullToRefreshOffsetY.has_value()) {
-    scrollOffset.y = m_onPullToRefreshOffsetY.value() * (-1);
+    scrollOffset.y -= m_onPullToRefreshOffsetY.value();
   }
   return scrollOffset;
 }

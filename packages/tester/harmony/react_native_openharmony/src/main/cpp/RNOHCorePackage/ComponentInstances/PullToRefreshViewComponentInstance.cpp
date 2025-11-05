@@ -149,37 +149,57 @@ void PullToRefreshViewComponentInstance::onRefresh() {
 
 void PullToRefreshViewComponentInstance::onRefreshStateChanged(
     RefreshStatus state) {
+  m_willIgnoreNextOffsetChange__hack__ = false;
   switch (state) {
-    case RefreshStatus::REFRESH_STATUS_DRAG:
+    case RefreshStatus::REFRESH_STATUS_DRAG: {
       m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_VISIBLE);
       break;
-
-    case RefreshStatus::REFRESH_STATUS_INACTIVE:
+    }
+    case RefreshStatus::REFRESH_STATUS_INACTIVE: {
+      m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_HIDDEN);
+      break;
+    }
     case RefreshStatus::REFRESH_STATUS_DONE:
       m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_HIDDEN);
       break;
-
+    case RefreshStatus::REFRESH_STATUS_REFRESH:
+      m_willIgnoreNextOffsetChange__hack__ = true;
+      break;
     default:
       break;
   }
+  if (auto relatedScrollView = this->getRelatedScrollView()) {
+    relatedScrollView->onPullToRefreshStateChanged(state);
+  }
+}
+
+std::shared_ptr<ScrollViewComponentInstance>
+PullToRefreshViewComponentInstance::getRelatedScrollView() {
+  if (this->getChildren().empty()) {
+    return nullptr;
+  }
+  const auto& firstChild = this->getChildren()[0];
+  if (firstChild == nullptr) {
+    return nullptr;
+  }
+  auto relatedScrollView =
+      std::dynamic_pointer_cast<ScrollViewComponentInstance>(firstChild);
+  if (relatedScrollView == nullptr) {
+    return nullptr;
+  }
+  return relatedScrollView;
 }
 
 void PullToRefreshViewComponentInstance::onRefreshNodeOffsetChange(
     RefreshNode* refreshNode,
     float offset) {
-  if (this->getChildren().empty()) {
+  if (m_willIgnoreNextOffsetChange__hack__) {
+    m_willIgnoreNextOffsetChange__hack__ = false;
     return;
   }
-  const auto& firstChild = this->getChildren()[0];
-  if (firstChild == nullptr) {
-    return;
+  if (auto relatedScrollView = this->getRelatedScrollView()) {
+    relatedScrollView->onPullToRefreshOffsetChange(offset);
   }
-  auto relatedScrollView =
-      std::dynamic_pointer_cast<ScrollViewComponentInstance>(firstChild);
-  if (relatedScrollView == nullptr) {
-    return;
-  }
-  relatedScrollView->onPullToRefreshOffsetChange(offset);
 };
 
 facebook::react::Point PullToRefreshViewComponentInstance::getCurrentOffset()
