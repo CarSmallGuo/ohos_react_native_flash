@@ -82,8 +82,6 @@ enum class KeyboardType {
   ASCIICapableNumberPad,
   // Android-only
   VisiblePassword,
-  // Harmony-only
-  OneTimeCode = 14,
 };
 
 class Selection final {
