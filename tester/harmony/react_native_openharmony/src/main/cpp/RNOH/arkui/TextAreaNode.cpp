@@ -166,8 +166,9 @@ void TextAreaNode::setTextContent(std::string const& textContent) {
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TEXT, &item);
 }
 
-void TextAreaNode::setInputType(ArkUI_TextAreaType keyboardType) {
-  ArkUI_NumberValue value = {.i32 = keyboardType};
+void TextAreaNode::setInputType(std::string const& keyboardType) {
+  TextInput_TextInputType enumValue = convertInputType(keyboardType);
+  ArkUI_NumberValue value = {.i32 = enumValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TYPE, &item);
 }
@@ -270,7 +271,11 @@ void TextAreaNode::SetContextMenuHidden(bool const& hidden) {
 }
 
 void TextAreaNode::setTextContentType(std::string const& textContentType){
-   ArkUI_NumberValue type = rnoh::convertContentType(textContentType); 
+  if (textContentType == "oneTimeCode") {
+    this->setInputType("oneTimeCode");
+    return;
+  }
+  ArkUI_NumberValue type = rnoh::convertContentType(textContentType); 
   if (type.i32 == -1) { 
     this->setAutoFill(false); // The purpose is to fix the issue where an autofill bubble still pops up when textContentType is dynamically changed to none.
   } else {

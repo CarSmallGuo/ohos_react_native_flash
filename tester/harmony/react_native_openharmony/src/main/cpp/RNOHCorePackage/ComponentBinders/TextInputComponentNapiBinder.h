@@ -56,7 +56,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
               .addProperty("importantForAutofill", props->importantForAutofill)
               .addProperty(
                   "keyboardType",
-                  keyboardTypeToString(props->traits.keyboardType))
+                  props->traits.keyboardType)
               .addProperty(
                   "fontStyle",
                   props->textAttributes.fontStyle ==

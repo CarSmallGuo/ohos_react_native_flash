@@ -65,7 +65,7 @@ class TextAreaNode : public TextInputNodeBase {
 
   void setTextContent(std::string const& textContent);
 
-  void setInputType(ArkUI_TextAreaType keyboardType);
+  void setInputType(std::string const& keyboardType);
 
   void setFont(facebook::react::TextAttributes const& textAttributes) override;
 

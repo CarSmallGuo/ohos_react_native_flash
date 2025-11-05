@@ -192,8 +192,9 @@ void TextInputNode::setCaretHidden(bool hidden) {
   }
 }
 
-void TextInputNode::setInputType(ArkUI_TextInputType keyboardType) {
-  ArkUI_NumberValue value = {.i32 = keyboardType};
+void TextInputNode::setInputType(std::string const& keyboardType) {
+  TextInput_TextInputType enumValue = rnoh::convertInputType(keyboardType);
+  ArkUI_NumberValue value = {.i32 = enumValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item);
 }
@@ -340,6 +341,10 @@ void TextInputNode::SetContextMenuHidden(bool const& hidden) {
 }
 
 void TextInputNode::setTextContentType(std::string const& textContentType) {
+  if (textContentType == "oneTimeCode") {
+    this->setInputType("oneTimeCode");
+    return;
+  }
   ArkUI_NumberValue type = rnoh::convertContentType(textContentType);
   if (type.i32 == -1) {
     this->setAutoFill(false); // The purpose is to fix the issue where an

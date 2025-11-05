@@ -82,6 +82,8 @@ enum class KeyboardType {
   ASCIICapableNumberPad,
   // Android-only
   VisiblePassword,
+  // Harmony-only
+  OneTimeCode = 14,
 };
 
 class Selection final {
@@ -192,7 +194,7 @@ class TextInputTraits final {
    * Some values iOS- or Android-only (inherently particular-OS-specific)
    * Default value: `Default`.
    */
-  KeyboardType keyboardType{KeyboardType::Default};
+  std::string keyboardType{};
 
   /*
    * iOS & Android

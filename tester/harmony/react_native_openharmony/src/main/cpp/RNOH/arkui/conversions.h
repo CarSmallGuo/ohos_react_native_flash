@@ -51,6 +51,34 @@ typedef enum {
   
 } TextInput_TextContentType;
 
+typedef enum {
+  /** Normal input mode. */
+  Normal = 0,
+  /** Number input mode. */
+  Number = 2,
+  /** Phone number input mode. */
+  PhoneNumber = 3,
+  /** Email address input mode. */
+  Email = 5,
+  /** Password input mode. */
+  Password = 7,
+  /** Numeric password input mode. */
+  NumberPassword = 8,
+  /** Lock screen password input mode. */
+  ScreenLockerPassword = 9,
+  /** Username input mode. */
+  UserName = 10,
+  /** New password input mode. */
+  NewPassword = 11,
+  /** Number input mode with a decimal point. */
+  NumberDecimal = 12,
+  /**
+   * One time code input mode.
+   * @since 20
+   */
+  OneTimeCode = 14,
+} TextInput_TextInputType;
+
 namespace rnoh {
 inline ArkUI_BorderStyle convertReactBorderStyleToArk(
     facebook::react::BorderStyle rnBorder) {
@@ -104,20 +132,20 @@ inline uint32_t convertColorToTranslucentSelection(
   return colorValue;
 }
 
-inline ArkUI_TextInputType convertInputType(
-    facebook::react::KeyboardType keyboardType) {
-  switch (keyboardType) {
-    case facebook::react::KeyboardType::Numeric:
-    case facebook::react::KeyboardType::NumberPad:
-      return ARKUI_TEXTINPUT_TYPE_NUMBER;
-    case facebook::react::KeyboardType::DecimalPad:
-      return ARKUI_TEXTINPUT_TYPE_NUMBER_DECIMAL;
-    case facebook::react::KeyboardType::PhonePad:
-      return ARKUI_TEXTINPUT_TYPE_PHONE_NUMBER;
-    case facebook::react::KeyboardType::EmailAddress:
-      return ARKUI_TEXTINPUT_TYPE_EMAIL;
-    default:
-      return ARKUI_TEXTINPUT_TYPE_NORMAL;
+inline TextInput_TextInputType convertInputType(
+    std::string keyboardType) {
+  if (keyboardType == "numeric" || keyboardType == "number-pad") {
+    return TextInput_TextInputType::Number;
+  } else if (keyboardType == "decimal-pad") {
+    return TextInput_TextInputType::NumberDecimal;
+  } else if (keyboardType == "phone-pad") {
+    return TextInput_TextInputType::PhoneNumber;
+  } else if (keyboardType == "email-address") {
+    return TextInput_TextInputType::Email;
+  } else if (keyboardType == "oneTimeCode") {
+    return TextInput_TextInputType::OneTimeCode;
+  } else {
+    return TextInput_TextInputType::Normal;
   }
 }
 

@@ -68,7 +68,7 @@ class TextInputNode : public TextInputNodeBase {
 
   void setCaretHidden(bool hidden);
 
-  void setInputType(ArkUI_TextInputType keyboardType);
+  void setInputType(std::string const& keyboardType);
 
   void setSelectedBackgroundColor(facebook::react::SharedColor const& color);
 
