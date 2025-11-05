@@ -4842,7 +4842,7 @@ index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061
 -
  module.exports = config;
 
-diff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
+ddiff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
 index 6c18c8d61..46450b4e5 100644
 --- a/packages/react-native/Libraries/ReactNative/AppRegistry.js
 +++ b/packages/react-native/Libraries/ReactNative/AppRegistry.js
@@ -4888,7 +4888,7 @@ index 6c18c8d61..46450b4e5 100644
      return function NoOp() {
        return null;
 diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 3e5cf8602..6ee6f1dc0 100644
+index 3e5cf8602..c22eb7ee0 100644
 --- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 +++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 @@ -22,6 +22,10 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
@@ -5020,7 +5020,7 @@ index 3e5cf8602..6ee6f1dc0 100644
      current = workInProgress.stateNode;
      var container = current.containerInfo,
        newChildSet = createChildNodeSet();
-@@ -6263,6 +6330,23 @@ function completeWork(current, workInProgress, renderLanes) {
+@@ -6263,6 +6330,24 @@ function completeWork(current, workInProgress, renderLanes) {
              publicInstance: updatePayload
            }
          };
