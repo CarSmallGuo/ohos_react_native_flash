@@ -245,13 +245,13 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setAutoFill(convertImportantForAutofill(props->importantForAutofill));
   }
   if (!m_props || props->traits.keyboardType != m_props->traits.keyboardType) {
-    if(m_multiline){
-      if(props->traits.keyboardType == "decimal-pad"){
+    if (m_multiline) {
+      if (props->traits.keyboardType == "decimal-pad") {
         m_textAreaNode.setInputType("numeric");
-      }else{
+      } else {
         m_textAreaNode.setInputType(props->traits.keyboardType);
       }
-    }else{
+    } else {
       m_textInputNode.setInputType(
         props->traits.secureTextEntry
             ? "password"
