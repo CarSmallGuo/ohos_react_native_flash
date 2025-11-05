@@ -209,16 +209,14 @@ class TextInputNode : public TextInputNodeBase {
    * keyboard to open.
    * @param {boolean} securityEntry When true, enables Password input mode.
    */
-  void setInputType(
-      facebook::react::KeyboardType keyboardType,
-      bool securityEntry);
+  void setInputType(std::string rawKeyboardType, bool securityEntry);
 
   /**
    * @brief Set the text input type.
    * @param {facebook::react::KeyboardType} keyboardType Determines which
    * keyboard to open.
    */
-  void setInputType(ArkUI_TextInputType keyboardType);
+  void setInputType(std::string rawKeyboardType);
 
   /**
    * @brief Set the background color of the selected text.

@@ -211,20 +211,23 @@ void TextInputNode::setCaretHidden(bool hidden) {
 }
 
 void TextInputNode::setInputType(
-    facebook::react::KeyboardType rawKeyboardType,
+    std::string rawKeyboardType,
     bool securityEntry) {
-  ArkUI_TextInputType keyboardType =
+  TextInput_TextInputType keyboardType =
       TextInputNodeBase::convertInputType(rawKeyboardType);
   if (securityEntry) {
-    keyboardType = ARKUI_TEXTINPUT_TYPE_PASSWORD;
+    keyboardType = TextInput_TextInputType::Password;
     this->setPasswordIconVisibility(false);
   }
+  LOG(INFO) << "zicion: keyboardType: " << keyboardType;
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item);
 }
 
-void TextInputNode::setInputType(ArkUI_TextInputType keyboardType) {
+void TextInputNode::setInputType(std::string rawKeyboardType) {
+  TextInput_TextInputType keyboardType =
+      TextInputNodeBase::convertInputType(rawKeyboardType);
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item);
@@ -373,6 +376,10 @@ void TextInputNode::resetSelectedBackgroundColor() {
 }
 
 void TextInputNode::setTextContentType(std::string const& textContentType) {
+  if (textContentType == "oneTimeCode") {
+    this->setInputType("oneTimeCode");
+    return;
+  }
   ArkUI_NumberValue type =
       TextInputNodeBase::convertContentType(textContentType);
   if (type.i32 == -1) {

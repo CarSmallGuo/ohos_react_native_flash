@@ -26,7 +26,7 @@ class TextInputComponentJSIBinder : public ViewComponentJSIBinder {
     nativeProps.setProperty(rt, "returnKeyType", "ReturnKeyType");
     nativeProps.setProperty(rt, "textAlign", "string");
     nativeProps.setProperty(rt, "autoFocus", "boolean");
-    nativeProps.setProperty(rt, "keyboardType", "KeyboardType");
+    nativeProps.setProperty(rt, "keyboardType", "string");
     nativeProps.setProperty(rt, "allowFontScaling", "boolean");
     nativeProps.setProperty(rt, "clearTextOnFocus", "boolean");
     nativeProps.setProperty(rt, "mostRecentEventCount", "number");

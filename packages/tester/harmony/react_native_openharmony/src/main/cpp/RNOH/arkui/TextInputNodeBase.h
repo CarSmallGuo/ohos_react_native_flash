@@ -57,6 +57,34 @@ typedef enum {
 
 } TextInput_TextContentType;
 
+typedef enum {
+  /** Normal input mode. */
+  Normal = 0,
+  /** Number input mode. */
+  Number = 2,
+  /** Phone number input mode. */
+  PhoneNumber = 3,
+  /** Email address input mode. */
+  Email = 5,
+  /** Password input mode. */
+  Password = 7,
+  /** Numeric password input mode. */
+  NumberPassword = 8,
+  /** Lock screen password input mode. */
+  ScreenLockerPassword = 9,
+  /** Username input mode. */
+  UserName = 10,
+  /** New password input mode. */
+  NewPassword = 11,
+  /** Number input mode with a decimal point. */
+  NumberDecimal = 12,
+  /**
+   * One time code input mode.
+   * @since 20
+   */
+  OneTimeCode = 14,
+} TextInput_TextInputType;
+
 namespace rnoh {
 
 /**
@@ -223,8 +251,7 @@ class TextInputNodeBase : public ArkUINode {
   /**
    * @internal
    */
-  static ArkUI_TextInputType convertInputType(
-      facebook::react::KeyboardType keyboardType);
+  static TextInput_TextInputType convertInputType(std::string keyboardType);
 };
 
 } // namespace rnoh

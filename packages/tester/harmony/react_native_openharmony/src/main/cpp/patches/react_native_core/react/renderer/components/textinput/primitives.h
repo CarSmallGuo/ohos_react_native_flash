@@ -191,7 +191,7 @@ class TextInputTraits final {
    * Some values iOS- or Android-only (inherently particular-OS-specific)
    * Default value: `Default`.
    */
-  KeyboardType keyboardType{KeyboardType::Default};
+  std::string keyboardType{};
 
   /*
    * iOS & Android

@@ -39,18 +39,20 @@ TextAreaNode::~TextAreaNode() {
   }
 }
 
-ArkUI_TextAreaType TextAreaNode::convertTextAreaInputType(
-    facebook::react::KeyboardType keyboardType) {
-  switch (keyboardType) {
-    case facebook::react::KeyboardType::Numeric:
-    case facebook::react::KeyboardType::NumberPad:
-      return ARKUI_TEXTAREA_TYPE_NUMBER;
-    case facebook::react::KeyboardType::PhonePad:
-      return ARKUI_TEXTAREA_TYPE_PHONE_NUMBER;
-    case facebook::react::KeyboardType::EmailAddress:
-      return ARKUI_TEXTAREA_TYPE_EMAIL;
-    default:
-      return ARKUI_TEXTAREA_TYPE_NORMAL;
+TextInput_TextInputType TextAreaNode::convertTextAreaInputType(
+    std::string keyboardType) {
+  if (keyboardType == "numeric" || keyboardType == "number-pad") {
+    return TextInput_TextInputType::Number;
+  } else if (keyboardType == "decimal-pad") {
+    return TextInput_TextInputType::NumberDecimal;
+  } else if (keyboardType == "phone-pad") {
+    return TextInput_TextInputType::PhoneNumber;
+  } else if (keyboardType == "email-address") {
+    return TextInput_TextInputType::Email;
+  } else if (keyboardType == "oneTimeCode") {
+    return TextInput_TextInputType::OneTimeCode;
+  } else {
+    return TextInput_TextInputType::Normal;
   }
 }
 
@@ -233,11 +235,11 @@ void TextAreaNode::setTextContent(std::string const& textContent) {
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TEXT, &item);
 }
 
-void TextAreaNode::setInputType(facebook::react::KeyboardType rawKeyboardType) {
-  ArkUI_TextAreaType keyboardType =
+void TextAreaNode::setInputType(std::string rawKeyboardType) {
+  TextInput_TextInputType keyboardType =
       TextAreaNode::convertTextAreaInputType(rawKeyboardType);
-  if (rawKeyboardType == facebook::react::KeyboardType::DecimalPad) {
-    keyboardType = ARKUI_TEXTAREA_TYPE_NUMBER;
+  if (rawKeyboardType == "decimal-pad") {
+    keyboardType = TextInput_TextInputType::Number;
   }
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
@@ -364,6 +366,10 @@ void TextAreaNode::setBlurOnSubmit(bool blurOnSubmit) {
 }
 
 void TextAreaNode::setTextContentType(std::string const& textContentType) {
+  if (textContentType == "oneTimeCode") {
+    this->setInputType("oneTimeCode");
+    return;
+  }
   ArkUI_NumberValue type =
       TextInputNodeBase::convertContentType(textContentType);
   if (type.i32 == -1) {

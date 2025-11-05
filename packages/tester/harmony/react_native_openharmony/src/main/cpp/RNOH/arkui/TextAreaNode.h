@@ -185,7 +185,7 @@ class TextAreaNode : public TextInputNodeBase {
    * @brief Set the text area type.
    * @param keyboardType Determines which keyboard to open.
    */
-  void setInputType(facebook::react::KeyboardType keyboardType);
+  void setInputType(std::string keyboardType);
 
   /**
    * @brief Set the text area type.
@@ -367,8 +367,8 @@ class TextAreaNode : public TextInputNodeBase {
    * @param keyboardType Keyboard type enumeration
    * @return TextArea keyboard type in ArkUI
    */
-  static ArkUI_TextAreaType convertTextAreaInputType(
-      facebook::react::KeyboardType keyboardType);
+  static TextInput_TextInputType convertTextAreaInputType(
+      std::string keyboardType);
 };
 
 } // namespace rnoh

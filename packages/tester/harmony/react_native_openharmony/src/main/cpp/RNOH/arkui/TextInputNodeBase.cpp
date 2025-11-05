@@ -17,20 +17,20 @@ TextInputNodeBase::TextInputNodeBase(
     ArkUI_NodeType nodeType)
     : ArkUINode(context, nodeType) {}
 
-ArkUI_TextInputType TextInputNodeBase::convertInputType(
-    facebook::react::KeyboardType keyboardType) {
-  switch (keyboardType) {
-    case facebook::react::KeyboardType::Numeric:
-    case facebook::react::KeyboardType::NumberPad:
-      return ARKUI_TEXTINPUT_TYPE_NUMBER;
-    case facebook::react::KeyboardType::DecimalPad:
-      return ARKUI_TEXTINPUT_TYPE_NUMBER_DECIMAL;
-    case facebook::react::KeyboardType::PhonePad:
-      return ARKUI_TEXTINPUT_TYPE_PHONE_NUMBER;
-    case facebook::react::KeyboardType::EmailAddress:
-      return ARKUI_TEXTINPUT_TYPE_EMAIL;
-    default:
-      return ARKUI_TEXTINPUT_TYPE_NORMAL;
+TextInput_TextInputType TextInputNodeBase::convertInputType(
+    std::string keyboardType) {
+  if (keyboardType == "numeric" || keyboardType == "number-pad") {
+    return TextInput_TextInputType::Number;
+  } else if (keyboardType == "decimal-pad") {
+    return TextInput_TextInputType::NumberDecimal;
+  } else if (keyboardType == "phone-pad") {
+    return TextInput_TextInputType::PhoneNumber;
+  } else if (keyboardType == "email-address") {
+    return TextInput_TextInputType::Email;
+  } else if (keyboardType == "oneTimeCode") {
+    return TextInput_TextInputType::OneTimeCode;
+  } else {
+    return TextInput_TextInputType::Normal;
   }
 }
 
