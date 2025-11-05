@@ -193,7 +193,7 @@ void TextInputNode::setCaretHidden(bool hidden) {
 }
 
 void TextInputNode::setInputType(std::string const& keyboardType) {
-  TextInput_TextInputType enumValue = rnoh::convertInputType(keyboardType);
+  TextInputKeyboardType enumValue = rnoh::convertInputType(keyboardType);
   ArkUI_NumberValue value = {.i32 = enumValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item);

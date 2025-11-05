@@ -167,7 +167,7 @@ void TextAreaNode::setTextContent(std::string const& textContent) {
 }
 
 void TextAreaNode::setInputType(std::string const& keyboardType) {
-  TextInput_TextInputType enumValue = convertInputType(keyboardType);
+  ArkUI_TextAreaType enumValue = convertTextAreaInputType(keyboardType);
   ArkUI_NumberValue value = {.i32 = enumValue};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_AREA_TYPE, &item);

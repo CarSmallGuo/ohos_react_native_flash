@@ -53,31 +53,32 @@ typedef enum {
 
 typedef enum {
   /** Normal input mode. */
-  Normal = 0,
+  Normal = ARKUI_TEXTINPUT_TYPE_NORMAL,
   /** Number input mode. */
-  Number = 2,
+  Number = ARKUI_TEXTINPUT_TYPE_NUMBER,
   /** Phone number input mode. */
-  PhoneNumber = 3,
+  PhoneNumber = ARKUI_TEXTINPUT_TYPE_PHONE_NUMBER,
   /** Email address input mode. */
-  Email = 5,
+  Email = ARKUI_TEXTINPUT_TYPE_EMAIL,
   /** Password input mode. */
-  Password = 7,
+  Password = ARKUI_TEXTINPUT_TYPE_PASSWORD,
   /** Numeric password input mode. */
-  NumberPassword = 8,
+  NumberPassword = ARKUI_TEXTINPUT_TYPE_NUMBER_PASSWORD,
   /** Lock screen password input mode. */
-  ScreenLockerPassword = 9,
+  ScreenLockerPassword = ARKUI_TEXTINPUT_TYPE_SCREEN_LOCK_PASSWORD,
   /** Username input mode. */
-  UserName = 10,
+  UserName = ARKUI_TEXTINPUT_TYPE_USER_NAME,
   /** New password input mode. */
-  NewPassword = 11,
+  NewPassword = ARKUI_TEXTINPUT_TYPE_NEW_PASSWORD,
   /** Number input mode with a decimal point. */
-  NumberDecimal = 12,
+  NumberDecimal = ARKUI_TEXTINPUT_TYPE_NUMBER_DECIMAL,
   /**
    * One time code input mode.
-   * @since 20
+   * @since 20, using enum value directly to avoid
+   * possible compiling error (SDK API < 20)
    */
   OneTimeCode = 14,
-} TextInput_TextInputType;
+} TextInputKeyboardType;
 
 namespace rnoh {
 inline ArkUI_BorderStyle convertReactBorderStyleToArk(
@@ -96,17 +97,15 @@ inline ArkUI_BorderStyle convertReactBorderStyleToArk(
 }
 
 inline ArkUI_TextAreaType convertTextAreaInputType(
-    facebook::react::KeyboardType keyboardType) {
-  switch (keyboardType) {
-    case facebook::react::KeyboardType::Numeric:
-    case facebook::react::KeyboardType::NumberPad:
-      return ARKUI_TEXTAREA_TYPE_NUMBER;
-    case facebook::react::KeyboardType::PhonePad:
-      return ARKUI_TEXTAREA_TYPE_PHONE_NUMBER;
-    case facebook::react::KeyboardType::EmailAddress:
-      return ARKUI_TEXTAREA_TYPE_EMAIL;
-    default:
-      return ARKUI_TEXTAREA_TYPE_NORMAL;
+    std::string keyboardType) {
+  if (keyboardType == "numeric" || keyboardType == "number-pad") {
+    return ARKUI_TEXTAREA_TYPE_NUMBER;
+  } else if (keyboardType == "phone-pad") {
+    return ARKUI_TEXTAREA_TYPE_PHONE_NUMBER;
+  } else if (keyboardType == "email-address") {
+    return ARKUI_TEXTAREA_TYPE_EMAIL;
+  } else {
+    return ARKUI_TEXTAREA_TYPE_NORMAL;
   }
 }
 
@@ -132,20 +131,20 @@ inline uint32_t convertColorToTranslucentSelection(
   return colorValue;
 }
 
-inline TextInput_TextInputType convertInputType(
+inline TextInputKeyboardType convertInputType(
     std::string keyboardType) {
   if (keyboardType == "numeric" || keyboardType == "number-pad") {
-    return TextInput_TextInputType::Number;
+    return TextInputKeyboardType::Number;
   } else if (keyboardType == "decimal-pad") {
-    return TextInput_TextInputType::NumberDecimal;
+    return TextInputKeyboardType::NumberDecimal;
   } else if (keyboardType == "phone-pad") {
-    return TextInput_TextInputType::PhoneNumber;
+    return TextInputKeyboardType::PhoneNumber;
   } else if (keyboardType == "email-address") {
-    return TextInput_TextInputType::Email;
+    return TextInputKeyboardType::Email;
   } else if (keyboardType == "oneTimeCode") {
-    return TextInput_TextInputType::OneTimeCode;
+    return TextInputKeyboardType::OneTimeCode;
   } else {
-    return TextInput_TextInputType::Normal;
+    return TextInputKeyboardType::Normal;
   }
 }
 
