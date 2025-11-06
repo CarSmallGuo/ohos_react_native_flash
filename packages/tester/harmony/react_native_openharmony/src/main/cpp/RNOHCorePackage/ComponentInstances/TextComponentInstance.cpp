@@ -162,8 +162,8 @@ void TextComponentInstance::onStateChanged(
   m_touchTargetChildrenNeedUpdate = true;
   auto const& stateData = textState->getData();
   auto const& fragments = stateData.attributedString.getFragments();
+  this->disposeTextStorage();
   if (fragments.empty()) {
-    this->disposeTextStorage();
     return;
   }
   auto const& paragraphLayoutManager = stateData.layoutManager.lock();
@@ -172,34 +172,20 @@ void TextComponentInstance::onStateChanged(
       paragraphLayoutManager->getNativeTextLayoutManager());
   RNOH_ASSERT(textMeasurer);
 
-  this->disposeTextStorage();
-
   auto contentSize = m_layoutMetrics.getContentFrame().size;
   if (std::isnan(contentSize.width) || contentSize.width <= 0) {
     return;
   }
 
-  m_textStorage = textMeasurer->getTextStorage(
-      {stateData.attributedString,
-       stateData.paragraphAttributes,
-       {m_layoutMetrics.pointScaleFactor},
-       static_cast<int>(
-           ceil(contentSize.width * m_layoutMetrics.pointScaleFactor))});
-  if (m_textStorage == nullptr) {
-    m_textStorage = textMeasurer->createTextStorage(
-        stateData.attributedString,
-        stateData.paragraphAttributes,
-        {m_layoutMetrics.pointScaleFactor},
-        {contentSize, contentSize});
-  }
+  m_textStorage = textMeasurer->getHostTextStorage(
+      stateData.attributedString,
+      stateData.paragraphAttributes,
+      {m_layoutMetrics.pointScaleFactor},
+      contentSize);
 
   RNOH_ASSERT(m_textStorage);
   m_textNode.setTextContentWithStyledString(m_textStorage->styledString.get());
-  std::stringstream ss;
-  for (auto const& fragment : fragments) {
-    ss << fragment.string;
-  }
-  m_textContent = ss.str();
+  m_textContent = stateData.attributedString.getString();
   m_textNode.setTextContent(m_textContent);
 
   this->setTextAttributes(fragments[0].textAttributes);
@@ -347,9 +333,7 @@ void TextComponentInstance::updateFragmentTouchTargets(
   }
 
   auto const& typography = m_textStorage->arkUITypography;
-  auto left = m_layoutMetrics.contentInsets.left;
-  auto top = m_layoutMetrics.contentInsets.top;
-  auto rects = typography.getRectsForFragments({left, top});
+  auto rects = typography.getRectsForFragments();
 
   FragmentTouchTargetByTag touchTargetByTag;
   size_t textFragmentCount = 0;

@@ -8,7 +8,6 @@
 #pragma once
 
 #include <react/renderer/scheduler/SchedulerDelegate.h>
-#include <react/utils/Telemetry.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
