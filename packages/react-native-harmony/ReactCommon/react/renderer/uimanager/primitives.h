@@ -36,10 +36,26 @@ inline static ShadowNode::Shared shadowNodeFromValue(
   if (value.isNull()) {
     return nullptr;
   }
-
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  auto obj = value.getObject(runtime);
+  if (obj.hasProperty(runtime, "cobj")) {
+    auto cobjValue = obj.getProperty(runtime, "cobj");
+    if (cobjValue.isObject()) {
+      auto innerObj = cobjValue.getObject(runtime);
+      if (auto innerWrapper =
+              innerObj.getNativeState<ShadowNodeWrapper>(runtime)) {
+        return innerWrapper->shadowNode;
+      }
+    }
+  }
+  return obj.getNativeState<ShadowNodeWrapper>(runtime)->shadowNode;
+#else
   return value.getObject(runtime)
       .getNativeState<ShadowNodeWrapper>(runtime)
       ->shadowNode;
+#endif
+// RNOH patch end
 }
 
 inline static jsi::Value valueFromShadowNode(

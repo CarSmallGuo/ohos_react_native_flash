@@ -20,6 +20,17 @@
 #include <utility>
 
 #include "bindingUtils.h"
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+#include "ffrt/cpp/pattern/job_partner.h"
+#include "RNOH/FFRTConfig.h"
+inline auto g_prehot = ffrt::submit_h(
+    [] {},
+    {},
+    {},
+    ffrt::task_attr().name("prehot").qos(ffrt::qos_user_initiated));
+#endif
+// RNOH patch end
 
 namespace facebook::react {
 
@@ -263,6 +274,224 @@ jsi::Value UIManagerBinding::get(
           }
         });
   }
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  if (methodName == "batchCreateNode") {
+    auto paramCount = 1;
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        paramCount,
+        [uiManager, methodName, paramCount](
+            jsi::Runtime& runtime,
+            const jsi::Value& /*thisValue*/,
+            const jsi::Value* arguments,
+            size_t count) -> jsi::Value {
+          try {
+            validateArgumentCount(runtime, methodName, paramCount, count);
+
+            auto nodeParamsArray =
+              arguments[0].asObject(runtime).asArray(runtime);
+          size_t arrayLength = nodeParamsArray.length(runtime);
+          struct Param {
+            Param(
+                Tag tag,
+                std::string&& name,
+                SurfaceId surfaceId,
+                std::shared_ptr<RawProps>&& rawProps,
+                InstanceHandle::Shared&& instanceHandle)
+                : tag(tag),
+                  name(std::forward<std::string>(name)),
+                  surfaceId(surfaceId),
+                  rawProps(std::forward<std::shared_ptr<RawProps>>(rawProps)),
+                  instanceHandle(std::forward<InstanceHandle::Shared>(instanceHandle)) {}
+            Tag tag;
+            std::string name;
+            SurfaceId surfaceId;
+            std::shared_ptr<RawProps> rawProps;
+            InstanceHandle::Shared instanceHandle;
+          };
+
+          std::vector<jsi::Object> nodes;
+          nodes.reserve(arrayLength);
+          std::vector<Param> params;
+          params.reserve(arrayLength);
+
+          auto ptag = jsi::String::createFromAscii(runtime, "tag");
+          auto puiViewClassName =
+              jsi::String::createFromAscii(runtime, "uiViewClassName");
+          auto prenderLanes =
+              jsi::String::createFromAscii(runtime, "renderLanes");
+          auto pupdatePayload =
+              jsi::String::createFromAscii(runtime, "updatePayload");
+          auto pworkInProgress =
+              jsi::String::createFromAscii(runtime, "workInProgress");
+          auto pnode = jsi::String::createFromAscii(runtime, "node");
+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+
+          constexpr bool test_flame =
+              false; // [opt] switch for profiling flame graph by repeating 1000 times
+                auto job_partner =
+                    ffrt::job_partner<rnoh::ScenarioID::SHADOW_TREE_PARALLELIZATION>::get_partner_of_this_thread(
+                        ffrt::job_partner_attr()
+                            .max_parallelism(rnoh::MAX_THREAD_NUM_SHADOW_TREE)
+                            .qos(rnoh::THREAD_PRIORITY_LEVEL_5));
+
+          for (size_t ii = 0; ii < (test_flame ? 1000 : 1); ++ii) {
+            constexpr uint64_t GROUP_NUM = 2; // [opt] switch for number of groups
+            constexpr uint64_t GROUP_NUM2 = 100; // [opt] switch for number of subgroups
+            constexpr uint64_t stack_size = 32 * 1024;
+            static std::array<char, stack_size> stack[GROUP_NUM * GROUP_NUM2];
+
+            uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
+            {
+              SystraceSection s(
+                  "UIManagerBinding::batchCreateNode:", arrayLength);
+              size_t ijob = 0;
+              for (size_t i = 0; i < arrayLength; ++i) {
+                auto nodeParamObj = nodeParamsArray.getValueAtIndex(runtime, i)
+                                        .getObject(runtime);
+                nodes.emplace_back(nodeParamObj.getProperty(runtime, pnode)
+                                       .getObject(runtime));
+                auto tag =
+                    tagFromValue(nodeParamObj.getProperty(runtime, ptag));
+                params.emplace_back(
+                    tag,
+                    stringFromValue(
+                        runtime,
+                        nodeParamObj.getProperty(runtime, puiViewClassName)),
+                    surfaceIdFromValue(
+                        runtime,
+                        nodeParamObj.getProperty(runtime, prenderLanes)),
+                    std::make_shared<RawProps>(
+                        runtime,
+                        nodeParamObj.getProperty(runtime, pupdatePayload)),
+                    instanceHandleFromValue(
+                        runtime,
+                        nodeParamObj.getProperty(runtime, pworkInProgress),
+                        tag));
+                auto p = &params[i];
+                if (!p->instanceHandle) {
+                  react_native_assert(false);
+                  return jsi::Value::undefined();
+                }
+       
+                // Handle small scale directly
+                if (arrayLength < GROUP_NUM * GROUP_NUM2) {
+                  auto sn = uiManager->createNode(
+                      p->tag,
+                      p->name,
+                      p->surfaceId,
+                      std::move(*p->rawProps),
+                      p->instanceHandle);
+                  nodes[i].setProperty(
+                      runtime, pcobj, valueFromShadowNode(runtime, sn, true));
+                  continue;
+                }
+
+                if ((i % group) == (group - 1) || i == (arrayLength - 1)) {
+                  job_partner->submit(
+                      [&runtime,
+                       &params,
+                       &nodes,
+                       &pcobj,
+                       uiManager,
+                       i,
+                       group,
+                       &job_partner,
+                       stack_base = &stack[ijob * GROUP_NUM2]] {
+                        auto istart = i / group * group;
+                        auto num = i - istart + 1;
+                        uint64_t group2 = (num + GROUP_NUM2 - 1) /
+                            GROUP_NUM2; // Number of calculations per group
+                        uint64_t group_num2 =
+                            (num + group2 - 1) / group2; // Actual number of groups
+
+                        // Assign the first group_num2 - 1 groups to others
+                        for (uint64_t g2 = 0; g2 < group_num2 - 1; g2++) {
+                          job_partner->submit(
+                              [&runtime,
+                               &params,
+                               &nodes,
+                               &pcobj,
+                               uiManager,
+                               istart,
+                               g2,
+                               group2,
+                               &job_partner] {
+                                auto is = istart + g2 * group2;
+                                for (uint64_t j = is; j < is + group2; j++) {
+                                  auto p = &params[j];
+                                  auto sn = uiManager->createNode(
+                                      p->tag,
+                                      p->name,
+                                      p->surfaceId,
+                                      std::move(*p->rawProps),
+                                      p->instanceHandle);
+                                  auto& node = nodes[j];
+                                  if (job_partner->this_thread_is_master()) {
+                                    node.setProperty(
+                                        runtime,
+                                        pcobj,
+                                        valueFromShadowNode(runtime, sn, true));
+                                  } else {
+                                    job_partner->submit_to_master([&] {
+                                      node.setProperty(
+                                          runtime,
+                                          pcobj,
+                                          valueFromShadowNode(runtime, sn, true));
+                                    });
+                                  }
+                                }
+                              },
+                              &stack_base[g2 + 1],
+                              stack_size);
+                        }
+
+                        // Process the last group in this thread（JS）
+                        auto is = istart + (group_num2 - 1) * group2;
+                        for (uint64_t j = is; j <= i; j++) {
+                          auto p = &params[j];
+                          auto sn = uiManager->createNode(
+                              p->tag,
+                              p->name,
+                              p->surfaceId,
+                              std::move(*p->rawProps),
+                              p->instanceHandle);
+                          auto& node = nodes[j];
+                          if (job_partner->this_thread_is_master()) {
+                            node.setProperty(
+                                runtime,
+                                pcobj,
+                                valueFromShadowNode(runtime, sn, true));
+                          } else {
+                            job_partner->submit_to_master([&] {
+                              node.setProperty(
+                                  runtime,
+                                  pcobj,
+                                  valueFromShadowNode(runtime, sn, true));
+                            });
+                          }
+                        }
+                      },
+                      &stack[ijob * GROUP_NUM2],
+                      stack_size);
+                  ijob++;
+                }
+              }
+              job_partner->wait();
+            }
+          }
+        } catch (const std::logic_error& ex) {
+            LOG(FATAL) << "logic_error in createNode: " << ex.what();
+            return jsi::Value::undefined();
+          }
+
+          return jsi::Value::undefined();
+        });
+  }
+#endif
+// RNOH patch end
 
   if (methodName == "setIsJSResponder") {
     auto paramCount = 3;
@@ -351,6 +580,46 @@ jsi::Value UIManagerBinding::get(
               true);
         });
   }
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  if (methodName == "batchCloneNodeWithNewChildren") {
+    auto paramCount = 1;
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        paramCount,
+        [uiManager, methodName](
+            jsi::Runtime& runtime,
+            const jsi::Value& /*thisValue*/,
+            const jsi::Value* arguments,
+            size_t count) -> jsi::Value {
+
+          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewChildren");    
+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
+          size_t arrayLength = tagPairsArray.length(runtime);
+          std::vector<jsi::Object> nodes;
+          nodes.reserve(arrayLength);
+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
+          auto pnode = jsi::String::createFromAscii(runtime, "node");
+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+
+          for (size_t i = 0; i < arrayLength; ++i) {
+            auto tagPairObj =
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
+            nodes.emplace_back(
+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
+            auto newProps = shadowNodeFromValue(
+                runtime, tagPairObj.getProperty(runtime, pnewProps));
+            auto sn = uiManager->cloneNode(
+                *newProps, ShadowNode::emptySharedShadowNodeSharedList(), RawProps());
+            nodes[i].setProperty(
+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
+          }
+          return jsi::Value::undefined();
+        });    
+  }
+#endif
+// RNOH patch end
 
   // Semantic: Clones the node with *given* props and *same* children.
   if (methodName == "cloneNodeWithNewProps") {
@@ -375,6 +644,48 @@ jsi::Value UIManagerBinding::get(
               true);
         });
   }
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  if (methodName == "batchCloneNodeWithNewProps") {
+    auto paramCount = 1;
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        paramCount,
+        [uiManager, methodName, paramCount](
+            jsi::Runtime& runtime,
+            const jsi::Value& /*thisValue*/,
+            const jsi::Value* arguments,
+            size_t count) -> jsi::Value {
+          validateArgumentCount(runtime, methodName, paramCount, count);
+          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewProps");
+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
+          size_t arrayLength = tagPairsArray.length(runtime);
+          std::vector<jsi::Object> nodes;
+          nodes.reserve(arrayLength);
+          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
+          auto pnode = jsi::String::createFromAscii(runtime, "node");
+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+
+          for (size_t i = 0; i < arrayLength; ++i) {
+            auto tagPairObj =
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
+            nodes.emplace_back(
+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
+            auto newProps = shadowNodeFromValue(
+                runtime, tagPairObj.getProperty(runtime, pnewProps));
+            auto oldProps =
+                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
+            auto sn = uiManager->cloneNode(*newProps, nullptr, std::move(oldProps));
+            nodes[i].setProperty(
+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
+          }
+          return jsi::Value::undefined();    
+        });
+  }
+#endif
+// RNOH patch end
 
   // Semantic: Clones the node with *given* props and *given* children.
   if (methodName == "cloneNodeWithNewChildrenAndProps") {
@@ -404,7 +715,52 @@ jsi::Value UIManagerBinding::get(
               true);
         });
   }
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  if (methodName == "batchCloneNodeWithNewChildrenAndProps") {
+    auto paramCount = 1;
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        paramCount,
+        [uiManager, methodName](
+            jsi::Runtime& runtime,
+            const jsi::Value& /*thisValue*/,
+            const jsi::Value* arguments,
+            size_t count) -> jsi::Value {
 
+         SystraceSection s(
+              "UIManagerBinding::batchCloneNodeWithNewChildrenAndProps");
+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
+          size_t arrayLength = tagPairsArray.length(runtime);
+          std::vector<jsi::Object> nodes;
+          nodes.reserve(arrayLength);
+          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
+          auto pnode = jsi::String::createFromAscii(runtime, "node");
+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
+
+          for (size_t i = 0; i < arrayLength; ++i) {
+            auto tagPairObj =
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
+            nodes.emplace_back(
+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
+            auto newProps = shadowNodeFromValue(
+                runtime, tagPairObj.getProperty(runtime, pnewProps));
+            auto oldProps =
+                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
+            auto sn = uiManager->cloneNode(
+                *newProps,
+                ShadowNode::emptySharedShadowNodeSharedList(),
+                std::move(oldProps));
+            nodes[i].setProperty(
+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
+          }
+          return jsi::Value::undefined();
+        });
+  }
+#endif
+// RNOH patch end
   if (methodName == "appendChild") {
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
@@ -424,6 +780,42 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  if (methodName == "batchAppendChild") {
+    auto paramCount = 1;
+    return jsi::Function::createFromHostFunction(
+        runtime,
+        name,
+        paramCount,
+        [uiManager, methodName, paramCount](
+            jsi::Runtime& runtime,
+            const jsi::Value& /*thisValue*/,
+            const jsi::Value* arguments,
+            size_t count) -> jsi::Value {
+          validateArgumentCount(runtime, methodName, paramCount, count);
+
+          SystraceSection s("UIManagerBinding::batchAppendChild");
+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
+          size_t arrayLength = tagPairsArray.length(runtime);
+          auto pparentTag = jsi::String::createFromAscii(runtime, "parentTag");
+          auto pcurrentTag =
+              jsi::String::createFromAscii(runtime, "currentTag");
+          for (size_t i = 0; i < arrayLength; ++i) {
+            auto tagPairObj =
+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
+
+            auto parent = shadowNodeFromValue(
+                runtime, tagPairObj.getProperty(runtime, pparentTag));
+            auto child = shadowNodeFromValue(
+                runtime, tagPairObj.getProperty(runtime, pcurrentTag));
+            uiManager->appendChild(parent, child);
+          }
+          return jsi::Value::undefined();
+        });
+  }
+#endif
+// RNOH patch end
 
   // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
   if (methodName == "createChildSet") {

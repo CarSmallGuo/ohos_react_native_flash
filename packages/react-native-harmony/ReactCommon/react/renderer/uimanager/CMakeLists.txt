@@ -41,4 +41,8 @@ target_link_libraries(react_render_uimanager
         rrc_root
         rrc_view
         runtimeexecutor
+        # RNOH patch begin
+        ffrt::ffrt_cpp
+        libffrt.z.so
+        # RNOH patch end
 )

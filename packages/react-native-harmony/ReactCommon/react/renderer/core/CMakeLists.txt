@@ -31,4 +31,8 @@ target_link_libraries(react_render_core
         react_render_mapbuffer
         react_render_runtimescheduler
         react_utils
-        runtimeexecutor)
+        runtimeexecutor
+        # RNOH patch begin
+        ffrt::ffrt_cpp
+        libffrt.z.so)
+        # RNOH patch end

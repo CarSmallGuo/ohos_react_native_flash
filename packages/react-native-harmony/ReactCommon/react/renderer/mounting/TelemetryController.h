@@ -17,9 +17,11 @@ namespace facebook::react {
 
 class MountingCoordinator;
 
+// RNOH patch begin
 using MountingTransactionCallback = std::function<void(
-    const MountingTransaction& transaction,
-    const SurfaceTelemetry& surfaceTelemetry)>;
+    std::shared_ptr<MountingTransaction> transaction,
+    SurfaceTelemetry const &surfaceTelemetry)>;
+// RNOH patch end
 
 /*
  * Provides convenient tools for aggregating and accessing telemetry data

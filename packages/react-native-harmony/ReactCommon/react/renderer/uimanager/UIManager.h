@@ -36,6 +36,11 @@ namespace facebook::react {
 class UIManagerBinding;
 class UIManagerCommitHook;
 class UIManagerMountHook;
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+class UIManagerNodeOperationHook;
+#endif
+// RNOH patch end
 
 class UIManager final : public ShadowTreeDelegate {
  public:
@@ -87,6 +92,16 @@ class UIManager final : public ShadowTreeDelegate {
   void registerCommitHook(UIManagerCommitHook& commitHook);
   void unregisterCommitHook(UIManagerCommitHook& commitHook);
 
+  /*
+   * RNOH patch
+   * Registers and unregisters a node operation hook.
+   */
+#ifdef PARALLELIZATION_ON
+  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
+  void unregisterNodeOperationHook(
+      UIManagerNodeOperationHook& nodeOperationHook);
+#endif
+      
   /*
    * Registers and unregisters a mount hook.
    */
@@ -229,6 +244,12 @@ class UIManager final : public ShadowTreeDelegate {
 
   mutable std::shared_mutex mountHookMutex_;
   mutable std::vector<UIManagerMountHook*> mountHooks_;
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
+  mutable std::shared_mutex nodeOperationHookMutex_;
+  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
+#endif
+// RNOH patch end
 
   std::unique_ptr<LeakChecker> leakChecker_;
 

@@ -24,10 +24,12 @@ bool TelemetryController::pullTransaction(
     return false;
   }
 
-  auto transaction = std::move(*optional);
+  // RNOH patch begin
+  auto transaction = std::make_shared<MountingTransaction>(std::move(*optional));
 
-  auto& telemetry = transaction.getTelemetry();
-  auto numberOfMutations = static_cast<int>(transaction.getMutations().size());
+  auto &telemetry = transaction->getTelemetry();
+  auto numberOfMutations = static_cast<int>(transaction->getMutations().size());
+  // RNOH patch end
 
   mutex_.lock();
   auto compoundTelemetry = compoundTelemetry_;
