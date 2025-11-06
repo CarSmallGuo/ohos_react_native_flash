@@ -4842,7 +4842,7 @@ index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061
 -
  module.exports = config;
 
-ddiff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
+diff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
 index 6c18c8d61..46450b4e5 100644
 --- a/packages/react-native/Libraries/ReactNative/AppRegistry.js
 +++ b/packages/react-native/Libraries/ReactNative/AppRegistry.js
