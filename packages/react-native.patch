@@ -4862,7 +4862,7 @@ index 6c18c8d61..6f8843717 100644
        const msg = `Running "${appKey}"${logParams}`;
 
 diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 3e5cf8602..c22eb7ee0 100644
+index 3e5cf8602..e9646ab66 100644
 --- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 +++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 @@ -22,6 +22,10 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
@@ -4994,12 +4994,13 @@ index 3e5cf8602..c22eb7ee0 100644
      current = workInProgress.stateNode;
      var container = current.containerInfo,
        newChildSet = createChildNodeSet();
-@@ -6263,6 +6330,24 @@ function completeWork(current, workInProgress, renderLanes) {
+@@ -6263,6 +6330,25 @@ function completeWork(current, workInProgress, renderLanes) {
              publicInstance: updatePayload
            }
          };
 +        // RNOH patch begin
 +        if (global.__BATCH_TO_NATIVE__) {
++          var type = workInProgress.type;
 +          let renderLanes_tmp = renderLanes;
 +          renderLanes = {};
 +          pendingNodes.push({
@@ -5020,6 +5021,20 @@ index 3e5cf8602..c22eb7ee0 100644
          workInProgress.stateNode = current;
        }
 
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
+index 15454a44d..9b52d0eb0 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
+@@ -31,4 +31,8 @@ target_link_libraries(react_render_core
+         react_render_mapbuffer
+         react_render_runtimescheduler
+         react_utils
+-        runtimeexecutor)
++        runtimeexecutor
++        # RNOH patch begin
++        ffrt::ffrt_cpp
++        libffrt.z.so)
++        # RNOH patch end
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
 index 06226c526..a83a8340c 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
@@ -5167,6 +5182,19 @@ index f28af1a1d..f3b398e32 100644
  
  /*
   * Provides convenient tools for aggregating and accessing telemetry data
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
+index 73b207554..7a690a934 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
+@@ -41,4 +41,8 @@ target_link_libraries(react_render_uimanager
+         rrc_root
+         rrc_view
+         runtimeexecutor
++        # RNOH patch begin
++        ffrt::ffrt_cpp
++        libffrt.z.so
++        # RNOH patch end
+ )
 diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
 index 9b9fe24cb..025218bf2 100644
 --- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp

@@ -14,14 +14,14 @@ namespace rnoh {
  * @internal
  * @brief Check if parallelization optimization is enabled by user and API level >= 21
  *
- * @return true if API level >= 21 && user set PARALLEL_OPTIMIZATION_ENABLE, false otherwise.
+ * @return true if API level >= 21 && user set PARALLELIZATION_ENABLE, false otherwise.
  */
 inline bool IsParallelizationWorkable() {
-  #ifdef PARALLELIZATION_ON
+#ifdef PARALLELIZATION_ON
     return IsAtLeastApi21();
-  #else
+#else
     return false;
-  #endif
+#endif
 }
 
 } // namespace rnoh

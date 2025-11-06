@@ -14,7 +14,7 @@ option(ALL_CONTAINERS_CLICKABLE
 
 if(PARALLELIZATION_ENABLE)
   message("PARALLELIZATION OPTIMIZATION is enabled!")
-  target_compile_definitions(rnoh PUBLIC PARALLELIZATION_ON)
+  add_compile_definitions(PARALLELIZATION_ON)
 endif()
 
 if(NOT DEFINED USE_HERMES)
