@@ -29,9 +29,11 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
       }
       auto action = OH_ArkUI_UIInputEvent_GetAction(inputEvent);
       if (action == UI_TOUCH_EVENT_ACTION_DOWN ||
-          action == UI_TOUCH_EVENT_ACTION_UP ||
-          action == UI_TOUCH_EVENT_ACTION_CANCEL) {
-        LOG(INFO) << "TouchEventDispatcher::RecievedAction:" << action;
+          action == UI_TOUCH_EVENT_ACTION_CANCEL ||
+          action == UI_TOUCH_EVENT_ACTION_UP) {
+        LOG(INFO) << "TouchEventDispatcher::receiveEvent::action:" << action
+            << ";x:" << int32_t(OH_ArkUI_PointerEvent_GetX(inputEvent))
+            << ";y:" << int32_t(OH_ArkUI_PointerEvent_GetY(inputEvent));
       }
       target->onTouchEvent(inputEvent);
       return;

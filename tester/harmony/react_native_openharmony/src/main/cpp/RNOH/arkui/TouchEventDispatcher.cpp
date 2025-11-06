@@ -108,6 +108,8 @@ bool isAncestorHandlingTouches(
   auto tmpTouchTarget = touchTarget;
   while (tmpTouchTarget && tmpTouchTarget != rootTarget) {
     if (tmpTouchTarget->isHandlingTouches()) {
+      LOG(INFO) << "TouchEventDispatcher::isAncestorHandlingTouches::tag:"
+          << tmpTouchTarget->getTouchTargetTag();
       return true;
     }
     tmpTouchTarget = tmpTouchTarget->getTouchTargetParent();
