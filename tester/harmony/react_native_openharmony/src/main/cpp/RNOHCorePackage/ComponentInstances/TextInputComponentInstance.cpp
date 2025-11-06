@@ -18,7 +18,7 @@
 #include <utility>
 #include <algorithm>
 #include <boost/locale.hpp>
-#include "ScrollView/ScrollViewComponentInstance.h"
+#include "ScrollViewComponentInstance.h"
 
 namespace rnoh {
 

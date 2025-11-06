@@ -12,7 +12,7 @@
 #include "RNOH/arkui/ScrollNode.h"
 #include "RNOH/arkui/StackNode.h"
 #include "RNOHCorePackage/TurboModules/Animated/NativeAnimatedTurboModule.h"
-#include "VelocityTracker.h"
+#include "ScrollView/VelocityTracker.h"
 
 namespace rnoh {
 

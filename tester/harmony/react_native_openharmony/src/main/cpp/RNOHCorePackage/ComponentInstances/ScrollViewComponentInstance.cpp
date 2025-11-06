@@ -11,9 +11,9 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <cmath>
 #include <optional>
-#include "RNOHCorePackage/ComponentInstances/CustomNodeComponentInstance.h"
-#include "RNOHCorePackage/ComponentInstances/PullToRefreshViewComponentInstance.h"
-#include "RNOHCorePackage/ComponentInstances/conversions.h"
+#include "CustomNodeComponentInstance.h"
+#include "PullToRefreshViewComponentInstance.h"
+#include "conversions.h"
 
 namespace rnoh {
 
@@ -418,7 +418,7 @@ void ScrollViewComponentInstance::onScroll() {
             << scrollViewMetrics.contentSize.height
             << "; containerSize: " << scrollViewMetrics.containerSize.width
             << ", " << scrollViewMetrics.containerSize.height << ")";
-    if( m_eventEmitter != nullptr ){
+     if( m_eventEmitter != nullptr ){
         emitScrollEvent("scroll");
      }
     updateStateWithContentOffset(scrollViewMetrics.contentOffset);
