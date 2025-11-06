@@ -51,12 +51,26 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     ImageSourceResolver::Shared const& m_imageSourceResolver;
   };
 
-  facebook::react::ImageSource resolveImageSource(
+  // Based on Android MultiSourceHelper class, see:
+  // https://github.com/facebook/react-native/blob/v0.77.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.kt#L81
+  struct MultiSourceResolutionResult {
+    /**
+     * Get the best result overall (closest in size to the view's size).
+     */
+    facebook::react::ImageSource bestResult;
+    /**
+     * Get the best result URI (closest in size to the view's size) that is also
+     * in cache. If this would be the same as the URI in `bestResult`, this will
+     * return `std::nullopt` instead.
+     */
+    std::optional<std::string> bestResultUriInCache;
+  };
+
+  MultiSourceResolutionResult resolveImageSource(
       ImageSourceUpdateListener& listener,
       facebook::react::LayoutMetrics const& layoutMetrics,
       facebook::react::ImageSources const& newSourcesCandidates) {
     assertMainThread();
-
     auto imageCandidate = getBestSourceForSize(
         layoutMetrics.frame.size.width,
         layoutMetrics.frame.size.height,
@@ -64,7 +78,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         newSourcesCandidates);
 
     if (imageCandidate.type != facebook::react::ImageSource::Type::Remote) {
-      return imageCandidate;
+      return {imageCandidate};
     }
 
     // Subscribe to get information about prefetched URIs.
@@ -82,19 +96,18 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       }
     }
 
-    if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
-        it != remoteImageSourceMap.end()) {
-      if (it->second == IMAGE_SOURCE_PENDING) {
-        return imageCandidate;
-      }
-      imageCandidate.uri = it->second;
+    auto it = remoteImageSourceMap.find(imageCandidate.uri);
+    if (it == remoteImageSourceMap.end() ||
+        it->second == IMAGE_SOURCE_PENDING) {
+      return {imageCandidate};
     }
 
-    return imageCandidate;
+    // cache hit
+    return {imageCandidate, it->second};
   }
 
   // Based on Android MultiSourceHelper class, see:
-  // https://github.com/facebook/react-native/blob/v0.72.5/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.java
+  // https://github.com/facebook/react-native/blob/v0.72.5/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.java#L61
   facebook::react::ImageSource getBestSourceForSize(
       double width,
       double height,

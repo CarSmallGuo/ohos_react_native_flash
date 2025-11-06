@@ -32,6 +32,8 @@ class ImageComponentInstance
     static ImageRawProps getFromDynamic(folly::dynamic value);
   };
   ImageRawProps m_rawProps;
+  // This field keeps track of the original URI, ignoring caches
+  facebook::react::ImageSource m_imageSource;
 
   void setSources(facebook::react::ImageSources const& sources);
   std::string getBundlePath();
