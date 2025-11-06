@@ -10,6 +10,7 @@
 #include <ReactCommon/RuntimeExecutor.h>
 #include <react/renderer/imagemanager/primitives.h>
 #include <unordered_map>
+#include <unordered_set>
 #include "RNInstance.h"
 #include "RNOH/ArkTSMessageHub.h"
 #include "RNOH/Assert.h"
@@ -20,6 +21,12 @@
 constexpr char IMAGE_SOURCE_PENDING[] = "IMAGE_SOURCE_PENDING";
 
 namespace rnoh {
+
+static const std::unordered_set<std::string> VIDEO_FORMATS = {
+    ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
+    ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
+    ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"
+};
 
 class ImageSourceResolver : public ArkTSMessageHub::Observer {
  public:
@@ -43,18 +50,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     std::string suffix = path.substr(lastDot);
     std::transform(suffix.begin(), suffix.end(), suffix.begin(), ::tolower);
 
-    static const std::vector<std::string> VIDEO_FORMATS = {
-        ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
-        ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
-        ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"};
-
-    for (const auto& fmt : VIDEO_FORMATS) {
-      if (suffix == fmt) {
-        return true;
-      }
-    }
-
-    return false;
+    return VIDEO_FORMATS.find(suffix) != VIDEO_FORMATS.end();
   }
 
   ImageSourceResolver(
