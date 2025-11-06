@@ -28,6 +28,8 @@ target_link_libraries(
          folly
          reactnative
          c++_shared
+         ffrt::ffrt_cpp
+         libffrt.z.so
          )
 
 target_compile_options(rnoh_core PUBLIC ${folly_FLAGS})
