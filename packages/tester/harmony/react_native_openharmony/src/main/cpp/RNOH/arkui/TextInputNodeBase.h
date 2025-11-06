@@ -59,31 +59,31 @@ typedef enum {
 
 typedef enum {
   /** Normal input mode. */
-  Normal = 0,
+  Normal = ARKUI_TEXTINPUT_TYPE_NORMAL,
   /** Number input mode. */
-  Number = 2,
+  Number = ARKUI_TEXTINPUT_TYPE_NUMBER,
   /** Phone number input mode. */
-  PhoneNumber = 3,
+  PhoneNumber = ARKUI_TEXTINPUT_TYPE_PHONE_NUMBER,
   /** Email address input mode. */
-  Email = 5,
+  Email = ARKUI_TEXTINPUT_TYPE_EMAIL,
   /** Password input mode. */
-  Password = 7,
+  Password = ARKUI_TEXTINPUT_TYPE_PASSWORD,
   /** Numeric password input mode. */
-  NumberPassword = 8,
+  NumberPassword = ARKUI_TEXTINPUT_TYPE_NUMBER_PASSWORD,
   /** Lock screen password input mode. */
-  ScreenLockerPassword = 9,
+  ScreenLockerPassword = ARKUI_TEXTINPUT_TYPE_SCREEN_LOCK_PASSWORD,
   /** Username input mode. */
-  UserName = 10,
+  UserName = ARKUI_TEXTINPUT_TYPE_USER_NAME,
   /** New password input mode. */
-  NewPassword = 11,
+  NewPassword = ARKUI_TEXTINPUT_TYPE_NEW_PASSWORD,
   /** Number input mode with a decimal point. */
-  NumberDecimal = 12,
+  NumberDecimal = ARKUI_TEXTINPUT_TYPE_NUMBER_DECIMAL,
   /**
    * One time code input mode.
    * @since 20
    */
   OneTimeCode = 14,
-} TextInput_TextInputType;
+} TextInputKeyboardType;
 
 namespace rnoh {
 
@@ -251,7 +251,7 @@ class TextInputNodeBase : public ArkUINode {
   /**
    * @internal
    */
-  static TextInput_TextInputType convertInputType(std::string keyboardType);
+  static TextInputKeyboardType convertInputType(std::string keyboardType);
 };
 
 } // namespace rnoh

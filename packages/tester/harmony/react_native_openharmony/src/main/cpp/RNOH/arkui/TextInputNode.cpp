@@ -213,20 +213,19 @@ void TextInputNode::setCaretHidden(bool hidden) {
 void TextInputNode::setInputType(
     std::string rawKeyboardType,
     bool securityEntry) {
-  TextInput_TextInputType keyboardType =
+  TextInputKeyboardType keyboardType =
       TextInputNodeBase::convertInputType(rawKeyboardType);
   if (securityEntry) {
-    keyboardType = TextInput_TextInputType::Password;
+    keyboardType = TextInputKeyboardType::Password;
     this->setPasswordIconVisibility(false);
   }
-  LOG(INFO) << "zicion: keyboardType: " << keyboardType;
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_INPUT_TYPE, &item);
 }
 
 void TextInputNode::setInputType(std::string rawKeyboardType) {
-  TextInput_TextInputType keyboardType =
+  TextInputKeyboardType keyboardType =
       TextInputNodeBase::convertInputType(rawKeyboardType);
   ArkUI_NumberValue value = {.i32 = keyboardType};
   ArkUI_AttributeItem item = {&value, sizeof(ArkUI_NumberValue)};

@@ -367,7 +367,7 @@ class TextAreaNode : public TextInputNodeBase {
    * @param keyboardType Keyboard type enumeration
    * @return TextArea keyboard type in ArkUI
    */
-  static TextInput_TextInputType convertTextAreaInputType(
+  static TextInputKeyboardType convertTextAreaInputType(
       std::string keyboardType);
 };
 

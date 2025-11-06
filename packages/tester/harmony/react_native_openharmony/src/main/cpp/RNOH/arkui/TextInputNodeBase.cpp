@@ -17,20 +17,20 @@ TextInputNodeBase::TextInputNodeBase(
     ArkUI_NodeType nodeType)
     : ArkUINode(context, nodeType) {}
 
-TextInput_TextInputType TextInputNodeBase::convertInputType(
+TextInputKeyboardType TextInputNodeBase::convertInputType(
     std::string keyboardType) {
   if (keyboardType == "numeric" || keyboardType == "number-pad") {
-    return TextInput_TextInputType::Number;
+    return TextInputKeyboardType::Number;
   } else if (keyboardType == "decimal-pad") {
-    return TextInput_TextInputType::NumberDecimal;
+    return TextInputKeyboardType::NumberDecimal;
   } else if (keyboardType == "phone-pad") {
-    return TextInput_TextInputType::PhoneNumber;
+    return TextInputKeyboardType::PhoneNumber;
   } else if (keyboardType == "email-address") {
-    return TextInput_TextInputType::Email;
+    return TextInputKeyboardType::Email;
   } else if (keyboardType == "oneTimeCode") {
-    return TextInput_TextInputType::OneTimeCode;
+    return TextInputKeyboardType::OneTimeCode;
   } else {
-    return TextInput_TextInputType::Normal;
+    return TextInputKeyboardType::Normal;
   }
 }
 
