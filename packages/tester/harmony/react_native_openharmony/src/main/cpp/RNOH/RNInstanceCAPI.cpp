@@ -339,6 +339,11 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
   auto screenPhysicalPixels =
       PhysicalPixels::fromDynamic(payload["screenPhysicalPixels"]);
 
+  for (const auto& [_, surface] : m_surfaceById) {
+    surface->setDisplayMetrics(
+        screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
+  }
+
   auto textMeasurer =
       m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
           "textLayoutManagerDelegate");

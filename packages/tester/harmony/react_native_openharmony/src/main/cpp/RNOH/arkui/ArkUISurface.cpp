@@ -281,6 +281,17 @@ void ArkUISurface::setDisplayMode(facebook::react::DisplayMode displayMode) {
   m_surfaceHandler.setDisplayMode(displayMode);
 }
 
+void ArkUISurface::setDisplayMetrics(
+    float pixelRatio,
+    float fontSizeMultiplier) {
+  m_threadGuard.assertThread();
+  auto layoutContext = m_surfaceHandler.getLayoutContext();
+  layoutContext.pointScaleFactor = pixelRatio;
+  layoutContext.fontSizeMultiplier = fontSizeMultiplier;
+  m_surfaceHandler.constraintLayout(
+      m_surfaceHandler.getLayoutConstraints(), layoutContext);
+}
+
 Surface::LayoutContext ArkUISurface::getLayoutContext() {
   m_threadGuard.assertThread();
   return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
