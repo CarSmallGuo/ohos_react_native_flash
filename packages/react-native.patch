@@ -4843,26 +4843,10 @@ index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061
  module.exports = config;
 
 diff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
-index 6c18c8d61..46450b4e5 100644
+index 6c18c8d61..6f8843717 100644
 --- a/packages/react-native/Libraries/ReactNative/AppRegistry.js
 +++ b/packages/react-native/Libraries/ReactNative/AppRegistry.js
-@@ -7,12 +7,14 @@
-  * @flow
-  * @format
-  */
--
- import type {ViewStyleProp} from '../StyleSheet/StyleSheet';
- import type {RootTag} from '../Types/RootTagTypes';
- import type {IPerformanceLogger} from '../Utilities/createPerformanceLogger';
- import type {DisplayModeType} from './DisplayMode';
- 
-+// RNOH patch begin
-+import BatchedBridge from '../BatchedBridge/BatchedBridge';
-+// RNOH patch end
- import BugReporting from '../BugReporting/BugReporting';
- import registerCallableModule from '../Core/registerCallableModule';
- import createPerformanceLogger from '../Utilities/createPerformanceLogger';
-@@ -191,6 +193,13 @@ const AppRegistry = {
+@@ -191,6 +191,13 @@ const AppRegistry = {
      appParameters: AppParameters,
      displayMode?: number,
    ): void {
@@ -4876,17 +4860,7 @@ index 6c18c8d61..46450b4e5 100644
      if (appKey !== 'LogBox') {
        const logParams = __DEV__ ? ` with ${JSON.stringify(appParameters)}` : '';
        const msg = `Running "${appKey}"${logParams}`;
-@@ -339,7 +348,9 @@ const AppRegistry = {
- // Register LogBox as a default surface
- AppRegistry.registerComponent('LogBox', () => {
-   if (__DEV__ && typeof jest === 'undefined') {
--    return require('../LogBox/LogBoxInspectorContainer').default;
-+      // RNOH patch begin
-+      return require('react-native/Libraries/LogBox/LogBoxInspectorContainer').default;
-+      // RNOH patch end
-   } else {
-     return function NoOp() {
-       return null;
+
 diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 index 3e5cf8602..c22eb7ee0 100644
 --- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
@@ -5046,10 +5020,10 @@ index 3e5cf8602..c22eb7ee0 100644
          workInProgress.stateNode = current;
        }
 
-diff --git a/packages/react-native/ReactCommon/react/render/core/RawProps.cpp b/packages/react-native/ReactCommon/react/render/core/RawProps.cpp
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
 index 06226c526..a83a8340c 100644
---- a/packages/react-native/ReactCommon/react/render/core/RawProps.cpp
-+++ b/packages/react-native/ReactCommon/react/render/core/RawProps.cpp
+--- a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
 @@ -11,6 +11,10 @@
  #include <react/debug/react_native_assert.h>
  #include <react/renderer/core/RawPropsKey.h>
@@ -5088,10 +5062,10 @@ index 06226c526..a83a8340c 100644
      case Mode::Dynamic:
        return dynamic_;
    }
-diff --git a/packages/react-native/ReactCommon/react/render/core/RawPropsParser.cpp b/packages/react-native/ReactCommon/react/render/core/RawPropsParser.cpp
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
 index 122956d33..555f88647 100644
---- a/packages/react-native/ReactCommon/react/render/core/RawPropsParser.cpp
-+++ b/packages/react-native/ReactCommon/react/render/core/RawPropsParser.cpp
+--- a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
 @@ -11,6 +11,10 @@
  #include <react/renderer/core/RawProps.h>
  
@@ -5155,10 +5129,10 @@ index 122956d33..555f88647 100644
        break;
      }
  
-diff --git a/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.cpp b/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.cpp
+diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
 index c684b9f61..c51172794 100644
---- a/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.cpp
-+++ b/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.cpp
+--- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
 @@ -24,10 +24,12 @@ bool TelemetryController::pullTransaction(
      return false;
    }
@@ -5175,10 +5149,10 @@ index c684b9f61..c51172794 100644
  
    mutex_.lock();
    auto compoundTelemetry = compoundTelemetry_;
-diff --git a/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.h b/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.h
+diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
 index f28af1a1d..f3b398e32 100644
---- a/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.h
-+++ b/packages/react-native/ReactCommon/react/render/mounting/TelemetryController.h
+--- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
++++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
 @@ -17,9 +17,11 @@ namespace facebook::react {
  
  class MountingCoordinator;
@@ -5193,10 +5167,10 @@ index f28af1a1d..f3b398e32 100644
  
  /*
   * Provides convenient tools for aggregating and accessing telemetry data
-diff --git a/packages/react-native/ReactCommon/react/render/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/render/uimanager/UIManager.cpp
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
 index 9b9fe24cb..025218bf2 100644
---- a/packages/react-native/ReactCommon/react/render/uimanager/UIManager.cpp
-+++ b/packages/react-native/ReactCommon/react/render/uimanager/UIManager.cpp
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
 @@ -18,6 +18,10 @@
  #include <react/renderer/uimanager/UIManagerBinding.h>
  #include <react/renderer/uimanager/UIManagerCommitHook.h>
@@ -5300,10 +5274,10 @@ index 9b9fe24cb..025218bf2 100644
  
  void UIManager::registerMountHook(UIManagerMountHook& mountHook) {
    std::unique_lock lock(mountHookMutex_);
-diff --git a/packages/react-native/ReactCommon/react/render/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/render/uimanager/UIManager.h
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
 index a84845d9a..146dadff7 100644
---- a/packages/react-native/ReactCommon/react/render/uimanager/UIManager.h
-+++ b/packages/react-native/ReactCommon/react/render/uimanager/UIManager.h
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
 @@ -36,6 +36,11 @@ namespace facebook::react {
  class UIManagerBinding;
  class UIManagerCommitHook;
@@ -5346,10 +5320,10 @@ index a84845d9a..146dadff7 100644
  
    std::unique_ptr<LeakChecker> leakChecker_;
  
-diff --git a/packages/react-native/ReactCommon/react/render/uimanager/UIManagerBinding.cpp b/packages/react-native/ReactCommon/react/render/uimanager/UIManagerBinding.cpp
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
 index a9a97a53d..7ff699391 100644
---- a/packages/react-native/ReactCommon/react/render/uimanager/UIManagerBinding.cpp
-+++ b/packages/react-native/ReactCommon/react/render/uimanager/UIManagerBinding.cpp
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
 @@ -20,6 +20,17 @@
  #include <utility>
  
@@ -5785,11 +5759,11 @@ index a9a97a53d..7ff699391 100644
  
    // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
    if (methodName == "createChildSet") {
-diff --git a/packages/react-native/ReactCommon/react/render/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/render/uimanager/UIManagerNodeOperationHook.h
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 new file mode 100644
 index 000000000..b601c6376
 --- /dev/null
-+++ b/packages/react-native/ReactCommon/react/render/uimanager/UIManagerNodeOperationHook.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 @@ -0,0 +1,43 @@
 +/*
 + * Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -5834,10 +5808,10 @@ index 000000000..b601c6376
 +};
 +
 +} // namespace facebook::react
-diff --git a/packages/react-native/ReactCommon/react/render/uimanager/primitives.h b/packages/react-native/ReactCommon/react/render/uimanager/primitives.h
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
 index b88b288c9..bf405e996 100644
---- a/packages/react-native/ReactCommon/react/render/uimanager/primitives.h
-+++ b/packages/react-native/ReactCommon/react/render/uimanager/primitives.h
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
 @@ -36,10 +36,26 @@ inline static ShadowNode::Shared shadowNodeFromValue(
    if (value.isNull()) {
      return nullptr;
