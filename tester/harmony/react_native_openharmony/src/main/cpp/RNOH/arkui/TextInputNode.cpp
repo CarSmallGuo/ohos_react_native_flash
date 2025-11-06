@@ -26,7 +26,7 @@ static constexpr std::array TEXT_INPUT_NODE_EVENT_TYPES = {
 namespace rnoh {
 
 // ARKUI_TEXTAREA_TYPE_ONE_TIME_CODE only support 
-// API version >= 20, using avoid possible compiling issue. 
+// API version >= 20, using const to avoid possible compiling issue. 
 const int32_t TEXT_INPUT_TYPE_ONE_TIME_CODE = 14;
 
 TextInputNode::TextInputNode(const ArkUINode::Context::Shared& context)
