@@ -271,6 +271,7 @@ export struct RNSurface {
       surfaceOffsetX: this.surfaceOffsetX,
       surfaceOffsetY: this.surfaceOffsetY,
       pixelRatio: vp2px(1),
+      fontSizeMultiplier: this.ctx.getDisplayMetrics().screenPhysicalPixels.fontScale,
       isRTL,
     }
     if (this.shouldStartSurface) {

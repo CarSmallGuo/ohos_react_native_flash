@@ -406,52 +406,6 @@ void RNInstanceInternal::onMemoryLevel(size_t memoryLevel) {
   }
 }
 
-PhysicalPixels parsePhysicalPixels(const folly::dynamic& payload) {
-  PhysicalPixels physicalPixels{};
-  physicalPixels.width = payload["width"].asDouble();
-  physicalPixels.height = payload["height"].asDouble();
-  physicalPixels.scale = payload["scale"].asDouble();
-  physicalPixels.fontScale = payload["fontScale"].asDouble();
-  physicalPixels.densityDpi = payload["densityDpi"].asDouble();
-  physicalPixels.xDpi = payload["xDpi"].asDouble();
-  physicalPixels.yDpi = payload["yDpi"].asDouble();
-  return physicalPixels;
-}
-
-/**
- * @brief It is called when the screen size changes, and it is mainly used to
- * handle fonts.
- * @param payload screenPhysicalPixels
- */
-void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
-  if (payload.isNull()) {
-    return;
-  }
-
-  if (!payload.count("windowPhysicalPixels") ||
-      !payload.count("screenPhysicalPixels")) {
-    return;
-  }
-  auto screenPhysicalPixels =
-      parsePhysicalPixels(payload["screenPhysicalPixels"]);
-  auto textMeasurer =
-      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "textLayoutManagerDelegate");
-  if (!textMeasurer) {
-    return;
-  }
-  textMeasurer->getTextStorageProvider()->setParams(
-      screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
-  m_fontRegistry->updateThemeFont();
-
-  auto windowPhysicalPixels =
-      parsePhysicalPixels(payload["windowPhysicalPixels"]);
-  auto scaleRatioDpiX = windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
-  auto scaleRatioDpiY = windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
-
-  m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
-}
-
 void RNInstanceInternal::addArkTSMessageHandler(
     ArkTSMessageHandler::Shared handler) {
   m_arkTSMessageHandlers.push_back(handler);

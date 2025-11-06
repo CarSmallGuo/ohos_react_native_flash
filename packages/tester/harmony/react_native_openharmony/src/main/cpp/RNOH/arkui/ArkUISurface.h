@@ -60,6 +60,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL);
 
   void updateConstraints(
@@ -70,6 +71,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL);
   void start(
       float minWidth,
@@ -79,6 +81,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic const& initialProps,
       std::shared_ptr<facebook::react::LayoutAnimationDriver> const&
