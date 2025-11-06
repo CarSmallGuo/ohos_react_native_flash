@@ -27,7 +27,12 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
               ArkUI_UIInputEvent_Type::ARKUI_UIINPUTEVENT_TYPE_TOUCH) {
         return;
       }
-
+      auto action = OH_ArkUI_UIInputEvent_GetAction(inputEvent);
+      if (action == UI_TOUCH_EVENT_ACTION_DOWN ||
+          action == UI_TOUCH_EVENT_ACTION_UP ||
+          action == UI_TOUCH_EVENT_ACTION_CANCEL) {
+        LOG(INFO) << "TouchEventDispatcher::RecievedAction:" << action;
+      }
       target->onTouchEvent(inputEvent);
       return;
     }
