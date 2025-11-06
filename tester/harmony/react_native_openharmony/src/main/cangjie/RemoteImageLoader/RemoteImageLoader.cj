@@ -1,21 +1,23 @@
 package reactnative_ohcj.RemoteImageLoader
 
-internal import ohos.base.*
-internal import ohos.file_fs.FileFs
+import reactnative_ohcj.RNOH.RNOHContext
+import reactnative_ohcj.RNOH.{fetchDataFromUrl, FetchOptions, FetchResult}
+
+import ohos.base.*
+import ohos.file_fs.FileFs
 import ohos.hilog.*
-internal import reactnative_ohcj.RNOH.{fetchDataFromUrl, FetchOptions, FetchResult}
-internal import std.collection.*
-import std.collection.concurrent.*
-internal import reactnative_ohcj.RNOH.RNOHContext
 import ohos.image.*
 import ohos.request.agent.*
+
+import std.collection.*
+import std.collection.concurrent.*
 import std.sync.*
 import std.time.DateTime
 
 public class RemoteImageLoader {
-    let activeRequestByUrl: ConcurrentHashMap<String, Future<FetchResult>> = ConcurrentHashMap<String, Future<FetchResult>>()
-    let activePrefetchByUrl: ConcurrentHashMap<String, Future<Bool>> = ConcurrentHashMap<String, Future<Bool>>()
-    let abortPrefetchByUrl: ConcurrentHashMap<Int64, Task> = ConcurrentHashMap<Int64, Task>()
+    let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
+    let activePrefetchByUrl = ConcurrentHashMap<String, Future<Bool>>()
+    let abortPrefetchByUrl = ConcurrentHashMap<Int64, Task>()
 
     let memoryCache: RemoteImageMemoryCache
     let diskCache: RemoteImageDiskCache
@@ -46,7 +48,7 @@ public class RemoteImageLoader {
         )
 
         let result: Future<FetchResult> = spawn {
-            => fetchDataFromUrl(url, options: options)
+            fetchDataFromUrl(url, options: options)
         }
 
         activeRequestByUrl.add(url, result)
@@ -113,11 +115,9 @@ public class RemoteImageLoader {
         if (!this.activePrefetchByUrl.contains(uri) && !this.diskCache.has(uri)) {
             // some other component might have prefetched it
             spawn {
-                =>
                     let fsave = spawn {
-                        =>
-                            this.saveFile(uri, response.result.getOrThrow())
-                            true
+                        this.saveFile(uri, response.result.getOrThrow())
+                        true
                     }
                     this.activePrefetchByUrl.add(uri, fsave)
                     fsave.get()

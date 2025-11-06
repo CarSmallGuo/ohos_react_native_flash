@@ -1,7 +1,5 @@
 package reactnative_ohcj.RemoteImageLoader
 
-internal import std.collection.*
-
 public open class RemoteImageCache<T> {
     protected var data: TinyLinkedHashMap<String, T> = TinyLinkedHashMap<String, T>()
     protected var maxSize: Int64 = 0

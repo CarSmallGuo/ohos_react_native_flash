@@ -1,14 +1,12 @@
 package reactnative_ohcj.RemoteImageLoader
 
-internal import std.collection.*
-internal import std.console.*
-
+import ohos.hilog.Hilog
 import ohos.file_fs.*
+
 import std.regex.*
 import std.fs.*
 import std.time.*
-import ohos.hilog.Hilog
-import std.time.*
+import std.collection.*
 
 let EMPTY_CACHE_KEY: String = ""
 

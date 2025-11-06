@@ -7,7 +7,6 @@
 
 package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
-
 foreign {
     // 注册回调函数的接口
     func registerGetSizeCallback(callback: CFunc<(CString) -> ImageSize>): Unit

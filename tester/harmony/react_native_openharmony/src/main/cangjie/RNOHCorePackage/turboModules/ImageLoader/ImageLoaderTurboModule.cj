@@ -50,15 +50,12 @@ public class ImageLoaderTurboModule {
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        let startTime = DateTime.now()
         let data = this.imageLoader.prefetch(uri, requestId);
-        let endTime = DateTime.now()
-        //Hilog.error(0, "RNOH Test", "[RNOH Test] - [Cangjie] prefetch time: ${endTime - startTime}, uri: ${uri}")
+        Hilog.info(0, "Prefetch image", "prefetch result ${data}")
         return data;
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, String> {
-        Hilog.info(0, "ImageLoaderTurboModule", "queryCache: args ${uris.toString()}")
         let map = HashMap<String, String>()
         for(uri in uris) {
             if (let Some(cache) <- this.imageLoader.queryCache(uri)) {

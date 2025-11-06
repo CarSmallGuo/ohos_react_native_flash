@@ -3,11 +3,10 @@
  */
 package reactnative_ohcj.RNOH
 
-import std.collection.*
 import ohos.net.http.*
+
+import std.collection.*
 import std.sync.*
-import std.time.*
-import ohos.hilog.*
 
 public struct FetchOptions {
     let headers: ?HashMap<String, String>
@@ -51,43 +50,30 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     let Semp = Semaphore(1)
     Semp.acquire(amount: 1)
 
-    // var result = Array<Byte>()
-    // var headers: ?HashMap<String, String> = None
-    // var responseCode: ?UInt32 = None
-    let startTime = DateTime.now()
-
     func cleanUp() {
         httpRequest.destroy()
     }
 
     func maybeResolve() {
         if (result.resolved) {
-            let endTime = DateTime.now()
-            Hilog.error(0, "fetchDataFromUrl", "[fetchDataFromUrl] - [maybeResolve] prefetch time: ${endTime - startTime}")
             Semp.release(amount: 1)
-            cleanUp();
+            cleanUp()
         }
     }
 
-    httpRequest.onHeadersReceive(
-        {
-            data =>
-            result.headers = data
-            maybeResolve()
-        }
-    )
-
-    httpRequest.onDataReceive({
-        data => dataChunks.add(all: data)
+    httpRequest.onHeadersReceive({ data =>
+        result.headers = data
+        maybeResolve()
     })
 
-    httpRequest.onDataEnd(
-        {
-            =>
-            result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
-            maybeResolve();
-        }
-    );
+    httpRequest.onDataReceive({ data =>
+        dataChunks.add(all: data)
+    })
+
+    httpRequest.onDataEnd({ =>
+        result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
+        maybeResolve()
+    })
 
     try {
         httpRequest.requestInStream(
@@ -96,10 +82,9 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
                 err, code =>
                 result.responseCode = code
                 if (err.isSome()) {
-                    // reject(new Error(`Couldn't fetch data from ${url}, ${err.message}`));
-                    cleanUp();
+                    cleanUp()
                 } else {
-                    maybeResolve();
+                    maybeResolve()
                 }
             },
             options: HttpRequestOptions(
@@ -108,14 +93,10 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
             )
         )
     } catch (err: Exception) {
-        // reject(new Error(`Couldn't fetch data from ${url}, ${err.message}`));
-        // cleanUp();
         throw err
     }
     // 等待执行结果
     Semp.acquire(amount: 1)
-    let endTime = DateTime.now()
-    Hilog.error(0, "fetchDataFromUrl", "[fetchDataFromUrl] - [end] prefetch time: ${endTime - startTime}")
 
     return result
 }

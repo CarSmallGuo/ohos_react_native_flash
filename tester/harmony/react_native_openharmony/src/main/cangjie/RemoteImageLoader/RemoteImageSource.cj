@@ -1,8 +1,6 @@
 package reactnative_ohcj.RemoteImageLoader
 
 internal import ohos.base.*
-import ohos.*
-internal import ohos.resource_manager.*
 import ohos.image.*
 
 public class RemoteImageSource {
