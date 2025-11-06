@@ -3,8 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android --port 8087",
-    "dev": "react-native start --port 8087"
+    "android": "react-native run-android --port 8087 --no-packager",
+    "dev": "react-native start --host 127.0.0.1 --port 8087"
   },
   "dependencies": {
     "react": "16.9.0",
