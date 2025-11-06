@@ -12,6 +12,7 @@ import {
   UITurboModuleContext,
   UITurboModule,
 } from "@rnoh/react-native-openharmony"
+import { AsyncStorageTurboModule } from "./turboModules/async_storage/AsyncStorageTurboModule"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNTimePickerNative } from "./components/RNTimePickerNative"
 import { RNDatePickerNative } from "./components/RNDatePickerNative"
@@ -43,6 +44,7 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
 
   override getUITurboModuleFactoryByNameMap() {
     return new Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>()
+      .set(AsyncStorageTurboModule.NAME, (ctx) => new AsyncStorageTurboModule(ctx))
       .set(RNDatePickerAndroidModule.NAME, (ctx) => new RNDatePickerAndroidModule(ctx))
       .set(RNTimePickerAndroidModule.NAME, (ctx) => new RNTimePickerAndroidModule(ctx))
       .set(RNPushNotificationIOS.NAME, (ctx) => new RNPushNotificationIOS(ctx));
