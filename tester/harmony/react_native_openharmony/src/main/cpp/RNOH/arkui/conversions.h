@@ -96,19 +96,6 @@ inline ArkUI_BorderStyle convertReactBorderStyleToArk(
   }
 }
 
-inline ArkUI_TextAreaType convertTextAreaInputType(
-    std::string keyboardType) {
-  if (keyboardType == "numeric" || keyboardType == "number-pad") {
-    return ARKUI_TEXTAREA_TYPE_NUMBER;
-  } else if (keyboardType == "phone-pad") {
-    return ARKUI_TEXTAREA_TYPE_PHONE_NUMBER;
-  } else if (keyboardType == "email-address") {
-    return ARKUI_TEXTAREA_TYPE_EMAIL;
-  } else {
-    return ARKUI_TEXTAREA_TYPE_NORMAL;
-  }
-}
-
 inline uint32_t convertColorToTranslucentUnderline(
     facebook::react::SharedColor const& color) {
   auto colorComponents = colorComponentsFromColor(color);
