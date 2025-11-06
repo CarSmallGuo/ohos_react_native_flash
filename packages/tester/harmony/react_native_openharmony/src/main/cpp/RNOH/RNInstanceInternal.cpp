@@ -122,6 +122,7 @@ void RNInstanceInternal::start() {
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
+  textMeasurer->getTextStorageProvider()->setParams(scale, fontScale);
   m_fontRegistry->updateThemeFont();
 }
 
@@ -207,12 +208,18 @@ void RNInstanceInternal::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       runtimeExecutor, m_contextContainer, this);
+  auto textStorageProvider =
+      m_contextContainer
+          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
+          ->getTextStorageProvider();
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       m_taskExecutor,
-      m_componentInstancePreallocationRequestQueue);
+      m_componentInstancePreallocationRequestQueue,
+      textStorageProvider);
   m_scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
+  m_scheduler->getUIManager()->registerNodeOperationHook(*textStorageProvider);
   m_schedulerDelegate->setScheduler(m_scheduler);
   turboModuleProvider->setScheduler(m_scheduler);
   DLOG(INFO) << "RNInstanceInternal::initializeScheduler::end";
@@ -425,13 +432,16 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
       !payload.count("screenPhysicalPixels")) {
     return;
   }
-  const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
+  auto screenPhysicalPixels =
+      parsePhysicalPixels(payload["screenPhysicalPixels"]);
   auto textMeasurer =
       m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
           "textLayoutManagerDelegate");
   if (!textMeasurer) {
     return;
   }
+  textMeasurer->getTextStorageProvider()->setParams(
+      screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
   m_fontRegistry->updateThemeFont();
 
   auto windowPhysicalPixels =
