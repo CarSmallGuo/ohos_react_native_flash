@@ -4425,6 +4425,34 @@ index 1aec3ac18ac975e0b3c23a24b5931d2bc72780b4..8ba05dd2f14ebc9522ccc33be42a9098
    }
  #endif
  }
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+index 20b92e97ac59af8a985d3f4b5f1e86d4c49fb2cb..b6bef5cde6fa673daba37d3026079cd6bc2c1813 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+@@ -784,6 +784,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
+   return contentBounds;
+ }
+ 
++YGDirection YogaLayoutableShadowNode::getYGDirection() const {
++  return YGNodeLayoutGetDirection(&yogaNode_);
++}
++
+ /*static*/ void YogaLayoutableShadowNode::filterRawProps(RawProps& rawProps) {
+   if (ReactNativeFeatureFlags::excludeYogaFromRawProps()) {
+     // TODO: this shouldn't live in RawProps
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..da93af8ac1907ff45519bae37b3968a86a7aba53 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+@@ -85,6 +85,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+ 
+   Rect getContentBounds() const;
+ 
++  YGDirection getYGDirection() const;
++
+   static void filterRawProps(RawProps& rawProps);
+ 
+  protected:
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..317c6cdb24eb48e4923ac100b2ebc743f302ead7
@@ -4549,6 +4577,167 @@ index ee0ee3e6a37681271ac3a34b5fe70d44f56fe9b6..0abacea1a320e524b72108e2068d0ab2
 +#endif
  
  } // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+index 9b9fe24cbe7875084f00a045861173aa5728320a..2dc0781f5529579e025365237fd89d3b4866c706 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+@@ -18,6 +18,7 @@
+ #include <react/renderer/uimanager/UIManagerBinding.h>
+ #include <react/renderer/uimanager/UIManagerCommitHook.h>
+ #include <react/renderer/uimanager/UIManagerMountHook.h>
++#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
+ 
+ #include <glog/logging.h>
+ 
+@@ -107,6 +108,10 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
+     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
+   }
+ 
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
++  }
++
+   return shadowNode;
+ }
+ 
+@@ -175,6 +180,11 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
+           .runtimeShadowNodeReference = false,
+       });
+ 
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCloneShadowNode(
++        shadowNode, *clonedShadowNode);
++  }
++
+   return clonedShadowNode;
+ }
+ 
+@@ -185,6 +195,11 @@ void UIManager::appendChild(
+ 
+   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
+   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
++
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidAppendChildNode(
++        *parentShadowNode, *childShadowNode);
++  }
+ }
+ 
+ void UIManager::completeSurface(
+@@ -608,6 +623,28 @@ void UIManager::unregisterMountHook(UIManagerMountHook& mountHook) {
+   mountHooks_.erase(iterator);
+ }
+ 
++void UIManager::registerNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  react_native_assert(
++      std::find(
++          nodeOperationHooks_.begin(),
++          nodeOperationHooks_.end(),
++          &nodeOperationHook) == nodeOperationHooks_.end());
++  nodeOperationHooks_.push_back(&nodeOperationHook);
++}
++
++void UIManager::unregisterNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  auto iterator = std::find(
++      nodeOperationHooks_.begin(),
++      nodeOperationHooks_.end(),
++      &nodeOperationHook);
++  react_native_assert(iterator != nodeOperationHooks_.end());
++  nodeOperationHooks_.erase(iterator);
++}
++
+ #pragma mark - ShadowTreeDelegate
+ 
+ RootShadowNode::Unshared UIManager::shadowTreeWillCommit(
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+index a84845d9a035a8eaa20d24d1e5f7fbbd8d60658c..14c78edffc1e6d23e9add452fea3c4c6923aa175 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+@@ -36,6 +36,7 @@ namespace facebook::react {
+ class UIManagerBinding;
+ class UIManagerCommitHook;
+ class UIManagerMountHook;
++class UIManagerNodeOperationHook;
+ 
+ class UIManager final : public ShadowTreeDelegate {
+  public:
+@@ -93,6 +94,13 @@ class UIManager final : public ShadowTreeDelegate {
+   void registerMountHook(UIManagerMountHook& mountHook);
+   void unregisterMountHook(UIManagerMountHook& mountHook);
+ 
++  /*
++   * Registers and unregisters a node operation hook.
++   */
++  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
++  void unregisterNodeOperationHook(
++      UIManagerNodeOperationHook& nodeOperationHook);
++
+   ShadowNode::Shared getNewestCloneOfShadowNode(
+       const ShadowNode& shadowNode) const;
+ 
+@@ -230,6 +238,9 @@ class UIManager final : public ShadowTreeDelegate {
+   mutable std::shared_mutex mountHookMutex_;
+   mutable std::vector<UIManagerMountHook*> mountHooks_;
+ 
++  mutable std::shared_mutex nodeOperationHookMutex_;
++  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
++
+   std::unique_ptr<LeakChecker> leakChecker_;
+ 
+   std::unique_ptr<LazyShadowTreeRevisionConsistencyManager>
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..85ce7d2faadad8874eab21e8383a6db1fdce8ad9
+--- /dev/null
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+@@ -0,0 +1,43 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#pragma once
++
++#include <react/renderer/core/ShadowNode.h>
++
++namespace facebook::react {
++
++/*
++ * Implementing a node operation hook allows to observe nodes operations in the
++ * host platform.
++ */
++class UIManagerNodeOperationHook {
++ public:
++  /*
++   * Called right after a new shadow node was created.
++   */
++  virtual void uiManagerDidCreateShadowNode(
++      const ShadowNode& shadowNode) noexcept = 0;
++
++  /*
++   * Called right after a shadow node was cloned.
++   */
++  virtual void uiManagerDidCloneShadowNode(
++      const ShadowNode& shadowNode,
++      const ShadowNode& clonedShadowNode) noexcept = 0;
++
++  /*
++   * Called right after a new child node was inserted to a parent shadow node.
++   */
++  virtual void uiManagerDidAppendChildNode(
++      const ShadowNode& parentShadowNode,
++      const ShadowNode& childShadowNode) noexcept = 0;
++
++  virtual ~UIManagerNodeOperationHook() noexcept = default;
++};
++
++} // namespace facebook::react
 diff --git a/packages/react-native/delegates/DelegateError.ts b/packages/react-native/delegates/DelegateError.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac37005563e509d74

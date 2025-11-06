@@ -175,6 +175,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
 
   void installJSBindings(facebook::jsi::Runtime& rt) override;
 
+  void onConfigurationChange(folly::dynamic const& payload) override;
+
   std::unordered_map<facebook::react::SurfaceId, ArkUISurface::Shared>
       m_surfaceById;
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;

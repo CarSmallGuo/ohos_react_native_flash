@@ -177,7 +177,13 @@ class RNInstanceInternal
       std::string const& componentName,
       facebook::react::Tag tag,
       napi_value newState);
-  void onConfigurationChange(folly::dynamic const& payload);
+
+  /**
+   * @brief It is called when the screen size changes, and it is mainly used to
+   * handle fonts.
+   * @param payload screenPhysicalPixels
+   */
+  virtual void onConfigurationChange(folly::dynamic const& payload) = 0;
   void handleArkTSMessage(
       const std::string& name,
       folly::dynamic const& payload);

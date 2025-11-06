@@ -122,7 +122,8 @@ void RNInstanceInternal::start() {
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
-  textMeasurer->setTextMeasureParams(fontScale, scale);
+  textMeasurer->getTextStorageProvider()->setParams(scale, fontScale);
+  m_fontRegistry->updateThemeFont();
 }
 
 bool RNInstanceInternal::s_hasInitializedFeatureFlags = false;
@@ -207,12 +208,18 @@ void RNInstanceInternal::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       runtimeExecutor, m_contextContainer, this);
+  auto textStorageProvider =
+      m_contextContainer
+          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
+          ->getTextStorageProvider();
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       m_taskExecutor,
-      m_componentInstancePreallocationRequestQueue);
+      m_componentInstancePreallocationRequestQueue,
+      textStorageProvider);
   m_scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
+  m_scheduler->getUIManager()->registerNodeOperationHook(*textStorageProvider);
   m_schedulerDelegate->setScheduler(m_scheduler);
   turboModuleProvider->setScheduler(m_scheduler);
   DLOG(INFO) << "RNInstanceInternal::initializeScheduler::end";
@@ -397,54 +404,6 @@ void RNInstanceInternal::onMemoryLevel(size_t memoryLevel) {
   if (m_reactInstance) {
     m_reactInstance->handleMemoryPressureJs(memoryLevels[memoryLevel]);
   }
-}
-
-PhysicalPixels parsePhysicalPixels(const folly::dynamic& payload) {
-  PhysicalPixels physicalPixels{};
-  physicalPixels.width = payload["width"].asDouble();
-  physicalPixels.height = payload["height"].asDouble();
-  physicalPixels.scale = payload["scale"].asDouble();
-  physicalPixels.fontScale = payload["fontScale"].asDouble();
-  physicalPixels.densityDpi = payload["densityDpi"].asDouble();
-  physicalPixels.xDpi = payload["xDpi"].asDouble();
-  physicalPixels.yDpi = payload["yDpi"].asDouble();
-  return physicalPixels;
-}
-
-/**
- * @brief It is called when the screen size changes, and it is mainly used to
- * handle fonts.
- * @param payload screenPhysicalPixels
- */
-void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
-  if (payload.isNull()) {
-    return;
-  }
-
-  if (!payload.count("windowPhysicalPixels") ||
-      !payload.count("screenPhysicalPixels")) {
-    return;
-  }
-  const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
-  const auto& scale = screenPhysicalPixels["scale"];
-  const auto& fontScale = screenPhysicalPixels["fontScale"];
-  if (!scale.isDouble() || !fontScale.isDouble()) {
-    return;
-  }
-  auto textMeasurer =
-      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "textLayoutManagerDelegate");
-  if (!textMeasurer) {
-    return;
-  }
-  textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
-
-  auto windowPhysicalPixels =
-      parsePhysicalPixels(payload["windowPhysicalPixels"]);
-  auto scaleRatioDpiX = windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
-  auto scaleRatioDpiY = windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
-
-  m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
 }
 
 void RNInstanceInternal::addArkTSMessageHandler(
@@ -659,11 +618,10 @@ RNInstanceInternal::RNInstanceInternal(
           std::move(componentInstancePreallocationRequestQueue)),
       m_inspectorHostDelegate(
           std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel)),
+      m_fontRegistry(std::move(fontRegistry)),
       m_jsEngineProvider(std::move(jsEngineProvider)),
       m_inspectorHostTarget(std::move(inspectorHostTarget)),
-      m_hspModuleName(hspModuleName) {
-  m_fontRegistry = std::move(fontRegistry);
-}
+      m_hspModuleName(hspModuleName) {}
 
 /**
  * @brief The destructor of RNInstanceInternal.
