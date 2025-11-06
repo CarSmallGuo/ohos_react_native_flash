@@ -359,7 +359,7 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+        LOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
@@ -367,12 +367,12 @@ void TouchEventDispatcher::sendEvent(
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
+        LOG(INFO) << "TouchEventDispatcher::sendEvent UP";
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
+        LOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
         eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
         break;
     }
