@@ -9,15 +9,17 @@
 
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
 #include "FontRegistry.h"
-#include "TextStorage.h"
+#include "TextStorageProvider.h"
 
 namespace rnoh {
 
 class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
  public:
   using Weak = std::weak_ptr<TextMeasurer>;
-  TextMeasurer(FontRegistry::Shared fontRegistry)
-      : m_fontRegistry(fontRegistry) {}
+  TextMeasurer(
+      FontRegistry::Shared fontRegistry,
+      TextStorageProvider::Shared textStorageProvider)
+      : m_fontRegistry(fontRegistry), m_storageProvider(textStorageProvider) {}
 
   ~TextMeasurer() {
     DLOG(INFO) << "~TextMeasurer";
@@ -46,6 +48,10 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
       const facebook::react::Size& size) const;
+
+  TextStorageProvider::Shared getTextStorageProvider() const {
+    return m_storageProvider;
+  }
 
  private:
   class ZeroLeftPaddingCacheKey final {
@@ -81,6 +87,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       m_zeroLeftPaddingCache{rnoh::textStorageThreadSafeCacheSizeCap};
   mutable std::mutex m_zeroLeftPaddingMutex;
 
+  TextStorageProvider::Shared m_storageProvider;
   FontRegistry::Shared m_fontRegistry;
 };
 
