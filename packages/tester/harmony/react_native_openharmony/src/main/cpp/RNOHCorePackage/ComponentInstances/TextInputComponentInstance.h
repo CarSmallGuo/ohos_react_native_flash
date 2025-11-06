@@ -10,7 +10,7 @@
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/TextAreaNode.h"
 #include "RNOH/arkui/TextInputNode.h"
-#include "ScrollView/ScrollViewComponentInstance.h"
+#include "ScrollViewComponentInstance.h"
 #include "react/renderer/components/textinput/TextInputEventEmitter.h"
 #include "react/renderer/components/textinput/TextInputShadowNode.h"
 

@@ -11,11 +11,11 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <cmath>
 #include <optional>
-#include "LeastSquareSolver.h"
+#include "PullToRefreshViewComponentInstance.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
-#include "RNOHCorePackage/ComponentInstances/PullToRefreshViewComponentInstance.h"
-#include "RNOHCorePackage/ComponentInstances/ViewComponentInstance.h"
-#include "RNOHCorePackage/ComponentInstances/conversions.h"
+#include "ScrollViewHelpers/LeastSquareSolver.h"
+#include "ViewComponentInstance.h"
+#include "conversions.h"
 
 namespace rnoh {
 
