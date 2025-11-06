@@ -24,8 +24,8 @@ static constexpr std::array TEXT_AREA_NODE_EVENT_TYPES = {
 
 namespace rnoh {
 
-// ARKUI_TEXTAREA_TYPE_ONE_TIME_CODE only support 
-// API version >= 20, using const to avoid possible compiling issue. 
+// ARKUI_TEXTAREA_TYPE_ONE_TIME_CODE only support
+// API version >= 20, using const to avoid possible compiling issue.
 const int32_t TEXT_AREA_TYPE_ONE_TIME_CODE = 14;
 
 TextAreaNode::TextAreaNode(const ArkUINode::Context::Shared& context)
