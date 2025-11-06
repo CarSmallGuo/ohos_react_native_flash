@@ -33,6 +33,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
           action == UI_TOUCH_EVENT_ACTION_CANCEL) {
         LOG(INFO) << "TouchEventDispatcher::RecievedAction:" << action;
       }
+      
       target->onTouchEvent(inputEvent);
       return;
     }
