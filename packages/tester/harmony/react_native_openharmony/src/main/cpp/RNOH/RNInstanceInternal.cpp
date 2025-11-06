@@ -122,7 +122,7 @@ void RNInstanceInternal::start() {
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
-  textMeasurer->setTextMeasureParams(fontScale, scale);
+  m_fontRegistry->updateThemeFont();
 }
 
 bool RNInstanceInternal::s_hasInitializedFeatureFlags = false;
@@ -426,18 +426,13 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
   const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
-  const auto& scale = screenPhysicalPixels["scale"];
-  const auto& fontScale = screenPhysicalPixels["fontScale"];
-  if (!scale.isDouble() || !fontScale.isDouble()) {
-    return;
-  }
   auto textMeasurer =
       m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
           "textLayoutManagerDelegate");
   if (!textMeasurer) {
     return;
   }
-  textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
+  m_fontRegistry->updateThemeFont();
 
   auto windowPhysicalPixels =
       parsePhysicalPixels(payload["windowPhysicalPixels"]);
@@ -659,11 +654,10 @@ RNInstanceInternal::RNInstanceInternal(
           std::move(componentInstancePreallocationRequestQueue)),
       m_inspectorHostDelegate(
           std::make_unique<JSInspectorHostTargetDelegate>(m_arkTSChannel)),
+      m_fontRegistry(std::move(fontRegistry)),
       m_jsEngineProvider(std::move(jsEngineProvider)),
       m_inspectorHostTarget(std::move(inspectorHostTarget)),
-      m_hspModuleName(hspModuleName) {
-  m_fontRegistry = std::move(fontRegistry);
-}
+      m_hspModuleName(hspModuleName) {}
 
 /**
  * @brief The destructor of RNInstanceInternal.
