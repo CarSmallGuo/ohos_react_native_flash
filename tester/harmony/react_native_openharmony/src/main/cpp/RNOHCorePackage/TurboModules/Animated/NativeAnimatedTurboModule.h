@@ -28,6 +28,7 @@ class NativeAnimatedTurboModule
       public std::enable_shared_from_this<NativeAnimatedTurboModule> {
  public:
   using Context = rnoh::ArkTSTurboModule::Context;
+  using EndCallback = std::function<void(bool)>;
 
   NativeAnimatedTurboModule(
       const ArkTSTurboModule::Context ctx,
@@ -121,6 +122,12 @@ class NativeAnimatedTurboModule
       facebook::react::Tag tag,
       std::string const& eventName,
       folly::dynamic payload);
+    
+  std::weak_ptr<facebook::react::CallbackWrapper> createCallbackWrapper(
+      facebook::jsi::Function&& callback,
+      facebook::jsi::Runtime& runtime);
+
+  EndCallback wrapEndCallbackWithJSInvoker(EndCallback&& callback);
 
  private:
   std::unique_lock<std::mutex> acquireLock() {

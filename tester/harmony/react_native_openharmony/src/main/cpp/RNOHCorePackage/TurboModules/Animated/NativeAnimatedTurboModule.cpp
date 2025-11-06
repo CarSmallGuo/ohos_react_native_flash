@@ -115,26 +115,36 @@ jsi::Value startAnimatingNode(
     size_t count) {
   auto self = static_cast<NativeAnimatedTurboModule*>(&turboModule);
   auto animationId = args[0].getNumber();
+  auto tag = args[1].getNumber();
   auto config = jsi::dynamicFromValue(rt, args[2]);
   if (args[3].isUndefined()) {
     self->startAnimatingNode(
         animationId,
-        args[1].getNumber(),
+        tag,
         config,
         [self, &rt, animationId](bool finished) {
           self->emitAnimationEndedEvent(rt, animationId, finished);
         });
     return facebook::jsi::Value::undefined();
   }
-  auto callback = std::make_shared<jsi::Function>(
-      std::move(args[3].getObject(rt).getFunction(rt)));
-  auto endCallback = [&rt, callback = std::move(callback)](bool finished) {
-    auto result = jsi::Object(rt);
-    result.setProperty(rt, "finished", jsi::Value(finished));
-    callback->call(rt, {std::move(result)});
-  };
+  auto endCallbackWrapped = self->createCallbackWrapper(
+      std::move(args[3].getObject(rt).getFunction(rt)), rt);
   self->startAnimatingNode(
-      args[0].getNumber(), args[1].getNumber(), config, std::move(endCallback));
+      animationId,
+      tag,
+      config,
+      self->wrapEndCallbackWithJSInvoker(
+          [&rt, endCallbackWrapped = std::move(endCallbackWrapped)](
+              bool finished) {
+            auto endCallback = endCallbackWrapped.lock();
+            if (endCallback == nullptr) {
+              return;
+            }
+            auto result = jsi::Object(rt);
+            result.setProperty(rt, "finished", jsi::Value(finished));
+            endCallback->callback().call(rt, {std::move(result)});
+            endCallback->allowRelease();
+          }));
   return facebook::jsi::Value::undefined();
 }
 
@@ -631,5 +641,25 @@ void NativeAnimatedTurboModule::handleComponentEvent(
   auto propUpdates =
       m_animatedNodesManager.handleEvent(tag, eventName, payload);
   setNativeProps(propUpdates);
+}
+
+std::weak_ptr<facebook::react::CallbackWrapper>
+NativeAnimatedTurboModule::createCallbackWrapper(
+    facebook::jsi::Function&& callback,
+    facebook::jsi::Runtime& runtime) {
+  return react::CallbackWrapper::createWeak(
+      std::move(callback), runtime, this->jsInvoker_);
+}
+
+NativeAnimatedTurboModule::EndCallback
+NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
+    EndCallback&& endCallback) {
+  return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
+             bool finished) mutable {
+    jsInvoker->invokeAsync(
+        [finished, endCallback = std::move(endCallback)] {
+          endCallback(finished);
+        });
+  };
 }
 } // namespace rnoh
