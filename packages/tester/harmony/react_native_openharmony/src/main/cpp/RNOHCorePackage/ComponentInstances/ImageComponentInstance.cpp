@@ -87,23 +87,32 @@ void ImageComponentInstance::setSources(
     return;
   }
 
-  auto newSource = m_deps->imageSourceResolver->resolveImageSource(
+  auto resolveResult = m_deps->imageSourceResolver->resolveImageSource(
       *this, m_layoutMetrics, sources);
 
-  auto imageSource = newSource.uri;
+  // The general image source info is kept by this object as a field.
+  // The original, out-of-cache URI is used for event payloads.
+  m_imageSource = std::move(resolveResult.bestResult);
+  // If the resolver returned an in-cache URI as well, then it's
+  // used in place of the original one to not repeat requests.
+  // The ImageNode object only acts as an intermediary
+  // between this object and the C-API node, and is thus
+  // agnostic to whether the image is cached or not.
+  auto imageLocator =
+      std::move(resolveResult.bestResultUriInCache).value_or(m_imageSource.uri);
   if (auto source =
-          m_deps->imageSourceResolver->getImageSourceByName(imageSource)) {
-    imageSource = *source;
-  } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
+          m_deps->imageSourceResolver->getImageSourceByName(imageLocator)) {
+    imageLocator = *source;
+  } else if (imageLocator.starts_with(ASSET_PREFIX)) {
     std::string assetsPrefix = this->getAssetsPrefix();
-    imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
+    imageLocator = assetsPrefix + imageLocator.substr(ASSET_PREFIX.size());
   } else if (
-      imageSource.rfind(BASE_64_PREFIX, 0) == 0 &&
-      imageSource.find(BASE_64_MARK) != std::string::npos) {
-    imageSource = processBase64Uri(imageSource);
+      imageLocator.starts_with(BASE_64_PREFIX) &&
+      imageLocator.find(BASE_64_MARK) != std::string::npos) {
+    imageLocator = processBase64Uri(imageLocator);
   }
 
-  this->getLocalRootArkUINode().setSource(imageSource);
+  this->getLocalRootArkUINode().setSource(imageLocator);
 }
 
 void ImageComponentInstance::onEventEmitterChanged(
@@ -253,14 +262,13 @@ ImageNode& ImageComponentInstance::getLocalRootArkUINode() {
 }
 
 void ImageComponentInstance::onComplete(float width, float height) {
-  auto uri = this->getLocalRootArkUINode().getUri();
   dispatchOrScheduleEvent(
       EventType::ON_LOAD, [=](facebook::jsi::Runtime& runtime) {
         auto payload = facebook::jsi::Object(runtime);
         auto source = facebook::jsi::Object(runtime);
         source.setProperty(runtime, "width", width);
         source.setProperty(runtime, "height", height);
-        source.setProperty(runtime, "uri", uri.c_str());
+        source.setProperty(runtime, "uri", m_imageSource.uri.c_str());
         payload.setProperty(runtime, "source", source);
         return payload;
       });
