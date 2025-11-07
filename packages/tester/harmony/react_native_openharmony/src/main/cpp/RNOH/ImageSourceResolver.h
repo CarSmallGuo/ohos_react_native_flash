@@ -25,8 +25,7 @@ namespace rnoh {
 static const std::unordered_set<std::string> VIDEO_FORMATS = {
     ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
     ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
-    ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"
-};
+    ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"};
 
 class ImageSourceResolver : public ArkTSMessageHub::Observer {
  public:
@@ -67,7 +66,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     ImageSourceUpdateListener(
         ImageSourceResolver::Shared const& imageSourceResolver)
-        : m_imageSourceResolver(imageSourceResolver){};
+        : m_imageSourceResolver(imageSourceResolver) {};
 
     ~ImageSourceUpdateListener() {
       m_imageSourceResolver->removeListener(this);
