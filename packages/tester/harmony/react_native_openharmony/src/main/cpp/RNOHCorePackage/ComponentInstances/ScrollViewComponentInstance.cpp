@@ -629,6 +629,105 @@ ScrollViewComponentInstance::getScrollViewMetrics() {
   return scrollViewMetrics;
 }
 
+folly::dynamic ScrollEventPayload::asDynamic() const {
+  auto contentOffsetObj =
+      folly::dynamic::object("x", contentOffset.x)("y", contentOffset.y);
+
+  auto contentInsetObj = folly::dynamic::object("top", contentInset.top)(
+      "left", contentInset.left)("bottom", contentInset.bottom)(
+      "right", contentInset.right);
+
+  auto contentSizeObj = folly::dynamic::object("width", contentSize.width)(
+      "height", contentSize.height);
+
+  auto containerSizeObj = folly::dynamic::object("width", containerSize.width)(
+      "height", containerSize.height);
+
+  auto velocityObj =
+      folly::dynamic::object("x", velocity.x)("height", velocity.y);
+
+  auto metrics =
+      folly::dynamic::object("contentOffset", std::move(contentOffsetObj))(
+          "contentInset", std::move(contentInsetObj))(
+          "contentSize", std::move(contentSizeObj))(
+          "velocityObj", std::move(velocityObj))(
+          "layoutMeasurement", std::move(containerSizeObj))(
+          "zoomScale", zoomScale)("timestamp", timestamp * 1000);
+
+  return metrics;
+};
+
+/*
+ * EventPayload implementations
+ */
+facebook::jsi::Value ScrollEventPayload::asJSIValue(
+    facebook::jsi::Runtime& runtime) const {
+  LOG(INFO) << "chy onscroll asJSIValueeeeeee";
+  auto payload = facebook::jsi::Object(runtime);
+
+  {
+    auto contentOffsetObj = facebook::jsi::Object(runtime);
+    contentOffsetObj.setProperty(runtime, "x", contentOffset.x);
+    contentOffsetObj.setProperty(runtime, "y", contentOffset.y);
+    payload.setProperty(runtime, "contentOffset", contentOffsetObj);
+  }
+
+  {
+    auto velocityObj = facebook::jsi::Object(runtime);
+    velocityObj.setProperty(runtime, "x", velocity.x);
+    velocityObj.setProperty(runtime, "y", velocity.y);
+    payload.setProperty(runtime, "velocity", velocityObj);
+  }
+
+  {
+    auto contentInsetObj = facebook::jsi::Object(runtime);
+    contentInsetObj.setProperty(runtime, "top", contentInset.top);
+    contentInsetObj.setProperty(runtime, "left", contentInset.left);
+    contentInsetObj.setProperty(runtime, "bottom", contentInset.bottom);
+    contentInsetObj.setProperty(runtime, "right", contentInset.right);
+    payload.setProperty(runtime, "contentInset", contentInsetObj);
+  }
+
+  {
+    auto contentSizeObj = facebook::jsi::Object(runtime);
+    contentSizeObj.setProperty(runtime, "width", contentSize.width);
+    contentSizeObj.setProperty(runtime, "height", contentSize.height);
+    payload.setProperty(runtime, "contentSize", contentSizeObj);
+  }
+
+  {
+    auto containerSizeObj = facebook::jsi::Object(runtime);
+    containerSizeObj.setProperty(runtime, "width", containerSize.width);
+    containerSizeObj.setProperty(runtime, "height", containerSize.height);
+    payload.setProperty(runtime, "layoutMeasurement", containerSizeObj);
+  }
+
+  payload.setProperty(runtime, "zoomScale", zoomScale);
+  payload.setProperty(runtime, "timestamp", timestamp * 1000);
+  payload.setProperty(
+      runtime, "responderIgnoreScroll", responderIgnoreScroll); // RNC_patch
+
+  return payload;
+};
+
+facebook::react::EventPayloadType ScrollEventPayload::getType() const {
+  return facebook::react::EventPayloadType::ScrollEvent;
+};
+
+ScrollEventPayload ScrollViewComponentInstance::getScrollViewMetricsPayload() {
+  auto playload = ScrollEventPayload();
+  auto currentOffset = getScrollOffset();
+  playload.responderIgnoreScroll = true;
+  playload.zoomScale = 1;
+  playload.contentSize = m_contentSize;
+  playload.contentOffset = getScrollOffset();
+  playload.containerSize = m_containerSize;
+  m_velocityTracker.add(currentOffset.x, currentOffset.y);
+  auto velocity = m_velocityTracker.getVelocity();
+  playload.velocity = {x : velocity.first, y : velocity.second};
+  return playload;
+};
+
 bool ScrollViewComponentInstance::isHandlingTouches() const {
   return m_internalState->asScrollNodeState() == ScrollNodeState::DRAGGING ||
       m_internalState->asScrollNodeState() == ScrollNodeState::SETTLING;
@@ -1110,8 +1209,13 @@ void ScrollViewComponentInstance::emitScrollEvent(
   if (!m_eventEmitter) {
     return;
   }
-
   auto customPayload = getScrollEventPayload(metrics);
-  m_eventEmitter->dispatchEvent(eventName, customPayload);
+  auto customPayloadonScroll = getScrollViewMetricsPayload();
+  if (eventName == "scroll") {
+    m_eventEmitter->dispatchUniqueEvent(
+        "scroll", std::make_shared<ScrollEventPayload>(customPayloadonScroll));
+  } else {
+    m_eventEmitter->dispatchEvent(eventName, customPayload);
+  }
 }
 } // namespace rnoh

@@ -19,6 +19,36 @@
 namespace rnoh {
 enum ScrollNodeState : int32_t { IDLE, DRAGGING, SETTLING, CANCELING };
 
+struct Velocity {
+  facebook::react::Float x{0};
+  facebook::react::Float y{0};
+};
+
+struct ScrollEventPayload : public facebook::react::EventPayload {
+  facebook::react::Size contentSize;
+  facebook::react::Point contentOffset;
+  facebook::react::EdgeInsets contentInset;
+  facebook::react::Size containerSize;
+  facebook::react::Float zoomScale{};
+  bool responderIgnoreScroll; // RNC_patch
+  Velocity velocity;
+  /*
+   * The time in seconds when the touch occurred or when it was last mutated.
+   */
+  facebook::react::Float timestamp{};
+  //
+  ScrollEventPayload() = default;
+  //
+  folly::dynamic asDynamic() const;
+
+  /*
+   * EventPayload implementations
+   */
+  facebook::jsi::Value asJSIValue(
+      facebook::jsi::Runtime& runtime) const override;
+  facebook::react::EventPayloadType getType() const override;
+};
+
 class PullToRefreshViewComponentInstance;
 class ScrollViewComponentInstance;
 
@@ -304,6 +334,8 @@ class ScrollViewComponentInstance
   facebook::react::Point getCurrentOffset() const override;
 
   facebook::react::ScrollViewEventEmitter::Metrics getScrollViewMetrics();
+
+  ScrollEventPayload getScrollViewMetricsPayload();
 
   bool isHandlingTouches() const override;
 
