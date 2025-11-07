@@ -602,6 +602,23 @@ static napi_value startSurface(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value setSurfaceProps(napi_env env, napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 3);
+    size_t rnInstanceId = arkJS.getDouble(args[0]);
+    auto rnInstance = maybeGetInstanceById(rnInstanceId);
+    if (!rnInstance) {
+      return arkJS.getUndefined();
+    }
+    facebook::react::Tag surfaceId = arkJS.getDouble(args[1]);
+    auto surface =
+        rnInstance->getSurfaceByRootTag(surfaceId); // rootTag == surfaceId
+    surface->lock()->setProps(arkJS.getDynamic(args[2]));
+    return arkJS.getNull();
+  });
+}
+
 static napi_value stopSurface(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -1070,6 +1087,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"startSurface",
        nullptr,
        startSurface,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"setSurfaceProps",
+       nullptr,
+       setSurfaceProps,
        nullptr,
        nullptr,
        nullptr,
