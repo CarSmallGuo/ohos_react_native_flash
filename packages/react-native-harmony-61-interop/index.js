@@ -166,10 +166,6 @@ module.exports = {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/RootTag')
       .RootTagContext;
   },
-  get ProgressBarAndroid() {
-    // Placeholder
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/View');
-  },
   get SafeAreaView() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/SafeAreaView/SafeAreaView')
       .default;
@@ -322,7 +318,12 @@ module.exports = {
       .default;
   },
   get ProgressViewIOS() {
-    return require('./Libraries/Components/ProgressViewIOS/ProgressViewIOS').default;
+    return require('./Libraries/Components/ProgressViewIOS/ProgressViewIOS')
+      .default;
+  },
+  get ProgressBarAndroid() {
+    return require('./Libraries/Components/ProgressBarAndroid/ProgressBarAndroid')
+      .default;
   },
   // Top-level legacy RN61 PropTypes exports
   get ColorPropType() {
