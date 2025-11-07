@@ -262,8 +262,6 @@ export struct RNSurface {
    * @returns Measured size of the root component
    */
   updateSurfaceConstraints(constraints: Constraints): Size {
-    let RTLAllowed = true;
-    let RTLForced = false;
     const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
       .isRTL;
     const surfaceContext: SurfaceContext = {
