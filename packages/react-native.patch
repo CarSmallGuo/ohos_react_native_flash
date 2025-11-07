@@ -4862,7 +4862,7 @@ index 6c18c8d61..6f8843717 100644
        const msg = `Running "${appKey}"${logParams}`;
 
 diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 3e5cf8602..265763677 100644
+index 3e5cf8602..f5ee34a45 100644
 --- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 +++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 @@ -22,6 +22,10 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
@@ -4876,7 +4876,7 @@ index 3e5cf8602..265763677 100644
  function executeDispatch(event, listener, inst) {
    event.currentTarget = getNodeFromInstance$1(inst);
    try {
-@@ -1533,7 +1537,27 @@ var _nativeFabricUIManage = nativeFabricUIManager,
+@@ -1533,7 +1537,25 @@ var _nativeFabricUIManage = nativeFabricUIManager,
    getViewConfigForType =
      ReactNativePrivateInterface.ReactNativeViewConfigRegistry.get,
    nextReactTag = 2;
@@ -4890,10 +4890,8 @@ index 3e5cf8602..265763677 100644
  registerEventHandler && registerEventHandler(dispatchEvent);
 +// RNOH patch begin
 +function flushPendingNodes() {
-+  if (pendingNodes.length > 0) {
-+    batchCreateNode(pendingNodes);
-+    pendingNodes.splice(0);
-+  }
++  batchCreateNode(pendingNodes);
++  pendingNodes.splice(0);
 +}
 +
 +function flushPendingAppendChilds() {
@@ -4904,7 +4902,7 @@ index 3e5cf8602..265763677 100644
  function createTextInstance(
    text,
    rootContainerInstance,
-@@ -1542,15 +1566,34 @@ function createTextInstance(
+@@ -1542,15 +1564,34 @@ function createTextInstance(
  ) {
    hostContext = nextReactTag;
    nextReactTag += 2;
@@ -4948,7 +4946,7 @@ index 3e5cf8602..265763677 100644
  }
  function getPublicInstance(instance) {
    return null != instance.canonical && null != instance.canonical.publicInstance
-@@ -6009,12 +6052,30 @@ function appendAllChildren(
+@@ -6009,12 +6050,30 @@ function appendAllChildren(
        needsVisibilityToggle &&
          isHidden &&
          (instance = cloneHiddenInstance(instance));
@@ -4981,7 +4979,7 @@ index 3e5cf8602..265763677 100644
      } else if (4 !== node.tag)
        if (22 === node.tag && null !== node.memoizedState)
          (instance = node.child),
-@@ -6081,6 +6142,12 @@ function appendAllChildrenToContainer(
+@@ -6081,6 +6140,12 @@ function appendAllChildrenToContainer(
  }
  function updateHostContainer(current, workInProgress) {
    if (doesRequireClone(current, workInProgress)) {
@@ -4994,7 +4992,7 @@ index 3e5cf8602..265763677 100644
      current = workInProgress.stateNode;
      var container = current.containerInfo,
        newChildSet = createChildNodeSet();
-@@ -6241,13 +6308,31 @@ function completeWork(current, workInProgress, renderLanes) {
+@@ -6241,13 +6306,31 @@ function completeWork(current, workInProgress, renderLanes) {
            newProps,
            renderLanes.validAttributes
          );
