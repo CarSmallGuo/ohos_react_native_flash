@@ -4335,10 +4335,24 @@ index de9e32008760d86f6e941fa76a59e63a3a6b6856..c08bd3a51ea5ff4c440692f8b8068253
  
    // Fabric uses slightly new names for Text components because of differences
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
-index 08dadd11f95b7479d4676059db00df4a81d8ffd2..5221882aa375292ecbd08a8b7ed9774b4b9948c6 100644
+index 08dadd11f95b7479d4676059db00df4a81d8ffd2..37b5bc0dc739775f08b5003ad8f961bebb7f3798 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
-@@ -44,6 +44,7 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
+@@ -19,6 +19,13 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
+     payload.setProperty(runtime, "contentOffset", contentOffsetObj);
+   }
+ 
++  {// RNC_patch
++    auto velocityObj = facebook::jsi::Object(runtime);
++    velocityObj.setProperty(runtime, "x", velocity.x);
++    velocityObj.setProperty(runtime, "y", velocity.y);
++    payload.setProperty(runtime, "velocity", velocityObj);
++  }// RNC_patch
++
+   {
+     auto contentInsetObj = jsi::Object(runtime);
+     contentInsetObj.setProperty(runtime, "top", contentInset.top);
+@@ -44,6 +51,7 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
  
    payload.setProperty(runtime, "zoomScale", zoomScale);
    payload.setProperty(runtime, "timestamp", timestamp * 1000);
@@ -4346,14 +4360,44 @@ index 08dadd11f95b7479d4676059db00df4a81d8ffd2..5221882aa375292ecbd08a8b7ed9774b
  
    return payload;
  }
+@@ -56,6 +64,9 @@ folly::dynamic ScrollEvent::asDynamic() const {
+       "left", contentInset.left)("bottom", contentInset.bottom)(
+       "right", contentInset.right);
+ 
++  auto velocityObj =
++      folly::dynamic::object("x", velocity.x)("height", velocity.y); // RNC_patch
++
+   auto contentSizeObj = folly::dynamic::object("width", contentSize.width)(
+       "height", contentSize.height);
+ 
+@@ -66,6 +77,7 @@ folly::dynamic ScrollEvent::asDynamic() const {
+       folly::dynamic::object("contentOffset", std::move(contentOffsetObj))(
+           "contentInset", std::move(contentInsetObj))(
+           "contentSize", std::move(contentSizeObj))(
++          "velocityObj", std::move(velocityObj))( // RNC_patch
+           "layoutMeasurement", std::move(containerSizeObj))(
+           "zoomScale", zoomScale)("timestamp", timestamp * 1000);
+ 
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-index 8eac9e879b544810c17f0e87887799d1b69cb79d..0c927b927ca08d79f16068b45a4d53495d2c1671 100644
+index 8eac9e879b544810c17f0e87887799d1b69cb79d..6c64793a2a89514970cf381c42a823b971f678a3 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-@@ -20,6 +20,7 @@ struct ScrollEvent : public EventPayload {
+@@ -14,12 +14,19 @@
+ 
+ namespace facebook::react {
+ 
++struct Velocity {
++  Float x{0};
++  Float y{0};
++};
++
+ struct ScrollEvent : public EventPayload {
+   Size contentSize;
+   Point contentOffset;
    EdgeInsets contentInset;
    Size containerSize;
    Float zoomScale{};
++  Velocity velocity; // RNC_patch
 +  bool responderIgnoreScroll; // RNC_patch
  
    /*
