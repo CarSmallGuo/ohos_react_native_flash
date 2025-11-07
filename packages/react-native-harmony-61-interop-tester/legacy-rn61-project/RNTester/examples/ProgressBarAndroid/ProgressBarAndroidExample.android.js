@@ -83,6 +83,20 @@ class ProgressBarAndroidExample extends React.Component<{}> {
             color="blue"
           />
         </RNTesterBlock>
+        {[
+          'Normal',
+          'Small',
+          'Large',
+          'Inverse',
+          'SmallInverse',
+          'LargeInverse',
+        ].map((styleAttr) => (
+          <RNTesterBlock
+            title={`[RNOH] styleAttr=${styleAttr}`}
+            key={styleAttr}>
+            <ProgressBar styleAttr={styleAttr} color="purple" />
+          </RNTesterBlock>
+        ))}
       </RNTesterPage>
     );
   }
