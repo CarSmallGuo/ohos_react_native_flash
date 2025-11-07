@@ -211,10 +211,6 @@ class ComponentInstance
     m_index = index;
   }
 
-  virtual bool checkUpdateBaseNode() {
-    return false;
-  }
-
   virtual void setShadowView(facebook::react::ShadowView const& shadowView) {}
 
   virtual facebook::react::ShadowView& getShadowView() {

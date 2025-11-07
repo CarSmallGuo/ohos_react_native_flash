@@ -75,6 +75,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
           componentInstancePreallocationRequestQueue,
       SharedNativeResourceManager nativeResourceManager,
       bool shouldEnableDebugger,
+      FontRegistry::Shared fontRegistry,
       bool shouldEnableBackgroundExecutor,
       std::string hspModuleName,
       std::string cacheDir)
@@ -83,7 +84,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
             contextContainer,
             std::move(taskExecutor),
             std::move(nativeResourceManager),
-            hspModuleName),
+            hspModuleName,
+            std::move(fontRegistry)),
         m_shadowViewRegistry(shadowViewRegistry),
         m_turboModuleFactory(std::move(turboModuleFactory)),
         m_componentDescriptorProviderRegistry(
@@ -121,6 +123,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) override;
   facebook::react::Size measureSurface(
       facebook::react::Tag surfaceId,
@@ -131,6 +134,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) override;
   void startSurface(
       facebook::react::Tag surfaceId,
@@ -141,6 +145,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps) override;
   void setSurfaceProps(facebook::react::Tag surfaceId, folly::dynamic&& props)
@@ -247,7 +252,6 @@ class RNInstanceCAPI : public RNInstanceInternal,
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
   ComponentInstanceFactory::Shared m_componentInstanceFactory;
   MountingManager::Shared m_mountingManager;
-  float m_densityDpi;
   std::mutex m_arkTSMessageHandlersMtx;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;

@@ -138,15 +138,15 @@ TextNode& TextNode::setFontFamily(const std::string& fontFamily) {
   return *this;
 }
 
-TextNode& TextNode::setTextCopyOption(int32_t testCopyOption) {
-  if (!m_initFlag[FLAG_COPYOPTION] || testCopyOption != m_testCopyOption) {
+TextNode& TextNode::setTextCopyOption(int32_t textCopyOption) {
+  if (!m_initFlag[FLAG_COPYOPTION] || textCopyOption != m_textCopyOption) {
     VLOG(3) << "[text-debug] setTextCopyOption flag="
             << m_initFlag[FLAG_COPYOPTION];
-    ArkUI_NumberValue value[] = {{.i32 = testCopyOption}};
+    ArkUI_NumberValue value[] = {{.i32 = textCopyOption}};
     ArkUI_AttributeItem item = {.value = value, .size = 1};
     m_nodeApi->setAttribute(m_nodeHandle, NODE_TEXT_COPY_OPTION, &item);
     m_initFlag[FLAG_COPYOPTION] = true;
-    m_testCopyOption = testCopyOption;
+    m_textCopyOption = textCopyOption;
   }
   return *this;
 }
@@ -299,9 +299,8 @@ TextNode& TextNode::setWritingDirection(int32_t direction) {
   return *this;
 }
 
-TextNode& TextNode::setTextContentWithStyledString(std::shared_ptr<TextMeasureInfo> info) {
-  m_measureInfo = info;
-  auto styledString = info->builder.getTextStyleString();
+TextNode& TextNode::setTextContentWithStyledString(
+    ArkUI_StyledString* styledString) {
   ArkUI_AttributeItem item = {.object = styledString};
   m_nodeApi->setAttribute(
       m_nodeHandle, NODE_TEXT_CONTENT_WITH_STYLED_STRING, &item);
@@ -310,6 +309,22 @@ TextNode& TextNode::setTextContentWithStyledString(std::shared_ptr<TextMeasureIn
 
 TextNode& TextNode::resetTextContentWithStyledString() {
   m_nodeApi->resetAttribute(m_nodeHandle, NODE_TEXT_CONTENT_WITH_STYLED_STRING);
+  return *this;
+}
+
+TextNode& TextNode::setTextDataDetectorEnable(int32_t enableFlag) {
+  ArkUI_NumberValue value = {.i32 = enableFlag};
+  ArkUI_AttributeItem item = {&value, 1};
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_ENABLE_DATA_DETECTOR, &item);
+  return *this;
+}
+
+TextNode& TextNode::setTextDataDetectorType(ArkUI_TextDataDetectorType type) {
+  ArkUI_NumberValue value = {.i32 = type};
+  ArkUI_AttributeItem item = {&value, 1};
+  m_nodeApi->setAttribute(
+      m_nodeHandle, NODE_TEXT_ENABLE_DATA_DETECTOR_CONFIG, &item);
   return *this;
 }
 

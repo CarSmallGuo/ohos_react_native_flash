@@ -6,11 +6,10 @@
  */
 
 #pragma once
-
-#include <arkui/styled_string.h>
 #include "ArkUINode.h"
+#include "RNOH/ArkUITypography.h"
 #include "react/renderer/attributedstring/primitives.h"
-#include "RNOH/TextMeasureRegistry.h"
+
 namespace rnoh {
 
 class TextNodeDelegate {
@@ -33,13 +32,12 @@ class TextNode : public ArkUINode {
 
   float m_minFontSize = 0.0;
   float m_maxFontSize = 0.0;
-  int32_t m_testCopyOption = 0;
+  int32_t m_textCopyOption = 0;
   bool m_enableFlag = false;
   float m_top = 0.0;
   float m_right = 0.0;
   float m_bottom = 0.0;
   float m_left = 0.0;
-  std::shared_ptr<TextMeasureInfo> m_measureInfo;
 
  public:
   explicit TextNode(const ArkUINode::Context::Shared& context = nullptr);
@@ -64,7 +62,7 @@ class TextNode : public ArkUINode {
   TextNode& setTextEllipsisMode(int32_t ellipsisMode);
   TextNode& setTextOverflow(int32_t textOverflow);
   TextNode& setFontFamily(const std::string& fontFamily);
-  TextNode& setTextCopyOption(int32_t testCopyOption);
+  TextNode& setTextCopyOption(int32_t textCopyOption);
   TextNode& setTextBaselineOffset(float textBaselineOffset);
   TextNode& setTextShadow(
       float textShadowRadius,
@@ -87,8 +85,10 @@ class TextNode : public ArkUINode {
   TextNode& setSelectedBackgroundColor(uint32_t color);
   TextNode& setTextDataDetectorType(int32_t enable, const ArkUI_NumberValue types[], int size);
   TextNode& setWritingDirection(int32_t direction);
-  TextNode& setTextContentWithStyledString(std::shared_ptr<TextMeasureInfo> info);
+  TextNode& setTextContentWithStyledString(ArkUI_StyledString* styledString);
   TextNode& resetTextContentWithStyledString();
+  TextNode& setTextDataDetectorEnable(int32_t enableFlag);
+  TextNode& setTextDataDetectorType(ArkUI_TextDataDetectorType type);
 };
 
 } // namespace rnoh
