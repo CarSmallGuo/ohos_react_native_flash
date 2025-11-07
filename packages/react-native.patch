@@ -4342,12 +4342,12 @@ index 08dadd11f95b7479d4676059db00df4a81d8ffd2..37b5bc0dc739775f08b5003ad8f961be
      payload.setProperty(runtime, "contentOffset", contentOffsetObj);
    }
  
-+  {// RNC_patch
++  {// RNC_patch start
 +    auto velocityObj = facebook::jsi::Object(runtime);
 +    velocityObj.setProperty(runtime, "x", velocity.x);
 +    velocityObj.setProperty(runtime, "y", velocity.y);
 +    payload.setProperty(runtime, "velocity", velocityObj);
-+  }// RNC_patch
++  }// RNC_patch end
 +
    {
      auto contentInsetObj = jsi::Object(runtime);
@@ -4385,12 +4385,13 @@ index 8eac9e879b544810c17f0e87887799d1b69cb79d..6c64793a2a89514970cf381c42a823b9
 @@ -14,12 +14,19 @@
  
  namespace facebook::react {
- 
+
++ // RNC_patch start
 +struct Velocity {
 +  Float x{0};
 +  Float y{0};
 +};
-+
++ // RNC_patch end
  struct ScrollEvent : public EventPayload {
    Size contentSize;
    Point contentOffset;
