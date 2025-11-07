@@ -8,14 +8,13 @@
 #include "ApiVersionCheck.h"
 
 namespace rnoh {
-
 /**
  * @ThreadSafe
  * @internal
- * @brief Check if parallelization optimization is 
+ * @brief Check if parallelization optimization is
  * enabled by user and API level >= 21
  *
- * @return true if API level >= 21 
+ * @return true if API level >= 21
  * && user set PARALLELIZATION_ENABLE, false otherwise.
  */
 
