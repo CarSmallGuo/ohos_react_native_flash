@@ -57,6 +57,7 @@ class Surface {
   virtual LayoutContext getLayoutContext() = 0;
   virtual DisplayMetrics getDisplayMetrics() = 0;
   virtual std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() = 0;
+  virtual void setProps(folly::dynamic const& props){};
 };
 
 /**
