@@ -4374,7 +4374,7 @@ index 08dadd11f95b7479d4676059db00df4a81d8ffd2..37b5bc0dc739775f08b5003ad8f961be
        folly::dynamic::object("contentOffset", std::move(contentOffsetObj))(
            "contentInset", std::move(contentInsetObj))(
            "contentSize", std::move(contentSizeObj))(
-+          "velocityObj", std::move(velocityObj))( // RNC_patch
++          "velocity", std::move(velocityObj))( // RNC_patch
            "layoutMeasurement", std::move(containerSizeObj))(
            "zoomScale", zoomScale)("timestamp", timestamp * 1000);
  
