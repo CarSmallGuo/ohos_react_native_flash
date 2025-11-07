@@ -4862,7 +4862,7 @@ index 6c18c8d61..6f8843717 100644
        const msg = `Running "${appKey}"${logParams}`;
 
 diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 3e5cf8602..f5ee34a45 100644
+index 3e5cf8602..f37c80836 100644
 --- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 +++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
 @@ -22,6 +22,10 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
@@ -4870,8 +4870,8 @@ index 3e5cf8602..f5ee34a45 100644
    getInstanceFromNode$1 = null,
    getNodeFromInstance$1 = null;
 +// RNOH patch begin
-+const pendingNodes = [];
-+const pendingAppendChilds = [];
++let pendingNodes = [];
++let pendingAppendChilds = [];
 +// RNOH patch end
  function executeDispatch(event, listener, inst) {
    event.currentTarget = getNodeFromInstance$1(inst);
@@ -4891,12 +4891,12 @@ index 3e5cf8602..f5ee34a45 100644
 +// RNOH patch begin
 +function flushPendingNodes() {
 +  batchCreateNode(pendingNodes);
-+  pendingNodes.splice(0);
++  pendingNodes = [];
 +}
 +
 +function flushPendingAppendChilds() {
 +  batchAppendChild(pendingAppendChilds);
-+  pendingAppendChilds.splice(0);
++  pendingAppendChilds = [];
 +}
 +// RNOH patch end
  function createTextInstance(

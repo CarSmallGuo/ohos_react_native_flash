@@ -1,4 +1,4 @@
- /**
+/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -20,9 +20,9 @@ namespace rnoh {
 
 inline bool IsParallelizationWorkable() {
 #ifdef PARALLELIZATION_ON
-    return IsAtLeastApi21();
+  return IsAtLeastApi21();
 #else
-    return false;
+  return false;
 #endif
 }
 
