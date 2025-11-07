@@ -91,9 +91,7 @@ const baseDecay =
     ? Animated77.decay
     : null;
 
-const AnimatedWrapped = {
-  // Spread base surface and override only `event`.
-  ...Animated77,
+const overrides = {
   event: baseEvent ? withAnimatedEventShim(baseEvent) : undefined,
   // RN 0.61 compatibility: default missing useNativeDriver to false
   // to avoid warnings in legacy code paths.
@@ -104,17 +102,37 @@ const AnimatedWrapped = {
 
 // Ensure legacy `_component` is available on common Animated components
 // and any user-created animated components via createAnimatedComponent.
-AnimatedWrapped.createAnimatedComponent = function(Component) {
+overrides.createAnimatedComponent = function(Component) {
   const Base = (Animated77 && Animated77.createAnimatedComponent)
     ? Animated77.createAnimatedComponent(Component)
     : null;
   return withRefShim(Base || Component);
 };
 
-['View', 'Image', 'ScrollView', 'SectionList', 'FlatList', 'Text'].forEach(key => {
-  if (AnimatedWrapped[key]) {
-    AnimatedWrapped[key] = withRefShim(AnimatedWrapped[key]);
-  }
+const componentKeys = [
+  "View",
+  "Image",
+  "ScrollView",
+  "SectionList",
+  "FlatList",
+  "Text",
+];
+const componentCache = {};
+
+const AnimatedWrapped = new Proxy(Animated77 || {}, {
+  get(target, prop) {
+    if (prop in overrides){
+      return overrides[prop]
+    } else if (componentKeys.includes(prop)) {
+      if (!componentCache[prop]) {
+        const original = target[prop];
+        componentCache[prop] = original ? withRefShim(original) : original;
+      }
+      return componentCache[prop];
+    } else {
+      return target[prop];
+    }
+   },
 });
 
 // Export in both CommonJS and compat default form.
