@@ -6,5 +6,6 @@
   "author": "",
   "license": "",
   "dependencies": {
+    "@ohos/materialprogressbar": "^2.0.3-rc.0"
   }
 }
