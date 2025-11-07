@@ -4335,19 +4335,19 @@ index de9e32008760d86f6e941fa76a59e63a3a6b6856..c08bd3a51ea5ff4c440692f8b8068253
  
    // Fabric uses slightly new names for Text components because of differences
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
-index 08dadd11f95b7479d4676059db00df4a81d8ffd2..37b5bc0dc739775f08b5003ad8f961bebb7f3798 100644
+index 08dadd11f95b7479d4676059db00df4a81d8ffd2..35a2d3a2233dcbc4d52d31640e2a3a2a2d0639f8 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 @@ -19,6 +19,13 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
      payload.setProperty(runtime, "contentOffset", contentOffsetObj);
    }
  
-+  {// RNC_patch
++  {// RNC_patch start
 +    auto velocityObj = facebook::jsi::Object(runtime);
 +    velocityObj.setProperty(runtime, "x", velocity.x);
 +    velocityObj.setProperty(runtime, "y", velocity.y);
 +    payload.setProperty(runtime, "velocity", velocityObj);
-+  }// RNC_patch
++  }// RNC_patch end
 +
    {
      auto contentInsetObj = jsi::Object(runtime);
@@ -4379,18 +4379,18 @@ index 08dadd11f95b7479d4676059db00df4a81d8ffd2..37b5bc0dc739775f08b5003ad8f961be
            "zoomScale", zoomScale)("timestamp", timestamp * 1000);
  
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-index 8eac9e879b544810c17f0e87887799d1b69cb79d..6c64793a2a89514970cf381c42a823b971f678a3 100644
+index 8eac9e879b544810c17f0e87887799d1b69cb79d..cfb8210b9a4f68b0818a5b7f9728a8aca06eaf9e 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 @@ -14,12 +14,19 @@
  
  namespace facebook::react {
  
-+struct Velocity {
++struct Velocity { // RNC_patch start
 +  Float x{0};
 +  Float y{0};
 +};
-+
++ // RNC_patch end
  struct ScrollEvent : public EventPayload {
    Size contentSize;
    Point contentOffset;
