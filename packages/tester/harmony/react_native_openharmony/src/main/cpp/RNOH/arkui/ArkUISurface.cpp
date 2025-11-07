@@ -11,10 +11,10 @@
 #include <react/renderer/components/root/RootComponentDescriptor.h>
 #include "NativeNodeApi.h"
 #include "RNOH/Assert.h"
+#include "RNOH/ParallelCheck.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "TouchEventDispatcher.h"
 #include "UIInputEventHandler.h"
-#include "RNOH/ParallelCheck.h"
 
 namespace rnoh {
 
