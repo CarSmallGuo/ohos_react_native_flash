@@ -77,6 +77,7 @@ export class RNOHCorePackage extends RNOHPackage {
       .set(PlatformConstantsTurboModule.NAME, (ctx) => new PlatformConstantsTurboModule(ctx))
       .set(ShareTurboModule.NAME, (ctx) => new ShareTurboModule(ctx))
       .set(SourceCodeTurboModule.NAME, (ctx) => new SourceCodeTurboModule(ctx))
+      .set(I18nManagerTurboModule.NAME, (ctx) => new I18nManagerTurboModule(ctx))
       .set(LogBoxTurboModule.NAME, (ctx) => new LogBoxTurboModule(ctx))
       .set(DevLoadingViewTurboModule.NAME, (ctx) => new DevLoadingViewTurboModule(ctx))
       .set(VibrationTurboModule.NAME, (ctx) => new VibrationTurboModule(ctx))
@@ -104,7 +105,6 @@ export class RNOHCorePackage extends RNOHPackage {
       .set(BlobTurboModule.NAME, (ctx) => new BlobTurboModule(ctx))
       .set(FileReaderTurboModule.NAME, (ctx) => new FileReaderTurboModule(ctx))
       .set(LinkingManagerTurboModule.NAME, (ctx) => new LinkingManagerTurboModule(ctx))
-      .set(I18nManagerTurboModule.NAME, (ctx) => new I18nManagerTurboModule(ctx))
       .set(AppStateTurboModule.NAME, (ctx) => new AppStateTurboModule(ctx))
   }
 

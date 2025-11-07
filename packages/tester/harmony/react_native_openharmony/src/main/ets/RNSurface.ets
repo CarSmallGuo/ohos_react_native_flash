@@ -264,7 +264,8 @@ export struct RNSurface {
   updateSurfaceConstraints(constraints: Constraints): Size {
     let RTLAllowed = true;
     let RTLForced = false;
-    const isRTL = RTLForced || (RTLAllowed && I18n.isRTL(this.ctx.uiAbilityContext.config.language))
+    const isRTL = this.ctx.rnInstance.getTurboModule<I18nManagerTurboModule>('I18nManager').getConstants()
+      .isRTL;
     const surfaceContext: SurfaceContext = {
       minWidth: this.constraints?.minWidth ?? constraints?.minWidth ?? 0,
       minHeight: this.constraints?.minHeight ?? constraints?.minHeight ?? 0,

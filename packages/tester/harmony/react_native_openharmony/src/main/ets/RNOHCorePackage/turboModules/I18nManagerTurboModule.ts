@@ -6,9 +6,9 @@
  */
 
 import I18n from '@ohos.i18n';
-import { AnyThreadTurboModule } from "../../RNOH/TurboModule";
+import { TurboModule } from "../../RNOH/TurboModule";
 
-export class I18nManagerTurboModule extends AnyThreadTurboModule {
+export class I18nManagerTurboModule extends TurboModule {
   public static readonly NAME = 'I18nManager';
 
   private RTLAllowed = true;
