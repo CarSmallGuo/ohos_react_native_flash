@@ -12,10 +12,18 @@ option(WITH_HITRACE_REACT_MARKER
 option(ALL_CONTAINERS_CLICKABLE
        "ColumnNode, CustomNode, and StackNode are clickable" ON)
 
+if(PARALLELIZATION_ENABLE)
+  message("PARALLELIZATION OPTIMIZATION is enabled!")
+  add_compile_definitions(PARALLELIZATION_ON)
+endif()
+
 if(NOT DEFINED USE_HERMES)
   set(USE_HERMES ON)
 endif()
 message("USE_HERMES is set to: ${USE_HERMES}")
+if(DEFINED PACKAGE_FIND_FILE)
+  include(${PACKAGE_FIND_FILE})
+endif()
 
 add_compile_options("-Wno-error=unused-command-line-argument")
 

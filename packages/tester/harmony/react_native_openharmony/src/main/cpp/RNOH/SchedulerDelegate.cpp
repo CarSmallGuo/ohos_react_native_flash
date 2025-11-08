@@ -124,18 +124,18 @@ void SchedulerDelegate::performTransaction(
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
   mountingCoordinator->getTelemetryController().pullTransaction(
-      [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [](auto transaction, auto const& /*surfaceTelemetry*/) {},
+      [this](auto transaction, auto const& surfaceTelemetry) {
         performOnMainThread(
             [transaction](MountingManager::Shared const& mountingManager) {
-              mountingManager->doMount(transaction.getMutations());
+              mountingManager->doMount(transaction->getMutations());
             });
       },
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [this](auto transaction, auto const& surfaceTelemetry) {
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
-        auto allMutations = transaction.getMutations();
+        auto allMutations = transaction->getMutations();
         facebook::react::ShadowViewMutationList sliceableMutations;
         facebook::react::ShadowViewMutationList otherMutations;
         // The reason for using 70 here is that the average time for each
@@ -180,7 +180,7 @@ void SchedulerDelegate::performTransaction(
               this->reportMount(otherMutations);
               mountingManager->clearPreallocatedViews();
             });
-        logTransactionTelemetryMarkers(transaction);
+        logTransactionTelemetryMarkers(*transaction);
         facebook::react::SystraceSection s(
             ("#RNOH::TaskExecutor::runTask t" + std::to_string(taskId))
                 .c_str());
