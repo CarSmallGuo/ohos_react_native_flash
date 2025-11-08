@@ -90,20 +90,20 @@ void ImageComponentInstance::setSources(
   auto newSource = m_deps->imageSourceResolver->resolveImageSource(
       *this, m_layoutMetrics, sources);
 
-  auto imageSource = newSource.uri;
+//  auto imageSource = newSource.uri;
   if (auto source =
-          m_deps->imageSourceResolver->getImageSourceByName(imageSource)) {
-    imageSource = *source;
-  } else if (imageSource.rfind(ASSET_PREFIX, 0) == 0) {
+          m_deps->imageSourceResolver->getImageSourceByName(newSource)) {
+    newSource = *source;
+  } else if (newSource.rfind(ASSET_PREFIX, 0) == 0) {
     std::string assetsPrefix = this->getAssetsPrefix();
-    imageSource = assetsPrefix + imageSource.substr(ASSET_PREFIX.size());
+    newSource = assetsPrefix + newSource.substr(ASSET_PREFIX.size());
   } else if (
-      imageSource.rfind(BASE_64_PREFIX, 0) == 0 &&
-      imageSource.find(BASE_64_MARK) != std::string::npos) {
-    imageSource = processBase64Uri(imageSource);
+      newSource.rfind(BASE_64_PREFIX, 0) == 0 &&
+      newSource.find(BASE_64_MARK) != std::string::npos) {
+    newSource = processBase64Uri(newSource);
   }
 
-  this->getLocalRootArkUINode().setSource(imageSource);
+  this->getLocalRootArkUINode().setSource(newSource);
 }
 
 void ImageComponentInstance::onEventEmitterChanged(

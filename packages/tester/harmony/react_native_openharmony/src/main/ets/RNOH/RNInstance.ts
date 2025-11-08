@@ -562,6 +562,7 @@ export class RNInstanceImpl implements RNInstance {
   private attachedLabel: string = "";
   private lastBundleUrl ?: string;
   private ATTACHEDLABEL_MAX_BYTES = 256;
+  private cacheDir?: string;
 
   constructor(
     private envId: number,
@@ -589,12 +590,14 @@ export class RNInstanceImpl implements RNInstance {
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
+    cacheDir?: string,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.logger = injectedLogger.clone('RNInstance');
     this.frameNodeFactoryRef = { frameNodeFactory: null };
     this.backPressHandler = backPressHandler;
+    this.cacheDir = cacheDir;
     this.onCreate();
   }
 
@@ -731,6 +734,7 @@ export class RNInstanceImpl implements RNInstance {
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
       this.hspModuleName ?? "",
       this.imageSourceByName,
+      this.cacheDir,
     );
     stopTracing();
     this.logMarker("REACT_INSTANCE_INIT_STOP")
