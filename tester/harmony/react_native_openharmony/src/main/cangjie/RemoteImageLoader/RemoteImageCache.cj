@@ -1,47 +1,60 @@
 package reactnative_ohcj.RemoteImageLoader
 
+import std.sync.*
+
 public open class RemoteImageCache<T> {
-    protected var data: TinyLinkedHashMap<String, T> = TinyLinkedHashMap<String, T>()
-    protected var maxSize: Int64 = 0
+    protected var data: TinyLinkedHashMap<String, T>
+    protected var maxSize = 0
+    protected let readWriteLock = ReadWriteLock()
 
     public init(maxSize: Int64) {
-        this.data = TinyLinkedHashMap<String, T>()
+        this.data = TinyLinkedHashMap<String, T>(maxSize)
         this.maxSize = maxSize
     }
 
     public open func set(key: String, value: T) {
-        this.data.add(key, value)
-
-        // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
-        // TODO
-        if(this.data.size > this.maxSize) {
-            data.removeFirst()
+        synchronized(readWriteLock.writeLock) {
+            this.data.add(key, value)
+            // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
+            if (this.data.size > this.maxSize) {
+                data.removeFirst()
+            }
         }
     }
 
     public open func get(key: String): ?T {
-        return this.data.get(key)
+        synchronized(readWriteLock.readLock) {
+            return this.data.get(key)
+        }
     }
 
     public open func has(key: String): Bool {
-        return this.data.contains(key)
+        synchronized(readWriteLock.readLock) {
+            return this.data.contains(key)
+        }
     }
 
     public open func remove(key: String): Unit {
-        this.data.remove(key)
+        synchronized(readWriteLock.writeLock) {
+            this.data.remove(key)
+        }
     }
 
     public open func clear() {
-        this.data.clear()
+        synchronized(readWriteLock.writeLock) {
+            this.data.clear()
+        }
     }
 
     public open func size(): Int64 {
-        return this.data.size
+        synchronized(readWriteLock.readLock) {
+            return this.data.size
+        }
     }
 }
 
 public class RemoteImageMemoryCache <: RemoteImageCache<RemoteImageSource> {
-     public init(maxSize: Int64) {
+    public init(maxSize: Int64) {
         super(maxSize)
     }
 }

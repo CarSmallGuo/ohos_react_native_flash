@@ -8,7 +8,7 @@
 #include "ImageLoaderTurboModule.h"
 #include "RNOH/ArkTSTurboModule.h"
 
-#include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
+#include "ImageLoaderBridge.h"
 #include <thread> // 添加thread头文件以支持std::thread
 
 // 导入ImageSize结构体

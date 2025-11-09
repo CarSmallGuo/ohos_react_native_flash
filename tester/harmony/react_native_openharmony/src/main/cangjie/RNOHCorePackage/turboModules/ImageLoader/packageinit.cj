@@ -7,7 +7,6 @@ import reactnative_ohcj.RNOH.RNOHContext
 
 var ctx: ?RNOHContext = None
 
-
 public func packageInit(context: RNOHContext): Unit {
     ctx = context
     turboModule = ImageLoaderTurboModule()

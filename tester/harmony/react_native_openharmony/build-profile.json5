@@ -9,19 +9,15 @@
   "buildOption": {
     "cangjieOptions": {
       "path": "./src/main/cangjie/cjpm.toml",
-      //"abiFilters": ["arm64-v8a", "x86_64"]
     },
     "arkOptions": {
       "byteCodeHar": false
     },
-    //    "externalNativeOptions": {
-    //      //"path": "./src/main/cangjie/cangjie_bridge/CMakeLists.txt"
-    //      "path": "./src/main/cpp/RNOHCangjieBridge/CMakeLists.txt"
-    //    }
-    "napiLibFilterOption": {
-      "excludes": [
-        "libreact_cangjie_bridge.so"
-      ]
+    "externalNativeOptions": {
+      "path": "./src/main/cangjie/RNOHCangjieBridge/CMakeLists.txt",
     },
+    "nativeLib": {
+      "headerPath": "./src/main/cangjie/RNOHCangjieBridge/include"
+    }
   }
 }

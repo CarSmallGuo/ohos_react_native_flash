@@ -22,7 +22,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
 
         Directory.walk(cacheDir, {
             info =>
-                this.set(info.name.replace("//", ""), true)
+                this.data.add(info.name.replace("//", ""), true)
                 true
         })
         let totaltime = (DateTime.now() - starttime).toMicroseconds()

@@ -5,7 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-#include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
+#include "../include/ImageLoaderBridge.h"
 
 static GetSizeCallback g_getSizeCallback = nullptr;
 static GetSizeWithHeadersCallback g_getSizeWithHeadersCallback = nullptr;

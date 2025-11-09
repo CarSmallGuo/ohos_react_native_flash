@@ -307,7 +307,10 @@ add_library(reactnativejni INTERFACE)
 add_library(mapbufferjni INTERFACE)
 
 # Add CangjieBridge subdirectory
-add_subdirectory("${RNOH_CPP_DIR}/RNOHCangjieBridge")
+#add_subdirectory("${RNOH_CPP_DIR}/RNOHCangjieBridge")
+set(cangjie_bridge_include_dir "${RNOH_CPP_DIR}/../cangjie/RNOHCangjieBridge/include")
+
+include_directories(${cangjie_bridge_include_dir})
 
 function(add_react_common_subdir relative_path)
   add_subdirectory(${REACT_COMMON_DIR}/${relative_path})
@@ -529,7 +532,11 @@ target_link_libraries(rnoh PUBLIC
     react_nativemodule_core
     react_bridging
     react_render_animations
-    react_cangjie_bridge
+    #react_cangjie_bridge
+)
+target_link_libraries(rnoh PUBLIC
+    "${RNOH_CPP_DIR}/../../../libs/arm64-v8a/libreact_cangjie_bridge.so"
+    #../../../libs/arm64-v8a/libreact_cangjie_bridge.so
 )
 
 if(USE_JSVM_ONLY AND NOT USE_HERMES)
