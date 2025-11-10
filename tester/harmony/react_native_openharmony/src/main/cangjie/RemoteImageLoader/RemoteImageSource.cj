@@ -4,7 +4,7 @@ internal import ohos.base.*
 import ohos.image.*
 
 public class RemoteImageSource {
-    private let pixelMap: ?PixelMap = None<PixelMap>
+    private let pixelMap: ?PixelMap = None
     private let imageSource: ImageSource
     private let location: String
 

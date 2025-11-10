@@ -186,7 +186,7 @@ public class RemoteImageLoader {
         }
     }
 
-    public func queryCache(uri: String): Option<String> {
+    public func queryCache(uri: String): ?String {
         if (this.diskCache.has(uri)) {
             return Some<String>("disk")
         }
@@ -217,7 +217,7 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
         this.semp = semp
     }
 
-    public open func invoke(res: HttpResponseMessage): Unit {
+    public func invoke(res: HttpResponseMessage): Unit {
         this.loader.abortPrefetchByUrl.remove(this.requestId)
 
         semp.release(amount: 1)
