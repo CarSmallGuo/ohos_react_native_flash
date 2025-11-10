@@ -82,7 +82,6 @@ func CAbortPrefetch(uri: Int64): Unit {
     }
 }
 
-
 /*
  * uris: Json类型的字符串数组
  */
@@ -122,7 +121,6 @@ func CQueryCache(uris: CString): CPointer<Byte> {
             }
 
             sb.append("}")
-            Hilog.info(0, "CQueryCache", "CQueryCache result ${sb}")
             // need to free
             return unsafe { LibC.mallocCString(sb.toString()).getChars() }
         } catch (e: Exception) {

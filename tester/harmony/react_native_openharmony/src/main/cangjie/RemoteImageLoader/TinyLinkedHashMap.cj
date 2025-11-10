@@ -36,7 +36,6 @@ struct TinyLinkedHashMapEntry<K, V> {
  * @since 0.18.4
  */
 protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
-
     /* Max size of buckets. */
     private static const MAX_BUCKET_SIZE: Int64 = 4611686018427387904
 
@@ -120,7 +119,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         after = Array<Int64>(capacity, repeat: -1)
     }
 
-
     /**
      * Returns value Iterator<T> - Iterator<T> type, which can be traversed using an iterator.
      *
@@ -156,7 +154,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      */
     @Frozen
     @OverflowWrapping
-    public func add(key: K, value: V): Option<V> {
+    public func add(key: K, value: V): ?V {
         let hash: Int64 = getHash(key.hashCode())
         var bucketIndex: Int64 = getIndex(hash, buckets.size)
         var entryIndex: Int64 = buckets[bucketIndex]
@@ -186,7 +184,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         linkNodeLast(entryIndex)
         modCount++
         buckets[bucketIndex] = entryIndex
-        return Option<V>.None
+        return None
     }
 
     /**
@@ -199,7 +197,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      */
     @Frozen
     @OverflowWrapping
-    public func remove(key: K): Option<V> {
+    public func remove(key: K): ?V {
         let NULL_KEY: K = unsafe { zeroValue<K>() }
         let NULL_VALUE: V = unsafe { zeroValue<V>() }
         let hash: Int64 = getHash(key.hashCode())
@@ -232,6 +230,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         }
         return None
     }
+
     /**
      * Transfer a lambda expression and delete the corresponding key value if the condition is met.
      *
@@ -281,6 +280,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
             }
         }
     }
+
     /**
      * Clear all key-value pairs.
      *
@@ -448,7 +448,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     }
 
     @Frozen
-    private func max(l: Int64, r: Int64) {
+    private func max(l: Int64, r: Int64): Int64 {
         return if (l >= r) {
             l
         } else {
@@ -523,6 +523,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         if (cap <= DEFAULT_CAPACITY) {
             return DEFAULT_CAPACITY
         }
+
         if (cap < MAX_BUCKET_SIZE) {
             var n: Int64 = cap - 1
             n |= n >> 1
@@ -538,7 +539,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     }
 
     @Frozen
-    func removePosition(hash: Int64, pos: Int64) {
+    func removePosition(hash: Int64, pos: Int64): Unit {
         // 从双向链表中移除节点
         unlinkNode(pos)
         
@@ -568,7 +569,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      */
     @Frozen
     @OverflowWrapping
-    protected func linkNodeLast(index: Int64) {
+    protected func linkNodeLast(index: Int64): Unit {
         let p = tail
         before[index] = p
         after[index] = -1
@@ -587,7 +588,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      * 从链表中移除节点
      */
     @Frozen
-    protected func unlinkNode(index: Int64) {
+    protected func unlinkNode(index: Int64): Unit {
         let b = before[index]  // 前一个节点
         let a = after[index]   // 后一个节点
         
@@ -619,7 +620,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      */
     @Frozen
     @OverflowWrapping
-    public func removeFirst(): Option<V> {
+    public func removeFirst(): ?V {
         // 检查链表是否为空
         if (head == -1) {
             return None
@@ -644,7 +645,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
      */
     @Frozen
     @OverflowWrapping
-    public func removeLast(): Option<V> {
+    public func removeLast(): ?V {
         // 检查链表是否为空
         if (tail == -1) {
             return None

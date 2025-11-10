@@ -3,8 +3,8 @@ package reactnative_ohcj.RemoteImageLoader
 import std.sync.*
 
 public open class RemoteImageCache<T> {
-    protected var data: TinyLinkedHashMap<String, T>
-    protected var maxSize = 0
+    protected let data: TinyLinkedHashMap<String, T>
+    protected let maxSize: Int64
     protected let readWriteLock = ReadWriteLock()
 
     public init(maxSize: Int64) {

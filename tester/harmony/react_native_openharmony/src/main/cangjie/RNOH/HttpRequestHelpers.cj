@@ -49,41 +49,44 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     let Semp = Semaphore(1)
     Semp.acquire(amount: 1)
 
-    func cleanUp() {
+    func cleanUp(): Unit {
         httpRequest.destroy()
     }
 
-    func maybeResolve() {
+    func maybeResolve(): Unit {
         if (result.resolved) {
             Semp.release(amount: 1)
             cleanUp()
         }
     }
 
-    httpRequest.onHeadersReceive({ data =>
-        result.headers = data
-        maybeResolve()
+    httpRequest.onHeadersReceive({
+        data =>
+            result.headers = data
+            maybeResolve()
     })
 
-    httpRequest.onDataReceive({ data =>
-        dataChunks.add(all: data)
+    httpRequest.onDataReceive({
+        data => dataChunks.add(all: data)
     })
 
-    httpRequest.onDataEnd({ =>
-        result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
-        maybeResolve()
+    httpRequest.onDataEnd({
+        =>
+            result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
+            maybeResolve()
     })
 
     try {
         httpRequest.requestInStream(
             url,
-            { err, code =>
-                result.responseCode = code
-                if (err.isSome()) {
-                    cleanUp()
-                } else {
-                    maybeResolve()
-                }
+            {
+                err, code =>
+                    result.responseCode = code
+                    if (err.isSome()) {
+                        cleanUp()
+                    } else {
+                        maybeResolve()
+                    }
             },
             options: HttpRequestOptions(
                 header: options.headers,

@@ -1,6 +1,4 @@
 package reactnative_ohcj.RemoteImageLoader
 
 
-public class RemoteImageLoaderError <: Exception {
-}
-
+public class RemoteImageLoaderError <: Exception { }

@@ -2,8 +2,8 @@ package reactnative_ohcj.RemoteImageLoader
 
 import reactnative_ohcj.RNOH.{RNOHContext, fetchDataFromUrl, FetchOptions, FetchResult}
 import ohos.base.*
-import ohos.file_fs.FileFs
-import ohos.hilog.*
+import ohos.file_fs.{File, FileFs}
+import ohos.hilog.Hilog
 import ohos.image.*
 import ohos.request.agent.*
 import std.collection.*
@@ -11,13 +11,13 @@ import std.collection.concurrent.*
 import std.sync.*
 
 public class RemoteImageLoader {
-    let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
-    let activePrefetchByUrl = ConcurrentHashMap<String, Future<Bool>>()
-    let abortPrefetchByUrl = ConcurrentHashMap<Int64, Task>()
+    private let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
+    private let activePrefetchByUrl = ConcurrentHashMap<String, Future<Bool>>()
+    public let abortPrefetchByUrl = ConcurrentHashMap<Int64, Task>()
 
-    let memoryCache: RemoteImageMemoryCache
-    let diskCache: RemoteImageDiskCache
-    let context: RNOHContext
+    private let memoryCache: RemoteImageMemoryCache
+    private let diskCache: RemoteImageDiskCache
+    private let context: RNOHContext
 
     public init(
         memoryCache: RemoteImageMemoryCache,
@@ -40,7 +40,7 @@ public class RemoteImageLoader {
         }
         activeRequestByUrl.add(url, result)
 
-        let resultData = result.get()
+        let resultData: FetchResult = result.get()
         activeRequestByUrl.remove(url)
         return resultData
     }
@@ -106,7 +106,7 @@ public class RemoteImageLoader {
 
     private func saveFile(uri: String, arrayBuffer: Array<UInt8>): Bool {
         let path: String = this.diskCache.getLocation(uri)
-        let file = FileFs.open(path, mode: READ_WRITE.mode | CREATE.mode)
+        let file: File = FileFs.open(path, mode: READ_WRITE.mode | CREATE.mode)
         FileFs.write(file.fd, arrayBuffer)
         FileFs.close(file)
         this.diskCache.set(uri, true)
@@ -114,7 +114,7 @@ public class RemoteImageLoader {
         return true
     }
 
-    public func abortPrefetch(requestId: Int64) {
+    public func abortPrefetch(requestId: Int64): Unit {
         if (let Some(request) <- this.abortPrefetchByUrl.remove(requestId)) {
             request.stop()
         }
@@ -134,15 +134,15 @@ public class RemoteImageLoader {
             this.memoryCache.remove(uri)
         }
 
-        let promise: Bool = this.downloadFile(uri, requestId)
-        return promise
+        let result: Bool = this.downloadFile(uri, requestId)
+        return result
     }
 
     private func performDownload(url: String, filePath: String, requestId: Int64): Unit {
         try {
             let Semp = Semaphore(1)
             Semp.acquire(amount: 1)
-            let downloadTask = create(
+            let downloadTask: Task = create(
                 this.context.stageContext,
                 Config(
                     action: Action.DOWNLOAD,
@@ -167,7 +167,7 @@ public class RemoteImageLoader {
 
     private func downloadFile(uri: String, requestId: Int64): Bool {
         let path: String = this.diskCache.getLocation(uri)
-        let tempPath: String = path + "_tmp"
+        let tempPath = path + "_tmp"
 
         try {
             // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 

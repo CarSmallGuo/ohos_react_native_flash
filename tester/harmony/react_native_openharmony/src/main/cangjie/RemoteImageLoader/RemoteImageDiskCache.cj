@@ -7,7 +7,7 @@ import std.fs.*
 let EMPTY_CACHE_KEY: String = ""
 
 public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
-    private var cacheDir: String = ""
+    private let cacheDir: String
     
     public init(maxSize: Int64, cacheDir: String) {
         super(maxSize)
@@ -21,7 +21,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func remove(key: String): Unit {
-        let cachedKey = this.getCacheKey(key)
+        let cachedKey: String = this.getCacheKey(key)
         if (this.data.contains(cachedKey)) {
             FileFs.unlink(cachedKey)
             this.data.remove(cachedKey)
@@ -29,7 +29,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func clear(): Unit {
-       this.data.removeIf( {
+       this.data.removeIf({
            key, _ =>
                let cachedKey = this.getCacheKey(key)
                FileFs.unlink(cachedKey)
@@ -38,7 +38,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func set(key: String, value: Bool): Unit {
-        let cachedKey = this.getCacheKey(key)
+        let cachedKey: String = this.getCacheKey(key)
         if (cachedKey.isEmpty()) {
             return
         }
@@ -46,20 +46,18 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func has(key: String): Bool {
-        let cachedKey = this.getCacheKey(key)
+        let cachedKey: String = this.getCacheKey(key)
         if (super.has(cachedKey)) {
             try {
                 return FileFs.stat(this.getFilePath(cachedKey)).isFile()
-            } catch (e: Exception) {
-                return false
-            }
+            } catch (e: Exception) { }
         }
         return false
     }
 
     // This method does not check if the file exists and is also used to determine file path for prefetch
     public func getLocation(key: String): String {
-        let cachedKey = this.getCacheKey(key)
+        let cachedKey: String = this.getCacheKey(key)
         return this.getFilePath(cachedKey)
     }
 

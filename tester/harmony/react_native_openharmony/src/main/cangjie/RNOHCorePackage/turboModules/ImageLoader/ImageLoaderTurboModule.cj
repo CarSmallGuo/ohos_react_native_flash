@@ -2,7 +2,7 @@ package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
 import reactnative_ohcj.RemoteImageLoader.*
 import std.collection.HashMap
-import ohos.hilog.Hilog
+import ohos.image.ImageInfo
 
 var turboModule: ?ImageLoaderTurboModule = None
 
@@ -18,8 +18,8 @@ public class ImageLoaderTurboModule {
     }
 
     public func getSize(uri: String): (Int32, Int32) {
-        let imageSource = this.imageLoader.getImageSource(uri)
-        let imageInfo = imageSource.getImageSource().getImageInfo()
+        let imageSource: RemoteImageSource = this.imageLoader.getImageSource(uri)
+        let imageInfo: ImageInfo = imageSource.getImageSource().getImageInfo()
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
@@ -34,13 +34,13 @@ public class ImageLoaderTurboModule {
             destHeaders["Referrer-Policy"] = policy
         }
 
-        let imageSource = this.imageLoader.getImageSource(uri, headers: destHeaders)
-        let imageInfo = imageSource.getImageSource().getImageInfo()
+        let imageSource: RemoteImageSource = this.imageLoader.getImageSource(uri, headers: destHeaders)
+        let imageInfo: ImageInfo = imageSource.getImageSource().getImageInfo()
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        let data = this.imageLoader.prefetch(uri, requestId);
+        let data: Bool = this.imageLoader.prefetch(uri, requestId);
         return data;
     }
 
