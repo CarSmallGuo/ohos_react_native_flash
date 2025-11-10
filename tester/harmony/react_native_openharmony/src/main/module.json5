@@ -10,6 +10,7 @@
       {
         "name": "ohos.permission.VIBRATE"
       }
-    ]
+    ],
+    //"compressNativeLibs": true
   }
 }

@@ -100,44 +100,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     }
 
     /**
-     * Initializes a HashMap with an incoming iterator for initialization.
-     *
-     * @param elements an incoming iterator is initialized.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public init(elements: Collection<(K, V)>) {
-        let bucketSize: Int64 = elements.size + (elements.size >> 1)
-        buckets = Array<Int64>(tableSizeFor(bucketSize), repeat: -1)
-        entries = Array<TinyLinkedHashMapEntry<K, V>>(elements.size, repeat: TinyLinkedHashMapEntry<K, V>())
-        before = Array<Int64>(elements.size, repeat: -1)
-        after = Array<Int64>(elements.size, repeat: -1)
-        for (i in elements) {
-            putWithoutResize(i[0], i[1])
-        }
-    }
-
-    /**
-     * Initializes a hashmap with an incoming list for initialization.
-     *
-     * @param elements an incoming list is initialized.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public init(elements: Array<(K, V)>) {
-        let bucketSize: Int64 = elements.size + (elements.size >> 1)
-        buckets = Array<Int64>(tableSizeFor(bucketSize), repeat: -1)
-        entries = Array<TinyLinkedHashMapEntry<K, V>>(elements.size, repeat: TinyLinkedHashMapEntry<K, V>())
-        before = Array<Int64>(elements.size, repeat: -1)
-        after = Array<Int64>(elements.size, repeat: -1)
-        for (i in elements) {
-            putWithoutResize(i[0], i[1])
-        }
-    }
-
-    /**
      * Initializes a HashMap with an incoming @p DEFAULT_CAPACITY for initialization.
      *
      * @param capacity an incoming capacity is initialized.
@@ -156,32 +118,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         entries = Array<TinyLinkedHashMapEntry<K, V>>(capacity, repeat: TinyLinkedHashMapEntry<K, V>())
         before = Array<Int64>(capacity, repeat: -1)
         after = Array<Int64>(capacity, repeat: -1)
-    }
-
-    /**
-     * Initializes a hash map with an incoming size and an initial element for initialization.
-     *
-     * @param size the size of the incoming initial element.
-     * @param initElement an incoming initElement is initialized.
-     *
-     * @throws IllegalArgumentException if size is less than zero
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public init(size: Int64, initElement: (Int64) -> (K, V)) {
-        if (size < 0) {
-            throw IllegalArgumentException("Invalid size of HashMap: ${size}.")
-        } else {
-            buckets = Array<Int64>(tableSizeFor(size), repeat: -1)
-            entries = Array<TinyLinkedHashMapEntry<K, V>>(size, repeat: TinyLinkedHashMapEntry<K, V>())
-            before = Array<Int64>(size, repeat: -1)
-            after = Array<Int64>(size, repeat: -1)
-            for (i in 0..size) {
-                let element: (K, V) = initElement(i)
-                add(element[0], element[1])
-            }
-        }
     }
 
 
@@ -253,51 +189,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         return Option<V>.None
     }
 
-    @Frozen
-    @OverflowWrapping
-    protected func putWithoutResize(key: K, value: V): Unit {
-        let hash: Int64 = getHash(key.hashCode())
-        var bucketIndex: Int64 = getIndex(hash, buckets.size)
-        var entryIndex: Int64 = buckets[bucketIndex]
-        while (entryIndex >= 0) {
-            if (hash == entries[entryIndex].hash && key == entries[entryIndex].key) {
-                entries[entryIndex] = TinyLinkedHashMapEntry<K, V>(entries[entryIndex].hash, entries[entryIndex].next,
-                    entries[entryIndex].key, value)
-                return
-            }
-            entryIndex = entries[entryIndex].next
-        }
-
-        entryIndex = appendIndex
-        appendIndex++
-
-        entries[entryIndex] = TinyLinkedHashMapEntry<K, V>(hash, buckets[bucketIndex], key, value)
-        // 将新节点添加到双向链表尾部
-        linkNodeLast(entryIndex)
-        modCount++
-        buckets[bucketIndex] = entryIndex
-    }
-
-
-
-    /**
-     * Transfer specified elements for traversal and assign values in sequence.
-     * If you map a mapping that previously contained a key, the old value is replaced.
-     *
-     * @param elements the element passing in for traversal assignment.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public func add(all!: Collection<(K, V)>): Unit {
-        if (all.size > entries.size) {
-            resize(all.size)
-        }
-        for ((k, v) in all) {
-            add(k, v)
-        }
-    }
-
     /**
      * Removes the key-value pair corresponding to the key based on the specified key from this mapping, if one exists.
      *
@@ -341,21 +232,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         }
         return None
     }
-
-    /**
-     * Traverse the set of transferred keys and delete them based on the traversal result.
-     *
-     * @param keys pass in the collection to traverse.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public func remove(all!: Collection<K>): Unit {
-        for (key in all) {
-            remove(key)
-        }
-    }
-
     /**
      * Transfer a lambda expression and delete the corresponding key value if the condition is met.
      *
@@ -405,7 +281,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
             }
         }
     }
-
     /**
      * Clear all key-value pairs.
      *
@@ -434,25 +309,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     }
 
     /**
-     * Reserves capacity for at least additional more elements to be inserted in this hashmap.
-     * If the additional parameter is negative, the hash map does not change.
-     * If the additional parameter plus the size of the hashmap is smaller than the capacity of the  array, the hashmap does not change.
-     *
-     * @param additional ensure that there is sufficient capacity. additional indicates the quantity to be added.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public func reserve(additional: Int64): Unit {
-        if (additional <= 0 || size + additional < capacity) {
-            return
-        }
-
-        resize(size + additional)
-        modCount++
-    }
-
-    /**
      * Returns the capacity of the hashmap.
      * The return value is the size of the array, not the size of the elements that can be accommodated.
      *
@@ -465,22 +321,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         get() {
             return entries.size
         }
-    }
-
-    /**
-     * Checks whether the mapping relationship corresponding to the collection key exists in this mapping.
-     *
-     * @param keys transfer the collection key to be judged.
-     * @return bool returns true if exists; otherwise, false.
-     *
-     * @since 0.18.4
-     */
-    @Frozen
-    public func contains(all!: Collection<K>): Bool {
-        for (key in all where !contains(key)) {
-            return false
-        }
-        return true
     }
 
     /**
@@ -614,24 +454,6 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         } else {
             r
         }
-    }
-
-    /**
-     * Returns the element in this Map as an Array.
-     */
-    @Frozen
-    public func toArray(): Array<(K, V)> {
-        let arr = Array<(K, V)>(size, repeat: unsafe { (zeroValue<K>(), zeroValue<V>()) })
-        var index = 0
-        var pos = 0
-        while (index < size) {
-            if (entries[pos].hash >= 0) {
-                arr[index] = (entries[pos].key, entries[pos].value)
-                index++
-            }
-            pos++
-        }
-        return arr
     }
 
     /*

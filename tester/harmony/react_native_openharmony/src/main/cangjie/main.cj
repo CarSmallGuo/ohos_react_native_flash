@@ -24,8 +24,8 @@ func initGlobalFuncs(runtime: JSContext, callInfo: JSCallInfo): JSValue {
     if(stageContext.isNull()) {
         throw Exception("getContextStageMode null")
     }
-
-    let ctx = RNOHContext(stageContext: stageContext, uiAbilityContext: abilityContext)
+    let cachedir = callInfo[1].asString().toString()
+    let ctx = RNOHContext(stageContext: stageContext, uiAbilityContext: abilityContext, cacheDir: cachedir)
     // 在此调用用到的包的初始化函数
     ImageLoader.packageInit(ctx)
 

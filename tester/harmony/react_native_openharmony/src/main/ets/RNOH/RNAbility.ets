@@ -21,7 +21,7 @@ import { EventEmitter } from './EventEmitter';
 import { requireCJLib } from 'libark_interop_loader.so';
 
 export interface CangjieBridgeLib{
-  initGlobalFuncs:(context: Context) => void
+  initGlobalFuncs:(context: Context, cachedir: string) => void
 }
 
 /**
@@ -119,7 +119,7 @@ export abstract class RNAbility extends UIAbility {
     // 拉起仓颉功能
     //
     let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
-    cjbridge.initGlobalFuncs(this.context)
+    cjbridge.initGlobalFuncs(this.context, this.context.cacheDir)
   }
 
   /**

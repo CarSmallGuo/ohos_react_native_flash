@@ -15,7 +15,7 @@ public class ImageLoaderTurboModule {
     public init() {
         imageLoader = RemoteImageLoader(
             RemoteImageMemoryCache(128),
-            RemoteImageDiskCache(128, ctx.getOrThrow().uiAbilityContext.cacheDir),
+            RemoteImageDiskCache(128, ctx.getOrThrow().cacheDir),
             ctx.getOrThrow()
             // TODO
             // {
