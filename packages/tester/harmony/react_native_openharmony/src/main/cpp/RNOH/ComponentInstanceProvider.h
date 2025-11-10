@@ -21,7 +21,7 @@ class ComponentInstanceProvider
   ComponentInstanceFactory::Shared m_componentInstanceFactory;
   std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>
       m_preallocatedComponentInstanceByTag;
-  std::mutex m_preallocatedComponentInstanceByTagMtx;      
+  std::mutex m_preallocatedComponentInstanceByTagMtx;
   std::mutex m_unsubscribeUITickerListenerMtx;
   std::function<void()> m_unsubscribeUITickerListener = nullptr;
   ComponentInstancePreallocationRequestQueue::Shared
@@ -71,7 +71,7 @@ class ComponentInstanceProvider
   void onUITick(UITicker::Timestamp recentVSyncTimestamp);
 
   void processPreallocationRequest(
-      ComponentInstancePreallocationRequestQueue::Request const& request);
+      ComponentInstancePreallocationRequestQueue::Request const& request) override;
 
   bool shouldPausePreallocationToAvoidBlockingMainThread(
       UITicker::Timestamp recentVSyncTimestamp);

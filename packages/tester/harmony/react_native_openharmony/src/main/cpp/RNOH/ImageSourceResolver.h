@@ -76,7 +76,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
             }
         } catch (const std::exception& e) {
             LOG(ERROR) << "Error reading directory: " << e.what();
-        }            
+        }
       }
 
   class ImageSourceUpdateListener {
@@ -159,7 +159,7 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         }
       }
     }
-    return {imageCandidate}; 
+    return {imageCandidate};
   }
 
   // Based on Android MultiSourceHelper class, see:
@@ -190,10 +190,8 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         bestSourceIndex = i;
       }
     }
-
     return sources[bestSourceIndex];
   }
-    
 
   void addListenerForURI(
       const std::string& uri,
@@ -279,23 +277,23 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
   void updateImageDiskCacheMap(const std::string& cacheKey) {
     //Disk cache updates are performed only in the main thread
-    std::lock_guard lock(m_imageDiskCacheMapMutex);   
+    std::lock_guard lock(m_imageDiskCacheMapMutex);
     imageDiskCacheMap[cacheKey] = true;
     // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
     if (imageDiskCacheMap.size() > MAX_REMOTE_DISK_CACHE_CAP) {
       imageDiskCacheMap.erase(imageDiskCacheMap.begin());
     }
-  }  
+  }
 
   std::string getPrefetchedImageFileUri(
       const std::string &imageUri) {
-    if(imageUri.empty()) {
+    if (imageUri.empty()) {
       return {};
     }
     const auto diskCacheKey = getDiskCacheKey(imageUri);
     const auto imageLocation = getFilePath(diskCacheKey);
     std::lock_guard lock(m_imageDiskCacheMapMutex);
-    if ( auto it = imageDiskCacheMap.find(diskCacheKey);
+    if (auto it = imageDiskCacheMap.find(diskCacheKey);
         it != imageDiskCacheMap.end()) {
       if (std::filesystem::exists(imageLocation)) {
           return "file://" + imageLocation;

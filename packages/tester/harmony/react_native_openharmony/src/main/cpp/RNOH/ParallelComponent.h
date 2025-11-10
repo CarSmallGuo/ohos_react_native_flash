@@ -48,7 +48,7 @@ private:
     ComponentNameManager(const ComponentNameManager&) = delete;
     ComponentNameManager& operator=(const ComponentNameManager&) = delete;
 
-    std::unordered_set<std::string> parallelComponentNames = {}; 
+    std::unordered_set<std::string> parallelComponentNames = {};
 };
 
 } // namespace rnoh
