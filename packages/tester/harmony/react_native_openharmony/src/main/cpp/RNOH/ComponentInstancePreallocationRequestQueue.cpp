@@ -22,16 +22,14 @@ void ComponentInstancePreallocationRequestQueue::push(Request request) {
   auto delegate = m_weakDelegate.lock();
   if (delegate != nullptr) {
     if (IsParallelizationWorkable() &&
-      if (IsParallelizationWorkable() &&
-          (parallelComponentHandles.find(request.componentHandle) != parallelComponentHandles.end() ||
-           ComponentNameManager::getInstance().hasComponentName(request.componentName))) {
-          auto job_partner = ffrt::job_partner<ScenarioID::PRECREATED_COMPONENTS_PARALLELIZATION>::get_main_partner(
-              ffrt::job_partner_attr()
-                  .max_parallelism(MAX_THREAD_NUM_RECREATED_COMPONENTS)
-                  .qos(THREAD_PRIORITY_LEVEL_5));
-          job_partner->submit<true>(
-              [delegate, request = std::move(request)] { delegate->processPreallocationRequest(request); });
-      });
+      (parallelComponentHandles.find(request.componentHandle) != parallelComponentHandles.end() ||
+       ComponentNameManager::getInstance().hasComponentName(request.componentName))) {
+      auto job_partner = ffrt::job_partner<ScenarioID::PRECREATED_COMPONENTS_PARALLELIZATION>::get_main_partner(
+          ffrt::job_partner_attr()
+              .max_parallelism(MAX_THREAD_NUM_RECREATED_COMPONENTS)
+              .qos(THREAD_PRIORITY_LEVEL_5));
+      job_partner->submit<true>(
+          [delegate, request = std::move(request)] { delegate->processPreallocationRequest(request); });
     } else {
       delegate->onPushPreallocationRequest();
     }
