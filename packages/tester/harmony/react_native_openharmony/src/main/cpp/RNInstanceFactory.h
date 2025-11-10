@@ -152,7 +152,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       componentNapiBinderByName.insert({name, componentNapiBinder});
     };
     for (auto& componentName : package->getComponentCreateInSubThread()) {
-        ComponentNameManager::getInstance().addComponentName(componentName);
+      ComponentNameManager::getInstance().addComponentName(componentName);
     };
     auto deprecatedGlobalJSIBinders = package->createGlobalJSIBinders();
     auto packageGlobalJSIBinders = package->createGlobalJSIBinders({});

@@ -8,15 +8,15 @@
  #pragma once
 
 #include <string>
-#include "third-party/rn/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/text/TextShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/text/RawTextShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/image/ImageShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/scrollView/ScrollViewShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/View/ViewShadowNode.h"
-#include "third-party/rn/ReactCommon/react/renderer/components/root/RootShadowNode.h"
-#include "patches/react_native_core/react/renderer/components/textinput/TextInputShadowNode.h"
-#include "patches/react_native_core/react/renderer/components/rncore/ShadowNodes.h"
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/TextShadowNode.h>
+#include <react/renderer/components/text/RawTextShadowNode.h>
+#include <react/renderer/components/image/ImageShadowNode.h>
+#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
+#include <react/renderer/components/view/ViewShadowNode.h>
+#include <react/renderer/components/root/RootShadowNode.h>
+#include <react/renderer/components/textinput/TextInputShadowNode.h>
+#include <react/renderer/components/rncore/ShadowNodes.h>
 
 namespace rnoh {
 
