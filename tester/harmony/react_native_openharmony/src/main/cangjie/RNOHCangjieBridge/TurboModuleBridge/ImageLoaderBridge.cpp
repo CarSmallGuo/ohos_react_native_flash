@@ -11,7 +11,6 @@ static GetSizeCallback g_getSizeCallback = nullptr;
 static GetSizeWithHeadersCallback g_getSizeWithHeadersCallback = nullptr;
 static PrefetchImageCallback g_prefetchImageCallback = nullptr;
 static AbortPrefetchCallback g_abortPrefetchCallback = nullptr;
-//static PrefetchImageWithMetadataCallback g_prefetchImageWithMetadataCallback = nullptr;
 static QueryCacheCallback g_queryCacheCallback = nullptr;
 
 // 实现注册回调函数
@@ -30,10 +29,6 @@ extern "C" void registerPrefetchImageCallback(PrefetchImageCallback callback) {
 extern "C" void registerAbortPrefetchCallback(AbortPrefetchCallback callback) {
     g_abortPrefetchCallback = callback;
 }
-
-//extern "C" void registerPrefetchImageWithMetadataCallback(PrefetchImageWithMetadataCallback callback) {
-//    g_prefetchImageWithMetadataCallback = callback;
-//}
 
 extern "C" void registerQueryCacheCallback(QueryCacheCallback callback) {
     g_queryCacheCallback = callback;

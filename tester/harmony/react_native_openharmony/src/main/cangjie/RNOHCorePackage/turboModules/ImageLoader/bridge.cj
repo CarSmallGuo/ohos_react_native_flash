@@ -7,13 +7,11 @@
 
 package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
-import ohos.hilog.Hilog
-
 import std.io.*
 import std.collection.HashMap
 import std.regex.*
-
 import stdx.encoding.json.stream.*
+import ohos.hilog.Hilog
 
 // 定义ImageSize结构体
 @C
@@ -32,10 +30,7 @@ func CGetSize(uri: CString): ImageSize {
     if (let Some(module) <- turboModule) {
         try {
             let result = module.getSize(uri.toString())
-            return ImageSize(
-                Int32(result[0]),
-                Int32(result[1])
-            )
+            return ImageSize(Int32(result[0]), Int32(result[1]))
         } catch (e: Exception) {
             // 发生异常时返回默认值
             return ImageSize(-1, -1)
@@ -48,11 +43,10 @@ func CGetSize(uri: CString): ImageSize {
 
 @C
 func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
-
     if (let Some(module) <- turboModule) {
         try {
             let headerString = headers.toString()
-            let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{headerString.rawData()})))
+            let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
 
             let result = module.getSizeWithHeaders(uri.toString(), headerMap)
             // 直接返回ImageSize结构体
@@ -96,13 +90,12 @@ func CAbortPrefetch(uri: Int64): Unit {
 func CQueryCache(uris: CString): CPointer<Byte> {
     if (let Some(module) <- turboModule) {
         try {
-            // 
             // 使用JSON.parse解析JSON字符串数组
             // 使用正则表达式从JSON字符串数组中提取所有字符串值
             // 匹配JSON数组中所有用双引号包围的字符串
             let regex = Regex("\"([^\"]*)\"")
             let maches = regex.findAll(uris.toString(), group: false)
-            let arr_uri = Array<String>(maches.size, {i => String()})
+            let arr_uri = Array<String>(maches.size, { i => String() })
             for (i in 0..maches.size) {
                 let matchstring = maches[i].matchString()
                 arr_uri[i] = matchstring[1..matchstring.size - 1]

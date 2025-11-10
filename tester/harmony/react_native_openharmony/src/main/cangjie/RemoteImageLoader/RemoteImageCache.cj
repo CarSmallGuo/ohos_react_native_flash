@@ -12,7 +12,7 @@ public open class RemoteImageCache<T> {
         this.maxSize = maxSize
     }
 
-    public open func set(key: String, value: T) {
+    public open func set(key: String, value: T): Unit {
         synchronized(readWriteLock.writeLock) {
             this.data.add(key, value)
             // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
@@ -40,7 +40,7 @@ public open class RemoteImageCache<T> {
         }
     }
 
-    public open func clear() {
+    public open func clear(): Unit {
         synchronized(readWriteLock.writeLock) {
             this.data.clear()
         }

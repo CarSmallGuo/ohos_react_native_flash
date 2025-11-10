@@ -1,15 +1,12 @@
 package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
 import reactnative_ohcj.RemoteImageLoader.*
-
 import std.collection.HashMap
 import ohos.hilog.Hilog
-import std.time.DateTime
 
 var turboModule: ?ImageLoaderTurboModule = None
 
 public class ImageLoaderTurboModule {
-
     private  let imageLoader: RemoteImageLoader
 
     public init() {
@@ -17,17 +14,10 @@ public class ImageLoaderTurboModule {
             RemoteImageMemoryCache(128),
             RemoteImageDiskCache(128, ctx.getOrThrow().cacheDir),
             ctx.getOrThrow()
-            // TODO
-            // {
-            //     (remoteUri, fileUri) =>
-            //         ctx.rnInstance.postMessageToCpp('UPDATE_IMAGE_SOURCE_MAP', {
-            //         remoteUri,
-            //         fileUri,
-            // }
         )
     }
 
-    public func getSize(uri: String):(Int32, Int32) {
+    public func getSize(uri: String): (Int32, Int32) {
         let imageSource = this.imageLoader.getImageSource(uri)
         let imageInfo = imageSource.getImageSource().getImageInfo()
         return (imageInfo.size.width, imageInfo.size.height)
@@ -51,7 +41,6 @@ public class ImageLoaderTurboModule {
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
         let data = this.imageLoader.prefetch(uri, requestId);
-        Hilog.info(0, "Prefetch image", "prefetch result ${data}")
         return data;
     }
 

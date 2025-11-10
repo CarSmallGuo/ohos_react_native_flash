@@ -4,7 +4,6 @@
 package reactnative_ohcj.RNOH
 
 import ohos.net.http.*
-
 import std.collection.*
 import std.sync.*
 
@@ -78,8 +77,7 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     try {
         httpRequest.requestInStream(
             url,
-            {
-                err, code =>
+            { err, code =>
                 result.responseCode = code
                 if (err.isSome()) {
                     cleanUp()

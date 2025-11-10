@@ -7,19 +7,15 @@ internal import ohos.ark_interop.JSModule
 internal import ohos.ark_interop.JSContext
 internal import ohos.ark_interop.JSCallInfo
 internal import ohos.ark_interop.JSValue
-
 import reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
-
 import kit.AbilityKit.*
 import ohos.ark_interop_helper.*
 import reactnative_ohcj.RNOH.RNOHContext
 
 func initGlobalFuncs(runtime: JSContext, callInfo: JSCallInfo): JSValue {
-
     let abilityContext = createAbilityContextFromJSValue(runtime, callInfo[0])
     let jsEnv = runtime.getNapiEnv()
     let jsValue = arkTsValuetoNapiValue(jsEnv, callInfo[0])
-    //let stageContext = getContextStageMode(jsEnv, jsValue)
     let stageContext = getStageContext(abilityContext)
     if(stageContext.isNull()) {
         throw Exception("getContextStageMode null")
