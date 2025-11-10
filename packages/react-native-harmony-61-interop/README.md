@@ -143,4 +143,4 @@ Assumption: The RNOH project will be installed next to an existing RN 61 project
         ```
       1. Install and link external libraries used in the RN 61 project that support RNOH and provide a compatible API.
       1. Run the OpenHarmony project.
-      1. Sync the project twice (during first sync autolinking modifies oh-package.json, during the second sync it installs new dependencies).
+      1. Sync the project twice (During the first sync, autolinking modifies oh-package.json. During the second sync, new dependencies are installed).
