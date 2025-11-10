@@ -2,7 +2,7 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * LICENSE-MIT file in the root directory of this source tree.
  */
 
 #pragma once
@@ -17,11 +17,12 @@
 #include "RNOH/RNInstance.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "RNOHCorePackage/TurboModules/ImageLoaderTurboModule.h"
-
-constexpr char IMAGE_SOURCE_PENDING[] = "IMAGE_SOURCE_PENDING";
+#include <regex>
+#include <filesystem>
 
 namespace rnoh {
 
+constexpr int MAX_REMOTE_DISK_CACHE_CAP = 128;
 static const std::unordered_set<std::string> VIDEO_FORMATS = {
     ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
     ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
@@ -55,10 +56,28 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
       RNInstance::Weak rnInstance,
-      std::unordered_map<std::string, std::string> imageSourceByName)
+      std::unordered_map<std::string, std::string> imageSourceByName,
+      std::string cacheDir)
       : ArkTSMessageHub::Observer(subject),
         m_rnInstance(rnInstance),
-        imageSourceByName(imageSourceByName) {}
+        imageSourceByName(imageSourceByName),
+        m_cacheDir(std::move(cacheDir)) {
+        try {
+            for (const auto& entry : std::filesystem::directory_iterator(m_cacheDir)) {
+                if (entry.is_regular_file()) {
+                    std::string filename = entry.path().filename().string();
+                    filename.erase(std::remove(filename.begin(), filename.end(), '/'), filename.end());
+                    auto cachedKey = getDiskCacheKey(filename);
+                    if (cachedKey.empty()) {
+                      continue;
+                    }
+                    updateImageDiskCacheMap(cachedKey);
+                }
+            }
+        } catch (const std::exception& e) {
+            LOG(ERROR) << "Error reading directory: " << e.what();
+        }            
+      }
 
   class ImageSourceUpdateListener {
    public:
@@ -97,7 +116,6 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       ImageSourceUpdateListener& listener,
       facebook::react::LayoutMetrics const& layoutMetrics,
       facebook::react::ImageSources const& newSourcesCandidates) {
-    assertMainThread();
     auto imageCandidate = getBestSourceForSize(
         layoutMetrics.frame.size.width,
         layoutMetrics.frame.size.height,
@@ -108,33 +126,40 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       return {imageCandidate};
     }
 
-    // Subscribe to get information about prefetched URIs.
-    if (isVideoUri(imageCandidate.uri)) {
-      addListenerForURI(imageCandidate.uri, &listener);
-    } else {
-      if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
-        removeListener(&listener);
+    {
+      // Subscribe to get information about prefetched URIs.
+      std::lock_guard<std::mutex> lock(m_uriListenersMapMutex);
+      if (isVideoUri(imageCandidate.uri)) {
         addListenerForURI(imageCandidate.uri, &listener);
+      } else {
+        if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
+          removeListener(&listener);
+          addListenerForURI(imageCandidate.uri, &listener);
+        }
       }
     }
 
-    if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
-        it == remoteImageSourceMap.end() ||
-        it->second == IMAGE_SOURCE_PENDING) {
-      auto resolvedFileUri = getPrefetchedImageFileUri(imageCandidate);
-      if (!resolvedFileUri.empty()) {
-        remoteImageSourceMap.emplace(imageCandidate.uri, resolvedFileUri);
+    {
+      std::shared_lock sharedLock(m_remoteImageSourceMapSharedMutex);
+      auto it = remoteImageSourceMap.find(imageCandidate.uri);
+      if (it != remoteImageSourceMap.end()) {
+        return {imageCandidate, it->second};
       }
     }
 
-    auto it = remoteImageSourceMap.find(imageCandidate.uri);
-    if (it == remoteImageSourceMap.end() ||
-        it->second == IMAGE_SOURCE_PENDING) {
-      return {imageCandidate};
+    {
+      std::unique_lock uniqueLock(m_remoteImageSourceMapSharedMutex);
+      //Check again to prevent other threads from writing
+      auto it = remoteImageSourceMap.find(imageCandidate.uri);
+      if (it == remoteImageSourceMap.end()) {
+        auto resolvedFileUri = getPrefetchedImageFileUri(imageCandidate.uri);
+        if (!resolvedFileUri.empty()) {
+            remoteImageSourceMap.emplace(imageCandidate.uri, resolvedFileUri);
+            return {imageCandidate, resolvedFileUri};
+        }
+      }
     }
-
-    // cache hit
-    return {imageCandidate, it->second};
+    return {imageCandidate}; 
   }
 
   // Based on Android MultiSourceHelper class, see:
@@ -168,11 +193,11 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     return sources[bestSourceIndex];
   }
+    
 
   void addListenerForURI(
       const std::string& uri,
       ImageSourceUpdateListener* listener) {
-    assertMainThread();
     listener->observedUri = uri;
     auto it = uriListenersMap.find(uri);
     if (it == uriListenersMap.end()) {
@@ -190,7 +215,6 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   void removeListenerForURI(
       const std::string& uri,
       ImageSourceUpdateListener* listener) {
-    assertMainThread();
     auto it = uriListenersMap.find(uri);
     if (it == uriListenersMap.end()) {
       return;
@@ -219,15 +243,14 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
  protected:
   virtual void onMessageReceived(const ArkTSMessage& message) override {
     if (message.name == "UPDATE_IMAGE_SOURCE_MAP") {
-      assertMainThread();
       auto remoteUri = message.payload["remoteUri"].asString();
       auto fileUri = message.payload["fileUri"].asString();
+      remoteImageSourceMap.insert_or_assign(remoteUri, fileUri);
       auto it = uriListenersMap.find(remoteUri);
       if (it == uriListenersMap.end()) {
         return;
       }
       auto& listeners = it->second;
-      remoteImageSourceMap.insert_or_assign(remoteUri, fileUri);
       for (auto listener : listeners) {
         listener->onImageSourceCacheUpdate();
         removeListenerForURI(remoteUri, listener);
@@ -236,12 +259,17 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   }
 
  private:
+  std::mutex  m_uriListenersMapMutex;
+  std::shared_mutex  m_remoteImageSourceMapSharedMutex;
+  std::mutex  m_imageDiskCacheMapMutex;
   std::unordered_map<std::string, std::vector<ImageSourceUpdateListener*>>
       uriListenersMap;
   std::unordered_map<std::string, std::string> remoteImageSourceMap;
   std::thread::id m_mainThreadId = std::this_thread::get_id();
   std::weak_ptr<RNInstance> m_rnInstance;
   std::unordered_map<std::string, std::string> imageSourceByName;
+  std::unordered_map<std::string, bool> imageDiskCacheMap;
+  std::string m_cacheDir;
 
   void assertMainThread() {
     RNOH_ASSERT_MSG(
@@ -249,26 +277,42 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         "ImageSourceResolver must only be accessed on the main thread");
   }
 
+  void updateImageDiskCacheMap(const std::string& cacheKey) {
+    //Disk cache updates are performed only in the main thread
+    std::lock_guard lock(m_imageDiskCacheMapMutex);   
+    imageDiskCacheMap[cacheKey] = true;
+    // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
+    if (imageDiskCacheMap.size() > MAX_REMOTE_DISK_CACHE_CAP) {
+      imageDiskCacheMap.erase(imageDiskCacheMap.begin());
+    }
+  }  
+
   std::string getPrefetchedImageFileUri(
-      facebook::react::ImageSource imageCandidate) {
-    auto rnInstance = m_rnInstance.lock();
-    if (rnInstance == nullptr) {
+      const std::string &imageUri) {
+    if(imageUri.empty()) {
       return {};
     }
-    auto imageLoaderTurboModule =
-        rnInstance->getTurboModule<ImageLoaderTurboModule>("ImageLoader");
-    if (imageLoaderTurboModule != nullptr) {
-      auto prefetchResult = imageLoaderTurboModule->callSync(
-          "getPrefetchResult", {imageCandidate.uri});
-      if (prefetchResult == "pending") {
-        // The uri will be updated in onMessageReceived method.
-        return IMAGE_SOURCE_PENDING;
-      }
-      if (prefetchResult != nullptr) {
-        return prefetchResult.asString();
+    const auto diskCacheKey = getDiskCacheKey(imageUri);
+    const auto imageLocation = getFilePath(diskCacheKey);
+    std::lock_guard lock(m_imageDiskCacheMapMutex);
+    if ( auto it = imageDiskCacheMap.find(diskCacheKey);
+        it != imageDiskCacheMap.end()) {
+      if (std::filesystem::exists(imageLocation)) {
+          return "file://" + imageLocation;
+      } else {
+         imageDiskCacheMap.erase(diskCacheKey);
       }
     }
-    return {};
+    return imageUri;
+  }
+
+  std::string getFilePath(const std::string &key) {
+    return m_cacheDir + '/' + key;
+  }
+
+  std::string getDiskCacheKey(const std::string& imageUri) {
+    static const std::regex imageUriReg("[^a-zA-Z0-9 \\-]");
+    return std::regex_replace(imageUri, imageUriReg, "");
   }
 };
 
