@@ -48,17 +48,17 @@ Guides：https://reactnative.dev/docs/0.77/the-new-architecture/using-codegen
       "codegenConfig": [
         {
           "version": 1,
+          // Use this value if you only need to generate code for Turbo native modules.
++         "type": "modules",
           "specPaths": [
-            // Use this value if you only need to generate code for Turbo native modules.
-+           "type": "modules",
             "./src/specs/v1"
           ]
         },
         {
           "version": 2,
+          // Use this value if you only need to generate code for Turbo native modules.
++         "type": "modules",
           "specPaths": [
-            // Use this value if you only need to generate code for Turbo native modules.
-+           "type": "modules",
             "./src/specs/v2"
           ]
         }
