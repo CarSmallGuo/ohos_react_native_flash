@@ -206,7 +206,7 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
       "#RNOH::SchedulerDelegate::schedulerShouldRenderTransactions");
   if (m_transactionState->transactionInFlight) {
     m_transactionState->followUpTransactionRequired = true;
-    if (auto textStorageProvider = m_weakStorageProvider.lock()) {
+    if (auto textStorageProvider = m_weakTextStorageProvider.lock()) {
       textStorageProvider->clear();
     }
     return;
@@ -218,7 +218,7 @@ void SchedulerDelegate::schedulerShouldRenderTransactions(
     performTransaction(mountingCoordinator);
     m_transactionState->transactionInFlight = false;
   } while (m_transactionState->followUpTransactionRequired);
-  if (auto textStorageProvider = m_weakStorageProvider.lock()) {
+  if (auto textStorageProvider = m_weakTextStorageProvider.lock()) {
     textStorageProvider->clear();
   }
 }

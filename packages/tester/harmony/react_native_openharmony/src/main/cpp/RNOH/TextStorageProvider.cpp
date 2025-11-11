@@ -28,8 +28,8 @@ void TextStorageProvider::uiManagerDidCreateShadowNode(
        paragraphAttributes = concreteProps.paragraphAttributes,
        textAttributes = concreteProps.textAttributes,
        direction = paragraphShadowNode.getYGDirection(),
-       weakStorageProvider = weak_from_this()]() {
-        if (auto textStorageProvider = weakStorageProvider.lock()) {
+       weakTextStorageProvider = weak_from_this()]() {
+        if (auto textStorageProvider = weakTextStorageProvider.lock()) {
           textStorageProvider->emplaceBuilder(
               tag, textAttributes, direction, paragraphAttributes);
         }
@@ -49,8 +49,8 @@ void TextStorageProvider::uiManagerDidAppendChildNode(
       // TODO: Parallelize
       [tag = parentShadowNode.getTag(),
        rawFragments = std::move(rawFragments),
-       weakStorageProvider = weak_from_this()]() {
-        if (auto textStorageProvider = weakStorageProvider.lock()) {
+       weakTextStorageProvider = weak_from_this()]() {
+        if (auto textStorageProvider = weakTextStorageProvider.lock()) {
           textStorageProvider->updateBuilder(tag, rawFragments);
         }
       }();
@@ -58,8 +58,8 @@ void TextStorageProvider::uiManagerDidAppendChildNode(
     } catch (PreMeasureTerminated e) {
       // TODO: Parallelize
       [tag = parentShadowNode.getTag(),
-       weakStorageProvider = weak_from_this()]() {
-        if (auto textStorageProvider = weakStorageProvider.lock()) {
+       weakTextStorageProvider = weak_from_this()]() {
+        if (auto textStorageProvider = weakTextStorageProvider.lock()) {
           textStorageProvider->eraseBuilder(tag);
         }
       }();
@@ -68,8 +68,9 @@ void TextStorageProvider::uiManagerDidAppendChildNode(
   }
   if (childShadowNode.getComponentHandle() == ParagraphShadowNode::Handle()) {
     // TODO: Parallelize
-    [tag = childShadowNode.getTag(), weakStorageProvider = weak_from_this()]() {
-      if (auto textStorageProvider = weakStorageProvider.lock()) {
+    [tag = childShadowNode.getTag(),
+     weakTextStorageProvider = weak_from_this()]() {
+      if (auto textStorageProvider = weakTextStorageProvider.lock()) {
         textStorageProvider->completeBuilder(tag);
       }
     }();
