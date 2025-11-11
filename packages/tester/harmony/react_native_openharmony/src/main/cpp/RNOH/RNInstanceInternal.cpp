@@ -209,8 +209,8 @@ void RNInstanceInternal::initializeScheduler(
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       runtimeExecutor, m_contextContainer, this);
   auto textMeasurer =
-      m_contextContainer
-          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate");
+      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
+          "textLayoutManagerDelegate");
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       m_taskExecutor,

@@ -98,10 +98,7 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
   auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
   paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
   auto textStorage = getHostTextStorage(
-      attributedString,
-      paragraphAttributesWithoutMaxLines,
-      {m_scale},
-      size);
+      attributedString, paragraphAttributesWithoutMaxLines, {m_scale}, size);
   auto& typography = textStorage->arkUITypography;
   bool hasAttachmentCharacter = false;
   for (auto const& fragment : attributedString.getFragments()) {
