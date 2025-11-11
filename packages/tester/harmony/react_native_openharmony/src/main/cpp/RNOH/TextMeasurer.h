@@ -13,11 +13,11 @@
 
 namespace rnoh {
 
-class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate, public TextStorageProvider {
+class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate,
+                           public TextStorageProvider {
  public:
   using Weak = std::weak_ptr<TextMeasurer>;
-  TextMeasurer(
-      FontRegistry::Shared fontRegistry)
+  TextMeasurer(FontRegistry::Shared fontRegistry)
       : TextStorageProvider(fontRegistry) {}
 
   ~TextMeasurer() {

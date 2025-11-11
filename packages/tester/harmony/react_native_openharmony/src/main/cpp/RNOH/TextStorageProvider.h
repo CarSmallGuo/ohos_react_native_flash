@@ -120,7 +120,7 @@ class TextStorageProvider
       m_unwrappedCache{rnoh::textStorageThreadSafeCacheSizeCap};
   mutable std::mutex m_unwrappedMutex;
 
-  protected:
+ protected:
   FontRegistry::Shared m_fontRegistry;
   float m_fontScale{1.0f};
   float m_scale{1.0f};
