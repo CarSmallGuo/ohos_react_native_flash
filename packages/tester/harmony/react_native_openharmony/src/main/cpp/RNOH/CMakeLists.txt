@@ -56,7 +56,6 @@ if(DEFINED ADD_JSVM_SO)
 endif()
 
 if(ALL_CONTAINERS_CLICKABLE)
-  message("ALL_CONTAINERS_CLICKABLE is set to: ${ALL_CONTAINERS_CLICKABLE}")
   target_compile_definitions(rnoh_core
                              PUBLIC ALL_CONTAINERS_CLICKABLE)
 endif()
