@@ -9,6 +9,7 @@
 #include <cxxreact/SystraceSection.h>
 #include "MountingManager.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "RNOH/ParallelCheck.h"
 
 namespace rnoh {
 SchedulerDelegate::~SchedulerDelegate() {
@@ -135,6 +136,16 @@ void SchedulerDelegate::performTransaction(
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
+        if (IsParallelizationWorkable()) {
+          performOnMainThread(
+              [transaction,
+               this](MountingManager::Shared const& mountingManager) {
+                mountingManager->didMount(transaction->getMutations());
+                this->reportMount(transaction->getMutations());
+              });
+          logTransactionTelemetryMarkers(*transaction);
+          return;
+        }
         auto allMutations = transaction->getMutations();
         facebook::react::ShadowViewMutationList sliceableMutations;
         facebook::react::ShadowViewMutationList otherMutations;
