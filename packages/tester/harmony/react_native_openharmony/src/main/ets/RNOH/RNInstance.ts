@@ -1033,10 +1033,10 @@ export class RNInstanceImpl implements RNInstance {
       });
       this.logger.info(
         `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`,
-        {
+        JSON.stringify({
           bundleUrl: this.lastBundleUrl ?? '<unknown>',
           attachedLabel: this.attachedLabel || '',
-        }
+        })
       );
     } catch (err) {
       this.bundleExecutionStatusByBundleURL.delete(bundleURL);
