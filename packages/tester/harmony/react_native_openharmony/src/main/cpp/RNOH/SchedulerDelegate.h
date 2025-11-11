@@ -34,12 +34,12 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       TaskExecutor::Shared taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak
           weakPreallocationRequestQueue,
-      TextStorageProvider::Weak weakStorageProvider)
+      TextStorageProvider::Weak weakTextStorageProvider)
       : m_mountingManager(mountingManager),
         m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
             std::move(weakPreallocationRequestQueue)),
-        m_weakStorageProvider(std::move(weakStorageProvider)){};
+        m_weakTextStorageProvider(std::move(weakTextStorageProvider)){};
 
   ~SchedulerDelegate() override;
 
@@ -104,7 +104,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
-  TextStorageProvider::Weak m_weakStorageProvider;
+  TextStorageProvider::Weak m_weakTextStorageProvider;
   std::shared_ptr<TransactionState> m_transactionState =
       std::make_shared<TransactionState>();
   std::weak_ptr<facebook::react::Scheduler> m_scheduler{};
