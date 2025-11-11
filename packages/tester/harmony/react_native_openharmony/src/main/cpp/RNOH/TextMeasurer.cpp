@@ -23,7 +23,7 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::TextLayoutContext& layoutContext,
     const facebook::react::LayoutConstraints& layoutConstraints) const {
   facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
-  TextStorage::Shared textStorage = m_storageProvider->get(
+  TextStorage::Shared textStorage = TextStorageProvider::get(
       attributedString,
       paragraphAttributes,
       layoutContext,
@@ -73,7 +73,7 @@ TextStorage::Shared TextMeasurer::getHostTextStorage(
       }
     }
   }
-  TextStorage::Shared textStorage = m_storageProvider->get(
+  TextStorage::Shared textStorage = TextStorageProvider::get(
       attributedString,
       paragraphAttributes,
       layoutContext,

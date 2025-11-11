@@ -122,7 +122,7 @@ void RNInstanceInternal::start() {
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
-  textMeasurer->getTextStorageProvider()->setParams(scale, fontScale);
+  textMeasurer->setParams(scale, fontScale);
   m_fontRegistry->updateThemeFont();
 }
 
@@ -208,18 +208,17 @@ void RNInstanceInternal::initializeScheduler(
 
   m_animationDriver = std::make_shared<react::LayoutAnimationDriver>(
       runtimeExecutor, m_contextContainer, this);
-  auto textStorageProvider =
+  auto textMeasurer =
       m_contextContainer
-          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate")
-          ->getTextStorageProvider();
+          ->at<std::shared_ptr<rnoh::TextMeasurer>>("textLayoutManagerDelegate");
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       m_taskExecutor,
       m_componentInstancePreallocationRequestQueue,
-      textStorageProvider);
+      textMeasurer);
   m_scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
-  m_scheduler->getUIManager()->registerNodeOperationHook(*textStorageProvider);
+  m_scheduler->getUIManager()->registerNodeOperationHook(*textMeasurer);
   m_schedulerDelegate->setScheduler(m_scheduler);
   turboModuleProvider->setScheduler(m_scheduler);
   DLOG(INFO) << "RNInstanceInternal::initializeScheduler::end";

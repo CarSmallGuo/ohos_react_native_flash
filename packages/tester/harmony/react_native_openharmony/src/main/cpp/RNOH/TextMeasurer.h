@@ -13,13 +13,12 @@
 
 namespace rnoh {
 
-class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
+class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate, public TextStorageProvider {
  public:
   using Weak = std::weak_ptr<TextMeasurer>;
   TextMeasurer(
-      FontRegistry::Shared fontRegistry,
-      TextStorageProvider::Shared textStorageProvider)
-      : m_fontRegistry(fontRegistry), m_storageProvider(textStorageProvider) {}
+      FontRegistry::Shared fontRegistry)
+      : TextStorageProvider(fontRegistry) {}
 
   ~TextMeasurer() {
     DLOG(INFO) << "~TextMeasurer";
@@ -48,10 +47,6 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
       const facebook::react::Size& size) const;
-
-  TextStorageProvider::Shared getTextStorageProvider() const {
-    return m_storageProvider;
-  }
 
  private:
   class ZeroLeftPaddingCacheKey final {
@@ -86,9 +81,6 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       ZeroLeftPaddingCacheKey::Hasher>
       m_zeroLeftPaddingCache{rnoh::textStorageThreadSafeCacheSizeCap};
   mutable std::mutex m_zeroLeftPaddingMutex;
-
-  TextStorageProvider::Shared m_storageProvider;
-  FontRegistry::Shared m_fontRegistry;
 };
 
 } // namespace rnoh
