@@ -4804,12 +4804,12 @@ index a84845d9a035a8eaa20d24d1e5f7fbbd8d60658c..14c78edffc1e6d23e9add452fea3c4c6
    std::unique_ptr<LazyShadowTreeRevisionConsistencyManager>
 diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..85ce7d2faadad8874eab21e8383a6db1fdce8ad9
+index 0000000000000000000000000000000000000000..11950a368070a58bcbf470ceea4ebcc9b244bacb
 --- /dev/null
 +++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 @@ -0,0 +1,43 @@
 +/*
-+ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
 + *
 + * This source code is licensed under the MIT license found in the
 + * LICENSE file in the root directory of this source tree.
