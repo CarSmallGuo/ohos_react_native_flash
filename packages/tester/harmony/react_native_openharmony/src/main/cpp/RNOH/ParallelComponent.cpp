@@ -10,19 +10,21 @@
 namespace rnoh {
 
 ComponentNameManager& ComponentNameManager::getInstance() {
-    static ComponentNameManager instance;
-    return instance;
+  static ComponentNameManager instance;
+  return instance;
 }
 
 void ComponentNameManager::addComponentName(const std::string& componentName) {
-    if (componentName.empty()) {
-        return;
-    }
-    parallelComponentNames.insert(componentName);
+  if (componentName.empty()) {
+    return;
+  }
+  parallelComponentNames.insert(componentName);
 }
 
-bool ComponentNameManager::hasComponentName(const std::string& componentName) const {
-    return parallelComponentNames.find(componentName) != parallelComponentNames.end();
+bool ComponentNameManager::hasComponentName(
+    const std::string& componentName) const {
+  return parallelComponentNames.find(componentName) !=
+      parallelComponentNames.end();
 }
 
 } // namespace rnoh

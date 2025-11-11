@@ -29,6 +29,7 @@
 #include "RNOH/MountingManagerCAPI.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
+#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
@@ -38,8 +39,6 @@
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/UITicker.h"
 #include "RNOHCorePackage/RNOHCorePackage.h"
-#include "RNOH/ImageSourceResolver.h"
-#include "RNOH/ParallelComponent.h"
 
 using namespace rnoh;
 

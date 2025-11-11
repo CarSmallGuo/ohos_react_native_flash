@@ -58,7 +58,8 @@ class ComponentInstanceProvider
 
   void clearPreallocationRequestQueue();
 
-  void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations);
+  void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations);
 
   void clearPreallocatedViews();
 
@@ -71,7 +72,8 @@ class ComponentInstanceProvider
   void onUITick(UITicker::Timestamp recentVSyncTimestamp);
 
   void processPreallocationRequest(
-      ComponentInstancePreallocationRequestQueue::Request const& request) override;
+      ComponentInstancePreallocationRequestQueue::Request const& request)
+      override;
 
   bool shouldPausePreallocationToAvoidBlockingMainThread(
       UITicker::Timestamp recentVSyncTimestamp);

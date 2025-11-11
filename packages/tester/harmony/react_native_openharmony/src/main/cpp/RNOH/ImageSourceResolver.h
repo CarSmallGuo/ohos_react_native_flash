@@ -9,6 +9,8 @@
 
 #include <ReactCommon/RuntimeExecutor.h>
 #include <react/renderer/imagemanager/primitives.h>
+#include <filesystem>
+#include <regex>
 #include <unordered_map>
 #include <unordered_set>
 #include "RNInstance.h"
@@ -17,8 +19,6 @@
 #include "RNOH/RNInstance.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 #include "RNOHCorePackage/TurboModules/ImageLoaderTurboModule.h"
-#include <regex>
-#include <filesystem>
 
 namespace rnoh {
 
@@ -62,22 +62,25 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         m_rnInstance(rnInstance),
         imageSourceByName(imageSourceByName),
         m_cacheDir(std::move(cacheDir)) {
-        try {
-            for (const auto& entry : std::filesystem::directory_iterator(m_cacheDir)) {
-                if (entry.is_regular_file()) {
-                    std::string filename = entry.path().filename().string();
-                    filename.erase(std::remove(filename.begin(), filename.end(), '/'), filename.end());
-                    auto cachedKey = getDiskCacheKey(filename);
-                    if (cachedKey.empty()) {
-                      continue;
-                    }
-                    updateImageDiskCacheMap(cachedKey);
-                }
-            }
-        } catch (const std::exception& e) {
-            LOG(ERROR) << "Error reading directory: " << e.what();
+    try {
+      for (const auto& entry :
+           std::filesystem::directory_iterator(m_cacheDir)) {
+        if (entry.is_regular_file()) {
+          std::string filename = entry.path().filename().string();
+          filename.erase(
+              std::remove(filename.begin(), filename.end(), '/'),
+              filename.end());
+          auto cachedKey = getDiskCacheKey(filename);
+          if (cachedKey.empty()) {
+            continue;
+          }
+          updateImageDiskCacheMap(cachedKey);
         }
       }
+    } catch (const std::exception& e) {
+      LOG(ERROR) << "Error reading directory: " << e.what();
+    }
+  }
 
   class ImageSourceUpdateListener {
    public:
@@ -149,13 +152,13 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
 
     {
       std::unique_lock uniqueLock(m_remoteImageSourceMapSharedMutex);
-      //Check again to prevent other threads from writing
+      // Check again to prevent other threads from writing
       auto it = remoteImageSourceMap.find(imageCandidate.uri);
       if (it == remoteImageSourceMap.end()) {
         auto resolvedFileUri = getPrefetchedImageFileUri(imageCandidate.uri);
         if (!resolvedFileUri.empty()) {
-            remoteImageSourceMap.emplace(imageCandidate.uri, resolvedFileUri);
-            return {imageCandidate, resolvedFileUri};
+          remoteImageSourceMap.emplace(imageCandidate.uri, resolvedFileUri);
+          return {imageCandidate, resolvedFileUri};
         }
       }
     }
@@ -257,9 +260,9 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   }
 
  private:
-  std::mutex  m_uriListenersMapMutex;
-  std::shared_mutex  m_remoteImageSourceMapSharedMutex;
-  std::mutex  m_imageDiskCacheMapMutex;
+  std::mutex m_uriListenersMapMutex;
+  std::shared_mutex m_remoteImageSourceMapSharedMutex;
+  std::mutex m_imageDiskCacheMapMutex;
   std::unordered_map<std::string, std::vector<ImageSourceUpdateListener*>>
       uriListenersMap;
   std::unordered_map<std::string, std::string> remoteImageSourceMap;
@@ -276,17 +279,17 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
   }
 
   void updateImageDiskCacheMap(const std::string& cacheKey) {
-    //Disk cache updates are performed only in the main thread
+    // Disk cache updates are performed only in the main thread
     std::lock_guard lock(m_imageDiskCacheMapMutex);
     imageDiskCacheMap[cacheKey] = true;
-    // Check if memoryCache size exceeds maxSize, and if so, remove the oldest entry
+    // Check if memoryCache size exceeds maxSize, and if so, remove the oldest
+    // entry
     if (imageDiskCacheMap.size() > MAX_REMOTE_DISK_CACHE_CAP) {
       imageDiskCacheMap.erase(imageDiskCacheMap.begin());
     }
   }
 
-  std::string getPrefetchedImageFileUri(
-      const std::string &imageUri) {
+  std::string getPrefetchedImageFileUri(const std::string& imageUri) {
     if (imageUri.empty()) {
       return {};
     }
@@ -296,15 +299,15 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     if (auto it = imageDiskCacheMap.find(diskCacheKey);
         it != imageDiskCacheMap.end()) {
       if (std::filesystem::exists(imageLocation)) {
-          return "file://" + imageLocation;
+        return "file://" + imageLocation;
       } else {
-         imageDiskCacheMap.erase(diskCacheKey);
+        imageDiskCacheMap.erase(diskCacheKey);
       }
     }
     return imageUri;
   }
 
-  std::string getFilePath(const std::string &key) {
+  std::string getFilePath(const std::string& key) {
     return m_cacheDir + '/' + key;
   }
 

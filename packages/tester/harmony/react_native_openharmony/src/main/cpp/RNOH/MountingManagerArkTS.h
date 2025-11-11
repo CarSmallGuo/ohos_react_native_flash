@@ -73,7 +73,8 @@ class MountingManagerArkTS final : public MountingManager {
       facebook::react::ComponentDescriptor const& componentDescriptor) override;
 
   void clearPreallocatedViews();
-  void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations);
+  void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations);
 
  private:
   ShadowViewRegistry::Shared shadowViewRegistry;

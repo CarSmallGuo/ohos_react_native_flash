@@ -119,7 +119,8 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
   try {
     auto eventType = OH_ArkUI_NodeEvent_GetEventType(event);
     auto node = OH_ArkUI_NodeEvent_GetNodeHandle(event);
-    ArkUINode* target = static_cast<ArkUINode*>(NativeNodeApi::getInstance()->getUserData(node));
+    ArkUINode* target = static_cast<ArkUINode*>(
+        NativeNodeApi::getInstance()->getUserData(node));
 
     if (eventType == ArkUI_NodeEventType::NODE_TOUCH_EVENT) {
       // Node Touch events are handled in UIInputEventHandler instead

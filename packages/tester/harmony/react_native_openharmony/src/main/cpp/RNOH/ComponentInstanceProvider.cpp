@@ -5,165 +5,77 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "ComponentInstanceProvider.h"
-#include <cxxreact/SystraceSection.h>
+#pragma once
+#include "ComponentInstanceFactory.h"
+#include "ComponentInstancePreallocationRequestQueue.h"
+#include "UITicker.h"
 
-using namespace rnoh;
-
-ComponentInstanceProvider::ComponentInstanceProvider(
-    ComponentInstancePreallocationRequestQueue::Shared
-        preallocationRequestQueue,
-    ComponentInstanceFactory::Shared componentInstanceFactory,
-    ComponentInstanceRegistry::Shared componentInstanceRegistry,
-    UITicker::Shared uiTicker,
-    TaskExecutor::Weak weakTaskExecutor)
-    : m_componentInstanceFactory(std::move(componentInstanceFactory)),
-      m_preallocationRequestQueue(std::move(preallocationRequestQueue)),
-      m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
-      m_uiTicker(std::move(uiTicker)),
-      m_weakTaskExecutor(std::move(weakTaskExecutor)) {}
-
-void ComponentInstanceProvider::initialize() {
-  m_preallocationRequestQueue->setDelegate(this->weak_from_this());
-}
-
-ComponentInstanceProvider::~ComponentInstanceProvider() {
-  m_threadGuard.assertThread();
-  LOG(INFO) << "~ComponentInstanceProvider";
-  std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
-  if (m_unsubscribeUITickerListener != nullptr) {
-    m_unsubscribeUITickerListener();
-  }
-}
-
+namespace rnoh {
 /**
- * @thread: JS
+ * @internal
+ * @thread: MAIN
  */
-void ComponentInstanceProvider::onPushPreallocationRequest() {
-  std::lock_guard lock(this->m_unsubscribeUITickerListenerMtx);
-  if (m_unsubscribeUITickerListener != nullptr) {
-    return;
-  }
-  m_unsubscribeUITickerListener = m_uiTicker->subscribe(
-      [weakSelf = this->weak_from_this(),
-       weakTaskExecutor = this->m_weakTaskExecutor](auto recentVSyncTimestamp) {
-        auto taskExecutor = weakTaskExecutor.lock();
-        if (taskExecutor == nullptr) {
-          return;
-        }
-        taskExecutor->runTask(
-            TaskThread::MAIN, [weakSelf, recentVSyncTimestamp] {
-              auto self = weakSelf.lock();
-              if (self == nullptr) {
-                return;
-              }
-              self->onUITick(recentVSyncTimestamp);
-            });
-      });
-}
+class ComponentInstanceProvider
+    : public std::enable_shared_from_this<ComponentInstanceProvider>,
+      public ComponentInstancePreallocationRequestQueue::Delegate {
+  ComponentInstanceFactory::Shared m_componentInstanceFactory;
+  std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>
+      m_preallocatedComponentInstanceByTag;
+  std::mutex m_preallocatedComponentInstanceByTagMtx;
+  std::mutex m_unsubscribeUITickerListenerMtx;
+  std::function<void()> m_unsubscribeUITickerListener = nullptr;
+  ComponentInstancePreallocationRequestQueue::Shared
+      m_preallocationRequestQueue;
+  ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
+  ThreadGuard m_threadGuard;
+  UITicker::Shared m_uiTicker;
+  TaskExecutor::Weak m_weakTaskExecutor;
 
-ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(
-    facebook::react::Tag tag,
-    facebook::react::ComponentHandle componentHandle,
-    std::string componentName) {
-  bool isComponentInstanceNotHit = false;
-  std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>::
-      const_iterator componentInstanceIt;
-  {
-    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
-    isComponentInstanceNotHit =
-        componentInstanceIt == m_preallocatedComponentInstanceByTag.end();
-  }
-  if (isComponentInstanceNotHit) {
-    return m_componentInstanceFactory->create(
-        tag, componentHandle, std::move(componentName));
-  } else {
-    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    return m_preallocatedComponentInstanceByTag.extract(componentInstanceIt)
-        .mapped();
-  }
-}
+ public:
+  using Shared = std::shared_ptr<ComponentInstanceProvider>;
 
-ComponentInstance::Shared ComponentInstanceProvider::createArkTSComponent(
-    facebook::react::Tag tag,
-    facebook::react::ComponentHandle componentHandle,
-    std::string componentName) {
-  m_threadGuard.assertThread();
-  return m_componentInstanceFactory->createArkTSComponent(
-      tag, componentHandle, std::move(componentName));
-}
+  ComponentInstanceProvider(
+      ComponentInstancePreallocationRequestQueue::Shared
+          preallocationRequestQueue,
+      ComponentInstanceFactory::Shared componentInstanceFactory,
+      ComponentInstanceRegistry::Shared componentInstanceRegistry,
+      UITicker::Shared uiTicker,
+      TaskExecutor::Weak weakTaskExecutor);
 
-void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
-  m_preallocationRequestQueue->clear();
-}
+  ~ComponentInstanceProvider();
 
-void rnoh::ComponentInstanceProvider::clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations) {
-  for (auto const& mutation : mutations) {
-   std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-   m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);
-  }
-}
+  void initialize();
 
-void rnoh::ComponentInstanceProvider::clearPreallocatedViews() {
-  std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-  m_preallocatedComponentInstanceByTag.clear();
-}
+  ComponentInstance::Shared getComponentInstance(
+      facebook::react::Tag tag,
+      facebook::react::ComponentHandle componentHandle,
+      std::string componentName);
 
-void ComponentInstanceProvider::onUITick(
-    UITicker::Timestamp recentVSyncTimestamp) {
-  facebook::react::SystraceSection s("ComponentInstanceProvider::onUITick");
-  m_threadGuard.assertThread();
-  if (m_preallocationRequestQueue->isEmpty()) {
-    std::lock_guard lock(m_unsubscribeUITickerListenerMtx);
-    if (m_unsubscribeUITickerListener != nullptr) {
-      m_unsubscribeUITickerListener();
-      m_unsubscribeUITickerListener = nullptr;
-    }
-    return;
-  }
-  while (true) {
-    if (this->shouldPausePreallocationToAvoidBlockingMainThread(
-            recentVSyncTimestamp)) {
-      VLOG(2) << "Pausing preallocation to avoid blocking main thread";
-      break;
-    }
-    auto maybeRequest = m_preallocationRequestQueue->pop();
+  ComponentInstance::Shared createArkTSComponent(
+      facebook::react::Tag tag,
+      facebook::react::ComponentHandle componentHandle,
+      std::string componentName);
 
-    if (!maybeRequest.has_value()) {
-      break;
-    }
-    processPreallocationRequest(maybeRequest.value());
-  }
-}
+  void clearPreallocationRequestQueue();
 
-void ComponentInstanceProvider::processPreallocationRequest(
-    ComponentInstancePreallocationRequestQueue::Request const& request) {
-  bool isRequestOutdated =
-      m_componentInstanceRegistry->findByTag(request.tag) != nullptr;
-  if (isRequestOutdated) {
-    return;
-  }
-  auto componentInstance = m_componentInstanceFactory->create(
-      request.tag, request.componentHandle, request.componentName);
-  if (componentInstance != nullptr) {
-    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    m_preallocatedComponentInstanceByTag.emplace(
-        request.tag, componentInstance);
-  } else {
-    VLOG(2) << "Couldn't preallocate CppComponentInstance for: "
-            << request.componentName;
-  }
-}
+  void clearPreallocatedViews(
+      facebook::react::ShadowViewMutationList mutations);
 
-bool ComponentInstanceProvider::
-    shouldPausePreallocationToAvoidBlockingMainThread(
-        UITicker::Timestamp recentVSyncTimestamp) {
-  constexpr int FPS = 120;
-  static constexpr auto FRAME_DURATION =
-      std::chrono::nanoseconds(1000000000 / FPS);
-  m_threadGuard.assertThread();
-  auto timeLeftInFrame = FRAME_DURATION -
-      (std::chrono::steady_clock::now() - recentVSyncTimestamp);
-  return timeLeftInFrame < (FRAME_DURATION / 2);
-}
+  void clearPreallocatedViews();
+
+ private:
+  /**
+   * @thread: JS
+   */
+  void onPushPreallocationRequest() override;
+
+  void onUITick(UITicker::Timestamp recentVSyncTimestamp);
+
+  void processPreallocationRequest(
+      ComponentInstancePreallocationRequestQueue::Request const& request)
+      override;
+
+  bool shouldPausePreallocationToAvoidBlockingMainThread(
+      UITicker::Timestamp recentVSyncTimestamp);
+};
+} // namespace rnoh

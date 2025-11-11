@@ -5,50 +5,51 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
- #pragma once
+#pragma once
 
-#include <string>
-#include <react/renderer/components/text/ParagraphShadowNode.h>
-#include <react/renderer/components/text/TextShadowNode.h>
-#include <react/renderer/components/text/RawTextShadowNode.h>
 #include <react/renderer/components/image/ImageShadowNode.h>
-#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
-#include <react/renderer/components/view/ViewShadowNode.h>
-#include <react/renderer/components/root/RootShadowNode.h>
-#include <react/renderer/components/textinput/TextInputShadowNode.h>
 #include <react/renderer/components/rncore/ShadowNodes.h>
+#include <react/renderer/components/root/RootShadowNode.h>
+#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/RawTextShadowNode.h>
+#include <react/renderer/components/text/TextShadowNode.h>
+#include <react/renderer/components/textinput/TextInputShadowNode.h>
+#include <react/renderer/components/view/ViewShadowNode.h>
+#include <string>
 
 namespace rnoh {
 
-const std::unordered_set<facebook::react::ComponentHandle> parallelComponentHandles = {
-    facebook::react::ParagraphShadowNode::Handle(),
-    facebook::react::ImageShadowNode::Handle(),
-    facebook::react::ScrollViewShadowNode::Handle(),
-    facebook::react::ViewShadowNode::Handle(),
-    facebook::react::TextShadowNode::Handle(),
-    facebook::react::TextInputShadowNode::Handle(),
-    facebook::react::RawTextShadowNode::Handle(),
-    facebook::react::RootShadowNode::Handle(),
-    facebook::react::SwitchShadowNode::Handle(),
-    facebook::react::PullToRefreshViewShadowNode::Handle(),
-    facebook::react::ActivityIndicatorViewShadowNode::Handle(),
+const std::unordered_set<facebook::react::ComponentHandle>
+    parallelComponentHandles = {
+        facebook::react::ParagraphShadowNode::Handle(),
+        facebook::react::ImageShadowNode::Handle(),
+        facebook::react::ScrollViewShadowNode::Handle(),
+        facebook::react::ViewShadowNode::Handle(),
+        facebook::react::TextShadowNode::Handle(),
+        facebook::react::TextInputShadowNode::Handle(),
+        facebook::react::RawTextShadowNode::Handle(),
+        facebook::react::RootShadowNode::Handle(),
+        facebook::react::SwitchShadowNode::Handle(),
+        facebook::react::PullToRefreshViewShadowNode::Handle(),
+        facebook::react::ActivityIndicatorViewShadowNode::Handle(),
 };
 
 class ComponentNameManager {
-public:
-    static ComponentNameManager& getInstance();
+ public:
+  static ComponentNameManager& getInstance();
 
-    void addComponentName(const std::string& componentName);
-    bool hasComponentName(const std::string& componentName) const;
+  void addComponentName(const std::string& componentName);
+  bool hasComponentName(const std::string& componentName) const;
 
-private:
-    ComponentNameManager() = default;
-    ~ComponentNameManager() = default;
+ private:
+  ComponentNameManager() = default;
+  ~ComponentNameManager() = default;
 
-    ComponentNameManager(const ComponentNameManager&) = delete;
-    ComponentNameManager& operator=(const ComponentNameManager&) = delete;
+  ComponentNameManager(const ComponentNameManager&) = delete;
+  ComponentNameManager& operator=(const ComponentNameManager&) = delete;
 
-    std::unordered_set<std::string> parallelComponentNames = {};
+  std::unordered_set<std::string> parallelComponentNames = {};
 };
 
 } // namespace rnoh
