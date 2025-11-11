@@ -356,7 +356,7 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
   if (!textMeasurer) {
     return;
   }
-  textMeasurer->getTextStorageProvider()->setParams(
+  textMeasurer->setParams(
       screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
   m_fontRegistry->updateThemeFont();
 
