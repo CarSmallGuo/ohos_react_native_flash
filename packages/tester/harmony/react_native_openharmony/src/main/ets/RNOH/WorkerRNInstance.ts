@@ -145,6 +145,13 @@ export class WorkerRNInstance implements AnyThreadRNInstance {
   setBunleUrl(bundleURL: string) {
     this.initialBundleUrl = this.initialBundleUrl ?? bundleURL
   }
+
+  /**
+   * @returns ID of this RNInstance
+   */
+  getId(): number {
+    return this.id
+  }
 }
 
 /**
