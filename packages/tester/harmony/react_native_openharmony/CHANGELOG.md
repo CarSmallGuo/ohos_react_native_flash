@@ -4,6 +4,17 @@
 
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+## Internal: v0.77.32
+- Feat: Scrollview add velocity,([30e05ee29](https://gitcode.com/openharmony-sig/ohos_react_native/commit/30e05ee299c5b58d82250796905bdaf5f5a2bc27))
+- fix: imperative passing props to surface,([11a7c2323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/11a7c23235f90042eab98a67d4eaa978e6337be8))
+- fix: Multiple sandbox videos on the same path are not displayed,([0119a4756](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0119a4756d34ee1a4ad64741ddbb13b3a63d8595))
+- Feat: Migrate AppState, and Linking TurboModules to the worker thread,([2709dd0b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2709dd0b60fa7a111fbbb307b1d510261ae6f918))
+- fix:Fix when disableIntervalMomentum is set on the ScrollView, the ScrollView does not follow the finger while scrolling and only continues to scroll after the finger lifts off the screen.,([309103680](https://gitcode.com/openharmony-sig/ohos_react_native/commit/309103680faa9e401299ef6445e3db9c4c3d3c7b))
+- feat: Add support for oneTimeCode in textContentType,([f3affbdbe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3affbdbeb04408c0cf726f701685b0ce812d3e4))
+- fix: Image events should contain original uri instead of cache path,([0b86daab0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0b86daab01f0a9b5d0dcb2e4f11ed9806fb3547d))
+- fix: duplicate rootViewTag issues between different RNInstances,([6858feeea](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6858feeeae72fae891c7217b9e81537cb72fd287))
+- fix: momentum and scroll drag events during pull to refresh,([75acce37d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75acce37d25dae1098444dafbc5375a78ef3195d))
+- [chore]: updated to version 6.0.1.120(0.77.31),([c4bae7184](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c4bae7184312ca8246e3f8ae0ee97fe1c8405547))
 
 ## Internal: v0.77.31
 

@@ -1,7 +1,11 @@
 {
   modelVersion: '5.0.0',
   dependencies: {
+<<<<<<< HEAD
     '@rnoh/hvigor-plugin': 'file:../../../../packages/react-native-harmony-cli/harmony/rnoh-hvigor-plugin-0.82.1.tgz', // <PROJECT_ROOT>/node_modules/<RNOH_CLI>/harmony/rnoh-hvigor-plugin-X.X.X.tgz
+=======
+    '@rnoh/hvigor-plugin': 'file:../../../../packages/react-native-harmony-cli/harmony/rnoh-hvigor-plugin-0.77.32.tgz', // <PROJECT_ROOT>/node_modules/<RNOH_CLI>/harmony/rnoh-hvigor-plugin-X.X.X.tgz
+>>>>>>> 3060bab8a ([chore]: updated to version 6.0.1.130(0.77.32))
   },
   execution: {
     // "analyze": "default",                    /* Define the build analyze mode. Value: [ "default" | "verbose" | false ]. Default: "default" */

@@ -6,6 +6,25 @@
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - docs：updated documentation to version 0.82,([7ececdebe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7ececdebe5d8a3d8d60fd247e7984c3a84401320))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+## v0.77.32
+- Feat: Scrollview add velocity,([30e05ee29](https://gitcode.com/openharmony-sig/ohos_react_native/commit/30e05ee299c5b58d82250796905bdaf5f5a2bc27))
+- feat(interop-61): Implement ProgressBarAndroid,([88a3d3148](https://gitcode.com/openharmony-sig/ohos_react_native/commit/88a3d3148e49182e310fba36e512644f0e00081f))
+- fix: imperative passing props to surface,([11a7c2323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/11a7c23235f90042eab98a67d4eaa978e6337be8))
+- fix: Multiple sandbox videos on the same path are not displayed,([0119a4756](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0119a4756d34ee1a4ad64741ddbb13b3a63d8595))
+- Feat: Migrate AppState, and Linking TurboModules to the worker thread,([2709dd0b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2709dd0b60fa7a111fbbb307b1d510261ae6f918))
+- fix:Fix when disableIntervalMomentum is set on the ScrollView, the ScrollView does not follow the finger while scrolling and only continues to scroll after the finger lifts off the screen.,([309103680](https://gitcode.com/openharmony-sig/ohos_react_native/commit/309103680faa9e401299ef6445e3db9c4c3d3c7b))
+- feat: Add support for oneTimeCode in textContentType,([f3affbdbe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3affbdbeb04408c0cf726f701685b0ce812d3e4))
+- feat(interop-61): AsyncStorage,([0ae45eb26](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ae45eb26a8490fb4933d9fbf1cc6cf219923b6f))
+- fix: Image events should contain original uri instead of cache path,([0b86daab0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0b86daab01f0a9b5d0dcb2e4f11ed9806fb3547d))
+- chore: adapt scripts to bypass vulnerability in @react-native-community/cli,([0d3e3e902](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0d3e3e902ea03439fe87cfeb5f0bb2af2e0d585d))
+- fix: duplicate rootViewTag issues between different RNInstances,([6858feeea](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6858feeeae72fae891c7217b9e81537cb72fd287))
+- Fix PickerIOS not rendering items in some specific scenrios,([854551f95](https://gitcode.com/openharmony-sig/ohos_react_native/commit/854551f95ce7f8e18df99168f7d03e91367a4342))
+- chore: setup RNOH testing libraries in RN Tester 61,([e877d54a3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e877d54a32927e9820df1f66860df7f0ed36e7d9))
+- docs(interop-61): README.md,([ef65dfc96](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ef65dfc965d5e8374a2dc449a25ca622b9100e40))
+- fix: momentum and scroll drag events during pull to refresh,([75acce37d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75acce37d25dae1098444dafbc5375a78ef3195d))
+- docs: turn off the obfuscation feature.,([ffc698dab](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ffc698dab68174f750a92cbb8ea7a3e71e494cd0))
+- [chore]: updated to version 6.0.1.120(0.77.31),([c4bae7184](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c4bae7184312ca8246e3f8ae0ee97fe1c8405547))
+- docs: fix RNInstance API-Description in en/zh-cn,([af8a871a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/af8a871a4ac886beb29af89b4f9e7a205ed824ac))
 
 ## v0.77.31
 
