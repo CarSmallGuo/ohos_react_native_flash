@@ -4,6 +4,8 @@
 .DS_Store
 *.drawio.*
 package-lock.json
+.history/
+**/.history/
 .hvigor/
 build
 .yarn
