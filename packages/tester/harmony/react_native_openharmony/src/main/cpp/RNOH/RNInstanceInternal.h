@@ -184,7 +184,7 @@ class RNInstanceInternal
   /**
    * @brief It is called when the screen size changes, and it is mainly used to
    * handle fonts.
-   * @param payload screenPhysicalPixels
+   * @param payload displayMetrics
    */
   virtual void onConfigurationChange(folly::dynamic const& payload) = 0;
   void handleArkTSMessage(
