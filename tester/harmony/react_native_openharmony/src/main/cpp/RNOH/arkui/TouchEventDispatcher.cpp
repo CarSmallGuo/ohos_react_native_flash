@@ -370,9 +370,6 @@ void TouchEventDispatcher::sendEvent(
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
-#ifdef LOG_TOUCH_EVENT_ENABLE
-        LOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
-#endif
         DLOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
