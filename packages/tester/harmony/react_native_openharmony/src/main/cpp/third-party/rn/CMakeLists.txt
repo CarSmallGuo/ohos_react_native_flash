@@ -42,6 +42,8 @@ add_react_common_subdir(cxxreact)
 # add_react_common_subdir(jsc)
 add_react_common_subdir(jsi)
 add_react_common_subdir(callinvoker)
+add_react_common_subdir(jsinspector-modern/cdp)
+add_react_common_subdir(jsinspector-modern/network)
 add_react_common_subdir(jsinspector-modern)
 add_react_common_subdir(jsinspector-modern/tracing)
 add_react_common_subdir(react/runtime)
@@ -69,6 +71,7 @@ add_react_common_subdir(react/renderer/element)
 set(REACT_NATIVE_PLATFORM "cxx")
     add_react_common_subdir(react/renderer/graphics)
     add_react_common_subdir(react/renderer/imagemanager)
+    add_react_common_subdir(react/renderer/components/text)
 unset(REACT_NATIVE_PLATFORM)
 add_react_common_subdir(react/renderer/debug)
 # add_react_common_subdir(react/renderer/components/switch)
@@ -78,7 +81,6 @@ add_react_common_subdir(react/renderer/components/root)
 add_react_common_subdir(react/renderer/components/image)
 add_react_common_subdir(react/renderer/components/legacyviewmanagerinterop)
 add_react_common_subdir(react/renderer/componentregistry/native)
-add_react_common_subdir(react/renderer/components/text)
 target_compile_definitions(rrc_text PUBLIC UNSET_FORMS_STACKING_CONTEXT)
 # add_react_common_subdir(react/renderer/components/unimplementedview)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/rncore "react_components_harmony")
@@ -131,6 +133,8 @@ add_library(reactnative
 #          $<TARGET_OBJECTS:jni_lib_merge_glue>
           $<TARGET_OBJECTS:jserrorhandler>
           $<TARGET_OBJECTS:jsinspector>
+          $<TARGET_OBJECTS:jsinspector_cdp>
+          $<TARGET_OBJECTS:jsinspector_network>
           $<TARGET_OBJECTS:jsitooling>
           $<TARGET_OBJECTS:jsinspector_tracing>
           $<TARGET_OBJECTS:jsireact>
@@ -204,6 +208,8 @@ target_include_directories(reactnative
 #        $<TARGET_PROPERTY:glog_init,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jserrorhandler,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsinspector,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:jsinspector_cdp,INTERFACE_INCLUDE_DIRECTORIES>
+        $<TARGET_PROPERTY:jsinspector_network,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsitooling,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsinspector_tracing,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:jsireact,INTERFACE_INCLUDE_DIRECTORIES>
