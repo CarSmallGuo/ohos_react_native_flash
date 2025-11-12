@@ -10,7 +10,8 @@
 #include <react/renderer/attributedstring/conversions.h>
 #include <react/renderer/components/textinput/propsConversions.h>
 #include <react/renderer/core/propsConversions.h>
-#include <react/renderer/graphics/conversions.h>
+#include <react/renderer/core/graphicsConversions.h>
+
 
 namespace facebook::react {
 
@@ -68,7 +69,6 @@ TextInputProps::TextInputProps(
           "underlineColorAndroid",
           sourceProps.underlineColorAndroid,
           {})),
-      text(convertRawProp(context, rawProps, "text", sourceProps.text, {})),
       blurOnSubmit(convertRawProp( // RNOH patch
           context, 
           rawProps, 
@@ -81,6 +81,7 @@ TextInputProps::TextInputProps(
           "importantForAutofill",
           sourceProps.importantForAutofill,
           {})),
+      text(convertRawProp(context, rawProps, "text", sourceProps.text, {})),
       mostRecentEventCount(convertRawProp(
           context,
           rawProps,

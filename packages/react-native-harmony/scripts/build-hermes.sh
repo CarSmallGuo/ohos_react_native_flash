@@ -8,8 +8,8 @@ fi
 HERMES_REPO_URL="https://github.com/facebook/hermes.git"
 
 # NOTE: these variables should be kept in sync with the React Native version RNOH is based off of
-REACT_NATIVE_VERSION="0.79.5"
-HERMES_TAG="hermes-2025-06-04-RNv0.79.3-7f9a871eefeb2c3852365ee80f0b6733ec12ac3b"
+REACT_NATIVE_VERSION="0.80.2"
+HERMES_TAG="hermes-2025-07-24-RNv0.80.2-5c7dbc0a78cb2d2a8bc81c41c617c3abecf209ff"
 
 
 SCRIPT_PATH=$(realpath "$0")
