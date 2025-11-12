@@ -130,13 +130,12 @@ class TextMeasurer final : public facebook::react::TextLayoutManager {
       const facebook::react::AttributedStringBox& attributedStringBox,
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
-      const facebook::react::LayoutConstraints& layoutConstraints)
-      const override;
+      const facebook::react::LayoutConstraints& layoutConstraints) const;
 
   facebook::react::LinesMeasurements measureLines(
       const facebook::react::AttributedStringBox& attributedStringBox,
       const facebook::react::ParagraphAttributes& paragraphAttributes,
-      const facebook::react::Size& size) const override;
+      const facebook::react::Size& size) const;
 
   TextStorage::Shared createTextStorage(
       facebook::react::AttributedString attributedString,
