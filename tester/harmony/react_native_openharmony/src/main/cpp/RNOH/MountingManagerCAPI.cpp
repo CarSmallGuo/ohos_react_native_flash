@@ -10,6 +10,7 @@
 #include "RNOH/Performance/HarmonyReactMarker.h"
 #include "RNOH/ParallelComponent.h"
 #include "RNOH/ApiVersionCheck.h"
+#include "RNOH/ParallelCheck.h"
 
 namespace rnoh {
 
@@ -265,6 +266,22 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
           // text need change stackNode
             parentComponentInstance->insertChild(
                 newChildComponentInstance, mutation.index);
+
+            if (IsParallelizationWorkable() && (
+              newChildComponentInstance->getComponentHandle() == facebook::react::ParagraphShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::TextShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::RawTextShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::ViewShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::ImageShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::RootShadowNode::Handle()
+              || newChildComponentInstance->getComponentHandle() == facebook::react::ScrollViewShadowNode::Handle()
+            )) {
+                auto &node = newChildComponentInstance->getLocalRootArkUINode();
+                auto arkHandle = node.getArkUINodeHandle(); 
+                if (arkHandle) {
+                  NativeNodeApi::getInstance()->markDirty(arkHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+                }
+            }
         }
         break;
       }
