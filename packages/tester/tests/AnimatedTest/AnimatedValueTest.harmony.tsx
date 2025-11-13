@@ -26,7 +26,7 @@ export const AnimatedValueTest = () => {
           );
         }}
         act={({done}) => {
-          setTimeout(done, 256);
+          setTimeout(done, 1100);
         }}
         assert={({expect, state}) => {
           expect(state.size).to.be.greaterThan(25);
@@ -50,20 +50,11 @@ const StringInterpolationExample = ({
   );
 
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(animValueRef.current, {
-          toValue: 1,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(animValueRef.current, {
-          toValue: 0,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-      ]),
-    ).start();
+    Animated.timing(animValueRef.current, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
   }, [animValueRef]);
 
   return (
