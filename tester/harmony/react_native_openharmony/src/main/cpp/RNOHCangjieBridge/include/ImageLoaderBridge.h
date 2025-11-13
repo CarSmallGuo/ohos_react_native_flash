@@ -9,6 +9,7 @@
 #define IMAGE_LOADER_BRIDGE_H
 
 #include <cstdint>
+#include <memory>
 
 // 定义ImageSize结构体
 struct ImageSize {
@@ -19,7 +20,7 @@ struct ImageSize {
 // 定义回调函数类型
 typedef ImageSize (*GetSizeCallback)(const char* uri);
 typedef ImageSize (*GetSizeWithHeadersCallback)(const char* uri, const char* headers);
-typedef bool (*PrefetchImageCallback)(const char* uri, long long requestId);
+typedef bool (*PrefetchImageCallback)(void* promise, const char* uri, long long requestId);
 typedef void (*AbortPrefetchCallback)(long long id);
 typedef char* (*QueryCacheCallback)(const char* uri);
 
@@ -36,9 +37,10 @@ extern "C" {
 namespace ImageLoaderBridge {
     ImageSize getSize(const char* uri);
     ImageSize getSizeWithHeaders(const char* uri, const char* headers);
-    bool prefetchImage(const char* uri, long long requestId);
+    bool prefetchImage(void* promise, const char* uri, long long requestId);
     void abortPrefetch(long long id);
     char* queryCache(const char* uri);
 }
 
 #endif // IMAGE_LOADER_BRIDGE_H
+

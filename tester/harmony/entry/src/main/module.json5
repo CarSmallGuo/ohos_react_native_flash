@@ -7,7 +7,6 @@
     "deviceTypes": [
       "default"
     ],
-    "compressNativeLibs": true,
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",

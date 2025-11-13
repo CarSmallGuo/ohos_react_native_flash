@@ -4,6 +4,10 @@
     {
       "name": "default",
       "runtimeOS": "HarmonyOS",
+    },
+    {
+      "name": "cangjie",
+      "runtimeOS": "HarmonyOS"
     }
   ],
   "buildOption": {
@@ -12,12 +16,6 @@
     },
     "arkOptions": {
       "byteCodeHar": false
-    },
-    "externalNativeOptions": {
-      "path": "./src/main/cangjie/RNOHCangjieBridge/CMakeLists.txt",
-    },
-    "nativeLib": {
-      "headerPath": "./src/main/cangjie/RNOHCangjieBridge/include"
     }
   }
 }

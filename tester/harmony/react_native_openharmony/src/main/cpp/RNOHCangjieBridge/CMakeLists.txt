@@ -3,6 +3,9 @@ cmake_minimum_required(VERSION 3.4.1)
 # 定义库名称 - 确保生成的产物为 react_cangjie_bridge.so
 set(CANGJIE_BRIDGE_LIB_NAME "react_cangjie_bridge")
 
+# 使用RNOH_CPP_DIR变量（由上层CMakeLists.txt传入）
+set(REACT_COMMON_DIR "${RNOH_CPP_DIR}/third-party/rn/ReactCommon")
+
 # 设置源文件
 set(CANGJIE_BRIDGE_SOURCE
     "${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge/ImageLoaderBridge.cpp"
@@ -33,9 +36,24 @@ target_compile_options(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
 # 设置C++标准
 target_compile_features(${CANGJIE_BRIDGE_LIB_NAME} PUBLIC cxx_std_17)
 
+# 添加头文件路径
+target_include_directories(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
+    ${NATIVERENDER_ROOT_PATH}
+    ${NATIVERENDER_ROOT_PATH}/include
+    ${REACT_COMMON_DIR}
+    ${REACT_COMMON_DIR}/callinvoker
+    ${REACT_COMMON_DIR}/react/bridging
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
 # 确保头文件被正确处理
 set_target_properties(${CANGJIE_BRIDGE_LIB_NAME} PROPERTIES
     PUBLIC_HEADER "${CANGJIE_BRIDGE_HEADERS}")
+
+# 链接react_bridging库
+target_link_libraries(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
+    react_bridging
+)
 
 ## 生成库文件后，将其拷贝到指定目录
 # 创建目标目录（如果不存在）

@@ -11,7 +11,9 @@ foreign {
     // 注册回调函数的接口
     func registerGetSizeCallback(callback: CFunc<(CString) -> ImageSize>): Unit
     func registerGetSizeWithHeadersCallback(callback: CFunc<(CString, CString) -> ImageSize>): Unit
-    func registerPrefetchImageCallback(callback: CFunc<(CString, Int64) -> Bool>): Unit
+    func registerPrefetchImageCallback(callback: CFunc<(CPointer<Unit>, CString, Int64) -> Bool>): Unit
     func registerAbortPrefetchCallback(callback: CFunc<(Int64) -> Unit>): Unit
     func registerQueryCacheCallback(callback: CFunc<(CString) -> CPointer<Byte>>): Unit
+
+    func promiseCallBack(promise: CPointer<Unit>, value: Bool): Unit
 }
