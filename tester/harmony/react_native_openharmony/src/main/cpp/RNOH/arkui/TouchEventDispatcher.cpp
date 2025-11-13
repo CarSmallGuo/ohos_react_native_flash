@@ -108,10 +108,8 @@ bool isAncestorHandlingTouches(
   auto tmpTouchTarget = touchTarget;
   while (tmpTouchTarget && tmpTouchTarget != rootTarget) {
     if (tmpTouchTarget->isHandlingTouches()) {
-#ifdef LOG_TOUCH_EVENT_ENABLE
       LOG(INFO) << "TouchEventDispatcher::isAncestorHandlingTouches::tag:"
           << tmpTouchTarget->getTouchTargetTag();
-#endif
       return true;
     }
     tmpTouchTarget = tmpTouchTarget->getTouchTargetParent();
@@ -363,32 +361,20 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-#ifdef LOG_TOUCH_EVENT_ENABLE
         LOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
-#endif
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
-#ifdef LOG_TOUCH_EVENT_ENABLE
-        LOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
-#endif
         DLOG(INFO) << "TouchEventDispatcher::sendEvent MOVE";
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-#ifdef LOG_TOUCH_EVENT_ENABLE
         LOG(INFO) << "TouchEventDispatcher::sendEvent UP";
-#endif
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:
       default:
-#ifdef LOG_TOUCH_EVENT_ENABLE
         LOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
-#endif
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent CANCEL";
         eventTarget->getTouchEventEmitter()->onTouchCancel(touchEvent);
         break;
     }

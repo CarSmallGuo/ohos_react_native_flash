@@ -572,8 +572,3 @@ if(PARALLELIZATION_ENABLE)
   message("PARALLELIZATION OPTIMIZATION is enabled!")
   target_compile_definitions(rnoh PUBLIC PARALLELIZATION_ON)
 endif()
-
-if(LOG_TOUCH_EVENT_ENABLE)
-  message("LOG_TOUCH_EVENT_ENABLE is enabled!")
-  target_compile_definitions(rnoh PUBLIC LOG_TOUCH_EVENT_ENABLE)
-endif()
