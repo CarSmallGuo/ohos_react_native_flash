@@ -105,8 +105,7 @@ void ScrollNode::setNestedScroll(
       {{.i32 = scrollForward}, {.i32 = scrollBackward}}};
   ArkUI_AttributeItem item = {
       value.data(), sizeof(value) / sizeof(ArkUI_NumberValue)};
-  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-      m_nodeHandle, NODE_SCROLL_NESTED_SCROLL, &item));
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_SCROLL_NESTED_SCROLL, &item);
 }
 
 ScrollNode& ScrollNode::setHorizontal(bool horizontal) {
