@@ -31,7 +31,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
       if (action == UI_TOUCH_EVENT_ACTION_DOWN ||
           action == UI_TOUCH_EVENT_ACTION_CANCEL ||
           action == UI_TOUCH_EVENT_ACTION_UP) {
-        LOG(INFO) << "UIInputEventHandler::receiveEvent::action:" << action
+        LOG(INFO) << "TOUCH_EVENT UIInputEventHandler::receiveEvent::action:" << action
             << ";x:" << int32_t(OH_ArkUI_PointerEvent_GetX(inputEvent))
             << ";y:" << int32_t(OH_ArkUI_PointerEvent_GetY(inputEvent));
       }
