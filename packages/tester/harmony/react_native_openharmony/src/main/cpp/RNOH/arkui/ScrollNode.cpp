@@ -95,11 +95,18 @@ void ScrollNode::setScrollNodeDelegate(ScrollNodeDelegate* scrollNodeDelegate) {
 }
 
 void ScrollNode::setNestedScroll(ArkUI_ScrollNestedMode scrollNestedMode) {
+  this->setNestedScroll(scrollNestedMode, scrollNestedMode);
+}
+
+void ScrollNode::setNestedScroll(
+    ArkUI_ScrollNestedMode scrollForward,
+    ArkUI_ScrollNestedMode scrollBackward) {
   std::array<ArkUI_NumberValue, 2> value{
-      {{.i32 = scrollNestedMode}, {.i32 = scrollNestedMode}}};
+      {{.i32 = scrollForward}, {.i32 = scrollBackward}}};
   ArkUI_AttributeItem item = {
       value.data(), sizeof(value) / sizeof(ArkUI_NumberValue)};
-  m_nodeApi->setAttribute(m_nodeHandle, NODE_SCROLL_NESTED_SCROLL, &item);
+  maybeThrow(NativeNodeApi::getInstance()->setAttribute(
+      m_nodeHandle, NODE_SCROLL_NESTED_SCROLL, &item));
 }
 
 ScrollNode& ScrollNode::setHorizontal(bool horizontal) {
