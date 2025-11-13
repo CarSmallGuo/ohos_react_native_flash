@@ -51,7 +51,9 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
     let module = turboModule.getOrThrow()
     try {
         let headerString = headers.toString()
-        let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
+        let headerMap = HashMap<String, String>.fromJson(
+            JsonReader(ByteBuffer(unsafe{ headerString.rawData() }))
+        )
 
         let result = module.getSizeWithHeaders(uri.toString(), headerMap)
         // Return the ImageSize structure directly.

@@ -198,8 +198,8 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     @Frozen
     @OverflowWrapping
     public func remove(key: K): ?V {
-        let NULL_KEY: K = unsafe { zeroValue<K>() }
-        let NULL_VALUE: V = unsafe { zeroValue<V>() }
+        let NULL_KEY = unsafe { zeroValue<K>() }
+        let NULL_VALUE = unsafe { zeroValue<V>() }
         let hash = getHash(key.hashCode())
         let index = getIndex(hash, buckets.size)
         var bucket = buckets[index]
@@ -215,7 +215,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
                     let temp = entries[pre]
                     entries[pre] = TinyLinkedHashMapEntry<K, V>(temp.hash, entries[bucket].next, temp.key, temp.value)
                 }
-                let removeEnt: V = entries[bucket].value
+                let removeEnt = entries[bucket].value
                 entries[bucket] = TinyLinkedHashMapEntry<K, V>(-1, freeIndex, NULL_KEY, NULL_VALUE)
                 // Reset the links of the removed node
                 before[bucket] = -1
@@ -241,8 +241,8 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
     @Frozen
     @OverflowWrapping
     public func removeIf(predicate: (K, V) -> Bool): Unit {
-        let NULL_KEY: K = unsafe { zeroValue<K>() }
-        let NULL_VALUE: V = unsafe { zeroValue<V>() }
+        let NULL_KEY = unsafe { zeroValue<K>() }
+        let NULL_VALUE = unsafe { zeroValue<V>() }
         var lockVersion = modCount
         for (i in 0..buckets.size where buckets[i] != -1) {
             var next = buckets[i]
@@ -525,7 +525,7 @@ protected class TinyLinkedHashMap<K, V>  where K <: Hashable & Equatable<K> {
         }
 
         if (cap < MAX_BUCKET_SIZE) {
-            var n: Int64 = cap - 1
+            var n = cap - 1
             n |= n >> 1
             n |= n >> 2
             n |= n >> 4

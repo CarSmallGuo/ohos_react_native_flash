@@ -71,7 +71,9 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     })
 
     httpRequest.onDataEnd({ =>
-        result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
+        result.result = unsafe {
+            dataChunks.getRawArray()[0..dataChunks.size]
+        }
         maybeResolve()
     })
 
