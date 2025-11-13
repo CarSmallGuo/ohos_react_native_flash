@@ -2,7 +2,7 @@ package reactnative_ohcj.RemoteImageLoader
 
 import reactnative_ohcj.RNOH.{RNOHContext, fetchDataFromUrl, FetchOptions, FetchResult}
 import ohos.base.*
-import ohos.file_fs.{File, FileFs}
+import ohos.file_fs.{File, FileFs, OpenMode}
 import ohos.hilog.Hilog
 import ohos.image.*
 import ohos.request.agent.*
@@ -11,8 +11,11 @@ import std.collection.concurrent.*
 import std.sync.*
 
 public class RemoteImageLoader {
+    // Key: url, Value: running "fetchDataFromUrl" task
     private let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
+    // Key: url, Value: saving file task after downlownding is finished
     private let activePrefetchByUrl = ConcurrentHashMap<String, Future<Bool>>()
+    // Key: requestId, Value: running download task
     public let abortPrefetchByUrl = ConcurrentHashMap<Int64, Task>()
 
     private let memoryCache: RemoteImageMemoryCache
@@ -29,25 +32,26 @@ public class RemoteImageLoader {
         this.context = context
     }
 
-    private func fetchImage(url: String, headers!: Option<HashMap<String, String>> = None<HashMap<String, String>>): FetchResult {
+    private func fetchImage(url: String, headers!: ?HashMap<String, String> = None): FetchResult {
         if (let Some(request) <- activeRequestByUrl.get(url)) {
             return request.get()
         }
 
-        let options: FetchOptions = FetchOptions(headers, true)
-        let result: Future<FetchResult> = spawn {
+        let options = FetchOptions(headers, true)
+        let result = spawn {
             fetchDataFromUrl(url, options: options)
         }
         activeRequestByUrl.add(url, result)
 
-        let resultData: FetchResult = result.get()
+        let resultData = result.get()
         activeRequestByUrl.remove(url)
         return resultData
     }
 
-    public func getImageSource(uri: String, headers!: Option<HashMap<String, String>> = None<HashMap<String, String>>): RemoteImageSource {
+    public func getImageSource(uri: String, headers!: ?HashMap<String, String> = None): RemoteImageSource {
         if (uri.startsWith("data:")) {
-            let imageSource: ImageSource = createImageSource(uri)
+            // If the image is a data URI, create an image source from it
+            let imageSource = createImageSource(uri)
             return RemoteImageSource(imageSource, "")
         }
 
@@ -63,13 +67,13 @@ public class RemoteImageLoader {
 
         if (this.diskCache.has(uri)) {
             let location = "file://${this.diskCache.getLocation(uri)}"
-            let imageSource: ImageSource = createImageSource(location)
-            let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
+            let imageSource = createImageSource(location)
+            let remoteImageSource = RemoteImageSource(imageSource, location)
             this.memoryCache.set(uri, remoteImageSource)
             return remoteImageSource
         }
 
-        let response: FetchResult = this.fetchImage(uri, headers: headers)
+        let response = this.fetchImage(uri, headers: headers)
 
         // If more than one component tried fetching at the same time,
         // it's possible the source is now in the cache.
@@ -78,26 +82,26 @@ public class RemoteImageLoader {
             return this.memoryCache.get(uri).getOrThrow()
         }
 
-        let imageSource: ImageSource = createImageSource(String.fromUtf8(response.result.getOrThrow()))
+        let imageSource = createImageSource(String.fromUtf8(response.result.getOrThrow()))
 
         // NOTE: workaround for `Image` component not supporting redirects or ImageSource sources.
         // If the image is an animated GIF, we cannot convert it to a PixelMap
         // since that would display a single frame only.
         // Instead, when redirected, we attach the `location` url to the imageSource object
         // and use it as the source parameter for `Image`
-        let location: String = response.headers.getOrThrow().get("location") ?? uri
-        let remoteImageSource: RemoteImageSource = RemoteImageSource(imageSource, location)
+        let location = response.headers.getOrThrow().get("location") ?? uri
+        let remoteImageSource = RemoteImageSource(imageSource, location)
         this.memoryCache.set(uri, remoteImageSource)
 
         if (!this.activePrefetchByUrl.contains(uri) && !this.diskCache.has(uri)) {
             spawn {
-                    let fsave = spawn {
-                        this.saveFile(uri, response.result.getOrThrow())
-                        true
-                    }
-                    this.activePrefetchByUrl.add(uri, fsave)
-                    fsave.get()
-                    this.activePrefetchByUrl.remove(uri)
+                let fsave = spawn {
+                    this.saveFile(uri, response.result.getOrThrow())
+                    true
+                }
+                this.activePrefetchByUrl.add(uri, fsave)
+                fsave.get()
+                this.activePrefetchByUrl.remove(uri)
             }
         }
 
@@ -105,8 +109,8 @@ public class RemoteImageLoader {
     }
 
     private func saveFile(uri: String, arrayBuffer: Array<UInt8>): Bool {
-        let path: String = this.diskCache.getLocation(uri)
-        let file: File = FileFs.open(path, mode: READ_WRITE.mode | CREATE.mode)
+        let path = this.diskCache.getLocation(uri)
+        let file = FileFs.open(path, mode: READ_WRITE.mode | CREATE.mode)
         FileFs.write(file.fd, arrayBuffer)
         FileFs.close(file)
         this.diskCache.set(uri, true)
@@ -134,16 +138,20 @@ public class RemoteImageLoader {
             this.memoryCache.remove(uri)
         }
 
-        let result: Bool = this.downloadFile(uri, requestId)
+        let result = this.downloadFile(uri, requestId)
         return result
     }
 
     private func performDownload(url: String, filePath: String, requestId: Int64): Unit {
         try {
-            let Semp = Semaphore(1)
-            Semp.acquire(amount: 1)
-            let downloadTask: Task = create(
-                this.context.stageContext,
+            /**
+             * A DownloadTask will emit the 'response' event when the download is complete,
+             * so a semaphore is used to wait for the 'response' event to be emitted.
+             */
+            let semp = Semaphore(1)
+            semp.acquire(amount: 1)
+            let downloadTask = create(
+                this.context.stageContext.getOrThrow(),
                 Config(
                     action: Action.DOWNLOAD,
                     url: url,
@@ -152,13 +160,13 @@ public class RemoteImageLoader {
             )
 
             this.abortPrefetchByUrl.add(requestId, downloadTask)
-            let callback = DownloadCallback(this, requestId, Semp)
+            let callback = DownloadCallback(this, requestId, semp)
 
             downloadTask.on("response", callback)
             downloadTask.start()
 
             // 这里会等downloadTask激活response后再执行
-            Semp.acquire(amount: 1)
+            semp.acquire(amount: 1)
             return
         } catch (e: Exception) {
             Hilog.error(0, "RemoteImageLoader", "performDownload err: ${e.toString()}")
@@ -166,7 +174,7 @@ public class RemoteImageLoader {
     }
 
     private func downloadFile(uri: String, requestId: Int64): Bool {
-        let path: String = this.diskCache.getLocation(uri)
+        let path = this.diskCache.getLocation(uri)
         let tempPath = path + "_tmp"
 
         try {
@@ -188,14 +196,14 @@ public class RemoteImageLoader {
 
     public func queryCache(uri: String): ?String {
         if (this.diskCache.has(uri)) {
-            return Some<String>("disk")
+            return "disk"
         }
 
         if (this.memoryCache.has(uri)) {
-            return Some<String>("memory")
+            return "memory"
         }
 
-        return None<String>
+        return None
     }
 
     public func getPrefetchResult(uri: String): String {
@@ -217,7 +225,12 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
         this.semp = semp
     }
 
+    /**
+     * Release the semaphore when the download is complete
+     * Abort the prefetch request when the download fails
+     */
     public func invoke(res: HttpResponseMessage): Unit {
+        // When the download is complete, this request cannont be aborted anymore
         this.loader.abortPrefetchByUrl.remove(this.requestId)
 
         semp.release(amount: 1)

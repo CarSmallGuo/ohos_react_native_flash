@@ -1,10 +1,11 @@
 package reactnative_ohcj.RemoteImageLoader
 
-import std.sync.*
+import std.sync.ReadWriteLock
 
 public open class RemoteImageCache<T> {
-    protected let data: TinyLinkedHashMap<String, T>
+    protected let data: TinyLinkedHashMap<String, T>  // Store the cache data in a linked hash map
     protected let maxSize: Int64
+    // ReadWriteLock for thread safety, to avoid data inconsistency when multiple threads access the cache
     protected let readWriteLock = ReadWriteLock()
 
     public init(maxSize: Int64) {

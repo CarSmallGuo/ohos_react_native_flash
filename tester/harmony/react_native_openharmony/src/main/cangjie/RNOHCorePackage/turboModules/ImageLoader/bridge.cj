@@ -13,7 +13,7 @@ import std.regex.*
 import stdx.encoding.json.stream.*
 import ohos.hilog.Hilog
 
-// 定义ImageSize结构体
+// Define the ImageSize structure.
 @C
 struct ImageSize {
     let width: Int32
@@ -32,47 +32,47 @@ func CGetSize(uri: CString): ImageSize {
             let result = module.getSize(uri.toString())
             return ImageSize(Int32(result[0]), Int32(result[1]))
         } catch (e: Exception) {
-            // 发生异常时返回默认值
+            // Return default value when an exception occurs.
             return ImageSize(-1, -1)
         }
     } else {
-        // 模块未初始化时返回默认值
+        // Return default value when the module is not initialized.
         return ImageSize(-1, -1)
     }
 }
 
 @C
 func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
-    if (let Some(module) <- turboModule) {
-        try {
-            let headerString = headers.toString()
-            let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
+    if (turboModule.isNone()) {
+        // Return default value when the module is not initialized.
+        return ImageSize(-1, -1)
+    }
 
-            let result = module.getSizeWithHeaders(uri.toString(), headerMap)
-            // 直接返回ImageSize结构体
-            return ImageSize(result[0], result[1])
-        } catch (e: Exception) {
-            // 发生异常时返回默认值
-            return ImageSize(-1, -1)
-        }
-    } else {
-        // 模块未初始化时返回默认值
+    let module = turboModule.getOrThrow()
+    try {
+        let headerString = headers.toString()
+        let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
+
+        let result = module.getSizeWithHeaders(uri.toString(), headerMap)
+        // Return the ImageSize structure directly.
+        return ImageSize(result[0], result[1])
+    } catch (e: Exception) {
+        // Return default value when an exception occurs.
         return ImageSize(-1, -1)
     }
 }
 
 @C
-func CPrefetchImage(promise: CPointer<Unit>, uri: CString, requestid: Int64): Bool {
-    let _uri = uri.toString()
+func CPrefetchImage(promise: CPointer<Unit>, uri: CString, requestId: Int64): Bool {
     spawn {
         if (let Some(module) <- turboModule) {
-        try {
-            let result = module.prefetchImage(_uri, requestId: requestid)
-            unsafe {promiseCallBack(promise, result)}
-        } catch (e: Exception) {
-            Hilog.error(0, "CPrefetchImage", e.toString())
+            try {
+                let result = module.prefetchImage(uri.toString(), requestId: requestId)
+                unsafe { promiseCallBack(promise, result) }
+            } catch (e: Exception) {
+                Hilog.error(0, "CPrefetchImage", e.toString())
+            }
         }
-    }
     }
 
     return false
@@ -86,24 +86,24 @@ func CAbortPrefetch(uri: Int64): Unit {
 }
 
 /*
- * uris: Json类型的字符串数组
+ * uris: JSON string array.
  */
 @C
 func CQueryCache(uris: CString): CPointer<Byte> {
     if (let Some(module) <- turboModule) {
         try {
-            // 使用JSON.parse解析JSON字符串数组
-            // 使用正则表达式从JSON字符串数组中提取所有字符串值
-            // 匹配JSON数组中所有用双引号包围的字符串
+            // Use JSON.parse to parse the JSON string array.
+            // Use the regular expression to extract all string values from the JSON string array.
+            // Match all strings enclosed in double quotes in the JSON array.
             let regex = Regex("\"([^\"]*)\"")
             let maches = regex.findAll(uris.toString(), group: false)
-            let arr_uri = Array<String>(maches.size, { i => String() })
+            let arrUri = Array<String>(maches.size, repeat: "")
             for (i in 0..maches.size) {
                 let matchstring = maches[i].matchString()
-                arr_uri[i] = matchstring[1..matchstring.size - 1]
+                arrUri[i] = matchstring[1..matchstring.size - 1]
             }
 
-            let result = module.queryCache(arr_uri)
+            let result = module.queryCache(arrUri)
             let sb = StringBuilder()
             sb.append("{")
             var it = result.iterator()
