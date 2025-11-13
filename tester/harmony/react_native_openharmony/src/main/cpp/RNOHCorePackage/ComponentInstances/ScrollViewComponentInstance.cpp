@@ -41,7 +41,7 @@ class ScrollViewTouchHandler : public UIInputEventHandler {
 };
 
 void ScrollViewComponentInstance::onTouchEventActionUp() {
-  m_isFingerUp = true;
+  m_isPointerLikelyUp = true;
 }
 
 ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
@@ -465,12 +465,12 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
   auto scrollState = arkUIScrollState;
   // During overscroll bounce events, ArkUI's onScrollFrameBegin interface returns a Scroll state,
   // while React Native requires a Fling state to trigger momentum begin/end.
-  if (m_isFingerUp && isOutOfBound(offset) && arkUIScrollState == ScrollState::SCROLL) {
+  if (m_isPointerLikelyUp && isOutOfBound(offset) && arkUIScrollState == ScrollState::SCROLL) {
     scrollState = ScrollState::FLING;
   }
   // This is just an approximate judgment.
   // If you need an accurate result, you should assign the value in onTouchEvent.
-  m_isFingerUp = arkUIScrollState != ScrollState::SCROLL;
+  m_isPointerLikelyUp = arkUIScrollState != ScrollState::SCROLL;
   if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
     m_scrollState = ScrollState::CANCELING;
