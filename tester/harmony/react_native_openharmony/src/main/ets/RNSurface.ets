@@ -419,7 +419,7 @@ struct ParentBoundSurface {
   handleAreaChange(_oldValue: Area, newValue: Area) {
     const stopTracing = this.logger.clone("handleAreaChange").startTracing()
     if (this.surfaceHandle.isDestroyed()) {
-        return;
+      return;
     }
     this.surfaceWidth = newValue.width as number
     this.surfaceHeight = newValue.height as number
