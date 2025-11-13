@@ -294,7 +294,7 @@ struct ContentAdaptiveSurface {
     .width(this.rootComponentSize?.width)
     .height(this.rootComponentSize?.height)
     .onAreaChange((oldArea, newArea) => {
-      if(this.surfaceHandle.isDestroyed()) {
+      if (this.surfaceHandle.isDestroyed()) {
         return;
       }
       this.surfaceOffsetX = newArea.globalPosition.x as number
@@ -418,7 +418,7 @@ struct ParentBoundSurface {
 
   handleAreaChange(_oldValue: Area, newValue: Area) {
     const stopTracing = this.logger.clone("handleAreaChange").startTracing()
-    if(this.surfaceHandle.isDestroyed()) {
+    if (this.surfaceHandle.isDestroyed()) {
         return;
     }
     this.surfaceWidth = newValue.width as number
