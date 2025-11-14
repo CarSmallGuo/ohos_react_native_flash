@@ -66,10 +66,11 @@ func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
 
 @C
 func CPrefetchImage(promise: CPointer<Unit>, uri: CString, requestId: Int64): Bool {
+    let str = uri.toString()
     spawn {
         if (let Some(module) <- turboModule) {
             try {
-                let result = module.prefetchImage(uri.toString(), requestId: requestId)
+                let result = module.prefetchImage(str, requestId: requestId)
                 unsafe { promiseCallBack(promise, result) }
             } catch (e: Exception) {
                 Hilog.error(0, "CPrefetchImage", e.toString())
