@@ -110,6 +110,17 @@ AnimatedWrapped.createAnimatedComponent = function (Component) {
   return withRefShim(Base || Component);
 };
 
+
+/**
+ * Wraps animated components lazily to avoid dependency cycles.
+ * 
+ * Without lazy loading, we'd have a circular dependency like:
+ * Animated -> Animated.AnimatedScrollView -> ... -> Animated
+ * 
+ * Instead of requiring components immediately, we define them as getters
+ * that only access the underlying component when first accessed. This defers
+ * the actual component resolution until runtime, breaking the cycle.
+ */
 function wrapLazyComponent(name) {
   const descriptor = Object.getOwnPropertyDescriptor(Animated77, name);
   if (!descriptor) {
