@@ -12,8 +12,7 @@
 
 namespace rnoh {
 
-facebook::react::State::Shared
-ModalHostViewComponentDescriptor::createInitialState(
+facebook::react::State::Shared ModalHostViewComponentDescriptor::createInitialState(
     facebook::react::ShadowNodeFragment const &fragment,
     const facebook::react::ShadowNodeFamily::Shared& family) const {
   facebook::react::Size screenSize = {0, 0};

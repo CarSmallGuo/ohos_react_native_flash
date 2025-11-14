@@ -11,14 +11,13 @@
 #include "./ModalHostViewComponentDescriptor.h"
 
 namespace rnoh {
-facebook::react::ComponentDescriptor::Unique
-createModalHostViewComponentDescriptor(
+facebook::react::ComponentDescriptor::Unique createModalHostViewComponentDescriptor(
     const facebook::react::ComponentDescriptorParameters& parameters) {
   return std::make_unique<const rnoh::ModalHostViewComponentDescriptor>(
       parameters);
 }
-facebook::react::ComponentDescriptorProvider
-createModalHostViewComponentDescriptorProvider() {
+
+facebook::react::ComponentDescriptorProvider createModalHostViewComponentDescriptorProvider() {
   return facebook::react::ComponentDescriptorProvider{
       facebook::react::ModalHostViewShadowNode::Handle(),
       facebook::react::ModalHostViewShadowNode::Name(),
