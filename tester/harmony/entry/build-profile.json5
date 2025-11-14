@@ -10,7 +10,7 @@
       "filter": {
         "select": [{
           "package": "react_native_openharmony",
-          "include": ["**/libreact_cangjie_bridge.so"]
+          "include": ["libs/arm64-v8a/libreact_cangjie_bridge.so"]
         }]
       }
     }
