@@ -82,13 +82,13 @@ Object.defineProperties(
 );
 
 const baseEvent =
-  typeof Animated77.event === "function" ? Animated77.event : null;
+  typeof Animated77.event === 'function' ? Animated77.event : null;
 const baseTiming =
-  typeof Animated77.timing === "function" ? Animated77.timing : null;
+  typeof Animated77.timing === 'function' ? Animated77.timing : null;
 const baseSpring =
-  typeof Animated77.spring === "function" ? Animated77.spring : null;
+  typeof Animated77.spring === 'function' ? Animated77.spring : null;
 const baseDecay =
-  typeof Animated77.decay === "function" ? Animated77.decay : null;
+  typeof Animated77.decay === 'function' ? Animated77.decay : null;
 
 if (baseEvent) {
   AnimatedWrapped.event = withAnimatedEventShim(baseEvent);
