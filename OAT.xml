@@ -48,6 +48,16 @@
             </filefilter>
             <filefilter name="copyrightPolicyFilter" desc="">
                 <filteritem type="filepath" name="tester/benchmarks/stresstest/.*" desc="上游社区代码，无需检测" />
+                            <filefilter name="copyrightPolicyFilter" desc="">
+                <filteritem 
+                    type="filepath"
+                    name="tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentDescriptors/ModalHostViewComponentDescriptor.h"
+                    desc="Upstream code with modifications using the original license header" />
+                <filteritem 
+                    type="filepath"
+                    name="tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentDescriptors/ModalHostViewComponentDescriptorProvider.h"
+                    desc="Upstream code with modifications using the original license header" />
+            </filefilter>
             </filefilter>
             <filefilter name="binaryFileTypePolicyFilter" desc="">
                 <filteritem type="filename" name="rnoh-testerino-.*.tgz" desc="测试工程依赖" />
