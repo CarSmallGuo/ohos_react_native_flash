@@ -134,7 +134,7 @@ function wrapLazyComponent(name) {
   });
 }
 
-["View", "Image", "ScrollView", "SectionList", "FlatList", "Text"].forEach(
+['View', 'Image', 'ScrollView', 'SectionList', 'FlatList', 'Text'].forEach(
   wrapLazyComponent
 );
 
