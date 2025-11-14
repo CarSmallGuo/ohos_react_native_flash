@@ -12,7 +12,7 @@ import std.collection.HashMap
 import stdx.encoding.json.stream.*
 import reactnative_ohcj.Bridge.*
 
-// 定义ImageSize结构体
+// Define the ImageSize structure.
 @C
 struct ImageSize {
     let width: Int32
@@ -62,7 +62,6 @@ func CPrefetchImage(promise: PromiseHolder, uri: CString, requestid: Int64): Uni
         if (let Some(module) <- turboModule) {
             try {
                 let result = module.prefetchImage(strUri, requestId: requestid)
-                // 这里应该有处理result的代码，可能需要调用promiseResolve或其他函数
                 PromiseResolve(promise, result)
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
@@ -87,7 +86,7 @@ func CAbortPrefetch(promise: PromiseHolder, id: Int64): Unit {
 }
 
 /*
- * uris: Json类型的字符串数组
+ * uris: JSON string array.
  */
 @C
 func CQueryCache(promise: PromiseHolder, uri: CString): Unit {

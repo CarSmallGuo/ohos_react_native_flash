@@ -18,8 +18,8 @@ public struct FetchOptions {
 }
 
 public class FetchResult {
-    public var headers: ?HashMap<String, String>
-    public var result: ?Array<Byte>
+    public var headers: ?HashMap<String, String>  // Response headers.
+    public var result: ?Array<Byte>  // Response body.
     public var responseCode: ?UInt32
 
     public init(headers: ?HashMap<String, String>, result: ?Array<Byte>, responseCode: ?UInt32) {
@@ -46,8 +46,9 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
     let httpRequest = createHttp()
     let dataChunks = ArrayList<Byte>()
     let result = FetchResult()
-    let Semp = Semaphore(1)
-    Semp.acquire(amount: 1)
+    // Use semaphore to block the task until the httpRequest is completed(all data is received).
+    let semp = Semaphore(1)
+    semp.acquire(amount: 1)
 
     func cleanUp(): Unit {
         httpRequest.destroy()
@@ -55,49 +56,44 @@ public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(
 
     func maybeResolve(): Unit {
         if (result.resolved) {
-            Semp.release(amount: 1)
+            semp.release(amount: 1)
             cleanUp()
         }
     }
 
-    httpRequest.onHeadersReceive({
-        data =>
-            result.headers = data
-            maybeResolve()
+    httpRequest.onHeadersReceive({ data =>
+        result.headers = data
+        maybeResolve()
     })
 
-    httpRequest.onDataReceive({
-        data => dataChunks.add(all: data)
+    httpRequest.onDataReceive({ data =>
+        dataChunks.add(all: data)
     })
 
-    httpRequest.onDataEnd({
-        =>
-            result.result = unsafe { dataChunks.getRawArray()[0..dataChunks.size] }
-            maybeResolve()
+    httpRequest.onDataEnd({ =>
+        result.result = unsafe {
+            dataChunks.getRawArray()[0..dataChunks.size]
+        }
+        maybeResolve()
     })
 
     try {
-        httpRequest.requestInStream(
-            url,
-            {
-                err, code =>
-                    result.responseCode = code
-                    if (err.isSome()) {
-                        cleanUp()
-                    } else {
-                        maybeResolve()
-                    }
-            },
-            options: HttpRequestOptions(
-                header: options.headers,
-                usingCache: options.usingCache.getOrThrow()
-            )
-        )
+        httpRequest.requestInStream(url, { err, code =>
+            result.responseCode = code
+            if (err.isSome()) {
+                cleanUp()
+            } else {
+                maybeResolve()
+            }
+        }, options: HttpRequestOptions(
+            header: options.headers,
+            usingCache: options.usingCache.getOrThrow()
+        ))
     } catch (err: Exception) {
         throw err
     }
     // 等待执行结果
-    Semp.acquire(amount: 1)
+    semp.acquire(amount: 1)
 
     return result
 }

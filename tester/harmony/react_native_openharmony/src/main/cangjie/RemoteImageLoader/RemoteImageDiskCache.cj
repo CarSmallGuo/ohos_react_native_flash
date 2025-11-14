@@ -1,27 +1,26 @@
 package reactnative_ohcj.RemoteImageLoader
 
-import ohos.file_fs.*
-import std.regex.*
-import std.fs.*
+import ohos.file_fs.FileFs
+import std.regex.Regex
+import std.fs.Directory
 
 let EMPTY_CACHE_KEY: String = ""
 
 public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
-    private let cacheDir: String
+    private let cacheDir: String  // the directory to store the downloaded images
     
     public init(maxSize: Int64, cacheDir: String) {
         super(maxSize)
         this.cacheDir = cacheDir
 
-        Directory.walk(cacheDir, {
-            info =>
-                this.data.add(info.name.replace("//", ""), true)
-                true
+        Directory.walk(cacheDir, { info =>
+            this.data.add(info.name.replace("//", ""), true)
+            true
         })
     }
 
     public func remove(key: String): Unit {
-        let cachedKey: String = this.getCacheKey(key)
+        let cachedKey = this.getCacheKey(key)
         if (this.data.contains(cachedKey)) {
             FileFs.unlink(cachedKey)
             this.data.remove(cachedKey)
@@ -29,16 +28,15 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func clear(): Unit {
-       this.data.removeIf({
-           key, _ =>
-               let cachedKey = this.getCacheKey(key)
-               FileFs.unlink(cachedKey)
-               true
-       })
+        this.data.removeIf({ key, _ =>
+            let cachedKey = this.getCacheKey(key)
+            FileFs.unlink(cachedKey)
+            true
+        })
     }
 
     public func set(key: String, value: Bool): Unit {
-        let cachedKey: String = this.getCacheKey(key)
+        let cachedKey = this.getCacheKey(key)
         if (cachedKey.isEmpty()) {
             return
         }
@@ -46,7 +44,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
     }
 
     public func has(key: String): Bool {
-        let cachedKey: String = this.getCacheKey(key)
+        let cachedKey = this.getCacheKey(key)
         if (super.has(cachedKey)) {
             try {
                 return FileFs.stat(this.getFilePath(cachedKey)).isFile()
@@ -57,7 +55,7 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
 
     // This method does not check if the file exists and is also used to determine file path for prefetch
     public func getLocation(key: String): String {
-        let cachedKey: String = this.getCacheKey(key)
+        let cachedKey = this.getCacheKey(key)
         return this.getFilePath(cachedKey)
     }
 

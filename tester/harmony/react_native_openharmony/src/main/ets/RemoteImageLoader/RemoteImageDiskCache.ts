@@ -21,14 +21,14 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
 
     super(maxSize);
     this.cacheDir = cacheDir;
-    // const filenames: string[] = fs.listFileSync(cacheDir);
-    //
-    // // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
-    // filenames
-    //   .map(filename => filename.replace('/', ''))
-    //   .forEach(filename => {
-    //     this.set(filename, true);
-    //   });
+    const filenames: string[] = fs.listFileSync(cacheDir);
+
+    // number of files in cache might be over maxSize but `listFile` cannot specify sort order by modification time
+    filenames
+      .map(filename => filename.replace('/', ''))
+      .forEach(filename => {
+        this.set(filename, true);
+      });
 
     const endTime = systemDateTime.getTime(true);
     const executionTimeMicroseconds = (endTime - startTime) / 1000;

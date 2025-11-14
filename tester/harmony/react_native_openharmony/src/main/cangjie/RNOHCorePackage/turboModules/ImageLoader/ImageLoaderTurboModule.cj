@@ -7,19 +7,18 @@ import ohos.image.ImageInfo
 var turboModule: ?ImageLoaderTurboModule = None
 
 public class ImageLoaderTurboModule {
-    private  let imageLoader: RemoteImageLoader
+    private let imageLoader: RemoteImageLoader
 
     public init() {
         imageLoader = RemoteImageLoader(
-            RemoteImageMemoryCache(128),
             RemoteImageDiskCache(128, ctx.getOrThrow().cacheDir),
             ctx.getOrThrow()
         )
     }
 
     public func getSize(uri: String): (Int32, Int32) {
-        let imageSource: RemoteImageSource = this.imageLoader.getImageSource(uri)
-        let imageInfo: ImageInfo = imageSource.getImageSource().getImageInfo()
+        let imageSource = this.imageLoader.getImageSource(uri)
+        let imageInfo = imageSource.getImageSource().getImageInfo()
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
@@ -34,14 +33,14 @@ public class ImageLoaderTurboModule {
             destHeaders["Referrer-Policy"] = policy
         }
 
-        let imageSource: RemoteImageSource = this.imageLoader.getImageSource(uri, headers: destHeaders)
-        let imageInfo: ImageInfo = imageSource.getImageSource().getImageInfo()
+        let imageSource = this.imageLoader.getImageSource(uri, headers: destHeaders)
+        let imageInfo = imageSource.getImageSource().getImageInfo()
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        let data: Bool = this.imageLoader.prefetch(uri, requestId);
-        return data;
+        let data = this.imageLoader.prefetch(uri, requestId)
+        return data
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, String> {
