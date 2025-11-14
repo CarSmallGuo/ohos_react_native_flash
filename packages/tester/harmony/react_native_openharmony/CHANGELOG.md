@@ -4,6 +4,12 @@
 
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+## Internal: v0.77.33
+- fix: fix the log format for successful bundle loading,([c982656d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c982656d3279dac724fa0165b5e91df6d064f7fe))
+- fix: the issue where ALL_CONTAINERS_CLICKABLE sometimes does not take effect.,([f99b1ae3a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f99b1ae3a10ee53e7dba9a1568134fed9219412c))
+- fix: appStateTM receives events only from its own RN instance,([1f50ffe48](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1f50ffe484df54e97275863eb677687fd9b9e9dc))
+- [chore]: updated to version 6.0.1.130(0.77.32),([3060bab8a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3060bab8a8f1c989b7d672e2201f3ceb8bb3c651))
+
 ## Internal: v0.77.32
 - Feat: Scrollview add velocity,([30e05ee29](https://gitcode.com/openharmony-sig/ohos_react_native/commit/30e05ee299c5b58d82250796905bdaf5f5a2bc27))
 - fix: imperative passing props to surface,([11a7c2323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/11a7c23235f90042eab98a67d4eaa978e6337be8))
