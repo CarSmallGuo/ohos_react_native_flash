@@ -14,6 +14,7 @@ set(CANGJIE_BRIDGE_SOURCE
 # 设置头文件
 set(CANGJIE_BRIDGE_HEADERS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/ImageLoaderBridge.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/ImageLoaderBridge.h"
 )
 
 # 创建动态库

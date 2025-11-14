@@ -9,37 +9,51 @@
 #define IMAGE_LOADER_BRIDGE_H
 
 #include <cstdint>
-#include <memory>
+#include <jsi/jsi.h>
+#include "react/bridging/Base.h"
 
-// 定义ImageSize结构体
+// ImageSize structure definition
 struct ImageSize {
-    int32_t width;  // 使用Int32
-    int32_t height; // 使用Int32
+    int32_t width;
+    int32_t height;
 };
 
-// 定义回调函数类型
-typedef ImageSize (*GetSizeCallback)(const char* uri);
-typedef ImageSize (*GetSizeWithHeadersCallback)(const char* uri, const char* headers);
-typedef bool (*PrefetchImageCallback)(void* promise, const char* uri, long long requestId);
-typedef void (*AbortPrefetchCallback)(long long id);
-typedef char* (*QueryCacheCallback)(const char* uri);
+namespace facebook::react {
+template <>
+struct Bridging<ImageSize> {
+    static jsi::Object toJs(jsi::Runtime &runtime, const ImageSize &imageSize) {
+        jsi::Object result(runtime);
+        result.setProperty(runtime, "width", (double)imageSize.width);
+        result.setProperty(runtime, "height", (double)imageSize.height);
+        return result;
+    }
+};
+} // namespace facebook::react
 
-// 声明注册回调函数的接口
+// Callback function type definitions
+typedef void (*GetSizeCallback)(void* promiseHolder, const char* uri);
+typedef void (*GetSizeWithHeadersCallback)(void* promiseHolder, const char* uri, const char* headers);
+typedef bool (*PrefetchImageCallback)(void* promise, const char* uri, long long requestId);
+typedef void (*AbortPrefetchCallback)(void* promiseHolder, long long id);
+typedef char* (*QueryCacheCallback)(void* promiseHolder, const char* uri);
+
+// Registration callback function interfaces
 extern "C" {
     void registerGetSizeCallback(GetSizeCallback callback);
     void registerGetSizeWithHeadersCallback(GetSizeWithHeadersCallback callback);
     void registerPrefetchImageCallback(PrefetchImageCallback callback);
     void registerAbortPrefetchCallback(AbortPrefetchCallback callback);
     void registerQueryCacheCallback(QueryCacheCallback callback);
+    void CJ_PromiseResolve_ImageSize(void* promise, ImageSize value);
 }
 
-// 声明提供给外部调用的接口，放在ImageLoaderBridge名字空间中
+// External interface declarations in ImageLoaderBridge namespace
 namespace ImageLoaderBridge {
-    ImageSize getSize(const char* uri);
-    ImageSize getSizeWithHeaders(const char* uri, const char* headers);
+    void getSize(void* promiseHolder, const char* uri);
+    void getSizeWithHeaders(void* promiseHolder, const char* uri, const char* headers);
     bool prefetchImage(void* promise, const char* uri, long long requestId);
-    void abortPrefetch(long long id);
-    char* queryCache(const char* uri);
+    void abortPrefetch(void* promiseHolder, long long id);
+    void queryCache(void* promiseHolder, const char* uri);
 }
 
 #endif // IMAGE_LOADER_BRIDGE_H

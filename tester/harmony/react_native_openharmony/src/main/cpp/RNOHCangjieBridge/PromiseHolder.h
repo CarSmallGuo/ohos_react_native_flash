@@ -1,143 +1,136 @@
 //
-// Created on 2025/11/12.
+// Promise Holder for Cangjie Bridge
 //
-// Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
-// please include "napi/native_api.h".
 
 #ifndef HARMONY_PROMISEHOLDER_H
 #define HARMONY_PROMISEHOLDER_H
 
 #include <string>
-
+#include <stdint.h>
 #include "react/bridging/Bridging.h"
+#include "react/bridging/Base.h"
 
-// Rejectable虚基类，用于提供统一的reject接口
+// Virtual base class for unified reject interface
 class Rejectable {
 public:
-    // 虚析构函数
     virtual ~Rejectable() = default;
-    
-    // 虚函数，用于拒绝Promise
     virtual void reject(const std::string& errorMessage) = 0;
 };
 
-// PromiseHolder模板类用于保存AsyncPromise的shared_ptr，并继承Rejectable接口
+// Template class to hold AsyncPromise shared_ptr and inherit Rejectable interface
 template<typename T>
 class PromiseHolder : public Rejectable {
 private:
-    // 保存AsyncPromise<T>的shared_ptr
     std::shared_ptr<facebook::react::AsyncPromise<T>> m_promise;
     
 public:
-    // 构造函数，接收AsyncPromise<T>的shared_ptr
     explicit PromiseHolder(std::shared_ptr<facebook::react::AsyncPromise<T>> promise) : m_promise(promise) {}
     
-    // 获取AsyncPromise指针的方法
     facebook::react::AsyncPromise<T>* getPromise() const {
         return m_promise.get();
     }
     
-    // 实现Rejectable接口的reject方法
     void reject(const std::string& errorMessage) override {
         if (m_promise && m_promise.get()) {
             m_promise->reject(errorMessage);
         }
     }
     
-    // 析构函数
     ~PromiseHolder() = default;
 };
 
-// 纯C函数，用于处理bool类型的Promise回调
-extern "C" void promiseCallbackBool(void* promise, bool value) {
-    // 检查promise是否为空
+// C function for bool type Promise resolution
+extern "C" void CJ_PromiseResolveBool(void* promise, bool value) {
     if (promise) {
-        // 将void*转换为PromiseHolder<bool>*指针
         PromiseHolder<bool>* promiseHolder = static_cast<PromiseHolder<bool>*>(promise);
-        // 获取AsyncPromise指针
         facebook::react::AsyncPromise<bool>* asyncPromise = promiseHolder->getPromise();
-        // 检查AsyncPromise指针是否有效
         if (asyncPromise) {
-            // 调用resolve函数传递bool值
             asyncPromise->resolve(value);
         }
-        // 释放PromiseHolder对象的内存
         delete promiseHolder;
     }
 }
 
-// 纯C函数，用于处理char*类型的Promise回调
-extern "C" void promiseCallbackString(void* promise, char* value) {
-    // 检查promise是否为空
+// C function for string type Promise resolution
+extern "C" void CJ_PromiseResolveString(void* promise, char* value) {
     if (promise) {
-        // 将void*转换为PromiseHolder<std::string>*指针
         PromiseHolder<std::string>* promiseHolder = static_cast<PromiseHolder<std::string>*>(promise);
-        // 获取AsyncPromise指针
         facebook::react::AsyncPromise<std::string>* asyncPromise = promiseHolder->getPromise();
-        // 检查AsyncPromise指针是否有效
         if (asyncPromise) {
-            // 调用resolve函数传递字符串值
             if (value) {
                 asyncPromise->resolve(std::string(value));
             } else {
                 asyncPromise->resolve(std::string());
             }
         }
-        // 释放PromiseHolder对象的内存
         delete promiseHolder;
     }
 }
 
-// 纯C函数，用于处理int类型的Promise回调
-extern "C" void promiseCallbackInt(void* promise, int value) {
-    // 检查promise是否为空
+// C function for int32_t type Promise resolution
+extern "C" void CJ_PromiseResolveInt32(void* promise, int32_t value) {
     if (promise) {
-        // 将void*转换为PromiseHolder<int>*指针
-        PromiseHolder<int>* promiseHolder = static_cast<PromiseHolder<int>*>(promise);
-        // 获取AsyncPromise指针
+        PromiseHolder<int32_t>* promiseHolder = static_cast<PromiseHolder<int32_t>*>(promise);
         facebook::react::AsyncPromise<int>* asyncPromise = promiseHolder->getPromise();
-        // 检查AsyncPromise指针是否有效
         if (asyncPromise) {
-            // 调用resolve函数传递整数值
             asyncPromise->resolve(value);
         }
-        // 释放PromiseHolder对象的内存
         delete promiseHolder;
     }
 }
 
-// 纯C函数，用于处理double类型的Promise回调
-extern "C" void promiseCallbackDouble(void* promise, double value) {
-    // 检查promise是否为空
+// C function for double type Promise resolution
+extern "C" void CJ_PromiseResolveDouble(void* promise, double value) {
     if (promise) {
-        // 将void*转换为PromiseHolder<double>*指针
         PromiseHolder<double>* promiseHolder = static_cast<PromiseHolder<double>*>(promise);
-        // 获取AsyncPromise指针
         facebook::react::AsyncPromise<double>* asyncPromise = promiseHolder->getPromise();
-        // 检查AsyncPromise指针是否有效
         if (asyncPromise) {
-            // 调用resolve函数传递double值
             asyncPromise->resolve(value);
         }
-        // 释放PromiseHolder对象的内存
         delete promiseHolder;
     }
 }
 
-// 纯C函数，用于处理不同类型的Promise拒绝
-extern "C" void promiseReject(void* promise, const char* errorMessage) {
-    // 检查promise是否为空
+// C function for Promise rejection
+extern "C" void CJ_PromiseReject(void* promise, const char* errorMessage) {
     if (promise) {
-        // 将void*转换为Rejectable*指针
         Rejectable* rejectable = static_cast<Rejectable*>(promise);
-        // 调用reject方法传递错误信息
         if (errorMessage) {
             rejectable->reject(std::string(errorMessage));
         } else {
             rejectable->reject("Unknown error");
         }
-        // 释放PromiseHolder对象的内存
         delete rejectable;
+    }
+}
+
+// C object structure for JSON string handling
+struct CJ_Object {
+    char * data;
+};
+
+// Bridging specialization for CJ_Object
+namespace facebook::react {
+template <>
+struct Bridging<CJ_Object> {
+    static jsi::Value toJs(jsi::Runtime &runtime, const CJ_Object &map) {
+        auto jsonObj = runtime.global().getPropertyAsObject(runtime, "JSON");
+        auto parse = jsonObj.getPropertyAsFunction(runtime, "parse");
+        std::string strData(map.data);
+        return parse.call(runtime, jsi::String::createFromUtf8(runtime, strData));
+    }
+};
+}
+
+// C function for object type Promise resolution
+extern "C" void CJ_PromiseResolveObject(void* promise, char* value) {
+    if (promise) {
+        PromiseHolder<CJ_Object>* promiseHolder = static_cast<PromiseHolder<CJ_Object>*>(promise);
+        facebook::react::AsyncPromise<CJ_Object>* asyncPromise = promiseHolder->getPromise();
+        if (asyncPromise) {
+            asyncPromise->resolve(CJ_Object{value});
+        }
+        delete promiseHolder;
     }
 }
 

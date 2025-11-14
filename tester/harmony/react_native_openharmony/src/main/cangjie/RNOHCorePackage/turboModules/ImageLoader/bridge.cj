@@ -9,9 +9,8 @@ package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
 import std.io.*
 import std.collection.HashMap
-import std.regex.*
 import stdx.encoding.json.stream.*
-import ohos.hilog.Hilog
+import reactnative_ohcj.Bridge.*
 
 // 定义ImageSize结构体
 @C
@@ -26,62 +25,64 @@ struct ImageSize {
 }
 
 @C
-func CGetSize(uri: CString): ImageSize {
+func CGetSize(promise:PromiseHolder, uri: CString): Unit {
+    let strUri = uri.toString()
     if (let Some(module) <- turboModule) {
-        try {
-            let result = module.getSize(uri.toString())
-            return ImageSize(Int32(result[0]), Int32(result[1]))
-        } catch (e: Exception) {
-            // 发生异常时返回默认值
-            return ImageSize(-1, -1)
+        spawn{
+            try{
+                let result = module.getSize(strUri)
+                unsafe {CJ_PromiseResolve_ImageSize(promise, ImageSize(result[0], result[1]))}
+            }catch(e: Exception) {
+                PromiseReject(promise, e.toString())
+            }
         }
-    } else {
-        // 模块未初始化时返回默认值
-        return ImageSize(-1, -1)
     }
 }
 
 @C
-func CGetSizeWithHeaders(uri: CString, headers: CString): ImageSize {
+func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString): Unit {
+    let headerString = headers.toString()
     if (let Some(module) <- turboModule) {
-        try {
-            let headerString = headers.toString()
-            let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
-
-            let result = module.getSizeWithHeaders(uri.toString(), headerMap)
-            // 直接返回ImageSize结构体
-            return ImageSize(result[0], result[1])
-        } catch (e: Exception) {
-            // 发生异常时返回默认值
-            return ImageSize(-1, -1)
+        spawn{
+            try{
+                let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
+                let result = module.getSizeWithHeaders(uri.toString(), headerMap)
+                unsafe {CJ_PromiseResolve_ImageSize(promise, ImageSize(result[0], result[1]))}
+            }catch(e: Exception) {
+                PromiseReject(promise, e.toString())
+            }
         }
-    } else {
-        // 模块未初始化时返回默认值
-        return ImageSize(-1, -1)
     }
 }
 
 @C
-func CPrefetchImage(promise: CPointer<Unit>, uri: CString, requestid: Int64): Bool {
-    let _uri = uri.toString()
+func CPrefetchImage(promise: PromiseHolder, uri: CString, requestid: Int64): Unit {
+    let strUri = uri.toString()
     spawn {
         if (let Some(module) <- turboModule) {
-        try {
-            let result = module.prefetchImage(_uri, requestId: requestid)
-            unsafe {promiseCallBack(promise, result)}
-        } catch (e: Exception) {
-            Hilog.error(0, "CPrefetchImage", e.toString())
+            try {
+                let result = module.prefetchImage(strUri, requestId: requestid)
+                // 这里应该有处理result的代码，可能需要调用promiseResolve或其他函数
+                PromiseResolve(promise, result)
+            } catch (e: Exception) {
+                PromiseReject(promise, e.toString())
+            }
         }
     }
-    }
-
-    return false
 }
 
 @C
-func CAbortPrefetch(uri: Int64): Unit {
+func CAbortPrefetch(promise: PromiseHolder, id: Int64): Unit {
     if (let Some(module) <- turboModule) {
-        module.abortPrefetch(uri)
+        spawn {
+            try {
+                module.abortPrefetch(id)
+                // 这里应该有处理成功情况的代码，可能需要调用promiseResolve或其他函数
+                PromiseResolve(promise, true)
+            }catch(e: Exception) {
+                PromiseReject(promise, e.toString())
+            }
+        }
     }
 }
 
@@ -89,47 +90,17 @@ func CAbortPrefetch(uri: Int64): Unit {
  * uris: Json类型的字符串数组
  */
 @C
-func CQueryCache(uris: CString): CPointer<Byte> {
-    if (let Some(module) <- turboModule) {
-        try {
-            // 使用JSON.parse解析JSON字符串数组
-            // 使用正则表达式从JSON字符串数组中提取所有字符串值
-            // 匹配JSON数组中所有用双引号包围的字符串
-            let regex = Regex("\"([^\"]*)\"")
-            let maches = regex.findAll(uris.toString(), group: false)
-            let arr_uri = Array<String>(maches.size, { i => String() })
-            for (i in 0..maches.size) {
-                let matchstring = maches[i].matchString()
-                arr_uri[i] = matchstring[1..matchstring.size - 1]
+func CQueryCache(promise: PromiseHolder, uri: CString): Unit {
+    let strUri = uri.toString()
+    spawn {
+        if (let Some(module) <- turboModule) {
+            try {
+                let result = module.queryCache(strUri)
+                PromiseResolve(promise, result)
+            } catch (e: Exception) {
+                PromiseReject(promise, e.toString())
             }
-
-            let result = module.queryCache(arr_uri)
-            let sb = StringBuilder()
-            sb.append("{")
-            var it = result.iterator()
-            while (true) {
-                if (let Some(value) <- it.next()) {
-                    sb.append("\"")
-                    sb.append(value[0])
-                    sb.append("\":")
-                    sb.append("\"")
-                    sb.append(value[1])
-                    sb.append("\"")
-                    if (it.next().isSome()) {
-                        sb.append(",")
-                    }
-                } else {
-                    break;
-                }
-            }
-
-            sb.append("}")
-            // need to free
-            return unsafe { LibC.mallocCString(sb.toString()).getChars() }
-        } catch (e: Exception) {
-            return CPointer<Byte>()
         }
     }
-    return CPointer<Byte>()
 }
 
