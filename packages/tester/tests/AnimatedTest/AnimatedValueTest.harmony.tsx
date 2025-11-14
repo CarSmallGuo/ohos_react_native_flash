@@ -14,22 +14,21 @@ export const AnimatedValueTest = () => {
       <TestCase.Automated
         tags={['sequential']}
         itShould="interpolate numbers detected in a string"
-        initialState={new Set<number>()}
-        arrange={({state}) => {
+        initialState={0}
+        arrange={({setState, done}) => {
           return (
             <StringInterpolationExample
               onTextChange={text => {
                 const value = parseFloat(text.replace('foo', ''));
-                state.add(value);
+                setState(value);
               }}
+              onAnimationComplete={done}
             />
           );
         }}
-        act={({done}) => {
-          setTimeout(done, 1100);
-        }}
+        act={() => {}}
         assert={({expect, state}) => {
-          expect(state.size).to.be.greaterThan(25);
+          expect(state).to.be.closeTo(100, 1);
         }}
       />
     </TestSuite>
@@ -38,8 +37,10 @@ export const AnimatedValueTest = () => {
 
 const StringInterpolationExample = ({
   onTextChange,
+  onAnimationComplete,
 }: {
   onTextChange: (text: string) => void;
+  onAnimationComplete: () => void;
 }) => {
   const animValueRef = useRef(new Animated.Value(0));
   const interpolatedAnimValueRef = useRef(
@@ -48,14 +49,21 @@ const StringInterpolationExample = ({
       outputRange: ['0foo', '100foo'],
     }),
   );
+  const onAnimationCompleteRef = useRef(onAnimationComplete);
+
+  useEffect(() => {
+    onAnimationCompleteRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
 
   useEffect(() => {
     Animated.timing(animValueRef.current, {
       toValue: 1,
       duration: 1000,
       useNativeDriver: true,
-    }).start();
-  }, [animValueRef]);
+    }).start(() => {
+      onAnimationCompleteRef.current();
+    });
+  }, []);
 
   return (
     <Animated.View
