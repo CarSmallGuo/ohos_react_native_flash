@@ -10,6 +10,7 @@
 // Wrap Harmony 0.77 Animated to restore RN 0.61-friendly call patterns,
 // especially around Animated.event where the second options argument
 // used to be optional or a listener function.
+// It preserves the lazy getters React Native uses to avoid require cycles.
 
 const React = require('react');
 const Animated77 = require('@react-native-oh/react-native-harmony/Libraries/Animated/Animated').default;
@@ -74,66 +75,68 @@ function withRefShim(Component) {
   });
 }
 
-const baseEvent =
-  Animated77 && typeof Animated77.event === 'function'
-    ? Animated77.event
-    : null;
-const baseTiming =
-  Animated77 && typeof Animated77.timing === 'function'
-    ? Animated77.timing
-    : null;
-const baseSpring =
-  Animated77 && typeof Animated77.spring === 'function'
-    ? Animated77.spring
-    : null;
-const baseDecay =
-  Animated77 && typeof Animated77.decay === 'function'
-    ? Animated77.decay
-    : null;
+const AnimatedWrapped = {};
+Object.defineProperties(
+  AnimatedWrapped,
+  Object.getOwnPropertyDescriptors(Animated77)
+);
 
-const overrides = {
-  event: baseEvent ? withAnimatedEventShim(baseEvent) : undefined,
-  // RN 0.61 compatibility: default missing useNativeDriver to false
-  // to avoid warnings in legacy code paths.
-  timing: baseTiming ? withAnimationConfigShim(baseTiming) : Animated77 && Animated77.timing,
-  spring: baseSpring ? withAnimationConfigShim(baseSpring) : Animated77 && Animated77.spring,
-  decay: baseDecay ? withAnimationConfigShim(baseDecay) : Animated77 && Animated77.decay,
-};
+const baseEvent =
+  typeof Animated77.event === "function" ? Animated77.event : null;
+const baseTiming =
+  typeof Animated77.timing === "function" ? Animated77.timing : null;
+const baseSpring =
+  typeof Animated77.spring === "function" ? Animated77.spring : null;
+const baseDecay =
+  typeof Animated77.decay === "function" ? Animated77.decay : null;
+
+if (baseEvent) {
+  AnimatedWrapped.event = withAnimatedEventShim(baseEvent);
+}
+if (baseTiming) {
+  AnimatedWrapped.timing = withAnimationConfigShim(baseTiming);
+}
+if (baseSpring) {
+  AnimatedWrapped.spring = withAnimationConfigShim(baseSpring);
+}
+if (baseDecay) {
+  AnimatedWrapped.decay = withAnimationConfigShim(baseDecay);
+}
 
 // Ensure legacy `_component` is available on common Animated components
 // and any user-created animated components via createAnimatedComponent.
-overrides.createAnimatedComponent = function(Component) {
-  const Base = (Animated77 && Animated77.createAnimatedComponent)
-    ? Animated77.createAnimatedComponent(Component)
-    : null;
+AnimatedWrapped.createAnimatedComponent = function (Component) {
+  const Base = Animated77.createAnimatedComponent?.(Component);
   return withRefShim(Base || Component);
 };
 
-const componentKeys = [
-  "View",
-  "Image",
-  "ScrollView",
-  "SectionList",
-  "FlatList",
-  "Text",
-];
-const componentCache = {};
+function wrapLazyComponent(name) {
+  const descriptor = Object.getOwnPropertyDescriptor(Animated77, name);
+  if (!descriptor) {
+    return;
+  }
+  Object.defineProperty(AnimatedWrapped, name, {
+    configurable: true,
+    enumerable: descriptor.enumerable,
+    get() {
+      const Component = descriptor.get
+        ? descriptor.get.call(Animated77)
+        : descriptor.value;
+      const Wrapped = withRefShim(Component);
+      Object.defineProperty(AnimatedWrapped, name, {
+        configurable: true,
+        enumerable: descriptor.enumerable,
+        value: Wrapped,
+        writable: true,
+      });
+      return Wrapped;
+    },
+  });
+}
 
-const AnimatedWrapped = new Proxy(Animated77 || {}, {
-  get(target, prop) {
-    if (prop in overrides){
-      return overrides[prop]
-    } else if (componentKeys.includes(prop)) {
-      if (!componentCache[prop]) {
-        const original = target[prop];
-        componentCache[prop] = original ? withRefShim(original) : original;
-      }
-      return componentCache[prop];
-    } else {
-      return target[prop];
-    }
-   },
-});
+["View", "Image", "ScrollView", "SectionList", "FlatList", "Text"].forEach(
+  wrapLazyComponent
+);
 
 // Export in both CommonJS and compat default form.
 module.exports = AnimatedWrapped;
