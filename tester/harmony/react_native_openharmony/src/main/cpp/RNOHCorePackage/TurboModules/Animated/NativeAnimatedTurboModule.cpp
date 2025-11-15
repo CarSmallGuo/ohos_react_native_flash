@@ -122,7 +122,7 @@ jsi::Value startAnimatingNode(
         animationId,
         args[1].getNumber(),
         config,
-        [self, &rt, animationId](bool finished, double value) {
+        [self, &rt, animationId](bool finished, std::optional<double> value) {
           self->emitAnimationEndedEvent(rt, animationId, finished, value);
         });
     return facebook::jsi::Value::undefined();
@@ -130,10 +130,12 @@ jsi::Value startAnimatingNode(
   auto callback = std::make_shared<jsi::Function>(
       std::move(args[3].getObject(rt).getFunction(rt)));
   auto endCallback = [&rt, callback = std::move(callback)](
-                         bool finished, double value) {
+                         bool finished, std::optional<double> value) {
     auto result = jsi::Object(rt);
     result.setProperty(rt, "finished", jsi::Value(finished));
-    result.setProperty(rt, "value", value);
+    if (value.has_value()) {
+      result.setProperty(rt, "value", value.value());
+    }
     callback->call(rt, {std::move(result)});
   };
   self->startAnimatingNode(
@@ -442,16 +444,16 @@ void NativeAnimatedTurboModule::startAnimatingNode(
     react::Tag nodeTag,
     folly::dynamic const& config,
     EndCallback&& endCallback) {
-  auto jsThreadCallback = [jsInvoker = this->jsInvoker_,
-                           endCallback = std::move(endCallback)](
-                              bool finished, double value) mutable {
-    // callbacks passed from JS need to be called through the jsInvoker
-    // to ensure proper handling by React
-    jsInvoker->invokeAsync(
-        [finished, value, endCallback = std::move(endCallback)] {
-          endCallback(finished, value);
-        });
-  };
+  auto jsThreadCallback =
+      [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
+          bool finished, std::optional<double> value) mutable {
+        // callbacks passed from JS need to be called through the jsInvoker
+        // to ensure proper handling by React
+        jsInvoker->invokeAsync(
+            [finished, value, endCallback = std::move(endCallback)] {
+              endCallback(finished, value);
+            });
+      };
   auto lock = acquireLock();
   m_animatedNodesManager.startAnimatingNode(
       animationId, nodeTag, config, std::move(jsThreadCallback));
@@ -596,7 +598,7 @@ void NativeAnimatedTurboModule::emitAnimationEndedEvent(
     facebook::jsi::Runtime& rt,
     facebook::react::Tag animationId,
     bool finished,
-    double value) {
+    std::optional<double> value) {
   emitDeviceEvent(
       rt,
       "onNativeAnimatedModuleAnimationFinished",
@@ -605,7 +607,9 @@ void NativeAnimatedTurboModule::emitAnimationEndedEvent(
         jsi::Object param(rt);
         param.setProperty(rt, "animationId", animationId);
         param.setProperty(rt, "finished", finished);
-        param.setProperty(rt, "value", value);
+        if (value.has_value()) {
+          param.setProperty(rt, "value", value.value());
+        }
         args.emplace_back(std::move(param));
       });
 }
