@@ -5,6 +5,7 @@ import std.collection.HashMap
 import ohos.image.ImageInfo
 
 var turboModule: ?ImageLoaderTurboModule = None
+var rnInstanceId: Float64 = 0.0
 
 public class ImageLoaderTurboModule {
     private let imageLoader: RemoteImageLoader

@@ -7,6 +7,7 @@
 
 #include "ImageLoaderBridge.h"
 #include "../PromiseHolder.h"
+#include "RNOHAppNapiBridge.h"
 
 // Static callback function pointers
 static GetSizeCallback g_getSizeCallback = nullptr;
@@ -36,6 +37,10 @@ extern "C" {
     void registerQueryCacheCallback(QueryCacheCallback callback) {
         g_queryCacheCallback = callback;
     }
+}
+
+extern "C" void CJ_OnImageSourceMapUpdate(double rnInstanceId, const char* remoteUri, const char* fileUri) {
+    onImageSourceMapUpdate(rnInstanceId, remoteUri, fileUri);
 }
 
 // Implementation of interfaces for external calls, placed in ImageLoaderBridge namespace

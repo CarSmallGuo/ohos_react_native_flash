@@ -15,6 +15,7 @@ extern "C" {
     void registerPrefetchImageCallback(PrefetchImageCallback callback);
     void registerAbortPrefetchCallback(AbortPrefetchCallback callback);
     void registerQueryCacheCallback(QueryCacheCallback callback);
+    void CJ_OnImageSourceMapUpdate(double rnInstanceId, const char* remoteUri, const char* fileUri);
 }
 
 // External interface declarations in ImageLoaderBridge namespace

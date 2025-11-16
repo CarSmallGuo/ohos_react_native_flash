@@ -11,8 +11,6 @@
 #include "ImageLoaderBridge.h"
 #include "../PromiseHolder.h"
 #include <memory>
-#include <thread>
-
 #include "react/bridging/Promise.h"
 #include "react/bridging/Bool.h"
 

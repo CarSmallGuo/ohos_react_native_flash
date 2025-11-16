@@ -19,10 +19,7 @@ import { EnvironmentCallback } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { EventEmitter } from './EventEmitter';
 import { requireCJLib } from 'libark_interop_loader.so';
-
-export interface CangjieBridgeLib{
-  initGlobalFuncs:(context: Context, cachedir: string) => void
-}
+import { CangjieBridgeLib } from "./CangjieInterop";
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.

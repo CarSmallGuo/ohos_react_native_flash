@@ -33,6 +33,8 @@ import { DisplayMetricsManager } from './DisplayMetricsManager'
 import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { common } from '@kit.AbilityKit'
+import { requireCJLib } from 'libark_interop_loader.so';
+import { CangjieBridgeLib } from "./CangjieInterop";
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
@@ -518,6 +520,8 @@ export class RNInstanceImpl implements RNInstance {
       this.enableFeatureFlag("C_API_ARCH")
     }
     this.onCreate()
+    let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
+    cjbridge.initRnInstance(this.id)
   }
 
   public getArchitecture() {

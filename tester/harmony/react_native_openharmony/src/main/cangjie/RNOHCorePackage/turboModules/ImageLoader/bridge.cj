@@ -58,7 +58,11 @@ func CPrefetchImage(promise: PromiseHolder, uri: CString, requestid: Int64): Uni
         if (let Some(module) <- turboModule) {
             try {
                 let result = module.prefetchImage(strUri, requestId: requestid)
-                PromiseResolve(promise, result)
+                PromiseResolve(promise, result[0])
+                let cacheLocation = result[1]
+                unsafe {
+                    CJ_OnImageSourceMapUpdate(rnInstanceId, LibC.mallocCString(strUri), LibC.mallocCString(cacheLocation))
+                }
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
             }

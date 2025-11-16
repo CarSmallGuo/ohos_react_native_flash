@@ -18,4 +18,5 @@ foreign {
     func registerPrefetchImageCallback(callback: CFunc<(PromiseHolder, CString, Int64) -> Unit>): Unit
     func registerAbortPrefetchCallback(callback: CFunc<(PromiseHolder, Int64) -> Unit>): Unit
     func registerQueryCacheCallback(callback: CFunc<(PromiseHolder, CString) -> Unit>): Unit
+    func CJ_OnImageSourceMapUpdate(rnInstanceId: Float64, remoteUri: CString, fileUri: CString): Unit
 }
