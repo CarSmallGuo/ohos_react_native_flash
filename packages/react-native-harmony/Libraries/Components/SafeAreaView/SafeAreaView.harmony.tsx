@@ -10,7 +10,7 @@ import * as TurboModuleRegistry from '../../TurboModule/TurboModuleRegistry';
 import { ViewProps } from '../View/ViewPropTypes';
 import Dimensions from '../../Utilities/Dimensions';
 import View from '../View/View';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import React from 'react';
 
 import RCTDeviceEventEmitter from '../../EventEmitter/RCTDeviceEventEmitter.js';
@@ -154,7 +154,7 @@ export default React.forwardRef<View, ViewProps>(
       ]
     );
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       measureView();
     }, []);
 
