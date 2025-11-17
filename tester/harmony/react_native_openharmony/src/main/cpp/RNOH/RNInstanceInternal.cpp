@@ -40,16 +40,18 @@ void RNInstanceInternal::loadScriptFromBuffer(std::vector<uint8_t> bundle,
     auto jsBundle = JSBigStringHelpers::fromBuffer(std::move(bundle)); 
     if (jsBundle) {
         DLOG(INFO) << "Loaded bundle from buffer";
-    }  
+    }
 
     // NOTE: bundle needs to be null terminated to be handled correctly by
     // hermes. The bundle passed here in an std::vector is not null terminated,
     // and tightly packed (e.g. bundle.size() == bundle.capacity()), making any push_back
     // cause a relocation. We cannot avoid a copy, hence we create another JSBigString
     // whose underlying container is an std::string, guaranteed to be null-terminated by the standard.
-    auto nullTerminatedBundle = std::make_unique<facebook::react::JSBigStdString>(
-        std::string{jsBundle->c_str(), jsBundle->c_str() + jsBundle->size()});
-    this->loadScript(std::move(nullTerminatedBundle), sourceURL, onFinish);
+    if (jsBundle->c_str()[jsBundle->size()] != 0) {
+        jsBundle = std::make_unique<facebook::react::JSBigStdString>(
+            std::string{jsBundle->c_str(), jsBundle->c_str() + jsBundle->size()});
+    }
+    this->loadScript(std::move(jsBundle), sourceURL, onFinish);
 }
 
 void RNInstanceInternal::loadScriptFromFile(std::string const fileUrl,
