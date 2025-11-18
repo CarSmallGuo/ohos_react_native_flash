@@ -95,6 +95,7 @@ public:
 
     // Resolve the promise with a value
     void resolve(T value) {
+        
         m_promise->resolve(value);
     }
 

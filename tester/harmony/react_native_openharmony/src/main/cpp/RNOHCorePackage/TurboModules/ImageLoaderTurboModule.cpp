@@ -116,8 +116,8 @@ facebook::jsi::Value ImageLoaderTurboModule::prefetchImage(facebook::jsi::Runtim
     auto asyncPromise = std::make_shared<react::AsyncPromise<CJ_Object>>(rt, callInvoker);
     auto promiseHolder = new PromiseHolder<CJ_Object>(asyncPromise);
     auto uri = args[0].asString(rt).utf8(rt);
-  
-    ImageLoaderBridge::prefetchImage((void *)promiseHolder, uri.c_str(), 0);
+    auto instanceid = dynamic_cast<ImageLoaderTurboModule *>(&turboModule)->m_ctx.instance.lock()->getId();
+    ImageLoaderBridge::prefetchImage((void *)promiseHolder, (unsigned long)instanceid, uri.c_str(), 0);
 
     return asyncPromise->get(rt);
 }

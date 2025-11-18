@@ -2,6 +2,8 @@
   [ffi.c]
     [ffi.c.react_cangjie_bridge]
       path = "../../../libs/arm64-v8a/"
+    [ffi.c.react_cangjie_bridge_turbomodules]
+      path = "../../../libs/arm64-v8a/"
 
 [package]
   compile-option = "--dy-std -Oz"

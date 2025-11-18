@@ -534,6 +534,7 @@ target_link_libraries(rnoh PUBLIC
     react_bridging
     react_render_animations
     react_cangjie_bridge
+    react_cangjie_bridge_turbomodules
 )
 
 

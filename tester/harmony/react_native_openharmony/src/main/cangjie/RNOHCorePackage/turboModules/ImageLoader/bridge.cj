@@ -52,12 +52,12 @@ func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString)
 }
 
 @C
-func CPrefetchImage(promise: PromiseHolder, uri: CString, requestid: Int64): Unit {
+func CPrefetchImage(promise: PromiseHolder, instanceId: UInt64, uri: CString, requestid: Int64): Unit {
     let strUri = uri.toString()
     spawn {
         if (let Some(module) <- turboModule) {
             try {
-                let result = module.prefetchImage(strUri, requestId: requestid)
+                let result = module.prefetchImage(instanceId, strUri, requestId: requestid)
                 PromiseResolve(promise, result)
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())

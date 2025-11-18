@@ -1,27 +1,22 @@
 cmake_minimum_required(VERSION 3.4.1)
 
-# 定义库名称 - 确保生成的产物为 react_cangjie_bridge.so
+# Define library name - ensure the generated artifact is react_cangjie_bridge.so
 set(CANGJIE_BRIDGE_LIB_NAME "react_cangjie_bridge")
 
-# 使用RNOH_CPP_DIR变量（由上层CMakeLists.txt传入）
+# Use RNOH_CPP_DIR variable (passed from upper level CMakeLists.txt)
 set(REACT_COMMON_DIR "${RNOH_CPP_DIR}/third-party/rn/ReactCommon")
 
-# 设置源文件 - 添加PromiseHolder.h
+# Set source files
 set(CANGJIE_BRIDGE_SOURCE
-    ${CMAKE_CURRENT_SOURCE_DIR}/PromiseHolder.h
+    "${CMAKE_CURRENT_SOURCE_DIR}/PromiseHolder.h"
 )
 
-# 设置头文件 - 移除TurboModuleBridge相关头文件
-set(CANGJIE_BRIDGE_HEADERS
-    # Currently empty as TurboModuleBridge is now independent
-)
-
-# 创建动态库
-add_library(${CANGJIE_BRIDGE_LIB_NAME} SHARED 
+# Create dynamic library
+add_library(${CANGJIE_BRIDGE_LIB_NAME} SHARED
     ${CANGJIE_BRIDGE_SOURCE}
 )
 
-# 设置编译选项
+# Set compile options
 target_compile_options(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
     -Wno-error=unused-command-line-argument
     -fexceptions
@@ -33,30 +28,31 @@ target_compile_options(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
     -Wno-missing-field-initializers
 )
 
-# 设置C++标准
+# Set C++ standard
 target_compile_features(${CANGJIE_BRIDGE_LIB_NAME} PUBLIC cxx_std_17)
 
-# 添加头文件路径
+# Add include directories
 target_include_directories(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
     ${NATIVERENDER_ROOT_PATH}
     ${NATIVERENDER_ROOT_PATH}/include
     ${REACT_COMMON_DIR}
     ${REACT_COMMON_DIR}/callinvoker
     ${REACT_COMMON_DIR}/react/bridging
-    ${CMAKE_CURRENT_SOURCE_DIR}/TurboModuleBridge
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-# 确保头文件被正确处理
+# Ensure header files are processed correctly
 set_target_properties(${CANGJIE_BRIDGE_LIB_NAME} PROPERTIES
-    PUBLIC_HEADER "${CANGJIE_BRIDGE_HEADERS}")
+    PUBLIC_HEADER "${CANGJIE_BRIDGE_HEADERS}"
+)
 
-# 链接react_bridging库
+# Link react_bridging library
 target_link_libraries(${CANGJIE_BRIDGE_LIB_NAME} PRIVATE
     react_bridging
 )
 
-## 生成库文件后，将其拷贝到指定目录
-# 创建目标目录（如果不存在）
+# Copy library file to specified directory after generation
+# Create target directory (if it doesn't exist)
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../../../libs/arm64-v8a")
 
 add_custom_command(
@@ -66,9 +62,6 @@ add_custom_command(
             "${CMAKE_CURRENT_SOURCE_DIR}/../../../../libs/arm64-v8a/$<TARGET_FILE_NAME:${CANGJIE_BRIDGE_LIB_NAME}>"
     COMMENT "Copying ${CANGJIE_BRIDGE_LIB_NAME} to ${CMAKE_CURRENT_SOURCE_DIR}/../../../../libs/arm64-v8a/"
 )
-
-# 添加RNOH子目录，构建独立的动态库
-add_subdirectory(RNOH)
 
 # 添加TurboModuleBridge子目录，构建独立的动态库
 add_subdirectory(TurboModuleBridge)
