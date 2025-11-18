@@ -28,6 +28,7 @@ export const AnimatedValueTest = () => {
         }}
         act={() => {}}
         assert={({expect, state}) => {
+          // done() fires just before the final text update, so the value sits slightly under 100 when the assertion runs
           expect(state).to.be.closeTo(100, 1);
         }}
       />
