@@ -151,7 +151,7 @@ std::string RNInstanceInternal::getHspModuleName() {
   return m_hspModuleName;
 }
 
-NativeResourceManager const* RNInstanceInternal::getNativeResourceManager()
+NativeResourceManager const *RNInstanceInternal::getNativeResourceManager()
     const {
   RNOH_ASSERT(m_nativeResourceManager != nullptr);
   return m_nativeResourceManager.get();
