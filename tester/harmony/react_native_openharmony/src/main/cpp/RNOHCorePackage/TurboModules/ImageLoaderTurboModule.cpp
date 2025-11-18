@@ -8,8 +8,9 @@
 #include "ImageLoaderTurboModule.h"
 #include "RNOH/ArkTSTurboModule.h"
 
-#include "ImageLoaderBridge.h"
-#include "../PromiseHolder.h"
+#include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
+#include "RNOHCangjieBridge/PromiseHolder.h"
+
 #include <memory>
 #include "react/bridging/Promise.h"
 #include "react/bridging/Bool.h"

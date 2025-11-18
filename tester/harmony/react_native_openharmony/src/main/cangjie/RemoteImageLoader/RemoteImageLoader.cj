@@ -117,16 +117,16 @@ public class RemoteImageLoader {
     // Prefetch image to cache for future use
     public func prefetch(uri: String, requestId: Int64): Bool {
         if (this.diskCache.has(uri)) {
-            return (true, location)
+            return true
         }
 
         if (let Some(prefetchFuture) <- activePrefetchByUrl.get(uri)) {
             let prefetchResult = prefetchFuture.get()
-            return (prefetchResult, location)
+            return prefetchResult
         }
 
         let result = this.downloadFile(uri, requestId)
-        return (result, location)
+        return result
     }
 
     // Perform the actual download operation using system download task

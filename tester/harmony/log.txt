@@ -8519,3 +8519,13 @@
 10:02:56:673 log task size: 1
 10:02:56:673 log before pop task size: 1
 10:02:56:674 log after task size: 0
+10:23:46:251 log task queue not empty
+10:23:46:252 log task size: 1
+10:23:46:253 log before pop task size: 1
+10:23:46:253 log after task size: 0
+10:23:46:262 log task queue not empty
+10:23:46:262 log task size: 1
+10:23:46:262 log before pop task size: 1
+10:23:46:263 log after task size: 0
+10:23:46:762 log timer task size: 1
+10:23:46:777 log timer task size: 1
