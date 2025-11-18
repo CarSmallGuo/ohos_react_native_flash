@@ -13,7 +13,7 @@ import std.sync.*
 public class RemoteImageLoader {
     // Key: url, Value: running "fetchDataFromUrl" task
     private let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
-    // Key: url, Value: saving file task after downlownding is finished
+    // Key: url, Value: saving file task after downloading is finished
     private let activePrefetchByUrl = ConcurrentHashMap<String, Future<Bool>>()
     // Key: requestId, Value: running download task
     public let abortPrefetchByUrl = ConcurrentHashMap<Int64, Task>()
@@ -21,6 +21,7 @@ public class RemoteImageLoader {
     private let diskCache: RemoteImageDiskCache
     private let context: RNOHContext
 
+    // Initialize RemoteImageLoader with disk cache and context
     public init(
         diskCache: RemoteImageDiskCache,
         context: RNOHContext
@@ -29,6 +30,7 @@ public class RemoteImageLoader {
         this.context = context
     }
 
+    // Fetch image data from URL with optional headers
     private func fetchImage(url: String, headers!: ?HashMap<String, String> = None): FetchResult {
         if (let Some(request) <- activeRequestByUrl.get(url)) {
             return request.get()
@@ -45,6 +47,7 @@ public class RemoteImageLoader {
         return resultData
     }
 
+    // Get image source from URI, supports data URI, cache, and remote URLs
     public func getImageSource(uri: String, headers!: ?HashMap<String, String> = None): RemoteImageSource {
         if (uri.startsWith("data:")) {
             // If the image is a data URI, create an image source from it
@@ -93,6 +96,7 @@ public class RemoteImageLoader {
         return remoteImageSource
     }
 
+    // Save image data to file system
     private func saveFile(uri: String, arrayBuffer: Array<UInt8>): Bool {
         let path = this.diskCache.getLocation(uri)
         let file = FileFs.open(path, mode: READ_WRITE.mode | CREATE.mode)
@@ -103,12 +107,14 @@ public class RemoteImageLoader {
         return true
     }
 
+    // Abort an ongoing prefetch request by ID
     public func abortPrefetch(requestId: Int64): Unit {
         if (let Some(request) <- this.abortPrefetchByUrl.remove(requestId)) {
             request.stop()
         }
     }
 
+    // Prefetch image to cache for future use
     public func prefetch(uri: String, requestId: Int64): Bool {
         if (this.diskCache.has(uri)) {
             return true
@@ -122,56 +128,50 @@ public class RemoteImageLoader {
         return result
     }
 
+    // Perform the actual download operation using system download task
     private func performDownload(url: String, filePath: String, requestId: Int64): Unit {
-        try {
-            // A DownloadTask will emit the 'response' event when the download is complete,
-            // so a semaphore is used to wait for the 'response' event to be emitted.
-            let semp = Semaphore(1)
-            semp.acquire(amount: 1)
-            let downloadTask = create(
-                this.context.stageContext.getOrThrow(),
-                Config(
-                    action: Action.DOWNLOAD,
-                    url: url,
-                    saveas: filePath
-                )
+        // A DownloadTask will emit the 'response' event when the download is complete,
+        // so a semaphore is used to wait for the 'response' event to be emitted.
+        let semp = Semaphore(1)
+        semp.acquire(amount: 1)
+        let downloadTask = create(
+            this.context.stageContext.getOrThrow(),
+            Config(
+                action: Action.DOWNLOAD,
+                url: url,
+                saveas: filePath
             )
+        )
 
-            this.abortPrefetchByUrl.add(requestId, downloadTask)
-            let callback = DownloadCallback(this, requestId, semp)
+        this.abortPrefetchByUrl.add(requestId, downloadTask)
+        let callback = DownloadCallback(this, requestId, semp)
 
-            downloadTask.on("response", callback)
-            downloadTask.start()
+        downloadTask.on("response", callback)
+        downloadTask.start()
 
-            // Wait for the downloadTask to activate the response before executing
-            semp.acquire(amount: 1)
-            return
-        } catch (e: Exception) {
-            Hilog.error(0, "RemoteImageLoader", "performDownload err: ${e.toString()}")
-        }
+        // Wait for the downloadTask to activate the response before executing
+        semp.acquire(amount: 1)
+        return
     }
 
+    // Download file to temporary location then move to final destination
     private func downloadFile(uri: String, requestId: Int64): Bool {
         let path = this.diskCache.getLocation(uri)
         let tempPath = path + "_tmp"
 
-        try {
-            // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
-            // as request.downloadFile does not clean up failed downloads automatically.
-            if (FileFs.access(tempPath)) {
-                FileFs.unlink(tempPath)
-            }
-            this.performDownload(uri, tempPath, requestId)
-            FileFs.moveFile(tempPath, path)
-            this.diskCache.set(uri, true)
-
-            return true
-        } catch (error: Exception) {
-            Hilog.error(0, "RemoteImageLoader", "downloadFile uri: ${uri}, path: ${path}, errinfo: ${error.toString()}")
-            return false
+        // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
+        // as request.downloadFile does not clean up failed downloads automatically.
+        if (FileFs.access(tempPath)) {
+            FileFs.unlink(tempPath)
         }
+        this.performDownload(uri, tempPath, requestId)
+        FileFs.moveFile(tempPath, path)
+        this.diskCache.set(uri, true)
+
+        return true
     }
 
+    // Query cache status for given URI
     public func queryCache(uri: String): ?String {
         if (this.diskCache.has(uri)) {
             return "disk"
@@ -180,6 +180,7 @@ public class RemoteImageLoader {
         return None
     }
 
+    // Get prefetch result file path or original URI
     public func getPrefetchResult(uri: String): String {
         if (this.diskCache.has(uri)) {
             return "file://${this.diskCache.getLocation(uri)}"
@@ -194,21 +195,23 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
     public let requestId: Int64
     private let semp: Semaphore
 
+    // Initialize download callback with loader, request ID and semaphore
     public init(loader: RemoteImageLoader, requestId: Int64, semp: Semaphore) {
         this.loader = loader
         this.requestId = requestId
         this.semp = semp
     }
 
+    // Handle download completion response
     // Release the semaphore when the download is complete
     // Abort the prefetch request when the download fails
     public func invoke(res: HttpResponseMessage): Unit {
-        // When the download is complete, this request cannont be aborted anymore
+        // When the download is complete, this request cannot be aborted anymore
         this.loader.abortPrefetchByUrl.remove(this.requestId)
 
         semp.release(amount: 1)
         if (res.statusCode != HTTP_SUCCESS) {
-            throw Exception("download fail: ${res.statusCode}")
+            throw Exception("download failed: ${res.statusCode}")
         }
     }
 }

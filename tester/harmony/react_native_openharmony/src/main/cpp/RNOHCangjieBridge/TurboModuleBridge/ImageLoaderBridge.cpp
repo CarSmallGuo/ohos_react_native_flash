@@ -38,18 +38,7 @@ extern "C" {
     }
 }
 
-extern "C" void CJ_PromiseResolve_ImageSize(void* promiseHolder, ImageSize value){
-    if (promiseHolder) {
-        PromiseHolder<ImageSize>* promiseHolder = static_cast<PromiseHolder<ImageSize>*>(promiseHolder);
-        facebook::react::AsyncPromise<ImageSize>* asyncPromise = promiseHolder->getPromise();
-        if (asyncPromise) {
-            asyncPromise->resolve(value);
-        }
-        delete promiseHolder;
-    }
-}
-
-// 实现提供给外部调用的接口，放在ImageLoaderBridge名字空间中
+// Implementation of interfaces for external calls, placed in ImageLoaderBridge namespace
 namespace ImageLoaderBridge {
     void getSize(void* promiseHolder, const char* uri) {
         if (g_getSizeCallback) {

@@ -39,16 +39,13 @@ public class ImageLoaderTurboModule {
     }
 
     public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        let data = this.imageLoader.prefetch(uri, requestId)
-        return data
+        return this.imageLoader.prefetch(uri, requestId)
     }
 
-    public func queryCache(uris: Array<String>): HashMap<String, String> {
-        let map = HashMap<String, String>()
+    public func queryCache(uris: Array<String>): HashMap<String, ?String> {
+        let map = HashMap<String, ?String>()
         for(uri in uris) {
-            if (let Some(cache) <- this.imageLoader.queryCache(uri)) {
-                map[uri] = cache
-            }
+            map[uri] = this.imageLoader.queryCache(uri)
         }
         return map
     }

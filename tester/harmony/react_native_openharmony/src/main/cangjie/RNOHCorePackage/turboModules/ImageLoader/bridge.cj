@@ -11,28 +11,20 @@ import std.io.*
 import std.collection.HashMap
 import stdx.encoding.json.stream.*
 import reactnative_ohcj.Bridge.*
-
-// Define the ImageSize structure.
-@C
-struct ImageSize {
-    let width: Int32
-    let height: Int32
-
-    init(width: Int32, height: Int32) {
-        this.width = width
-        this.height = height
-    }
-}
+import stdx.encoding.json.{JsonObject, JsonInt, JsonArray}
 
 @C
-func CGetSize(promise:PromiseHolder, uri: CString): Unit {
+func CGetSize(promise: PromiseHolder, uri: CString): Unit {
     let strUri = uri.toString()
     if (let Some(module) <- turboModule) {
-        spawn{
-            try{
+        spawn {
+            try {
                 let result = module.getSize(strUri)
-                unsafe {CJ_PromiseResolve_ImageSize(promise, ImageSize(result[0], result[1]))}
-            }catch(e: Exception) {
+                let resultArray = JsonArray()
+                resultArray.add(JsonInt(Int64(result[0])))
+                resultArray.add(JsonInt(Int64(result[1])))
+                PromiseResolve(promise, resultArray)
+            } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
             }
         }
@@ -41,14 +33,18 @@ func CGetSize(promise:PromiseHolder, uri: CString): Unit {
 
 @C
 func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString): Unit {
+    let uriString = uri.toString()
     let headerString = headers.toString()
     if (let Some(module) <- turboModule) {
-        spawn{
-            try{
+        spawn {
+            try {
                 let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
-                let result = module.getSizeWithHeaders(uri.toString(), headerMap)
-                unsafe {CJ_PromiseResolve_ImageSize(promise, ImageSize(result[0], result[1]))}
-            }catch(e: Exception) {
+                let result = module.getSizeWithHeaders(uriString, headerMap)
+                let resultJson = JsonObject()
+                resultJson.put("width", JsonInt(Int64(result[0])))
+                resultJson.put("height", JsonInt(Int64(result[1])))
+                PromiseResolve(promise, resultJson)
+            } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
             }
         }
@@ -76,18 +72,15 @@ func CAbortPrefetch(promise: PromiseHolder, id: Int64): Unit {
         spawn {
             try {
                 module.abortPrefetch(id)
-                // 这里应该有处理成功情况的代码，可能需要调用promiseResolve或其他函数
                 PromiseResolve(promise, true)
-            }catch(e: Exception) {
+            } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
             }
         }
     }
 }
 
-/*
- * uris: JSON string array.
- */
+// uris: JSON string array.
 @C
 func CQueryCache(promise: PromiseHolder, uri: CString): Unit {
     let strUri = uri.toString()
