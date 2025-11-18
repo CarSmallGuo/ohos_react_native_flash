@@ -6,6 +6,7 @@
  */
 
 #include "ImageLoaderBridge.h"
+#include <dlfcn.h>
 #include "../PromiseHolder.h"
 
 // Static callback function pointers
@@ -14,6 +15,40 @@ static GetSizeWithHeadersCallback g_getSizeWithHeadersCallback = nullptr;
 static PrefetchImageCallback g_prefetchImageCallback = nullptr;
 static AbortPrefetchCallback g_abortPrefetchCallback = nullptr;
 static QueryCacheCallback g_queryCacheCallback = nullptr;
+
+// Function pointer type for onImageSourceMapUpdate
+typedef void (*OnImageSourceMapUpdateFunc)(unsigned long, const char*, const char*);
+
+// Global function pointer to cache the loaded function
+static OnImageSourceMapUpdateFunc g_onImageSourceMapUpdateFunc = nullptr;
+static void* g_libHandle = nullptr;
+
+// Helper function to load the library and function
+static bool loadOnImageSourceMapUpdateFunction() {
+    if (g_onImageSourceMapUpdateFunc != nullptr) {
+        return true; // Already loaded
+    }
+    
+    // Load the library dynamically
+    g_libHandle = dlopen("librnoh_app.so", RTLD_LAZY);
+    if (!g_libHandle) {
+        // std::cerr << "Error loading librnoh_app.so: " << dlerror() << std::endl;
+        return false;
+    }
+    
+    // Get the function pointer
+    g_onImageSourceMapUpdateFunc = 
+        (OnImageSourceMapUpdateFunc) dlsym(g_libHandle, "onImageSourceMapUpdate");
+    
+    if (!g_onImageSourceMapUpdateFunc) {
+        // std::cerr << "Error finding onImageSourceMapUpdate function: " << dlerror() << std::endl;
+        dlclose(g_libHandle);
+        g_libHandle = nullptr;
+        return false;
+    }
+    
+    return true;
+}
 
 // Registration callback function implementations
 extern "C" {
@@ -36,6 +71,16 @@ extern "C" {
     void registerQueryCacheCallback(QueryCacheCallback callback) {
         g_queryCacheCallback = callback;
     }
+
+    void CJ_UpdateImageSourceMap(unsigned long rnInstanceId, char* remoteUri, char* fileUri) {
+        // Load the function if not already loaded
+        if (!loadOnImageSourceMapUpdateFunction()) {
+            return;
+        }
+    
+        // Call the function
+        g_onImageSourceMapUpdateFunc(rnInstanceId, remoteUri, fileUri);
+    }
 }
 
 // Implementation of interfaces for external calls, placed in ImageLoaderBridge namespace
@@ -56,9 +101,9 @@ namespace ImageLoaderBridge {
         }
     }
 
-    bool prefetchImage(void* promise, const char* uri, long long requestId) {
+    bool prefetchImage(void* promise,unsigned long instanceId, const char* uri, long long requestId) {
         if (g_prefetchImageCallback) {
-            return g_prefetchImageCallback(promise, uri, requestId);
+            return g_prefetchImageCallback(promise, instanceId, uri, requestId);
         } else {
             CJ_PromiseReject(promise, "PrefetchImage callback not registered");
             return false;

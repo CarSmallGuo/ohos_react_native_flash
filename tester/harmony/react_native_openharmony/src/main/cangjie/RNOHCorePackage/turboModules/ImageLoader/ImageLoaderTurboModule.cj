@@ -5,7 +5,6 @@ import std.collection.HashMap
 import ohos.image.ImageInfo
 
 var turboModule: ?ImageLoaderTurboModule = None
-var rnInstanceId: Float64 = 0.0
 
 public class ImageLoaderTurboModule {
     private let imageLoader: RemoteImageLoader
@@ -39,8 +38,8 @@ public class ImageLoaderTurboModule {
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
-    public func prefetchImage(uri: String, requestId!: Int64 = 0): Bool {
-        return this.imageLoader.prefetch(uri, requestId)
+    public func prefetchImage(instanceId: UInt64, uri: String, requestId!: Int64 = 0): Bool {
+        return this.imageLoader.prefetch(instanceId, uri, requestId)
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, ?String> {

@@ -10,6 +10,8 @@ import std.collection.*
 import std.collection.concurrent.*
 import std.sync.*
 
+foreign func CJ_UpdateImageSourceMap(rnInstanceId: UInt64, remoteUri: CString, fileUri: CString): Unit
+
 public class RemoteImageLoader {
     // Key: url, Value: running "fetchDataFromUrl" task
     private let activeRequestByUrl = ConcurrentHashMap<String, Future<FetchResult>>()
@@ -115,7 +117,7 @@ public class RemoteImageLoader {
     }
 
     // Prefetch image to cache for future use
-    public func prefetch(uri: String, requestId: Int64): Bool {
+    public func prefetch(instanceId: UInt64, uri: String, requestId: Int64): Bool {
         if (this.diskCache.has(uri)) {
             return true
         }
@@ -125,7 +127,7 @@ public class RemoteImageLoader {
             return prefetchResult
         }
 
-        let result = this.downloadFile(uri, requestId)
+        let result = this.downloadFile(instanceId, uri, requestId)
         return result
     }
 
@@ -156,7 +158,7 @@ public class RemoteImageLoader {
     }
 
     // Download file to temporary location then move to final destination
-    private func downloadFile(uri: String, requestId: Int64): Bool {
+    private func downloadFile(instanceId: UInt64, uri: String, requestId: Int64): Bool {
         let path = this.diskCache.getLocation(uri)
         let tempPath = path + "_tmp"
 
@@ -168,7 +170,8 @@ public class RemoteImageLoader {
         this.performDownload(uri, tempPath, requestId)
         FileFs.moveFile(tempPath, path)
         this.diskCache.set(uri, true)
-
+        let fileUri = "file://${this.diskCache.getLocation(uri)}"
+        OnImageSourceMapUpdate(instanceId, uri, fileUri)
         return true
     }
 
@@ -187,6 +190,14 @@ public class RemoteImageLoader {
             return "file://${this.diskCache.getLocation(uri)}"
         }
         return uri
+    }
+
+    static func OnImageSourceMapUpdate(rnInstanceId: UInt64, remoteUri: String, fileUri: String) {
+        unsafe {
+            let remoteUriC = LibC.mallocCString(remoteUri)
+            let fileUriC = LibC.mallocCString(fileUri)
+            CJ_UpdateImageSourceMap(rnInstanceId, remoteUriC, fileUriC)
+        }
     }
 }
 

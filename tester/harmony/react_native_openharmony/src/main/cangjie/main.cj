@@ -28,12 +28,6 @@ func initGlobalFuncs(runtime: JSContext, callInfo: JSCallInfo): JSValue {
     return runtime.undefined().toJSValue()
 }
 
-func initRnInstance(runtime: JSContext, callInfo: JSCallInfo): JSValue {
-    let rnInstanceId = callInfo[0].toNumber()
-    ImageLoader.initRnInstance(rnInstanceId)
-    return runtime.undefined().toJSValue()
-}
-
 let EXPORT_MODULE = JSModule.registerModule {
     runtime, exports => exports["initGlobalFuncs"] = runtime.function(initGlobalFuncs).toJSValue()
 }

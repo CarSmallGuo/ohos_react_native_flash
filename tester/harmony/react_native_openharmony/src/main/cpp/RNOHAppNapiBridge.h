@@ -17,5 +17,5 @@
  * @param remoteUri The remote URI of the image
  * @param fileUri The local file URI of the image
  */
-void onImageSourceMapUpdate(double rnInstanceId, const char* remoteUri, const char* fileUri);
+void onImageSourceMapUpdate(unsigned long rnInstanceId, const char* remoteUri, const char* fileUri);
 

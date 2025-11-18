@@ -18,7 +18,3 @@ public func packageInit(context: RNOHContext): Unit {
         registerQueryCacheCallback(CQueryCache)
     }
 }
-
-public func initRnInstance(rid: Float64) {
-    rnInstanceId = rid
-}

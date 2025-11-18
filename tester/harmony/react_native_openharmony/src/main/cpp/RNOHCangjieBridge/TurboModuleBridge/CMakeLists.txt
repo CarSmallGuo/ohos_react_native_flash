@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Set compile options
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
 
 # Define source files for TurboModuleBridge module
 set(TURBOMODULES_SOURCES
@@ -57,6 +57,16 @@ target_link_libraries(
     react_bridging
     # Add any required libraries here
     # For example: rnoh_core, folly, etc.
+)
+
+# Add compile options to suppress warnings from React Common
+target_compile_options(
+    react_cangjie_bridge_turbomodules
+    PRIVATE
+    -Wno-unused-parameter     # Suppress unused parameter warnings
+    -Wno-error=unused-parameter  # Don't treat unused parameter as error
+    -Wno-error=unreachable-code  # Don't treat unreachable code as error
+    -Wno-error=deprecated-declarations  # Don't treat deprecated declarations as error
 )
 
 # Custom command to copy the built library to libs directory

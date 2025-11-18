@@ -657,7 +657,7 @@ static napi_value logMarker(napi_env env, napi_callback_info info) {
   });
 }
 
-void onImageSourceMapUpdate(double rnInstanceId, const char* remoteUri, const char* fileUri) {
+void onImageSourceMapUpdate(size_t rnInstanceId, const char* remoteUri, const char* fileUri) {
   try {
     const std::string messageName = "UPDATE_IMAGE_SOURCE_MAP";
     auto rnInstance = maybeGetInstanceById(rnInstanceId);
