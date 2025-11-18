@@ -45,19 +45,20 @@ class TextStorageProvider
   /**
    * @threadSafe
    */
+  void clear();
+
+  void setParams(float scale, float fontScale);
+
+ protected:
+  /**
+   * @threadSafe
+   */
   TextStorage::Shared get(
       const facebook::react::AttributedString& attributedString,
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
       const facebook::react::LayoutConstraints& layoutConstraints,
       std::function<bool(TextStorage::Shared)> validator) const;
-
-  /**
-   * @threadSafe
-   */
-  void clear();
-
-  void setParams(float scale, float fontScale);
 
  private:
   /**
