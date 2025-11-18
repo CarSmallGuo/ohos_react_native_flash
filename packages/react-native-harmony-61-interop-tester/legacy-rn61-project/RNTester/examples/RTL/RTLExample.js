@@ -418,6 +418,7 @@ const BorderWidthExample = withRTLState(({isRTL, setRTL}) => {
           style={{
             borderStartWidth: 10,
             borderEndWidth: 50,
+            direction: isRTL ? 'rtl' : 'ltr',
           }}>
           <View>
             <RTLToggler setRTL={setRTL} isRTL={isRTL} />
@@ -444,6 +445,7 @@ const BorderColorExample = withRTLState(({isRTL, setRTL}) => {
             borderLeftWidth: 20,
             borderRightWidth: 20,
             padding: 10,
+            direction: isRTL ? 'rtl' : 'ltr'
           }}>
           <View>
             <RTLToggler setRTL={setRTL} isRTL={isRTL} />
@@ -473,6 +475,7 @@ const BorderRadiiExample = withRTLState(({isRTL, setRTL}) => {
             borderBottomStartRadius: 30,
             borderBottomEndRadius: 40,
             padding: 10,
+            direction: isRTL ? 'rtl' : 'ltr',
           }}>
           <View>
             <RTLToggler setRTL={setRTL} isRTL={isRTL} />
@@ -509,6 +512,7 @@ const BorderExample = withRTLState(({isRTL, setRTL}) => {
             borderBottomStartRadius: 30,
             borderBottomEndRadius: 40,
             padding: 10,
+            direction: isRTL ? 'rtl' : 'ltr',
           }}>
           <View>
             <RTLToggler setRTL={setRTL} isRTL={isRTL} />
