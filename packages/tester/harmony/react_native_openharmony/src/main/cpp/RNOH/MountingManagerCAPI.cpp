@@ -7,7 +7,10 @@
 
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
+#include "RNOH/ParallelCheck.h"
+#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "ffrt/cpp/pattern/job_partner.h"
 
 namespace rnoh {
 
@@ -66,12 +69,49 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
-  for (auto const& mutation : mutations) {
-    try {
-      this->handleMutation(mutation);
-    } catch (std::exception const& e) {
-      LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
-                 << " failed: " << e.what();
+  auto agent = ffrt::job_partner<2>::get_partner_of_this_thread(
+      ffrt::job_partner_attr().max_parallelism(4).qos(5));
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
+      if (IsParallelizationWorkable() &&
+          (parallelComponentHandles.find(
+               mutation.newChildShadowView.componentHandle) !=
+               parallelComponentHandles.end() ||
+           ComponentNameManager::getInstance().hasComponentName(
+               mutation.newChildShadowView.componentName))) {
+        agent->submit([this, &mutation] {
+          try {
+            this->handleMutation(mutation);
+          } catch (std::exception const& e) {
+            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                       << "failed:" << e.what();
+          }
+        });
+      } else {
+        try {
+          this->handleMutation(mutation);
+        } catch (std::exception const& e) {
+          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                     << "failed:" << e.what();
+        }
+      }
+    }
+  }
+
+  if (IsParallelizationWorkable()) {
+    agent->wait();
+  }
+
+  for (uint64_t i = 0; i < mutations.size(); i++) {
+    auto const& mutation = mutations[i];
+    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
+      try {
+        this->handleMutation(mutation);
+      } catch (std::exception const& e) {
+        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
+                   << "failed:" << e.what();
+      }
     }
   }
   this->finalizeMutationUpdates(mutations);
@@ -319,8 +359,8 @@ bool MountingManagerCAPI::isCAPIComponent(
   if (m_arkTSComponentNames.count(componentName) > 0) {
     return false;
   }
-  auto componentInstance = m_componentInstanceProvider->getComponentInstance(
-      shadowView.tag, shadowView.componentHandle, componentName);
+  auto componentInstance =
+      m_componentInstanceProvider->isContainComponentInstance(shadowView.tag);
   if (componentInstance) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
@@ -344,6 +384,11 @@ void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
 
 void MountingManagerCAPI::clearPreallocatedViews() {
   m_componentInstanceProvider->clearPreallocatedViews();
+}
+
+void MountingManagerCAPI::clearPreallocatedViews(
+    facebook::react::ShadowViewMutationList mutations) {
+  m_componentInstanceProvider->clearPreallocatedViews(mutations);
 }
 
 } // namespace rnoh

@@ -280,7 +280,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     ArkJS arkJS(env);
     DLOG(INFO) << "onCreateRNInstance";
     RNOHMarker::setAppStartTime(facebook::react::JSExecutor::performanceNow());
-    auto args = arkJS.getCallbackArgs(info, 14);
+    auto args = arkJS.getCallbackArgs(info, 15);
     size_t rnInstanceId = arkJS.getDouble(args[0]);
     auto mainArkTSTurboModuleProviderRef = arkJS.createNapiRef(args[1]);
     auto mutationsListenerRef = arkJS.createNapiRef(args[2]);
@@ -299,6 +299,7 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
     int envId = arkJS.getDouble(args[9]);
     auto hspModuleName = arkJS.getString(args[12]);
     auto fontPathByFontFamilyEntries = arkJS.getObjectProperties(args[10]);
+    std::string cacheDir = arkJS.getString(args[14]);
     std::unordered_map<std::string, std::string> fontPathByFontFamily;
     for (auto& [fontFamily, fontPathRelativeToRawfileDir] :
          fontPathByFontFamilyEntries) {
@@ -420,7 +421,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         std::move(imageSourceByName),
         std::move(jsEngineProvider),
         inspectorHostTarget,
-        hspModuleName);
+        hspModuleName,
+        std::move(cacheDir));
     auto lock = std::lock_guard<std::mutex>(RN_INSTANCE_BY_ID_MTX);
     if (RN_INSTANCE_BY_ID.find(rnInstanceId) != RN_INSTANCE_BY_ID.end()) {
       LOG(FATAL) << "RNInstance with the following id "
