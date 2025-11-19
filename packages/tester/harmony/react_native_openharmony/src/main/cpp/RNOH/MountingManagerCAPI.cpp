@@ -356,7 +356,7 @@ bool MountingManagerCAPI::isCAPIComponent(
   if (m_cApiComponentNames.count(componentName) > 0) {
     return true;
   }
-  if (m_arkTsComponentNames.count(componentName) > 0) {
+  if (m_arkTSComponentNames.count(componentName) > 0) {
     return false;
   }
   auto componentInstance =
@@ -365,7 +365,7 @@ bool MountingManagerCAPI::isCAPIComponent(
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
   }
-  m_arkTsComponentNames.insert(std::move(componentName));
+  m_arkTSComponentNames.insert(std::move(componentName));
   return false;
 }
 
