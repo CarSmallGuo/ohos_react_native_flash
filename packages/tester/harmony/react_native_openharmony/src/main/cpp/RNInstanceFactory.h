@@ -29,6 +29,7 @@
 #include "RNOH/MountingManagerCAPI.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
+#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
@@ -76,7 +77,8 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     std::unordered_map<std::string, std::string> imageSourceByName,
     std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
     std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-    std::string hspModuleName) {
+    std::string hspModuleName,
+    std::string cacheDir) {
   taskExecutor->setExceptionHandler(
       [weakExecutor = std::weak_ptr(taskExecutor),
        weakArkTsBridge = std::weak_ptr(arkTSBridge)](std::exception_ptr e) {
@@ -148,6 +150,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
          package->createComponentNapiBinderByName()) {
       componentNapiBinderByName.insert({name, componentNapiBinder});
     };
+    for (auto& componentName : package->getComponentCreateInSubThread()) {
+      ComponentNameManager::getInstance().addComponentName(componentName);
+    };
     auto deprecatedGlobalJSIBinders = package->createGlobalJSIBinders();
     auto packageGlobalJSIBinders = package->createGlobalJSIBinders({});
     globalJSIBinders.insert(
@@ -197,7 +202,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       shadowViewRegistry,
       [mutationsListener = std::move(mutationsListener),
        mutationsToNapiConverter](
-          facebook::react::ShadowViewMutationList mutations) {
+          facebook::react::ShadowViewMutationList const& mutations) {
         mutationsListener(*mutationsToNapiConverter, mutations);
       },
       [weakExecutor = std::weak_ptr(taskExecutor),
@@ -275,11 +280,12 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(componentJSIBinderByName),
       std::move(jsEngineProvider),
       std::move(inspectorHostTarget),
-      hspModuleName);
+      hspModuleName,
+      cacheDir);
   rnInstance->onCreate();
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver = std::make_shared<ImageSourceResolver>(
-      arkTSMessageHub, rnInstance, std::move(imageSourceByName));
+      arkTSMessageHub, rnInstance, std::move(imageSourceByName), cacheDir);
   componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
   return rnInstance;
 }
