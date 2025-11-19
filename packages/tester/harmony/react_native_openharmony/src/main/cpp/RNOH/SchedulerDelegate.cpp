@@ -8,8 +8,11 @@
 #include "SchedulerDelegate.h"
 #include <cxxreact/SystraceSection.h>
 #include "MountingManager.h"
+#include "RNOH/FFRTConfig.h"
 #include "RNOH/ParallelCheck.h"
+#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "ffrt/cpp/pattern/job_partner.h"
 
 namespace rnoh {
 SchedulerDelegate::~SchedulerDelegate() {
@@ -137,11 +140,60 @@ void SchedulerDelegate::performTransaction(
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
         if (IsParallelizationWorkable()) {
+          facebook::react::SystraceSection s(
+              "#RNOH::SchedulerDelegate::didMount");
+          auto job_partner =
+              ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::
+                  get_main_partner(
+                      ffrt::job_partner_attr()
+                          .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
+                          .qos(THREAD_PRIORITY_LEVEL_5));
+          ShadowViewMutationList otherCreateMutationList;
+          ShadowViewMutationList otherMutationList;
+          for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
+            auto const& mutation = transaction->getMutations()[i];
+            if (mutation.type == facebook::react::ShadowViewMutation::Create) {
+              if (parallelComponentHandles.find(
+                      mutation.newChildShadowView.componentHandle) !=
+                      parallelComponentHandles.end() ||
+                  ComponentNameManager::getInstance().hasComponentName(
+                      mutation.newChildShadowView.componentName)) {
+                job_partner->submit([this, &mutation] {
+                  try {
+                    this->m_mountingManager.lock()->handleMutation(mutation);
+                  } catch (std::exception const& e) {
+                    LOG(ERROR) << "Mutation " << mutation.type
+                               << " failed: " << e.what();
+                  }
+                });
+              } else {
+                otherCreateMutationList.push_back(mutation);
+              }
+            } else {
+              otherMutationList.push_back(mutation);
+            }
+          }
+          job_partner->wait();
+
           performOnMainThread(
-              [transaction,
-               this](MountingManager::Shared const& mountingManager) {
-                mountingManager->didMount(transaction->getMutations());
-                this->reportMount(transaction->getMutations());
+              [transaction, otherCreateMutationList, this](
+                  MountingManager::Shared const& mountingManager) {
+                facebook::react::SystraceSection s(
+                    "#RNOH::SchedulerDelegate::didMount otherCreate allSize:",
+                    otherCreateMutationList.size());
+                mountingManager->didMount(otherCreateMutationList);
+              });
+          performOnMainThread(
+              [transaction, otherMutationList, this](
+                  MountingManager::Shared const& mountingManager) {
+                facebook::react::SystraceSection s(
+                    "#RNOH::SchedulerDelegate::didMount other allSize:",
+                    otherMutationList.size());
+                mountingManager->didMount(otherMutationList);
+              });
+          performOnMainThread(
+              [this](MountingManager::Shared const& mountingManager) {
+                mountingManager->clearPreallocatedViews();
               });
           logTransactionTelemetryMarkers(*transaction);
           return;

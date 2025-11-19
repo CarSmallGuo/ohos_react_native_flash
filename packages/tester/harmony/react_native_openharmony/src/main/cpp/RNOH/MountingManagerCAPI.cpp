@@ -10,7 +10,7 @@
 #include "RNOH/ParallelCheck.h"
 #include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
-#include "ffrt/cpp/pattern/job_partner.h"
+#include "RNOH/arkui/NativeNodeApi.h"
 
 namespace rnoh {
 
@@ -69,49 +69,14 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
-  auto agent = ffrt::job_partner<2>::get_partner_of_this_thread(
-      ffrt::job_partner_attr().max_parallelism(4).qos(5));
-  for (uint64_t i = 0; i < mutations.size(); i++) {
-    auto const& mutation = mutations[i];
-    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-      if (IsParallelizationWorkable() &&
-          (parallelComponentHandles.find(
-               mutation.newChildShadowView.componentHandle) !=
-               parallelComponentHandles.end() ||
-           ComponentNameManager::getInstance().hasComponentName(
-               mutation.newChildShadowView.componentName))) {
-        agent->submit([this, &mutation] {
-          try {
-            this->handleMutation(mutation);
-          } catch (std::exception const& e) {
-            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                       << "failed:" << e.what();
-          }
-        });
-      } else {
-        try {
-          this->handleMutation(mutation);
-        } catch (std::exception const& e) {
-          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                     << "failed:" << e.what();
-        }
-      }
-    }
-  }
-
-  if (IsParallelizationWorkable()) {
-    agent->wait();
-  }
 
   for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
-    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
-      try {
-        this->handleMutation(mutation);
-      } catch (std::exception const& e) {
-        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                   << "failed:" << e.what();
-      }
+    try {
+      this->handleMutation(mutation);
+    } catch (std::exception const& e) {
+      LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
+                 << " failed: " << e.what();
     }
   }
   this->finalizeMutationUpdates(mutations);
@@ -249,6 +214,28 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
           newChildComponentInstance != nullptr) {
         parentComponentInstance->insertChild(
             newChildComponentInstance, mutation.index);
+        if (IsParallelizationWorkable() &&
+            (newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::ParagraphShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::TextShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::RawTextShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::ViewShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::ImageShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::RootShadowNode::Handle() ||
+             newChildComponentInstance->getComponentHandle() ==
+                 facebook::react::ScrollViewShadowNode::Handle())) {
+          auto& node = newChildComponentInstance->getLocalRootArkUINode();
+          auto arkHandle = node.getArkUINodeHandle();
+          if (arkHandle) {
+            NativeNodeApi::getInstance()->markDirty(
+                arkHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+          }
+        }
       }
       break;
     }

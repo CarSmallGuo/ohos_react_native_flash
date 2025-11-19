@@ -44,6 +44,8 @@ class MountingManagerCAPI final : public MountingManager {
 
   void didMount(MutationList const& mutations) override;
 
+  void handleMutation(Mutation const& mutation) override;
+
   void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,
@@ -71,8 +73,6 @@ class MountingManagerCAPI final : public MountingManager {
   void updateComponentWithShadowView(
       ComponentInstance::Shared const& componentInstance,
       facebook::react::ShadowView const& shadowView);
-
-  void handleMutation(Mutation const& mutation);
 
   void finalizeMutationUpdates(MutationList const& mutations);
 
