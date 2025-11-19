@@ -7,11 +7,13 @@
 
 #include "RNOHMarker.h"
 #include <glog/logging.h>
+#include <algorithm>
 #include "RNOH/Assert.h"
 
 namespace rnoh {
 
 std::vector<RNOHMarker::RNOHMarkerListener*> RNOHMarker::listeners = {};
+std::mutex RNOHMarker::listenersMutex;
 
 void RNOHMarker::setLogMarkerIfNeeded() {
   static std::once_flag flag{};
@@ -75,8 +77,13 @@ void RNOHMarker::notifyListeners(
     size_t rnInstanceId,
     const char* tag,
     double timestamp) {
+  std::vector<RNOHMarkerListener*> listenersCopy;
+  {
+    std::lock_guard<std::mutex> lock(listenersMutex);
+    listenersCopy = listeners;
+  }
   auto tagStr = tag == nullptr ? "" : std::string(tag);
-  for (auto& listener : listeners) {
+  for (auto& listener : listenersCopy) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, timestamp, 0);
   }
 }
@@ -86,8 +93,13 @@ void RNOHMarker::notifyListeners(
     size_t rnInstanceId,
     const char* tag,
     uint64_t value) {
+  std::vector<RNOHMarkerListener*> listenersCopy;
+  {
+    std::lock_guard<std::mutex> lock(listenersMutex);
+    listenersCopy = listeners;
+  }
   auto tagStr = tag == nullptr ? "" : std::string(tag);
-  for (auto& listener : listeners) {
+  for (auto& listener : listenersCopy) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, 0, value);
   }
 }
@@ -101,10 +113,12 @@ double RNOHMarker::getAppStartTime() {
 }
 
 void RNOHMarker::addListener(RNOHMarkerListener* listener) {
+  std::lock_guard<std::mutex> lock(listenersMutex);
   listeners.push_back(listener);
 }
 
 void RNOHMarker::removeListener(RNOHMarkerListener* listener) {
+  std::lock_guard<std::mutex> lock(listenersMutex);
   listeners.erase(
       std::remove(listeners.begin(), listeners.end(), listener),
       listeners.end());

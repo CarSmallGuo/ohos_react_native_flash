@@ -106,6 +106,7 @@ class RNOHMarker {
   };
 
   static std::vector<RNOHMarkerListener*> listeners;
+  static std::mutex listenersMutex;
 
   static void addListener(RNOHMarkerListener* listener);
   static void removeListener(RNOHMarkerListener* listener);
