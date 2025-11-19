@@ -5,7 +5,6 @@ package reactnative_ohcj.Bridge
 
 import std.collection.HashMap
 import stdx.encoding.json.*
-import ohos.cert.DataBlob
 
 public type PromiseHolder = CPointer<Unit>
 
