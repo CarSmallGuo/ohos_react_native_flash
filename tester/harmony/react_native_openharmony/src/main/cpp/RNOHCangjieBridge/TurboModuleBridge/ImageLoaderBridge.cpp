@@ -62,6 +62,7 @@ extern "C" {
 
     void registerPrefetchImageCallback(PrefetchImageCallback callback) {
         g_prefetchImageCallback = callback;
+        loadOnImageSourceMapUpdateFunction();
     }
 
     void registerAbortPrefetchCallback(AbortPrefetchCallback callback) {
@@ -72,14 +73,14 @@ extern "C" {
         g_queryCacheCallback = callback;
     }
 
-    void CJ_UpdateImageSourceMap(unsigned long rnInstanceId, char* remoteUri, char* fileUri) {
+    void CJ_UpdateImageSourceMap(unsigned long instanceId, char* remoteUri, char* fileUri) {
         // Load the function if not already loaded
         if (!loadOnImageSourceMapUpdateFunction()) {
             return;
         }
     
         // Call the function
-        g_onImageSourceMapUpdateFunc(rnInstanceId, remoteUri, fileUri);
+        g_onImageSourceMapUpdateFunc(instanceId, remoteUri, fileUri);
     }
 }
 

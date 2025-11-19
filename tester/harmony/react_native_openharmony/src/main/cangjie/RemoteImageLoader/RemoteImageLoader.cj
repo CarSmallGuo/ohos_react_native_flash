@@ -170,8 +170,10 @@ public class RemoteImageLoader {
         this.performDownload(uri, tempPath, requestId)
         FileFs.moveFile(tempPath, path)
         this.diskCache.set(uri, true)
-        let fileUri = "file://${this.diskCache.getLocation(uri)}"
-        OnImageSourceMapUpdate(instanceId, uri, fileUri)
+        spawn {
+            let fileUri = "file://${this.diskCache.getLocation(uri)}"
+            OnImageSourceMapUpdate(instanceId, uri, fileUri)
+        }
         return true
     }
 
