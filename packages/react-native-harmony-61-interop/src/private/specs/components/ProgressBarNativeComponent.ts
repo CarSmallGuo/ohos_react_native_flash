@@ -16,6 +16,7 @@ interface NativeProps extends ViewProps {
   progress?: Double;
   color?: ProcessedColorValue;
   indeterminate?: WithDefault<boolean, true>;
+  testID?: string;
 }
 
 export default codegenNativeComponent<NativeProps>(
