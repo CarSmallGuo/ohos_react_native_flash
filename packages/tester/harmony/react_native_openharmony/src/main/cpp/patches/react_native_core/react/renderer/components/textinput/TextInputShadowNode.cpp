@@ -141,7 +141,6 @@ Float TextInputShadowNode::baseline(
 
   if (attributedString.isEmpty()) {
     attributedString = getPlaceholderAttributedString(layoutContext);
-
   }
 
   // Yoga expects a baseline relative to the Node's border-box edge instead of
