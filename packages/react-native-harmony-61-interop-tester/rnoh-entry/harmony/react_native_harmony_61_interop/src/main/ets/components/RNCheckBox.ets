@@ -71,6 +71,7 @@ export struct RNCheckBox {
           size: this.descriptor.props.markSize,
           strokeWidth: this.descriptor.props.lineWidth
         })
+        .id(this.descriptor.props.testID)
     }
   }
 }

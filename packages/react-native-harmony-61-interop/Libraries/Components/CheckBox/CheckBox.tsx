@@ -53,6 +53,10 @@ type CommonProps = Readonly<
      * Default value is false.
      */
     disabled?: boolean;
+    /**
+     * Used to locate this view in end-to-end tests.
+     */
+    testID?: string,
   }
 >;
 

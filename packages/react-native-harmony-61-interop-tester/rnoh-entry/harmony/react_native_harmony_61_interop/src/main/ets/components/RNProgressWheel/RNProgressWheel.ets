@@ -91,6 +91,7 @@ export struct RNProgressWheel {
     }) {
       Flex({ direction: FlexDirection.Column }) {
         ComWheel({ model: $comWheelModel })
+          .id(this.descriptorWrapper.props.testID)
       }
       .width('100%')
       .margin(2)
