@@ -660,15 +660,17 @@ static napi_value logMarker(napi_env env, napi_callback_info info) {
 void onImageSourceMapUpdate(size_t rnInstanceId, const char* remoteUri, const char* fileUri) {
   try {
     const std::string messageName = "UPDATE_IMAGE_SOURCE_MAP";
-    auto rnInstance = maybeGetInstanceById(rnInstanceId);
     folly::dynamic messagePayload = folly::dynamic::object();
     std::string strRemoteUri = remoteUri;
     std::string strFileUri = fileUri;
     messagePayload["remoteUri"] = strRemoteUri;
     messagePayload["fileUri"] = strFileUri;
+
+    auto rnInstance = maybeGetInstanceById(rnInstanceId);
     if (!rnInstance) {
       return;
     }
+    
     std::weak_ptr<RNInstanceInternal> weakRNInstance = rnInstance;
     auto taskExecutor = rnInstance->getTaskExecutor();
     if (taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
@@ -683,7 +685,6 @@ void onImageSourceMapUpdate(size_t rnInstanceId, const char* remoteUri, const ch
             rnInstance->handleArkTSMessage(messageName, messagePayload);
           });
     }
-    
   } catch (...) { }
 }
 
