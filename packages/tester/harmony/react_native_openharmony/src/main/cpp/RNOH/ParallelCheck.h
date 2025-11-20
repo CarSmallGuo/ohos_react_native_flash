@@ -12,9 +12,9 @@ namespace rnoh {
  * @ThreadSafe
  * @internal
  * @brief Check if parallelization optimization is
- * enabled by user and API level >= 21
+ * enabled by user and API level >= 22
  *
- * @return true if API level >= 21
+ * @return true if API level >= 22
  * && user set PARALLELIZATION_ENABLE, false otherwise.
  */
 
