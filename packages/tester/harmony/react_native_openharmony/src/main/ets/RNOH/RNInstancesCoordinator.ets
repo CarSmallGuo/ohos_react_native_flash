@@ -256,6 +256,8 @@ export class RNInstancesCoordinator {
       options?.defaultHttpClient ?? new DefaultHttpClient(),
       this.uiAbilityContext.resourceManager,
       workerThreadPromise,
+      this.options?.launchURI,
+      this.uiAbilityContext.cacheDir
     )
 
     // Create PerfMonitorController after rnInstanceRegistry to capture startup markers

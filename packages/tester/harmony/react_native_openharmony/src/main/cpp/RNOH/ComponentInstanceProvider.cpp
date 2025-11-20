@@ -66,15 +66,29 @@ ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(
     facebook::react::Tag tag,
     facebook::react::ComponentHandle componentHandle,
     std::string componentName) {
-  m_threadGuard.assertThread();
-  auto componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
-  if (componentInstanceIt == m_preallocatedComponentInstanceByTag.end()) {
+  bool isComponentInstanceNotHit = false;
+  std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>::
+      const_iterator componentInstanceIt;
+  {
+    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
+    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
+    isComponentInstanceNotHit =
+        componentInstanceIt == m_preallocatedComponentInstanceByTag.end();
+  }
+  if (isComponentInstanceNotHit) {
     return m_componentInstanceFactory->create(
         tag, componentHandle, std::move(componentName));
   } else {
+    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
     return m_preallocatedComponentInstanceByTag.extract(componentInstanceIt)
         .mapped();
   }
+}
+
+bool ComponentInstanceProvider::hasComponentInstance(facebook::react::Tag tag) {
+  std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
+  auto componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
+  return componentInstanceIt != m_preallocatedComponentInstanceByTag.end();
 }
 
 ComponentInstance::Shared ComponentInstanceProvider::createArkTSComponent(
@@ -90,8 +104,16 @@ void rnoh::ComponentInstanceProvider::clearPreallocationRequestQueue() {
   m_preallocationRequestQueue->clear();
 }
 
+void rnoh::ComponentInstanceProvider::clearPreallocatedViews(
+    facebook::react::ShadowViewMutationList mutations) {
+  for (auto const& mutation : mutations) {
+    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
+    m_preallocatedComponentInstanceByTag.erase(mutation.newChildShadowView.tag);
+  }
+}
+
 void rnoh::ComponentInstanceProvider::clearPreallocatedViews() {
-  m_threadGuard.assertThread();
+  std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
   m_preallocatedComponentInstanceByTag.clear();
 }
 
@@ -132,6 +154,7 @@ void ComponentInstanceProvider::processPreallocationRequest(
   auto componentInstance = m_componentInstanceFactory->create(
       request.tag, request.componentHandle, request.componentName);
   if (componentInstance != nullptr) {
+    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
     m_preallocatedComponentInstanceByTag.emplace(
         request.tag, componentInstance);
   } else {
