@@ -65,7 +65,7 @@ Assumption: The RNOH project will be installed next to an existing RN 61 project
 
    1. Install `@react-native-oh/react-native-harmony-61-interop`: <!-- Merge this step with step 2 before release -->
         ```
-        npm i @react-native-oh/react-native-interop-61-interop@0.77
+        npm i @react-native-oh/react-native-harmony-61-interop@0.77
         ```
 
    1. Modify `index.js` to use the code from the `legacy-rn61-awesome-project` project:
@@ -141,5 +141,6 @@ Assumption: The RNOH project will be installed next to an existing RN 61 project
           }
         );
         ```
-      1. Install and link external libraries used in the RN 61 project that support RNOH and provide a compatible API.
-      1. Run the OpenHarmony project.
+   1. Install and link external libraries used in the RN 61 project that support RNOH and provide a compatible API.
+   1. Run the OpenHarmony project.
+   1. Sync the project twice (During the first sync, autolinking modifies oh-package.json. During the second sync, new dependencies are installed).
