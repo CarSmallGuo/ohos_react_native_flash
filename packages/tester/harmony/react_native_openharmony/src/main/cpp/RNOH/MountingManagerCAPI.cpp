@@ -70,11 +70,10 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
   auto job_partner =
-      ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::
-          get_main_partner(
-              ffrt::job_partner_attr()
-                  .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
-                  .qos(THREAD_PRIORITY_LEVEL_5));
+      ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::get_main_partner(
+          ffrt::job_partner_attr()
+              .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
+              .qos(THREAD_PRIORITY_LEVEL_5));
   for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
     if (mutation.type == facebook::react::ShadowViewMutation::Create) {
