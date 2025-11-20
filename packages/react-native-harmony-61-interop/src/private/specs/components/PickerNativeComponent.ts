@@ -41,6 +41,7 @@ interface RNPickerProps extends ViewProps {
   itemBackgroundColor?: ProcessedColorValue;
   selectedItemFontColor?: ProcessedColorValue;
   selectedItemBackgroundColor?: ProcessedColorValue;
+  testID?: string;
 }
 
 export default codegenNativeComponent<RNPickerProps>(
