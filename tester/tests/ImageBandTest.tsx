@@ -39,6 +39,12 @@ export function TestImage({
 
 export function ImageBandTest() {
   const prefetchTime = useRef(0);
+  const [prefetchedNum, setPrefetchedNum] = useState(0);
+  const prefetchedCallback = useCallback(() => {
+    unstable_batchedUpdates(() => {
+      setPrefetchedNum(prev => prev + 1);
+    });
+  }, []);
   const [downloadedData, setDownloadedData] = useState<DownloadedData>({
     data: new Set<string>(),
     time: 0,
@@ -248,6 +254,7 @@ export function ImageBandTest() {
         return Image.prefetch(photo.uri)
           .then(() => {
             pendingImageSet.current.add(photo.id);
+            prefetchedCallback();
             if (refreshLoadedImageTimeout.current === null) {
               refreshLoadedImageTimeout.current = setTimeout(() => {
                 setDownloadedData(prev => {
@@ -294,11 +301,11 @@ export function ImageBandTest() {
   return (
     <View style={styles.container}>
       <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+        <Text style={{fontSize: 16, color: '#888'}}>预加载完成: {prefetchedNum}/{photos.length}</Text>
         <Text style={{fontSize: 16, color: '#888'}}>
-          {loadedNum === photos.length
-            ? `预加载下载耗时: ${prefetchTime.current}ms`
-            : `加载中... ${loadedNum}/${photos.length}`}
+            图片渲染完成: {loadedNum}/{photos.length}
         </Text>
+        <Text style={{fontSize: 16, color: '#888'}}>预加载耗时: {prefetchTime.current}ms</Text>
       </View>
       <View style={{display: 'flex', flexDirection: 'row', flexWrap: 'wrap'}}>
         {photos.map(photo => {
