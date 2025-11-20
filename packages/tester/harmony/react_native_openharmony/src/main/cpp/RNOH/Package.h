@@ -161,12 +161,13 @@ class Package {
   createArkTSMessageHandlers() {
     return {};
   };
-  
+
   /**
    * @actor RNOH_LIBRARY
    * @architecture: C-API
-   * Override this method to register third-party components that can be safely created in sub-threads.
-   * Components in this list will be created in parallel to reduce main thread load and improve performance.
+   * Override this method to register third-party components that can be safely
+   * created in sub-threads. Components in this list will be created in parallel
+   * to reduce main thread load and improve performance.
    */
   virtual std::vector<std::string> getComponentCreateInSubThread() {
     return {};
