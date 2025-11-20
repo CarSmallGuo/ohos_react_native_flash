@@ -7,11 +7,7 @@
 
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
-#include "RNOH/FFRTConfig.h"
-#include "RNOH/ParallelCheck.h"
-#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
-#include "ffrt/cpp/pattern/job_partner.h"
 
 namespace rnoh {
 
@@ -70,52 +66,14 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
-  auto agent =
-      ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::get_main_partner(
-          ffrt::job_partner_attr()
-              .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
-              .qos(THREAD_PRIORITY_LEVEL_5));
-  for (uint64_t i = 0; i < mutations.size(); i++) {
-    auto const& mutation = mutations[i];
-    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-      if (IsParallelizationEnabled() &&
-          (parallelComponentHandles.find(
-               mutation.newChildShadowView.componentHandle) !=
-               parallelComponentHandles.end() ||
-           ComponentNameManager::getInstance().hasComponentName(
-               mutation.newChildShadowView.componentName))) {
-        agent->submit([this, &mutation] {
-          try {
-            this->handleMutation(mutation);
-          } catch (std::exception const& e) {
-            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                       << "failed:" << e.what();
-          }
-        });
-      } else {
-        try {
-          this->handleMutation(mutation);
-        } catch (std::exception const& e) {
-          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                     << "failed:" << e.what();
-        }
-      }
-    }
-  }
-
-  if (IsParallelizationEnabled()) {
-    agent->wait();
-  }
 
   for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
-    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
-      try {
-        this->handleMutation(mutation);
-      } catch (std::exception const& e) {
-        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                   << "failed:" << e.what();
-      }
+    try {
+      this->handleMutation(mutation);
+    } catch (std::exception const& e) {
+      LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
+                 << " failed: " << e.what();
     }
   }
   this->finalizeMutationUpdates(mutations);
