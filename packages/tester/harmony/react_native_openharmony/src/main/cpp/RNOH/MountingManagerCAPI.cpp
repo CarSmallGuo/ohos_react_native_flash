@@ -7,6 +7,7 @@
 
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
+#include "RNOH/FFRTConfig.h"
 #include "RNOH/ParallelCheck.h"
 #include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
