@@ -261,7 +261,7 @@ target_include_directories(reactnative
         $<TARGET_PROPERTY:yoga,INTERFACE_INCLUDE_DIRECTORIES>
 )
 
-set(REACTNATIVE_LIBRARIES glog folly jsi)
+set(REACTNATIVE_LIBRARIES glog folly jsi ffrt::ffrt_cpp libffrt.z.so)
 
 # add hitrace systrace implementation
 if(WITH_HITRACE_SYSTRACE OR WITH_HITRACE_REACT_MARKER)

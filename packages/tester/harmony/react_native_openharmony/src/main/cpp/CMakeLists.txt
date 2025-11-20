@@ -20,6 +20,15 @@ if(NOT DEFINED USE_HERMES)
 endif()
 message("USE_HERMES is set to: ${USE_HERMES}")
 
+if(DEFINED PACKAGE_FIND_FILE)
+  include(${PACKAGE_FIND_FILE})
+endif()
+
+if(PARALLELIZATION_ENABLE)
+  message("PARALLELIZATION OPTIMIZATION is enabled!")
+  add_compile_definitions(PARALLELIZATION_ON)
+endif()
+
 add_compile_options("-Wno-error=unused-command-line-argument")
 
 # @internal

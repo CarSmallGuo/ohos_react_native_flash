@@ -11,6 +11,7 @@
 #include <react/renderer/components/root/RootComponentDescriptor.h>
 #include "NativeNodeApi.h"
 #include "RNOH/Assert.h"
+#include "RNOH/ParallelCheck.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "TouchEventDispatcher.h"
 #include "UIInputEventHandler.h"
@@ -231,7 +232,9 @@ void ArkUISurface::start(
     std::shared_ptr<facebook::react::LayoutAnimationDriver> const&
         animationDriver) {
   m_threadGuard.assertThread();
-  this->setProps(initialProps);
+  folly::dynamic m_initialProps = initialProps;
+  m_initialProps["batchToNative"] = IsParallelizationEnabled();
+  this->setProps(m_initialProps);
   this->updateConstraints(
       minWidth,
       minHeight,

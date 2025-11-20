@@ -169,6 +169,7 @@ export class NapiBridge {
     jsvmInitOptions: ReadonlyArray<JSVMInitOption>,
     hspModuleName: string,
     imageSourceByName: Record<string, string>,
+    cacheDir: string,
   ) {
     const cppFeatureFlagStatusByName = cppFeatureFlags.reduce((acc, cppFeatureFlag) => {
       acc[cppFeatureFlag] = true
@@ -189,6 +190,7 @@ export class NapiBridge {
       jsvmInitOptions,
       hspModuleName,
       imageSourceByName,
+      cacheDir,
     );
     return this.unwrapResult(result)
   }

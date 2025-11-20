@@ -146,6 +146,7 @@ class RNInstance {
     return std::dynamic_pointer_cast<T>(turboModule);
   }
 
+  virtual std::string getCacheDir() = 0;
   /**
    * @brief Returns the resource manager associated with this instance.
    * @return Pointer to the NativeResourceManager.
