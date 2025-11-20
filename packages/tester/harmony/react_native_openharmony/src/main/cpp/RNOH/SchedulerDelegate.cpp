@@ -136,7 +136,7 @@ void SchedulerDelegate::performTransaction(
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
-        if (IsParallelizationWorkable()) {
+        if (IsParallelizationEnabled()) {
           performOnMainThread(
               [transaction,
                this](MountingManager::Shared const& mountingManager) {

@@ -15,7 +15,7 @@ ArkUI_NativeNodeAPI_1* NativeNodeApi::getInstance() {
   static ArkUI_NativeNodeAPI_1* INSTANCE = nullptr;
   if (INSTANCE == nullptr) {
 #ifdef PARALLELIZATION_ON
-    if (IsParallelizationWorkable()) {
+    if (IsParallelizationEnabled()) {
       OH_ArkUI_GetModuleInterface(
           ARKUI_MULTI_THREAD_NATIVE_NODE, ArkUI_NativeNodeAPI_1, INSTANCE);
     } else {

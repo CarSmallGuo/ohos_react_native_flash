@@ -18,7 +18,7 @@ namespace rnoh {
  * && user set PARALLELIZATION_ENABLE, false otherwise.
  */
 
-inline bool IsParallelizationWorkable() {
+inline bool IsParallelizationEnabled() {
 #ifdef PARALLELIZATION_ON
   return IsAtLeastApi22();
 #else

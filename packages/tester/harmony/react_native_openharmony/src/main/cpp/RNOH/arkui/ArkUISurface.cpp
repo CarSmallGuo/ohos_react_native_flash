@@ -233,7 +233,7 @@ void ArkUISurface::start(
         animationDriver) {
   m_threadGuard.assertThread();
   folly::dynamic m_initialProps = initialProps;
-  m_initialProps["batchToNative"] = IsParallelizationWorkable();
+  m_initialProps["batchToNative"] = IsParallelizationEnabled();
   this->setProps(m_initialProps);
   this->updateConstraints(
       minWidth,

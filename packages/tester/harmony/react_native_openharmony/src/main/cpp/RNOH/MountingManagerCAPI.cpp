@@ -74,7 +74,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
   for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
     if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-      if (IsParallelizationWorkable() &&
+      if (IsParallelizationEnabled() &&
           (parallelComponentHandles.find(
                mutation.newChildShadowView.componentHandle) !=
                parallelComponentHandles.end() ||
@@ -99,7 +99,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
     }
   }
 
-  if (IsParallelizationWorkable()) {
+  if (IsParallelizationEnabled()) {
     agent->wait();
   }
 
@@ -360,7 +360,7 @@ bool MountingManagerCAPI::isCAPIComponent(
     return false;
   }
   auto componentInstance =
-      m_componentInstanceProvider->isContainComponentInstance(shadowView.tag);
+      m_componentInstanceProvider->hasComponentInstance(shadowView.tag);
   if (componentInstance) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;

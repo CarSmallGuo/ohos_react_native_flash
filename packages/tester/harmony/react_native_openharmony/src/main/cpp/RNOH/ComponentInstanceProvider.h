@@ -51,7 +51,7 @@ class ComponentInstanceProvider
       facebook::react::ComponentHandle componentHandle,
       std::string componentName);
 
-  bool isContainComponentInstance(facebook::react::Tag tag);
+  bool hasComponentInstance(facebook::react::Tag tag);
 
   ComponentInstance::Shared createArkTSComponent(
       facebook::react::Tag tag,

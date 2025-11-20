@@ -15,13 +15,13 @@
 namespace rnoh {
 
 void ComponentInstancePreallocationRequestQueue::push(Request request) {
-  if (!IsParallelizationWorkable()) {
+  if (!IsParallelizationEnabled()) {
     auto lock = std::lock_guard(m_mtx);
     m_queue.push(std::move(request));
   }
   auto delegate = m_weakDelegate.lock();
   if (delegate != nullptr) {
-    if (IsParallelizationWorkable() &&
+    if (IsParallelizationEnabled() &&
         (parallelComponentHandles.find(request.componentHandle) !=
              parallelComponentHandles.end() ||
          ComponentNameManager::getInstance().hasComponentName(
