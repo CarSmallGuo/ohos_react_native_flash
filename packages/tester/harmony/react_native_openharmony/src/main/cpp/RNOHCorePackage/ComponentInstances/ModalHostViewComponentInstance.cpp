@@ -8,7 +8,7 @@
 #include "ModalHostViewComponentInstance.h"
 
 #include <glog/logging.h>
-#include <react/renderer/components/rncore/Props.h>
+#include <react/renderer/components/FBReactNativeSpec/Props.h>
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/Assert.h"
 #include "RNOH/arkui/NativeNodeApi.h"

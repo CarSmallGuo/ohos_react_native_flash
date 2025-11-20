@@ -7,8 +7,7 @@ add_compile_options(
         -std=c++20
         -Wall
         -Wpedantic
-        -Wno-gnu-zero-variadic-macro-arguments
-        -DLOG_TAG=\"Fabric\")
+        -Wno-gnu-zero-variadic-macro-arguments)
 
 file(GLOB react_codegen_rncore_SRC CONFIGURE_DEPENDS *.cpp)
 add_library(react_codegen_rncore STATIC ${react_codegen_rncore_SRC})

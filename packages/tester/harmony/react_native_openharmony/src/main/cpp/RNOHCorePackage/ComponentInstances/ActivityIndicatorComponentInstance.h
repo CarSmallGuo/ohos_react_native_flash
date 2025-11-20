@@ -9,7 +9,7 @@
 
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/LoadingProgressNode.h"
-#include "react/renderer/components/rncore/ShadowNodes.h"
+#include "react/renderer/components/FBReactNativeSpec/ShadowNodes.h"
 
 namespace rnoh {
 class ActivityIndicatorComponentInstance

@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <react/timing/primitives.h>
 #include "RNOH/TurboModule.h"
 
 namespace rnoh {
@@ -16,7 +17,7 @@ class JSI_EXPORT IdleCallbacksCxxTurboModule : public TurboModule {
   using CallbackHandle = facebook::jsi::Object;
 
   struct RequestIdleCallbackOptions {
-    std::optional<double> timeout;
+    std::optional<facebook::react::HighResDuration> timeout;
   };
 
   IdleCallbacksCxxTurboModule(
@@ -25,7 +26,7 @@ class JSI_EXPORT IdleCallbacksCxxTurboModule : public TurboModule {
 
   IdleCallbacksCxxTurboModule::CallbackHandle requestIdleCallback(
       facebook::jsi::Runtime& runtime,
-      facebook::jsi::Function userCallback,
+      facebook::jsi::Function&& userCallback,
       std::optional<RequestIdleCallbackOptions> options);
 
   void cancelIdleCallback(

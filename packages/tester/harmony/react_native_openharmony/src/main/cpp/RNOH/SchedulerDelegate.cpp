@@ -20,6 +20,13 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
   // no-op, we will flush the transaction from schedulerShouldRenderTransactions
 }
 
+void SchedulerDelegate::schedulerDidUpdateShadowTree(
+    const std::unordered_map<facebook::react::Tag, folly::dynamic>&
+        tagToProps) {
+  // no-op
+  // TODO: investigate if this method should be used on HarmonyOS
+}
+
 void logTransactionTelemetryMarkers(MountingTransaction const& transaction) {
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_END);
