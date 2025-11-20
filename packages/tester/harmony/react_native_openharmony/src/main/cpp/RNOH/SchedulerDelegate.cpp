@@ -212,7 +212,7 @@ void SchedulerDelegate::setScheduler(
 void SchedulerDelegate::schedulerShouldSynchronouslyUpdateViewOnUIThread(
     facebook::react::Tag tag,
     const folly::dynamic& props) {
-  // TODO: investigate if this method should be used on HarmonyOS
+  // We will investigate if this method should be implemented
   // Now, it is similar to iOS implementation in RCTScheduler.mm:71-75
 }
 

@@ -10,5 +10,13 @@
     "radix": "off",
     "prettier/prettier": "warn",
     "max-lines": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["*.js", "*.jsx", "*.ts", "*.tsx"],
+      "rules": {
+        "@react-native/no-deep-imports": 0
+      }
+    }
+  ]
 }
