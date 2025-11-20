@@ -70,7 +70,7 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
-  auto job_partner =
+  auto agent =
       ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::get_main_partner(
           ffrt::job_partner_attr()
               .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
