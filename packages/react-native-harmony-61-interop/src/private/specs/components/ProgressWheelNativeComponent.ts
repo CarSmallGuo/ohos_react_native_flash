@@ -10,6 +10,7 @@ import { ProcessedColorValue, HostComponent, ViewProps } from "react-native";
 
 interface NativeProps extends ViewProps {
   color?: ProcessedColorValue;
+  testID?: string;
 }
 
 export default codegenNativeComponent<NativeProps>(

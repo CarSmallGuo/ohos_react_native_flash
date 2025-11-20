@@ -102,6 +102,7 @@ export struct RNPicker {
         .menuBackgroundColor(this.descriptor.backgroundColor)
         .width('100%')
         .height('100%')
+        .id(this.descriptor.props.testID)
     }
   }
 }
