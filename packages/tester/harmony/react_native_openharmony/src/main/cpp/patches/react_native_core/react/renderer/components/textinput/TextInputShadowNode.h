@@ -70,6 +70,12 @@ class TextInputShadowNode final : public ConcreteViewShadowNode<
       const LayoutContext& layoutContext) const;
 
   /*
+   * Returns a `AttributedString` which represents placeholder text content of the node.
+   */
+  AttributedString getPlaceholderAttributedString(
+      const LayoutContext& layoutContext) const;
+
+  /*
    * Returns an `AttributedStringBox` which represents text content that should
    * be used for measuring purposes. It might contain actual text value,
    * placeholder value or some character that represents the size of the font.

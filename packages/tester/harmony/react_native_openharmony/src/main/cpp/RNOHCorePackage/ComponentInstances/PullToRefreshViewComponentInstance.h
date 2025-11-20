@@ -6,14 +6,14 @@
  */
 
 #pragma once
-#include <react/renderer/components/rncore/EventEmitters.h>
+#include <react/renderer/components/FBReactNativeSpec/EventEmitters.h>
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/ColumnNode.h"
 #include "RNOH/arkui/LoadingProgressNode.h"
 #include "RNOH/arkui/RefreshNode.h"
 #include "RNOH/arkui/StackNode.h"
 #include "RNOH/arkui/TextNode.h"
-#include "react/renderer/components/rncore/ShadowNodes.h"
+#include "react/renderer/components/FBReactNativeSpec/ShadowNodes.h"
 
 namespace rnoh {
 

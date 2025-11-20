@@ -279,7 +279,8 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
     DLOG(INFO) << "onCreateRNInstance";
-    RNOHMarker::setAppStartTime(facebook::react::JSExecutor::performanceNow());
+    RNOHMarker::setAppStartTime(
+        HighResTimeStamp::now().toDOMHighResTimeStamp());
     auto args = arkJS.getCallbackArgs(info, 14);
     size_t rnInstanceId = arkJS.getDouble(args[0]);
     auto mainArkTSTurboModuleProviderRef = arkJS.createNapiRef(args[1]);
