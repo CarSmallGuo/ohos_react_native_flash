@@ -181,6 +181,7 @@ export default class Picker extends React.Component<PickerProps> {
       style,
       itemStyle,
       selectedItemStyle,
+      testID
     } = this.props;
 
     const flatStyle = StyleSheet.flatten(style);
@@ -189,6 +190,7 @@ export default class Picker extends React.Component<PickerProps> {
 
     return (
       <PickerNativeComponent
+        testID={testID}
         style={StyleSheet.compose(
           { height: DEFAULT_HEIGHT, borderRadius: DEFAULT_RADIUS },
           style

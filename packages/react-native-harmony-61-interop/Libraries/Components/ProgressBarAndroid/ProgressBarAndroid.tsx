@@ -111,6 +111,7 @@ const ProgressBarAndroid = React.forwardRef(
       style,
       styleAttr = "Normal",
       animating = true,
+      testID
     } = props;
 
     const styleSheet = StyleSheet.create({
@@ -131,6 +132,7 @@ const ProgressBarAndroid = React.forwardRef(
     if (styleAttr == "Horizontal") {
       return (
         <RNProgressBarNativeComponent
+          testID={testID}
           progress={props.indeterminate === false ? props.progress : undefined}
           indeterminate={props.indeterminate}
           {...commonProps}
@@ -141,6 +143,7 @@ const ProgressBarAndroid = React.forwardRef(
 
     return (
       <RNProgressWheelNativeComponent
+        testID={testID}
         {...commonProps}
         ref={forwardedRef as any}
       />
