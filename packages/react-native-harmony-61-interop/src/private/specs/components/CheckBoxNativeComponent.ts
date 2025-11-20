@@ -27,6 +27,7 @@ interface RNCheckBoxProps extends ViewProps {
   strokeColor?: ProcessedColorValue;
   boxType?: WithDefault<'circle' | 'square', 'square'>;
   lineWidth?: WithDefault<Int32, -1>;
+  testID?: string;
 }
 
 export default codegenNativeComponent<RNCheckBoxProps>(

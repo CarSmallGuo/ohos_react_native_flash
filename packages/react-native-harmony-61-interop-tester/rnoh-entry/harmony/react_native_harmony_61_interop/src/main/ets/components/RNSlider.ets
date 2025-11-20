@@ -106,6 +106,7 @@ export struct RNSlider {
           from: this.descriptor.props.minimumValue,
           to: this.descriptor.props.maximumValue
         })
+        .id(this.descriptor.props.testID)
     }
   }
 }
