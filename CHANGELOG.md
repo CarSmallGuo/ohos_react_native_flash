@@ -1,4 +1,12 @@
 # Changelog
+### v0.77.34
+
+- feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))
+- fix(interop61): The testID attribute is not working.,([57ccf316e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/57ccf316e626ca1c7fea5a2d5b7c3e0b9aa5cf51))
+- Add direction param to the failing test cases in RTLExample (0.61 tester),([a7abc437b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a7abc437b98eebbea2ac84473d4afdb731669c70))
+- fix: Specification Limit Violation issue,([08572d9fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/08572d9feba9c508d082c7a55c1b6f1108b0fcd5))
+- Fix dependency circle in interop 61,([6f49731f7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6f49731f7d9a8317ca8a06a4b6f4e581e7b89420))
+- Fix SafeAreaView measurement,([f426828f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f426828f94e84679ff50ef639cdf17bdec1bdd6b))
 
 ## v0.77.33
 - fix: fix the log format for successful bundle loading,([c982656d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c982656d3279dac724fa0165b5e91df6d064f7fe))
@@ -1347,3 +1355,8 @@ which must now be provided to `RNApp` ([!797](https://gl.swmansion.com/rnoh/reac
 - fixed default colors
 - added a event communication channel for third party libraries
 - added support for AppState
+/gitcode.com/openharmony-sig/ohos_react_native/commit/a4678b64193c8ffb17eb2ddbbb112f9577bbac40))
+- fixed `Fixed the problem that when extraData is an empty object, there is an extra & at the end of the url received by the server.` ([d943d76](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d943d7688f8895ae272fb18ad7d6f82821388b6e))
+- fixed `onMomentumScrollBegin when bouncing + refactor: use State pattern in ScrollViewComponentInstance` ([839988e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/839988e02ba23375763a7a056539e0a938cbc9d3))
+- fixed `The text component wrapped by view displays multiple lines` ([d6f21f6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d6f21f6d0735f046e58d5425e7cb0ccb96c080a9))
+- fixed `crash when m_eventEmitter was released` ([a3fb813](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a3fb813b0eb91964459917a8920853f9ec4f2f7d))
