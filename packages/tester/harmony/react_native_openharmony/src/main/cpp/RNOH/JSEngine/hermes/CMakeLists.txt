@@ -12,7 +12,9 @@ set(hermes_include_dirs "${third_party_dir}/hermes/API"
 
 add_react_common_subdir(hermes/executor)
 target_include_directories(hermes_executor_common
-                           PUBLIC "${hermes_include_dirs}")
+                           PUBLIC
+                           "${hermes_include_dirs}"
+                           "${patches_dir}/react_native_core")
 add_react_common_subdir(react/runtime/hermes)
 target_include_directories(bridgelesshermes PUBLIC "${hermes_include_dirs}")
 

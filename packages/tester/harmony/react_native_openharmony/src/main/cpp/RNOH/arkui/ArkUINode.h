@@ -12,7 +12,7 @@
 #include <arkui/native_node.h>
 #include <arkui/native_type.h>
 #include <folly/dynamic.h>
-#include <react/renderer/components/rncore/Props.h>
+#include <react/renderer/components/FBReactNativeSpec/Props.h>
 #include <react/renderer/components/view/AccessibilityPrimitives.h>
 #include <react/renderer/core/ReactPrimitives.h>
 #include <react/renderer/graphics/Color.h>

@@ -4,7 +4,7 @@ import os from 'os';
 import fse from 'fs-extra';
 import Metro from 'metro';
 import { RunBuildOptions as BuildOptions } from 'metro';
-import MetroServer from 'metro/src/Server';
+import MetroServer from 'metro/private/Server';
 import pathUtils from 'path';
 import { copyAssets } from '../assetResolver';
 import { execSync } from 'child_process';

@@ -27,7 +27,9 @@ jsi::Value requestIdleCallback(
   if (count > 1 && args[1].isObject() &&
       args[1].getObject(rt).hasProperty(rt, "timeout")) {
     auto timeout = args[1].getObject(rt).getProperty(rt, "timeout").asNumber();
-    options = {.timeout = timeout};
+    options = IdleCallbacksCxxTurboModule::RequestIdleCallbackOptions{
+        .timeout = react::HighResDuration::fromMilliseconds(
+            static_cast<int64_t>(timeout))};
   }
   return self->requestIdleCallback(
       rt, std::move(args[0].getObject(rt).getFunction(rt)), options);
@@ -67,7 +69,7 @@ class IdleTaskRef : public jsi::NativeState {
 jsi::Function makeTimeRemainingFunction(
     jsi::Runtime& runtime,
     std::shared_ptr<react::RuntimeScheduler> runtimeScheduler,
-    react::RuntimeSchedulerTimePoint deadline) {
+    react::HighResTimeStamp deadline) {
   return jsi::Function::createFromHostFunction(
       runtime,
       jsi::PropNameID::forAscii(runtime, "timeRemaining"),
@@ -86,13 +88,8 @@ jsi::Function makeTimeRemainingFunction(
             expired = true;
           } else {
             auto now = runtimeScheduler->now();
-
-            remainingTime = std::max(
-                static_cast<double>(
-                    std::chrono::duration_cast<std::chrono::milliseconds>(
-                        deadline - now)
-                        .count()),
-                0.0);
+            auto diff = deadline - now;
+            remainingTime = std::max(diff.toDOMHighResTimeStamp(), 0.0);
 
             if (remainingTime == 0) {
               expired = true;
@@ -106,35 +103,26 @@ jsi::Function makeTimeRemainingFunction(
 
 IdleCallbacksCxxTurboModule::CallbackHandle
 IdleCallbacksCxxTurboModule::requestIdleCallback(
-    facebook::jsi::Runtime& runtime,
-    facebook::jsi::Function userCallback_,
+    jsi::Runtime& runtime,
+    jsi::Function&& userCallback,
     std::optional<RequestIdleCallbackOptions> options) {
-  react::SyncCallback<void(jsi::Object)> userCallback(
-      runtime, std::move(userCallback_), jsInvoker_);
-  /**
-   * NOTE: Code below is copied from React Native and slightly adapted by using
-   * namespaces explicitly.
-   * <react-native>/packages/react-native/ReactCommon/react/nativemodule/idlecallbacks/NativeIdleCallbacks.cpp
-   */
   auto binding = react::RuntimeSchedulerBinding::getBinding(runtime);
   auto runtimeScheduler = binding->getRuntimeScheduler();
 
   // handle timeout parameter
-  std::optional<react::RuntimeSchedulerTimeout> timeout;
-  std::optional<react::RuntimeSchedulerTimePoint> expirationTime;
+  std::optional<react::HighResDuration> timeout;
+  std::optional<react::HighResTimeStamp> expirationTime;
 
   if (options.has_value() && options.value().timeout.has_value()) {
-    auto userTimeout = (options.value().timeout.value());
-    if (userTimeout > 0) {
-      timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
-          std::chrono::duration<double, std::milli>(userTimeout));
-      expirationTime = runtimeScheduler->now() + timeout.value();
+    react::HighResDuration userTimeout = options.value().timeout.value();
+    if (userTimeout > react::HighResDuration::zero()) {
+      expirationTime = runtimeScheduler->now() + userTimeout;
     }
   }
 
   auto userCallbackShared =
       std::make_shared<react::SyncCallback<void(jsi::Object)>>(
-          std::move(userCallback));
+          runtime, std::move(userCallback), jsInvoker_);
 
   auto wrappedCallback = [runtimeScheduler, expirationTime, userCallbackShared](
                              jsi::Runtime& runtime) -> void {
@@ -145,7 +133,8 @@ IdleCallbacksCxxTurboModule::requestIdleCallback(
     // we interrupt the current one. The general outcome should be the same.
 
     auto executionStartTime = runtimeScheduler->now();
-    auto deadline = executionStartTime + std::chrono::milliseconds(50);
+    auto deadline =
+        executionStartTime + react::HighResDuration::fromMilliseconds(50);
     auto didTimeout = expirationTime.has_value()
         ? executionStartTime > expirationTime
         : false;

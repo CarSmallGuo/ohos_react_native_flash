@@ -338,11 +338,11 @@ void TextInputComponentInstance::onPropsChanged(
       m_textInputNode.setTextAlign(props->textAttributes.alignment);
     }
   }
-  if (props->textAttributes.textAlignVertical !=
-      m_props->textAttributes.textAlignVertical) {
+  if (props->paragraphAttributes.textAlignVertical !=
+      m_props->paragraphAttributes.textAlignVertical) {
     ArkUI_Alignment alignmentVertical =
         ARKUI_TEXT_ALIGNMENT_BY_RN_VERTICAL_TEXT_ALIGNMENT
-            [props->textAttributes.textAlignVertical.value()];
+            [props->paragraphAttributes.textAlignVertical.value()];
     m_textInputNode.setAlignment(alignmentVertical);
     m_textAreaNode.setAlignment(alignmentVertical);
   }

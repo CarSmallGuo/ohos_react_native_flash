@@ -70,6 +70,10 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       facebook::react::Tag tag,
       const folly::dynamic& props) override;
 
+  void schedulerDidUpdateShadowTree(
+      const std::unordered_map<facebook::react::Tag, folly::dynamic>&
+          tagToProps) override;
+
   void setScheduler(
       std::shared_ptr<facebook::react::Scheduler> const& scheduler);
 
