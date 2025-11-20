@@ -13,13 +13,16 @@ import stdx.encoding.json.stream.*
 import reactnative_ohcj.Bridge.*
 import stdx.encoding.json.{JsonObject, JsonInt, JsonArray}
 
+
 @C
 func CGetSize(promise: PromiseHolder, uri: CString): Unit {
-    let strUri = uri.toString()
+    // Uri is a CString, which means it may be garbage collected sometime before the code within spawn is executed.
+    // So we copy it and store in a Cangjie variable to avoid this issue.
+    let cjUri = uri.toString()
     if (let Some(module) <- turboModule) {
         spawn {
             try {
-                let result = module.getSize(strUri)
+                let result = module.getSize(cjUri)
                 let resultArray = JsonArray()
                 resultArray.add(JsonInt(Int64(result[0])))
                 resultArray.add(JsonInt(Int64(result[1])))
@@ -33,13 +36,13 @@ func CGetSize(promise: PromiseHolder, uri: CString): Unit {
 
 @C
 func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString): Unit {
-    let uriString = uri.toString()
-    let headerString = headers.toString()
+    let cjUri = uri.toString()
+    let cjHeaders = headers.toString()
     if (let Some(module) <- turboModule) {
         spawn {
             try {
-                let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ headerString.rawData() })))
-                let result = module.getSizeWithHeaders(uriString, headerMap)
+                let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ cjHeaders.rawData() })))
+                let result = module.getSizeWithHeaders(cjUri, headerMap)
                 let resultJson = JsonObject()
                 resultJson.put("width", JsonInt(Int64(result[0])))
                 resultJson.put("height", JsonInt(Int64(result[1])))
@@ -52,12 +55,12 @@ func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString)
 }
 
 @C
-func CPrefetchImage(promise: PromiseHolder, instanceId: UInt64, uri: CString, requestid: Int64): Unit {
-    let strUri = uri.toString()
+func CPrefetchImage(promise: PromiseHolder, rnInstanceId: UInt64, uri: CString, requestid: Int64): Unit {
+    let cjUri = uri.toString()
     spawn {
         if (let Some(module) <- turboModule) {
             try {
-                let result = module.prefetchImage(instanceId, strUri, requestId: requestid)
+                let result = module.prefetchImage(rnInstanceId, cjUri, requestId: requestid)
                 PromiseResolve(promise, result)
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
@@ -67,11 +70,11 @@ func CPrefetchImage(promise: PromiseHolder, instanceId: UInt64, uri: CString, re
 }
 
 @C
-func CAbortPrefetch(promise: PromiseHolder, id: Int64): Unit {
+func CAbortPrefetch(promise: PromiseHolder, requestId: Int64): Unit {
     if (let Some(module) <- turboModule) {
         spawn {
             try {
-                module.abortPrefetch(id)
+                module.abortPrefetch(requestId)
                 PromiseResolve(promise, true)
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())
@@ -83,11 +86,11 @@ func CAbortPrefetch(promise: PromiseHolder, id: Int64): Unit {
 // uris: JSON string array.
 @C
 func CQueryCache(promise: PromiseHolder, uri: CString): Unit {
-    let strUri = uri.toString()
+    let cjUri = uri.toString()
     spawn {
         if (let Some(module) <- turboModule) {
             try {
-                let result = module.queryCache(strUri)
+                let result = module.queryCache(cjUri)
                 PromiseResolve(promise, result)
             } catch (e: Exception) {
                 PromiseReject(promise, e.toString())

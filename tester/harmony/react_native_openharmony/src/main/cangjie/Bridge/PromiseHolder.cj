@@ -1,10 +1,15 @@
-/**
- * Created on 2025/11/13
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
  */
+ 
 package reactnative_ohcj.Bridge
 
 import std.collection.HashMap
 import stdx.encoding.json.*
+
 
 public type PromiseHolder = CPointer<Unit>
 
@@ -30,9 +35,10 @@ let CJ_ObjectKind = 7i32
 
 foreign {
     func CJ_PromiseResolve(promise: PromiseHolder, value: CJ_Object): Unit
-    func CJ_PromiseReject(promise: PromiseHolder, errorMessage: CString): Unit
+    func CJ_PromiseReject(promise: PromiseHolder, errMsg: CString): Unit
 }
 
+// Reject the promise with error message
 public func PromiseReject(promise: PromiseHolder, errMsg: String): Unit {
     unsafe {
         let cErrMsg = LibC.mallocCString(errMsg)
@@ -40,68 +46,74 @@ public func PromiseReject(promise: PromiseHolder, errMsg: String): Unit {
     }
 }
 
+// Resolve the promise with undefined
 public func PromiseResolve(promise: PromiseHolder): Unit {
     unsafe {
         CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(), CJ_UndefinedKind))
     }
 }
 
+// Resolve the promise with boolean value
 public func PromiseResolve(promise: PromiseHolder, value: Bool): Unit {
     unsafe {
-        let cValue = LibC.malloc<Bool>(count: 1)
-        cValue.write(value)
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cValue), CJ_BooleanKind))
+        let cBoolValue = LibC.malloc<Bool>(count: 1)
+        cBoolValue.write(value)
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cBoolValue), CJ_BooleanKind))
     }
 }
 
+// Resolve the promise with string value
 public func PromiseResolve(promise: PromiseHolder, value: String): Unit {
     unsafe {
-        let cValue = LibC.mallocCString(value).getChars()
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cValue), CJ_StringKind))
+        let cStringValue = LibC.mallocCString(value).getChars()
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cStringValue), CJ_StringKind))
     }
 }
 
+// Resolve the promise with integer value
 public func PromiseResolve(promise: PromiseHolder, value: Int32): Unit {
     unsafe {
-        let cValue = LibC.malloc<Int32>(count: 1)
-        cValue.write(value)
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cValue), CJ_NumberKind))
+        let cIntValue = LibC.malloc<Int32>(count: 1)
+        cIntValue.write(value)
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cIntValue), CJ_NumberKind))
     }
 }
 
-
+// Resolve the promise with Json Object value(All keys has value)
 public func PromiseResolve(promise: PromiseHolder, data: HashMap<String, String>): Unit {
-    let jsonValues = HashMap<String, JsonValue>()
+    let dataJsonHashMap = HashMap<String, JsonValue>()
     for ((key, value) in data) {
-        jsonValues.add(key, JsonString(value))
+        dataJsonHashMap.add(key, JsonString(value))
     }
-    let jsonString = JsonObject(jsonValues).toString()
+    let jsonData = JsonObject(dataJsonHashMap).toString()
     unsafe {
-        let cJsonString = LibC.mallocCString(jsonString).getChars()
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonString), CJ_ObjectKind))
+        let cJsonDataString = LibC.mallocCString(jsonData).getChars()
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonDataString), CJ_ObjectKind))
     }
 }
 
+// Resolve the promise with Json Object value(Some keys has value, some keys doesn't)
 public func PromiseResolve(promise: PromiseHolder, data: HashMap<String, ?String>): Unit {
-    let jsonValues = HashMap<String, JsonValue>()
+    let dataJsonHashMap = HashMap<String, JsonValue>()
     for ((key, value) in data) {
         if(let Some(v) <- value) {
-            jsonValues.add(key, JsonString(v))
+            dataJsonHashMap.add(key, JsonString(v))
         } else {
-            jsonValues.add(key, JsonNull())
+            dataJsonHashMap.add(key, JsonNull())
         }
     }
-    let jsonString = JsonObject(jsonValues).toString()
+    let jsonData = JsonObject(dataJsonHashMap).toString()
     unsafe {
-        let cJsonString = LibC.mallocCString(jsonString).getChars()
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonString), CJ_ObjectKind))
+        let cJsonDataString = LibC.mallocCString(jsonData).getChars()
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonDataString), CJ_ObjectKind))
     }
 }
 
+// Resolve the promise with Json Value(source data is a JsonValue)
 public func PromiseResolve(promise: PromiseHolder, data: JsonValue): Unit {
-    let jsonString = data.toString()
+    let jsonData = data.toString()
     unsafe {
-        let cJsonString = LibC.mallocCString(jsonString).getChars()
-        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonString), CJ_ObjectKind))
+        let cJsonDataString = LibC.mallocCString(jsonData).getChars()
+        CJ_PromiseResolve(promise, CJ_Object(CPointer<Unit>(cJsonDataString), CJ_ObjectKind))
     }
 }

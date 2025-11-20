@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 package reactnative_ohcj.RemoteImageLoader
 
 import reactnative_ohcj.RNOH.{RNOHContext, fetchDataFromUrl, FetchOptions, FetchResult}
@@ -9,6 +16,7 @@ import ohos.request.agent.*
 import std.collection.*
 import std.collection.concurrent.*
 import std.sync.*
+
 
 foreign func CJ_UpdateImageSourceMap(rnInstanceId: UInt64, remoteUri: CString, fileUri: CString): Unit
 
@@ -24,10 +32,7 @@ public class RemoteImageLoader {
     private let context: RNOHContext
 
     // Initialize RemoteImageLoader with disk cache and context
-    public init(
-        diskCache: RemoteImageDiskCache,
-        context: RNOHContext
-    ) {
+    public init(diskCache: RemoteImageDiskCache, context: RNOHContext) {
         this.diskCache = diskCache
         this.context = context
     }
@@ -57,10 +62,9 @@ public class RemoteImageLoader {
             return RemoteImageSource(imageSource, "")
         }
 
-        // If the image is being prefetched, wait until it's downloaded,
-        // ignoring any errors that occur (we'll try to download it to memory instead)
-        if (let Some(task) <- activePrefetchByUrl.get(uri)) {
-            task.get()
+        // If the image is being downloaded, wait until it's finished
+        if (let Some(downloadTask) <- activePrefetchByUrl.get(uri)) {
+            downloadTask.get()
         }
 
         if (this.diskCache.has(uri)) {
@@ -117,17 +121,17 @@ public class RemoteImageLoader {
     }
 
     // Prefetch image to cache for future use
-    public func prefetch(instanceId: UInt64, uri: String, requestId: Int64): Bool {
+    public func prefetch(rnInstanceId: UInt64, uri: String, requestId: Int64): Bool {
         if (this.diskCache.has(uri)) {
             return true
         }
 
-        if (let Some(prefetchFuture) <- activePrefetchByUrl.get(uri)) {
-            let prefetchResult = prefetchFuture.get()
-            return prefetchResult
+        if (let Some(downloadTask) <- activePrefetchByUrl.get(uri)) {
+            let result = downloadTask.get()
+            return result
         }
 
-        let result = this.downloadFile(instanceId, uri, requestId)
+        let result = this.downloadFile(rnInstanceId, uri, requestId)
         return result
     }
 
@@ -146,6 +150,7 @@ public class RemoteImageLoader {
             )
         )
 
+        // Allow the download task to be aborted
         this.abortPrefetchByUrl.add(requestId, downloadTask)
         let callback = DownloadCallback(this, requestId, semp)
 

@@ -60,6 +60,8 @@ extern "C" {
 
     void registerPrefetchImageCallback(PrefetchImageCallback callback) {
         g_prefetchImageCallback = callback;
+        // Load the function "onImageSourceMapUpdate" from librnoh_app.so at the function regstry time
+        // Save time for CJ_UpdateImageSourceMap function call
         loadOnImageSourceMapUpdateFunction();
     }
 
@@ -71,7 +73,7 @@ extern "C" {
         g_queryCacheCallback = callback;
     }
 
-    void CJ_UpdateImageSourceMap(unsigned long instanceId, char* remoteUri, char* fileUri) {
+    void CJ_UpdateImageSourceMap(unsigned long rnInstanceId, char* remoteUri, char* fileUri) {
         // Load the function if not already loaded
         if (!loadOnImageSourceMapUpdateFunction()) {
             free(remoteUri);
@@ -79,7 +81,7 @@ extern "C" {
             return;
         }
   
-        g_onImageSourceMapUpdateFunc(instanceId, remoteUri, fileUri);
+        g_onImageSourceMapUpdateFunc(rnInstanceId, remoteUri, fileUri);
         free(remoteUri);
         free(fileUri);
     }
@@ -103,18 +105,18 @@ namespace ImageLoaderBridge {
         }
     }
 
-    bool prefetchImage(void* promise,unsigned long instanceId, const char* uri, long long requestId) {
+    bool prefetchImage(void* promise,unsigned long rnInstanceId, const char* uri, long long requestId) {
         if (g_prefetchImageCallback) {
-            return g_prefetchImageCallback(promise, instanceId, uri, requestId);
+            return g_prefetchImageCallback(promise, rnInstanceId, uri, requestId);
         } else {
             CJ_PromiseReject(promise, "PrefetchImage callback not registered");
             return false;
         }
     }
 
-    void abortPrefetch(void* promiseHolder, long long id) {
+    void abortPrefetch(void* promiseHolder, long long requestId) {
         if (g_abortPrefetchCallback) {
-            g_abortPrefetchCallback(promiseHolder, id);
+            g_abortPrefetchCallback(promiseHolder, requestId);
         } else {
             CJ_PromiseReject(promiseHolder, "AbortPrefetch callback not registered");
         }

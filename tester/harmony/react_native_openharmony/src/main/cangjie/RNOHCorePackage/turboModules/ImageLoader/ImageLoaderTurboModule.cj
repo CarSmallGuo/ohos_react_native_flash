@@ -1,8 +1,16 @@
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 package reactnative_ohcj.RNOHCorePackage.turboModules.ImageLoader
 
 import reactnative_ohcj.RemoteImageLoader.*
 import std.collection.HashMap
 import ohos.image.ImageInfo
+
 
 var turboModule: ?ImageLoaderTurboModule = None
 
@@ -38,16 +46,16 @@ public class ImageLoaderTurboModule {
         return (imageInfo.size.width, imageInfo.size.height)
     }
 
-    public func prefetchImage(instanceId: UInt64, uri: String, requestId!: Int64 = 0): Bool {
-        return this.imageLoader.prefetch(instanceId, uri, requestId)
+    public func prefetchImage(rnInstanceId: UInt64, uri: String, requestId!: Int64 = 0): Bool {
+        return this.imageLoader.prefetch(rnInstanceId, uri, requestId)
     }
 
     public func queryCache(uris: Array<String>): HashMap<String, ?String> {
-        let map = HashMap<String, ?String>()
+        let result = HashMap<String, ?String>()
         for(uri in uris) {
-            map[uri] = this.imageLoader.queryCache(uri)
+            result[uri] = this.imageLoader.queryCache(uri)
         }
-        return map
+        return result
     }
 
     public func abortPrefetch(requestId: Int64): Unit {

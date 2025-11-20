@@ -1,11 +1,16 @@
-/**
- * Created on 2025/10/14
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
  */
+
 package reactnative_ohcj.RNOH
 
 import ohos.net.http.*
 import std.collection.*
 import std.sync.*
+
 
 public struct FetchOptions {
     let headers: ?HashMap<String, String>
@@ -41,7 +46,6 @@ public class FetchResult {
     }
 }
 
-// Blocked
 public func fetchDataFromUrl(url: String, options!: FetchOptions = FetchOptions(None, true)): FetchResult {
     let httpRequest = createHttp()
     let dataChunks = ArrayList<Byte>()

@@ -95,7 +95,6 @@ public:
 
     // Resolve the promise with a value
     void resolve(T value) {
-        
         m_promise->resolve(value);
     }
 
@@ -116,11 +115,11 @@ extern "C" void CJ_PromiseResolve(void* promise, CJ_Object value) {
 }
 
 // C function for Promise rejection with error message
-extern "C" void CJ_PromiseReject(void* promise, const char* errorMessage) {
+extern "C" void CJ_PromiseReject(void* promise, const char* errMsg) {
     if (promise) {
         auto rejectable = static_cast<PromiseHolder<CJ_Object>*>(promise);
-        if (errorMessage) {
-            rejectable->reject(std::string(errorMessage));
+        if (errMsg) {
+            rejectable->reject(std::string(errMsg));
         } else {
             rejectable->reject("Unknown error");
         }

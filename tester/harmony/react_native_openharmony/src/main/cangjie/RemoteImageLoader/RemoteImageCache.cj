@@ -1,6 +1,14 @@
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+ 
 package reactnative_ohcj.RemoteImageLoader
 
 import std.sync.ReadWriteLock
+
 
 public open class RemoteImageCache<T> {
     protected let data: TinyLinkedHashMap<String, T>  // Store the cache data in a linked hash map
@@ -14,6 +22,7 @@ public open class RemoteImageCache<T> {
     }
 
     public open func set(key: String, value: T): Unit {
+        // Ensure thread safety when adding data to the cache
         synchronized(readWriteLock.writeLock) {
             this.data.add(key, value)
             // Check if cache size exceeds the maximum size, and if so, remove the oldest entry
