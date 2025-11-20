@@ -54,25 +54,20 @@ add_react_common_subdir(react/renderer/runtimescheduler)
 add_react_common_subdir(react/debug)
 add_react_common_subdir(react/renderer/animations)
 add_react_common_subdir(react/renderer/attributedstring)
-set(REACT_NATIVE_PLATFORM "cxx")
-    add_react_common_subdir(react/renderer/textlayoutmanager)
-    add_react_common_subdir(react/renderer/components/view)
-unset(REACT_NATIVE_PLATFORM)
+add_react_common_subdir(react/renderer/components/view)
 add_react_common_subdir(react/renderer/componentregistry)
 add_react_common_subdir(react/renderer/mounting)
 add_react_common_subdir(react/renderer/scheduler)
 add_react_common_subdir(react/renderer/telemetry)
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/textlayoutmanager "react_textlayoutmanager_harmony")
 add_react_common_subdir(react/renderer/uimanager)
 add_react_common_subdir(react/renderer/core)
 add_react_common_subdir(react/renderer/consistency)
 add_react_common_subdir(react/renderer/uimanager/consistency)
 add_react_common_subdir(react/renderer/dom)
 add_react_common_subdir(react/renderer/element)
-set(REACT_NATIVE_PLATFORM "cxx")
-    add_react_common_subdir(react/renderer/graphics)
-    add_react_common_subdir(react/renderer/imagemanager)
-    add_react_common_subdir(react/renderer/components/text)
-unset(REACT_NATIVE_PLATFORM)
+add_react_common_subdir(react/renderer/graphics)
+add_react_common_subdir(react/renderer/imagemanager)
 add_react_common_subdir(react/renderer/debug)
 # add_react_common_subdir(react/renderer/components/switch)
 add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/textinput "react_textinput_harmony")
@@ -81,9 +76,10 @@ add_react_common_subdir(react/renderer/components/root)
 add_react_common_subdir(react/renderer/components/image)
 add_react_common_subdir(react/renderer/components/legacyviewmanagerinterop)
 add_react_common_subdir(react/renderer/componentregistry/native)
+add_react_common_subdir(react/renderer/components/text)
 target_compile_definitions(rrc_text PUBLIC UNSET_FORMS_STACKING_CONTEXT)
 # add_react_common_subdir(react/renderer/components/unimplementedview)
-add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/rncore "react_components_harmony")
+add_subdirectory(${REACT_COMMON_PATCH_DIR}/react/renderer/components/FBReactNativeSpec "react_components_harmony")
 add_react_common_subdir(react/renderer/components/modal)
 add_react_common_subdir(react/renderer/components/scrollview)
 add_react_common_subdir(react/renderer/leakchecker)
@@ -158,7 +154,6 @@ add_library(reactnative
           $<TARGET_OBJECTS:react_performance_timeline>
           $<TARGET_OBJECTS:react_renderer_animations>
           $<TARGET_OBJECTS:react_renderer_attributedstring>
-          $<TARGET_OBJECTS:react_renderer_textlayoutmanager>
           $<TARGET_OBJECTS:react_renderer_componentregistry>
           $<TARGET_OBJECTS:react_renderer_consistency>
           $<TARGET_OBJECTS:react_renderer_core>
@@ -232,7 +227,6 @@ target_include_directories(reactnative
         $<TARGET_PROPERTY:react_performance_timeline,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_renderer_animations,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_renderer_attributedstring,INTERFACE_INCLUDE_DIRECTORIES>
-        $<TARGET_PROPERTY:react_renderer_textlayoutmanager,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_renderer_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_renderer_componentregistry,INTERFACE_INCLUDE_DIRECTORIES>
         $<TARGET_PROPERTY:react_renderer_consistency,INTERFACE_INCLUDE_DIRECTORIES>

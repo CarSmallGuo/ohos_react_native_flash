@@ -10,20 +10,42 @@
 #pragma once
 
 #include <react/renderer/components/view/ViewEventEmitter.h>
-#include <jsi/jsi.h>
 
-namespace facebook {
-namespace react {
 
-class JSI_EXPORT ActivityIndicatorViewEventEmitter : public ViewEventEmitter {
+namespace facebook::react {
+class VirtualViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnModeChangeTargetRect {
+      double x;
+    double y;
+    double width;
+    double height;
+    };
+
+  struct OnModeChangeThresholdRect {
+      double x;
+    double y;
+    double width;
+    double height;
+    };
+
+  struct OnModeChange {
+      int mode;
+    OnModeChangeTargetRect targetRect;
+    OnModeChangeThresholdRect thresholdRect;
+    };
+  void onModeChange(OnModeChange value) const;
+};
+class ActivityIndicatorViewEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
   
-
   
 };
-class JSI_EXPORT AndroidDrawerLayoutEventEmitter : public ViewEventEmitter {
+class AndroidDrawerLayoutEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
@@ -42,7 +64,6 @@ class JSI_EXPORT AndroidDrawerLayoutEventEmitter : public ViewEventEmitter {
   struct OnDrawerClose {
       
     };
-
   void onDrawerSlide(OnDrawerSlide value) const;
 
   void onDrawerStateChanged(OnDrawerStateChanged value) const;
@@ -51,51 +72,23 @@ class JSI_EXPORT AndroidDrawerLayoutEventEmitter : public ViewEventEmitter {
 
   void onDrawerClose(OnDrawerClose value) const;
 };
-class JSI_EXPORT AndroidProgressBarEventEmitter : public ViewEventEmitter {
+class AndroidHorizontalScrollContentViewEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
   
-
   
 };
-class JSI_EXPORT AndroidSwipeRefreshLayoutEventEmitter : public ViewEventEmitter {
- public:
-  using ViewEventEmitter::ViewEventEmitter;
-
-  struct OnRefresh {
-      
-    };
-
-  void onRefresh(OnRefresh value) const;
-};
-class JSI_EXPORT PullToRefreshViewEventEmitter : public ViewEventEmitter {
+class AndroidSwipeRefreshLayoutEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
   struct OnRefresh {
       
     };
-
   void onRefresh(OnRefresh value) const;
 };
-class JSI_EXPORT SafeAreaViewEventEmitter : public ViewEventEmitter {
- public:
-  using ViewEventEmitter::ViewEventEmitter;
-
-  
-
-  
-};
-class JSI_EXPORT AndroidHorizontalScrollContentViewEventEmitter : public ViewEventEmitter {
- public:
-  using ViewEventEmitter::ViewEventEmitter;
-
-  
-
-  
-};
-class JSI_EXPORT AndroidSwitchEventEmitter : public ViewEventEmitter {
+class AndroidSwitchEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
@@ -103,45 +96,39 @@ class JSI_EXPORT AndroidSwitchEventEmitter : public ViewEventEmitter {
       bool value;
     int target;
     };
-
   void onChange(OnChange value) const;
 };
-class JSI_EXPORT SwitchEventEmitter : public ViewEventEmitter {
+class DebuggingOverlayEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
-  struct OnChange {
-      bool value;
-    int target;
+  
+  
+};
+class AndroidProgressBarEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
+class PullToRefreshViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnRefresh {
+      
     };
-
-  void onChange(OnChange value) const;
+  void onRefresh(OnRefresh value) const;
 };
-class JSI_EXPORT InputAccessoryEventEmitter : public ViewEventEmitter {
+class InputAccessoryEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
   
-
   
 };
-class JSI_EXPORT TraceUpdateOverlayEventEmitter : public ViewEventEmitter {
- public:
-  using ViewEventEmitter::ViewEventEmitter;
-
-  
-
-  
-};
-class JSI_EXPORT UnimplementedNativeViewEventEmitter : public ViewEventEmitter {
- public:
-  using ViewEventEmitter::ViewEventEmitter;
-
-  
-
-  
-};
-class JSI_EXPORT ModalHostViewEventEmitter : public ViewEventEmitter {
+class ModalHostViewEventEmitter : public ViewEventEmitter {
  public:
   using ViewEventEmitter::ViewEventEmitter;
 
@@ -172,7 +159,6 @@ class JSI_EXPORT ModalHostViewEventEmitter : public ViewEventEmitter {
   struct OnOrientationChange {
       OnOrientationChangeOrientation orientation;
     };
-
   void onRequestClose(OnRequestClose value) const;
 
   void onShow(OnShow value) const;
@@ -181,6 +167,28 @@ class JSI_EXPORT ModalHostViewEventEmitter : public ViewEventEmitter {
 
   void onOrientationChange(OnOrientationChange value) const;
 };
+class SafeAreaViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
 
-} // namespace react
-} // namespace facebook
+  
+  
+};
+class SwitchEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  struct OnChange {
+      bool value;
+    int target;
+    };
+  void onChange(OnChange value) const;
+};
+class UnimplementedNativeViewEventEmitter : public ViewEventEmitter {
+ public:
+  using ViewEventEmitter::ViewEventEmitter;
+
+  
+  
+};
+} // namespace facebook::react

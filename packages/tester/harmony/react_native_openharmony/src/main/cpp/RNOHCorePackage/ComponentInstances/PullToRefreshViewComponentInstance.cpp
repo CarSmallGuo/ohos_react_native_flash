@@ -6,7 +6,7 @@
  */
 
 #include "PullToRefreshViewComponentInstance.h"
-#include <react/renderer/components/rncore/Props.h>
+#include <react/renderer/components/FBReactNativeSpec/Props.h>
 #include "ScrollViewComponentInstance.h"
 
 using namespace rnoh;

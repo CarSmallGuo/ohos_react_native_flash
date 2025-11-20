@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 #pragma once
-#include <react/renderer/components/rncore/EventEmitters.h>
+#include <react/renderer/components/FBReactNativeSpec/EventEmitters.h>
 
 #include "RNOH/EventEmitRequestHandler.h"
 namespace rnoh {

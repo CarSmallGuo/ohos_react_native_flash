@@ -86,7 +86,9 @@ facebook::react::TextMeasurement TextMeasurer::measure(
       layoutContext,
       std::move(layoutConstraints));
   setTextStorage(textStorage);
-  return textStorage->arkUITypography.getMeasurement();
+  auto measurement = textStorage->arkUITypography.getMeasurement();
+  measurement.size = layoutConstraints.clamp(measurement.size);
+  return measurement;
 }
 facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::AttributedStringBox& attributedStringBox,
@@ -366,32 +368,31 @@ void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
 }
 
 void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) const {
-  std::lock_guard<std::mutex> lock(m_mutex);
-  m_textStorageCache.set(
+  m_textStorageCache.get(
       {textStorage->attributedString,
        textStorage->paragraphAttributes,
        textStorage->layoutContext,
        static_cast<int>(ceil(
            textStorage->arkUITypography.getMeasurement().size.width *
            textStorage->layoutContext.pointScaleFactor))},
-      textStorage);
+      [textStorage]() { return textStorage; });
 }
 
 TextMeasurer::TextStorage::Shared TextMeasurer::getTextStorage(
     const CacheKey& key) const {
-  std::lock_guard<std::mutex> lock(m_mutex);
   // right/left may be ceil/floor to integer, make width = right - left have
   // error of 2 at most
   // errors ordered by frequency
   static constexpr std::array<px, 4> errors = {-1, 0, +1, -2};
   for (auto error : errors) {
-    auto it = m_textStorageCache.find(
-        {key.attributedString,
-         key.paragraphAttributes,
-         key.layoutContext,
-         key.ceiledWidth + error});
-    if (it != m_textStorageCache.end()) {
-      return it->second;
+    CacheKey cacheKey = key;
+    cacheKey.ceiledWidth += error;
+    auto cachedStorage = m_textStorageCache.get(cacheKey);
+    if (cachedStorage) {
+      auto storage = cachedStorage.value();
+      if (storage) {
+        return storage;
+      }
     }
   }
   return nullptr;

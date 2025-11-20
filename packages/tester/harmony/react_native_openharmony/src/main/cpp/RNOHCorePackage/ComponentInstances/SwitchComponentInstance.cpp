@@ -8,8 +8,8 @@
 #include "SwitchComponentInstance.h"
 
 #include <glog/logging.h>
-#include <react/renderer/components/rncore/Props.h>
-#include <react/renderer/components/rncore/States.h>
+#include <react/renderer/components/FBReactNativeSpec/Props.h>
+#include <react/renderer/components/FBReactNativeSpec/States.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 
