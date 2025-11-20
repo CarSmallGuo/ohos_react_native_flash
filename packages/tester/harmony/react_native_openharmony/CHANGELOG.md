@@ -1,6 +1,11 @@
 # Changelog
 
+## Internal: v0.77.34
+
+- fix: Specification Limit Violation issue,([08572d9fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/08572d9feba9c508d082c7a55c1b6f1108b0fcd5))
+
 ## Internal: v0.77.33
+
 - fix: fix the log format for successful bundle loading,([c982656d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c982656d3279dac724fa0165b5e91df6d064f7fe))
 - fix: the issue where ALL_CONTAINERS_CLICKABLE sometimes does not take effect.,([f99b1ae3a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f99b1ae3a10ee53e7dba9a1568134fed9219412c))
 - fix: appStateTM receives events only from its own RN instance,([1f50ffe48](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1f50ffe484df54e97275863eb677687fd9b9e9dc))
@@ -177,8 +182,8 @@
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([884c8a85](https://gitcode.com/openharmony-sig/ohos_react_native/commit/884c8a8568ccb77b722a078590cb847f8114e02c))
 - fix: rnoh 0.77 package doesn't have all dependencies in package.json,([483f6519](https://gitcode.com/openharmony-sig/ohos_react_native/commit/483f65198cc4d7305b99b89553c8e9cd709a1084))
 - fix:crash due to destruction on main thread,([d113ce25](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d113ce259e730387e6935db15565463376c5fd4a))
-- ​​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
-- fix:​​ Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
+- ​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
+- fix: Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
 - fix: C TextInput/TextArea with negative lineHeight behave differently from ArkTS TextInput/TextArea,([79cb8445](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79cb84456e7397b329379b97abd6bd98e0f79553))
 - [chore]: updated to version 6.0.0.500(0.77.14),([043573f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/043573f2e70deebc250aec307ac1a049e5e0098d))
 
