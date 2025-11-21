@@ -148,6 +148,7 @@ void SchedulerDelegate::performTransaction(
                       ffrt::job_partner_attr()
                           .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
                           .qos(THREAD_PRIORITY_LEVEL_5));
+          ShadowViewMutationList paraCreateMutationList;
           ShadowViewMutationList otherCreateMutationList;
           ShadowViewMutationList otherMutationList;
           for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
@@ -158,6 +159,7 @@ void SchedulerDelegate::performTransaction(
                       parallelComponentHandles.end() ||
                   ComponentNameManager::getInstance().hasComponentName(
                       mutation.newChildShadowView.componentName)) {
+                paraCreateMutationList.push_back(mutation);
                 job_partner->submit([this, &mutation] {
                   try {
                     this->m_mountingManager.lock()->handleMutation(mutation);
@@ -176,26 +178,30 @@ void SchedulerDelegate::performTransaction(
           job_partner->wait();
 
           performOnMainThread(
-              [transaction, otherCreateMutationList, this](
+              [transaction, paraCreateMutationList, this, taskTrace](
                   MountingManager::Shared const& mountingManager) {
-                facebook::react::SystraceSection s(
-                    "#RNOH::SchedulerDelegate::didMount otherCreate allSize:",
-                    otherCreateMutationList.size());
+                facebook::react::SystraceSection s(taskTrace.c_str());
+                this->reportMount(paraCreateMutationList);
+              });
+          performOnMainThread(
+              [transaction, otherCreateMutationList, this, taskTrace](
+                  MountingManager::Shared const& mountingManager) {
+                facebook::react::SystraceSection s(taskTrace.c_str());
                 mountingManager->didMount(otherCreateMutationList);
+                this->reportMount(otherCreateMutationList);
               });
           performOnMainThread(
-              [transaction, otherMutationList, this](
+              [transaction, otherMutationList, this, taskTrace](
                   MountingManager::Shared const& mountingManager) {
-                facebook::react::SystraceSection s(
-                    "#RNOH::SchedulerDelegate::didMount other allSize:",
-                    otherMutationList.size());
+                facebook::react::SystraceSection s(taskTrace.c_str());
                 mountingManager->didMount(otherMutationList);
-              });
-          performOnMainThread(
-              [this](MountingManager::Shared const& mountingManager) {
+                this->reportMount(otherMutationList);
                 mountingManager->clearPreallocatedViews();
               });
           logTransactionTelemetryMarkers(*transaction);
+          facebook::react::SystraceSection ss(
+              ("#RNOH::TaskExecutor::runTask t" + std::to_string(taskId))
+                  .c_str());
           return;
         }
         auto allMutations = transaction->getMutations();
