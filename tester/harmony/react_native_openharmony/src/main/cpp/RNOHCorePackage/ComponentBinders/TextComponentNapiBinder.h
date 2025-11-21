@@ -20,8 +20,6 @@
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentNapiBinder.h"
 
-#define EnumToString(x) #x
-
 namespace rnoh {
 
 class TextComponentNapiBinder : public ViewComponentNapiBinder {
