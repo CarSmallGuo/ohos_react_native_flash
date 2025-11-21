@@ -15,38 +15,47 @@ void* TextLayoutManager::getNativeTextLayoutManager() const {
 }
 
 TextMeasurement TextLayoutManager::measure(
-    const AttributedStringBox& attributedStringBox,
-    const ParagraphAttributes& paragraphAttributes,
-    const TextLayoutContext& layoutContext,
-    LayoutConstraints layoutConstraints) const {
-  return m_textLayoutManagerDelegate->measure(
-      attributedStringBox,
+      const AttributedStringBox& attributedStringBox,
+      const ParagraphAttributes& paragraphAttributes,
+      const TextLayoutContext& layoutContext,
+      const LayoutConstraints& layoutConstraints) const {
+  const auto& attributedString = attributedStringBox.getValue();
+  facebook::react::TextMeasureCacheKey key{
+      attributedString, paragraphAttributes, layoutConstraints};
+  auto cachedMeasurement = m_measureCache.get(key);
+  if (cachedMeasurement.has_value()) {
+    return cachedMeasurement.value();
+  }
+  auto measurement = m_textLayoutManagerDelegate->measure(
+      attributedString,
       paragraphAttributes,
       layoutContext,
-      std::move(layoutConstraints));
-}
-
-TextMeasurement TextLayoutManager::measureCachedSpannableById(
-    int64_t /*cacheId*/,
-    const ParagraphAttributes& /*paragraphAttributes*/,
-    LayoutConstraints /*layoutConstraints*/) const {
-  return {};
+      layoutConstraints);
+  m_measureCache.set(key, measurement);
+  return measurement;
 }
 
 LinesMeasurements TextLayoutManager::measureLines(
-    const AttributedStringBox& attributedStringBox,
-    const ParagraphAttributes& paragraphAttributes,
-    const Size& size) const {
+      const AttributedStringBox& attributedStringBox,
+      const ParagraphAttributes& paragraphAttributes,
+      const Size& size) const {
   return m_textLayoutManagerDelegate->measureLines(
       attributedStringBox, paragraphAttributes, size);
-}
+};
 
 Float TextLayoutManager::baseline(
-    const AttributedStringBox& /*attributedStringBox*/,
-    const ParagraphAttributes& /*paragraphAttributes*/,
-    const Size& /*size*/) const {
-  return 0;
-}
+      const AttributedStringBox& attributedStringBox,
+      const ParagraphAttributes& paragraphAttributes,
+      const Size& size) const {
+  auto lines =
+      this->measureLines(attributedStringBox, paragraphAttributes, size);
+
+  if (!lines.empty()) {
+    return lines[0].ascender;
+  } else {
+    return 0;
+  }
+};
 
 } // namespace react
 } // namespace facebook

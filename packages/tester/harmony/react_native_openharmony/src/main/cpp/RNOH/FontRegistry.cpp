@@ -82,7 +82,7 @@ void FontRegistry::addFontData(
   m_fontCollection.reset();
 }
 
-SharedFontCollection FontRegistry::getFontCollection() {
+SharedFontCollection FontRegistry::getFontCollection() const {
   auto lockFontCollection = std::lock_guard(m_fontCollectionMtx);
   if (m_fontCollection) {
     return m_fontCollection;
@@ -95,14 +95,14 @@ SharedFontCollection FontRegistry::getFontCollection() {
     OH_Drawing_RegisterFontBuffer(
         fontCollection.get(),
         name.c_str(),
-        fileContent.data(),
+        (uint8_t*)fileContent.data(),
         fileContent.size());
   }
   m_fontCollection = fontCollection;
   return fontCollection;
 }
 
-std::string FontRegistry::getThemeFontFamily() {
+std::string FontRegistry::getThemeFontFamily() const {
   std::lock_guard<std::mutex> lock(m_themeFontFamilyNameMtx);
   return m_themeFontFamilyName;
 }
