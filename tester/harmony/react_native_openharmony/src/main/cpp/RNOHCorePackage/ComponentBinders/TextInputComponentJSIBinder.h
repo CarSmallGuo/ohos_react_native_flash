@@ -57,9 +57,10 @@ class TextInputComponentJSIBinder : public ViewComponentJSIBinder {
     events.setProperty(
         rt, "topSelectionChange", createDirectEvent(rt, "onSelectionChange"));
     events.setProperty(
-        rt, "topContentSizeChange", createDirectEvent(rt, "onContentSizeChange"));
-    events.setProperty(
-        rt, "topScroll", createDirectEvent(rt, "onScroll"));
+        rt,
+        "topContentSizeChange",
+        createDirectEvent(rt, "onContentSizeChange"));
+    events.setProperty(rt, "topScroll", createDirectEvent(rt, "onScroll"));
     return events;
   }
 };
