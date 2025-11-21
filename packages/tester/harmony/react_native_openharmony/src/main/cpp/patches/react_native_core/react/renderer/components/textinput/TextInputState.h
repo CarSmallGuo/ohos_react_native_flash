@@ -58,7 +58,7 @@ class TextInputState final {
 
   /*
    * All content of <TextInput> component stored in a single string
-   * This is a temporary solution until reach text input is supported
+   * This is a temporary solution until rich text editor is supported
    */
   std::optional<std::string> text;
 

@@ -231,7 +231,7 @@ void TextInputComponentInstance::onContentScroll(ArkUINode* node) {
 
 std::string TextInputComponentInstance::getTextContentFromState(
     SharedConcreteState const& state) {
-  // Disabled until reach text input is supported
+  // Disabled until rich text editor is supported
   //  std::ostringstream contentStream;
   //  for (auto const& fragment :
   //       state->getData().attributedStringBox.getValue().getFragments()) {
