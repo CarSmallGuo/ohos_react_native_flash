@@ -49,7 +49,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         auto textAlign = props->textAttributes.alignment;
         if (textAlign.has_value()) {
           propsObjBuilder.addProperty(
-              "textAlign", textAlignmentToString(textAlign.value()));
+              "textAlign", textAlignmentToString(*textAlign));
         }
         propsObjBuilder
             .addProperty(
@@ -84,7 +84,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         if (textAttributes.textTransform.has_value()) {
           fragmentObjBuilder.addProperty(
               "textTransform",
-              textTransformToString(textAttributes.textTransform.value()));
+              textTransformToString(*textAttributes.textTransform));
         }
         auto textShadowPropsBuilder = ArkJS(env).createObjectBuilder();
         textShadowPropsBuilder
@@ -114,7 +114,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         auto fontWeight = textAttributes.fontWeight;
         if (fontWeight.has_value()) {
           fragmentObjBuilder.addProperty(
-              "fontWeight", static_cast<int>(fontWeight.value()));
+              "fontWeight", static_cast<int>(*fontWeight));
         }
         auto textAlign = textAttributes.alignment;
         if (textAttributes.fontStyle == facebook::react::FontStyle::Italic) {
@@ -125,8 +125,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         auto textDecorationLine = textAttributes.textDecorationLineType;
         if (textDecorationLine.has_value()) {
           fragmentObjBuilder.addProperty(
-              "textDecorationLine",
-              static_cast<int>(textDecorationLine.value()));
+              "textDecorationLine", static_cast<int>(*textDecorationLine));
         }
         auto fragmentShadowView = fragment.parentShadowView;
         auto shouldAddFragmentToShadowViewRegistry =
@@ -216,35 +215,30 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeLeft])
             .has_value()) {
       left =
-          facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeLeft])
-              .value();
+          *facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeLeft]);
     }
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeRight])
             .has_value()) {
-      right =
-          facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeRight])
-              .value();
+      right = *facebook::react::optionalFloatFromYogaValue(
+          yogaPadding[YGEdgeRight]);
     }
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeStart])
             .has_value()) {
-      float paddingStart =
-          facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeStart])
-              .value();
+      float paddingStart = *facebook::react::optionalFloatFromYogaValue(
+          yogaPadding[YGEdgeStart]);
       isRTL ? (right = paddingStart) : (left = paddingStart);
     }
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeEnd])
             .has_value()) {
       float paddingEnd =
-          facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeEnd])
-              .value();
+          *facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeEnd]);
       isRTL ? (left = paddingEnd) : (right = paddingEnd);
     }
     if (facebook::react::optionalFloatFromYogaValue(
             yogaPadding[YGEdgeHorizontal])
             .has_value()) {
-      float paddingHorizontal = facebook::react::optionalFloatFromYogaValue(
-                                    yogaPadding[YGEdgeHorizontal])
-                                    .value();
+      float paddingHorizontal = *facebook::react::optionalFloatFromYogaValue(
+          yogaPadding[YGEdgeHorizontal]);
       left = right = paddingHorizontal;
     }
   };
@@ -255,20 +249,18 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
       float& bottom) {
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeTop])
             .has_value()) {
-      top = facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeTop])
-                .value();
+      top =
+          *facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeTop]);
     }
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeBottom])
             .has_value()) {
-      bottom =
-          facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeBottom])
-              .value();
+      bottom = *facebook::react::optionalFloatFromYogaValue(
+          yogaPadding[YGEdgeBottom]);
     }
     if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeVertical])
             .has_value()) {
-      float paddingVertical = facebook::react::optionalFloatFromYogaValue(
-                                  yogaPadding[YGEdgeVertical])
-                                  .value();
+      float paddingVertical = *facebook::react::optionalFloatFromYogaValue(
+          yogaPadding[YGEdgeVertical]);
       top = bottom = paddingVertical;
     }
   };
@@ -294,9 +286,8 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
       auto yogaPadding = props->yogaStyle.padding();
       if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeAll])
               .has_value()) {
-        float padding =
-            facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeAll])
-                .value();
+        float padding = *facebook::react::optionalFloatFromYogaValue(
+            yogaPadding[YGEdgeAll]);
         top = right = bottom = left = padding;
       }
       setHorizontalPadding(yogaPadding, isRTL, left, right);
