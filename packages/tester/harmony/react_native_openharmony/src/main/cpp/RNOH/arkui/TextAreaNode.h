@@ -61,7 +61,7 @@ class TextAreaNodeDelegate {
   /**
    * @brief Callback that is called when the text input appears.
    */
-   virtual void onAppear() {}
+  virtual void onAppear() {}
 
   /**
    * @brief Callback that is called when the text area's content scrolls.
