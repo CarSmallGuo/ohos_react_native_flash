@@ -19,7 +19,7 @@ class PullToRefreshViewNapiBinder : public ViewComponentNapiBinder {
     ArkJS arkJs(env);
     auto pullToRefreshViewProps = std::dynamic_pointer_cast<
         const facebook::react::PullToRefreshViewProps>(shadowView.props);
-    if (!pullToRefreshViewProps) {
+    if (pullToRefreshViewProps == nullptr) {
       LOG(ERROR)
           << "PullToRefreshViewNapiBinder::createProps: props is not PullToRefreshViewProps";
       return arkJs.getUndefined();

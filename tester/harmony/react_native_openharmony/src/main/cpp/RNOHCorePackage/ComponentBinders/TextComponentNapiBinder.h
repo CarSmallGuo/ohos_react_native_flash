@@ -34,144 +34,146 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
       facebook::react::ShadowView const shadowView) override {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
-    if (auto state =
-            std::dynamic_pointer_cast<const facebook::react::ConcreteState<
-                facebook::react::ParagraphState>>(shadowView.state)) {
-      auto data = state->getData();
-      ArkJS arkJs(env);
-      auto propsObjBuilder = arkJs.getObjectBuilder(napiViewProps);
-      auto fragmentsPayload = std::vector<napi_value>();
-      auto fragments = data.attributedString.getFragments();
-
-      if (auto props =
-              std::dynamic_pointer_cast<const facebook::react::ParagraphProps>(
-                  shadowView.props)) {
-        auto textAlign = props->textAttributes.alignment;
-        if (textAlign.has_value()) {
-          propsObjBuilder.addProperty(
-              "textAlign", textAlignmentToString(*textAlign));
-        }
-        propsObjBuilder
-            .addProperty(
-                "maximumNumberOfLines",
-                props->paragraphAttributes.maximumNumberOfLines)
-            .addProperty(
-                "ellipsizeMode",
-                static_cast<int>(props->paragraphAttributes.ellipsizeMode));
-
-        auto rawProps = props->rawProps;
-        std::string textAlignVertical = "auto";
-        if (rawProps.count("textAlignVertical") > 0) {
-          textAlignVertical = rawProps["textAlignVertical"].asString();
-        }
-        auto selectable = false;
-        if (rawProps.count("selectable") > 0) {
-          selectable = rawProps["selectable"].asBool();
-        }
-        auto disabled = false;
-        if (rawProps.count("disabled") > 0) {
-          disabled = rawProps["disabled"].asBool();
-        }
-        propsObjBuilder.addProperty("textAlignVertical", textAlignVertical)
-            .addProperty("selectable", selectable)
-            .addProperty("disabled", disabled);
-      }
-
-      for (auto const& fragment : fragments) {
-        auto fragmentObjBuilder = arkJs.createObjectBuilder();
-        auto textAttributes = fragment.textAttributes;
-
-        if (textAttributes.textTransform.has_value()) {
-          fragmentObjBuilder.addProperty(
-              "textTransform",
-              textTransformToString(*textAttributes.textTransform));
-        }
-        auto textShadowPropsBuilder = ArkJS(env).createObjectBuilder();
-        textShadowPropsBuilder
-            .addProperty("textShadowColor", textAttributes.textShadowColor)
-            .addProperty(
-                "textShadowOffset",
-                ArkJS(env)
-                    .createObjectBuilder()
-                    .addProperty(
-                        "width", textAttributes.textShadowOffset->width)
-                    .addProperty(
-                        "height", textAttributes.textShadowOffset->height)
-                    .build())
-            .addProperty("textShadowRadius", textAttributes.textShadowRadius);
-        fragmentObjBuilder.addProperty(
-            "textShadowProps", textShadowPropsBuilder.build());
-
-        fragmentObjBuilder.addProperty("text", fragment.string)
-            .addProperty("fontColor", textAttributes.foregroundColor)
-            .addProperty("fontFamily", textAttributes.fontFamily)
-            .addProperty("lineHeight", textAttributes.lineHeight)
-            .addProperty("backgroundColor", textAttributes.backgroundColor)
-            .addProperty("fontSize", textAttributes.fontSize)
-            .addProperty(
-                "textDecorationColor", textAttributes.textDecorationColor)
-            .addProperty("letterSpacing", textAttributes.letterSpacing);
-        auto fontWeight = textAttributes.fontWeight;
-        if (fontWeight.has_value()) {
-          fragmentObjBuilder.addProperty(
-              "fontWeight", static_cast<int>(*fontWeight));
-        }
-        auto textAlign = textAttributes.alignment;
-        if (textAttributes.fontStyle == facebook::react::FontStyle::Italic) {
-          fragmentObjBuilder.addProperty("fontStyle", "italic");
-        } else {
-          fragmentObjBuilder.addProperty("fontStyle", "normal");
-        }
-        auto textDecorationLine = textAttributes.textDecorationLineType;
-        if (textDecorationLine.has_value()) {
-          fragmentObjBuilder.addProperty(
-              "textDecorationLine", static_cast<int>(*textDecorationLine));
-        }
-        auto fragmentShadowView = fragment.parentShadowView;
-        auto shouldAddFragmentToShadowViewRegistry =
-            fragmentShadowView.tag != 0 &&
-            fragmentShadowView.tag != shadowView.tag;
-        if (fragment.isAttachment() || shouldAddFragmentToShadowViewRegistry) {
-          fragmentObjBuilder.addProperty(
-              "parentShadowView",
-              arkJs.createObjectBuilder()
-                  .addProperty("tag", fragmentShadowView.tag)
-                  .addProperty(
-                      "layoutMetrics",
-                      arkJs.createObjectBuilder()
-                          .addProperty(
-                              "frame",
-                              arkJs.createObjectBuilder()
-                                  .addProperty(
-                                      "size",
-                                      arkJs.createObjectBuilder()
-                                          .addProperty(
-                                              "width",
-                                              fragmentShadowView.layoutMetrics
-                                                  .frame.size.width)
-                                          .addProperty(
-                                              "height",
-                                              fragmentShadowView.layoutMetrics
-                                                  .frame.size.height)
-                                          .build())
-                                  .build())
-                          .build())
-                  .build());
-        }
-        if (shouldAddFragmentToShadowViewRegistry) {
-          this->m_shadowViewRegistry->setShadowView(
-              fragmentShadowView.tag, fragmentShadowView);
-        }
-
-        fragmentsPayload.push_back(fragmentObjBuilder.build());
-      }
-      auto fragmentsArray = arkJs.createArray(fragmentsPayload);
-      propsObjBuilder.addProperty("fragments", fragmentsArray);
-      propsObjBuilder.addProperty(
-          "padding", getParagraphPaddingProps(shadowView));
-      return propsObjBuilder.build();
+    auto state = std::dynamic_pointer_cast<
+        const facebook::react::ConcreteState<facebook::react::ParagraphState>>(
+        shadowView.state);
+    if (state == nullptr) {
+      return napiViewProps;
     }
-    return napiViewProps;
+
+    auto data = state->getData();
+    ArkJS arkJs(env);
+    auto propsObjBuilder = arkJs.getObjectBuilder(napiViewProps);
+    auto fragmentsPayload = std::vector<napi_value>();
+    auto fragments = data.attributedString.getFragments();
+
+    if (auto props =
+            std::dynamic_pointer_cast<const facebook::react::ParagraphProps>(
+                shadowView.props);
+        props != nullptr) {
+      auto textAlign = props->textAttributes.alignment;
+      if (textAlign.has_value()) {
+        propsObjBuilder.addProperty(
+            "textAlign", textAlignmentToString(*textAlign));
+      }
+      propsObjBuilder
+          .addProperty(
+              "maximumNumberOfLines",
+              props->paragraphAttributes.maximumNumberOfLines)
+          .addProperty(
+              "ellipsizeMode",
+              static_cast<int>(props->paragraphAttributes.ellipsizeMode));
+
+      auto rawProps = props->rawProps;
+      std::string textAlignVertical = "auto";
+      if (rawProps.count("textAlignVertical") > 0) {
+        textAlignVertical = rawProps["textAlignVertical"].asString();
+      }
+      auto selectable = false;
+      if (rawProps.count("selectable") > 0) {
+        selectable = rawProps["selectable"].asBool();
+      }
+      auto disabled = false;
+      if (rawProps.count("disabled") > 0) {
+        disabled = rawProps["disabled"].asBool();
+      }
+      propsObjBuilder.addProperty("textAlignVertical", textAlignVertical)
+          .addProperty("selectable", selectable)
+          .addProperty("disabled", disabled);
+    }
+
+    for (auto const& fragment : fragments) {
+      auto fragmentObjBuilder = arkJs.createObjectBuilder();
+      auto textAttributes = fragment.textAttributes;
+
+      if (textAttributes.textTransform.has_value()) {
+        fragmentObjBuilder.addProperty(
+            "textTransform",
+            textTransformToString(*textAttributes.textTransform));
+      }
+      auto textShadowPropsBuilder = ArkJS(env).createObjectBuilder();
+      textShadowPropsBuilder
+          .addProperty("textShadowColor", textAttributes.textShadowColor)
+          .addProperty(
+              "textShadowOffset",
+              ArkJS(env)
+                  .createObjectBuilder()
+                  .addProperty("width", textAttributes.textShadowOffset->width)
+                  .addProperty(
+                      "height", textAttributes.textShadowOffset->height)
+                  .build())
+          .addProperty("textShadowRadius", textAttributes.textShadowRadius);
+      fragmentObjBuilder.addProperty(
+          "textShadowProps", textShadowPropsBuilder.build());
+
+      fragmentObjBuilder.addProperty("text", fragment.string)
+          .addProperty("fontColor", textAttributes.foregroundColor)
+          .addProperty("fontFamily", textAttributes.fontFamily)
+          .addProperty("lineHeight", textAttributes.lineHeight)
+          .addProperty("backgroundColor", textAttributes.backgroundColor)
+          .addProperty("fontSize", textAttributes.fontSize)
+          .addProperty(
+              "textDecorationColor", textAttributes.textDecorationColor)
+          .addProperty("letterSpacing", textAttributes.letterSpacing);
+      auto fontWeight = textAttributes.fontWeight;
+      if (fontWeight.has_value()) {
+        fragmentObjBuilder.addProperty(
+            "fontWeight", static_cast<int>(*fontWeight));
+      }
+      auto textAlign = textAttributes.alignment;
+      if (textAttributes.fontStyle == facebook::react::FontStyle::Italic) {
+        fragmentObjBuilder.addProperty("fontStyle", "italic");
+      } else {
+        fragmentObjBuilder.addProperty("fontStyle", "normal");
+      }
+      auto textDecorationLine = textAttributes.textDecorationLineType;
+      if (textDecorationLine.has_value()) {
+        fragmentObjBuilder.addProperty(
+            "textDecorationLine", static_cast<int>(*textDecorationLine));
+      }
+      auto fragmentShadowView = fragment.parentShadowView;
+      auto shouldAddFragmentToShadowViewRegistry =
+          fragmentShadowView.tag != 0 &&
+          fragmentShadowView.tag != shadowView.tag;
+      if (fragment.isAttachment() || shouldAddFragmentToShadowViewRegistry) {
+        fragmentObjBuilder.addProperty(
+            "parentShadowView",
+            arkJs.createObjectBuilder()
+                .addProperty("tag", fragmentShadowView.tag)
+                .addProperty(
+                    "layoutMetrics",
+                    arkJs.createObjectBuilder()
+                        .addProperty(
+                            "frame",
+                            arkJs.createObjectBuilder()
+                                .addProperty(
+                                    "size",
+                                    arkJs.createObjectBuilder()
+                                        .addProperty(
+                                            "width",
+                                            fragmentShadowView.layoutMetrics
+                                                .frame.size.width)
+                                        .addProperty(
+                                            "height",
+                                            fragmentShadowView.layoutMetrics
+                                                .frame.size.height)
+                                        .build())
+                                .build())
+                        .build())
+                .build());
+      }
+      if (shouldAddFragmentToShadowViewRegistry) {
+        this->m_shadowViewRegistry->setShadowView(
+            fragmentShadowView.tag, fragmentShadowView);
+      }
+
+      fragmentsPayload.push_back(fragmentObjBuilder.build());
+    }
+    auto fragmentsArray = arkJs.createArray(fragmentsPayload);
+    propsObjBuilder.addProperty("fragments", fragmentsArray);
+    propsObjBuilder.addProperty(
+        "padding", getParagraphPaddingProps(shadowView));
+    return propsObjBuilder.build();
   };
 
  private:
@@ -282,7 +284,8 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         facebook::react::LayoutDirection::RightToLeft};
     if (auto props =
             std::dynamic_pointer_cast<const facebook::react::ParagraphProps>(
-                shadowView.props)) {
+                shadowView.props);
+        props != nullptr) {
       auto yogaPadding = props->yogaStyle.padding();
       if (facebook::react::optionalFloatFromYogaValue(yogaPadding[YGEdgeAll])
               .has_value()) {
