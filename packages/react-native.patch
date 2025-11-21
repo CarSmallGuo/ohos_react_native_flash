@@ -4658,6 +4658,34 @@ index 1aec3ac18ac975e0b3c23a24b5931d2bc72780b4..8ba05dd2f14ebc9522ccc33be42a9098
    }
  #endif
  }
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+index 20b92e97ac59af8a985d3f4b5f1e86d4c49fb2cb..ca491331f7794719a1fd006e64e430a6b2612345 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+@@ -783,6 +783,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
+ 
+   return contentBounds;
+ }
++ 
++YGDirection YogaLayoutableShadowNode::getYGDirection() const {
++  return YGNodeLayoutGetDirection(&yogaNode_);
++}
+ 
+ /*static*/ void YogaLayoutableShadowNode::filterRawProps(RawProps& rawProps) {
+   if (ReactNativeFeatureFlags::excludeYogaFromRawProps()) {
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..da93af8ac1907ff45519bae37b3968a86a7aba53 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+@@ -85,6 +85,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+ 
+   Rect getContentBounds() const;
+ 
++  YGDirection getYGDirection() const;
++
+   static void filterRawProps(RawProps& rawProps);
+ 
+  protected:
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..317c6cdb24eb48e4923ac100b2ebc743f302ead7
@@ -5563,12 +5591,12 @@ index a9a97a53dbc2f48d6f01e5aad7aff9113aadb2be..01fb0795a31d0f0b98bf6c05ea9b7c3a
    if (methodName == "createChildSet") {
 diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..b601c63762915868eec344fb80d53aa6cd38e25c
+index 0000000000000000000000000000000000000000..bee3fe1696968cceb9b6328525d7d516f38490cc
 --- /dev/null
 +++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
 @@ -0,0 +1,43 @@
 +/*
-+ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
 + *
 + * This source code is licensed under the MIT license found in the
 + * LICENSE file in the root directory of this source tree.

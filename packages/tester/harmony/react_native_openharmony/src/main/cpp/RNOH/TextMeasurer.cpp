@@ -23,12 +23,12 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::TextLayoutContext& layoutContext,
     const facebook::react::LayoutConstraints& layoutConstraints) const {
   facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
-  TextStorage::Shared textStorage = TextStorage::create(
+  TextStorage::Shared textStorage = TextStorageProvider::get(
       attributedString,
       paragraphAttributes,
       layoutContext,
       layoutConstraints,
-      *m_fontRegistry);
+      [](TextStorage::Shared textStorage) { return true; });
   auto clampedSize =
       facebook::react::LayoutConstraints{
           layoutConstraints.minimumSize,
@@ -73,17 +73,14 @@ TextStorage::Shared TextMeasurer::getHostTextStorage(
       }
     }
   }
-  TextStorage::Shared textStorage = TextStorage::create(
+  TextStorage::Shared textStorage = TextStorageProvider::get(
       attributedString,
       paragraphAttributes,
       layoutContext,
       {size, size},
-      *m_fontRegistry);
-
-  std::lock_guard<std::mutex> lock(m_zeroLeftPaddingMutex);
-  m_zeroLeftPaddingCache.set(
-      {attributedString, paragraphAttributes, layoutContext, ceiledPixelWidth},
-      textStorage);
+      [](TextStorage::Shared textStorage) {
+        return std::fabs(textStorage->leftPadding) < 1;
+      });
   return textStorage;
 }
 
@@ -95,12 +92,8 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
   const auto& attributedString = attributedStringBox.getValue();
   auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
   paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
-  auto textStorage = TextStorage::create(
-      attributedString,
-      paragraphAttributesWithoutMaxLines,
-      {1.0},
-      {size, size},
-      *m_fontRegistry);
+  auto textStorage = getHostTextStorage(
+      attributedString, paragraphAttributesWithoutMaxLines, {m_scale}, size);
   auto& typography = textStorage->arkUITypography;
   bool hasAttachmentCharacter = false;
   for (auto const& fragment : attributedString.getFragments()) {
