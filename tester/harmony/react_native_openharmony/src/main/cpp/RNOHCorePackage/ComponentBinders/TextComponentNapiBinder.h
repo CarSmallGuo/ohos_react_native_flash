@@ -12,6 +12,11 @@
 #include <react/renderer/components/view/conversions.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <react/renderer/core/LayoutPrimitives.h>
+
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 #include "RNOH/ShadowViewRegistry.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentNapiBinder.h"
 
@@ -22,7 +27,7 @@ namespace rnoh {
 class TextComponentNapiBinder : public ViewComponentNapiBinder {
  public:
   TextComponentNapiBinder(ShadowViewRegistry::Shared shadowViewRegistry)
-      : m_shadowViewRegistry(shadowViewRegistry) {}
+      : m_shadowViewRegistry(std::move(shadowViewRegistry)) {}
 
   napi_value createProps(
       napi_env env,
@@ -272,7 +277,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     left: number
   */
   folly::dynamic getParagraphPaddingProps(
-      facebook::react::ShadowView const shadowView) {
+      facebook::react::ShadowView const& shadowView) {
     float top = 0;
     float right = 0;
     float bottom = 0;
