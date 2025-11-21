@@ -49,7 +49,6 @@ Float TextLayoutManager::baseline(
       const Size& size) const {
   auto lines =
       this->measureLines(attributedStringBox, paragraphAttributes, size);
-
   if (!lines.empty()) {
     return lines[0].ascender;
   } else {
