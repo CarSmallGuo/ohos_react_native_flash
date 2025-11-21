@@ -68,8 +68,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
 
     if (props->textAttributes.fontWeight.has_value()) {
       propsObjBuilder.addProperty(
-          "fontWeight",
-          static_cast<int>(*props->textAttributes.fontWeight));
+          "fontWeight", static_cast<int>(*props->textAttributes.fontWeight));
     }
 
     return propsObjBuilder.build();
@@ -94,7 +93,8 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  static std::string textAlignmentToString(facebook::react::TextAlignment alignment) {
+  static std::string textAlignmentToString(
+      facebook::react::TextAlignment alignment) {
     switch (alignment) {
       case facebook::react::TextAlignment::Natural:
         return "natural";
@@ -109,7 +109,8 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  static std::string keyboardTypeToString(facebook::react::KeyboardType keyboardType) {
+  static std::string keyboardTypeToString(
+      facebook::react::KeyboardType keyboardType) {
     switch (keyboardType) {
       case facebook::react::KeyboardType::EmailAddress:
         return "emailAddress";
