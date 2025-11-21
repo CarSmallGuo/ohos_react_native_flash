@@ -272,7 +272,10 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
   */
   folly::dynamic getParagraphPaddingProps(
       facebook::react::ShadowView const shadowView) {
-    float top = 0, right = 0, bottom = 0, left = 0;
+    float top = 0;
+    float right = 0;
+    float bottom = 0;
+    float left = 0;
     auto isRTL = bool{
         shadowView.layoutMetrics.layoutDirection ==
         facebook::react::LayoutDirection::RightToLeft};
