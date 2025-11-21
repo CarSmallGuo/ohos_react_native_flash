@@ -4659,22 +4659,83 @@ index 1aec3ac18ac975e0b3c23a24b5931d2bc72780b4..8ba05dd2f14ebc9522ccc33be42a9098
  #endif
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
-index 20b92e97ac59af8a985d3f4b5f1e86d4c49fb2cb..ca491331f7794719a1fd006e64e430a6b2612345 100644
+index 20b92e97ac59af8a985d3f4b5f1e86d4c49fb2cb..41f4652e5ba2959d7cdc6553ec8a55e3bad5ca01 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
-@@ -783,6 +783,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
+@@ -456,6 +456,7 @@ void YogaLayoutableShadowNode::updateYogaProps() {
+ }
  
+ void YogaLayoutableShadowNode::configureYogaTree(
++    float fontSizeMultiplier,
+     float pointScaleFactor,
+     YGErrata defaultErrata,
+     bool swapLeftAndRight) {
+@@ -465,6 +466,7 @@ void YogaLayoutableShadowNode::configureYogaTree(
+   YGErrata errata = resolveErrata(defaultErrata);
+   YGConfigSetErrata(&yogaConfig_, errata);
+   YGConfigSetPointScaleFactor(&yogaConfig_, pointScaleFactor);
++  YGConfigSetFontSizeMultiplier(&yogaConfig_, fontSizeMultiplier);
+ 
+   // TODO: `swapLeftAndRight` modified backing props and cannot be undone
+   if (swapLeftAndRight) {
+@@ -481,8 +483,11 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     const auto& child = *yogaLayoutableChildren_[i];
+     auto childLayoutMetrics = child.getLayoutMetrics();
+     auto childErrata = YGConfigGetErrata(&child.yogaConfig_);
++    auto childFontSizeMultiplier =
++        YGConfigGetFontSizeMultiplier(&child.yogaConfig_);
+ 
+     if (child.yogaTreeHasBeenConfigured_ &&
++        childFontSizeMultiplier == fontSizeMultiplier &&
+         childLayoutMetrics.pointScaleFactor == pointScaleFactor &&
+         childLayoutMetrics.wasLeftAndRightSwapped == swapLeftAndRight &&
+         childErrata == child.resolveErrata(errata)) {
+@@ -492,10 +497,13 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     if (doesOwn(child)) {
+       auto& mutableChild = const_cast<YogaLayoutableShadowNode&>(child);
+       mutableChild.configureYogaTree(
+-          pointScaleFactor, child.resolveErrata(errata), swapLeftAndRight);
++          fontSizeMultiplier,
++          pointScaleFactor,
++          child.resolveErrata(errata),
++          swapLeftAndRight);
+     } else {
+       cloneChildInPlace(i).configureYogaTree(
+-          pointScaleFactor, errata, swapLeftAndRight);
++          fontSizeMultiplier, pointScaleFactor, errata, swapLeftAndRight);
+     }
+   }
+ }
+@@ -593,6 +601,7 @@ void YogaLayoutableShadowNode::layoutTree(
+   {
+     SystraceSection s2("YogaLayoutableShadowNode::configureYogaTree");
+     configureYogaTree(
++        layoutContext.fontSizeMultiplier,
+         layoutContext.pointScaleFactor,
+         YGErrataAll /*defaultErrata*/,
+         swapLeftAndRight);
+@@ -784,6 +793,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
    return contentBounds;
  }
-+ 
+ 
 +YGDirection YogaLayoutableShadowNode::getYGDirection() const {
 +  return YGNodeLayoutGetDirection(&yogaNode_);
 +}
- 
++
  /*static*/ void YogaLayoutableShadowNode::filterRawProps(RawProps& rawProps) {
    if (ReactNativeFeatureFlags::excludeYogaFromRawProps()) {
+     // TODO: this shouldn't live in RawProps
+@@ -878,6 +891,8 @@ yoga::Config& YogaLayoutableShadowNode::initializeYogaConfig(
+   YGConfigSetCloneNodeFunc(
+       &config, YogaLayoutableShadowNode::yogaNodeCloneCallbackConnector);
+   if (previousConfig != nullptr) {
++    YGConfigSetFontSizeMultiplier(
++        &config, YGConfigGetFontSizeMultiplier(previousConfig));
+     YGConfigSetPointScaleFactor(
+         &config, YGConfigGetPointScaleFactor(previousConfig));
+     YGConfigSetErrata(&config, YGConfigGetErrata(previousConfig));
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
-index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..da93af8ac1907ff45519bae37b3968a86a7aba53 100644
+index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..953c36bb2507f8020b82b5a11ec4249ffa583f4c 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
 @@ -85,6 +85,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
@@ -4686,6 +4747,14 @@ index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..da93af8ac1907ff45519bae37b3968a8
    static void filterRawProps(RawProps& rawProps);
  
   protected:
+@@ -136,6 +138,7 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+    * committed.
+    */
+   void configureYogaTree(
++      float fontSizeMultiplier,
+       float pointScaleFactor,
+       YGErrata defaultErrata,
+       bool swapLeftAndRight);
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..317c6cdb24eb48e4923ac100b2ebc743f302ead7
@@ -5657,6 +5726,145 @@ index b88b288c99bb6b706c6f782dafab1a92efd79692..bf405e99606d1b83e97053b3118ca871
  }
  
  inline static jsi::Value valueFromShadowNode(
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+index b3a82e1adb1a044f216675a36fe539a247d966d1..ad32faf82e121408d801d789dfa0150c27df95ea 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+@@ -47,6 +47,21 @@ float YGConfigGetPointScaleFactor(const YGConfigConstRef config) {
+   return resolveRef(config)->getPointScaleFactor();
+ }
+ 
++void YGConfigSetFontSizeMultiplier(
++    const YGConfigRef config,
++    const float fontSizeMultiplier) {
++  yoga::assertFatalWithConfig(
++      resolveRef(config),
++      fontSizeMultiplier >= 0.0f,
++      "Font size multiplier should not be less than zero");
++
++  resolveRef(config)->setFontSizeMultiplier(fontSizeMultiplier);
++}
++
++float YGConfigGetFontSizeMultiplier(const YGConfigConstRef config) {
++  return resolveRef(config)->getFontSizeMultiplier();
++}
++
+ void YGConfigSetErrata(YGConfigRef config, YGErrata errata) {
+   resolveRef(config)->setErrata(scopedEnum(errata));
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+index 12f6e204ada4042c761d983ffae549aef9c30115..c7d3c7764dc31d6d073317c1524ccca8bea0a1af 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+@@ -59,6 +59,18 @@ YG_EXPORT void YGConfigSetUseWebDefaults(YGConfigRef config, bool enabled);
+  */
+ YG_EXPORT bool YGConfigGetUseWebDefaults(YGConfigConstRef config);
+ 
++/**
++ * Set the font size multiplier.
++ */
++YG_EXPORT void YGConfigSetFontSizeMultiplier(
++    YGConfigRef config,
++    float fontSizeMultiplier);
++
++/**
++ * Get the currently set font size multiplier.
++ */
++YG_EXPORT float YGConfigGetFontSizeMultiplier(YGConfigConstRef config);
++
+ /**
+  * Yoga will by default round final layout positions and dimensions to the
+  * nearst point. `pointScaleFactor` controls the density of the grid used for
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+index 0f5fb019cb18888de66bf6e61330114c34cd4662..ca2d2c7d5a39acaf77155c4e3b0af2124aab1235 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+@@ -12,12 +12,15 @@
+ namespace facebook::yoga {
+ 
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig) {
+   return oldConfig.getErrata() != newConfig.getErrata() ||
+       oldConfig.getEnabledExperiments() != newConfig.getEnabledExperiments() ||
+       oldConfig.getPointScaleFactor() != newConfig.getPointScaleFactor() ||
+-      oldConfig.useWebDefaults() != newConfig.useWebDefaults();
++      oldConfig.useWebDefaults() != newConfig.useWebDefaults() ||
++      (nodeType == NodeType::Text &&
++       oldConfig.getFontSizeMultiplier() != newConfig.getFontSizeMultiplier());
+ }
+ 
+ void Config::setUseWebDefaults(bool useWebDefaults) {
+@@ -85,6 +88,17 @@ float Config::getPointScaleFactor() const {
+   return pointScaleFactor_;
+ }
+ 
++void Config::setFontSizeMultiplier(float fontSizeMultiplier) {
++  if (fontSizeMultiplier_ != fontSizeMultiplier) {
++    fontSizeMultiplier_ = fontSizeMultiplier;
++    version_++;
++  }
++}
++
++float Config::getFontSizeMultiplier() const {
++  return fontSizeMultiplier_;
++}
++
+ void Config::setContext(void* context) {
+   context_ = context;
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+index 7bcffd1484c941b7cd0589e07d2e4b00a37b55a8..135dec3b53044a6322c09f9d6982077717403dbc 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+@@ -13,6 +13,7 @@
+ #include <yoga/enums/Errata.h>
+ #include <yoga/enums/ExperimentalFeature.h>
+ #include <yoga/enums/LogLevel.h>
++#include <yoga/enums/NodeType.h>
+ 
+ // Tag struct used to form the opaque YGConfigRef for the public C API
+ struct YGConfig {};
+@@ -27,6 +28,7 @@ using ExperimentalFeatureSet = std::bitset<ordinalCount<ExperimentalFeature>()>;
+ // Whether moving a node from an old to new config should dirty previously
+ // calculated layout results.
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig);
+ 
+@@ -50,6 +52,9 @@ class YG_EXPORT Config : public ::YGConfig {
+   void setPointScaleFactor(float pointScaleFactor);
+   float getPointScaleFactor() const;
+ 
++  void setFontSizeMultiplier(float fontSizeMultiplier);
++  float getFontSizeMultiplier() const;
++
+   void setContext(void* context);
+   void* getContext() const;
+ 
+@@ -78,6 +83,7 @@ class YG_EXPORT Config : public ::YGConfig {
+   ExperimentalFeatureSet experimentalFeatures_{};
+   Errata errata_ = Errata::None;
+   float pointScaleFactor_ = 1.0f;
++  float fontSizeMultiplier_ = 1.0f;
+   void* context_ = nullptr;
+ };
+ 
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+index cf36ab09a49ea35da1564a84edb6fe4edfef8e3d..aa0892de5eb3979f46c9b4c7cdad5869b98366b7 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+@@ -159,7 +159,7 @@ void Node::setConfig(yoga::Config* config) {
+       config->useWebDefaults() == config_->useWebDefaults(),
+       "UseWebDefaults may not be changed after constructing a Node");
+ 
+-  if (yoga::configUpdateInvalidatesLayout(*config_, *config)) {
++  if (yoga::configUpdateInvalidatesLayout(nodeType_, *config_, *config)) {
+     markDirtyAndPropagate();
+     layout_.configVersion = 0;
+   } else {
 diff --git a/packages/react-native/delegates/DelegateError.ts b/packages/react-native/delegates/DelegateError.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac37005563e509d74
