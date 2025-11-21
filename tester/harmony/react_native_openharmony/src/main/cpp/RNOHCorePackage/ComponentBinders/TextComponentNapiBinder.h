@@ -72,7 +72,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
             .addProperty("disabled", disabled);
       }
 
-      for (auto fragment : fragments) {
+      for (auto const& fragment : fragments) {
         auto fragmentObjBuilder = arkJs.createObjectBuilder();
         auto textAttributes = fragment.textAttributes;
 
