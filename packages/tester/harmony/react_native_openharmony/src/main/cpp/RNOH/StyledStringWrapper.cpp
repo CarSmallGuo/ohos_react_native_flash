@@ -47,7 +47,7 @@ bool getOHDrawingHalfLeading(
 
 double getOHDrawingFontHeight(
     const facebook::react::TextAttributes& textAttributes) {
-  // fontSize * fontHeight = lineHeight, no direct ndk for setting
+  // fontSize * fontHeight = lineHeight, no direct setting supported
   // lineHeight so do it in this weird way
   return textAttributes.lineHeight / normalizeFontSize(textAttributes.fontSize);
 }
@@ -294,7 +294,6 @@ void StyledStringWrapper::addText(
     OH_Drawing_TextStyleAddShadow(textStyle.get(), shadow.get());
   }
 
-  // new NDK for setting letterSpacing
   if (!isnan(textAttributes.letterSpacing)) {
     OH_Drawing_SetTextStyleLetterSpacing(
         textStyle.get(), m_scale * textAttributes.letterSpacing);
