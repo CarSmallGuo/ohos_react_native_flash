@@ -59,6 +59,11 @@ class TextAreaNodeDelegate {
   onTextSelectionChange(ArkUINode* node, int32_t location, int32_t length) {}
 
   /**
+   * @brief Callback that is called when the text input appears.
+   */
+   virtual void onAppear() {}
+
+  /**
    * @brief Callback that is called when the text area's content scrolls.
    * @param node The text area's node.
    */
