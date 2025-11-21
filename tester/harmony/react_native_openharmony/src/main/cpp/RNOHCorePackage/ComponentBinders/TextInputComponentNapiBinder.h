@@ -25,7 +25,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
             std::dynamic_pointer_cast<const facebook::react::TextInputProps>(
                 shadowView.props)) {
       auto textAlign = props->textAttributes.alignment;
-      std::string alignment = "";
+      std::string alignment;
       if (textAlign.has_value()) {
         alignment = textAlignmentToString(textAlign.value());
       }
