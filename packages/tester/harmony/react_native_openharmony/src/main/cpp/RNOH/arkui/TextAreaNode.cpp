@@ -142,6 +142,9 @@ void TextAreaNode::onNodeEvent(
     if (m_autoFocus) {
       setFocusStatus(1);
     }
+    if (m_textAreaNodeDelegate != nullptr) {
+      m_textAreaNodeDelegate->onAppear();
+    }
   }
 }
 
