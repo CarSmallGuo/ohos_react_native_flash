@@ -30,8 +30,10 @@ inline bool areAttributedStringEquivalentDisplayWise(
     return lhs.isEmpty() && rhs.isEmpty();
   }
 
-  size_t iChar = 0, jChar = 0;
-  size_t iFrag = 0, jFrag = 0;
+  size_t iFrag = 0;
+  size_t iChar = 0;
+  size_t jFrag = 0;
+  size_t jChar = 0;
 
   // Process character-by-character until one is exhausted
   while (iFrag < lhs.getFragments().size() &&
@@ -41,7 +43,6 @@ inline bool areAttributedStringEquivalentDisplayWise(
 
     bool lhsIsAttachment = lhsFragment.isAttachment();
     bool rhsIsAttachment = rhsFragment.isAttachment();
-
     if (lhsIsAttachment != rhsIsAttachment) {
       return false;
     }
