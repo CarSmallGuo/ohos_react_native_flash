@@ -83,6 +83,7 @@ class TextInputComponentInstance
       size_t selectionEnd);
   void setTextContent(std::string const& content);
   int32_t countUtf16Characters(std::string const& content);
+  void updateStateWithText(std::string const& text);
 
  public:
   TextInputComponentInstance(Context context);
@@ -115,7 +116,9 @@ class TextInputComponentInstance
   void onContentScroll(ArkUINode* node) override;
 
   void onWillDelete(ArkUINode* node, int position, int direction) override;
-
+    
+  void onAppear() override;
+    
   ArkUINode& getLocalRootArkUINode() override;
 
   void onMessageReceived(ArkTSMessage const& message) override;

@@ -88,6 +88,11 @@ class TextInputNodeDelegate {
   onTextSelectionChange(ArkUINode* node, int32_t location, int32_t length) {}
 
   /**
+   * @brief Callback that is called when the text input appears.
+   */
+  virtual void onAppear() {}
+
+  /**
    * @Deprecated: use onChange(ArkUINode*, const std::string&).
    * Deprecated when preparing 0.77 for release.
    */

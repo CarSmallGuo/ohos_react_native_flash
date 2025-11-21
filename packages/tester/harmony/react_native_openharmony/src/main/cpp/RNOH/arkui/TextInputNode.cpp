@@ -96,6 +96,9 @@ void TextInputNode::onNodeEvent(
     if (m_autoFocus) {
       setFocusStatus(1);
     }
+    if (m_textInputNodeDelegate != nullptr) {
+      m_textInputNodeDelegate->onAppear();
+    }
   }
 }
 
