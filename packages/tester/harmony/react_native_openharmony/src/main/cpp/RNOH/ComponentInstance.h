@@ -32,6 +32,7 @@
 namespace rnoh {
 
 class MountingManagerCAPI;
+class ComponentInstanceProvider;
 
 /**
  * @actor RNOH_LIBRARY
@@ -55,6 +56,10 @@ class ComponentInstance
    * @param isJSResponder
    */
   virtual void setIsJSResponder(bool isJSResponder){};
+
+  virtual void prepareForReuse(facebook::react::Tag tag) {
+    m_tag = tag;
+  };
 
  protected:
   /**
@@ -101,6 +106,7 @@ class ComponentInstance
    * @brief set MountingManagerCAPI as a friend class to allow it to access
    */
   friend MountingManagerCAPI;
+  friend ComponentInstanceProvider;
 
   /**
    * @actor RNOH_LIBRARY

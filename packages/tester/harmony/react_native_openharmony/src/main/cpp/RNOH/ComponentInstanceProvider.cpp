@@ -66,23 +66,29 @@ ComponentInstance::Shared ComponentInstanceProvider::getComponentInstance(
     facebook::react::Tag tag,
     facebook::react::ComponentHandle componentHandle,
     std::string componentName) {
-  bool isComponentInstanceNotHit = false;
-  std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>::
-      const_iterator componentInstanceIt;
-  {
-    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
-    isComponentInstanceNotHit =
-        componentInstanceIt == m_preallocatedComponentInstanceByTag.end();
-  }
-  if (isComponentInstanceNotHit) {
+//  bool isComponentInstanceNotHit = false;
+//  std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>::
+//      const_iterator componentInstanceIt;
+//  {
+//    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
+//    componentInstanceIt = m_preallocatedComponentInstanceByTag.find(tag);
+//    isComponentInstanceNotHit =
+//        componentInstanceIt == m_preallocatedComponentInstanceByTag.end();
+//  }
+//  if (isComponentInstanceNotHit) {
+  
+    auto recycledComponentInstance = m_componentInstanceRegistry->getFromRecyclingPool(componentName);
+    if (recycledComponentInstance) {
+      recycledComponentInstance->prepareForReuse(tag);
+      return recycledComponentInstance;
+    }
     return m_componentInstanceFactory->create(
         tag, componentHandle, std::move(componentName));
-  } else {
-    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
-    return m_preallocatedComponentInstanceByTag.extract(componentInstanceIt)
-        .mapped();
-  }
+//  } else {
+//    std::lock_guard<std::mutex> lock(m_preallocatedComponentInstanceByTagMtx);
+//    return m_preallocatedComponentInstanceByTag.extract(componentInstanceIt)
+//        .mapped();
+//  }
 }
 
 bool ComponentInstanceProvider::hasComponentInstance(facebook::react::Tag tag) {
@@ -148,7 +154,7 @@ void ComponentInstanceProvider::processPreallocationRequest(
     ComponentInstancePreallocationRequestQueue::Request const& request) {
   bool isRequestOutdated =
       m_componentInstanceRegistry->findByTag(request.tag) != nullptr;
-  if (isRequestOutdated) {
+  if (true || isRequestOutdated) {
     return;
   }
   auto componentInstance = m_componentInstanceFactory->create(

@@ -80,8 +80,8 @@ struct Index {
           },
           jsBundleProvider: new TraceJSBundleProviderDecorator(
             new AnyJSBundleProvider([
-              MetroJSBundleProvider.fromServerIp("localhost", 8082), // used during E2E testing
-              new MetroJSBundleProvider(),
+              // MetroJSBundleProvider.fromServerIp("localhost", 8082), // used during E2E testing
+              // new MetroJSBundleProvider(),
             /**
              * NOTE: to load the bundle from file, place it in
              * `/data/app/el2/100/base/com.rnoh.tester/files/bundle.harmony.js`
@@ -91,8 +91,8 @@ struct Index {
             /**
              * NOTE: The HBC format is recommended in a production environment. HBC is optimized pre-compiled bytecode.
              */
-            // new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
-              new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
+            new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
+              // new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
             ]),
             this.rnohCoreContext.logger),
         })

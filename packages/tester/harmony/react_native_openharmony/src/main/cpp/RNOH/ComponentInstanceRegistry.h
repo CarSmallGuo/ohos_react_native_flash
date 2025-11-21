@@ -93,8 +93,34 @@ class ComponentInstanceRegistry : public ComponentInstance::Registry {
       std::lock_guard<std::mutex> lock(m_tagByIdMtx);
       m_tagById.erase(componentInstanceId);
     }
-    std::lock_guard<std::mutex> lock(m_componentInstanceByTagMtx);
-    m_componentInstanceByTag.erase(tag);
+    this->addToRecyclingPool(componentInstance);
+    {
+      std::lock_guard<std::mutex> lock(m_componentInstanceByTagMtx);
+      m_componentInstanceByTag.erase(tag);
+    }
+  }
+  
+  void addToRecyclingPool(ComponentInstance::Shared componentInstance) {
+    auto& componentName = componentInstance->getComponentName();
+    if (!m_componentInstancePoolByComponentName.contains(componentName)) {
+      m_componentInstancePoolByComponentName[componentName] = {};
+    }
+    m_componentInstancePoolByComponentName[componentName].push_back(componentInstance);
+//    LOG(INFO) << "@@@ addToRecyclingPool: poolSize=" << componentName << "; newSize=" << m_componentInstancePoolByComponentName[componentName].size(); 
+  }
+  
+  ComponentInstance::Shared getFromRecyclingPool(const std::string &componentName) {
+    if (!m_componentInstancePoolByComponentName.contains(componentName)) {
+      return nullptr;
+    }
+    auto& componentInstancesPool = m_componentInstancePoolByComponentName[componentName];
+    if (componentInstancesPool.empty()) {
+      return nullptr;
+    } 
+    auto result = componentInstancesPool.back();
+    componentInstancesPool.pop_back();
+//    LOG(INFO) << "@@@ getFromRecyclingPool:B: pool=" << componentName << "; newSize=" << m_componentInstancePoolByComponentName[componentName].size();
+    return result;
   }
 
   size_t getComponentsCount() const {
@@ -106,6 +132,8 @@ class ComponentInstanceRegistry : public ComponentInstance::Registry {
   std::thread::id m_mainThreadId = std::this_thread::get_id();
   std::unordered_map<facebook::react::Tag, ComponentInstance::Shared>
       m_componentInstanceByTag = {};
+  std::unordered_map<std::string, std::vector<ComponentInstance::Shared>>
+      m_componentInstancePoolByComponentName = {};
   std::unordered_map<std::string, facebook::react::Tag> m_tagById = {};
   mutable std::mutex m_componentInstanceByTagMtx;
   mutable std::mutex m_tagByIdMtx;
