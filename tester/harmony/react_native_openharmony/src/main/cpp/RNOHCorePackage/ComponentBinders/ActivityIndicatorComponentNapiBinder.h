@@ -19,7 +19,7 @@ class ActivityIndicatorComponentNapiBinder : public ViewComponentNapiBinder {
     ArkJS arkJs(env);
     auto activityIndicatorProps = std::dynamic_pointer_cast<
         const facebook::react::ActivityIndicatorViewProps>(shadowView.props);
-    if (!activityIndicatorProps) {
+    if (activityIndicatorProps == nullptr) {
       LOG(ERROR)
           << "ActivityIndicatorComponentNapiBinder::createProps: props is not ActivityIndicatorViewProps";
       return arkJs.getUndefined();

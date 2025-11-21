@@ -20,46 +20,46 @@ class ScrollViewComponentNapiBinder : public ViewComponentNapiBinder {
       facebook::react::ShadowView const shadowView) override {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
-    if (auto props =
-            std::dynamic_pointer_cast<const facebook::react::ScrollViewProps>(
-                shadowView.props)) {
-      auto rawProps = shadowView.props->rawProps;
-
-      // default values for properties from rawProps which can be missing
-      auto persistentScrollbar = false;
-      auto flexDirection = 1;
-
-      if (rawProps.count("persistentScrollbar") > 0) {
-        persistentScrollbar = rawProps["persistentScrollbar"].asBool();
-      }
-      if (rawProps.count("horizontal") > 0) {
-        flexDirection = rawProps["horizontal"].asBool() ? 2 : 1;
-      }
-
-      ArkJS(env)
-          .getObjectBuilder(napiViewProps)
-          .addProperty("contentOffsetX", props->contentOffset.x)
-          .addProperty("contentOffsetY", props->contentOffset.y)
-          .addProperty("scrollEnabled", props->scrollEnabled)
-          .addProperty("alwaysBounceHorizontal", props->alwaysBounceHorizontal)
-          .addProperty("horizontal", props->horizontal)
-          .addProperty("alwaysBounceVertical", props->alwaysBounceVertical)
-          .addProperty("bounces", props->bounces)
-          .addProperty(
-              "showsHorizontalScrollIndicator",
-              props->showsHorizontalScrollIndicator)
-          .addProperty(
-              "showsVerticalScrollIndicator",
-              props->showsVerticalScrollIndicator)
-          .addProperty("flexDirection", flexDirection)
-          .addProperty("persistentScrollbar", persistentScrollbar)
-          .addProperty(
-              "indicatorStyle", static_cast<int>(props->indicatorStyle))
-          .addProperty("decelerationRate", props->decelerationRate)
-          .addProperty("scrollEventThrottle", props->scrollEventThrottle)
-          .addProperty("removeClippedSubviews", props->removeClippedSubviews)
-          .build();
+    auto props =
+        std::dynamic_pointer_cast<const facebook::react::ScrollViewProps>(
+            shadowView.props);
+    if (props == nullptr) {
+      return napiViewProps;
     }
+    auto rawProps = shadowView.props->rawProps;
+
+    // default values for properties from rawProps which can be missing
+    auto persistentScrollbar = false;
+    auto flexDirection = 1;
+
+    if (rawProps.count("persistentScrollbar") > 0) {
+      persistentScrollbar = rawProps["persistentScrollbar"].asBool();
+    }
+    if (rawProps.count("horizontal") > 0) {
+      flexDirection = rawProps["horizontal"].asBool() ? 2 : 1;
+    }
+
+    ArkJS(env)
+        .getObjectBuilder(napiViewProps)
+        .addProperty("contentOffsetX", props->contentOffset.x)
+        .addProperty("contentOffsetY", props->contentOffset.y)
+        .addProperty("scrollEnabled", props->scrollEnabled)
+        .addProperty("alwaysBounceHorizontal", props->alwaysBounceHorizontal)
+        .addProperty("horizontal", props->horizontal)
+        .addProperty("alwaysBounceVertical", props->alwaysBounceVertical)
+        .addProperty("bounces", props->bounces)
+        .addProperty(
+            "showsHorizontalScrollIndicator",
+            props->showsHorizontalScrollIndicator)
+        .addProperty(
+            "showsVerticalScrollIndicator", props->showsVerticalScrollIndicator)
+        .addProperty("flexDirection", flexDirection)
+        .addProperty("persistentScrollbar", persistentScrollbar)
+        .addProperty("indicatorStyle", static_cast<int>(props->indicatorStyle))
+        .addProperty("decelerationRate", props->decelerationRate)
+        .addProperty("scrollEventThrottle", props->scrollEventThrottle)
+        .addProperty("removeClippedSubviews", props->removeClippedSubviews)
+        .build();
     return napiViewProps;
   };
 
@@ -68,18 +68,21 @@ class ScrollViewComponentNapiBinder : public ViewComponentNapiBinder {
       facebook::react::ShadowView const shadowView) override {
     napi_value napiViewState =
         ViewComponentNapiBinder::createState(env, shadowView);
-    if (auto state =
-            std::dynamic_pointer_cast<const facebook::react::ConcreteState<
-                facebook::react::ScrollViewState>>(shadowView.state)) {
-      auto data = state->getData();
-      ArkJS(env)
-          .getObjectBuilder(napiViewState)
-          .addProperty("contentOffsetX", data.contentOffset.x)
-          .addProperty("contentOffsetY", data.contentOffset.y)
-          .addProperty("contentSizeWidth", data.getContentSize().width)
-          .addProperty("contentSizeHeight", data.getContentSize().height)
-          .build();
+    auto state = std::dynamic_pointer_cast<
+        const facebook::react::ConcreteState<facebook::react::ScrollViewState>>(
+        shadowView.state);
+    if (state == nullptr) {
+      return napiViewState;
     }
+
+    auto data = state->getData();
+    ArkJS(env)
+        .getObjectBuilder(napiViewState)
+        .addProperty("contentOffsetX", data.contentOffset.x)
+        .addProperty("contentOffsetY", data.contentOffset.y)
+        .addProperty("contentSizeWidth", data.getContentSize().width)
+        .addProperty("contentSizeHeight", data.getContentSize().height)
+        .build();
     return napiViewState;
   };
 

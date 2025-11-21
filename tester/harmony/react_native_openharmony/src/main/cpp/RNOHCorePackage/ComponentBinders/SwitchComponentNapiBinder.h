@@ -20,7 +20,7 @@ class SwitchComponentNapiBinder : public ViewComponentNapiBinder {
     auto switchProps =
         std::dynamic_pointer_cast<const facebook::react::SwitchProps>(
             shadowView.props);
-    if (!switchProps) {
+    if (switchProps == nullptr) {
       LOG(ERROR)
           << "SwitchComponentNapiBinder::createProps: props is not SwitchProps";
       return arkJs.getUndefined();

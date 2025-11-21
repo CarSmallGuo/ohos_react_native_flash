@@ -21,7 +21,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
     auto modalProps =
         std::dynamic_pointer_cast<const facebook::react::ModalHostViewProps>(
             shadowView.props);
-    if (!modalProps) {
+    if (modalProps == nullptr) {
       LOG(ERROR)
           << "ModalHostViewNapiBinder::createProps: props is not ModalHostViewProps";
       return arkJs.getUndefined();
@@ -45,7 +45,7 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
     auto modalState =
         std::dynamic_pointer_cast<const facebook::react::ConcreteState<
             facebook::react::ModalHostViewState>>(shadowView.state);
-    if (!modalState) {
+    if (modalState == nullptr) {
       LOG(ERROR)
           << "ModalHostViewNapiBinder::createState: state is not ModalHostViewState";
       return arkJs.getUndefined();
