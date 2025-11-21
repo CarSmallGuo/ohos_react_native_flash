@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "RNOH/UIManagerModule.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
 
 namespace rnoh {
