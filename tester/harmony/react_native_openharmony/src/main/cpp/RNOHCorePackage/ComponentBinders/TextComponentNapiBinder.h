@@ -125,7 +125,8 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         }
         auto fragmentShadowView = fragment.parentShadowView;
         auto shouldAddFragmentToShadowViewRegistry =
-            fragmentShadowView.tag && fragmentShadowView.tag != shadowView.tag;
+            fragmentShadowView.tag != 0 &&
+            fragmentShadowView.tag != shadowView.tag;
         if (fragment.isAttachment() || shouldAddFragmentToShadowViewRegistry) {
           fragmentObjBuilder.addProperty(
               "parentShadowView",
