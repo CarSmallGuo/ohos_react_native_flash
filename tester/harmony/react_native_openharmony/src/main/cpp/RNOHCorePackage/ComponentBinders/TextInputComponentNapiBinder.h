@@ -75,7 +75,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
   };
 
  private:
-  std::string returnKeyTypeToString(
+  static std::string returnKeyTypeToString(
       facebook::react::ReturnKeyType returnKeyType) {
     switch (returnKeyType) {
       case facebook::react::ReturnKeyType::Done:
@@ -93,7 +93,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  std::string textAlignmentToString(facebook::react::TextAlignment alignment) {
+  static std::string textAlignmentToString(facebook::react::TextAlignment alignment) {
     switch (alignment) {
       case facebook::react::TextAlignment::Natural:
         return "natural";
@@ -108,7 +108,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  std::string keyboardTypeToString(facebook::react::KeyboardType keyboardType) {
+  static std::string keyboardTypeToString(facebook::react::KeyboardType keyboardType) {
     switch (keyboardType) {
       case facebook::react::KeyboardType::EmailAddress:
         return "emailAddress";

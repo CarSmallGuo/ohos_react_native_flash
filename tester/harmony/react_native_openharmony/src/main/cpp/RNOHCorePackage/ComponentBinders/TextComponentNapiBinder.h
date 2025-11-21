@@ -177,7 +177,9 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
 
  private:
   ShadowViewRegistry::Shared m_shadowViewRegistry;
-  std::string textAlignmentToString(facebook::react::TextAlignment alignment) {
+
+  static std::string textAlignmentToString(
+      facebook::react::TextAlignment alignment) {
     switch (alignment) {
       case facebook::react::TextAlignment::Natural:
         return "natural";
@@ -191,7 +193,8 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
         return "justified";
     }
   };
-  std::string textTransformToString(
+
+  static std::string textTransformToString(
       facebook::react::TextTransform textTransform) {
     switch (textTransform) {
       case facebook::react::TextTransform::Uppercase:
@@ -205,7 +208,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  void setHorizontalPadding(
+  static void setHorizontalPadding(
       YGStyle::Edges const& yogaPadding,
       bool isRTL,
       float& left,
@@ -246,7 +249,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     }
   };
 
-  void setVerticalPadding(
+  static void setVerticalPadding(
       YGStyle::Edges const& yogaPadding,
       float& top,
       float& bottom) {
@@ -276,7 +279,7 @@ class TextComponentNapiBinder : public ViewComponentNapiBinder {
     bottom: number,
     left: number
   */
-  folly::dynamic getParagraphPaddingProps(
+  static folly::dynamic getParagraphPaddingProps(
       facebook::react::ShadowView const& shadowView) {
     float top = 0;
     float right = 0;
