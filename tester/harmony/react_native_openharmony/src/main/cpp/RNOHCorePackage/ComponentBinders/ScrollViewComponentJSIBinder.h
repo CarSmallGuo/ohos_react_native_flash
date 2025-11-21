@@ -49,7 +49,7 @@ class ScrollViewComponentJSIBinder : public ViewComponentJSIBinder {
 
   facebook::jsi::Object createBubblingEventTypes(
       facebook::jsi::Runtime& rt) override {
-    return facebook::jsi::Object(rt);
+    return {rt};
   }
 
   facebook::jsi::Object createDirectEventTypes(
