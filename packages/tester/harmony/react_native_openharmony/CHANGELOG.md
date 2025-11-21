@@ -1,5 +1,9 @@
 # Changelog
 
+## Internal: v0.77.34
+
+- fix: Specification Limit Violation issue,([08572d9fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/08572d9feba9c508d082c7a55c1b6f1108b0fcd5))
+
 ## Internal: v0.77.33
 - fix: fix the log format for successful bundle loading,([c982656d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c982656d3279dac724fa0165b5e91df6d064f7fe))
 - fix: the issue where ALL_CONTAINERS_CLICKABLE sometimes does not take effect.,([f99b1ae3a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f99b1ae3a10ee53e7dba9a1568134fed9219412c))
