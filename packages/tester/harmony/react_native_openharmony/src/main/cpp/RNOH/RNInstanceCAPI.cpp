@@ -11,7 +11,6 @@
 #include <react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h>
 #include <react/runtime/nativeviewconfig/LegacyUIManagerConstantsProviderBinding.h>
 #include <memory>
-#include "Assert.h"
 #include "NativeLogger.h"
 #include "Performance/NativeTracing.h"
 #include "RNInstance.h"
@@ -165,8 +164,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float pixelRatio,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
-  facebook::react::SystraceSection s(
-      "#RNOH::RNInstanceCAPI::updateSurfaceConstraints");
+  facebook::react::SystraceSection s("#RNOH::RNInstanceCAPI::measureSurface");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {
     throw FatalRNOHError("Invalid surfaceId");
