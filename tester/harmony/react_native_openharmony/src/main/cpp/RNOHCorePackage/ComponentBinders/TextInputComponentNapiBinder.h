@@ -27,7 +27,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
       auto textAlign = props->textAttributes.alignment;
       std::string alignment;
       if (textAlign.has_value()) {
-        alignment = textAlignmentToString(textAlign.value());
+        alignment = textAlignmentToString(*textAlign);
       }
       auto propsObjBuilder =
           ArkJS(env)
@@ -67,7 +67,7 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
       if (props->textAttributes.fontWeight.has_value()) {
         propsObjBuilder.addProperty(
             "fontWeight",
-            static_cast<int>(props->textAttributes.fontWeight.value()));
+            static_cast<int>(*props->textAttributes.fontWeight));
       }
       return propsObjBuilder.build();
     }
