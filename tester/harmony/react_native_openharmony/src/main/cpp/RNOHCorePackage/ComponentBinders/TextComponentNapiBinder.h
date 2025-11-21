@@ -12,7 +12,9 @@
 #include <react/renderer/components/view/conversions.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <react/renderer/core/LayoutPrimitives.h>
+#include "RNOH/ShadowViewRegistry.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentNapiBinder.h"
+
 #define EnumToString(x) #x
 
 namespace rnoh {
