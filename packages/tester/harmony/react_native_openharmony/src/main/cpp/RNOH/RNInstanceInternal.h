@@ -126,6 +126,7 @@ class RNInstanceInternal
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) = 0;
 
   virtual void updateSurfaceConstraints(
@@ -137,6 +138,7 @@ class RNInstanceInternal
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) = 0;
   virtual void startSurface(
       facebook::react::Tag surfaceId,
@@ -147,6 +149,7 @@ class RNInstanceInternal
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps) = 0;
   virtual void setSurfaceProps(
@@ -177,7 +180,13 @@ class RNInstanceInternal
       std::string const& componentName,
       facebook::react::Tag tag,
       napi_value newState);
-  void onConfigurationChange(folly::dynamic const& payload);
+
+  /**
+   * @brief It is called when the screen size changes, and it is mainly used to
+   * handle fonts.
+   * @param payload displayMetrics
+   */
+  virtual void onConfigurationChange(folly::dynamic const& payload) = 0;
   void handleArkTSMessage(
       const std::string& name,
       folly::dynamic const& payload);
