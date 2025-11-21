@@ -1,4 +1,12 @@
 # Changelog
+## v0.77.34
+- feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
+- feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))
+- fix(interop61): The testID attribute is not working.,([57ccf316e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/57ccf316e626ca1c7fea5a2d5b7c3e0b9aa5cf51))
+- Add direction param to the failing test cases in RTLExample (0.61 tester),([a7abc437b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a7abc437b98eebbea2ac84473d4afdb731669c70))
+- fix: Specification Limit Violation issue,([08572d9fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/08572d9feba9c508d082c7a55c1b6f1108b0fcd5))
+- Fix dependency circle in interop 61,([6f49731f7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6f49731f7d9a8317ca8a06a4b6f4e581e7b89420))
+- Fix SafeAreaView measurement,([f426828f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f426828f94e84679ff50ef639cdf17bdec1bdd6b))
 
 ## v0.82.1
 
