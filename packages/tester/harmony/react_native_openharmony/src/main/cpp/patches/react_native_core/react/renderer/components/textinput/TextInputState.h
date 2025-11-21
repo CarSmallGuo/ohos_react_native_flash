@@ -56,6 +56,12 @@ class TextInputState final {
 
   size_t mostRecentEventCount{0};
 
+  /*
+   * All content of <TextInput> component stored in a single string
+   * This is a temporary solution until reach text input is supported
+   */
+  std::optional<std::string> text;
+
 #ifdef ANDROID
   TextInputState(
       TextInputState const &previousState,

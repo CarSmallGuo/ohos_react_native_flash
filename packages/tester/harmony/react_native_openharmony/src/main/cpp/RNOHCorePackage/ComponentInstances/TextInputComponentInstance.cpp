@@ -55,6 +55,7 @@ void TextInputComponentInstance::onChange(
     m_eventEmitter->onChange(getTextInputMetrics());
   }
   m_valueChanged = true;
+  updateStateWithText(text);
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {
@@ -230,12 +231,14 @@ void TextInputComponentInstance::onContentScroll(ArkUINode* node) {
 
 std::string TextInputComponentInstance::getTextContentFromState(
     SharedConcreteState const& state) {
-  std::ostringstream contentStream;
-  for (auto const& fragment :
-       state->getData().attributedStringBox.getValue().getFragments()) {
-    contentStream << fragment.string;
-  }
-  return contentStream.str();
+  // Disabled until reach text input is supported
+  //  std::ostringstream contentStream;
+  //  for (auto const& fragment :
+  //       state->getData().attributedStringBox.getValue().getFragments()) {
+  //    contentStream << fragment.string;
+  //  }
+  //  return contentStream.str();
+  return state->getData().text.value_or("");
 }
 
 facebook::react::TextInputEventEmitter::Metrics
@@ -517,6 +520,11 @@ void TextInputComponentInstance::onPropsChanged(
     m_textInputNode.setSelectAll(props->traits.selectTextOnFocus);
     m_textAreaNode.setSelectAll(props->traits.selectTextOnFocus);
   }
+
+  if (!m_props || props->text != m_props->text) {
+    m_textInputNode.setTextContent(props->text);
+    m_textAreaNode.setTextContent(props->text);
+  }
 }
 
 void TextInputComponentInstance::onLayoutChanged(
@@ -716,6 +724,41 @@ TextInputComponentInstance::getBottomEdgeOffsetRelativeToScrollView(
   auto GAP_BETWEEN_KEYBOARD_AND_TEXT_INPUT = 24;
   return relativePos.y + m_layoutMetrics.frame.size.height +
       GAP_BETWEEN_KEYBOARD_AND_TEXT_INPUT;
+}
+
+void TextInputComponentInstance::onAppear() {
+  if (!m_state || !m_props) {
+    return;
+  }
+
+  const auto& stateData = m_state->getData();
+  if (auto text = stateData.text) {
+    setTextContent(*text);
+  } else {
+    setTextContent(m_props->text);
+    updateStateWithText(m_props->text);
+  }
+}
+
+void TextInputComponentInstance::updateStateWithText(std::string const& text) {
+  if (!m_state) {
+    return;
+  }
+  if (m_state->getData().text != text) {
+    m_state->updateState(
+        [text](auto const& stateData)
+            -> std::shared_ptr<facebook::react::TextInputShadowNode::
+                                   ConcreteState::Data const> {
+          if (stateData.text == text) {
+            return nullptr;
+          }
+          auto newData = stateData;
+          newData.text = text;
+          return std::make_shared<
+              facebook::react::TextInputShadowNode::ConcreteState::Data const>(
+              newData);
+        });
+  }
 }
 
 } // namespace rnoh
