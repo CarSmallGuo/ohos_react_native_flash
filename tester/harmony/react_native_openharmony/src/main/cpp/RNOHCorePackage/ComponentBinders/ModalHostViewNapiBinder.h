@@ -79,7 +79,6 @@ class ModalHostViewNapiBinder : public ViewComponentNapiBinder {
         (facebook::react::Float)arkJs.getDouble(width),
         (facebook::react::Float)arkJs.getDouble(height)});
     modalState->updateState(std::move(data));
-    return;
   }
 };
 

@@ -111,7 +111,6 @@ class ScrollViewComponentNapiBinder : public ViewComponentNapiBinder {
               facebook::react::ScrollViewState>::Data const>(newData);
         };
     scrollState->updateState(updateCallback);
-    return;
   };
 };
 
