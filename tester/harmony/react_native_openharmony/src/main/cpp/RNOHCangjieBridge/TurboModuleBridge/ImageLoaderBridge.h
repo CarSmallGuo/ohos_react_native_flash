@@ -7,6 +7,7 @@ typedef void (*GetSizeWithHeadersCallback)(void* promiseHolder, const char* uri,
 typedef bool (*PrefetchImageCallback)(void* promise, unsigned long rnInstanceId, const char* uri, long long requestId);
 typedef void (*AbortPrefetchCallback)(void* promiseHolder, long long requestId);
 typedef char* (*QueryCacheCallback)(void* promiseHolder, const char* uri);
+typedef char* (*GetPrefetchResultCallback)(const char* uri);
 
 // Registration callback function interfaces
 extern "C" {
@@ -16,6 +17,7 @@ extern "C" {
     void registerPrefetchImageCallback(PrefetchImageCallback callback);
     void registerAbortPrefetchCallback(AbortPrefetchCallback callback);
     void registerQueryCacheCallback(QueryCacheCallback callback);
+    void registerGetPrefetchResultCallback(GetPrefetchResultCallback callback);
     
     /**
      * @brief Updates the image source map for a React Native instance.
@@ -37,6 +39,7 @@ namespace ImageLoaderBridge {
     bool prefetchImage(void* promise, unsigned long rnInstanceId, const char* uri, long long requestId);
     void abortPrefetch(void* promiseHolder, long long requestId);
     void queryCache(void* promiseHolder, const char* uri);
+    char* getPrefetchResult(const char* uri);
 }
 
 #endif // IMAGE_LOADER_BRIDGE_H

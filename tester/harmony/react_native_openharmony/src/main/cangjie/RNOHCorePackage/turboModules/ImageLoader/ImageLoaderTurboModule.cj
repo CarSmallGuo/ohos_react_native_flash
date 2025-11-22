@@ -58,6 +58,10 @@ public class ImageLoaderTurboModule {
         return result
     }
 
+    public func getPrefetchResult(uri: String): String {
+        return this.imageLoader.getPrefetchResult(uri)
+    }
+
     public func abortPrefetch(requestId: Int64): Unit {
         this.imageLoader.abortPrefetch(requestId)
     }

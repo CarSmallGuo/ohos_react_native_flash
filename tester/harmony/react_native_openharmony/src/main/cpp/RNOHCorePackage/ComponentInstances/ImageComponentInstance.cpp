@@ -10,6 +10,8 @@
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
+#include "RNOHCangjieBridge/TurboModuleBridge/ImageLoaderBridge.h"
+#include "RNOH/LogSink.h"
 
 namespace rnoh {
 
@@ -40,23 +42,34 @@ std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) 
   if (!rnInstance) {
     return uri;
   }
+  // >>> arkts part start
+  // auto turboModule = rnInstance->getTurboModule("ImageLoader");
+  // if (!turboModule) {
+  //   return uri;
+  // }
 
-  auto turboModule = rnInstance->getTurboModule("ImageLoader");
-  if (!turboModule) {
+  // auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
+  // if (!arkTsTurboModule) {
+  //   return uri;
+  // }
+
+  // auto cache = arkTsTurboModule->callSync("getPrefetchResult", {uri});
+  // DLOG(INFO) << "[C++] cache: " << cache.asString();
+
+  // if (!cache.isString()) {
+  //   return uri;
+  // }
+  // return cache.asString();
+  // >>> arkts part end
+
+  // >>> cangjie part start
+  std::string cache = ImageLoaderBridge::getPrefetchResultSync(uri.c_str());
+  DLOG(INFO) << "[C++] cache: " << cache;
+  if (cache.empty()) {
     return uri;
   }
-
-  auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
-  if (!arkTsTurboModule) {
-    return uri;
-  }
-
-  auto cache = arkTsTurboModule->callSync("getPrefetchResult", {uri});
-  if (!cache.isString()) {
-    return uri;
-  }
-
-  return cache.asString();
+  return cache;
+  // >>> cangjie part end
 }
 
 std::string ImageComponentInstance::getBundlePath() {

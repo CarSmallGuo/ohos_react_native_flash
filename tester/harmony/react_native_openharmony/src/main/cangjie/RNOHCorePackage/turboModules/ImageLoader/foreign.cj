@@ -26,4 +26,5 @@ foreign {
     func registerPrefetchImageCallback(callback: CFunc<(PromiseHolder, UInt64, CString, Int64) -> Unit>): Unit
     func registerAbortPrefetchCallback(callback: CFunc<(PromiseHolder, Int64) -> Unit>): Unit
     func registerQueryCacheCallback(callback: CFunc<(PromiseHolder, CString) -> Unit>): Unit
+    func registerGetPrefetchResultCallback(callback: CFunc<(CString) -> CString>): Unit
 }

@@ -15,6 +15,7 @@ static GetSizeWithHeadersCallback g_getSizeWithHeadersCallback = nullptr;
 static PrefetchImageCallback g_prefetchImageCallback = nullptr;
 static AbortPrefetchCallback g_abortPrefetchCallback = nullptr;
 static QueryCacheCallback g_queryCacheCallback = nullptr;
+static GetPrefetchResultCallback g_getPrefetchResultCallback = nullptr;
 
 // Function pointer type for onImageSourceMapUpdate
 typedef void (*OnImageSourceMapUpdateFunc)(unsigned long, const char*, const char*);
@@ -85,6 +86,10 @@ extern "C" {
         free(remoteUri);
         free(fileUri);
     }
+
+    void registerGetPrefetchResultCallback(GetPrefetchResultCallback callback) {
+        g_getPrefetchResultCallback = callback;
+    }
 }
 
 // Implementation of interfaces for external calls, placed in ImageLoaderBridge namespace
@@ -127,6 +132,16 @@ namespace ImageLoaderBridge {
             g_queryCacheCallback(promiseHolder, uri);
         } else {
             CJ_PromiseReject(promiseHolder, "QueryCache callback not registered");
+        }
+    }
+
+    char* getPrefetchResult(const char* uri) {
+        if (g_getPrefetchResultCallback) {
+            return g_getPrefetchResultCallback(uri);
+        } else {
+            char* defaultReturn = new char[1];
+            defaultReturn[0] = '\0';
+            return defaultReturn;
         }
     }
 }

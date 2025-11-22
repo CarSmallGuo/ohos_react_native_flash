@@ -4,7 +4,7 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE-MIT file in the root directory of this source tree.
  */
- 
+
 package reactnative_ohcj.Bridge
 
 import std.collection.HashMap

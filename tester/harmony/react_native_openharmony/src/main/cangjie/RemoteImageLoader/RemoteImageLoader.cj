@@ -173,8 +173,12 @@ public class RemoteImageLoader {
             FileFs.unlink(tempPath)
         }
         this.performDownload(uri, tempPath, requestId)
+        if (FileFs.access(path)) {
+            FileFs.unlink(path)
+        }
         FileFs.moveFile(tempPath, path)
         this.diskCache.set(uri, true)
+
         let fileUri = "file://${this.diskCache.getLocation(uri)}"
         OnImageSourceMapUpdate(instanceId, uri, fileUri)
         return true
@@ -194,7 +198,7 @@ public class RemoteImageLoader {
         if (this.diskCache.has(uri)) {
             return "file://${this.diskCache.getLocation(uri)}"
         }
-        return uri
+        return ""
     }
 
     static func OnImageSourceMapUpdate(rnInstanceId: UInt64, remoteUri: String, fileUri: String) {

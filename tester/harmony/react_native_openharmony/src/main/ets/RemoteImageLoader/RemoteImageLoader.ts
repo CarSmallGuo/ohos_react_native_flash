@@ -229,6 +229,7 @@ export class RemoteImageLoader {
   }
 
   public getPrefetchResult(uri: string) {
+    console.error(`[ArkTS] getPrefetchResult ${uri}`)
     if (this.diskCache.has(uri)) {
       return `file://${this.diskCache.getLocation(uri)}`;
     }

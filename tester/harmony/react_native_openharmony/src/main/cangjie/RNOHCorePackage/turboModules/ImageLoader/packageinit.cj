@@ -21,5 +21,6 @@ public func packageInit(context: RNOHContext): Unit {
         registerPrefetchImageCallback(CPrefetchImage)
         registerAbortPrefetchCallback(CAbortPrefetch)
         registerQueryCacheCallback(CQueryCache)
+        registerGetPrefetchResultCallback(CGetPrefetchResult)
     }
 }

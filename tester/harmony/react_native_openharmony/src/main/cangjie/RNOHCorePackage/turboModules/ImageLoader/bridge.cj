@@ -41,7 +41,7 @@ func CGetSizeWithHeaders(promise: PromiseHolder, uri: CString, headers: CString)
     if (let Some(module) <- turboModule) {
         spawn {
             try {
-                let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe{ cjHeaders.rawData() })))
+                let headerMap = HashMap<String, String>.fromJson(JsonReader(ByteBuffer(unsafe { cjHeaders.rawData() })))
                 let result = module.getSizeWithHeaders(cjUri, headerMap)
                 let resultJson = JsonObject()
                 resultJson.put("width", JsonInt(Int64(result[0])))
@@ -99,3 +99,15 @@ func CQueryCache(promise: PromiseHolder, uri: CString): Unit {
     }
 }
 
+@C
+func CGetPrefetchResult(uri: CString): CString {
+    let cjUri = uri.toString()
+    var cacheUri = ""
+    if (let Some(module) <- turboModule) {
+        try {
+            cacheUri = module.getPrefetchResult(cjUri)
+        } catch (e:Exception) { }
+    }
+    let cCacheUri = unsafe { LibC.mallocCString(cacheUri) }
+    return cCacheUri
+}
