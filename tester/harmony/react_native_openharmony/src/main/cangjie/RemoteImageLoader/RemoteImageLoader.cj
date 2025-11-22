@@ -165,7 +165,7 @@ public class RemoteImageLoader {
     // Download file to temporary location then move to final destination
     private func downloadFile(instanceId: UInt64, uri: String, requestId: Int64): Bool {
         let path = this.diskCache.getLocation(uri)
-        let tempPath = path + "_tmp"
+        let tempPath = path + "_teemp"
 
         // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
         // as request.downloadFile does not clean up failed downloads automatically.

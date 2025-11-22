@@ -1070,3 +1070,4 @@ export class RNInstanceImpl implements RNInstance {
   }
 }
 
+export const useCangjieImageLoader = true

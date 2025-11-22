@@ -42,34 +42,31 @@ std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) 
   if (!rnInstance) {
     return uri;
   }
-  // >>> arkts part start
-  // auto turboModule = rnInstance->getTurboModule("ImageLoader");
-  // if (!turboModule) {
-  //   return uri;
-  // }
 
-  // auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
-  // if (!arkTsTurboModule) {
-  //   return uri;
-  // }
+  if(ImageLoaderBridge::isCjImageLoaderEnabled()) {
+    auto cache = ImageLoaderBridge::getPrefetchResult(uri.c_str());
+    if (cache.empty()) {
+      return uri;
+    }
+    return cache;
+  } else {
+    auto turboModule = rnInstance->getTurboModule("ImageLoader");
+    if (!turboModule) {
+      return uri;
+    }
 
-  // auto cache = arkTsTurboModule->callSync("getPrefetchResult", {uri});
-  // DLOG(INFO) << "[C++] cache: " << cache.asString();
+    auto arkTsTurboModule = std::dynamic_pointer_cast<rnoh::ArkTSTurboModule>(turboModule);
+    if (!arkTsTurboModule) {
+      return uri;
+    }
 
-  // if (!cache.isString()) {
-  //   return uri;
-  // }
-  // return cache.asString();
-  // >>> arkts part end
+    auto cache = arkTsTurboModule->callSync("getPrefetchResult", {uri});
 
-  // >>> cangjie part start
-  std::string cache = ImageLoaderBridge::getPrefetchResult(uri.c_str());
-  DLOG(INFO) << "[C++] cache: " << cache;
-  if (cache.empty()) {
-    return uri;
+    if (!cache.isString()) {
+      return uri;
+    }
+    return cache.asString();
   }
-  return cache;
-  // >>> cangjie part end
 }
 
 std::string ImageComponentInstance::getBundlePath() {

@@ -19,7 +19,10 @@ import { EnvironmentCallback } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { EventEmitter } from './EventEmitter';
 import { requireCJLib } from 'libark_interop_loader.so';
+
 import { CangjieBridgeLib } from "./CangjieInterop";
+import {useCangjieImageLoader} from "./RNInstance";
+
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -114,9 +117,10 @@ export abstract class RNAbility extends UIAbility {
     AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
 
     // 拉起仓颉功能
-    //
-    let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
-    cjbridge.initGlobalFuncs(this.context, this.context.cacheDir)
+    if(useCangjieImageLoader) {
+      let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
+      cjbridge.initGlobalFuncs(this.context, this.context.cacheDir)
+    }
   }
 
   /**

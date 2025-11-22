@@ -8,17 +8,11 @@
     },
     "nativeLib": {
       "filter": {
-        "select": [ {
+        "select": [{
           "package": "react_native_openharmony",
           "include": [
-            "libs/arm64-v8a/libreact_cangjie_bridge.so",
+            "**/libreact_cangjie_bridge.so",
             "**/libreact_cangjie_bridge_turbomodules.so"]
-        },
-        {
-          "package": "entry",
-          "exclude": [
-            "**/libreact_cangjie_bridge.so"
-          ]
         }]
       }
     }

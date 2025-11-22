@@ -7,8 +7,8 @@
 
 import {RemoteImageCache} from './RemoteImageCache';
 import fs from '@ohos.file.fs';
-import hilog from '@ohos.hilog';
 import { systemDateTime } from '@kit.BasicServicesKit';
+import {useCangjieImageLoader} from "../RNOH/RNInstance";
 
 const EMPTY_CACHE_KEY = '';
 
@@ -17,9 +17,10 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
 
   constructor(maxSize: number, cacheDir: string) {
     const startTime = systemDateTime.getTime(true);
-    hilog.info(0x0000, 'RemoteImageDiskCache', 'constructor start');
-
     super(maxSize);
+    if (useCangjieImageLoader) {
+      return
+    }
     this.cacheDir = cacheDir;
     const filenames: string[] = fs.listFileSync(cacheDir);
 
@@ -29,10 +30,6 @@ export class RemoteImageDiskCache extends RemoteImageCache<boolean> {
       .forEach(filename => {
         this.set(filename, true);
       });
-
-    const endTime = systemDateTime.getTime(true);
-    const executionTimeMicroseconds = (endTime - startTime) / 1000;
-    hilog.info(0x0000, 'RemoteImageDiskCache', ` arkts initalize ${this.size()} cost time: ${executionTimeMicroseconds}μs`);
   }
 
   remove(key: string): void {

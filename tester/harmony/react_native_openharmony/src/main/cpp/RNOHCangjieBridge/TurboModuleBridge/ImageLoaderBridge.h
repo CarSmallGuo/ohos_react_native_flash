@@ -1,6 +1,8 @@
 #ifndef IMAGE_LOADER_BRIDGE_H
 #define IMAGE_LOADER_BRIDGE_H
 
+#include <string>
+
 // Callback function type definitions
 typedef void (*GetSizeCallback)(void* promiseHolder, const char* uri);
 typedef void (*GetSizeWithHeadersCallback)(void* promiseHolder, const char* uri, const char* headers);
@@ -34,12 +36,13 @@ extern "C" {
 
 // External interface declarations in ImageLoaderBridge namespace
 namespace ImageLoaderBridge {
+    bool isCjImageLoaderEnabled();
     void getSize(void* promiseHolder, const char* uri);
     void getSizeWithHeaders(void* promiseHolder, const char* uri, const char* headers);
     bool prefetchImage(void* promise, unsigned long rnInstanceId, const char* uri, long long requestId);
     void abortPrefetch(void* promiseHolder, long long requestId);
     void queryCache(void* promiseHolder, const char* uri);
-    char* getPrefetchResult(const char* uri);
+    std::string getPrefetchResult(const char* uri);
 }
 
 #endif // IMAGE_LOADER_BRIDGE_H

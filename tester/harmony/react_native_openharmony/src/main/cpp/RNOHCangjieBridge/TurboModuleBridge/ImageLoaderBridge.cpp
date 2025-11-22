@@ -94,6 +94,10 @@ extern "C" {
 
 // Implementation of interfaces for external calls, placed in ImageLoaderBridge namespace
 namespace ImageLoaderBridge {
+    bool isCjImageLoaderEnabled() {
+        return g_getSizeCallback != nullptr;
+    }
+
     void getSize(void* promiseHolder, const char* uri) {
         if (g_getSizeCallback) {
             g_getSizeCallback(promiseHolder, uri);
@@ -135,13 +139,14 @@ namespace ImageLoaderBridge {
         }
     }
 
-    char* getPrefetchResult(const char* uri) {
+    std::string getPrefetchResult(const char* uri) {
         if (g_getPrefetchResultCallback) {
-            return g_getPrefetchResultCallback(uri);
+            auto cjResult = g_getPrefetchResultCallback(uri);
+            std::string result = cjResult;
+            free(cjResult);
+            return result;
         } else {
-            char* defaultReturn = new char[1];
-            defaultReturn[0] = '\0';
-            return defaultReturn;
+            return std::string();
         }
     }
 }
