@@ -63,7 +63,7 @@ std::string ImageComponentInstance::FindLocalCacheByUri(std::string const& uri) 
   // >>> arkts part end
 
   // >>> cangjie part start
-  std::string cache = ImageLoaderBridge::getPrefetchResultSync(uri.c_str());
+  std::string cache = ImageLoaderBridge::getPrefetchResult(uri.c_str());
   DLOG(INFO) << "[C++] cache: " << cache;
   if (cache.empty()) {
     return uri;
