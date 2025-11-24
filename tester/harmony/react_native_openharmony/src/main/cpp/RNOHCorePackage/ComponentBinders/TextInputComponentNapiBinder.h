@@ -22,13 +22,21 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     napi_value napiViewProps =
         ViewComponentNapiBinder::createProps(env, shadowView);
     auto props =
-        std::dynamic_pointer_cast<const facebook::react::TextInputProps>(
+        std::dynamic_pointer_cast<facebook::react::TextInputProps const>(
             shadowView.props);
     if (props == nullptr) {
       return napiViewProps;
     }
 
-    auto textAlign = props->textAttributes.alignment;
+    return createPropsBuilder(env, napiViewProps, *props).build();
+  };
+
+ private:
+  static RNOHNapiObjectBuilder createPropsBuilder(
+      napi_env env,
+      napi_value napiViewProps,
+      facebook::react::TextInputProps const& props) {
+    auto textAlign = props.textAttributes.alignment;
     std::string alignment;
     if (textAlign.has_value()) {
       alignment = textAlignmentToString(*textAlign);
@@ -36,45 +44,43 @@ class TextInputComponentNapiBinder : public ViewComponentNapiBinder {
     auto propsObjBuilder =
         ArkJS(env)
             .getObjectBuilder(napiViewProps)
-            .addProperty("text", props->text)
-            .addProperty("fontColor", props->textAttributes.foregroundColor)
-            .addProperty("fontFamily", props->textAttributes.fontFamily)
-            .addProperty("lineHeight", props->textAttributes.lineHeight)
-            .addProperty("fontSize", props->textAttributes.fontSize)
-            .addProperty("multiline", props->traits.multiline)
-            .addProperty("placeholder", props->placeholder)
-            .addProperty("placeholderTextColor", props->placeholderTextColor)
-            .addProperty("editable", props->traits.editable)
-            .addProperty("caretHidden", props->traits.caretHidden)
-            .addProperty("secureTextEntry", props->traits.secureTextEntry)
-            .addProperty("selectionColor", props->selectionColor)
-            .addProperty("blurOnSubmit", props->blurOnSubmit)
+            .addProperty("text", props.text)
+            .addProperty("fontColor", props.textAttributes.foregroundColor)
+            .addProperty("fontFamily", props.textAttributes.fontFamily)
+            .addProperty("lineHeight", props.textAttributes.lineHeight)
+            .addProperty("fontSize", props.textAttributes.fontSize)
+            .addProperty("multiline", props.traits.multiline)
+            .addProperty("placeholder", props.placeholder)
+            .addProperty("placeholderTextColor", props.placeholderTextColor)
+            .addProperty("editable", props.traits.editable)
+            .addProperty("caretHidden", props.traits.caretHidden)
+            .addProperty("secureTextEntry", props.traits.secureTextEntry)
+            .addProperty("selectionColor", props.selectionColor)
+            .addProperty("blurOnSubmit", props.blurOnSubmit)
             .addProperty(
                 "returnKeyType",
-                returnKeyTypeToString(props->traits.returnKeyType))
-            .addProperty("returnKeyLabel", props->traits.returnKeyLabel)
+                returnKeyTypeToString(props.traits.returnKeyType))
+            .addProperty("returnKeyLabel", props.traits.returnKeyLabel)
             .addProperty("textAlign", alignment)
-            .addProperty("autoFocus", props->autoFocus)
-            .addProperty("importantForAutofill", props->importantForAutofill)
+            .addProperty("autoFocus", props.autoFocus)
+            .addProperty("importantForAutofill", props.importantForAutofill)
             .addProperty(
-                "keyboardType",
-                keyboardTypeToString(props->traits.keyboardType))
+                "keyboardType", keyboardTypeToString(props.traits.keyboardType))
             .addProperty(
                 "fontStyle",
-                props->textAttributes.fontStyle ==
+                props.textAttributes.fontStyle ==
                         facebook::react::FontStyle::Italic
                     ? "italic"
                     : "normal");
 
-    if (props->textAttributes.fontWeight.has_value()) {
+    if (props.textAttributes.fontWeight.has_value()) {
       propsObjBuilder.addProperty(
-          "fontWeight", static_cast<int>(*props->textAttributes.fontWeight));
+          "fontWeight", static_cast<int>(*props.textAttributes.fontWeight));
     }
 
-    return propsObjBuilder.build();
-  };
+    return propsObjBuilder;
+  }
 
- private:
   static std::string returnKeyTypeToString(
       facebook::react::ReturnKeyType returnKeyType) {
     switch (returnKeyType) {
