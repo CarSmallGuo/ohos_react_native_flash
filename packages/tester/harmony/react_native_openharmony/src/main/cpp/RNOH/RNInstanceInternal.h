@@ -61,7 +61,7 @@ class RNInstanceInternal
 
   explicit RNInstanceInternal(
       size_t id,
-      std::shared_ptr<facebook::react::ContextContainer> contextContainer,
+      std::shared_ptr<const facebook::react::ContextContainer> contextContainer,
       TurboModuleFactory turboModuleFactory,
       TaskExecutor::Shared taskExecutor,
       std::shared_ptr<facebook::react::ComponentDescriptorProviderRegistry>
@@ -224,7 +224,7 @@ class RNInstanceInternal
   TaskExecutor::Shared m_taskExecutor;
   std::shared_ptr<std::atomic<bool>> m_isAboutToBeDestroyed;
   RNInstance::SafeWeak m_weakSelf;
-  facebook::react::ContextContainer::Shared m_contextContainer;
+  std::shared_ptr<const facebook::react::ContextContainer> m_contextContainer;
   std::unique_ptr<rnoh::SchedulerDelegate> m_schedulerDelegate = nullptr;
   MountingManager::Shared m_mountingManager;
 
