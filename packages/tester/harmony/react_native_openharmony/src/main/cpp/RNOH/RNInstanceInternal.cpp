@@ -613,7 +613,7 @@ void RNInstanceInternal::unregisterFromInspector() {
  */
 RNInstanceInternal::RNInstanceInternal(
     size_t id,
-    std::shared_ptr<facebook::react::ContextContainer> contextContainer,
+    std::shared_ptr<const facebook::react::ContextContainer> contextContainer,
     TurboModuleFactory turboModuleFactory,
     TaskExecutor::Shared taskExecutor,
     std::shared_ptr<facebook::react::ComponentDescriptorProviderRegistry>
