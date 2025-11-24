@@ -125,7 +125,8 @@ class TextMeasurer final : public facebook::react::TextLayoutManager {
   };
 
   TextMeasurer(
-      const facebook::react::ContextContainer::Shared& contextContainer,
+      const std::shared_ptr<const facebook::react::ContextContainer>&
+          contextContainer,
       FeatureFlagRegistry::Shared featureFlagManager,
       FontRegistry::Shared fontRegistry,
       int id)

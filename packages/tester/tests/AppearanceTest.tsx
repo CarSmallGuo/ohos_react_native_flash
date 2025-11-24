@@ -5,13 +5,13 @@ import {Button, TestCase} from '../components';
 
 export function AppearanceTest() {
   const [colorScheme, setColorScheme] = useState<ColorSchemeName>(
-    Appearance.getColorScheme(),
+    Appearance.getColorScheme() ?? 'unspecified',
   );
   const colorSchemeFromHook = useColorScheme();
 
   const [colorSchemeHistory, setColorSchemeHistory] = useState<
     ColorSchemeName[]
-  >([Appearance.getColorScheme()]);
+  >([Appearance.getColorScheme() ?? 'unspecified']);
 
   useEffect(() => {
     const handleColorThemeChange = ({
@@ -31,13 +31,21 @@ export function AppearanceTest() {
       <TestCase.Logical
         itShould="return sensible value from appearance API"
         fn={({expect}) => {
-          expect(Appearance.getColorScheme()).to.oneOf(['light', 'dark', null]);
+          expect(Appearance.getColorScheme()).to.oneOf([
+            'light',
+            'dark',
+            'unspecified',
+          ]);
         }}
       />
       <TestCase.Logical
         itShould="return sensible value from useColorScheme hook"
         fn={({expect}) => {
-          expect(colorSchemeFromHook).to.be.oneOf(['light', 'dark', null]);
+          expect(colorSchemeFromHook).to.be.oneOf([
+            'light',
+            'dark',
+            'unspecified',
+          ]);
         }}
       />
       <ColorSchemeTestCase colorScheme="light" />
@@ -56,9 +64,9 @@ export function AppearanceTest() {
           }}
         />
         <Button
-          label="set null (initial colorScheme)"
+          label="set 'unspecified' (initial colorScheme)"
           onPress={() => {
-            Appearance.setColorScheme(null);
+            Appearance.setColorScheme('unspecified');
           }}
         />
         <Text>{colorScheme}</Text>
@@ -77,13 +85,13 @@ const ColorSchemeTestCase = ({colorScheme}: {colorScheme: ColorSchemeName}) => {
   return (
     <TestCase.Manual
       itShould={`set colorScheme to ${colorScheme}`}
-      initialState={undefined as ColorSchemeName}
+      initialState={'unspecified' as ColorSchemeName}
       arrange={({setState}) => (
         <Button
           label={`set ${colorScheme}`}
           onPress={() => {
             Appearance.setColorScheme(colorScheme);
-            setState(Appearance.getColorScheme());
+            setState(Appearance.getColorScheme() ?? 'unspecified');
           }}
         />
       )}

@@ -2,9 +2,7 @@ import { Command } from './types';
 import fs from 'node:fs';
 import os from 'os';
 import fse from 'fs-extra';
-import Metro from 'metro';
-import { RunBuildOptions as BuildOptions } from 'metro';
-import MetroServer from 'metro/private/Server';
+import {runBuild, loadConfig, AssetData, RunBuildOptions as BuildOptions} from 'metro';
 import pathUtils from 'path';
 import { copyAssets } from '../assetResolver';
 import { execSync } from 'child_process';
@@ -12,7 +10,7 @@ import { Logger } from '../io';
 import { DescriptiveError } from '../core';
 import { randomUUID } from 'node:crypto';
 
-type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
+type MetroConfig = Awaited<ReturnType<typeof loadConfig>>;
 
 const HERMESC_BIN_PATH = {
   darwin: pathUtils.normalize('osx-bin/hermesc'),
@@ -29,8 +27,15 @@ const ASSETS_DEFAULT_DEST_PATH = pathUtils.normalize(
   './harmony/entry/src/main/resources/rawfile/assets'
 );
 
-type AssetData = Metro.AssetData;
-type Bundle = { code: string; map: string };
+// TODO: adjust if https://github.com/facebook/metro/pull/1621 is merged
+type Bundle = {
+  code: string;
+  map: string;
+}
+type RunBuildResult = Bundle & {
+  assets?: ReadonlyArray<AssetData>;
+}
+type RunBuildOptions = BuildOptions & {assets?: boolean};
 type Path = string;
 type OSType = 'darwin' | 'linux' | 'win32';
 
@@ -127,7 +132,8 @@ export const commandBundleHarmony: Command = {
       await fse.ensureDir(pathUtils.dirname(bundleOutput));
       const assetsDest: Path = args.assetsDest;
       await fse.ensureDir(assetsDest);
-      const buildOptions: BuildOptions = {
+      const buildOptions: RunBuildOptions = {
+        assets: true,
         entry: args.entryFile,
         platform: 'harmony',
         minify: args.minify !== undefined ? args.minify : !args.dev,
@@ -140,8 +146,7 @@ export const commandBundleHarmony: Command = {
         resetCache: args.resetCache,
       });
 
-      const bundle = await createBundle(metroConfig, buildOptions);
-      const assets = await retrieveAssetsData(metroConfig, buildOptions);
+      const {assets, ...bundle}= await createBundle(metroConfig, buildOptions);
 
       if (shouldGenerateHbcBundle) {
         await saveHbcBundle(
@@ -155,7 +160,9 @@ export const commandBundleHarmony: Command = {
         await saveJSBundle(logger, bundle, bundleOutput);
       }
       maybeSaveSourceMap(logger, bundle, args.sourcemapOutput);
-      await copyAssets(logger, assets, assetsDest);
+      if(assets){
+        await copyAssets(logger, assets, assetsDest);
+      }
     } catch (err) {
       if (err instanceof DescriptiveError) {
         logger.descriptiveError(err);
@@ -174,16 +181,17 @@ async function loadMetroConfig(options: {
   if (!options.config) {
     delete options.config;
   }
-  return await Metro.loadConfig(options);
+  return await loadConfig(options);
 }
 
 async function createBundle(
   metroConfig: MetroConfig,
-  buildOptions: BuildOptions
-): Promise<Bundle> {
+  buildOptions: RunBuildOptions
+) {
   // casting needed as Metro.runBuild returns Promise<{code: string, map: string}>
   // despite being typed as Promise<void>
-  return (await Metro.runBuild(metroConfig, buildOptions)) as unknown as Bundle;
+  // TODO: adjust if https://github.com/facebook/metro/pull/1621 is merged
+  return await runBuild(metroConfig, buildOptions) as unknown as RunBuildResult;
 }
 
 async function saveHbcBundle(
@@ -248,22 +256,5 @@ function maybeSaveSourceMap(
   if (sourceMapOutput) {
     fs.writeFileSync(sourceMapOutput, bundle.map);
     logger.info((s) => `Created ${sourceMapOutput}`);
-  }
-}
-
-async function retrieveAssetsData(
-  metroConfig: MetroConfig,
-  buildOptions: BuildOptions
-): Promise<readonly AssetData[]> {
-  const metroServer = new MetroServer(metroConfig);
-  try {
-    return await metroServer.getAssets({
-      ...MetroServer.DEFAULT_BUNDLE_OPTIONS,
-      ...buildOptions,
-      entryFile: buildOptions.entry,
-      bundleType: 'todo',
-    });
-  } finally {
-    metroServer.end();
   }
 }

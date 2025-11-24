@@ -7,7 +7,8 @@
 
 #include "RNOH/TurboModuleProvider.h"
 
-#include <ReactCommon/LongLivedObject.h>
+#include <react/bridging/LongLivedObject.h>
+
 #include <ReactCommon/TurboModuleBinding.h>
 #include <glog/logging.h>
 #include <mutex>

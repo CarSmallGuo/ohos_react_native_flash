@@ -7,7 +7,7 @@ import {TestCaseStateComponent} from './TestCaseState';
 export const LogicalTestCase: FC<{
   name: string;
   skip?: boolean | string;
-  fn: (utils: {expect: typeof expect_}) => Promise<void> | void;
+  fn: (_utils: {expect: typeof expect_}) => Promise<void> | void;
 }> = ({name, fn, skip}) => {
   const [result, setResult] = useState<TestCaseState>({status: 'running'});
   const {reportTestCaseResult} = useContext(TestCaseContext)!;

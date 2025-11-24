@@ -1,12 +1,12 @@
 # HERMES
-add_library(hermes-engine::libhermes SHARED IMPORTED)
-target_compile_definitions(hermes-engine::libhermes INTERFACE
+add_library(hermes-engine::hermesvm SHARED IMPORTED)
+target_compile_definitions(hermes-engine::hermesvm INTERFACE
  # TODO: check if building in debug mode
                     HERMES_ENABLE_DEBUGGER)
 set_property(
-  TARGET hermes-engine::libhermes
+  TARGET hermes-engine::hermesvm
   PROPERTY IMPORTED_LOCATION
-           "${third_party_dir}/prebuilt/${OHOS_ARCH}/libhermes.so")
+           "${third_party_dir}/prebuilt/${OHOS_ARCH}/libhermesvm.so")
 set(hermes_include_dirs "${third_party_dir}/hermes/API"
                         "${third_party_dir}/hermes/public")
 
@@ -35,7 +35,7 @@ target_link_libraries(hermestooling
         PUBLIC
         reactnative
         jsi
-        hermes-engine::libhermes
+        hermes-engine::hermesvm
 )
 target_include_directories(hermestooling
         PUBLIC

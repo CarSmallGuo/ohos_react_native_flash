@@ -25,8 +25,8 @@
   },
   "devDependencies": {
     "@react-native-oh/react-native-harmony-cli": "file:../react-native-harmony-cli",
-    "@types/react": "^19.0.0",
-    "react": "19.1.0",
-    "react-native": "0.81.5"
+    "@types/react": "^19.1.0",
+    "react": "19.1.1",
+    "react-native": "0.82.1"
   }
 }

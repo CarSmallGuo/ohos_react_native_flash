@@ -10,10 +10,10 @@ export type Filter = (testCaseCtx: {
 export const TestingContext = createContext<
   | undefined
   | {
-      registerTestCase: (testCaseId: string) => void;
+      registerTestCase: (_testCaseId: string) => void;
       reportTestCaseResult: (
-        testCaseId: string,
-        result: TestCaseResultType,
+        _testCaseId: string,
+        _result: TestCaseResultType,
       ) => void;
       onTestSuiteComplete: () => void;
       isSequential: boolean | {pauseOnFailure: boolean};
@@ -27,10 +27,10 @@ export const TestSuiteContext = createContext<
       testSuiteName: string;
       testSuiteId: string;
       depth: number;
-      onTestCaseIgnored: (testCaseId: string) => void;
+      onTestCaseIgnored: (_testCaseId: string) => void;
     }
 >(undefined);
 
 export const TestCaseContext = createContext<
-  undefined | {reportTestCaseResult: (result: TestCaseResultType) => void}
+  undefined | {reportTestCaseResult: (_result: TestCaseResultType) => void}
 >(undefined);
