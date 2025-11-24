@@ -146,15 +146,19 @@ public class RemoteImageLoader {
             Config(
                 action: Action.DOWNLOAD,
                 url: url,
-                saveas: filePath
+                saveas: filePath,
+                mode: FOREGROUND,
+                overwrite: true
             )
         )
 
         // Allow the download task to be aborted
         this.abortPrefetchByUrl.add(requestId, downloadTask)
-        let callback = DownloadCallback(this, requestId, semp)
-
-        downloadTask.on("response", callback)
+        let respCallback = ResponseCallback(this, requestId, semp)
+        let progressCallback = ProgressCallback(this, requestId, semp)
+        downloadTask.on("response", respCallback)
+        downloadTask.on("completed", progressCallback)
+        downloadTask.on("failed", progressCallback)
         downloadTask.start()
 
         // Wait for the downloadTask to activate the response before executing
@@ -211,7 +215,7 @@ public class RemoteImageLoader {
 }
 
 const HTTP_SUCCESS = 200i32
-class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
+class ResponseCallback <: Callback1Argument<HttpResponseMessage> {
     public let loader: RemoteImageLoader
     public let requestId: Int64
     private let semp: Semaphore
@@ -224,15 +228,34 @@ class DownloadCallback <: Callback1Argument<HttpResponseMessage> {
     }
 
     // Handle download completion response
-    // Release the semaphore when the download is complete
     // Abort the prefetch request when the download fails
     public func invoke(res: HttpResponseMessage): Unit {
-        // When the download is complete, this request cannot be aborted anymore
-        this.loader.abortPrefetchByUrl.remove(this.requestId)
-
-        semp.release(amount: 1)
         if (res.statusCode != HTTP_SUCCESS) {
+            this.loader.abortPrefetchByUrl.remove(this.requestId)
+            semp.release(amount: 1)
             throw Exception("download failed: ${res.statusCode}")
+        }
+    }
+}
+
+class ProgressCallback <: Callback1Argument<Progress> {
+    public let loader: RemoteImageLoader
+    public let requestId: Int64
+    private let semp: Semaphore
+
+    // Initialize download callback with loader, request ID and semaphore
+    public init(loader: RemoteImageLoader, requestId: Int64, semp: Semaphore) {
+        this.loader = loader
+        this.requestId = requestId
+        this.semp = semp
+    }
+
+    public open func invoke(arg: Progress): Unit {
+        this.loader.abortPrefetchByUrl.remove(this.requestId)
+        semp.release(amount: 1)
+        match(arg.state) {
+            case COMPLETED => return
+            case _ => throw Exception("Download file error, down task state is ${arg.state}")
         }
     }
 }
