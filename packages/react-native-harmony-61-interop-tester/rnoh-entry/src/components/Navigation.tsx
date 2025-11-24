@@ -16,15 +16,16 @@ import {
 import {PALETTE} from './palette';
 import {useEnvironment} from '../contexts';
 
+interface NavigationContextType {
+  currentPageName: string;
+  navigateTo: (pageName: string) => void;
+  registerPageName: (pageName: string, previousName?: string) => void;
+  unregisterPageName: (pageName: string) => void;
+  registeredPageNames: string[];
+}
+
 const NavigationContext = React.createContext<
-  | {
-      currentPageName: string;
-      navigateTo: (pageName: string) => void;
-      registerPageName: (pageName: string, previousName?: string) => void;
-      unregisterPageName: (pageName: string) => void;
-      registeredPageNames: string[];
-    }
-  | undefined
+  NavigationContextType | undefined
 >(undefined);
 
 export function NavigationContainer({

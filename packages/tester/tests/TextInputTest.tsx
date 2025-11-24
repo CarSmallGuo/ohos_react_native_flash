@@ -1426,26 +1426,29 @@ const TextSelectionChangeTest = () => {
   );
 };
 
-const FocusTextInputTest = forwardRef<
-  View,
-  {setFocused: (value: boolean) => void}
->((props, buttonRef) => {
-  const textInputRef = useRef<TextInput>(null);
-  return (
-    <View>
-      <Button
-        label="focus text input"
-        onPress={() => textInputRef.current?.focus()}
-        ref={buttonRef}
-      />
-      <TextInput
-        onFocus={() => props.setFocused(true)}
-        ref={textInputRef}
-        style={styles.textInput}
-      />
-    </View>
-  );
-});
+interface FocusTextInputTestProps {
+  setFocused: (value: boolean) => void;
+}
+
+const FocusTextInputTest = forwardRef<View, FocusTextInputTestProps>(
+  (props, buttonRef) => {
+    const textInputRef = useRef<TextInput>(null);
+    return (
+      <View>
+        <Button
+          label="focus text input"
+          onPress={() => textInputRef.current?.focus()}
+          ref={buttonRef}
+        />
+        <TextInput
+          onFocus={() => props.setFocused(true)}
+          ref={textInputRef}
+          style={styles.textInput}
+        />
+      </View>
+    );
+  },
+);
 
 const TextInputKeyboardType = (props: TextInputProps) => {
   return (
