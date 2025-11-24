@@ -59,7 +59,7 @@ public class ImageLoaderTurboModule {
             if (let Some(cache) <- this.imageLoader.queryCache(uri)) {
                 map[uri] = cache
             }
-        }
+        }    
         return map
     }
 

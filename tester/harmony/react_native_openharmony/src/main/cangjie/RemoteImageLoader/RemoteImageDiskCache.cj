@@ -5,7 +5,6 @@ internal import std.console.*
 
 import ohos.file_fs.*
 import std.regex.*
-import ohos.hilog.Hilog
 
 let EMPTY_CACHE_KEY: String = ""
 
@@ -47,22 +46,14 @@ public class RemoteImageDiskCache <: RemoteImageCache<Bool> {
             //console.warn('Cache key not provided, not using cache');
             return;
         }
-        Hilog.info(0, "RemoteImageDiskCache", "set cache ${cachedKey} ,value ${value}")
         return super.set(cachedKey, value);
     }
 
     public func has(key: String): Bool {
         let cachedKey = this.getCacheKey(key);
-        Hilog.info(0, "RemoteImageDiskCache", "get cache ${cachedKey}")
-
         if (super.has(cachedKey)) {
-            try {
-                Hilog.info(0, "RemoteImageDiskCache", "get cache in disk ${getFilePath(cachedKey)}")
-                return FileFs.stat(this.getFilePath(cachedKey)).isFile();
-            } catch (e: Exception) {
-                Hilog.error(0, "RemoteImageDiskCache", "get cache ${cachedKey} error: ${e.toString()}")
-                return false
-            }
+            FileFs.stat(this.getFilePath(cachedKey));
+            return true;
         }
         return false;
     }
