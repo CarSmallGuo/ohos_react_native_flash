@@ -376,7 +376,7 @@ index 0000000000000000000000000000000000000000..da064b989c8c8baf1b8245fca87641df
 +  return ref;
 +}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
-index 00f0cf3acea417738ba9e2c4cd995f11c7d18f03..05303a8a705b7adca60c4121df295406eb93fbe1 100644
+index b6cf4e854e994eb725db07822964aad8466b08e8..d6d9f2fb08aec992866dad0e1d91dca7991dc295 100644
 --- a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 @@ -14,9 +14,10 @@ import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
@@ -748,11 +748,11 @@ index 00f0cf3acea417738ba9e2c4cd995f11c7d18f03..05303a8a705b7adca60c4121df295406
      const deviceEventName = EventNames.get(eventName);
 -    return deviceEventName == null
 -      ? {remove(): void {}}
--      : // $FlowFixMe[incompatible-call]
+-      : // $FlowFixMe[incompatible-type]
 -        RCTDeviceEventEmitter.addListener(deviceEventName, handler);
 +    // return deviceEventName == null
 +    //   ? {remove(): void {}}
-+    //   : // $FlowFixMe[incompatible-call]
++    //   : // $FlowFixMe[incompatible-type]
 +    //     RCTDeviceEventEmitter.addListener(deviceEventName, handler);
 +    // RNC_patch: changed implementation to support accessibilityServiceChanged
 +    return RCTDeviceEventEmitter.addListener(deviceEventName ?? eventName, handler);
@@ -967,7 +967,7 @@ index 0000000000000000000000000000000000000000..b65571189fe4486d9e1dd50cc61792ea
 +  ): Promise<number>;
 +}
 diff --git a/packages/react-native/Libraries/Components/Button.js b/packages/react-native/Libraries/Components/Button.js
-index 8ae7433bd84ea1d2982ce5b75c1b0fac743abedd..ee7597696a4cea4f76674a4054fe1472d91ec984 100644
+index 875d9b20933967d9f3872ec993f4ab6a453fa1d8..27db913f4a5461b2868ee3314c04ed746788bf74 100644
 --- a/packages/react-native/Libraries/Components/Button.js
 +++ b/packages/react-native/Libraries/Components/Button.js
 @@ -26,6 +26,7 @@ import TouchableOpacity from './Touchable/TouchableOpacity';
@@ -1000,7 +1000,7 @@ index 8ae7433bd84ea1d2982ce5b75c1b0fac743abedd..ee7597696a4cea4f76674a4054fe1472
        accessible={accessible}
 @@ -388,7 +395,7 @@ const Button: component(
        // $FlowFixMe[prop-missing]
-       // $FlowFixMe[incompatible-type-arg]
+       // $FlowFixMe[incompatible-type]
        ref={ref}>
 -      <View style={buttonStyles}>
 +      <View style={buttonStyles} focusable={innerViewFocusable}>
@@ -1564,10 +1564,10 @@ index 0000000000000000000000000000000000000000..2e833015402fdaa05c06fdbf18894b2a
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc95d917a9 100644
+index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..3fd2a008a7c533730bae90d9e392a241d3f48d8b 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-@@ -47,6 +47,7 @@ import View from '../View/View';
+@@ -48,6 +48,7 @@ import View from '../View/View';
  import processDecelerationRate from './processDecelerationRate';
  import Commands from './ScrollViewCommands';
  import ScrollViewContext, {HORIZONTAL, VERTICAL} from './ScrollViewContext';
@@ -1575,7 +1575,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
  import ScrollViewStickyHeader from './ScrollViewStickyHeader';
  import invariant from 'invariant';
  import memoize from 'memoize-one';
-@@ -681,6 +682,7 @@ export type ScrollViewProps = $ReadOnly<{
+@@ -682,6 +683,7 @@ export type ScrollViewProps = $ReadOnly<{
  
  type ScrollViewState = {
    layoutHeight: ?number,
@@ -1583,7 +1583,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
  };
  
  const IS_ANIMATING_TOUCH_START_THRESHOLD_MS = 16;
-@@ -727,6 +729,8 @@ export type ScrollViewComponentStatics = $ReadOnly<{
+@@ -728,6 +730,8 @@ export type ScrollViewComponentStatics = $ReadOnly<{
  class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
    static Context: typeof ScrollViewContext = ScrollViewContext;
  
@@ -1592,7 +1592,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
    constructor(props: ScrollViewProps) {
      super(props);
  
-@@ -734,6 +738,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -735,6 +739,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
        this.props.contentOffset?.y ?? 0,
      );
      this._scrollAnimatedValue.setOffset(this.props.contentInset?.top ?? 0);
@@ -1600,7 +1600,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
    }
  
    _scrollAnimatedValue: AnimatedImplementation.Value;
-@@ -768,6 +773,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -769,6 +774,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
  
    state: ScrollViewState = {
      layoutHeight: null,
@@ -1608,7 +1608,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
    };
  
    componentDidMount() {
-@@ -929,11 +935,16 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -930,11 +936,16 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
     */
    flashScrollIndicators: ScrollViewImperativeMethods['flashScrollIndicators'] =
      () => {
@@ -1630,7 +1630,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
      };
  
    /**
-@@ -1274,10 +1285,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1276,10 +1287,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
    _handleScrollBeginDrag: (e: ScrollEvent) => void = (e: ScrollEvent) => {
      FrameRateLogger.beginScroll(); // TODO: track all scrolls after implementing onScrollEndAnimation
  
@@ -1642,7 +1642,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
        dismissKeyboard();
      }
  
-@@ -1793,18 +1801,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1798,18 +1806,20 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
        // default to true
        snapToEnd: this.props.snapToEnd !== false,
        // pagingEnabled is overridden by snapToInterval / snapToOffsets
@@ -1658,7 +1658,6 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 -          this.props.snapToInterval != null ||
 -          this.props.snapToOffsets != null,
 -      }),
-+      // RNC_patch: BEGIN
 +      pagingEnabled:
 +        this.props.pagingEnabled === true &&
 +        this.props.snapToInterval == null &&
@@ -1671,12 +1670,12 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 +        this.state.showScrollIndicator,
 +      persistentScrollbar:
 +        this.props.persistentScrollbar || this.state.showScrollIndicator,
-+      // RNC_patch: END
 +      ...this._delegate.getCustomNativeProps(this.props),
-     };
- 
-     const {decelerationRate} = this.props;
-@@ -1818,35 +1829,43 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
++      // RNC_patch: END
+       maintainVisibleContentPosition:
+         ReactNativeFeatureFlags.disableMaintainVisibleContentPosition()
+           ? undefined
+@@ -1827,35 +1837,43 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
      );
  
      if (refreshControl != null) {
@@ -1696,7 +1695,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 -        // Note: we should split props.style on the inner and outer props
 -        // however, the ScrollView still needs the baseStyle to be scrollable
 -        const {outer, inner} = splitLayoutProps(flattenStyle(props.style));
--        // $FlowFixMe[incompatible-call]
+-        // $FlowFixMe[incompatible-type]
 -        return cloneElement(
 -          refreshControl,
 -          {style: StyleSheet.compose(baseStyle, outer)},
@@ -1709,14 +1708,6 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 -          </NativeScrollView>,
 -        );
 -      }
-+      return this._delegate.renderScrollViewWithRefreshControl({
-+        NativeScrollView,
-+        props,
-+        scrollViewRef,
-+        refreshControl,
-+        contentContainer,
-+        baseStyle,
-+      });
 +      // if (Platform.OS === 'ios') {
 +      //   // On iOS the RefreshControl is a child of the ScrollView.
 +      //   return (
@@ -1733,7 +1724,7 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 +      //   // Note: we should split props.style on the inner and outer props
 +      //   // however, the ScrollView still needs the baseStyle to be scrollable
 +      //   const {outer, inner} = splitLayoutProps(flattenStyle(props.style));
-+      //   // $FlowFixMe[incompatible-call]
++      //   // $FlowFixMe[incompatible-type]
 +      //   return cloneElement(
 +      //     refreshControl,
 +      //     {style: StyleSheet.compose(baseStyle, outer)},
@@ -1746,6 +1737,14 @@ index 8f4f297ed1520306f9b722af6c74d58a3c247aa0..86a99181d5415ad4eea643eb4bc954fc
 +      //     </NativeScrollView>,
 +      //   );
 +      // }
++      return this._delegate.renderScrollViewWithRefreshControl({
++        NativeScrollView,
++        props,
++        scrollViewRef,
++        refreshControl,
++        contentContainer,
++        baseStyle,
++      });
      }
      return (
        // $FlowFixMe[incompatible-type] - Flow only knows element refs.
@@ -2038,7 +2037,7 @@ index 0000000000000000000000000000000000000000..411b69a92c9ca6b5abbb7d6c67e393e5
 @@ -0,0 +1 @@
 +export type DecelerationRateType = 'fast' | 'normal' | number;
 diff --git a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
-index 5c266b11405e962a5e18e0522c04f52c9190c692..84f4271e09d8fbe7031b809e8d7c5320b35d538d 100644
+index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..f44586be38d936b53c3eccce9a4103adf7bbce73 100644
 --- a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 +++ b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 @@ -12,8 +12,7 @@ import type {ColorValue} from '../../StyleSheet/StyleSheet';
@@ -2066,13 +2065,13 @@ index 5c266b11405e962a5e18e0522c04f52c9190c692..84f4271e09d8fbe7031b809e8d7c5320
    static _defaultProps: any = createStackEntry({
 -    backgroundColor:
 -      Platform.OS === 'android'
--        ? NativeStatusBarManagerAndroid.getConstants()
--            .DEFAULT_BACKGROUND_COLOR ?? 'black'
+-        ? (NativeStatusBarManagerAndroid.getConstants()
+-            .DEFAULT_BACKGROUND_COLOR ?? 'black')
 -        : 'black',
 +    // backgroundColor:
 +    //   Platform.OS === 'android'
-+    //     ? NativeStatusBarManagerAndroid.getConstants()
-+    //         .DEFAULT_BACKGROUND_COLOR ?? 'black'
++    //     ? (NativeStatusBarManagerAndroid.getConstants()
++    //         .DEFAULT_BACKGROUND_COLOR ?? 'black')
 +    //     : 'black',
 +    backgroundColor: DELEGATE.getDefaultBackgroundColor(),
      barStyle: 'default',
@@ -2390,7 +2389,7 @@ index 0000000000000000000000000000000000000000..efc9b36f8340858fa3d7109822ac6f46
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/Switch/Switch.js b/packages/react-native/Libraries/Components/Switch/Switch.js
-index d3b88afad7805df528e1546c878821e7126ca97f..24db0a950299929d4a83714247e3ae5273502456 100644
+index 1047396d6b58fa8505e43cb957e4a4778a933d0d..a5cb3bba141eccddedfc504748d5657d69413427 100644
 --- a/packages/react-native/Libraries/Components/Switch/Switch.js
 +++ b/packages/react-native/Libraries/Components/Switch/Switch.js
 @@ -264,7 +264,7 @@ const Switch: component(
@@ -2403,7 +2402,7 @@ index d3b88afad7805df528e1546c878821e7126ca97f..24db0a950299929d4a83714247e3ae52
            style,
            ios_backgroundColor == null
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInput.js b/packages/react-native/Libraries/Components/TextInput/TextInput.js
-index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e15580bd5 100644
+index 164c09dc764e7cca86ac55eb254db6e77335b42c..2aab93c7208a65d4ddd60693ead9fb8f6300a0c2 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInput.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInput.js
 @@ -58,6 +58,7 @@ import Text from '../../Text/Text';
@@ -2467,7 +2466,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
      }),
      [
        editable,
-@@ -664,122 +671,161 @@ function InternalTextInput(props: TextInputProps): React.Node {
+@@ -664,131 +671,172 @@ function InternalTextInput(props: TextInputProps): React.Node {
      }
    }
  
@@ -2484,6 +2483,9 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -          flattenedStyle.paddingVertical == null &&
 -          flattenedStyle.paddingTop == null));
 -
+-    const _accessibilityElementsHidden =
+-      props['aria-hidden'] ?? props.accessibilityElementsHidden;
+-
 -    textInput = (
 -      <RCTTextInputView
 -        // Figure out imperative + forward refs.
@@ -2493,6 +2495,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -        acceptDragAndDropTypes={props.experimental_acceptDragAndDropTypes}
 -        accessibilityLabel={_accessibilityLabel}
 -        accessibilityState={_accessibilityState}
+-        accessibilityElementsHidden={_accessibilityElementsHidden}
 -        accessible={accessible}
 -        submitBehavior={submitBehavior}
 -        caretHidden={caretHidden}
@@ -2511,6 +2514,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -        selection={selection}
 -        selectionColor={selectionColor}
 -        style={StyleSheet.compose(
++  // RNC_patch
 +  const _accessibilityLabelledBy =
 +  props?.['aria-labelledby'] ?? props?.accessibilityLabelledBy;
 +  const useMultilineDefaultStyle =
@@ -2553,6 +2557,10 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -    const autoCapitalize = props.autoCapitalize || 'sentences';
 -    const _accessibilityLabelledBy =
 -      props?.['aria-labelledby'] ?? props?.accessibilityLabelledBy;
+-    const _importantForAccessibility =
+-      props['aria-hidden'] === true
+-        ? ('no-hide-descendants' as const)
+-        : undefined;
 -    const placeholder = props.placeholder ?? '';
 -    let children = props.children;
 -    const childCount = React.Children.count(children);
@@ -2598,6 +2606,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -        children={children}
 -        disableFullscreenUI={props.disableFullscreenUI}
 -        focusable={tabIndex !== undefined ? !tabIndex : focusable}
+-        importantForAccessibility={_importantForAccessibility}
 -        mostRecentEventCount={mostRecentEventCount}
 -        nativeID={id ?? props.nativeID}
 -        numberOfLines={props.rows ?? props.numberOfLines}
@@ -2607,7 +2616,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 -        /* $FlowFixMe[prop-missing] the types for AndroidTextInput don't match
 -         * up exactly with the props for TextInput. This will need to get fixed
 -         */
--        /* $FlowFixMe[incompatible-type-arg] the types for AndroidTextInput
+-        /* $FlowFixMe[incompatible-type] the types for AndroidTextInput
 -         * don't match up exactly with the props for TextInput. This will need
 -         * to get fixed */
 -        onScroll={_onScroll}
@@ -2624,6 +2633,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +    blurOnSubmit,
 +  });
 +
++
 +  // if (Platform.OS === 'ios') {
 +  //   const RCTTextInputView =
 +  //     props.multiline === true
@@ -2637,6 +2647,9 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +  //         flattenedStyle.paddingVertical == null &&
 +  //         flattenedStyle.paddingTop == null));
 +
++  //   const _accessibilityElementsHidden =
++  //     props['aria-hidden'] ?? props.accessibilityElementsHidden;
++
 +  //   textInput = (
 +  //     <RCTTextInputView
 +  //       // Figure out imperative + forward refs.
@@ -2646,6 +2659,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +  //       acceptDragAndDropTypes={props.experimental_acceptDragAndDropTypes}
 +  //       accessibilityLabel={_accessibilityLabel}
 +  //       accessibilityState={_accessibilityState}
++  //       accessibilityElementsHidden={_accessibilityElementsHidden}
 +  //       accessible={accessible}
 +  //       submitBehavior={submitBehavior}
 +  //       caretHidden={caretHidden}
@@ -2674,6 +2688,10 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +  //   const autoCapitalize = props.autoCapitalize || 'sentences';
 +  //   const _accessibilityLabelledBy =
 +  //     props?.['aria-labelledby'] ?? props?.accessibilityLabelledBy;
++  //   const _importantForAccessibility =
++  //     props['aria-hidden'] === true
++  //       ? ('no-hide-descendants' as const)
++  //       : undefined;
 +  //   const placeholder = props.placeholder ?? '';
 +  //   let children = props.children;
 +  //   const childCount = React.Children.count(children);
@@ -2719,6 +2737,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +  //       children={children}
 +  //       disableFullscreenUI={props.disableFullscreenUI}
 +  //       focusable={tabIndex !== undefined ? !tabIndex : focusable}
++  //       importantForAccessibility={_importantForAccessibility}
 +  //       mostRecentEventCount={mostRecentEventCount}
 +  //       nativeID={id ?? props.nativeID}
 +  //       numberOfLines={props.rows ?? props.numberOfLines}
@@ -2728,7 +2747,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
 +  //       /* $FlowFixMe[prop-missing] the types for AndroidTextInput don't match
 +  //        * up exactly with the props for TextInput. This will need to get fixed
 +  //        */
-+  //       /* $FlowFixMe[incompatible-type-arg] the types for AndroidTextInput
++  //       /* $FlowFixMe[incompatible-type] the types for AndroidTextInput
 +  //        * don't match up exactly with the props for TextInput. This will need
 +  //        * to get fixed */
 +  //       onScroll={_onScroll}
@@ -2744,7 +2763,7 @@ index 1e95eb6d44a692f504e71cf899fdea27627dc888..3b1d1a2c2386d45f9e4979e07d20f14e
  }
  
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInputState.js b/packages/react-native/Libraries/Components/TextInput/TextInputState.js
-index 4707e227002c0a55aff867ff34c3cc3dcd0d8c46..1200017ea49e8d922b2beeffc1acfffdd24a65d6 100644
+index 9ef598defeeaf109527f39b48f77564eba80129a..c944534d56ba14dbcc41fad817c3b1b85375b9a4 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInputState.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInputState.js
 @@ -14,11 +14,13 @@
@@ -2951,7 +2970,7 @@ index 0000000000000000000000000000000000000000..81e10fc439d7bb4685c7705e83903c6a
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js b/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
-index 015afef315786fa0c318d014842656b83179a52a..ff751f650b517d750bdf638b12d38ef68899f168 100644
+index ba1518a85e8429d1ef69376bc0ce219da39c845a..e7c3e9d0d14546600fdf643eb5b06f61b089c44f 100644
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableHighlight.js
 @@ -19,9 +19,12 @@ import Pressability, {
@@ -2978,7 +2997,7 @@ index 015afef315786fa0c318d014842656b83179a52a..ff751f650b517d750bdf638b12d38ef6
            style: StyleSheet.compose(
              child.props.style,
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js b/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
-index 7cf4ffd42e119efe370d085067dd4f5583b5c137..47afbab2d5bde9403b9e9414de5ff4d39c38af51 100644
+index 97d2900eb99c673fd9d57a0d849976ea13e7a6d1..3fdc42e82ece80e4eee57c01de5ba655fb80e309 100644
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableNativeFeedback.js
 @@ -20,10 +20,13 @@ import {findHostInstance_DEPRECATED} from '../../ReactNative/RendererProxy';
@@ -3004,7 +3023,7 @@ index 7cf4ffd42e119efe370d085067dd4f5583b5c137..47afbab2d5bde9403b9e9414de5ff4d3
        ...children,
      );
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableOpacity.js b/packages/react-native/Libraries/Components/Touchable/TouchableOpacity.js
-index 8bb207b2724a3fbc60dd8a3a936e4049a728fbec..cc61f3c2ba363db05c9ed6830b6efbfea1f32d40 100644
+index 9733b42c7aa4c1d910bab795afdd301fcdf586b9..aab983a622c0a5e003f473c3c53775d301fe0081 100644
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableOpacity.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableOpacity.js
 @@ -391,3 +391,4 @@ const Touchable: component(
@@ -3013,7 +3032,7 @@ index 8bb207b2724a3fbc60dd8a3a936e4049a728fbec..cc61f3c2ba363db05c9ed6830b6efbfe
  export default Touchable;
 +export {TouchableOpacity}; // RNC_PATCH
 diff --git a/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js b/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
-index d375fe7b899fb6252950c037cf960a7798cf8666..a2191c3cb781ac1abd3e23716393036c24010504 100755
+index 8ad4688a9718a49d95a2fff7c49fb6c857a42a01..f25785a80fa3a243d36dc923bbe6c5282b930b3c 100755
 --- a/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
 +++ b/packages/react-native/Libraries/Components/Touchable/TouchableWithoutFeedback.js
 @@ -22,9 +22,12 @@ import {type AccessibilityProps} from '../../Components/View/ViewAccessibility';
@@ -3031,7 +3050,7 @@ index d375fe7b899fb6252950c037cf960a7798cf8666..a2191c3cb781ac1abd3e23716393036c
  export type TouchableWithoutFeedbackPropsAndroid = {
 @@ -274,6 +277,7 @@ export default function TouchableWithoutFeedback(
      accessibilityLiveRegion:
-       ariaLive === 'off' ? 'none' : ariaLive ?? props.accessibilityLiveRegion,
+       ariaLive === 'off' ? 'none' : (ariaLive ?? props.accessibilityLiveRegion),
      nativeID: props.id ?? props.nativeID,
 +    ...DELEGATE.getExtraProps(),
    };
@@ -3131,75 +3150,44 @@ index 0000000000000000000000000000000000000000..03ce3468767e4f3f554aa7bd04233475
 +
 +export default class TouchableWithoutFeedbackDelegate extends BaseTouchableWithoutFeedbackDelegate {}
 diff --git a/packages/react-native/Libraries/Components/View/View.js b/packages/react-native/Libraries/Components/View/View.js
-index 94ffb6fea6dda3d5547a6e050805c12bc3b693f5..6af2f8f639395e8dd9619de8e105c0d367d1c837 100644
+index be74cb04c0deee4c8960f2a08dec2914997f6429..12bbeaa49ef68ff37ad140ca35169154dfbfa29e 100644
 --- a/packages/react-native/Libraries/Components/View/View.js
 +++ b/packages/react-native/Libraries/Components/View/View.js
-@@ -13,6 +13,7 @@ import type {ViewProps} from './ViewPropTypes';
- import * as ReactNativeFeatureFlags from '../../../src/private/featureflags/ReactNativeFeatureFlags';
+@@ -12,6 +12,7 @@ import type {ViewProps} from './ViewPropTypes';
+ 
  import TextAncestorContext from '../../Text/TextAncestorContext';
  import ViewNativeComponent from './ViewNativeComponent';
-+import * as DELEGATE from './delegates/ViewDelegate'
++import * as DELEGATE from './delegates/ViewDelegate';
  import * as React from 'react';
  import {use} from 'react';
  
-@@ -29,6 +30,7 @@ component View(
- ) {
-   const hasTextAncestor = use(TextAncestorContext);
- 
-+
-   let actualView;
-   if (ReactNativeFeatureFlags.reduceDefaultPropsInView()) {
-     const {
-@@ -116,11 +118,14 @@ component View(
-       };
-     }
+@@ -113,11 +114,14 @@ component View(
+     };
+   }
  
 +  // Interop-61: map legacy accessibilityStates -> accessibilityState
 +  const convertedProps = DELEGATE.convertAccessibilityStates(processedProps);
 +
-     actualView =
-       ref == null ? (
--        <ViewNativeComponent {...processedProps} />
-+        <ViewNativeComponent {...convertedProps} />
-       ) : (
--        <ViewNativeComponent {...processedProps} ref={ref} />
-+        <ViewNativeComponent {...convertedProps} ref={ref} />
-       );
-   } else {
-     const {
-@@ -183,15 +188,21 @@ component View(
-           }
-         : undefined;
+   const actualView =
+     ref == null ? (
+-      <ViewNativeComponent {...processedProps} />
++      <ViewNativeComponent {...convertedProps} />
+     ) : (
+-      <ViewNativeComponent {...processedProps} ref={ref} />
++      <ViewNativeComponent {...convertedProps} ref={ref} />
+     );
  
-+    // Interop-61: map legacy accessibilityStates -> accessibilityState
-+    const convertedProps = DELEGATE.convertAccessibilityStates(otherProps);
-+
-     actualView = (
-       <ViewNativeComponent
--        {...otherProps}
-+        {...convertedProps}
-         accessibilityLiveRegion={
-           ariaLive === 'off' ? 'none' : ariaLive ?? accessibilityLiveRegion
-         }
-         accessibilityLabel={ariaLabel ?? accessibilityLabel}
-         focusable={tabIndex !== undefined ? !tabIndex : focusable}
--        accessibilityState={_accessibilityState}
-+        accessibilityState={{
-+          ..._accessibilityState,
-+          ...((convertedProps && convertedProps.accessibilityState) || {}),
-+        }}
-         accessibilityElementsHidden={ariaHidden ?? accessibilityElementsHidden}
-         accessibilityLabelledBy={_accessibilityLabelledBy}
-         accessibilityValue={_accessibilityValue}
+   if (hasTextAncestor) {
 diff --git a/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js b/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..75d17373977eecaa740cba2701f0ba824fdf2b5f
+index 0000000000000000000000000000000000000000..30b9417b25769c892a89f4c6a51018293e3ccde1
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/View/delegates/ViewDelegate.js
 @@ -0,0 +1,3 @@
 +export function convertAccessibilityStates(props) {
 +    return props;
 +}
+\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts b/packages/react-native/Libraries/Components/delegates/BaseButtonDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..afe75c002996f93cd8818cd10fcb94635d4ba419
@@ -3289,7 +3277,7 @@ index 6ad7da9a8db642bfec3bc37a54284057389392a1..c63d2abf29d08e5fc37794eb0c9faf5b
            capInsets: {
              diff: require('../Utilities/differ/insetsDiffer').default,
 diff --git a/packages/react-native/Libraries/Modal/Modal.js b/packages/react-native/Libraries/Modal/Modal.js
-index 2bdcbecc4dd0d6ab8efaf1aa3ec7a89591769be7..2b852a27d05b98c6c877db25b07f79ab4f62dac2 100644
+index eb0e1a925413b0ce9fb2b3a3fa9b8c48d6feb14d..3e15e1062fab10160b844fc13f86e6f5dd9c1563 100644
 --- a/packages/react-native/Libraries/Modal/Modal.js
 +++ b/packages/react-native/Libraries/Modal/Modal.js
 @@ -276,7 +276,7 @@ class Modal extends React.Component<ModalProps, ModalState> {
@@ -3547,7 +3535,7 @@ index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4c
 +  doLeftAndRightSwapInRTL: boolean;
 +}
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
-index f23720e2df640e8710f1474b3fa6055ed62dfed4..362496ad557274bcc0adcac0c65b64bfe76ceb6f 100644
+index adfc6efc75087df36ac332c0955740085f706a10..d8deb35db6a960895e466fb1da867213ed83c668 100644
 --- a/packages/react-native/Libraries/Share/Share.js
 +++ b/packages/react-native/Libraries/Share/Share.js
 @@ -11,12 +11,15 @@
@@ -3567,7 +3555,7 @@ index f23720e2df640e8710f1474b3fa6055ed62dfed4..362496ad557274bcc0adcac0c65b64bf
  export type ShareContent =
    | {
        title?: string,
-@@ -95,72 +98,74 @@ class Share {
+@@ -99,72 +102,74 @@ class Share {
        'Options must be a valid object',
      );
  
@@ -3762,7 +3750,7 @@ index 0000000000000000000000000000000000000000..e967e763410e32ecc0ce901c8bad3ae6
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Utilities/Platform.d.ts b/packages/react-native/Libraries/Utilities/Platform.d.ts
-index 7f7dc61c10474cf663e975ca4b364b4465449c69..7850990f4588c73dbbac4438318e56b313537cef 100644
+index b7252bd27c633b7414cf02a62848483f4118ae30..c3abdc9b06ca13a0b45ccd10cd198e05ebf55dbd 100644
 --- a/packages/react-native/Libraries/Utilities/Platform.d.ts
 +++ b/packages/react-native/Libraries/Utilities/Platform.d.ts
 @@ -16,6 +16,7 @@ export type PlatformOSType =
@@ -3773,8 +3761,8 @@ index 7f7dc61c10474cf663e975ca4b364b4465449c69..7850990f4588c73dbbac4438318e56b3
    | 'native';
  type PlatformConstants = {
    isTesting: boolean;
-@@ -96,11 +97,31 @@ interface PlatformWebStatic extends PlatformStatic {
-   OS: 'web';
+@@ -97,11 +98,32 @@ interface PlatformWebStatic extends PlatformStatic {
+   Version: string;
  }
  
 +export type PlatformHarmonyConstants = PlatformConstants & {
@@ -3796,6 +3784,7 @@ index 7f7dc61c10474cf663e975ca4b364b4465449c69..7850990f4588c73dbbac4438318e56b3
 +  constants: PlatformHarmonyConstants;
 +  isPad: boolean;
 +}
++
  export type Platform =
    | PlatformIOSStatic
    | PlatformAndroidStatic
@@ -3806,7 +3795,7 @@ index 7f7dc61c10474cf663e975ca4b364b4465449c69..7850990f4588c73dbbac4438318e56b3
  
  export const Platform: Platform;
 diff --git a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
-index 8db0c9df19b105fabb1e703cebbd736123a8c228..c757e7d553eafed6236aa68a321d29f6af1f2efe 100644
+index 410610e8ef64ad270b1111b0ff2a94e52b3edde5..777f6bc25ef7bbb1fcd3872a6e492714558e0f39 100644
 --- a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 +++ b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 @@ -18,7 +18,7 @@ import type {
@@ -3892,10 +3881,10 @@ index 0000000000000000000000000000000000000000..9eb1887d930e9eb993c95ab3fba39934
 +  }
 +}
 diff --git a/packages/react-native/ReactCommon/cxxreact/TraceSection.h b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
-index 9e9bc2d510ea54f2610faef47fe76ec024808f53..8cd519b9a14742628a848187e5d5ae4eac33601d 100644
+index 8b5cf045dd12e9b82aefe658561fc26d6e29eaea..809510ee4103bcaee655b7a73e310241f79a1f0e 100644
 --- a/packages/react-native/ReactCommon/cxxreact/TraceSection.h
 +++ b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
-@@ -16,6 +16,16 @@
+@@ -32,6 +32,16 @@
  #include <reactperflogger/ReactPerfettoCategories.h>
  #endif
  
@@ -3912,7 +3901,7 @@ index 9e9bc2d510ea54f2610faef47fe76ec024808f53..8cd519b9a14742628a848187e5d5ae4e
  #if defined(__APPLE__)
  // This is required so that OS_LOG_TARGET_HAS_10_15_FEATURES will be set.
  #include <os/trace_base.h>
-@@ -77,6 +87,8 @@ struct ConcreteTraceSection {
+@@ -93,6 +103,8 @@ struct ConcreteTraceSection {
    fbsystrace::FbSystraceSection m_section;
  };
  using TraceSectionUnwrapped = ConcreteTraceSection;
@@ -3933,7 +3922,7 @@ index d569e15d5c7c672169b09b13ffb7644c0331a8d3..376a76104aa515ff8cf04fa5e31dd1c1
  )
  target_compile_reactnative_options(jserrorhandler PRIVATE)
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
-index bb3a461c8a1c209586406b0aa0db9129fe411838..6135b6f14610b37b21dad958f79e3e3481ecd814 100644
+index e06c951fd91fb1f3d2fa4d91dcbca32a452e1d06..1aaa9b7696c4dd4c68981c6d1ab63c5e9cfd1a03 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 @@ -6,7 +6,11 @@
@@ -4119,10 +4108,10 @@ index b2d3d0581f29e1e7f42e1800da42f416cf401c2e..00a15c6e10e9140601bbeeed5a6873a8
    bool operator!=(const ParagraphAttributes&) const;
  
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-index 639e44c344359906a004f416bd5262cfe6a21302..b2db1e1858b8aee5cae1145ad00692d01cb62fb2 100644
+index e1a79cc0ea7179b7a1c2448016df80aed21da494..307fd57d9617124ff4a83bb821533fdcb31990b6 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-@@ -965,6 +965,26 @@ inline ParagraphAttributes convertRawProp(
+@@ -964,6 +964,26 @@ inline ParagraphAttributes convertRawProp(
        "maximumFontSize",
        sourceParagraphAttributes.maximumFontSize,
        defaultParagraphAttributes.maximumFontSize);

@@ -7,30 +7,36 @@ export type Filter = (testCaseCtx: {
   tags: string[];
 }) => boolean;
 
-export const TestingContext = createContext<
-  | undefined
-  | {
-      registerTestCase: (testCaseId: string) => void;
-      reportTestCaseResult: (
-        testCaseId: string,
-        result: TestCaseResultType,
-      ) => void;
-      onTestSuiteComplete: () => void;
-      isSequential: boolean | {pauseOnFailure: boolean};
-      filter: Filter;
-    }
->(undefined);
+interface TestingContextType {
+  registerTestCase: (testCaseId: string) => void;
+  reportTestCaseResult: (
+    testCaseId: string,
+    result: TestCaseResultType,
+  ) => void;
+  onTestSuiteComplete: () => void;
+  isSequential: boolean | {pauseOnFailure: boolean};
+  filter: Filter;
+}
 
-export const TestSuiteContext = createContext<
-  | undefined
-  | {
-      testSuiteName: string;
-      testSuiteId: string;
-      depth: number;
-      onTestCaseIgnored: (testCaseId: string) => void;
-    }
->(undefined);
+export const TestingContext = createContext<undefined | TestingContextType>(
+  undefined,
+);
 
-export const TestCaseContext = createContext<
-  undefined | {reportTestCaseResult: (result: TestCaseResultType) => void}
->(undefined);
+interface TestSuiteContextType {
+  testSuiteName: string;
+  testSuiteId: string;
+  depth: number;
+  onTestCaseIgnored: (testCaseId: string) => void;
+}
+
+export const TestSuiteContext = createContext<undefined | TestSuiteContextType>(
+  undefined,
+);
+
+interface TestCaseContextType {
+  reportTestCaseResult: (result: TestCaseResultType) => void;
+}
+
+export const TestCaseContext = createContext<TestCaseContextType | undefined>(
+  undefined,
+);
