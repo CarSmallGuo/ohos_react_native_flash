@@ -8,8 +8,8 @@ fi
 HERMES_REPO_URL="https://github.com/facebook/hermes.git"
 
 # NOTE: these variables should be kept in sync with the React Native version RNOH is based off of
-REACT_NATIVE_VERSION="0.81.5"
-HERMES_TAG="hermes-2025-07-07-RNv0.81.0-e0fc67142ec0763c6b6153ca2bf96df815539782"
+REACT_NATIVE_VERSION="0.82.1"
+HERMES_TAG="hermes-2025-09-01-RNv0.82.0-265ef62ff3eb7289d17e366664ac0da82303e101"
 
 
 SCRIPT_PATH=$(realpath "$0")
@@ -73,7 +73,7 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
     -DCMAKE_TOOLCHAIN_FILE=$OHOS_SDK_NATIVE_DIR/build/cmake/ohos.toolchain.cmake \
     -DCMAKE_MAKE_PROGRAM=$OHOS_SDK_NATIVE_DIR/build-tools/cmake/bin/ninja \
     -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=$BUILD_LIBRARY_DIRECTORY \
-    -DIMPORT_HERMESC=$BUILD_HERMESC_DIR/ImportHermesc.cmake \
+    -DIMPORT_HOST_COMPILERS=$BUILD_HERMESC_DIR/ImportHostCompilers.cmake \
     -DJSI_DIR=$JSI_DIR \
     -DHERMES_IS_ANDROID=True \
     -DHERMES_SLOW_DEBUG=False \
@@ -92,10 +92,10 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
   $OHOS_SDK_NATIVE_DIR/build-tools/cmake/bin/ninja \
     -C \
     $BUILD_TARGET_DIRECTORY \
-    libhermes
+    hermesvm
 done
 
 for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
-  echo "Copying $OUTPUT_DIR/${ARCHITECTURE}-lib/libhermes.so to $THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermes.so"
-  cp -f "$OUTPUT_DIR/${ARCHITECTURE}-lib/libhermes.so" "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermes.so"
+  echo "Copying $OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so to $THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+  cp -f "$OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so" "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
 done

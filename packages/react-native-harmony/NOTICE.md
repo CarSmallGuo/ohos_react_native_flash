@@ -20,7 +20,7 @@ Each file should have a documentation comment that specifies the copyright holde
 ### Code inside `harmony/react_native_openharmony.har` tarball
 
 1. **Precompiled Hermes**
-   - **Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/prebuilt/**/libhermes.so`
+   - **Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/prebuilt/**/libhermesvm.so`
    - **License**: MIT License
    - **License Path**: `harmony/react_native_openharmony.har/package/src/main/cpp/third-party/prebuilt/LICENSE`
 2. **ReactCommon**

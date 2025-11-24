@@ -8,7 +8,7 @@ THE OPEN SOURCE SOFTWARE IN THIS PRODUCT IS DISTRIBUTED IN THE HOPE THAT IT WILL
 ## 1. Third Party Code
 
 1. **Precompiled Hermes**
-   - **Path**: `packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/prebuilt/**/libhermes.so`
+   - **Path**: `packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/prebuilt/**/libhermesvm.so`
    - **License**: MIT License
    - **License Path**: `packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/prebuilt/LICENSE`
 2. **ReactCommon**

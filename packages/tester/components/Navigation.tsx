@@ -11,15 +11,16 @@ import {
 import {PALETTE} from './palette';
 import {useEnvironment} from '../contexts';
 
+interface NavigationContextType {
+  currentPageName: string;
+  navigateTo: (pageName: string) => void;
+  registerPageName: (pageName: string, previousName?: string) => void;
+  unregisterPageName: (pageName: string) => void;
+  registeredPageNames: string[];
+}
+
 const NavigationContext = React.createContext<
-  | {
-      currentPageName: string;
-      navigateTo: (pageName: string) => void;
-      registerPageName: (pageName: string, previousName?: string) => void;
-      unregisterPageName: (pageName: string) => void;
-      registeredPageNames: string[];
-    }
-  | undefined
+  NavigationContextType | undefined
 >(undefined);
 
 export function NavigationContainer({
@@ -149,7 +150,7 @@ export function IndexPage() {
                 : ''}
             </Text>
             <Text style={{color: '#EEE'}}>
-              {`${Platform.constants.reactNativeVersion.major}.${Platform.constants.reactNativeVersion.minor}.${Platform.constants.reactNativeVersion.patch}`}
+              {`RN ${Platform.constants.reactNativeVersion.major}.${Platform.constants.reactNativeVersion.minor}.${Platform.constants.reactNativeVersion.patch}`}
             </Text>
           </View>
           <Text style={styles.envStatusText}>

@@ -6,6 +6,7 @@
  */
 
 #include "RNOH/TurboModuleFactory.h"
+#include <react/nativemodule/defaults/DefaultTurboModules.h>
 #include "Assert.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
@@ -99,6 +100,16 @@ TurboModuleFactory::SharedTurboModule TurboModuleFactory::create(
     }
     RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::CREATE_MODULE_END);
     return result;
+  }
+
+  // Fall back to upstream default C++ TurboModules (e.g. NativeDOM, feature
+  // flags, microtasks, idle-callbacks) before treating the module as
+  // unregistered.
+  auto defaultModule =
+      facebook::react::DefaultTurboModules::getTurboModule(name, jsInvoker);
+  if (defaultModule != nullptr) {
+    RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::CREATE_MODULE_END);
+    return defaultModule;
   }
 
   // ArkTS module was created, but CPP module was not found

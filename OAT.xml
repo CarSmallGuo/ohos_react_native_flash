@@ -48,6 +48,8 @@
                 <filteritem type="filepath" name="packages/react-native-harmony-61-interop-tester/rnoh-entry/harmony/react_native_harmony_61_interop/src/main/ets/RNMaskedView.ts" desc="Files from @react-native-oh-tpl/masked-view" />
                 <filteritem type="filepath" name="packages/react-native-harmony-61-interop/Libraries/Promise.js" desc="File from upstream (RN 0.61.5)" />
                 <filteritem type="filepath" name="packages/react-native-harmony-61-interop/Libraries/Core/polyfillPromise.js" desc="File from upstream (RN 0.61.5)" />
+                <filteritem type="filepath" name="packages/react-native-harmony-61-interop/Libraries/NewAppScreen/*" desc="Files from upstream (RN 0.61.5)" />
+                <filteritem type="filepath" name="packages/react-native-harmony-61-interop/Libraries/Utilities/infoLog.js" desc="File from upstream (RN 0.61.5)" />
                 <filteritem 
                     type="filepath"
                     name="packages/react-native-harmony-61-interop-tester/legacy-rn61-project/metro.config.js"
@@ -82,6 +84,7 @@
                 <filteritem type="filepath" name="LICENSE-RNCommunity" desc="LICENSE from react-native-community" />
             </filefilter>
             <filefilter name="binaryFileTypePolicyFilter" desc="">
+                <filteritem type="filename" name="libhermesvm.so" desc="Precompiled hermes binaries" />
                 <filteritem type="filename" name="rnoh-testerino-.*.tgz" desc="Testing dependency" />
                 <filteritem type="filename" name="rnoh-hvigor-plugin-.*.tgz"
                     desc="hvigor plugin for autolinking, code generation, etc." />

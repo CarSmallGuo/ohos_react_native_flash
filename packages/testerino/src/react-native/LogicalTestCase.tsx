@@ -4,11 +4,13 @@ import {expect as expect_, AssertionError} from 'chai';
 import {TestCaseContext} from './TestingContext';
 import {TestCaseStateComponent} from './TestCaseState';
 
-export const LogicalTestCase: FC<{
+interface LogicalTestCaseProps {
   name: string;
   skip?: boolean | string;
   fn: (utils: {expect: typeof expect_}) => Promise<void> | void;
-}> = ({name, fn, skip}) => {
+}
+
+export const LogicalTestCase: FC<LogicalTestCaseProps> = ({name, fn, skip}) => {
   const [result, setResult] = useState<TestCaseState>({status: 'running'});
   const {reportTestCaseResult} = useContext(TestCaseContext)!;
 

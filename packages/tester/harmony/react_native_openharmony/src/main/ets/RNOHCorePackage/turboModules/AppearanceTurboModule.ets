@@ -28,11 +28,11 @@ class ChangeColorSchemeRunnable implements UITaskRunnable<ChangeColorSchemeRunna
   }
 }
 
-type JSColorScheme = 'light' | 'dark' | null;
+type JSColorScheme = 'light' | 'dark' | 'unspecified';
 
 export class AppearanceTurboModule extends AnyThreadTurboModule {
   public static readonly NAME = 'Appearance';
-  private lastColorScheme: JSColorScheme = null;
+  private lastColorScheme: JSColorScheme = 'unspecified'
   /**
    * This is a hack. Currently applicationContext.setColorMode(colorMode) doesn't seem to work for COLOR_MODE_NOT_SET.
    * We store the initialColorMode so when the JS side wants to set colorScheme to null, we can set the ColorMode to the
@@ -56,7 +56,7 @@ export class AppearanceTurboModule extends AnyThreadTurboModule {
     } else if (colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK) {
       return 'dark';
     } else {
-      return null;
+      return 'unspecified';
     }
   }
 
