@@ -1,26 +1,17 @@
+/**
+ * Created on 2025/9/11
+ */
 package reactnative_ohcj.RNOH
 
-import ohos.ability.*
-import ohos.ark_interop_helper.*
+import reactnative_ohcj.HttpClient.HttpClient
 
-public class RNOHContext {
-    let _stageContext: ?StageContext
-    let _uiAbilityContext: ?UIAbilityContext
+public open class  AnyThreadTurboModuleContext {
+    public AnyThreadTurboModuleContext(let httpClient: HttpClient){
 
-    public init(stageContext!: StageContext, uiAbilityContext!: UIAbilityContext) {
-        _stageContext = stageContext
-        _uiAbilityContext = uiAbilityContext
     }
-
-    public prop stageContext: StageContext {
-        get() {
-            _stageContext.getOrThrow()
-        }
-    }
-
-    public prop uiAbilityContext: UIAbilityContext {
-        get() {
-            _uiAbilityContext.getOrThrow()
-        }
-    }
+//  logger: RNOHLogger;
+//  uiAbilityContext: common.UIAbilityContext;
+//  rnInstance: AnyThreadRNInstance;
+//    public var httpClient: HttpClient;
+//  safeAreaInsetsProvider: SafeAreaInsetsProvider;
 }

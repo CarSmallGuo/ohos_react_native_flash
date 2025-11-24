@@ -21,8 +21,7 @@ import {getScrollViewContentHorizontal} from './ScrollViewTest/fixtures';
 const WRONG_IMAGE_SRC = 'not_image';
 const LOCAL_IMAGE_ASSET_ID = require('../assets/pravatar-131.jpg');
 const MULTI_DENSITY_IMAGE_ASSET_ID = require('../assets/fig-without-poppy.jpeg');
-// const REMOTE_IMAGE_URL = 'https://i.pravatar.cc/100?img=31';
-const REMOTE_IMAGE_URL = 'https://www-file.huawei.com/admin/asset/v1/pro/view/cf664fa875d34891bfa67025ddf46c88.jpg'
+const REMOTE_IMAGE_URL = 'https://i.pravatar.cc/100?img=31';
 const BASE64_IMAGE_STRING =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
 const LARGE_REMOTE_IMAGE_URL =
@@ -625,7 +624,7 @@ const ImageExampleCase = ({
     <Image
       style={{borderRadius: 8, borderWidth: 1, height: 150}}
       source={source}
-      onError={e => console.error(e.nativeEvent.error + JSON.stringify(source))}
+      onError={e => console.error(e.nativeEvent.error)}
       // resizeMode="contain"
     />
   </TestCase.Example>

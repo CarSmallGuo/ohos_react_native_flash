@@ -2,6 +2,7 @@
   "modelVersion": "5.0.0",
   "dependencies": {
     "@rnoh/hvigor-plugin": "../../../react-native-harmony/harmony/rnoh-hvigor-plugin-0.2.0.tgz",
+    "@ohos/cangjie-build-support": "file:cangjie-build-support-3.1.132.tgz",
     // <PROJECT_ROOT>/node_modules/<RNOH>/harmony/rnoh-hvigor-plugin-X.X.X.tgz
   },
   "execution": {

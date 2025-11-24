@@ -16,8 +16,6 @@ class JSI_EXPORT NetworkingTurboModule : public ArkTSTurboModule {
   NetworkingTurboModule(
       const ArkTSTurboModule::Context ctx,
       const std::string name);
-
-  long long id;
 };
 
 } // namespace rnoh

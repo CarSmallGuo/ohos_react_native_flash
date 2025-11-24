@@ -1,4 +1,4 @@
-import { harTasks } from '@ohos/hvigor-ohos-plugin';
+import { harTasks } from '@ohos/cangjie-build-support';
 /**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *

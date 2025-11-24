@@ -6,6 +6,3 @@
 *.tgz
 /oh_modules
 /generated
-
-**/IDL_Dependencies_List~
-**/build-script-cache
