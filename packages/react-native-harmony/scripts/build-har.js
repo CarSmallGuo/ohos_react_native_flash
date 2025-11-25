@@ -118,11 +118,11 @@ function prepareBuildHar() {
     execSync(cleanBuildCommand, { stdio: "inherit", cwd: HARMONY_PATH });
     // build bytecode har
     const buildByteCodeHarCommand = `"${nodePath}" "${hvigorwPath}" --mode module -p product=release2 -p module=react_native_openharmony@default -p buildMode=release -p debuggable=false assembleHar --analyze=false --parallel --incremental --no-daemon`;
-    execSync(buildByteCodeHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
-    fs.copyFileSync(
-      `${RNOH_PATH}/build/release2/outputs/default/react_native_openharmony.har`,
-      "./react_native_openharmony_release2.har"
-    );
+    // execSync(buildByteCodeHarCommand, { stdio: "inherit", cwd: HARMONY_PATH });
+    // fs.copyFileSync(
+    //   `${RNOH_PATH}/build/release2/outputs/default/react_native_openharmony.har`,
+    //   "./react_native_openharmony_release2.har"
+    // );
     process.exit(0);
   } catch (error) {
     console.error("Command execution failed:", error);
