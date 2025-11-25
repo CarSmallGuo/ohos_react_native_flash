@@ -121,12 +121,11 @@ const AsyncStorage = (() => {
         RCTAsyncStorage.getAllKeys(
           (errors?: ErrorLike[], result?: [string, string][]) => {
             const errs = convertErrors(errors);
-            const keys = result?.map(key => key);
-            callback?.(errs?.[0], keys);
+            callback?.(errs?.[0], result);
             if (errs) {
               reject(errs[0]);
             } else {
-              resolve(keys ?? []);
+              resolve(result ?? []);
             }
           }
         );
