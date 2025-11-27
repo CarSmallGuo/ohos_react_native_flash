@@ -232,7 +232,7 @@ class TimerTester extends React.Component<TimerTesterProps> {
       console.log(msg);
       if (Platform.OS === 'ios') {
         Alert.alert(msg);
-      } else if (Platform.OS === 'android') {
+      } else if (Platform.OS === 'android' || Platform.OS === 'harmony') {
         ToastAndroid.show(msg, ToastAndroid.SHORT);
       }
       this._start = 0;
