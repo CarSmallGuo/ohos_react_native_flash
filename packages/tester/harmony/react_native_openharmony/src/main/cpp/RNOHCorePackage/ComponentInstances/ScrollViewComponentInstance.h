@@ -185,6 +185,7 @@ class ScrollViewComponentInstance
   bool m_movedBySignificantOffset = false;
   float m_recentScrollFrameOffset = 0;
   bool m_shouldAdjustScrollPositionOnNextRender = false;
+  bool m_isScrollNestedModeManagedByLibrary = false;
   std::vector<facebook::react::Float> m_snapToOffsets = {};
   std::optional<ChildTagWithOffset> m_firstVisibleView = std::nullopt;
   std::unique_ptr<UIInputEventHandler> m_touchHandler;
@@ -310,6 +311,10 @@ class ScrollViewComponentInstance
       ComponentInstance::Weak keyboardAvoidingComponentInstance);
 
   void onTouchEventActionUp();
+
+  void setNestedScrollMode(
+      ArkUI_ScrollNestedMode scrollForward,
+      ArkUI_ScrollNestedMode scrollBackward);
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
