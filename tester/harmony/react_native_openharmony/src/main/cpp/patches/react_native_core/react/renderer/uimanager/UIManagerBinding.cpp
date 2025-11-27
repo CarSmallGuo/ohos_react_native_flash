@@ -20,13 +20,15 @@
 
 #include "bindingUtils.h"
 // RNOH patch begin
-#include "ffrt/cpp/pattern/job_partner.h"
+#ifdef PARALLELIZATION_ON
+#include <ffrt/cpp/pattern/job_partner.h>
 #include "RNOH/FFRTConfig.h"
 inline auto g_prehot = ffrt::submit_h(
     [] {},
     {},
     {},
     ffrt::task_attr().name("prehot").qos(ffrt::qos_user_initiated));
+#endif
 // RNOH patch end
 
 namespace facebook::react {
@@ -216,7 +218,8 @@ jsi::Value UIManagerBinding::get(
           }
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchCreateNode") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -422,7 +425,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   // Semantic: Clones the node with *same* props and *same* children.
   if (methodName == "cloneNode") {
     return jsi::Function::createFromHostFunction(
@@ -440,7 +444,8 @@ jsi::Value UIManagerBinding::get(
                   *shadowNodeFromValue(runtime, arguments[0])));
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchCloneNode") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -475,7 +480,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   if (methodName == "setIsJSResponder") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -543,7 +549,8 @@ jsi::Value UIManagerBinding::get(
                   ShadowNode::emptySharedShadowNodeSharedList()));
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchCloneNodeWithNewChildren") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -579,7 +586,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   // Semantic: Clones the node with *given* props and *same* children.
   if (methodName == "cloneNodeWithNewProps") {
     return jsi::Function::createFromHostFunction(
@@ -600,7 +608,8 @@ jsi::Value UIManagerBinding::get(
                   &rawProps));
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchCloneNodeWithNewProps") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -638,7 +647,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   // Semantic: Clones the node with *given* props and *empty* children.
   if (methodName == "cloneNodeWithNewChildrenAndProps") {
     return jsi::Function::createFromHostFunction(
@@ -659,7 +669,8 @@ jsi::Value UIManagerBinding::get(
                   &rawProps));
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchCloneNodeWithNewChildrenAndProps") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -701,7 +712,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   if (methodName == "appendChild") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -718,7 +730,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   if (methodName == "batchAppendChild") {
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -750,7 +763,8 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
-  // RNOH patch end
+#endif
+// RNOH patch end
   if (methodName == "createChildSet") {
     return jsi::Function::createFromHostFunction(
         runtime,

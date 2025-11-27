@@ -31,7 +31,9 @@ namespace facebook::react {
 class UIManagerBinding;
 class UIManagerCommitHook;
 // RNOH patch begin
+#ifdef PARALLELIZATION_ON
 class UIManagerNodeOperationHook;
+#endif
 // RNOH patch end
 
 class UIManager final : public ShadowTreeDelegate {
@@ -89,9 +91,11 @@ class UIManager final : public ShadowTreeDelegate {
    * RNOH patch
    * Registers and unregisters a node operation hook.
    */
+#ifdef PARALLELIZATION_ON
   void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
   void unregisterNodeOperationHook(
       UIManagerNodeOperationHook& nodeOperationHook);
+#endif
 
   ShadowNode::Shared getNewestCloneOfShadowNode(
       ShadowNode const &shadowNode) const;
