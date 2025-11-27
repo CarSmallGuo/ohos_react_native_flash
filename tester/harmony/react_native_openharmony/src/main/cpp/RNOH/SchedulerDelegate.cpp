@@ -44,8 +44,10 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
             for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
                 auto const &mutation = transaction->getMutations()[i];
                 if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-                  if (parallelComponentHandles.find(mutation.newChildShadowView.componentHandle) != parallelComponentHandles.end() 
-                      || ComponentNameManager::getInstance().hasComponentName(mutation.newChildShadowView.componentName)) {
+                  if (parallelComponentHandles.find(mutation.newChildShadowView.componentHandle) !=
+                    parallelComponentHandles.end() ||
+                    ComponentNameManager::getInstance().hasComponentName(
+                        mutation.newChildShadowView.componentName)) {
                     job_partner->submit([this, &mutation] {
                         try {
                             this->m_mountingManager.lock()->handleMutation(mutation);
@@ -63,13 +65,15 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
             job_partner->wait();
             
             performOnMainThread(
-                [transaction, otherCreateMutationList, this](MountingManager::Shared const &mountingManager) {
-                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didMount otherCreate allSize:", otherCreateMutationList.size());
+                [transaction, otherCreateMutationList, taskTrace, this](
+                MountingManager::Shared const &mountingManager) {
+                    facebook::react::SystraceSection s(taskTrace.c_str());
                     mountingManager->didMount(otherCreateMutationList);
                 });
             performOnMainThread(
-                [transaction, otherMutationList, this](MountingManager::Shared const &mountingManager) {
-                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didMount other allSize:", otherMutationList.size());
+                [transaction, otherMutationList, taskTrace, this](
+                    MountingManager::Shared const &mountingManager) {
+                    facebook::react::SystraceSection s(taskTrace.c_str());
                     mountingManager->didMount(otherMutationList);
                     mountingManager->finalizeMutationUpdates(transaction->getMutations());
                 });
