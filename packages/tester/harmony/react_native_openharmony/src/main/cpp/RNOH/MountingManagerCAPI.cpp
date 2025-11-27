@@ -250,7 +250,9 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
               mutation.newChildShadowView.tag);
 
       if (parentComponentInstance != nullptr &&
-          newChildComponentInstance != nullptr) {
+          newChildComponentInstance != nullptr &&
+          parentComponentInstance->m_layoutMetrics.displayType !=
+              facebook::react::DisplayType::None) {
         parentComponentInstance->insertChild(
             newChildComponentInstance, mutation.index);
       }
