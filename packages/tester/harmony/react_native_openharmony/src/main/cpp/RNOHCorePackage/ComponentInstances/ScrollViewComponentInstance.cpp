@@ -142,7 +142,8 @@ void ScrollViewComponentInstance::onEmitOnScrollBeginDragEvent() {
 
 void ScrollViewComponentInstance::onEmitOnScrollEvent() {
   auto scrollViewMetrics = getScrollViewMetrics();
-  if (!isContentSmallerThanContainer() && m_allowScrollPropagation &&
+  if (!m_isScrollNestedModeManagedByLibrary &&
+      !isContentSmallerThanContainer() && m_allowScrollPropagation &&
       !isAtEnd(scrollViewMetrics.contentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
     m_allowScrollPropagation = false;
@@ -297,7 +298,8 @@ void ScrollViewComponentInstance::onScrollStop() {
   m_internalState->onScrollStop();
   m_allowNextScrollEvent = true;
 
-  if (!isContentSmallerThanContainer() && !m_allowScrollPropagation &&
+  if (!m_isScrollNestedModeManagedByLibrary &&
+      !isContentSmallerThanContainer() && !m_allowScrollPropagation &&
       isAtEnd(m_currentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
     m_allowScrollPropagation = true;
@@ -1100,4 +1102,26 @@ facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
   return scrollOffset;
 }
 
+void ScrollViewComponentInstance::emitScrollEvent(
+    const std::string& eventName,
+    const facebook::react::ScrollViewEventEmitter::Metrics& metrics) {
+  if (!m_eventEmitter) {
+    return;
+  }
+  auto customPayload = getScrollEventPayload(metrics);
+  if (eventName == "scroll") {
+    m_eventEmitter->dispatchUniqueEvent(
+        "scroll",
+        std::make_shared<facebook::react::ScrollEvent>(getScrollViewMetrics()));
+  } else {
+    m_eventEmitter->dispatchEvent(eventName, customPayload);
+  }
+}
+
+void ScrollViewComponentInstance::setNestedScrollMode(
+    ArkUI_ScrollNestedMode scrollForward,
+    ArkUI_ScrollNestedMode scrollBackward) {
+  m_isScrollNestedModeManagedByLibrary = true;
+  m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
+}
 } // namespace rnoh
