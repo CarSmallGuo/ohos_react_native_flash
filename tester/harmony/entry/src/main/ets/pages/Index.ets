@@ -103,6 +103,7 @@ struct Index {
           },
           jsBundleProvider: new TraceJSBundleProviderDecorator(
             new AnyJSBundleProvider([
+              MetroJSBundleProvider.fromServerIp("localhost", 8088),
               new MetroJSBundleProvider(),
               /**
               * NOTE: to load the bundle from file, place it in

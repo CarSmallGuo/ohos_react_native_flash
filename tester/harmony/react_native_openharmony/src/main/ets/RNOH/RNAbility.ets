@@ -105,7 +105,7 @@ export abstract class RNAbility extends UIAbility {
       launchURI: want.uri,
       onGetPackagerClientConfig: (buildMode) => buildMode === "DEBUG" ? {
         host: "localhost",
-        port: 8081
+        port: 8088
       } : undefined,
       defaultHttpClient: this.onCreateDefaultHttpClient()
     })
