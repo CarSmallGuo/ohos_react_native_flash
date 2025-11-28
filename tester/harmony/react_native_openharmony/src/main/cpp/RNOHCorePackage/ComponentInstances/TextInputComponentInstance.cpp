@@ -50,10 +50,8 @@ std::string TextInputComponentInstance::getTextContentFromState(SharedConcreteSt
 }
 
 void TextInputComponentInstance::onChange(std::string text) {
-  m_nativeEventCount++;
-  m_content = std::move(text);
-  m_eventEmitter->onChange(getOnChangeMetrics());
-  m_valueChanged = true;
+  setTextContent(text, true);
+  m_isTriggerChange = true;
 }
 
 void TextInputComponentInstance::onSubmit() {
@@ -62,9 +60,6 @@ void TextInputComponentInstance::onSubmit() {
 
 void TextInputComponentInstance::onBlur() {
   this->m_focused = false;
-  if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = m_selectionStart;
-  }
   if (m_props->traits.clearButtonMode ==
       facebook::react::TextInputAccessoryVisibilityMode::WhileEditing) {
     m_textInputNode.setCancelButtonMode(
@@ -123,16 +118,24 @@ void TextInputComponentInstance::onWillDelete(
 void TextInputComponentInstance::onTextSelectionChange(
     int32_t location,
     int32_t length) {
-  if (m_isControlledTextInput &&
-      m_hasLatestControlledValueChangeBeenProcessed) {
-    m_caretPositionForControlledInput = m_selectionStart;
-    /**
-     * `m_valueChanged` is used here because "setTextAndSelection" command is
-     * emitted only if value has changed.
-     */
-    if (m_valueChanged) {
-      m_hasLatestControlledValueChangeBeenProcessed = false;
+  // If selectionFromEnd is not equal to m_targetSelectionFromEnd,
+  // it indicates that the cursor position has changed during the input process,
+  // the input content may be incorrect at this point, and should be skipped.
+  auto selectionFromEnd = countUtf16Characters(m_content) - location;
+  if (length == 0 && m_targetSelectionFromEnd.has_value() && selectionFromEnd != m_targetSelectionFromEnd.value()) {
+    setTextContentAndSelection(m_lastContent, m_lastSelectionLocation, m_lastSelectionLocation);
+    return;
+  }
+  m_lastContent = m_content;
+  m_lastSelectionLocation = location;
+  m_targetSelectionFromEnd = std::nullopt;
+  if (m_isTriggerChange) {
+    m_nativeEventCount++;
+    if (m_eventEmitter) {
+      m_eventEmitter->onChange(getOnChangeMetrics());
     }
+    m_valueChanged = true;
+    m_isTriggerChange = false;
   }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
@@ -219,7 +222,6 @@ TextInputComponentInstance::getOnContentSizeChangeMetrics() {
 void TextInputComponentInstance::onPropsChanged(
     SharedConcreteProps const& props) {
   m_multiline = props->traits.multiline;
-  m_isControlledTextInput = !props->text.empty();
   if (m_multiline) {
     m_textInputNode.setTextInputNodeDelegate(nullptr);
     m_textAreaNode.setTextAreaNodeDelegate(this);
@@ -535,17 +537,25 @@ int32_t TextInputComponentInstance::countUtf16Characters(const std::string& cont
   }
   return len;
 }
-void TextInputComponentInstance::setTextContentAndSelection(std::string const &content, size_t selectionStart, size_t selectionEnd) {
-   if (selectionStart > selectionEnd) {
-      // swap to match behavior on Android
-      std::swap(selectionStart, selectionEnd);
-    }
+void TextInputComponentInstance::setTextContentAndSelection(
+  std::string const &content,
+  size_t selectionStart,
+  size_t selectionEnd,
+  bool noNeedSet) {
+  if (selectionStart > selectionEnd) {
+    // swap to match behavior on Android
+    std::swap(selectionStart, selectionEnd);
+  }
+  if (!noNeedSet) {
     m_textInputNode.setTextContent(content);      
     m_textAreaNode.setTextContent(content);
     m_textInputNode.setTextSelection(selectionStart, selectionEnd);
     m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
-    m_selectionStart = selectionStart;
-    m_selectionEnd = selectionEnd;
+  }
+  m_selectionStart = selectionStart;
+  m_selectionLocation = selectionStart;
+  m_selectionEnd = selectionEnd;
+  m_content = content;
 }
 
 void TextInputComponentInstance::setTextContent(std::string const& content) {
@@ -562,10 +572,10 @@ void TextInputComponentInstance::setTextContent(std::string const& content) {
   int32_t selectionEnd = selectionStart + m_selectionLength;
   selectionStart = std::max(0, std::min(selectionStart, contentLength));
   selectionEnd = std::max(selectionStart, std::min(selectionEnd, contentLength));
-  if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = selectionStart;
+  if (m_selectionStart == m_selectionEnd && m_selectionLength == 0 && m_focused) {
+    m_targetSelectionFromEnd = selectionFromEnd;
   }
-  setTextContentAndSelection(content, selectionStart, selectionEnd);
+  setTextContentAndSelection(content, selectionStart, selectionEnd, noNeedSet);
 }
 
 void TextInputComponentInstance::onCommandReceived(
@@ -582,27 +592,16 @@ void TextInputComponentInstance::onCommandReceived(
       m_textInputNode.setTextSelection(m_selectionStart, m_selectionEnd);
       m_textAreaNode.setTextSelection(m_selectionStart, m_selectionEnd);
     }
-    if (m_isControlledTextInput) {
-      m_caretPositionForControlledInput = m_selectionStart;
-    }
   } else if (commandName == "blur") {
     blur();
   } else if (
       commandName == "setTextAndSelection" && args.isArray() &&
       args.size() == 4 && args[0].asInt() >= m_nativeEventCount) {
-    m_hasLatestControlledValueChangeBeenProcessed = true;
     auto textContent = args[1].asString();
     auto selectionStart = args[2].asInt();
     auto selectionEnd = args[3].asInt();
     if (selectionStart < 0) {
-      if (m_isControlledTextInput) {
-        setTextContentAndSelection(
-            textContent,
-            m_caretPositionForControlledInput,
-            m_caretPositionForControlledInput);
-      } else {
-        setTextContent(textContent);
-      }
+      setTextContent(textContent);
     } else {
       setTextContentAndSelection(textContent, selectionStart, selectionEnd);
     }
