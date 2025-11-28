@@ -34,7 +34,7 @@ const OUTPUT_DIR = pathUtils.resolve(`${__dirname}/../harmony`);
       `${TARGET_MODULE_NAME}.har`
     );
     if (outputFilePath) {
-      fs.rmSync(outputFilePath);
+      fs.rmSync(outputFilePath, {force: true}); // ignore exception when path does not exist
     }
     fs.rmdirSync(OUTPUT_DIR);
   }
