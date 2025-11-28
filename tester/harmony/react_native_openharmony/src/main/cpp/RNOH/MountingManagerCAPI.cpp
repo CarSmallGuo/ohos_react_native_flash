@@ -277,7 +277,7 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
               || newChildComponentInstance->getComponentHandle() == facebook::react::ScrollViewShadowNode::Handle()
             )) {
                 auto &node = newChildComponentInstance->getLocalRootArkUINode();
-                auto arkHandle = node.getArkUINodeHandle(); 
+                auto arkHandle = node.getArkUINodeHandle();
                 if (arkHandle) {
                   NativeNodeApi::getInstance()->markDirty(arkHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
                 }

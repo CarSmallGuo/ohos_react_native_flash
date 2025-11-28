@@ -65,7 +65,7 @@ ShadowNode::Shared UIManager::createNode(
     SharedEventTarget eventTarget) const {
 // RNOH patch begin
 #ifdef PARALLELIZATION_ON
-  {SystraceSection s("UIManager::createNode componentName = ",name);}
+  { SystraceSection s("UIManager::createNode componentName = ",name); }
 #else
   SystraceSection s("UIManager::createNode", "componentName", name);
 #endif

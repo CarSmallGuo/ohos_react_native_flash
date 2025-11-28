@@ -221,10 +221,12 @@ class UIManager final : public ShadowTreeDelegate {
 
   mutable std::shared_mutex commitHookMutex_;
   mutable std::vector<UIManagerCommitHook const *> commitHooks_;
-  // RNOH patch begin
+// RNOH patch begin
+#ifdef PARALLELIZATION_ON
   mutable std::shared_mutex nodeOperationHookMutex_;
   mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
-  // RNOH patch end
+#endif
+// RNOH patch end
 
   std::unique_ptr<LeakChecker> leakChecker_;
 };
