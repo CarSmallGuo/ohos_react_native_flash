@@ -78,7 +78,7 @@ RawProps::operator folly::dynamic() const noexcept {
 // RNOH patch begin
 #ifdef PARALLELIZATION_ON
       ffrt::job_partner<>::submit_to_master(
-          [&] { r = jsi::dynamicFromValue(*runtime_, value_); });
+          [&] { dynamicValue = jsi::dynamicFromValue(*runtime_, value_); });
       return dynamicValue;
 #else
       return jsi::dynamicFromValue(*runtime_, value_);
