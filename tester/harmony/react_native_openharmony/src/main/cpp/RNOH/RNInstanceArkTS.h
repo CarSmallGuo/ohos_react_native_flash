@@ -12,6 +12,7 @@
 #include <functional>
 #include <memory>
 #include <thread>
+#include <unordered_set>
 #include <utility>
 
 #include <cxxreact/Instance.h>
@@ -175,7 +176,8 @@ class RNInstanceArkTS : public RNInstanceInternal,
       folly::dynamic const& payload) override;
   void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag,
-      folly::dynamic props) override;
+      folly::dynamic props,
+      bool isFinished = false) override;
   facebook::react::ContextContainer const& getContextContainer() const override;
   TurboModule::Shared getTurboModule(const std::string& name) override;
   void postMessageToArkTS(

@@ -85,7 +85,8 @@ class MountingManagerCAPI final : public MountingManager {
   void updateView(
       facebook::react::Tag tag,
       folly::dynamic props,
-      facebook::react::ComponentDescriptor const& componentDescriptor) override;
+      facebook::react::ComponentDescriptor const& componentDescriptor,
+      bool isFinished = false) override;
     
   void schedulerDidSendAccessibilityEvent(
       const facebook::react::ShadowView& shadowView,

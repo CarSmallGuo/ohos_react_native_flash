@@ -184,7 +184,8 @@ void MountingManagerCAPI::setIsJsResponder(
 void MountingManagerCAPI::updateView(
     facebook::react::Tag tag,
     folly::dynamic props,
-    facebook::react::ComponentDescriptor const& componentDescriptor) {
+    facebook::react::ComponentDescriptor const& componentDescriptor,
+    bool isFinished) {
   auto componentInstance = m_componentInstanceRegistry->findByTag(tag);
   if (componentInstance == nullptr) {
     return;
@@ -195,10 +196,13 @@ void MountingManagerCAPI::updateView(
     return;
   }
 
-  std::unordered_set<std::string> propKeys =
-      componentInstance->getIgnoredPropKeys();
-  for (const auto& key : props.keys()) {
-    propKeys.insert(key.getString());
+  // If animation has finished, don't set ignored prop keys
+  std::unordered_set<std::string> propKeys;
+  if (!isFinished) {
+    propKeys = componentInstance->getIgnoredPropKeys();
+    for (const auto& key : props.keys()) {
+      propKeys.insert(key.getString());
+    }
   }
 
   auto oldProps = componentInstance->getProps();
@@ -211,7 +215,10 @@ void MountingManagerCAPI::updateView(
   componentInstance->setIgnoredPropKeys({});
   componentInstance->setProps(newProps);
   componentInstance->finalizeUpdates();
-  componentInstance->setIgnoredPropKeys(std::move(propKeys));
+  
+  if (!isFinished) {
+    componentInstance->setIgnoredPropKeys(std::move(propKeys));
+  }
 }
 
 void MountingManagerCAPI::updateComponentWithShadowView(
