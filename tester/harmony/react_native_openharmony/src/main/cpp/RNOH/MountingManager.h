@@ -75,7 +75,8 @@ class MountingManager {
   virtual void updateView(
       facebook::react::Tag tag,
       folly::dynamic props,
-      facebook::react::ComponentDescriptor const& componentDescriptor) = 0;
+      facebook::react::ComponentDescriptor const& componentDescriptor,
+      bool isFinished = false) = 0;
 
   virtual void clearPreallocatedViews() = 0;
   

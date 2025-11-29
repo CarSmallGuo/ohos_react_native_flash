@@ -536,20 +536,19 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
   ArkJS arkJs(m_ctx.env);
   auto lock = this->acquireLock();
   try {
-    auto tagsToUpdate = this->m_animatedNodesManager.runUpdates(frameTimeNanos);
-
+    auto [tagsToUpdate, finishedViewTags] = this->m_animatedNodesManager.runUpdates(frameTimeNanos);
     if (m_ctx.taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
-      this->setNativeProps(tagsToUpdate);
+      this->setNativeProps(tagsToUpdate, finishedViewTags);
       return;
     }
     m_ctx.taskExecutor->runTask(
         TaskThread::MAIN,
-        [weakSelf = weak_from_this(), tagsToUpdate = std::move(tagsToUpdate)] {
+        [weakSelf = weak_from_this(), tagsToUpdate = std::move(tagsToUpdate), finishedViewTags = std::move(finishedViewTags)] {
           auto self = weakSelf.lock();
           if (!self) {
             return;
           }
-          self->setNativeProps(tagsToUpdate);
+          self->setNativeProps(tagsToUpdate, finishedViewTags);
         });
   } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
@@ -560,13 +559,22 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
 }
 
 void NativeAnimatedTurboModule::setNativeProps(
-    PropUpdatesList const& tagsToUpdate) {
+    PropUpdatesList const& tagsToUpdate,
+    std::unordered_set<facebook::react::Tag> const& finishedViewTags) {
   if (auto instance = m_ctx.safeInstance.lock(); instance != nullptr) {
     for (auto const& [tag, props] : tagsToUpdate) {
-      instance->synchronouslyUpdateViewOnUIThread(tag, props);
+      // Check if animation has finished for this view tag
+      bool isFinished = finishedViewTags.find(tag) != finishedViewTags.end();
+      instance->synchronouslyUpdateViewOnUIThread(tag, props, isFinished);
     }
     return;
   }
+}
+
+void NativeAnimatedTurboModule::setNativeProps(
+    PropUpdatesList const& propUpdatesList) {
+  std::unordered_set<facebook::react::Tag> emptyFinishedViewTags;
+  setNativeProps(propUpdatesList, emptyFinishedViewTags);
 }
 
 void NativeAnimatedTurboModule::setNativeProps(

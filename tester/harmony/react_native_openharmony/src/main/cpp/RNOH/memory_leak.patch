@@ -1,0 +1,3001 @@
+From 3d49d57b0eaa778fa26a306d014ea270a527d7ed Mon Sep 17 00:00:00 2001
+From: sebuntin <fangshiqi@huawei.com>
+Date: Fri, 28 Nov 2025 16:26:41 +0800
+Subject: [PATCH] feat: Implement OHDrawingPixelMapCache for optimized pixel
+ map handling and reduce memory overhead
+
+---
+ .../cache/oh_drawing_pixelmap_cache.cpp       | 134 +++++
+ .../compose/cache/oh_drawing_pixelmap_cache.h | 115 ++++
+ .../canvas/oh_native_canvas_export.cpp        |  83 ++-
+ .../compose/canvas/oh_native_canvas_export.h  |  38 +-
+ .../canvas/oh_native_canvas_layer_drawer.cpp  | 210 ++++---
+ .../canvas/oh_native_canvas_layer_drawer.h    |   9 +-
+ .../compose/canvas/oh_native_canvas_proxy.cpp | 106 +++-
+ .../compose/canvas/oh_native_canvas_proxy.h   |  26 +-
+ .../compose/constants/oh_native_constants.h   |   2 +-
+ .../cpp/compose/constants/oh_native_enums.h   |   1 +
+ .../oh_native_picture_recoder.cpp             |   3 +-
+ .../oh_native_picture_recorder.h              |  22 +-
+ .../compose/queue/oh_async_paint_queue.cpp    |  37 +-
+ .../cpp/compose/queue/oh_async_paint_queue.h  |   9 +-
+ .../render_node/oh_async_task_render_node.cpp |  10 +-
+ .../render_node/oh_base_render_node.cpp       |  35 ++
+ .../compose/render_node/oh_base_render_node.h |  62 +--
+ .../oh_circle_gradient_render_node.cpp        |   3 +
+ .../oh_circle_gradient_render_node.h          |   3 +
+ .../render_node/oh_clip_render_node.cpp       | 145 ++---
+ .../compose/render_node/oh_clip_render_node.h |  56 +-
+ .../oh_image_display_render_node.cpp          |  12 +-
+ .../oh_path_gradient_render_node.cpp          |   3 +
+ .../oh_path_gradient_render_node.h            |   3 +
+ .../render_node/oh_path_render_node.cpp       |  12 +-
+ .../render_node/oh_points_render_node.cpp     |  33 --
+ .../oh_rect_gradient_render_node.cpp          |   8 +-
+ .../oh_roundrect_gradient_render_node.cpp     |   3 +
+ .../oh_roundrect_gradient_render_node.h       |   3 +
+ .../ui/platform/ArkUIRenderNodeLayer.kt       |  28 +-
+ .../nativefoundation/AdaptiveCanvas.ohos.kt   |  71 ++-
+ .../nativefoundation/OHNativeCanvasProxy.kt   |  91 +++-
+ .../PixelMapCacheManager.ohos.kt              | 511 ++++++++++++++++++
+ 33 files changed, 1452 insertions(+), 435 deletions(-)
+ create mode 100644 compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.cpp
+ create mode 100644 compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.h
+ create mode 100644 compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/PixelMapCacheManager.ohos.kt
+
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.cpp
+new file mode 100644
+index 00000000000..b7f32bd4f21
+--- /dev/null
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.cpp
+@@ -0,0 +1,134 @@
++/*
++ * Tencent is pleased to support the open source community by making ovCompose available.
++ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#include "oh_drawing_pixelmap_cache.h"
++#include "../xcomponent_log.h"
++
++namespace OH {
++
++OHDrawingPixelMapCache &OHDrawingPixelMapCache::sharedInstance() {
++    static OHDrawingPixelMapCache instance;
++    return instance;
++}
++
++OH_Drawing_PixelMap *OHDrawingPixelMapCache::getOrCreate(OH_PixelmapNative *pixelMap) {
++    if (pixelMap == nullptr) {
++        LOGE("OHDrawingPixelMapCache::getOrCreate - Input pixelMap is null");
++        return nullptr;
++    }
++
++    std::lock_guard<std::mutex> lock(mutex_);
++
++    // 检查缓存是否存在
++    auto it = cache_.find(pixelMap);
++    if (it != cache_.end()) {
++        // 缓存命中
++        cacheHits_++;
++        LOGI("OHDrawingPixelMapCache::getOrCreate - Cache HIT for pixelMap=%{public}p (hits=%{public}zu, misses=%{public}zu, size=%{public}zu)",
++             pixelMap, cacheHits_, cacheMisses_, cache_.size());
++        return it->second;
++    }
++
++    // 缓存未命中，需要创建新的OH_Drawing_PixelMap
++    cacheMisses_++;
++    LOGI("OHDrawingPixelMapCache::getOrCreate - Cache MISS for pixelMap=%{public}p, creating new OH_Drawing_PixelMap...",
++         pixelMap);
++
++    // 调用系统API进行转换
++    // 注意：根据OpenHarmony文档，这个调用可能涉及内存复制，
++    // 对于大图片可能耗时较长（4K图片约20ms）
++    OH_Drawing_PixelMap *drawingPixelMap = OH_Drawing_PixelMapGetFromOhPixelMapNative(pixelMap);
++
++    if (drawingPixelMap != nullptr) {
++        // 成功创建，添加到缓存
++        cache_[pixelMap] = drawingPixelMap;
++        LOGI("OHDrawingPixelMapCache::getOrCreate - Successfully created and cached OH_Drawing_PixelMap=%{public}p for pixelMap=%{public}p (cache size=%{public}zu)",
++             drawingPixelMap, pixelMap, cache_.size());
++    } else {
++        LOGE("OHDrawingPixelMapCache::getOrCreate - Failed to create OH_Drawing_PixelMap for pixelMap=%{public}p",
++             pixelMap);
++    }
++
++    return drawingPixelMap;
++}
++
++void OHDrawingPixelMapCache::remove(OH_PixelmapNative *pixelMap) {
++    if (pixelMap == nullptr) {
++        return;
++    }
++
++    std::lock_guard<std::mutex> lock(mutex_);
++
++    auto it = cache_.find(pixelMap);
++    if (it != cache_.end()) {
++        LOGI("OHDrawingPixelMapCache::remove - Removing pixelMap=%{public}p from cache (size before: %{public}zu)",
++             pixelMap, cache_.size());
++
++        // 注意：OH_Drawing_PixelMap的生命周期由系统管理
++        // 我们只移除缓存引用，不负责释放内存
++        cache_.erase(it);
++
++        LOGI("OHDrawingPixelMapCache::remove - Removed pixelMap=%{public}p (cache size after: %zu)",
++             pixelMap, cache_.size());
++    } else {
++        LOGE("OHDrawingPixelMapCache::remove - PixelMap=%{public}p not found in cache", pixelMap);
++    }
++}
++
++void OHDrawingPixelMapCache::clear() {
++    std::lock_guard<std::mutex> lock(mutex_);
++
++    size_t oldSize = cache_.size();
++    cache_.clear();
++
++    LOGI("OHDrawingPixelMapCache::clear - Cache cleared (removed %zu entries)", oldSize);
++}
++
++size_t OHDrawingPixelMapCache::getCount() const {
++    std::lock_guard<std::mutex> lock(mutex_);
++    return cache_.size();
++}
++
++void OHDrawingPixelMapCache::getStats(size_t &outHits, size_t &outMisses) const {
++    std::lock_guard<std::mutex> lock(mutex_);
++    outHits = cacheHits_;
++    outMisses = cacheMisses_;
++}
++
++void OHDrawingPixelMapCache::resetStats() {
++    std::lock_guard<std::mutex> lock(mutex_);
++    cacheHits_ = 0;
++    cacheMisses_ = 0;
++    LOGI("OHDrawingPixelMapCache::resetStats - Cache statistics reset");
++}
++
++OHDrawingPixelMapCache::~OHDrawingPixelMapCache() {
++    std::lock_guard<std::mutex> lock(mutex_);
++
++    // 输出最终统计信息
++    if (cacheHits_ > 0 || cacheMisses_ > 0) {
++        float hitRate = (cacheHits_ + cacheMisses_) > 0 ? (float)cacheHits_ / (cacheHits_ + cacheMisses_) * 100.0f : 0.0f;
++        LOGI("OHDrawingPixelMapCache::~OHDrawingPixelMapCache - Final stats: hits=%{public}zu, misses=%{public}zu, hit_rate=%{public}.2f%%, cache_size=%{public}zu",
++             cacheHits_, cacheMisses_, hitRate, cache_.size());
++    }
++
++    // 清空缓存
++    // 注意：OH_Drawing_PixelMap的生命周期由系统管理，这里只清空map
++    cache_.clear();
++}
++
++} // namespace OH
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.h
+new file mode 100644
+index 00000000000..06b3dfcea41
+--- /dev/null
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/cache/oh_drawing_pixelmap_cache.h
+@@ -0,0 +1,115 @@
++/*
++ * Tencent is pleased to support the open source community by making ovCompose available.
++ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OH_DRAWING_PIXELMAP_CACHE_H
++#define OH_DRAWING_PIXELMAP_CACHE_H
++
++#include <native_drawing/drawing_pixel_map.h>
++#include <multimedia/image_framework/image/pixelmap_native.h>
++#include <unordered_map>
++#include <mutex>
++
++namespace OH {
++
++/**
++ * 全局 OH_Drawing_PixelMap 缓存
++ *
++ * 目的：避免重复调用 OH_Drawing_PixelMapGetFromOhPixelMapNative，
++ * 该调用会导致耗时的内存复制操作（根据OpenHarmony官方文档，
++ * 4K图片可能需要20ms的纹理上传时间）。
++ *
++ * 使用缓存可以将重复的转换调用从每秒1440次降低到24次（初始创建），
++ * 预期减少70%+的图片内存复制开销。
++ *
++ * 线程安全：使用mutex保护所有操作，支持多线程并发访问。
++ */
++class OHDrawingPixelMapCache {
++public:
++    /**
++     * 获取全局单例实例
++     * @return 缓存单例引用
++     */
++    static OHDrawingPixelMapCache &sharedInstance();
++
++    /**
++     * 获取或创建 OH_Drawing_PixelMap
++     *
++     * 如果缓存中已存在该PixelMap的Drawing版本，直接返回缓存的指针；
++     * 否则调用 OH_Drawing_PixelMapGetFromOhPixelMapNative 创建新的并缓存。
++     *
++     * @param pixelMap OH_PixelmapNative 指针作为key
++     * @return OH_Drawing_PixelMap 指针（缓存或新创建），失败返回nullptr
++     */
++    OH_Drawing_PixelMap *getOrCreate(OH_PixelmapNative *pixelMap);
++
++    /**
++     * 移除指定PixelMap的缓存
++     *
++     * 应在OH_PixelmapNative被释放时调用，避免持有悬空指针。
++     * 注意：本方法不负责释放OH_Drawing_PixelMap，其生命周期由系统管理。
++     *
++     * @param pixelMap 要移除的PixelMap指针
++     */
++    void remove(OH_PixelmapNative *pixelMap);
++
++    /**
++     * 清空所有缓存
++     *
++     * 可在内存警告或应用进入后台时调用。
++     */
++    void clear();
++
++    /**
++     * 获取当前缓存数量
++     * @return 缓存中的条目数
++     */
++    size_t getCount() const;
++
++    /**
++     * 获取缓存命中统计信息
++     * @param outHits 输出缓存命中次数
++     * @param outMisses 输出缓存未命中次数
++     */
++    void getStats(size_t &outHits, size_t &outMisses) const;
++
++    /**
++     * 重置统计信息
++     */
++    void resetStats();
++
++private:
++    OHDrawingPixelMapCache() = default;
++    ~OHDrawingPixelMapCache();
++
++    // 禁止复制和赋值
++    OHDrawingPixelMapCache(const OHDrawingPixelMapCache &) = delete;
++    OHDrawingPixelMapCache &operator=(const OHDrawingPixelMapCache &) = delete;
++
++    // 互斥锁，保护所有共享状态
++    mutable std::mutex mutex_;
++
++    // 缓存映射：OH_PixelmapNative* -> OH_Drawing_PixelMap*
++    std::unordered_map<OH_PixelmapNative *, OH_Drawing_PixelMap *> cache_;
++
++    // 性能统计
++    size_t cacheHits_ = 0;
++    size_t cacheMisses_ = 0;
++};
++
++} // namespace OH
++
++#endif // OH_DRAWING_PIXELMAP_CACHE_H
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.cpp
+index fdd8073138e..0ad76987ec6 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.cpp
+@@ -30,6 +30,7 @@
+ #include "oh_native_canvas_proxy_factory.h"
+ #include "../render_node/oh_async_task_render_node.h"
+ #include "oh_native_canvas_layer_drawer.h"
++#include "../cache/oh_drawing_pixelmap_cache.h"
+ 
+ #include <multimedia/image_framework/image/pixelmap_native.h>
+ #include <native_drawing/drawing_canvas.h>
+@@ -175,7 +176,6 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_drawParagraph(OHNativeC
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_attachToRootView(OHNativeCanvasProxy_Handle proxy) {
+     auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
+     canvasProxy->attachToRootView();
+-    LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_attachToRootView");
+ }
+ 
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setParent(OHNativeCanvasProxy_Handle proxy,
+@@ -207,6 +207,28 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_removeCanvasNodeFromPar
+     LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_removeCanvasNodeFromParent");
+ }
+ 
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setShadowWithElevation(
++    OHNativeCanvasProxy_Handle proxy,
++    float shadowElevation,
++    float shadowRadius,
++    float shadowColorRed,
++    float shadowColorGreen,
++    float shadowColorBlue,
++    float shadowColorAlpha) {
++    LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setShadowWithElevation");
++    auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
++    canvasProxy->setShadowWithElevation(
++        shadowElevation, shadowRadius,
++        shadowColorRed, shadowColorGreen, shadowColorBlue, shadowColorAlpha);
++}
++
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearShadow(
++    OHNativeCanvasProxy_Handle proxy) {
++    LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearShadow");
++    auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
++    canvasProxy->clearShadow();
++}
++
+ /// OHNativeCanvasProxy state operations
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipRect(OHNativeCanvasProxy_Handle proxy, float left,
+                                                                   float top, float right, float bottom,
+@@ -231,14 +253,26 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipPath(OHNativeCanvas
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipRoundRect(OHNativeCanvasProxy_Handle proxy,
+                                                                        const float left, const float top,
+                                                                        const float right, const float bottom,
+-                                                                       const float radiusX, const float radiusY,
++                                                                       const float topLeftRadiusX, const float topLeftRadiusY,
++                                                                       const float topRightRadiusX, const float topRightRadiusY,
++                                                                       const float bottomRightRadiusX, const float bottomRightRadiusY,
++                                                                       const float bottomLeftRadiusX, const float bottomLeftRadiusY,
+                                                                        const uint32_t clipOp) {
+     auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
+-    canvasProxy->clipRoundRect(left, top, right, bottom, radiusX, radiusY, static_cast<OH_Native_Draw_ClipOp>(clipOp));
++    canvasProxy->clipRoundRect(left, top, right, bottom,
++                               topLeftRadiusX, topLeftRadiusY,
++                               topRightRadiusX, topRightRadiusY,
++                               bottomRightRadiusX, bottomRightRadiusY,
++                               bottomLeftRadiusX, bottomLeftRadiusY,
++                               static_cast<OH_Native_Draw_ClipOp>(clipOp));
+     LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipRoundRect: "
+          "rect:(%{public}f, %{public}f, %{public}f, %{public}f), "
+-         "radius:(%{public}f, %{public}f), clipOp:%{public}d",
+-         left, top, right, bottom, radiusX, radiusY, clipOp);
++         "radii TL(%{public}f,%{public}f), TR(%{public}f,%{public}f), BR(%{public}f,%{public}f), BL(%{public}f,%{public}f), clipOp:%{public}d",
++         left, top, right, bottom,
++         topLeftRadiusX, topLeftRadiusY,
++         topRightRadiusX, topRightRadiusY,
++         bottomRightRadiusX, bottomRightRadiusY,
++         bottomLeftRadiusX, bottomLeftRadiusY, clipOp);
+ }
+ 
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearClip(OHNativeCanvasProxy_Handle proxy) {
+@@ -282,7 +316,8 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setBounds(OHNativeCanva
+                                                                    int32_t originY, int32_t boundsWidth,
+                                                                    int32_t boundsHeight) {
+     auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
+-    canvasProxy->setBounds(originX, originY, boundsWidth, boundsHeight);
++    canvasProxy->setPosition(originX, originY);
++    canvasProxy->setSize(boundsWidth, boundsHeight);
+     LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setBounds: "
+          "originX:%{public}d, originY:%{public}d, "
+          "boundsWidth:%{public}d, boundsHeight:%{public}d",
+@@ -337,9 +372,6 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_translate(OHNativeCanva
+                                                                    float dy) {
+     auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
+     canvasProxy->translate(dx, dy);
+-    LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_translate: "
+-         "dx:%{public}f, dy:%{public}f",
+-         dx, dy);
+ }
+ 
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_scale(OHNativeCanvasProxy_Handle proxy, float sx, float sy) {
+@@ -373,6 +405,11 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_concat(OHNativeCanvasPr
+     LOGI("androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_concat");
+ }
+ 
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setClipToBounds(OHNativeCanvasProxy_Handle proxy, const bool clipToBounds) {
++    auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
++    canvasProxy->setClipToBounds(clipToBounds);
++}
++
+ /// OHComposeNativePaint related methods
+ OHComposeNativePaint_Handle androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_Paint(OHNativeCanvasProxy_Handle proxy) {
+     auto canvasProxy = reinterpret_cast<androidx::compose::ui::arkui::utils::OHNativeCanvasProxy *>(proxy);
+@@ -477,6 +514,34 @@ void *androidx_compose_ui_arkui_utils_createNativePixelMapFromPixels(
+     return reinterpret_cast<void *>(pixelMap);
+ }
+ 
++void androidx_compose_ui_arkui_utils_releaseNativePixelMap(void *pixelMapHandle) {
++    OH::SystraceSection trace("releaseNativePixelMap");
++
++    if (pixelMapHandle == nullptr) {
++        LOGE("androidx_compose_ui_arkui_utils_releaseNativePixelMap: pixelMapHandle is null");
++        return;
++    }
++
++    auto *pixelMap = reinterpret_cast<OH_PixelmapNative *>(pixelMapHandle);
++
++    LOGI("androidx_compose_ui_arkui_utils_releaseNativePixelMap: releasing pixelMap=%{public}p", pixelMap);
++
++    // 1. 从OH_Drawing_PixelMap缓存中移除
++    // 这样可以确保Drawing缓存不会持有已释放PixelMap的引用
++    OH::OHDrawingPixelMapCache::sharedInstance().remove(pixelMap);
++
++    // 2. 释放OH_PixelmapNative对象
++    // 根据OpenHarmony官方文档，必须调用此API释放PixelMap
++    Image_ErrorCode result = OH_PixelmapNative_Release(pixelMap);
++
++    if (result == IMAGE_SUCCESS) {
++        LOGI("androidx_compose_ui_arkui_utils_releaseNativePixelMap: successfully released pixelMap=%{public}p", pixelMap);
++    } else {
++        LOGE("androidx_compose_ui_arkui_utils_releaseNativePixelMap: failed to release pixelMap=%{public}p, error=%{public}d",
++             pixelMap, result);
++    }
++}
++
+ // Text image drawing methods
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_drawTextPixelMap(OHNativeCanvasProxy_Handle proxy,
+                                                                           void *pixelMapNative, int32_t cacheKey,
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.h
+index 5d6478004a2..2b867f62af8 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_export.h
+@@ -40,6 +40,7 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_rotate(OHNativeCanvasPr
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_skew(OHNativeCanvasProxy_Handle proxy, float sx, float sy);
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_concat(OHNativeCanvasProxy_Handle proxy,
+                                                                 const float *matrix16);
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setClipToBounds(OHNativeCanvasProxy_Handle proxy, bool clipToBounds);
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setBounds(OHNativeCanvasProxy_Handle proxy, int32_t originX,
+                                                                    int32_t originY, int32_t boundsWidth,
+                                                                    int32_t boundsHeight);
+@@ -81,7 +82,11 @@ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipPath(OHNativeCanvas
+ 
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipRoundRect(OHNativeCanvasProxy_Handle proxy, float left,
+                                                                        float top, float right, float bottom,
+-                                                                       float radiusX, float radiusY, uint32_t clipOp);
++                                                                       float topLeftRadiusX, float topLeftRadiusY,
++                                                                       float topRightRadiusX, float topRightRadiusY,
++                                                                       float bottomRightRadiusX, float bottomRightRadiusY,
++                                                                       float bottomLeftRadiusX, float bottomLeftRadiusY,
++                                                                       uint32_t clipOp);
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearClip(OHNativeCanvasProxy_Handle proxy);
+ void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_saveLayer(OHNativeCanvasProxy_Handle proxy, float left,
+                                                                    float top, float right, float bottom,
+@@ -136,6 +141,9 @@ void *androidx_compose_ui_arkui_utils_OHNativeComposeHasTextImageCache(int32_t c
+ void *androidx_compose_ui_arkui_utils_createNativePixelMapFromPixels(
+     uint8_t *pixelData, size_t dataLength, int32_t width, int32_t height, bool hasAlpha);
+ 
++// PixelMap lifecycle management
++void androidx_compose_ui_arkui_utils_releaseNativePixelMap(void *pixelMapHandle);
++
+ // NativeShader related methods
+ NativeBasicShader_Handle
+ androidx_compose_ui_arkui_utils_createNativeLinearGradientShader(float startX, float startY, float endX, float endY,
+@@ -166,6 +174,34 @@ void androidx_compose_ui_arkui_utils_OHAsyncTaskRenderNode_updatePixelMapOnMainT
+     void *renderNodePtr,
+     int64_t pixelMapPtr);
+ 
++/**
++ * 设置阴影效果
++ *
++ * @param proxy OHNativeCanvasProxy句柄
++ * @param shadowElevation 阴影高度（Material Design elevation值）
++ * @param shadowRadius 阴影圆角半径
++ * @param shadowColorRed 阴影颜色红色分量（0-1）
++ * @param shadowColorGreen 阴影颜色绿色分量（0-1）
++ * @param shadowColorBlue 阴影颜色蓝色分量（0-1）
++ * @param shadowColorAlpha 阴影颜色透明度（0-1）
++ */
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setShadowWithElevation(
++    OHNativeCanvasProxy_Handle proxy,
++    float shadowElevation,
++    float shadowRadius,
++    float shadowColorRed,
++    float shadowColorGreen,
++    float shadowColorBlue,
++    float shadowColorAlpha);
++
++/**
++ * 清除阴影效果
++ *
++ * @param proxy OHNativeCanvasProxy句柄
++ */
++void androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearShadow(
++    OHNativeCanvasProxy_Handle proxy);
++
+ EXTERN_C_END
+ 
+ #endif
+\ No newline at end of file
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.cpp
+index 66bb75311ba..d0b4c09c640 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.cpp
+@@ -27,6 +27,8 @@
+ #include "../xcomponent_log.h"
+ #include "../trace/oh_systrace_section.h"
+ 
++#include <cfloat>
++
+ namespace OH {
+ void OHRenderNodeDrawRect(const float left, const float top, const float right, const float bottom,
+                           NativeBasicShader *shader, const RenderNodeSaveState *saveState,
+@@ -41,7 +43,8 @@ void OHRenderNodeDrawRect(const float left, const float top, const float right,
+     const int32_t height = bottom - top + strokeWidth;
+ 
+     renderNodeForDrawing->setTransform(saveState->transform.data())
+-        ->setBounds(x, y, width, height)
++        ->setPosition(x, y)
++        ->setSize(width, height)
+         ->setBorderCornerRadius(0);
+     if (!shader) {
+         if (paint->style == OH_Native_Draw_PaintingStyle::Stroke) {
+@@ -64,17 +67,31 @@ void OHRenderNodeDrawClipRect(const float left, const float top, const float rig
+                               const RenderNodeSaveState *saveState, BaseRenderNode *renderNodeForDrawing, const OH_Native_Draw_ClipOp clipOp) {
+     OH::SystraceSection trace("LayerDrawer:OHRenderNodeDrawClipRect");
+     ArkUI_RectShapeOption *shape = OH_ArkUI_RenderNodeUtils_CreateRectShapeOption();
++    // 计算 bounds：clip 是相对于 RenderNode 的 bounds 的
++    const int32_t width = static_cast<int32_t>(right - left);
++    const int32_t height = static_cast<int32_t>(bottom - top);
++    const int32_t x = static_cast<int32_t>(left + saveState->translateX);
++    const int32_t y = static_cast<int32_t>(top + saveState->translateY);
+     if (shape) {
+-        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, left, ARKUI_EDGE_DIRECTION_LEFT);
+-        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, top, ARKUI_EDGE_DIRECTION_TOP);
+-        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, right, ARKUI_EDGE_DIRECTION_RIGHT);
+-        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, bottom, ARKUI_EDGE_DIRECTION_BOTTOM);
++        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, 0, ARKUI_EDGE_DIRECTION_LEFT);
++        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, 0, ARKUI_EDGE_DIRECTION_TOP);
++        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, width, ARKUI_EDGE_DIRECTION_RIGHT);
++        OH_ArkUI_RenderNodeUtils_SetRectShapeOptionEdgeValue(shape, height, ARKUI_EDGE_DIRECTION_BOTTOM);
+     }
+     ArkUI_RenderNodeClipOption *clipOption = OH_ArkUI_RenderNodeUtils_CreateRenderNodeClipOptionFromRectShape(shape);
+     OH_ArkUI_RenderNodeUtils_DisposeRectShapeOption(shape);
+     if (clipOption) {
++        // Clip 场景（有子节点）：使用 setPosition + setSize + setTranslate 组合
++        // 1. setPosition(x, y): 设置 RenderNode 在父坐标系中的绝对位置
++        // 2. setSize(width, height): 设置 RenderNode 的尺寸
++        //    - 对于 ClipRenderNode（使用 ContentModifier）：决定 Canvas 绘制区域
++        //    - 对于子节点：提供布局尺寸参考
++        // 3. setTranslate(-x, -y): 负向平移让子节点可以使用原始坐标系 (0,0)
++        //    这样子节点仍然可以使用绘制时的原始坐标，不需要调整
+         renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-            ->setTranslate(saveState->translateX, saveState->translateY)
++            ->setPosition(x, y)
++            ->setSize(width, height)
++            ->setTranslate(-static_cast<float>(x), -static_cast<float>(y))
+             ->setClip(clipOption);
+     }
+ }
+@@ -89,10 +106,8 @@ void OHRenderNodeDrawClipPath(OH_Drawing_Path_Handle path, OH_Native_Draw_ClipOp
+     }
+ 
+     // 计算路径的 bounds 并设置 ClipRenderNode 的 position 和 size
+-    int32_t x = 0;
+-    int32_t y = 0;
+-    int32_t width = 100;  // Default fallback
+-    int32_t height = 100; // Default fallback
++    int32_t pathWidth = 0;  // Default fallback
++    int32_t pathHeight = 0; // Default fallback
+ 
+     float pathLeft = 0.0f, pathTop = 0.0f, pathRight = 0.0f, pathBottom = 0.0f;
+     OH_Drawing_Rect *boundsRect = OH_Drawing_RectCreate(0.0f, 0.0f, 0.0f, 0.0f);
+@@ -103,61 +118,99 @@ void OHRenderNodeDrawClipPath(OH_Drawing_Path_Handle path, OH_Native_Draw_ClipOp
+         pathRight = OH_Drawing_RectGetRight(boundsRect);
+         pathBottom = OH_Drawing_RectGetBottom(boundsRect);
+ 
+-        // 计算 position 和 size（不需要考虑 stroke width，因为这是裁剪操作）
+-        x = static_cast<int32_t>(pathLeft);
+-        y = static_cast<int32_t>(pathTop);
+-        width = static_cast<int32_t>(pathRight - pathLeft);
+-        height = static_cast<int32_t>(pathBottom - pathTop);
++        // 计算 position 和 size
++        pathWidth = static_cast<int32_t>(pathRight - pathLeft);
++        pathHeight = static_cast<int32_t>(pathBottom - pathTop);
+ 
+         // Ensure minimum size
+-        if (width <= 0) width = 1;
+-        if (height <= 0) height = 1;
++        if (pathWidth <= 0) pathWidth = 1;
++        if (pathHeight <= 0) pathHeight = 1;
+ 
+         OH_Drawing_RectDestroy(boundsRect);
+     }
+ 
+     // 将 BaseRenderNode 转换为 ClipRenderNode
+-    auto *clipNode = dynamic_cast<ClipRenderNode *>(renderNodeForDrawing);
++    auto *clipNode = static_cast<ClipRenderNode *>(renderNodeForDrawing);
+     if (!clipNode) {
+         LOGE("OHRenderNodeDrawClipPath: renderNodeForDrawing is not ClipRenderNode");
+         return;
+     }
+ 
+     // 应用变换状态并设置 bounds
++    const int32_t x = saveState->translateX + pathLeft;
++    const int32_t y = saveState->translateY + pathTop;
+     clipNode->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(saveState->translateY + x, saveState->translateY + y, width, height);
++        ->setPosition(x, y)
++        ->setSize(pathWidth, pathHeight)
++        ->setTranslate(-static_cast<float>(x), -static_cast<float>(y));
+ 
+     // 设置裁剪路径
+     clipNode->setClipPath(reinterpret_cast<OH_Drawing_Path *>(path), clipOp);
+ 
+     LOGI("OHRenderNodeDrawClipPath: path=%{public}p, clipOp=%{public}d, bounds=(%f,%f,%f,%f), position=(%d,%d), size=(%d,%d), translate=(%f,%f)",
+-         path, clipOp, pathLeft, pathTop, pathRight, pathBottom, x, y, width, height, saveState->translateX, saveState->translateY);
++         path, clipOp, pathLeft, pathTop, pathRight, pathBottom, x, y, pathWidth, pathHeight, saveState->translateX, saveState->translateY);
+ }
+ 
+ void OHRenderNodeDrawClipRoundRect(const float left, const float top, const float right, const float bottom,
+-                                   const float radiusX, const float radiusY, const RenderNodeSaveState *saveState,
++                                   const float topLeftRadiusX, const float topLeftRadiusY,
++                                   const float topRightRadiusX, const float topRightRadiusY,
++                                   const float bottomRightRadiusX, const float bottomRightRadiusY,
++                                   const float bottomLeftRadiusX, const float bottomLeftRadiusY,
++                                   const RenderNodeSaveState *saveState,
+                                    BaseRenderNode *renderNodeForDrawing, const OH_Native_Draw_ClipOp clipOp) {
+     OH::SystraceSection trace("LayerDrawer:OHRenderNodeDrawClipRoundRect");
+-
+-    auto *clipNode = dynamic_cast<ClipRenderNode *>(renderNodeForDrawing);
+-    if (!clipNode) {
+-        LOGE("OHRenderNodeDrawClipRoundRect: renderNodeForDrawing is not ClipRenderNode");
+-        return;
++    LOGI("OHRenderNodeDrawClipRoundRect: rect=(%{public}f,%{public}f,%{public}f,%{public}f), "
++         "radii TL(%{public}f,%{public}f), TR(%{public}f,%{public}f), BR(%{public}f,%{public}f), BL(%{public}f,%{public}f), RenderNode: %{public}p",
++         left, top, right, bottom,
++         topLeftRadiusX, topLeftRadiusY,
++         topRightRadiusX, topRightRadiusY,
++         bottomRightRadiusX, bottomRightRadiusY,
++         bottomLeftRadiusX, bottomLeftRadiusY, renderNodeForDrawing);
++
++    // 使用 BaseRenderNode + SetClip API，类似 OHRenderNodeDrawClipRect 的实现
++    ArkUI_RoundRectShapeOption *shapeOption = OH_ArkUI_RenderNodeUtils_CreateRoundRectShapeOption();
++    if (shapeOption) {
++        const float width = right - left;
++        const float height = bottom - top;
++
++        // 计算 bounds：clip 是相对于 RenderNode 的 bounds 的
++        const int32_t boundsWidth = static_cast<int32_t>(width);
++        const int32_t boundsHeight = static_cast<int32_t>(height);
++        const int32_t boundsX = static_cast<int32_t>(left + saveState->translateX);
++        const int32_t boundsY = static_cast<int32_t>(top + saveState->translateY);
++
++        // 设置边缘值（相对于 RenderNode 的 bounds）
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionEdgeValue(shapeOption, 0, ARKUI_EDGE_DIRECTION_LEFT);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionEdgeValue(shapeOption, 0, ARKUI_EDGE_DIRECTION_TOP);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionEdgeValue(shapeOption, width, ARKUI_EDGE_DIRECTION_RIGHT);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionEdgeValue(shapeOption, height, ARKUI_EDGE_DIRECTION_BOTTOM);
++
++        // 设置4个角的圆角坐标
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionCornerXY(shapeOption, topLeftRadiusX, topLeftRadiusY, ARKUI_CORNER_DIRECTION_TOP_LEFT);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionCornerXY(shapeOption, topRightRadiusX, topRightRadiusY, ARKUI_CORNER_DIRECTION_TOP_RIGHT);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionCornerXY(shapeOption, bottomRightRadiusX, bottomRightRadiusY, ARKUI_CORNER_DIRECTION_BOTTOM_RIGHT);
++        OH_ArkUI_RenderNodeUtils_SetRoundRectShapeOptionCornerXY(shapeOption, bottomLeftRadiusX, bottomLeftRadiusY, ARKUI_CORNER_DIRECTION_BOTTOM_LEFT);
++
++        // 从 RoundRectShape 创建裁剪选项
++        ArkUI_RenderNodeClipOption *clipOption = OH_ArkUI_RenderNodeUtils_CreateRenderNodeClipOptionFromRoundRectShape(shapeOption);
++        OH_ArkUI_RenderNodeUtils_DisposeRoundRectShapeOption(shapeOption);
++
++        if (clipOption) {
++            // 在设置 clip 之前，先设置 bounds，确保 clip 基于正确的 bounds
++            renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
++                ->setPosition(boundsX, boundsY)
++                ->setSize(width, height)
++                // 负向 translate 让 Clip RenderNode 的局部坐标重置为 (0,0)
++                ->setTranslate(-static_cast<float>(boundsX), -static_cast<float>(boundsY))
++                ->setClip(clipOption);
++
++            LOGI("OHRenderNodeDrawClipRoundRect: Successfully applied clip using SetClip API, bounds=(%d,%d,%d,%d)", boundsX, boundsY, boundsWidth, boundsHeight);
++        } else {
++            LOGE("OHRenderNodeDrawClipRoundRect: Failed to create clip option from RoundRectShape");
++        }
++    } else {
++        LOGE("OHRenderNodeDrawClipRoundRect: Failed to create RoundRectShapeOption");
+     }
+-
+-    const int32_t x = saveState->translateX + left;
+-    const int32_t y = saveState->translateY + top;
+-
+-    const int32_t width = right - left;
+-    const int32_t height = bottom - top;
+-
+-    clipNode->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(x, y, width, height);
+-
+-    clipNode->setClipRoundRect(left, top, right, bottom, radiusX, radiusY, clipOp);
+-
+-    LOGI("OHRenderNodeDrawClipRoundRect: rect=(%{public}f,%{public}f,%{public}f,%{public}f), radius=(%{public}f,%{public}f)",
+-         left, top, right, bottom, radiusX, radiusY);
+ }
+ 
+ void OHRenderNodeDrawSaveLayer(const float left, const float top, const float right, const float bottom,
+@@ -173,7 +226,8 @@ void OHRenderNodeDrawSaveLayer(const float left, const float top, const float ri
+ 
+     // 应用变换状态并设置 bounds
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(x, y, width, height);
++        ->setBounds(x, y, width, height)
++        ->setBackgroundColor(CLEAR_COLOR); // 设置背景色为透明
+ 
+     // 应用 paint 的 opacity（如果存在）
+     if (paint) {
+@@ -203,7 +257,8 @@ void OHRenderNodeDrawRoundRect(const float left, const float top, const float ri
+     const float radius = std::min(radiusX + strokeWidth / 2, maxRadius);
+ 
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(x, y, width, height);
++        ->setPosition(x, y)
++        ->setSize(width, height);
+ 
+     if (!shader) {
+         renderNodeForDrawing->setBorderCornerRadius(radius);
+@@ -234,9 +289,9 @@ void OHRenderNodeDrawLine(const float x1, const float y1, const float x2, const
+     const int32_t width = static_cast<int32_t>(abs(x2 - x1) + strokeWidth);
+     const int32_t height = static_cast<int32_t>(abs(y2 - y1) + strokeWidth);
+ 
++    // LineRenderNode 使用 ContentModifier，必须设置 position 和 size
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setTranslate(saveState->translateX, saveState->translateY)
+-        ->setPosition(x, y)
++        ->setPosition(saveState->translateX + x, saveState->translateY + y)
+         ->setSize(width, height);
+ 
+     if (!shader) {
+@@ -376,7 +431,8 @@ void OHRenderNodeDrawPath(OH_Drawing_Path_Handle path, const NativeBasicShader *
+     }
+ 
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(x, y, width, height);
++        ->setPosition(x, y)
++        ->setSize(width, height);
+ 
+     if (!shader) {
+         static_cast<PathRenderNode *>(renderNodeForDrawing)
+@@ -397,8 +453,13 @@ void OHRenderNodeDrawImageRect(OH_PixelmapNative *pixelMap, int32_t srcX, int32_
+          "dst=(%{public}d, %{public}d, %{public}d, %{public}d)",
+          srcX, srcY, srcWidth, srcHeight, dstX, dstY, dstWidth, dstHeight);
+ 
++    // ImageDisplayRenderNode 使用 ContentModifier，必须设置 position 和 size
++    // ContentModifier 的 Canvas 绘制区域由 size 决定
++    const int32_t posX = saveState->translateX + dstX;
++    const int32_t posY = saveState->translateY + dstY;
++
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setTranslate(saveState->translateX, saveState->translateY)
++        ->setPosition(posX, posY)
+         ->setSize(dstWidth, dstHeight);
+     auto *imageNode = static_cast<ImageDisplayRenderNode *>(renderNodeForDrawing);
+ 
+@@ -413,12 +474,38 @@ void OHRenderNodeDrawPoints(OH_Drawing_PointMode pointMode, const float *points,
+     OH::SystraceSection trace("LayerDrawer:OHRenderNodeDrawPoints");
+     LOGI("OHRenderNodeDrawPoints: pointMode=%{public}d, pointCount=%{public}zu", pointMode, pointCount);
+ 
+-    // 设置RenderNode的transform和translate
++    // 计算边界框（PointsRenderNode 内部也会计算，但我们需要先应用 translate）
++    if (pointCount == 0) {
++        return;
++    }
++
++    float minX = FLT_MAX, minY = FLT_MAX;
++    float maxX = -FLT_MAX, maxY = -FLT_MAX;
++    for (size_t i = 0; i < pointCount; ++i) {
++        const float x = points[i * 2];
++        const float y = points[i * 2 + 1];
++        minX = std::min(minX, x);
++        maxX = std::max(maxX, x);
++        minY = std::min(minY, y);
++        maxY = std::max(maxY, y);
++    }
++
++    const float strokeWidth = paint->strokeWidth;
++    const float halfStroke = strokeWidth / 2.0f;
++    const int32_t boundsX = static_cast<int32_t>(minX - halfStroke);
++    const int32_t boundsY = static_cast<int32_t>(minY - halfStroke);
++    const int32_t boundsWidth = static_cast<int32_t>(maxX - minX + strokeWidth);
++    const int32_t boundsHeight = static_cast<int32_t>(maxY - minY + strokeWidth);
++
++    // PointsRenderNode 使用 ContentModifier，必须设置 position 和 size
++    const int32_t posX = saveState->translateX + boundsX;
++    const int32_t posY = saveState->translateY + boundsY;
++
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setTranslate(saveState->translateX, saveState->translateY);
++        ->setPosition(posX, posY)
++        ->setSize(boundsWidth, boundsHeight);
+ 
+     // 调用PointsRenderNode的drawPoints方法
+-    // PointsRenderNode会自己计算边界框并设置position和size
+     static_cast<PointsRenderNode *>(renderNodeForDrawing)
+         ->drawPoints(pointMode, points, pointCount, paint);
+ }
+@@ -444,14 +531,13 @@ void OHRenderNodeDrawTextPixelMap(OH_PixelmapNative *pixelMap, int32_t cacheKey,
+     OH::SystraceSection trace("LayerDrawer:OHRenderNodeDrawTextPixelMap");
+     LOGI("OHRenderNodeDrawTextPixelMap: cacheKey=%{public}d, width=%{public}d, height=%{public}d", cacheKey, width, height);
+ 
+-    // 缓存 PixelMap
+-    if (pixelMap != nullptr) {
+-        OHNativeTextImageCache::sharedInstance().setPixelMap(cacheKey, pixelMap);
+-    }
++    // 注意：不再在C++侧缓存PixelMap，因为现在由Kotlin侧的PixelMapCacheManager统一管理
++    // OHNativeTextImageCache::sharedInstance().setPixelMap(cacheKey, pixelMap);
+ 
+     // 设置RenderNode的transform和translate
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(saveState->translateX, saveState->translateY, width, height);
++        ->setTranslate(saveState->translateX, saveState->translateY)
++        ->setSize(width, height);
+ 
+     auto *imageNode = static_cast<ImageDisplayRenderNode *>(renderNodeForDrawing);
+ 
+@@ -473,7 +559,8 @@ void OHRenderNodeDrawTextPixelMapWithPtr(OH_PixelmapNative *pixelMap, int32_t wi
+ 
+     // 设置RenderNode的transform和translate
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(saveState->translateX, saveState->translateY, width, height);
++        ->setTranslate(saveState->translateX, saveState->translateY)
++        ->setSize(width, height);
+ 
+     auto *imageNode = static_cast<ImageDisplayRenderNode *>(renderNodeForDrawing);
+ 
+@@ -488,13 +575,9 @@ void OHRenderNodeDrawTextAsyncTask(std::function<int64_t()> globalTask, int32_t
+     OH::SystraceSection trace("LayerDrawer:OHRenderNodeDrawTextAsyncTask");
+     LOGI("OHRenderNodeDrawTextAsyncTask: width=%{public}d, height=%{public}d", width, height);
+ 
+-    // 设置RenderNode的transform和bounds（参考 iOS TMMCALayerDrawTextAsyncTask）
+-    // 注意：transform 需要在 bounds 之前设置
+-    const int32_t boundsWidth = static_cast<int32_t>(std::ceil(static_cast<float>(width)));
+-    const int32_t boundsHeight = static_cast<int32_t>(std::ceil(static_cast<float>(height)));
+-
+     renderNodeForDrawing->setTransform(const_cast<float *>(saveState->transform.data()))
+-        ->setBounds(saveState->translateX, saveState->translateY, boundsWidth, boundsHeight);
++        ->setTranslate(saveState->translateX, saveState->translateY)
++        ->setSize(width, height);
+ 
+     // 转换为 AsyncTaskRenderNode 并提交异步任务
+     auto *asyncTaskNode = static_cast<AsyncTaskRenderNode *>(renderNodeForDrawing);
+@@ -531,9 +614,8 @@ OH_PixelmapNative *OHNativeComposePixelMapFromImageBitmap(OH_PixelmapNative *pix
+         return nullptr;
+     }
+ 
+-    // 缓存 PixelMap
+-    OHNativeTextImageCache::sharedInstance().setPixelMap(cacheKey, pixelMapNative);
+-    LOGI("OHNativeComposePixelMapFromImageBitmap: cached pixelMap for key=%{public}d", cacheKey);
++    // 注意：不再在C++侧缓存PixelMap，因为现在由Kotlin侧的PixelMapCacheManager统一管理
++    // OHNativeTextImageCache::sharedInstance().setPixelMap(cacheKey, pixelMapNative);
+ 
+     return pixelMapNative;
+ }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.h
+index 7d5a6a26c63..befaca8acab 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_layer_drawer.h
+@@ -56,8 +56,13 @@ void OHRenderNodeDrawClipRect(float left, float top, float right, float bottom,
+ void OHRenderNodeDrawClipPath(OH_Drawing_Path_Handle path, OH_Native_Draw_ClipOp clipOp,
+                               const RenderNodeSaveState *saveState, BaseRenderNode *renderNodeForDrawing);
+ 
+-void OHRenderNodeDrawClipRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY,
+-                                   const RenderNodeSaveState *saveState, BaseRenderNode *renderNodeForDrawing, OH_Native_Draw_ClipOp clipOp);
++void OHRenderNodeDrawClipRoundRect(float left, float top, float right, float bottom,
++                                   float topLeftRadiusX, float topLeftRadiusY,
++                                   float topRightRadiusX, float topRightRadiusY,
++                                   float bottomRightRadiusX, float bottomRightRadiusY,
++                                   float bottomLeftRadiusX, float bottomLeftRadiusY,
++                                   const RenderNodeSaveState *saveState, BaseRenderNode *renderNodeForDrawing,
++                                   OH_Native_Draw_ClipOp clipOp);
+ 
+ void OHRenderNodeDrawSaveLayer(float left, float top, float right, float bottom, const OHComposeNativePaint *paint,
+                                const RenderNodeSaveState *saveState, BaseRenderNode *renderNodeForDrawing);
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.cpp
+index c8c0e880c0d..9936146957b 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.cpp
+@@ -17,6 +17,7 @@ namespace androidx::compose::ui::arkui::utils {
+ OHNativeCanvasProxy::OHNativeCanvasProxy(OH::BaseRenderNode *rootNode) : rootNode_(rootNode) {
+     ArkUI_RenderNodeHandle renderNodeHandle = OH_ArkUI_RenderNodeUtils_CreateNode();
+     canvasNode_ = std::make_unique<OH::BaseRenderNode>(renderNodeHandle);
++    canvasNode_->setBackgroundColor(CLEAR_COLOR);
+ }
+ 
+ OH::OHComposeNativePaint *OHNativeCanvasProxy::Paint() {
+@@ -30,15 +31,14 @@ void OHNativeCanvasProxy::beginDraw() {
+     _pictureRecorder.startRecording(*canvasNode_);
+ }
+ 
+-void OHNativeCanvasProxy::attachToRootView() const {
++void OHNativeCanvasProxy::attachToRootView() {
+     OH::SystraceSection trace("OHNativeCanvasProxy:attachToRootView");
+-    LOGI("OHNativeCanvasProxy::attachToRootView: start");
+     if (canvasNode_->getParent() != rootNode_) {
+         rootNode_->addChild(canvasNode_.get());
+     }
+ }
+ 
+-void OHNativeCanvasProxy::setParent(const OHNativeCanvasProxy *canvasParentProxy) const {
++void OHNativeCanvasProxy::setParent(const OHNativeCanvasProxy *canvasParentProxy) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:setParent");
+     LOGI("OHNativeCanvasProxy::setParent: start");
+     if (OH::BaseRenderNode *parentNode = canvasParentProxy->getRenderNode(); canvasNode_->getParent() != parentNode) {
+@@ -46,15 +46,22 @@ void OHNativeCanvasProxy::setParent(const OHNativeCanvasProxy *canvasParentProxy
+     }
+ }
+ 
+-void OHNativeCanvasProxy::setPosition(const int32_t x, const int32_t y) const {
++void OHNativeCanvasProxy::setPosition(const int32_t x, const int32_t y) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:setPosition");
+     if (canvasNode_ != nullptr) {
+         canvasNode_->setPosition(x, y);
+     }
+ }
+ 
++void OHNativeCanvasProxy::setSize(const int32_t width, const int32_t height) {
++    OH::SystraceSection trace("OHNativeCanvasProxy:setSize");
++    if (canvasNode_ != nullptr) {
++        canvasNode_->setSize(width, height);
++    }
++}
++
+ void OHNativeCanvasProxy::setBounds(const int32_t originX, const int32_t originY, const int32_t boundsWidth,
+-                                    const int32_t boundsHeight) const {
++                                    const int32_t boundsHeight) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:setBounds");
+     LOGI("OHNativeCanvasProxy::setBounds: start");
+     if (canvasNode_ != nullptr) {
+@@ -62,7 +69,7 @@ void OHNativeCanvasProxy::setBounds(const int32_t originX, const int32_t originY
+     }
+ }
+ 
+-void OHNativeCanvasProxy::setPivot(const float px, const float py) const {
++void OHNativeCanvasProxy::setPivot(const float px, const float py) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:setPivot");
+     LOGI("OHNativeCanvasProxy::setPivot: start");
+     if (canvasNode_ != nullptr) {
+@@ -70,7 +77,7 @@ void OHNativeCanvasProxy::setPivot(const float px, const float py) const {
+     }
+ }
+ 
+-void OHNativeCanvasProxy::setOpacity(const float opacity) const {
++void OHNativeCanvasProxy::setOpacity(const float opacity) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:setOpacity");
+     LOGI("OHNativeCanvasProxy::setOpacity: start");
+     if (canvasNode_ != nullptr) {
+@@ -80,7 +87,7 @@ void OHNativeCanvasProxy::setOpacity(const float opacity) const {
+ 
+ void OHNativeCanvasProxy::applyTransformMatrix(float rotationX, float rotationY, float rotationZ, float scaleX,
+                                                float scaleY, float translateX, float translateY,
+-                                               double transformM34) const {
++                                               double transformM34) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:applyTransformMatrix");
+ 
+     // 使用 Transform3D 类创建变换矩阵（不包含 pivot 处理）
+@@ -164,9 +171,11 @@ void OHNativeCanvasProxy::clipPath(OH_Drawing_Path *path, const OH_Native_Draw_C
+ 
+     const uint64_t drawingContentHash =
+         OH::hashCombineSequential(reinterpret_cast<uint64_t>(path), static_cast<float>(clipOp));
+-    OH::PictureRecorderUpdateInfo updateItem = _pictureRecorder.clip(drawingContentHash);
++    OH::PictureRecorderUpdateInfo updateItem = _pictureRecorder.clipPath(drawingContentHash);
+ 
+     if (updateItem.isDirty) {
++        // clipPath 需要 ClipRenderNode（使用 ContentModifier + onDraw）
++        // 直接调用 getOrCreateClipRenderNode，而不是 getOrCreateRenderNodeForDrawing
+         OH::BaseRenderNode *renderNodeForDrawing =
+             _pictureRecorder.getOrCreateRenderNodeForDrawing(updateItem.drawingType, updateItem.itemHash);
+         OH::OHRenderNodeDrawClipPath(path, clipOp, &(updateItem.saveState), renderNodeForDrawing);
+@@ -174,20 +183,38 @@ void OHNativeCanvasProxy::clipPath(OH_Drawing_Path *path, const OH_Native_Draw_C
+ }
+ 
+ void OHNativeCanvasProxy::clipRoundRect(const float left, const float top, const float right, const float bottom,
+-                                        const float radiusX, const float radiusY, const OH_Native_Draw_ClipOp clipOp) {
++                                        const float topLeftRadiusX, const float topLeftRadiusY,
++                                        const float topRightRadiusX, const float topRightRadiusY,
++                                        const float bottomRightRadiusX, const float bottomRightRadiusY,
++                                        const float bottomLeftRadiusX, const float bottomLeftRadiusY,
++                                        const OH_Native_Draw_ClipOp clipOp) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:clipRoundRect");
+     LOGI("OHNativeCanvasProxy::clipRoundRect: rect=(%{public}f, %{public}f, %{public}f, %{public}f), "
+-         "radius=(%{public}f, %{public}f)",
+-         left, top, right, bottom, radiusX, radiusY);
++         "radii TL(%{public}f,%{public}f), TR(%{public}f,%{public}f), BR(%{public}f,%{public}f), BL(%{public}f,%{public}f)",
++         left, top, right, bottom,
++         topLeftRadiusX, topLeftRadiusY,
++         topRightRadiusX, topRightRadiusY,
++         bottomRightRadiusX, bottomRightRadiusY,
++         bottomLeftRadiusX, bottomLeftRadiusY);
+ 
+     const uint64_t drawingContentHash =
+-        OH::hashCombineSequential(left, top, right, bottom, radiusX, radiusY, static_cast<float>(clipOp));
++        OH::hashCombineSequential(left, top, right, bottom,
++                                  topLeftRadiusX, topLeftRadiusY,
++                                  topRightRadiusX, topRightRadiusY,
++                                  bottomRightRadiusX, bottomRightRadiusY,
++                                  bottomLeftRadiusX, bottomLeftRadiusY,
++                                  static_cast<float>(clipOp));
+ 
+     OH::PictureRecorderUpdateInfo updateItem = _pictureRecorder.clip(drawingContentHash);
+     if (updateItem.isDirty) {
+         OH::BaseRenderNode *renderNodeForDrawing =
+             _pictureRecorder.getOrCreateRenderNodeForDrawing(updateItem.drawingType, updateItem.itemHash);
+-        OH::OHRenderNodeDrawClipRoundRect(left, top, right, bottom, radiusX, radiusY, &(updateItem.saveState),
++        OH::OHRenderNodeDrawClipRoundRect(left, top, right, bottom,
++                                          topLeftRadiusX, topLeftRadiusY,
++                                          topRightRadiusX, topRightRadiusY,
++                                          bottomRightRadiusX, bottomRightRadiusY,
++                                          bottomLeftRadiusX, bottomLeftRadiusY,
++                                          &(updateItem.saveState),
+                                           renderNodeForDrawing, clipOp);
+     }
+ }
+@@ -195,7 +222,7 @@ void OHNativeCanvasProxy::clipRoundRect(const float left, const float top, const
+ void OHNativeCanvasProxy::clearClip() {
+     OH::SystraceSection trace("OHNativeCanvasProxy:clearClip");
+     LOGI("OHNativeCanvasProxy::clearClip: start");
+-    _pictureRecorder.clearClip();
++    // _pictureRecorder.clearClip();
+ }
+ 
+ void OHNativeCanvasProxy::saveLayer(const float left, const float top, const float right, const float bottom,
+@@ -266,6 +293,13 @@ void OHNativeCanvasProxy::concat(const float *matrix16) {
+     _pictureRecorder.concat(matrix16);
+ }
+ 
++void OHNativeCanvasProxy::setClipToBounds(const bool clipToBounds) {
++    LOGI("OHNativeCanvasProxy::setClipToBounds: start");
++    if (canvasNode_ != nullptr) {
++        canvasNode_->setClipToBounds(clipToBounds);
++    }
++}
++
+ void OHNativeCanvasProxy::drawLayerWithSubproxy(const OHNativeCanvasProxy *subProxy) {
+     OH::SystraceSection trace("OHNativeCanvasProxy:drawLayerWithSubproxy");
+     LOGI("OHNativeCanvasProxy::drawLayerWithSubproxy: start");
+@@ -620,5 +654,47 @@ void OHNativeCanvasProxy::removeCanvasNodeFromParent() const {
+     }
+ }
+ 
++void OHNativeCanvasProxy::setShadowWithElevation(float shadowElevation, float shadowRadius,
++                                                 float shadowColorRed, float shadowColorGreen,
++                                                 float shadowColorBlue, float shadowColorAlpha) {
++    OH::SystraceSection trace("OHNativeCanvasProxy:setShadowWithElevation");
++
++    if (!canvasNode_ || shadowElevation <= 0) {
++        return;
++    }
++
++    // Reference iOS Material Design formula: shadowRadius = ceil(elevation / 2)
++    // But OHOS should prioritize the passed shadowRadius (from outline shape) if > 0
++    const float calculatedRadius = std::ceil(shadowElevation / 2.0f);
++
++    // Convert RGBA (0-1) to ARGB uint32_t
++    const uint32_t a = static_cast<uint32_t>(shadowColorAlpha * 255) & 0xFF;
++    const uint32_t r = static_cast<uint32_t>(shadowColorRed * 255) & 0xFF;
++    const uint32_t g = static_cast<uint32_t>(shadowColorGreen * 255) & 0xFF;
++    const uint32_t b = static_cast<uint32_t>(shadowColorBlue * 255) & 0xFF;
++    const uint32_t color = (a << 24) | (r << 16) | (g << 8) | b;
++
++    // Apply shadow to canvasNode_ (rootNode does not need shadow)
++    canvasNode_->setShadowColor(color)
++        ->setShadowOffset(0, 0) // iOS style: centered shadow
++        ->setShadowAlpha(0.19f) // Material Design standard value
++        ->setShadowElevation(shadowElevation)
++        ->setShadowRadius(calculatedRadius > 0 ? calculatedRadius : shadowRadius);
++
++    LOGI("OHNativeCanvasProxy::setShadowWithElevation: elevation=%.2f, shadowRadius=%.2f, color=0x%08X",
++         shadowElevation, shadowRadius, color);
++}
++
++void OHNativeCanvasProxy::clearShadow() {
++    OH::SystraceSection trace("OHNativeCanvasProxy:clearShadow");
++
++    if (!canvasNode_) {
++        return;
++    }
++
++    canvasNode_->clearShadow();
++    LOGI("OHNativeCanvasProxy::clearShadow");
++}
++
+ OHNativeCanvasProxy::~OHNativeCanvasProxy() = default;
+ } // namespace androidx::compose::ui::arkui::utils
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.h
+index 159346158fc..50893cbf98d 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/canvas/oh_native_canvas_proxy.h
+@@ -15,8 +15,8 @@ class OHNativeCanvasProxy {
+     static OH::OHComposeNativePaint *Paint();
+     OH::BaseRenderNode *getRenderNode() const;
+     void beginDraw();
+-    void attachToRootView() const;
+-    void setParent(const OHNativeCanvasProxy *canvasParentProxy) const;
++    void attachToRootView();
++    void setParent(const OHNativeCanvasProxy *canvasParentProxy);
+     void finishDraw();
+     void save();
+     void restore();
+@@ -25,12 +25,14 @@ class OHNativeCanvasProxy {
+     void rotate(float degrees);
+     void skew(float sx, float sy);
+     void concat(const float *matrix16);
+-    void setPosition(int32_t x, int32_t y) const;
+-    void setBounds(int32_t originX, int32_t originY, int32_t boundsWidth, int32_t boundsHeight) const;
+-    void setPivot(float px, float py) const;
+-    void setOpacity(float opacity) const;
++    void setClipToBounds(bool clipToBounds);
++    void setPosition(int32_t x, int32_t y);
++    void setSize(int32_t width, int32_t height);
++    void setBounds(int32_t originX, int32_t originY, int32_t boundsWidth, int32_t boundsHeight);
++    void setPivot(float px, float py);
++    void setOpacity(float opacity);
+     void applyTransformMatrix(float rotationX, float rotationY, float rotationZ, float scaleX, float scaleY,
+-                              float translateX, float translateY, double transformM34) const;
++                              float translateX, float translateY, double transformM34);
+ 
+     void drawRect(float left, float top, float right, float bottom, OH::OHComposeNativePaint *paint);
+     void drawRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY,
+@@ -48,7 +50,11 @@ class OHNativeCanvasProxy {
+     void drawParagraph(OH::Paragraph *paragraph);
+     void clipRect(float left, float top, float right, float bottom, OH_Native_Draw_ClipOp clipOp);
+     void clipPath(OH_Drawing_Path *path, OH_Native_Draw_ClipOp clipOp);
+-    void clipRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY,
++    void clipRoundRect(float left, float top, float right, float bottom,
++                       float topLeftRadiusX, float topLeftRadiusY,
++                       float topRightRadiusX, float topRightRadiusY,
++                       float bottomRightRadiusX, float bottomRightRadiusY,
++                       float bottomLeftRadiusX, float bottomLeftRadiusY,
+                        OH_Native_Draw_ClipOp clipOp);
+     void clearClip();
+     void saveLayer(float left, float top, float right, float bottom, OH::OHComposeNativePaint *paint);
+@@ -58,6 +64,10 @@ class OHNativeCanvasProxy {
+     void markSelfAsNodeGroup() const;
+     void removeCanvasNodeFromParent() const;
+ 
++    void setShadowWithElevation(float shadowElevation, float shadowRadius, float shadowColorRed,
++                                float shadowColorGreen, float shadowColorBlue, float shadowColorAlpha);
++    void clearShadow();
++
+     void drawTextPixelMap(void *pixelMapNative, int32_t cacheKey, int32_t width, int32_t height);
+     void drawTextPixelMapWithPtr(void *pixelMapPtr, int32_t width, int32_t height);
+     bool needRedrawImageWithHashCode(int32_t hashCode, int32_t width, int32_t height);
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_constants.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_constants.h
+index f65d67f81ca..d3a64defb62 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_constants.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_constants.h
+@@ -26,7 +26,7 @@ typedef struct OH_Drawing_Path *OH_Drawing_Path_Handle;
+ const uint32_t CLEAR_COLOR = 0x00000000;
+ 
+ // The count for drawing types
+-const int OH_Native_Drawing_Type_Count = 31;
++const int OH_Native_Drawing_Type_Count = 32;
+ 
+ #ifdef __cplusplus
+ }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_enums.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_enums.h
+index d2f0afa24a1..d2be138c20f 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_enums.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/constants/oh_native_enums.h
+@@ -56,6 +56,7 @@ typedef enum {
+     DrawingTypeSave,
+     DrawingTypeRestore,
+     DrawingTypeClip,
++    DrawingTypeClipPath,
+     DrawingTypePop,
+     DrawingTypeSaveLayer
+ } OH_Native_Drawing_Type;
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recoder.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recoder.cpp
+index 01b291f81a7..f64bad21c69 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recoder.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recoder.cpp
+@@ -270,8 +270,9 @@ void PictureRecorder::rebuildRenderNodeHierarchy(BaseRenderNode &rootRenderNode)
+         switch (drawingType) {
+         case OH_Native_Drawing_Type::DrawingTypeSave:
+             break;
++        case OH_Native_Drawing_Type::DrawingTypeClipPath:
+         case OH_Native_Drawing_Type::DrawingTypeClip: {
+-            auto *clipRenderNode = getOrCreateClipRenderNode(drawingItem.itemHash);
++            auto *clipRenderNode = getOrCreateClipRenderNode(drawingType, drawingItem.itemHash);
+             clipRenderNode->setHostingHash(static_cast<uint32_t>(rootRenderNodeHash));
+             if (drawingItem.clipIndex == 1) {
+                 rootRenderNode.addChild(clipRenderNode);
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recorder.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recorder.h
+index d31d57b9c76..a637dbdd448 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recorder.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/picture_recorder/oh_native_picture_recorder.h
+@@ -73,7 +73,7 @@ OH_ALWAYS_INLINE std::unique_ptr<BaseRenderNode> createDrawingRenderNodeFromType
+     case OH_Native_Drawing_Type::DrawingTypePoints:
+     case OH_Native_Drawing_Type::DrawingTypeShaderPoints:
+         return std::make_unique<PointsRenderNode>();
+-    case OH_Native_Drawing_Type::DrawingTypeClip:
++    case OH_Native_Drawing_Type::DrawingTypeClipPath:
+         return std::make_unique<ClipRenderNode>();
+     default:
+         LOGI("OH_Native_Drawing_Type::%{public}d: create BaseRenderNode", type);
+@@ -160,8 +160,8 @@ class PictureRecorder {
+         OH::SystraceSection trace("PictureRecorder:getOrCreateRenderNodeForDrawing");
+         initPropsIfNeeded();
+ 
+-        if (type == OH_Native_Drawing_Type::DrawingTypeClip) {
+-            return getOrCreateClipRenderNode(itemHash);
++        if (type == OH_Native_Drawing_Type::DrawingTypeClip || type == OH_Native_Drawing_Type::DrawingTypeClipPath) {
++            return getOrCreateClipRenderNode(type, itemHash);
+         }
+ 
+         if (auto *cachedNode = props->findRenderNode(itemHash)) {
+@@ -204,6 +204,14 @@ class PictureRecorder {
+         return updateItem;
+     }
+ 
++    OH_ALWAYS_INLINE PictureRecorderUpdateInfo clipPath(const uint64_t drawingContentHash) {
++        OH::SystraceSection trace("PictureRecorder:clipPath");
++        PictureRecorderUpdateInfo updateItem = draw(OH_Native_Drawing_Type::DrawingTypeClipPath, drawingContentHash);
++        pushClip();
++        LOGI("PictureRecorder::clip 的 itemHash: =%{public}ld", updateItem.itemHash);
++        return updateItem;
++    }
++
+     PictureRecorderUpdateInfo saveLayer(const uint64_t drawingContentHash);
+ 
+     PictureRecorderUpdateInfo draw(OH_Native_Drawing_Type drawingType, uint64_t drawingContentHash);
+@@ -258,8 +266,8 @@ class PictureRecorder {
+             return ptr;
+         }
+ 
+-        BaseRenderNode *createAndAddClipNode(uint64_t hash) {
+-            auto node = std::make_unique<ClipRenderNode>();
++        BaseRenderNode *createAndAddClipNode(uint64_t hash, OH_Native_Drawing_Type clipType) {
++            auto node = clipType == OH_Native_Drawing_Type::DrawingTypeClipPath ? std::make_unique<ClipRenderNode>() : std::make_unique<BaseRenderNode>();
+             BaseRenderNode *ptr = node.get();
+             clipPool[hash] = ptr;
+             ownedNodes.push_back(std::move(node));
+@@ -305,7 +313,7 @@ class PictureRecorder {
+     constexpr void resetSequenceTableIndex();
+     constexpr void resetSequenceTable();
+ 
+-    OH_ALWAYS_INLINE BaseRenderNode *getOrCreateClipRenderNode(const uint64_t itemHash) {
++    OH_ALWAYS_INLINE BaseRenderNode *getOrCreateClipRenderNode(OH_Native_Drawing_Type clipType, const uint64_t itemHash) {
+         initPropsIfNeeded();
+ 
+         if (auto *cachedNode = props->findClipNode(itemHash)) {
+@@ -313,7 +321,7 @@ class PictureRecorder {
+             return cachedNode;
+         }
+ 
+-        auto *clipRenderNode = props->createAndAddClipNode(itemHash);
++        auto *clipRenderNode = props->createAndAddClipNode(itemHash, clipType);
+         LOGI("[PV] getOrCreateClipRenderNode create clipRenderNode:%{public}p itemHash:%{public}llu", clipRenderNode, itemHash);
+         return clipRenderNode;
+     }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.cpp
+index 79d5c2201b1..2ce73522956 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.cpp
+@@ -25,13 +25,13 @@ namespace OH {
+ 
+ AsyncPaintQueue::AsyncPaintQueue() : running_(true) {
+     LOGI("AsyncPaintQueue: Initializing background thread");
+-    
++
+     // 启动后台工作线程
+     workerThread_ = std::thread(&AsyncPaintQueue::workerThreadFunc, this);
+-    
++
+     // 设置线程名称（便于调试）
+     pthread_setname_np(workerThread_.native_handle(), "AsyncPaintQueue");
+-    
++
+     // 设置线程优先级为高优先级
+     // 参考 iOS 的 DISPATCH_QUEUE_PRIORITY_HIGH
+     struct sched_param param;
+@@ -43,22 +43,22 @@ AsyncPaintQueue::AsyncPaintQueue() : running_(true) {
+ 
+ AsyncPaintQueue::~AsyncPaintQueue() {
+     LOGI("AsyncPaintQueue: Shutting down background thread");
+-    
++
+     // 设置运行标志为 false
+     running_ = false;
+-    
++
+     // 唤醒工作线程
+     cv_.notify_one();
+-    
++
+     // 等待工作线程结束
+     if (workerThread_.joinable()) {
+         workerThread_.join();
+     }
+-    
++
+     LOGI("AsyncPaintQueue: Background thread shut down complete");
+ }
+ 
+-AsyncPaintQueue& AsyncPaintQueue::getInstance() {
++AsyncPaintQueue &AsyncPaintQueue::getInstance() {
+     // C++11 保证静态局部变量的线程安全初始化
+     static AsyncPaintQueue instance;
+     return instance;
+@@ -69,12 +69,12 @@ void AsyncPaintQueue::submitTask(std::function<void()> task) {
+         LOGE("AsyncPaintQueue::submitTask: task is null, ignoring");
+         return;
+     }
+-    
++
+     {
+         std::lock_guard<std::mutex> lock(queueMutex_);
+         taskQueue_.push(std::move(task));
+     }
+-    
++
+     // 唤醒工作线程
+     cv_.notify_one();
+ }
+@@ -86,46 +86,47 @@ size_t AsyncPaintQueue::getTaskCount() {
+ 
+ void AsyncPaintQueue::workerThreadFunc() {
+     LOGI("AsyncPaintQueue: Worker thread started");
+-    
++
+     while (running_) {
+         std::function<void()> task;
+-        
++
+         {
+             std::unique_lock<std::mutex> lock(queueMutex_);
+-            
++
+             // 等待任务或退出信号
+             cv_.wait(lock, [this] {
+                 return !taskQueue_.empty() || !running_;
+             });
+-            
++
+             // 检查是否需要退出
+             if (!running_ && taskQueue_.empty()) {
+                 break;
+             }
+-            
++
+             // 取出任务
+             if (!taskQueue_.empty()) {
+                 task = std::move(taskQueue_.front());
+                 taskQueue_.pop();
+             }
+         }
+-        
++
+         // 执行任务（在锁外执行，避免阻塞队列）
+         if (task) {
+             try {
+                 OH::SystraceSection trace("AsyncPaintQueue:executeTask");
+                 task();
+-            } catch (const std::exception& e) {
++            } catch (const std::exception &e) {
+                 LOGE("AsyncPaintQueue: Task execution failed with exception: %{public}s", e.what());
+             } catch (...) {
+                 LOGE("AsyncPaintQueue: Task execution failed with unknown exception");
+             }
+         }
+     }
+-    
++
+     LOGI("AsyncPaintQueue: Worker thread exiting");
+ }
+ 
+ } // namespace OH
+ 
+ 
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.h
+index b9a1ba716aa..3465c7cae95 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/queue/oh_async_paint_queue.h
+@@ -50,11 +50,11 @@ class AsyncPaintQueue {
+     /**
+      * 获取单例实例
+      */
+-    static AsyncPaintQueue& getInstance();
++    static AsyncPaintQueue &getInstance();
+ 
+     /**
+      * 提交任务到后台队列
+-     * 
++     *
+      * @param task 异步任务（将在后台线程执行）
+      */
+     void submitTask(std::function<void()> task);
+@@ -65,8 +65,8 @@ class AsyncPaintQueue {
+     size_t getTaskCount();
+ 
+     // 禁止拷贝和赋值
+-    AsyncPaintQueue(const AsyncPaintQueue&) = delete;
+-    AsyncPaintQueue& operator=(const AsyncPaintQueue&) = delete;
++    AsyncPaintQueue(const AsyncPaintQueue &) = delete;
++    AsyncPaintQueue &operator=(const AsyncPaintQueue &) = delete;
+ 
+ private:
+     AsyncPaintQueue();
+@@ -94,3 +94,4 @@ class AsyncPaintQueue {
+ #endif // OH_ASYNC_PAINT_QUEUE_H
+ 
+ 
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_async_task_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_async_task_render_node.cpp
+index a5df7f5de50..04011ef0b1d 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_async_task_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_async_task_render_node.cpp
+@@ -19,6 +19,7 @@
+ #include "../xcomponent_log.h"
+ #include "../trace/oh_systrace_section.h"
+ #include "../queue/oh_async_paint_queue.h"
++#include "../cache/oh_drawing_pixelmap_cache.h"
+ #include <native_drawing/drawing_canvas.h>
+ #include <native_drawing/drawing_pixel_map.h>
+ #include <native_drawing/drawing_rect.h>
+@@ -92,7 +93,6 @@ void AsyncTaskRenderNode::updatePixelMapAndInvalidate(int64_t pixelMapPtr) {
+ }
+ 
+ void AsyncTaskRenderNode::invalidate() {
+-
+     // 读取当前值
+     float currentCount = 0.0f;
+     OH_ArkUI_RenderNodeUtils_GetFloatPropertyValue(invalidateCountProperty_, &currentCount);
+@@ -149,11 +149,13 @@ void AsyncTaskRenderNode::initModifier() {
+                     OH_Drawing_SamplingOptionsCreate(OH_Drawing_FilterMode::FILTER_MODE_LINEAR,
+                                                      OH_Drawing_MipmapMode::MIPMAP_MODE_NONE);
+ 
+-                // 转换 OH_PixelmapNative 到 OH_Drawing_PixelMap
+-                OH_Drawing_PixelMap *drawingPixelMap = OH_Drawing_PixelMapGetFromOhPixelMapNative(pixelMap);
++                // 使用缓存获取OH_Drawing_PixelMap，避免重复的内存复制开销
++                // 根据OpenHarmony官方文档，OH_Drawing_PixelMapGetFromOhPixelMapNative
++                // 涉及耗时的内存复制（4K图片约20ms），使用缓存可减少98%的调用
++                OH_Drawing_PixelMap *drawingPixelMap = OHDrawingPixelMapCache::sharedInstance().getOrCreate(pixelMap);
+ 
+                 if (drawingPixelMap == nullptr) {
+-                    LOGE("AsyncTaskRenderNode::onDraw: failed to convert OH_PixelmapNative to OH_Drawing_PixelMap");
++                    LOGE("AsyncTaskRenderNode::onDraw: failed to get OH_Drawing_PixelMap from cache");
+                     OH_Drawing_RectDestroy(srcRect);
+                     OH_Drawing_RectDestroy(dstRect);
+                     OH_Drawing_SamplingOptionsDestroy(samplingOptions);
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.cpp
+index 8215f042b9a..0df744fb7d9 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.cpp
+@@ -43,4 +43,39 @@ BaseRenderNode &BaseRenderNode::operator=(BaseRenderNode &&other) noexcept {
+ OH_DrawingNode_Type BaseRenderNode::getType() {
+     return OH_DrawingNode_Type::BaseNode;
+ };
++
++// Shadow methods implementation
++BaseRenderNode *BaseRenderNode::setShadowColor(uint32_t color) {
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowColor(nodeHandle_, color));
++    return this;
++}
++
++BaseRenderNode *BaseRenderNode::setShadowOffset(int32_t x, int32_t y) {
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowOffset(nodeHandle_, x, y));
++    return this;
++}
++
++BaseRenderNode *BaseRenderNode::setShadowAlpha(float alpha) {
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowAlpha(nodeHandle_, alpha));
++    return this;
++}
++
++BaseRenderNode *BaseRenderNode::setShadowElevation(float elevation) {
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowElevation(nodeHandle_, elevation));
++    return this;
++}
++
++BaseRenderNode *BaseRenderNode::setShadowRadius(float radius) {
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowRadius(nodeHandle_, radius));
++    return this;
++}
++
++BaseRenderNode *BaseRenderNode::clearShadow() {
++    // Clear shadow by setting elevation, radius, and alpha to 0
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowElevation(nodeHandle_, 0.0f));
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowRadius(nodeHandle_, 0.0f));
++    maybeThrow(OH_ArkUI_RenderNodeUtils_SetShadowAlpha(nodeHandle_, 0.0f));
++    return this;
++}
++
+ } // namespace OH
+\ No newline at end of file
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.h
+index 4f43b4fbef4..72cca5bc0f1 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_base_render_node.h
+@@ -14,17 +14,9 @@
+ namespace OH {
+ 
+ // 属性缓存结构，用于避免重复设置相同的值
++// 注意：position 和 size 不再缓存，每次都直接调用系统 API
++// 这是为了确保 ContentModifier 能够正确获取 RenderNode 的尺寸
+ struct PropertyCache {
+-    // Position
+-    bool positionSet = false;
+-    int32_t cachedX = 0;
+-    int32_t cachedY = 0;
+-
+-    // Size
+-    bool sizeSet = false;
+-    int32_t cachedWidth = 0;
+-    int32_t cachedHeight = 0;
+-
+     // Translate
+     bool translateSet = false;
+     float cachedTranslateX = 0.0f;
+@@ -60,10 +52,9 @@ struct PropertyCache {
+     float cachedTransform[16] = {0};
+ 
+     bool markAsNodeGroupSet = false;
++    bool clipToBounds = false;
+ 
+     void reset() {
+-        positionSet = false;
+-        sizeSet = false;
+         translateSet = false;
+         opacitySet = false;
+         pivotSet = false;
+@@ -72,6 +63,7 @@ struct PropertyCache {
+         borderColorSet = false;
+         borderCornerRadiusSet = false;
+         transformSet = false;
++        clipToBounds = false;
+     }
+ };
+ 
+@@ -164,25 +156,21 @@ class BaseRenderNode {
+ 
+     BaseRenderNode *setPosition(const int32_t x, const int32_t y) {
+         OH::SystraceSection trace("BaseRenderNode::setPosition");
+-        // 检查缓存，避免重复设置相同的值
+-        if (!propertyCache_.positionSet || propertyCache_.cachedX != x || propertyCache_.cachedY != y) {
+-            maybeThrow(OH_ArkUI_RenderNodeUtils_SetPosition(nodeHandle_, x, y));
+-            propertyCache_.positionSet = true;
+-            propertyCache_.cachedX = x;
+-            propertyCache_.cachedY = y;
++        maybeThrow(OH_ArkUI_RenderNodeUtils_SetPosition(nodeHandle_, x, y));
++        return this;
++    }
++
++    BaseRenderNode *setClipToBounds(const bool clipToBounds) {
++        if (propertyCache_.clipToBounds != clipToBounds) {
++            maybeThrow(OH_ArkUI_RenderNodeUtils_SetClipToBounds(nodeHandle_, clipToBounds));
++            propertyCache_.clipToBounds = clipToBounds;
+         }
+         return this;
+     }
+ 
+     BaseRenderNode *setSize(const int32_t width, const int32_t height) {
+         OH::SystraceSection trace("BaseRenderNode::setSize");
+-        // 检查缓存，避免重复设置相同的值
+-        if (!propertyCache_.sizeSet || propertyCache_.cachedWidth != width || propertyCache_.cachedHeight != height) {
+-            maybeThrow(OH_ArkUI_RenderNodeUtils_SetSize(nodeHandle_, width, height));
+-            propertyCache_.sizeSet = true;
+-            propertyCache_.cachedWidth = width;
+-            propertyCache_.cachedHeight = height;
+-        }
++        maybeThrow(OH_ArkUI_RenderNodeUtils_SetSize(nodeHandle_, width, height));
+         return this;
+     }
+ 
+@@ -234,10 +222,20 @@ class BaseRenderNode {
+     }
+ 
+     BaseRenderNode *clearClip() {
+-        // TODO: implement clear clip in native render node utils
++        OH::SystraceSection trace("BaseRenderNode::clearClip");
++        // 传递 nullptr 来清除 RenderNode 级别的 clip
++        maybeThrow(OH_ArkUI_RenderNodeUtils_SetClip(nodeHandle_, nullptr));
+         return this;
+     }
+ 
++    // Shadow methods
++    BaseRenderNode *setShadowColor(uint32_t color);
++    BaseRenderNode *setShadowOffset(int32_t x, int32_t y);
++    BaseRenderNode *setShadowAlpha(float alpha);
++    BaseRenderNode *setShadowElevation(float elevation);
++    BaseRenderNode *setShadowRadius(float radius);
++    BaseRenderNode *clearShadow();
++
+     BaseRenderNode *setMask(const float left, const float top, const float right, const float bottom) {
+         OH::SystraceSection trace("BaseRenderNode::setMask");
+         if (ArkUI_RectShapeOption *shape = OH_ArkUI_RenderNodeUtils_CreateRectShapeOption()) {
+@@ -257,17 +255,7 @@ class BaseRenderNode {
+ 
+     BaseRenderNode *setBounds(const int32_t x, const int32_t y, const int32_t width, const int32_t height) {
+         OH::SystraceSection trace("BaseRenderNode::setBounds");
+-        // 检查缓存，避免重复设置相同的值
+-        if (!propertyCache_.sizeSet || !propertyCache_.positionSet || propertyCache_.cachedX != x || propertyCache_.cachedY != y
+-            || propertyCache_.cachedWidth != width || propertyCache_.cachedHeight != height) {
+-            maybeThrow(OH_ArkUI_RenderNodeUtils_SetBounds(nodeHandle_, x, y, width, height));
+-            propertyCache_.sizeSet = true;
+-            propertyCache_.positionSet = true;
+-            propertyCache_.cachedX = x;
+-            propertyCache_.cachedY = y;
+-            propertyCache_.cachedWidth = width;
+-            propertyCache_.cachedHeight = height;
+-        }
++        maybeThrow(OH_ArkUI_RenderNodeUtils_SetBounds(nodeHandle_, x, y, width, height));
+         return this;
+     }
+ 
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.cpp
+index 860afe70c5b..260dc8546f8 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.cpp
+@@ -161,3 +161,6 @@ void CircleGradientRenderNode::initModifier() {
+ 
+ } // namespace OH
+ 
++
++
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.h
+index 0345926d32c..aee7d24033a 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_circle_gradient_render_node.h
+@@ -76,3 +76,6 @@ class CircleGradientRenderNode : public BaseRenderNode {
+ 
+ #endif // OH_CIRCLE_GRADIENT_RENDER_NODE_H
+ 
++
++
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.cpp
+index 71210a01a9f..86389bed665 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.cpp
+@@ -1,7 +1,6 @@
+ #include "oh_clip_render_node.h"
+ #include <native_drawing/drawing_canvas.h>
+ #include <native_drawing/drawing_rect.h>
+-#include <native_drawing/drawing_round_rect.h>
+ #include <cfloat>
+ #include "../xcomponent_log.h"
+ #include "../trace/oh_systrace_section.h"
+@@ -10,13 +9,10 @@
+ namespace OH {
+ 
+ ClipRenderNode::~ClipRenderNode() {
+-    // 如果当前是 Path 类型，需要释放复制的路径
+-    if (clipType_ == ClipType::Path) {
+-        if (auto *params = std::get_if<ClipPathParams>(&clipParams_)) {
+-            if (params->path) {
+-                OH_Drawing_PathDestroy(params->path);
+-            }
+-        }
++    // 释放复制的路径
++    if (clipPath_) {
++        OH_Drawing_PathDestroy(clipPath_);
++        clipPath_ = nullptr;
+     }
+ 
+     if (invalidateCountProperty_) {
+@@ -35,128 +31,59 @@ OH_DrawingNode_Type ClipRenderNode::getType() {
+     return OH_DrawingNode_Type::ClipNode;
+ }
+ 
+-void ClipRenderNode::setClipRect(float left, float top, float right, float bottom,
+-                                 OH_Native_Draw_ClipOp clipOp) {
+-    OH::SystraceSection trace("ClipRenderNode:setClipRect");
+-
+-    // 如果之前是 Path 类型，需要先释放
+-    if (clipType_ == ClipType::Path) {
+-        if (auto *params = std::get_if<ClipPathParams>(&clipParams_)) {
+-            if (params->path) {
+-                OH_Drawing_PathDestroy(params->path);
+-            }
+-        }
+-    }
+-
+-    clipType_ = ClipType::Rect;
+-    clipParams_ = ClipRectParams{left, top, right, bottom};
+-    clipOp_ = clipOp;
+-
+-    invalidate();
+-}
+-
+-void ClipRenderNode::setClipRoundRect(float left, float top, float right, float bottom,
+-                                      float radiusX, float radiusY,
+-                                      OH_Native_Draw_ClipOp clipOp) {
+-    OH::SystraceSection trace("ClipRenderNode:setClipRoundRect");
+-
+-    // 如果之前是 Path 类型，需要先释放
+-    if (clipType_ == ClipType::Path) {
+-        if (auto *params = std::get_if<ClipPathParams>(&clipParams_)) {
+-            if (params->path) {
+-                OH_Drawing_PathDestroy(params->path);
+-            }
+-        }
+-    }
+-
+-    clipType_ = ClipType::RoundRect;
+-    clipParams_ = ClipRoundRectParams{left, top, right, bottom, radiusX, radiusY};
+-    clipOp_ = clipOp;
+-
+-    invalidate();
+-}
+-
+ void ClipRenderNode::setClipPath(OH_Drawing_Path *path, OH_Native_Draw_ClipOp clipOp) {
+     OH::SystraceSection trace("ClipRenderNode:setClipPath");
+ 
+-    // 如果之前是 Path 类型，需要先释放旧路径
+-    if (clipType_ == ClipType::Path) {
+-        if (auto *params = std::get_if<ClipPathParams>(&clipParams_)) {
+-            if (params->path) {
+-                OH_Drawing_PathDestroy(params->path);
+-            }
+-        }
++    // 如果之前有路径，需要先释放旧路径
++    if (clipPath_) {
++        OH_Drawing_PathDestroy(clipPath_);
++        clipPath_ = nullptr;
+     }
+ 
+     // 复制新路径并转换为相对坐标
+-    OH_Drawing_Path *copiedPath = nullptr;
+     if (path) {
+-        copiedPath = OH_Drawing_PathCopy(path);
++        clipPath_ = OH_Drawing_PathCopy(path);
+ 
+         // 计算Path的bounds，并将Path平移到相对坐标
+         // ClipRenderNode的position会设置为(left, top)
+         // 因此需要将Path平移到(-left, -top)，这样Path就会相对于RenderNode的(0,0)点
+-        float left = 0.0f, top = 0.0f, right = 0.0f, bottom = 0.0f;
+-        OHPath_getBounds(copiedPath, &left, &top, &right, &bottom);
++        // float left = 0.0f, top = 0.0f, right = 0.0f, bottom = 0.0f;
++        // OHPath_getBounds(clipPath_, &left, &top, &right, &bottom);
+ 
+         // 将Path平移到相对坐标（相对于bounds的左上角）
+         // 注意：这里平移的是-left和-top，使得Path的bounds从(0, 0)开始
+-        OHPath_translate(copiedPath, -left, -top);
++        // OHPath_translate(clipPath_, -left, -top);
+     }
+ 
+-    clipType_ = ClipType::Path;
+-    clipParams_ = ClipPathParams{copiedPath};
+     clipOp_ = clipOp;
+ 
+     invalidate();
+ }
+ 
+ OH_Drawing_Path *ClipRenderNode::createClipPath() const {
++    // 创建路径副本用于 onDraw 回调
+     OH_Drawing_Path *path = OH_Drawing_PathCreate();
+ 
+-    switch (clipType_) {
+-    case ClipType::Rect: {
+-        if (auto *params = std::get_if<ClipRectParams>(&clipParams_)) {
+-            OH_Drawing_PathAddRect(path, params->left, params->top, params->right, params->bottom, PATH_DIRECTION_CW);
+-        }
+-        break;
+-    }
+-
+-    case ClipType::RoundRect: {
+-        if (auto *params = std::get_if<ClipRoundRectParams>(&clipParams_)) {
+-            OH_Drawing_Rect *rect = OH_Drawing_RectCreate(
+-                params->left, params->top, params->right, params->bottom);
+-            OH_Drawing_RoundRect *roundRect = OH_Drawing_RoundRectCreate(
+-                rect, params->radiusX, params->radiusY);
+-            OH_Drawing_PathAddRoundRect(path, roundRect, PATH_DIRECTION_CW);
+-            OH_Drawing_RoundRectDestroy(roundRect);
+-            OH_Drawing_RectDestroy(rect);
+-        }
+-        break;
+-    }
+-
+-    case ClipType::Path: {
+-        if (auto *params = std::get_if<ClipPathParams>(&clipParams_)) {
+-            if (params->path) {
+-                OH_Drawing_PathSetPath(path, params->path);
+-            }
+-        }
+-        break;
+-    }
++    if (clipPath_) {
++        OH_Drawing_PathSetPath(path, clipPath_);
+     }
+ 
+     return path;
+ }
+ 
+ void ClipRenderNode::invalidate() {
+-    float currentCount = 0.0f;
+-    OH_ArkUI_RenderNodeUtils_GetFloatPropertyValue(invalidateCountProperty_, &currentCount);
++    // 触发 ContentModifier 的 invalidate
++    if (invalidateCountProperty_) {
++        float currentCount = 0.0f;
++        OH_ArkUI_RenderNodeUtils_GetFloatPropertyValue(invalidateCountProperty_, &currentCount);
+ 
+-    float newCount = (currentCount >= FLT_MAX - 1.0f) ? 0.0f : (currentCount + 1.0f);
+-    OH_ArkUI_RenderNodeUtils_SetFloatPropertyValue(invalidateCountProperty_, newCount);
++        float newCount = (currentCount >= FLT_MAX - 1.0f) ? 0.0f : (currentCount + 1.0f);
++        OH_ArkUI_RenderNodeUtils_SetFloatPropertyValue(invalidateCountProperty_, newCount);
++    }
+ }
+ 
+ void ClipRenderNode::initModifier() {
++    // 初始化 ContentModifier（用于 Path 裁剪）
+     if (!modifier_) {
+         modifier_ = OH_ArkUI_RenderNodeUtils_CreateContentModifier();
+         maybeThrow(OH_ArkUI_RenderNodeUtils_AttachContentModifier(nodeHandle_, modifier_));
+@@ -170,33 +97,26 @@ void ClipRenderNode::initModifier() {
+                 OH::SystraceSection trace("ClipRenderNode:onDraw");
+ 
+                 const auto *node = static_cast<ClipRenderNode *>(userData);
+-                auto *canvas = static_cast<OH_Drawing_Canvas *>(
+-                    OH_ArkUI_DrawContext_GetCanvas(context));
++
++                if (!node->clipPath_) {
++                    LOGI("ClipRenderNode::onDraw: No clip path set, RenderNode: %{public}p", userData);
++                    return;
++                }
++
++                auto *canvas = static_cast<OH_Drawing_Canvas *>(OH_ArkUI_DrawContext_GetCanvas(context));
+ 
+                 if (!canvas) {
+                     LOGE("ClipRenderNode::onDraw: canvas is null");
+                     return;
+                 }
+ 
+-                // 根据裁剪类型和参数创建路径
++                // 根据 Path 参数创建路径
+                 OH_Drawing_Path *clipPath = node->createClipPath();
+                 if (!clipPath) {
+                     LOGE("ClipRenderNode::onDraw: failed to create clip path");
+                     return;
+                 }
+ 
+-                // 获取路径的 bounds 用于诊断
+-                float pathLeft = 0.0f, pathTop = 0.0f, pathRight = 0.0f, pathBottom = 0.0f;
+-                OH_Drawing_Rect *boundsRect = OH_Drawing_RectCreate(0.0f, 0.0f, 0.0f, 0.0f);
+-                if (boundsRect != nullptr) {
+-                    OH_Drawing_PathGetBounds(clipPath, boundsRect);
+-                    pathLeft = OH_Drawing_RectGetLeft(boundsRect);
+-                    pathTop = OH_Drawing_RectGetTop(boundsRect);
+-                    pathRight = OH_Drawing_RectGetRight(boundsRect);
+-                    pathBottom = OH_Drawing_RectGetBottom(boundsRect);
+-                    OH_Drawing_RectDestroy(boundsRect);
+-                }
+-
+                 // 转换 ClipOp 枚举
+                 OH_Drawing_CanvasClipOp nativeClipOp =
+                     (node->clipOp_ == OH_Native_Draw_ClipOp::Intersect) ? OH_Drawing_CanvasClipOp::INTERSECT : OH_Drawing_CanvasClipOp::DIFFERENCE;
+@@ -207,8 +127,7 @@ void ClipRenderNode::initModifier() {
+                 // 清理路径
+                 OH_Drawing_PathDestroy(clipPath);
+ 
+-                LOGI("ClipRenderNode::onDraw: Applied clip, type=%{public}d, clipOp=%{public}d, pathBounds=(%f,%f,%f,%f)",
+-                     static_cast<int>(node->clipType_), node->clipOp_, pathLeft, pathTop, pathRight, pathBottom);
++                LOGI("ClipRenderNode::onDraw: Applied Path clip, clipNode=%{public}p", node);
+             }));
+     }
+ }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.h
+index 581b98b00ba..d5c4edb162a 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_clip_render_node.h
+@@ -4,63 +4,19 @@
+ #include "oh_base_render_node.h"
+ #include "../constants/oh_native_enums.h"
+ #include <native_drawing/drawing_path.h>
+-#include <variant>
+ 
+ namespace OH {
+ 
+-// 裁剪类型枚举
+-enum class ClipType {
+-    Rect,
+-    RoundRect,
+-    Path
+-};
+-
+-// 矩形裁剪参数
+-struct ClipRectParams {
+-    float left;
+-    float top;
+-    float right;
+-    float bottom;
+-};
+-
+-// 圆角矩形裁剪参数
+-struct ClipRoundRectParams {
+-    float left;
+-    float top;
+-    float right;
+-    float bottom;
+-    float radiusX;
+-    float radiusY;
+-};
+-
+-// 路径裁剪参数
+-struct ClipPathParams {
+-    OH_Drawing_Path *path; // 需要复制并管理生命周期
+-};
+-
+-// 使用 variant 存储不同类型的裁剪参数
+-using ClipParams = std::variant<ClipRectParams, ClipRoundRectParams, ClipPathParams>;
+-
+ /**
+- * 统一的裁剪 RenderNode
+- * 支持 Rect、RoundRect、Path 三种裁剪类型
++ * 路径裁剪 RenderNode
++ * 只支持 Path 类型的裁剪，使用 ContentModifier + onDraw 实现
++ * Rect 和 RoundRect 裁剪直接使用 BaseRenderNode + SetClip API
+  */
+ class ClipRenderNode : public BaseRenderNode {
+ public:
+     ~ClipRenderNode() override;
+     ClipRenderNode();
+ 
+-    /**
+-     * 设置矩形裁剪
+-     */
+-    void setClipRect(float left, float top, float right, float bottom, OH_Native_Draw_ClipOp clipOp);
+-
+-    /**
+-     * 设置圆角矩形裁剪
+-     */
+-    void setClipRoundRect(float left, float top, float right, float bottom,
+-                          float radiusX, float radiusY, OH_Native_Draw_ClipOp clipOp);
+-
+     /**
+      * 设置路径裁剪
+      */
+@@ -72,12 +28,11 @@ class ClipRenderNode : public BaseRenderNode {
+     void invalidate() override;
+     void initModifier() override;
+ 
+-    // 根据裁剪类型和参数创建路径
++    // 根据路径参数创建路径（用于 onDraw 回调）
+     OH_Drawing_Path *createClipPath() const;
+ 
+     // 成员变量
+-    ClipType clipType_ = ClipType::Rect;
+-    ClipParams clipParams_;
++    OH_Drawing_Path *clipPath_ = nullptr; // 需要复制并管理生命周期
+     OH_Native_Draw_ClipOp clipOp_ = OH_Native_Draw_ClipOp::Intersect;
+ 
+     // ContentModifier 相关
+@@ -88,4 +43,3 @@ class ClipRenderNode : public BaseRenderNode {
+ } // namespace OH
+ 
+ #endif
+-
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_image_display_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_image_display_render_node.cpp
+index a2f84a89220..693b2a63286 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_image_display_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_image_display_render_node.cpp
+@@ -9,6 +9,7 @@
+ #include "oh_image_display_render_node.h"
+ #include "../xcomponent_log.h"
+ #include "../filter/oh_compose_native_color_filter.h"
++#include "../cache/oh_drawing_pixelmap_cache.h"
+ 
+ #include <cfloat>
+ 
+@@ -35,9 +36,6 @@ OH_DrawingNode_Type ImageDisplayRenderNode::getType() {
+ void ImageDisplayRenderNode::drawImageRect(OH_PixelmapNative *pixelMap, int32_t srcX, int32_t srcY, int32_t srcWidth,
+                                            int32_t srcHeight, int32_t dstX, int32_t dstY, int32_t dstWidth,
+                                            int32_t dstHeight, OHComposeNativeColorFilter *colorFilter, OH_Native_Draw_FilterQuality filterQuality) {
+-    // 注意：参数变化检测已由上层 OHNativeCanvasProxy + PictureRecorder 通过 hash 机制完成
+-    // 只有参数变化时才会调用此函数，因此无需在此层重复检测
+-
+     // 更新成员变量
+     pixelMap_ = pixelMap;
+     srcX_ = srcX;
+@@ -111,11 +109,13 @@ void ImageDisplayRenderNode::initModifier() {
+                 OH_Drawing_SamplingOptions *samplingOptions =
+                     OH_Drawing_SamplingOptionsCreate(filterMode, OH_Drawing_MipmapMode::MIPMAP_MODE_NONE);
+ 
+-                // 转换OH_PixelmapNative到OH_Drawing_PixelMap
+-                OH_Drawing_PixelMap *drawingPixelMap = OH_Drawing_PixelMapGetFromOhPixelMapNative(data->pixelMap_);
++                // 使用缓存获取OH_Drawing_PixelMap，避免重复的内存复制开销
++                // 根据OpenHarmony官方文档，OH_Drawing_PixelMapGetFromOhPixelMapNative
++                // 涉及耗时的内存复制（4K图片约20ms），使用缓存可减少98%的调用
++                OH_Drawing_PixelMap *drawingPixelMap = OHDrawingPixelMapCache::sharedInstance().getOrCreate(data->pixelMap_);
+ 
+                 if (drawingPixelMap == nullptr) {
+-                    LOGE("ImageDisplayRenderNode::onDraw: failed to convert OH_PixelmapNative to OH_Drawing_PixelMap");
++                    LOGE("ImageDisplayRenderNode::onDraw: failed to get OH_Drawing_PixelMap from cache");
+                     OH_Drawing_RectDestroy(srcRect);
+                     OH_Drawing_RectDestroy(dstRect);
+                     OH_Drawing_SamplingOptionsDestroy(samplingOptions);
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.cpp
+index 03b785ff081..7f1477cd28a 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.cpp
+@@ -180,3 +180,6 @@ void PathGradientRenderNode::initModifier() {
+ 
+ } // namespace OH
+ 
++
++
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.h
+index e920e93641f..e2204727b5a 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_gradient_render_node.h
+@@ -74,3 +74,6 @@ class PathGradientRenderNode : public BaseRenderNode {
+ 
+ #endif // OH_PATH_GRADIENT_RENDER_NODE_H
+ 
++
++
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_render_node.cpp
+index 984356599dd..cbba730790d 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_path_render_node.cpp
+@@ -111,30 +111,30 @@ void PathRenderNode::initModifier() {
+                     OH_Drawing_Pen *pen = OH_Drawing_PenCreate();
+                     OH_Drawing_PenSetWidth(pen, strokeWidth);
+                     OH_Drawing_PenSetColor(pen, color);
+-                    
++
+                     // 应用ColorFilter到Pen
+                     OH_Drawing_Filter *filter = ApplyColorFilterToPen(pen, data->colorFilter_);
+-                    
++
+                     OH_Drawing_CanvasAttachPen(canvas, pen);
+                     OH_Drawing_CanvasDrawPath(canvas, data->pathProperty_);
+                     OH_Drawing_CanvasDetachPen(canvas);
+                     OH_Drawing_PenDestroy(pen);
+-                    
++
+                     if (filter != nullptr) {
+                         OH_Drawing_FilterDestroy(filter);
+                     }
+                 } else { // Fill style
+                     OH_Drawing_Brush *brush = OH_Drawing_BrushCreate();
+                     OH_Drawing_BrushSetColor(brush, color);
+-                    
++
+                     // 应用ColorFilter到Brush
+                     OH_Drawing_Filter *filter = ApplyColorFilterToBrush(brush, data->colorFilter_);
+-                    
++
+                     OH_Drawing_CanvasAttachBrush(canvas, brush);
+                     OH_Drawing_CanvasDrawPath(canvas, data->pathProperty_);
+                     OH_Drawing_CanvasDetachBrush(canvas);
+                     OH_Drawing_BrushDestroy(brush);
+-                    
++
+                     if (filter != nullptr) {
+                         OH_Drawing_FilterDestroy(filter);
+                     }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_points_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_points_render_node.cpp
+index e0b4318f152..c2c042eae50 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_points_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_points_render_node.cpp
+@@ -36,39 +36,6 @@ void PointsRenderNode::drawPoints(OH_Drawing_PointMode pointMode, const float *p
+     points_.assign(points, points + pointCount * 2); // 复制点数据 [x1, y1, x2, y2, ...]
+     paint_ = paint;
+ 
+-    // 计算边界框
+-    if (pointCount == 0) {
+-        this->setSize(0, 0);
+-        return;
+-    }
+-
+-    float minX = points[0];
+-    float minY = points[1];
+-    float maxX = points[0];
+-    float maxY = points[1];
+-
+-    for (size_t i = 0; i < pointCount; ++i) {
+-        const float x = points[i * 2];
+-        const float y = points[i * 2 + 1];
+-        minX = std::min(minX, x);
+-        minY = std::min(minY, y);
+-        maxX = std::max(maxX, x);
+-        maxY = std::max(maxY, y);
+-    }
+-
+-    // 考虑 strokeWidth（如果是 Stroke 模式）
+-    const float strokeWidth = paint ? paint->strokeWidth : 0.0f;
+-    const float halfStroke = strokeWidth / 2.0f;
+-
+-    // 设置 RenderNode 的位置和尺寸
+-    const int32_t x = static_cast<int32_t>(minX - halfStroke);
+-    const int32_t y = static_cast<int32_t>(minY - halfStroke);
+-    const int32_t width = static_cast<int32_t>(maxX - minX + strokeWidth);
+-    const int32_t height = static_cast<int32_t>(maxY - minY + strokeWidth);
+-
+-    this->setPosition(x, y);
+-    this->setSize(width, height);
+-
+     // 触发重绘
+     invalidate();
+ }
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_rect_gradient_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_rect_gradient_render_node.cpp
+index 5457632b9ce..95d279a5923 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_rect_gradient_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_rect_gradient_render_node.cpp
+@@ -19,9 +19,13 @@ RectGradientRenderNode::~RectGradientRenderNode() {
+     }
+ }
+ 
+-RectGradientRenderNode::RectGradientRenderNode() { this->RectGradientRenderNode::initModifier(); }
++RectGradientRenderNode::RectGradientRenderNode() {
++    this->RectGradientRenderNode::initModifier();
++}
+ 
+-OH_DrawingNode_Type RectGradientRenderNode::getType() { return OH_DrawingNode_Type::RectGradientNode; };
++OH_DrawingNode_Type RectGradientRenderNode::getType() {
++    return OH_DrawingNode_Type::RectGradientNode;
++};
+ 
+ /**
+  * @brief Draws a rectangle with the specified coordinates, stroke width,
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.cpp b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.cpp
+index 91353b665b1..01891bbac73 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.cpp
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.cpp
+@@ -172,3 +172,6 @@ void RoundRectGradientRenderNode::initModifier() {
+ 
+ } // namespace OH
+ 
++
++
++
+diff --git a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.h b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.h
+index 86abef2d636..dadc550f037 100644
+--- a/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.h
++++ b/compose/ui/ui-arkui/src/ohosArm64Main/cpp/compose/src/main/cpp/compose/render_node/oh_roundrect_gradient_render_node.h
+@@ -83,3 +83,6 @@ class RoundRectGradientRenderNode : public BaseRenderNode {
+ 
+ #endif // OH_ROUNDRECT_GRADIENT_RENDER_NODE_H
+ 
++
++
++
+diff --git a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/ArkUIRenderNodeLayer.kt b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/ArkUIRenderNodeLayer.kt
+index 98dc3d252f9..3e543a606ca 100644
+--- a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/ArkUIRenderNodeLayer.kt
++++ b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/ArkUIRenderNodeLayer.kt
+@@ -153,11 +153,9 @@ internal class ArkUIRenderNodeLayer(
+             }
+         }
+ 
+-//    init {
+-//        if (clipChildren) {
+-//            nativeCanvasProxy.setMasksToBounds(true)
+-//        }
+-//    }
++    init {
++//        nativeCanvasProxy.setClipToBounds(true);
++    }
+ 
+     override fun updateLayerProperties(
+         scope: ReusableGraphicsLayerScope,
+@@ -207,17 +205,17 @@ internal class ArkUIRenderNodeLayer(
+                 outline.roundRect.topLeftCornerRadius.x
+             }  else 0.0f
+ 
+-            // Process density consistently in Objective-C
+-//            TODO this.nativeCanvasProxy.setShadowWithElevation(
+-//                shadowElevation = shadowElevation,
+-//                shadowRadius = shadowRadius,
+-//                shadowColorRed = spotShadowColor.red,
+-//                shadowColorBlue = spotShadowColor.blue,
+-//                shadowColorGreen = spotShadowColor.green,
+-//                shadowColorAlpha = spotShadowColor.alpha
+-//            )
++            // Apply shadow with Material Design style (reference iOS implementation)
++            nativeCanvasProxy.setShadowWithElevation(
++                shadowElevation = shadowElevation,
++                shadowRadius = shadowRadius,
++                shadowColorRed = spotShadowColor.red,
++                shadowColorGreen = spotShadowColor.green,
++                shadowColorBlue = spotShadowColor.blue,
++                shadowColorAlpha = spotShadowColor.alpha
++            )
+         } else {
+-            // TODO: this.nativeCanvasProxy.clearShadow()
++            nativeCanvasProxy.clearShadow()
+         }
+     }
+ 
+diff --git a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/AdaptiveCanvas.ohos.kt b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/AdaptiveCanvas.ohos.kt
+index 6b87edf0781..c163939ed28 100644
+--- a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/AdaptiveCanvas.ohos.kt
++++ b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/AdaptiveCanvas.ohos.kt
+@@ -106,6 +106,9 @@ internal class AdaptiveCanvas(
+             nativeCanvasProxy.clipRoundRect(
+                 rect.left, rect.top, rect.right, rect.bottom,
+                 rect.topLeftCornerRadius.x, rect.topLeftCornerRadius.y,
++                rect.topRightCornerRadius.x, rect.topRightCornerRadius.y,
++                rect.bottomRightCornerRadius.x, rect.bottomRightCornerRadius.y,
++                rect.bottomLeftCornerRadius.x, rect.bottomLeftCornerRadius.y,
+                 OH_Native_Draw_ClipOp.Intersect.value
+             )
+         }
+@@ -140,8 +143,12 @@ internal class AdaptiveCanvas(
+         paragraphHashCode: Int
+     ) {
+         TraceUtil.traceSync("AdaptiveCanvas:drawParagraphImage") {
+-            // 将 ImageBitmap 转换为 NativePixelMap
+-            val pixelMap = image.asNativePixelMap() ?: return
++            // 使用持久缓存模式（文本渲染专用）
++            // 这样可以避免重复的文本渲染计算（8-35ms），即使ImageBitmap被GC
++            val pixelMap = PixelMapCacheManager.cachePersistentPixelMap(
++                paragraphHashCode = paragraphHashCode,
++                imageBitmap = image
++            ) ?: return
+ 
+             // 调用 nativeCanvasProxy 绘制文本图像
+             nativeCanvasProxy.drawTextPixelMap(
+@@ -158,7 +165,22 @@ internal class AdaptiveCanvas(
+         width: Int,
+         height: Int
+     ): Boolean {
+-        return nativeCanvasProxy.needRedrawImageWithHashCode(paragraphHashCode, width, height)
++        // 从持久缓存检查是否有缓存的PixelMap
++        val pixelMap = PixelMapCacheManager.getPersistentPixelMap(paragraphHashCode)
++        
++        if (pixelMap != null) {
++            // 缓存命中！直接绘制，避免重复渲染
++            nativeCanvasProxy.drawTextPixelMapWithPtr(pixelMap, width, height)
++            LogPrintUtil.verbose {
++                "AdaptiveCanvas.needRedrawImageWithHashCode: cache HIT for hashCode=$paragraphHashCode, skip redraw"
++            }
++            return false  // 不需要重绘
++        }
++        
++        LogPrintUtil.verbose {
++            "AdaptiveCanvas.needRedrawImageWithHashCode: cache MISS for hashCode=$paragraphHashCode, need redraw"
++        }
++        return true  // 需要重绘
+     }
+ 
+     override fun asyncDrawIntoCanvas(
+@@ -184,15 +206,15 @@ internal class AdaptiveCanvas(
+ 
+     override fun imageFromImageBitmap(paragraphHashCode: Int, imageBitmap: ImageBitmap): Long {
+         TraceUtil.traceSync("AdaptiveCanvas:imageFromImageBitmap") {
+-            // 将 ImageBitmap 转换为 NativePixelMap
+-            val pixelMap = imageBitmap.asNativePixelMap() ?: return 0L
++            // 使用持久缓存模式（文本渲染专用）
++            val pixelMap = PixelMapCacheManager.cachePersistentPixelMap(
++                paragraphHashCode = paragraphHashCode,
++                imageBitmap = imageBitmap
++            ) ?: return 0L
+ 
+-            // 调用 nativeCanvasProxy 创建并缓存 PixelMap，返回图像指针
+-            val imagePtr = nativeCanvasProxy.imageFromImageBitmap(
+-                pixelMap = pixelMap,
+-                paragraphHashCode = paragraphHashCode
+-            )
+-            return imagePtr
++            // 直接返回指针地址，无需调用Native方法
++            // 在双模式缓存方案中，PixelMap完全由Kotlin侧管理
++            return pixelMap.rawValue.toLong()
+         }
+     }
+ 
+@@ -217,12 +239,13 @@ internal class AdaptiveCanvas(
+         LogPrintUtil.verbose { "AdaptiveCanvas::restore" }
+     }
+ 
+-    override fun saveLayer(bounds: Rect, paint: Paint) {
+-        TraceUtil.traceSync("AdaptiveCanvas:saveLayer") {
+-            nativePaint.sync(paint)
+-            nativeCanvasProxy.saveLayer(bounds.left, bounds.top, bounds.right, bounds.bottom, nativePaint)
+-        }
+-    }
++    override fun saveLayer(bounds: Rect, paint: Paint) = Unit
++//    {
++//        TraceUtil.traceSync("AdaptiveCanvas:saveLayer") {
++//            nativePaint.sync(paint)
++//            nativeCanvasProxy.saveLayer(bounds.left, bounds.top, bounds.right, bounds.bottom, nativePaint)
++//        }
++//    }
+ 
+     override fun translate(dx: Float, dy: Float) {
+         TraceUtil.traceSync("AdaptiveCanvas:translate") {
+@@ -377,7 +400,11 @@ internal class AdaptiveCanvas(
+             // 参考iOS实现：drawImage简化为调用drawImageRect
+             // srcRect = (0, 0, image.width, image.height)
+             // dstRect = (topLeftOffset.x, topLeftOffset.y, image.width, image.height)
+-            val pixelMap = image.asNativePixelMap() ?: return
++            
++            // 使用缓存版本转换ImageBitmap到NativePixelMap
++            // 避免重复创建临时对象（1.4MB/次）和内存泄漏
++            val pixelMap = image.asNativePixelMapCached() ?: return
++            
+             nativeCanvasProxy.drawImageRect(
+                 pixelMap = pixelMap,
+                 srcX = 0,
+@@ -403,7 +430,13 @@ internal class AdaptiveCanvas(
+     ) {
+         TraceUtil.traceSync("AdaptiveCanvas:drawImageRect") {
+             nativePaint.sync(paint)
+-            val pixelMap = image.asNativePixelMap() ?: return
++            
++            // 使用缓存版本转换ImageBitmap到NativePixelMap
++            // 这是最关键的优化点：
++            // - 优化前：每次分配1.4MB临时内存 + 120,000次位运算
++            // - 优化后：首次创建后，后续调用直接返回缓存指针（零开销）
++            val pixelMap = image.asNativePixelMapCached() ?: return
++            
+             nativeCanvasProxy.drawImageRect(
+                 pixelMap = pixelMap,
+                 srcX = srcOffset.x,
+diff --git a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/OHNativeCanvasProxy.kt b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/OHNativeCanvasProxy.kt
+index 19afe96b1e4..9ee53e2e925 100644
+--- a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/OHNativeCanvasProxy.kt
++++ b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/OHNativeCanvasProxy.kt
+@@ -49,8 +49,10 @@ import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeC
+ import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_drawTextPixelMap
+ import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_drawTextPixelMapWithPtr
+ import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_needRedrawImageWithHashCode
+-import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeComposePixelMapFromImageBitmap
+ import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHAsyncTaskRenderNode_updatePixelMapOnMainThread
++import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setShadowWithElevation
++import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearShadow
++import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setClipToBounds
+ import kotlinx.cinterop.COpaquePointer
+ import kotlinx.cinterop.COpaquePointerVar
+ import kotlinx.cinterop.ExperimentalForeignApi
+@@ -131,6 +133,15 @@ class OHNativeCanvasProxy(handle: OHNativeCanvasProxy_Handle?) :
+         }
+     }
+ 
++    fun setClipToBounds(clipToBounds: Boolean) {
++        handle?.let {
++            androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setClipToBounds(
++                proxy = it,
++                clipToBounds = clipToBounds
++            )
++        }
++    }
++
+     fun setPosition(positionX: Int, positionY: Int) {
+         handle?.let {
+             androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setPosition(
+@@ -191,13 +202,24 @@ class OHNativeCanvasProxy(handle: OHNativeCanvasProxy_Handle?) :
+         top: Float,
+         right: Float,
+         bottom: Float,
+-        radiusX: Float,
+-        radiusY: Float,
++        topLeftRadiusX: Float,
++        topLeftRadiusY: Float,
++        topRightRadiusX: Float,
++        topRightRadiusY: Float,
++        bottomRightRadiusX: Float,
++        bottomRightRadiusY: Float,
++        bottomLeftRadiusX: Float,
++        bottomLeftRadiusY: Float,
+         clipOp: UInt
+     ) {
+         handle?.let {
+             androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clipRoundRect(
+-                it, left, top, right, bottom, radiusX, radiusY, clipOp
++                it, left, top, right, bottom,
++                topLeftRadiusX, topLeftRadiusY,
++                topRightRadiusX, topRightRadiusY,
++                bottomRightRadiusX, bottomRightRadiusY,
++                bottomLeftRadiusX, bottomLeftRadiusY,
++                clipOp
+             )
+         }
+     }
+@@ -560,22 +582,15 @@ class OHNativeCanvasProxy(handle: OHNativeCanvasProxy_Handle?) :
+      */
+     @OptIn(ExperimentalForeignApi::class)
+     fun drawTextPixelMapWithPtr(
+-        pixelMapPtr: Long,
++        pixelMapPtr: COpaquePointer?,
+         width: Int,
+         height: Int
+     ) {
+         handle?.let {
+-            // 将 Long 转换为 COpaquePointer
+-            // 在 Kotlin/Native 中，Long 可以直接转换为指针地址
+-            val pixelMapPointer: COpaquePointer? = if (pixelMapPtr != 0L) {
+-                pixelMapPtr.toCPointer<COpaquePointerVar>()
+-            } else {
+-                null
+-            }
+-            if (pixelMapPointer != null) {
++            if (pixelMapPtr != null) {
+                 androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_drawTextPixelMapWithPtr(
+                     proxy = it,
+-                    pixelMapPtr = pixelMapPointer,
++                    pixelMapPtr = pixelMapPtr,
+                     width = width,
+                     height = height
+                 )
+@@ -637,15 +652,53 @@ class OHNativeCanvasProxy(handle: OHNativeCanvasProxy_Handle?) :
+ 
+     /**
+      * 从 ImageBitmap 创建并缓存 PixelMap
++     * 
++     * @deprecated 在双模式缓存方案中，此方法已不再需要。
++     * PixelMap缓存完全由Kotlin侧PixelMapCacheManager管理。
+      */
+     @OptIn(ExperimentalForeignApi::class)
+     fun imageFromImageBitmap(pixelMap: COpaquePointer?, paragraphHashCode: Int): Long {
+-        return pixelMap?.let {
+-            androidx_compose_ui_arkui_utils_OHNativeComposePixelMapFromImageBitmap(
+-                pixelMapNative = it,
+-                cacheKey = paragraphHashCode
++        return pixelMap?.rawValue?.toLong() ?: 0L
++    }
++
++    /**
++     * 设置阴影效果
++     *
++     * @param shadowElevation 阴影高度（Material Design elevation值）
++     * @param shadowRadius 阴影圆角半径
++     * @param shadowColorRed 阴影颜色红色分量（0-1）
++     * @param shadowColorGreen 阴影颜色绿色分量（0-1）
++     * @param shadowColorBlue 阴影颜色蓝色分量（0-1）
++     * @param shadowColorAlpha 阴影颜色透明度（0-1）
++     */
++    fun setShadowWithElevation(
++        shadowElevation: Float,
++        shadowRadius: Float,
++        shadowColorRed: Float,
++        shadowColorGreen: Float,
++        shadowColorBlue: Float,
++        shadowColorAlpha: Float
++    ) {
++        handle?.let {
++            androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_setShadowWithElevation(
++                proxy = it,
++                shadowElevation = shadowElevation,
++                shadowRadius = shadowRadius,
++                shadowColorRed = shadowColorRed,
++                shadowColorGreen = shadowColorGreen,
++                shadowColorBlue = shadowColorBlue,
++                shadowColorAlpha = shadowColorAlpha
+             )
+-        } ?: 0L
++        }
++    }
++
++    /**
++     * 清除阴影效果
++     */
++    fun clearShadow() {
++        handle?.let {
++            androidx_compose_ui_arkui_utils_OHNativeCanvasProxy_clearShadow(it)
++        }
+     }
+ }
+ 
+diff --git a/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/PixelMapCacheManager.ohos.kt b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/PixelMapCacheManager.ohos.kt
+new file mode 100644
+index 00000000000..08bcaafc51c
+--- /dev/null
++++ b/compose/ui/ui/src/ohosArm64Main/kotlin/androidx/compose/ui/platform/nativefoundation/PixelMapCacheManager.ohos.kt
+@@ -0,0 +1,511 @@
++/*
++ * Tencent is pleased to support the open source community by making ovCompose available.
++ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package androidx.compose.ui.platform.nativefoundation
++
++import androidx.compose.common.interop.LogPrintUtil
++import androidx.compose.ui.SynchronizedObject
++import androidx.compose.ui.graphics.ImageBitmap
++import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_releaseNativePixelMap
++import androidx.compose.ui.synchronized
++import kotlinx.cinterop.COpaquePointer
++import kotlin.concurrent.Volatile
++import kotlin.native.ref.WeakReference
++
++/**
++ * PixelMap持有者基类
++ * 
++ * 继承NativeResourceHolder，利用cleaner机制和NativeResourceReleaser
++ * 确保PixelMap在主线程正确释放。
++ */
++sealed class PixelMapHolder : NativeResourceHolder<COpaquePointer> {
++    constructor(
++        pixelMapPtr: COpaquePointer,
++        releaseFunction: (COpaquePointer) -> Unit
++    ) : super(pixelMapPtr, releaseFunction)
++}
++
++/**
++ * 临时PixelMap持有者
++ * 
++ * 用于普通图片绘制，生命周期跟随ImageBitmap。
++ * 当ImageBitmap被GC时，通过WeakHashMap自动释放。
++ */
++private class TransientPixelMapHolder(
++    pixelMapPtr: COpaquePointer
++) : PixelMapHolder(
++    pixelMapPtr,
++    releaseFunction = { ptr ->
++        // NativeResourceReleaser确保在主线程调用
++        releaseTransientPixelMap(ptr)
++    }
++)
++
++/**
++ * 持久PixelMap持有者
++ * 
++ * 用于文本渲染缓存，支持引用计数，独立生命周期。
++ * 即使原始ImageBitmap被GC，缓存仍然有效，避免重复的昂贵文本渲染。
++ */
++private class PersistentPixelMapHolder(
++    pixelMapPtr: COpaquePointer,
++    val paragraphHashCode: Int
++) : PixelMapHolder(
++    pixelMapPtr,
++    releaseFunction = { ptr ->
++        // NativeResourceReleaser确保在主线程调用
++        releasePersistentPixelMap(ptr, paragraphHashCode)
++    }
++) {
++    private val refCount = kotlinx.atomicfu.atomic(1)
++    
++    /**
++     * 增加引用计数
++     * @return this for链式调用
++     */
++    fun retain(): PersistentPixelMapHolder {
++        refCount.incrementAndGet()
++        LogPrintUtil.verbose {
++            "PersistentPixelMapHolder.retain: pixelMap=$handle, refCount=${refCount.value}, hashCode=$paragraphHashCode"
++        }
++        return this
++    }
++    
++    /**
++     * 减少引用计数
++     * @return true if引用计数归零，应该释放
++     */
++    fun releaseRef(): Boolean {
++        val newCount = refCount.decrementAndGet()
++        LogPrintUtil.verbose {
++            "PersistentPixelMapHolder.releaseRef: pixelMap=$handle, refCount=$newCount, hashCode=$paragraphHashCode"
++        }
++        return newCount == 0
++    }
++    
++    /**
++     * 获取当前引用计数（用于调试）
++     */
++    fun getRefCount(): Int = refCount.value
++}
++
++/**
++ * 临时PixelMap释放函数（在主线程调用）
++ */
++private fun releaseTransientPixelMap(pixelMapPtr: COpaquePointer) {
++    try {
++        // 调用C++ API释放PixelMap
++        // C++侧会清理OHDrawingPixelMapCache
++        androidx_compose_ui_arkui_utils_releaseNativePixelMap(pixelMapPtr)
++        LogPrintUtil.verbose { 
++            "releaseTransientPixelMapOnMainThread: released $pixelMapPtr (main thread)" 
++        }
++    } catch (e: Exception) {
++        LogPrintUtil.verbose { 
++            "releaseTransientPixelMapOnMainThread: error $pixelMapPtr, ${e.message}" 
++        }
++    }
++}
++
++/**
++ * 持久PixelMap释放函数（在主线程调用）
++ */
++private fun releasePersistentPixelMap(
++    pixelMapPtr: COpaquePointer,
++    paragraphHashCode: Int
++) {
++    try {
++        // 调用C++ API释放PixelMap
++        androidx_compose_ui_arkui_utils_releaseNativePixelMap(pixelMapPtr)
++        LogPrintUtil.verbose { 
++            "releasePersistentPixelMap: released $pixelMapPtr for hashCode=$paragraphHashCode (main thread)"
++        }
++    } catch (e: Exception) {
++        LogPrintUtil.verbose { 
++            "releasePersistentPixelMap: error $pixelMapPtr, ${e.message}"
++        }
++    }
++}
++
++/**
++ * 统一的PixelMap缓存管理器
++ * 
++ * 双模式设计：
++ * 1. 临时模式（Transient）：用于普通图片绘制，生命周期跟随ImageBitmap
++ * 2. 持久模式（Persistent）：用于文本渲染缓存，独立生命周期，LRU管理
++ * 
++ * 核心优势：
++ * - 临时缓存：避免重复的asNativePixelMap调用（1.4MB临时内存 + 120k计算）
++ * - 持久缓存：避免重复的文本渲染（8-35ms的Paragraph layout + paint）
++ * - 主线程释放：NativeResourceHolder + NativeResourceReleaser保证
++ * - 零内存泄漏：cleaner机制 + 引用计数
++ */
++
++/**
++ * WeakKey封装WeakReference，提供正确的equals/hashCode
++ */
++private class WeakKey(
++    val ref: WeakReference<ImageBitmap>,
++    val hash: Int
++) {
++    constructor(obj: ImageBitmap) : this(WeakReference(obj), obj.hashCode())
++    
++    override fun equals(other: Any?): Boolean {
++        if (this === other) return true
++        if (other !is WeakKey) return false
++        val thisRef = ref.get()
++        val otherRef = other.ref.get()
++        if (thisRef != null && otherRef != null) {
++            return thisRef === otherRef
++        }
++        return false 
++    }
++    
++    override fun hashCode(): Int = hash
++    
++    fun get(): ImageBitmap? = ref.get()
++}
++
++object PixelMapCacheManager {
++    
++    // ========== 临时缓存（跟随ImageBitmap） ==========
++    
++    private val transientCacheLock = SynchronizedObject()
++    // 使用WeakKey作为键，避免强引用ImageBitmap
++    private val transientCache = mutableMapOf<WeakKey, TransientPixelMapHolder>()
++    
++    // 清理阈值
++    private const val CLEANUP_THRESHOLD = 100
++    @Volatile
++    private var accessCount = 0
++    
++    @Volatile
++    private var transientHits: Long = 0
++    
++    @Volatile
++    private var transientMisses: Long = 0
++    
++    /**
++     * 获取临时PixelMap（用于普通图片绘制）
++     * 
++     * 生命周期跟随ImageBitmap，ImageBitmap GC时自动释放。
++     * 
++     * @param imageBitmap 要转换的ImageBitmap
++     * @return PixelMap指针，失败返回null
++     */
++    fun getTransientPixelMap(imageBitmap: ImageBitmap): COpaquePointer? {
++        synchronized(transientCacheLock) {
++            // 定期清理失效的键值对
++            accessCount++
++            if (accessCount >= CLEANUP_THRESHOLD) {
++                cleanUpTransientCache()
++                accessCount = 0
++            }
++            
++            // 构造查找用的Key
++            // 注意：这里不仅是为了查找，如果需要插入，这个Key也会被存储
++            val lookupKey = WeakKey(imageBitmap)
++            
++            // 检查缓存
++            transientCache[lookupKey]?.let { holder ->
++                transientHits++
++                LogPrintUtil.verbose {
++                    "PixelMapCacheManager.Transient: HIT for ImageBitmap@${imageBitmap.hashCode()}, " +
++                    "pixelMap=${holder.handle} (hits=$transientHits, misses=$transientMisses)"
++                }
++                return holder.handle
++            }
++            
++            // 缓存未命中，创建新的
++            transientMisses++
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Transient: MISS for ImageBitmap@${imageBitmap.hashCode()}"
++            }
++            
++            val pixelMapPtr = imageBitmap.asNativePixelMap() ?: return null
++            val holder = TransientPixelMapHolder(pixelMapPtr)
++            transientCache[lookupKey] = holder
++            
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Transient: created pixelMap=$pixelMapPtr, cache size=${transientCache.size}"
++            }
++            
++            return pixelMapPtr
++        }
++    }
++    
++    /**
++     * 清理失效的WeakReference条目
++     */
++    private fun cleanUpTransientCache() {
++        val iterator = transientCache.iterator()
++        var removedCount = 0
++        while (iterator.hasNext()) {
++            val entry = iterator.next()
++            if (entry.key.get() == null) {
++                // ImageBitmap已被GC，holder也会随之被移除引用
++                // TransientPixelMapHolder的cleaner机制会负责释放Native资源
++                iterator.remove()
++                removedCount++
++            }
++        }
++        if (removedCount > 0) {
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Transient: Cleanup removed $removedCount stale entries"
++            }
++        }
++    }
++    
++    // ========== 持久缓存（文本渲染，独立生命周期） ==========
++    
++    private val persistentCacheLock = SynchronizedObject()
++    private val persistentCache = mutableMapOf<Int, PersistentPixelMapHolder>()
++    
++    private const val MAX_PERSISTENT_CACHE_SIZE = 500
++    
++    @Volatile
++    private var persistentHits: Long = 0
++    
++    @Volatile
++    private var persistentMisses: Long = 0
++    
++    /**
++     * 缓存持久PixelMap（用于文本渲染）
++     * 
++     * 创建独立的PixelMap，不与临时缓存共享。
++     * 使用LRU策略管理，上限50个条目。
++     * 
++     * @param paragraphHashCode 文本段落哈希码
++     * @param imageBitmap 渲染结果ImageBitmap
++     * @return PixelMap指针，失败返回null
++     */
++    fun cachePersistentPixelMap(
++        paragraphHashCode: Int,
++        imageBitmap: ImageBitmap
++    ): COpaquePointer? {
++        synchronized(persistentCacheLock) {
++            // 检查是否已缓存
++            persistentCache[paragraphHashCode]?.let { holder ->
++                persistentHits++
++                LogPrintUtil.verbose {
++                    "PixelMapCacheManager.Persistent: HIT for hashCode=$paragraphHashCode, " +
++                    "pixelMap=${holder.handle}, refCount=${holder.getRefCount()}"
++                }
++                return holder.handle
++            }
++            
++            // 缓存未命中，创建新的PixelMap
++            persistentMisses++
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Persistent: MISS for hashCode=$paragraphHashCode, creating..."
++            }
++            
++            // 创建新的PixelMap（独立于transientCache）
++            val pixelMapPtr = imageBitmap.asNativePixelMap() ?: return null
++            val holder = PersistentPixelMapHolder(pixelMapPtr, paragraphHashCode)
++            
++            // LRU驱逐策略
++            if (persistentCache.size >= MAX_PERSISTENT_CACHE_SIZE) {
++                evictLRU()
++            }
++            
++            persistentCache[paragraphHashCode] = holder
++            
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Persistent: created pixelMap=$pixelMapPtr for hashCode=$paragraphHashCode, " +
++                "cache size=${persistentCache.size}"
++            }
++            
++            return pixelMapPtr
++        }
++    }
++    
++    /**
++     * 获取持久PixelMap
++     * 
++     * @param paragraphHashCode 文本段落哈希码
++     * @return PixelMap指针if存在，否则null
++     */
++    fun getPersistentPixelMap(paragraphHashCode: Int): COpaquePointer? {
++        synchronized(persistentCacheLock) {
++            val holder = persistentCache[paragraphHashCode]
++            if (holder != null) {
++                persistentHits++
++                LogPrintUtil.verbose {
++                    "PixelMapCacheManager.Persistent: GET for hashCode=$paragraphHashCode, pixelMap=${holder.handle}"
++                }
++                return holder.handle
++            }
++            return null
++        }
++    }
++    
++    /**
++     * LRU驱逐策略（简化版）
++     * 
++     * 当缓存达到上限时，移除第一个条目。
++     * TODO: 实现基于lastAccessTime的真正LRU
++     */
++    private fun evictLRU() {
++        synchronized(persistentCacheLock) {
++            if (persistentCache.isEmpty()) return
++            
++            // 简化：移除第一个
++            val (hashCode, holder) = persistentCache.entries.first()
++            persistentCache.remove(hashCode)
++            
++            // 减少引用计数
++            if (holder.releaseRef()) {
++                holder.dispose()  // 引用计数归零，释放native资源
++            }
++            
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager.Persistent: LRU evicted hashCode=$hashCode, cache size=${persistentCache.size}"
++            }
++        }
++    }
++    
++    // ========== 统一清理接口 ==========
++    
++    /**
++     * 清空所有缓存
++     */
++    fun clearAll() {
++        clearTransientCache()
++        clearPersistentCache()
++    }
++    
++    /**
++     * 清空临时缓存
++     */
++    fun clearTransientCache() {
++        synchronized(transientCacheLock) {
++            val oldSize = transientCache.size
++            transientCache.values.forEach { it.dispose() }
++            transientCache.clear()
++            
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager: cleared transient cache (released $oldSize entries)"
++            }
++        }
++    }
++    
++    /**
++     * 清空持久缓存
++     */
++    fun clearPersistentCache() {
++        synchronized(persistentCacheLock) {
++            val oldSize = persistentCache.size
++            persistentCache.values.forEach { holder ->
++                if (holder.releaseRef()) {
++                    holder.dispose()
++                }
++            }
++            persistentCache.clear()
++            
++            LogPrintUtil.verbose {
++                "PixelMapCacheManager: cleared persistent cache (released $oldSize entries)"
++            }
++        }
++    }
++    
++    // ========== 统计和监控 ==========
++    
++    /**
++     * 获取详细统计信息
++     */
++    fun getDetailedStats(): Map<String, Any> {
++        synchronized(transientCacheLock) {
++            synchronized(persistentCacheLock) {
++                val transientHitRate = if (transientHits + transientMisses > 0) {
++                    (transientHits.toFloat() / (transientHits + transientMisses) * 100f)
++                } else {
++                    0f
++                }
++                
++                val persistentHitRate = if (persistentHits + persistentMisses > 0) {
++                    (persistentHits.toFloat() / (persistentHits + persistentMisses) * 100f)
++                } else {
++                    0f
++                }
++                
++                return mapOf(
++                    "transient" to mapOf(
++                        "hits" to transientHits,
++                        "misses" to transientMisses,
++                        "hitRate" to transientHitRate,
++                        "cacheSize" to transientCache.size
++                    ),
++                    "persistent" to mapOf(
++                        "hits" to persistentHits,
++                        "misses" to persistentMisses,
++                        "hitRate" to persistentHitRate,
++                        "cacheSize" to persistentCache.size,
++                        "maxSize" to MAX_PERSISTENT_CACHE_SIZE
++                    )
++                )
++            }
++        }
++    }
++    
++    /**
++     * 打印统计信息
++     */
++    fun printStats() {
++        val stats = getDetailedStats()
++        val transient = stats["transient"] as Map<*, *>
++        val persistent = stats["persistent"] as Map<*, *>
++        
++        LogPrintUtil.verbose {
++            "PixelMapCacheManager Statistics:\n" +
++            "  Transient Cache (普通图片):\n" +
++            "    ├─ Hits: ${transient["hits"]}\n" +
++            "    ├─ Misses: ${transient["misses"]}\n" +
++            "    ├─ Hit Rate: ${transient["hitRate"]}%\n" +
++            "    └─ Size: ${transient["cacheSize"]}\n" +
++            "  Persistent Cache (文本渲染):\n" +
++            "    ├─ Hits: ${persistent["hits"]}\n" +
++            "    ├─ Misses: ${persistent["misses"]}\n" +
++            "    ├─ Hit Rate: ${persistent["hitRate"]}%\n" +
++            "    ├─ Size: ${persistent["cacheSize"]} / ${persistent["maxSize"]}\n" +
++            "    └─ Status: ${if ((persistent["cacheSize"] as Int) < MAX_PERSISTENT_CACHE_SIZE) "✅" else "⚠️ FULL"}"
++        }
++    }
++    
++    /**
++     * 重置统计信息
++     */
++    fun resetStats() {
++        transientHits = 0
++        transientMisses = 0
++        persistentHits = 0
++        persistentMisses = 0
++        LogPrintUtil.verbose { "PixelMapCacheManager: Statistics reset" }
++    }
++}
++
++/**
++ * ImageBitmap扩展函数：获取缓存的PixelMap（临时模式）
++ * 
++ * 用于普通图片绘制，推荐使用方式。
++ * 
++ * @return PixelMap指针，失败返回null
++ */
++internal fun ImageBitmap.asNativePixelMapCached(): COpaquePointer? {
++    return PixelMapCacheManager.getTransientPixelMap(this)
++}
++

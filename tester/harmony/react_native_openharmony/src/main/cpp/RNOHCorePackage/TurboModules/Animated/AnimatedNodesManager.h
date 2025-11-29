@@ -8,6 +8,7 @@
 #pragma once
 
 #include <unordered_map>
+#include <unordered_set>
 
 #include <folly/dynamic.h>
 #include <jsi/jsi.h>
@@ -83,7 +84,7 @@ class AnimatedNodesManager {
       EndCallback&& endCallback);
   void stopAnimation(facebook::react::Tag animationId);
 
-  PropUpdatesList runUpdates(long long frameTimeNanos);
+  std::pair<PropUpdatesList, std::unordered_set<facebook::react::Tag>> runUpdates(long long frameTimeNanos);
 
   void setNeedsUpdate(facebook::react::Tag nodeTag);
 
@@ -111,6 +112,7 @@ class AnimatedNodesManager {
       m_animationById;
   std::vector<std::unique_ptr<EventAnimationDriver>> m_eventDrivers;
   std::unordered_set<facebook::react::Tag> m_nodeTagsToUpdate;
+  std::unordered_set<facebook::react::Tag> m_connectedPropsNodeTags;
   bool m_isRunningAnimations = false;
 };
 

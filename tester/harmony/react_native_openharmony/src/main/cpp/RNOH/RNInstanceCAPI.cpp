@@ -241,7 +241,8 @@ void rnoh::RNInstanceCAPI::updateState(
 
 void rnoh::RNInstanceCAPI::synchronouslyUpdateViewOnUIThread(
     facebook::react::Tag tag,
-    folly::dynamic props) {
+    folly::dynamic props,
+    bool isFinished) {
   DLOG(INFO) << "RNInstanceCAPI::synchronouslyUpdateViewOnUIThread";
 
   RNOH_ASSERT(taskExecutor->getCurrentTaskThread() == TaskThread::MAIN);
@@ -269,7 +270,7 @@ void rnoh::RNInstanceCAPI::synchronouslyUpdateViewOnUIThread(
       HarmonyReactMarker::HarmonyReactMarkerId::
           FABRIC_UPDATE_UI_MAIN_THREAD_START,
       tag);
-  m_mountingManager->updateView(tag, std::move(props), *componentDescriptor);
+  m_mountingManager->updateView(tag, std::move(props), *componentDescriptor, isFinished);
   HarmonyReactMarker::logMarker(
       HarmonyReactMarker::HarmonyReactMarkerId::
           FABRIC_UPDATE_UI_MAIN_THREAD_END,

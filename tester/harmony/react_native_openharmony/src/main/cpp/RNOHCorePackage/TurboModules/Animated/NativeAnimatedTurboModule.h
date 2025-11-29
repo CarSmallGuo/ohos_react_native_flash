@@ -109,6 +109,9 @@ class NativeAnimatedTurboModule
 
   void setNativeProps(facebook::react::Tag tag, folly::dynamic const& props);
   void setNativeProps(PropUpdatesList const& propUpdatesList);
+  void setNativeProps(
+      PropUpdatesList const& tagsToUpdate,
+      std::unordered_set<facebook::react::Tag> const& finishedViewTags);
 
   void emitAnimationEndedEvent(
       facebook::jsi::Runtime& rt,

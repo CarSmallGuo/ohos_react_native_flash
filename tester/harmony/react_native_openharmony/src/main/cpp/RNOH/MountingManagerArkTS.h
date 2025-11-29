@@ -8,6 +8,7 @@
 #pragma once
 
 #include <functional>
+#include <unordered_set>
 
 #include <react/renderer/components/modal/ModalHostViewState.h>
 #include <react/renderer/components/root/RootShadowNode.h>
@@ -73,7 +74,8 @@ class MountingManagerArkTS final : public MountingManager {
   void updateView(
       facebook::react::Tag tag,
       folly::dynamic props,
-      facebook::react::ComponentDescriptor const& componentDescriptor) override;
+      facebook::react::ComponentDescriptor const& componentDescriptor,
+      bool isFinished = false) override;
 
     void clearPreallocatedViews();
     void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations);

@@ -62,6 +62,10 @@ class PropsAnimatedNode : public AnimatedNode {
     return std::make_pair(m_viewTag.value(), props);
   }
 
+  std::optional<facebook::react::Tag> getViewTag() const {
+    return m_viewTag;
+  }
+
  private:
   std::optional<facebook::react::Tag> m_viewTag;
   std::unordered_map<std::string, facebook::react::Tag> m_tagByPropName;

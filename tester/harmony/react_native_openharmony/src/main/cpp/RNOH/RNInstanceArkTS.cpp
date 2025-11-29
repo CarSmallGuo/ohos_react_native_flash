@@ -411,7 +411,8 @@ void RNInstanceArkTS::handleArkTSMessage(
 
 void RNInstanceArkTS::synchronouslyUpdateViewOnUIThread(
     facebook::react::Tag tag,
-    folly::dynamic props) {
+    folly::dynamic props,
+    bool isFinished) {
   DLOG(WARNING)
       << "RNInstance::synchronouslyUpdateViewOnUIThread is not supported in ArkTS architecture";
 };
