@@ -1,7 +1,7 @@
 {
   "name": "@react-native-oh/react-native-harmony-cli",
   "version": "0.77.31",
-  "description": "",
+  "description": " ",
   "scripts": {
     "build": "tsc --outDir dist -p tsconfig.build.json && node ./scripts/copy-template.js",
     "prepack": "npm run build && npm run _recreate-hvigor-plugin",
