@@ -8,12 +8,14 @@
 #pragma once
 
 #include "AnimatedNode.h"
+#include "RNOHCorePackage/TurboModules/Animated/AnimatedErrors.h"
 #include "RNOHCorePackage/TurboModules/Animated/AnimatedNodesManager.h"
 #include "StyleAnimatedNode.h"
 
 #include <folly/dynamic.h>
 #include <glog/logging.h>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace rnoh {
 
@@ -64,6 +66,47 @@ class PropsAnimatedNode : public AnimatedNode {
 
   std::optional<facebook::react::Tag> getViewTag() const {
     return m_viewTag;
+  }
+    
+  bool usesValueNode(facebook::react::Tag valueNodeTag) const {
+    for (const auto& [propName, nodeTag] : m_tagByPropName) {
+      if (nodeTag == valueNodeTag) {
+        return true;
+      }
+      try {
+        auto node = &m_nodesManager.getNodeByTag(nodeTag);
+        if (auto styleNode = dynamic_cast<StyleAnimatedNode*>(node);
+            styleNode != nullptr) {
+          if (styleNode->usesValueNode(valueNodeTag)) {
+            return true;
+          }
+        }
+      } catch (const AnimatedNodeNotFoundError& _e) {
+        continue;
+      }
+    }
+    return false;
+  }
+
+  // Get all valueNodeTags used by this propsNode (directly or indirectly)
+  std::unordered_set<facebook::react::Tag> getUsedValueNodeTags() const {
+    std::unordered_set<facebook::react::Tag> valueNodeTags;
+    for (const auto& [propName, nodeTag] : m_tagByPropName) {
+      try {
+        auto node = &m_nodesManager.getNodeByTag(nodeTag);
+        if (auto valueNode = dynamic_cast<ValueAnimatedNode*>(node);
+            valueNode != nullptr) {
+          valueNodeTags.insert(nodeTag);
+        } else if (auto styleNode = dynamic_cast<StyleAnimatedNode*>(node);
+                   styleNode != nullptr) {
+          auto styleValueNodeTags = styleNode->getUsedValueNodeTags();
+          valueNodeTags.insert(styleValueNodeTags.begin(), styleValueNodeTags.end());
+        }
+      } catch (const AnimatedNodeNotFoundError& _e) {
+        continue;
+      }
+    }
+    return valueNodeTags;
   }
 
  private:

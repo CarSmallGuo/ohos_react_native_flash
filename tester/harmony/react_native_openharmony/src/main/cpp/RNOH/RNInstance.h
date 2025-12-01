@@ -124,8 +124,7 @@ class RNInstance {
   virtual NativeResourceManager const* getNativeResourceManager() const = 0;
   virtual void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag,
-      folly::dynamic props,
-      bool isFinished = false) = 0;
+      folly::dynamic props) = 0;
   virtual void postMessageToArkTS(
       const std::string& name,
       folly::dynamic const& payload) = 0;

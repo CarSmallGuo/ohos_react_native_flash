@@ -169,8 +169,11 @@ class RNInstanceCAPI : public RNInstanceInternal,
 
   void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag,
-      folly::dynamic props,
-      bool isFinished = false) override;
+      folly::dynamic props) override;
+
+  MountingManager::Shared getMountingManager() const {
+    return m_mountingManager;
+  }
 
   facebook::react::ContextContainer const& getContextContainer() const override;
 

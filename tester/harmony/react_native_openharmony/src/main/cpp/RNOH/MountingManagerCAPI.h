@@ -85,8 +85,9 @@ class MountingManagerCAPI final : public MountingManager {
   void updateView(
       facebook::react::Tag tag,
       folly::dynamic props,
-      facebook::react::ComponentDescriptor const& componentDescriptor,
-      bool isFinished = false) override;
+      facebook::react::ComponentDescriptor const& componentDescriptor) override;
+  
+  void setFinishedViewTags(std::unordered_set<facebook::react::Tag> const& finishedViewTags);
     
   void schedulerDidSendAccessibilityEvent(
       const facebook::react::ShadowView& shadowView,
@@ -112,5 +113,6 @@ class MountingManagerCAPI final : public MountingManager {
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   std::unordered_set<std::string> m_cApiComponentNames;
   ArkTSChannel::Shared m_arkTSChannel;
+  std::unordered_set<facebook::react::Tag> m_finishedViewTags;
 };
 } // namespace rnoh

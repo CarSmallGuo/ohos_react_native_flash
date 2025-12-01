@@ -176,8 +176,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
       folly::dynamic const& payload) override;
   void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag,
-      folly::dynamic props,
-      bool isFinished = false) override;
+      folly::dynamic props) override;
   facebook::react::ContextContainer const& getContextContainer() const override;
   TurboModule::Shared getTurboModule(const std::string& name) override;
   void postMessageToArkTS(

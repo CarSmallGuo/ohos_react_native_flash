@@ -10,6 +10,7 @@
 #include <folly/dynamic.h>
 #include <react/renderer/graphics/Transform.h>
 #include <variant>
+#include <unordered_set>
 
 #include "AnimatedNode.h"
 #include "RNOHCorePackage/TurboModules/Animated/AnimatedNodesManager.h"
@@ -23,6 +24,30 @@ class TransformAnimatedNode : public AnimatedNode {
       AnimatedNodesManager& nodesManager);
 
   folly::dynamic getTransform() const;
+    
+  bool usesValueNode(facebook::react::Tag valueNodeTag) const {
+    for (const auto& transformConfig : m_transforms) {
+      if (std::holds_alternative<AnimatedTransformConfig>(transformConfig)) {
+        const auto& animatedConfig = std::get<AnimatedTransformConfig>(transformConfig);
+        if (animatedConfig.nodeTag == valueNodeTag) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Get all valueNodeTags used by this transformNode
+  std::unordered_set<facebook::react::Tag> getUsedValueNodeTags() const {
+    std::unordered_set<facebook::react::Tag> valueNodeTags;
+    for (const auto& transformConfig : m_transforms) {
+      if (std::holds_alternative<AnimatedTransformConfig>(transformConfig)) {
+        const auto& animatedConfig = std::get<AnimatedTransformConfig>(transformConfig);
+        valueNodeTags.insert(animatedConfig.nodeTag);
+      }
+    }
+    return valueNodeTags;
+  }
 
  private:
   using NodeTag = facebook::react::Tag;

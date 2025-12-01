@@ -12,6 +12,7 @@
 #include "TransformAnimatedNode.h"
 
 #include <folly/dynamic.h>
+#include <unordered_set>
 
 namespace rnoh {
 
@@ -42,6 +43,39 @@ class StyleAnimatedNode : public AnimatedNode {
       }
     }
     return style;
+  }
+    
+  bool usesValueNode(facebook::react::Tag valueNodeTag) const {
+    for (const auto& [propName, nodeTag] : m_tagByPropName) {
+      if (nodeTag == valueNodeTag) {
+        return true;
+      }
+      auto node = &m_nodesManager.getNodeByTag(nodeTag);
+      if (auto transformNode = dynamic_cast<TransformAnimatedNode*>(node);
+          transformNode != nullptr) {
+        if (transformNode->usesValueNode(valueNodeTag)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Get all valueNodeTags used by this styleNode (directly or indirectly)
+  std::unordered_set<facebook::react::Tag> getUsedValueNodeTags() const {
+    std::unordered_set<facebook::react::Tag> valueNodeTags;
+    for (const auto& [propName, nodeTag] : m_tagByPropName) {
+      auto node = &m_nodesManager.getNodeByTag(nodeTag);
+      if (auto valueNode = dynamic_cast<ValueAnimatedNode*>(node);
+          valueNode != nullptr) {
+        valueNodeTags.insert(nodeTag);
+      } else if (auto transformNode = dynamic_cast<TransformAnimatedNode*>(node);
+                 transformNode != nullptr) {
+        auto transformValueNodeTags = transformNode->getUsedValueNodeTags();
+        valueNodeTags.insert(transformValueNodeTags.begin(), transformValueNodeTags.end());
+      }
+    }
+    return valueNodeTags;
   }
 
  private:

@@ -97,7 +97,7 @@ class AnimatedNodesManager {
   ValueAnimatedNode& getValueNodeByTag(facebook::react::Tag tag);
 
  private:
-  PropUpdatesList updateNodes();
+  PropUpdatesList updateNodes(std::unordered_set<facebook::react::Tag>& finishedViewTags);
   void stopAnimationsForNode(facebook::react::Tag tag);
   void maybeStartAnimations();
   int32_t getMinAcceptableFrameRate(
@@ -113,7 +113,13 @@ class AnimatedNodesManager {
   std::vector<std::unique_ptr<EventAnimationDriver>> m_eventDrivers;
   std::unordered_set<facebook::react::Tag> m_nodeTagsToUpdate;
   std::unordered_set<facebook::react::Tag> m_connectedPropsNodeTags;
+  std::unordered_set<facebook::react::Tag> m_finishedValueNodeTags;
+  // Reverse index: valueNodeTag -> set of viewTags that use it
+  std::unordered_map<facebook::react::Tag, std::unordered_set<facebook::react::Tag>> m_viewTagsByValueNodeTag;
   bool m_isRunningAnimations = false;
+  
+  // Helper method for maintaining the reverse index
+  void updateViewTagsByValueNodeTag(facebook::react::Tag propsNodeTag, facebook::react::Tag viewTag, bool add);
 };
 
 } // namespace rnoh

@@ -111,6 +111,10 @@ void AnimatedNodesManager::connectNodeToView(
   node.connectToView(viewTag);
   m_connectedPropsNodeTags.insert(nodeTag);
   m_nodeTagsToUpdate.insert(nodeTag);
+  
+  // Update reverse index: collect all valueNodeTags used by this propsNode
+  updateViewTagsByValueNodeTag(nodeTag, viewTag, true);
+  
   // make sure the new properties are applied immediately even when they're not
   // animated
   maybeStartAnimations();
@@ -122,6 +126,9 @@ void AnimatedNodesManager::disconnectNodeFromView(
   auto& node = dynamic_cast<PropsAnimatedNode&>(getNodeByTag(nodeTag));
   node.disconnectFromView(viewTag);
   m_connectedPropsNodeTags.erase(nodeTag);
+  
+  // Update reverse index: remove viewTag from all valueNodeTags
+  updateViewTagsByValueNodeTag(nodeTag, viewTag, false);
 }
 
 void AnimatedNodesManager::addAnimatedEventToView(
@@ -186,7 +193,8 @@ PropUpdatesList AnimatedNodesManager::handleEvent(
   if (someDriverNeedsUpdate) {
     // NOTE: we don't update frame-based drivers here, only the newly-dirty ones
     // from the event
-    return updateNodes();
+    std::unordered_set<facebook::react::Tag> finishedViewTags;
+    return updateNodes(finishedViewTags);
   }
   return {};
 }
@@ -275,6 +283,9 @@ std::pair<PropUpdatesList, std::unordered_set<facebook::react::Tag>> AnimatedNod
   std::vector<facebook::react::Tag> valueNodeTags;
   std::unordered_set<facebook::react::Tag> finishedViewTags;
   
+  // Clear finished valueNodeTags from previous update
+  m_finishedValueNodeTags.clear();
+  
   for (auto& [animationId, driver] : m_animationById) {
     if (!driver) {
       continue;
@@ -285,10 +296,19 @@ std::pair<PropUpdatesList, std::unordered_set<facebook::react::Tag>> AnimatedNod
     m_nodeTagsToUpdate.insert(nodeTag);
     if (driver->hasFinished()) {
       finishedAnimations.push_back(animationId);
+      m_finishedValueNodeTags.insert(nodeTag);
     }
   }
 
-  auto propUpdatesList = updateNodes();
+  auto propUpdatesList = updateNodes(finishedViewTags);
+  
+  // Use reverse index to quickly find viewTags for finished valueNodeTags
+  for (auto finishedValueNodeTag : m_finishedValueNodeTags) {
+    if (auto it = m_viewTagsByValueNodeTag.find(finishedValueNodeTag);
+        it != m_viewTagsByValueNodeTag.end()) {
+      finishedViewTags.insert(it->second.begin(), it->second.end());
+    }
+  }
 
   int32_t finalFrameRate;
   if (IsAtLeastApi20()) {
@@ -301,25 +321,6 @@ std::pair<PropUpdatesList, std::unordered_set<facebook::react::Tag>> AnimatedNod
       continue;
     }
     auto& driver = it->second;
-        
-    facebook::react::Tag finishedValueNodeTag = driver->getAnimatedValueTag();
-        
-    for (auto propsNodeTag : m_connectedPropsNodeTags) {
-      try {
-        auto& node = getNodeByTag(propsNodeTag);
-        if (auto propsNode = dynamic_cast<PropsAnimatedNode*>(&node);
-            propsNode != nullptr) {
-          if (propsNode->getViewTag().has_value()) {
-            auto viewTag = propsNode->getViewTag().value();
-            finishedViewTags.insert(viewTag);
-          }
-        }
-      } catch (const AnimatedNodeNotFoundError& _e) {
-        continue;
-      } catch (const std::exception& _e) {
-        continue;
-      }
-    }
 
     std::optional<double> value = std::nullopt;
     try {
@@ -351,7 +352,8 @@ void AnimatedNodesManager::setNeedsUpdate(facebook::react::Tag nodeTag) {
   m_nodeTagsToUpdate.insert(nodeTag);
 }
 
-PropUpdatesList AnimatedNodesManager::updateNodes() {
+PropUpdatesList AnimatedNodesManager::updateNodes(
+    std::unordered_set<facebook::react::Tag>& finishedViewTags) {
   std::vector<facebook::react::Tag> nodeTags(
       m_nodeTagsToUpdate.begin(), m_nodeTagsToUpdate.end());
   m_nodeTagsToUpdate.clear();
@@ -448,6 +450,41 @@ PropUpdatesList AnimatedNodesManager::updateNodes() {
   }
 
   return propUpdatesList;
+}
+
+void AnimatedNodesManager::updateViewTagsByValueNodeTag(
+    facebook::react::Tag propsNodeTag,
+    facebook::react::Tag viewTag,
+    bool add) {
+  try {
+    auto& node = getNodeByTag(propsNodeTag);
+    if (auto propsNode = dynamic_cast<PropsAnimatedNode*>(&node);
+        propsNode != nullptr) {
+      // Get all valueNodeTags used by this propsNode
+      auto valueNodeTags = propsNode->getUsedValueNodeTags();
+      
+      if (add) {
+        // Add viewTag to all valueNodeTags used by this propsNode
+        for (auto valueNodeTag : valueNodeTags) {
+          m_viewTagsByValueNodeTag[valueNodeTag].insert(viewTag);
+        }
+      } else {
+        // Remove viewTag from all valueNodeTags used by this propsNode
+        for (auto valueNodeTag : valueNodeTags) {
+          if (auto it = m_viewTagsByValueNodeTag.find(valueNodeTag);
+              it != m_viewTagsByValueNodeTag.end()) {
+            it->second.erase(viewTag);
+            // Clean up empty sets
+            if (it->second.empty()) {
+              m_viewTagsByValueNodeTag.erase(it);
+            }
+          }
+        }
+      }
+    }
+  } catch (const AnimatedNodeNotFoundError& _e) {
+    // Node not found, skip it
+  }
 }
 
 void AnimatedNodesManager::stopAnimationsForNode(facebook::react::Tag tag) {

@@ -181,11 +181,15 @@ void MountingManagerCAPI::setIsJsResponder(
   }
 }
 
+void MountingManagerCAPI::setFinishedViewTags(
+    std::unordered_set<facebook::react::Tag> const& finishedViewTags) {
+  m_finishedViewTags = finishedViewTags;
+}
+
 void MountingManagerCAPI::updateView(
     facebook::react::Tag tag,
     folly::dynamic props,
-    facebook::react::ComponentDescriptor const& componentDescriptor,
-    bool isFinished) {
+    facebook::react::ComponentDescriptor const& componentDescriptor) {
   auto componentInstance = m_componentInstanceRegistry->findByTag(tag);
   if (componentInstance == nullptr) {
     return;
@@ -196,13 +200,14 @@ void MountingManagerCAPI::updateView(
     return;
   }
 
+  // Check if animation has finished for this view tag
+  bool animationFinished = m_finishedViewTags.find(tag) != m_finishedViewTags.end();
+
   // If animation has finished, don't set ignored prop keys
   std::unordered_set<std::string> propKeys;
-  if (!isFinished) {
-    propKeys = componentInstance->getIgnoredPropKeys();
-    for (const auto& key : props.keys()) {
-      propKeys.insert(key.getString());
-    }
+  propKeys = componentInstance->getIgnoredPropKeys();
+  for (const auto& key : props.keys()) {
+    propKeys.insert(key.getString());
   }
 
   auto oldProps = componentInstance->getProps();
@@ -216,7 +221,7 @@ void MountingManagerCAPI::updateView(
   componentInstance->setProps(newProps);
   componentInstance->finalizeUpdates();
   
-  if (!isFinished) {
+  if (!animationFinished) {
     componentInstance->setIgnoredPropKeys(std::move(propKeys));
   }
 }

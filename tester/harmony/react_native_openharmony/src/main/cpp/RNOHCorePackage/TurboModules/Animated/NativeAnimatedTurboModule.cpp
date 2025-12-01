@@ -12,6 +12,7 @@
 #include "AnimatedNodesManager.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
+#include "RNOH/MountingManagerCAPI.h"
 
 using namespace facebook;
 
@@ -562,10 +563,16 @@ void NativeAnimatedTurboModule::setNativeProps(
     PropUpdatesList const& tagsToUpdate,
     std::unordered_set<facebook::react::Tag> const& finishedViewTags) {
   if (auto instance = m_ctx.safeInstance.lock(); instance != nullptr) {
+    if (auto capiInstance = std::dynamic_pointer_cast<RNInstanceCAPI>(instance)) {
+      if (auto mountingManager = capiInstance->getMountingManager(); mountingManager != nullptr) {
+        if (auto capiMountingManager = std::dynamic_pointer_cast<MountingManagerCAPI>(mountingManager)) {
+          capiMountingManager->setFinishedViewTags(finishedViewTags);
+        }
+      }
+    }
+    
     for (auto const& [tag, props] : tagsToUpdate) {
-      // Check if animation has finished for this view tag
-      bool isFinished = finishedViewTags.find(tag) != finishedViewTags.end();
-      instance->synchronouslyUpdateViewOnUIThread(tag, props, isFinished);
+      instance->synchronouslyUpdateViewOnUIThread(tag, props);
     }
     return;
   }

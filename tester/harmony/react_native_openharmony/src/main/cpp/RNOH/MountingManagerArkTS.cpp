@@ -80,8 +80,7 @@ void MountingManagerArkTS::setIsJsResponder(
 void MountingManagerArkTS::updateView(
     facebook::react::Tag tag,
     folly::dynamic props,
-    facebook::react::ComponentDescriptor const& componentDescriptor,
-    bool isFinished) {
+    facebook::react::ComponentDescriptor const& componentDescriptor) {
   throw RNOHError("updateView is not implemented in ArkTS architecture.");
 }
 

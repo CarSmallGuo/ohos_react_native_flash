@@ -74,8 +74,7 @@ class MountingManagerArkTS final : public MountingManager {
   void updateView(
       facebook::react::Tag tag,
       folly::dynamic props,
-      facebook::react::ComponentDescriptor const& componentDescriptor,
-      bool isFinished = false) override;
+      facebook::react::ComponentDescriptor const& componentDescriptor) override;
 
     void clearPreallocatedViews();
     void clearPreallocatedViews(facebook::react::ShadowViewMutationList mutations);
