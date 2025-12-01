@@ -136,7 +136,7 @@ public class RemoteImageLoader {
     }
 
     // Perform the actual download operation using system download task
-    private func performDownload(url: String, filePath: String, requestId: Int64): Unit {
+    private func performDownload(url: String, filePath: String, requestId: Int64): Bool {
         // A DownloadTask will emit the 'response' event when the download is complete,
         // so a semaphore is used to wait for the 'response' event to be emitted.
         let semp = Semaphore(1)
@@ -163,7 +163,13 @@ public class RemoteImageLoader {
 
         // Wait for the downloadTask to activate the response before executing
         semp.acquire(amount: 1)
-        return
+
+        if(progressCallback.state) {
+            return true
+        } else {
+            Hilog.error(0, "ImageLoader", "downloadTask failed reason is ${show(downloadTask.tid).reason}")
+            return false
+        }
     }
 
     // Download file to temporary location then move to final destination
@@ -176,7 +182,10 @@ public class RemoteImageLoader {
         if (FileFs.access(tempPath)) {
             FileFs.unlink(tempPath)
         }
-        this.performDownload(uri, tempPath, requestId)
+        let downloadRes = this.performDownload(uri, tempPath, requestId)
+        if(!downloadRes) {
+            return false
+        }
         if (FileFs.access(path)) {
             FileFs.unlink(path)
         }
@@ -219,6 +228,7 @@ class ResponseCallback <: Callback1Argument<HttpResponseMessage> {
     public let loader: RemoteImageLoader
     public let requestId: Int64
     private let semp: Semaphore
+    public var state = true
 
     // Initialize download callback with loader, request ID and semaphore
     public init(loader: RemoteImageLoader, requestId: Int64, semp: Semaphore) {
@@ -232,8 +242,9 @@ class ResponseCallback <: Callback1Argument<HttpResponseMessage> {
     public func invoke(res: HttpResponseMessage): Unit {
         if (res.statusCode != HTTP_SUCCESS) {
             this.loader.abortPrefetchByUrl.remove(this.requestId)
+            this.state = false
+            Hilog.error(0, "ImageLoader", "start request failed: ${res.statusCode}")
             semp.release(amount: 1)
-            throw Exception("download failed: ${res.statusCode}")
         }
     }
 }
@@ -242,6 +253,7 @@ class ProgressCallback <: Callback1Argument<Progress> {
     public let loader: RemoteImageLoader
     public let requestId: Int64
     private let semp: Semaphore
+    public var state = true
 
     // Initialize download callback with loader, request ID and semaphore
     public init(loader: RemoteImageLoader, requestId: Int64, semp: Semaphore) {
@@ -251,11 +263,16 @@ class ProgressCallback <: Callback1Argument<Progress> {
     }
 
     public open func invoke(arg: Progress): Unit {
-        this.loader.abortPrefetchByUrl.remove(this.requestId)
-        semp.release(amount: 1)
         match(arg.state) {
-            case COMPLETED => return
-            case _ => throw Exception("Download file error, down task state is ${arg.state}")
+            case COMPLETED =>
+                this.loader.abortPrefetchByUrl.remove(this.requestId)
+                semp.release(amount: 1)
+            case FAILED | REMOVED =>
+                this.loader.abortPrefetchByUrl.remove(this.requestId)
+                this.state = false
+                semp.release(amount: 1)
+                Hilog.error(0, "ImageLoader", "Download file error, down task state is ${arg.state}")
+            case _ => ()
         }
     }
 }
