@@ -3,13 +3,11 @@
 #include "RNOHPackagesFactory.h"
 #include "GeoLocationPackage.h"
 #include "RNSystemSettingPackage.h"
-#include "AlipayPackage.h"
-#include "MapViewPackage.h"
+//#include "AlipayPackage.h"
 //#include "AudioToolkitPackage.h"
 #include "RNBackgroundFetchPackage.h"
-#include "BaiduMapPackage.h"
 #include "ReactBindingXPackage.h"
-#include "BootsplashPackage.h"
+//#include "BootsplashPackage.h"
 #include "ColorMatrixImageFiltersPackage.h"
 #include "CheckboxPackage.h"
 #include "RNCNetInfoPackage.h"
@@ -21,54 +19,44 @@
 #include "CustomKeyboardPackage.h"
 #include "ExceptionHandlerPackage.h"
 #include "RNFileAccessPackage.h"
-#include "FingerprintScannerPackage.h"
-#include "HoleViewPackage.h"
+//#include "FingerprintScannerPackage.h"
 #include "ImageCropPickerPackage.h"
-#include "KeepAwakePackage.h"
-#include "RNKeysPackage.h"
-#include "MJRefreshPackage.h"
-#include "MMKVNativePackage.h"
-#include "NfcManagerPackage.h"
+//#include "KeepAwakePackage.h"
+//#include "MJRefreshPackage.h"
+//#include "MMKVNativePackage.h"
+//#include "NfcManagerPackage.h"
 #include "ViewPagerPackage.h"
 #include "PerformancePackage.h"
 #include "RNQuickBase64Package.h"
-#include "ReanimatedPackage.h"
+//#include "ReanimatedPackage.h"
 //#include "SafeAreaViewPackage.h"
 #include "ShakePackage.h"
-#include "SharedElementPackage.h"
 #include "SkiaPackage.h"
-#include "SmartRefreshLayoutPackage.h"
 #include "RNSoundPlayerPackage.h"
-#include "LinearTextGradientPackage.h"
 #include "RNTextSizePackage.h"
 #include "VisionCameraPackage.h"
 #include "RNWechatLibPackage.h"
-#include "ToastPackage.h"
+//#include "ToastPackage.h"
 #include "FlashListPackage.h"
 #include "MixpanelPackage.h"
-#include "RNOpSqlitePackage.h"
-#include "RNOHAppleAuthenticationPackage.h"
+//#include "RNOHAppleAuthenticationPackage.h"
 #include "RNAudioRecorderPlayerPackage.h"
 #include "AudioPackage.h"
 #include "BackgroundTimerPackage.h"
 #include "BlurhashPackage.h"
-#include "CardViewPackage.h"
 #include "ClipboardPackage.h"
 #include "BlurPackage.h"
 #include "DateTimePickerPackage.h"
-#include "ProgressBarAndroidPackage.h"
 #include "ProgressViewPackage.h"
 #include "ToolbarAndroidPackage.h"
-#include "ContextMenuPackage.h"
-#include "EmailLinkGeneratedPackage.h"
-#include "FFmpegKitPackage.h"
+//#include "EmailLinkGeneratedPackage.h"
+//#include "FFmpegKitPackage.h"
 #include "generated/RNOHGeneratedPackage.h"
 #include "RNHapticFeedbackPackage.h"
 #include "ReactNativeOhosReactNativeImageEditorPackage.h"
 #include "RNImagePickerPackage.h"
 #include "ImageSequence2Package.h"
 #include "RNInCallManagerPackage.h"
-#include "keyboardControllerPackage.h"
 #include "LinearGradientPackage.h"
 #include "MaskedPackage.h"
 #include "RNMlkitOcrPackage.h"
@@ -77,15 +65,15 @@
 #include "RestartPackage.h"
 #include "SearchBarPackage.h"
 #include "SensorsPackage.h"
-#include "SpringScrollViewPackage.h"
-#include "SignatureCapturePackage.h"
+//#include "SpringScrollViewPackage.h"
+//#include "SignatureCapturePackage.h"
 #include "SnackbarPackage.h"
 #include "SoundPackage.h"
 #include "SplashScreenPackage.h"
 #include "RNTextInputMaskPackage.h"
 #include "ThemeSwitchAnimationPackage.h"
 #include "UiLibPackage.h"
-#include "RNCVideoPackage.h"
+//#include "RNCVideoPackage.h"
 #include "ViewShotPackage.h"
 #include "VoicePackage.h"
 #include "WorkletsPackage.h"
@@ -93,19 +81,16 @@
 #include "RNFSPackage.h"
 #include "AutoFillPackage.h"
 #include "PickerPackage.h"
-#include "SVGPackage.h"
 #include "WebViewPackage.h"
-#include "RealmPackage.h"
+//#include "RealmPackage.h"
 #include "LottieAnimationViewPackage.h"
 #include "AsyncStoragePackage.h"
-#include "CreateThumbnailPackage.h"
 #include "DocumentPickerPackage.h"
 #include "FastImagePackage.h"
 #include "ImageColorsPackage.h"
 #include "MapsPackage.h"
 #include "SmartAssetsPackage.h"
 #include "RNThemeControlPackage.h"
-#include "PickerPackage.h"
 
 using namespace rnoh;
 
@@ -115,15 +100,13 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   // manual linking: BEGIN
   packages.push_back(std::make_shared<GeoLocationPackage>(ctx));
   packages.push_back(std::make_shared<RNSystemSettingPackage>(ctx));
-  packages.push_back(std::make_shared<AlipayGeneratedPackage>(ctx));
-  packages.push_back(std::make_shared<MapViewPackage>(ctx));
-  packages.push_back(std::make_shared<SpringScrollViewPackage>(ctx));
+//  packages.push_back(std::make_shared<AlipayGeneratedPackage>(ctx));
+//  packages.push_back(std::make_shared<SpringScrollViewPackage>(ctx));
   packages.push_back(std::make_shared<PickerPackage>(ctx));
 //  packages.push_back(std::make_shared<AudioToolkitPackage>(ctx));
   packages.push_back(std::make_shared<RNBackgroundFetchPackage>(ctx));
-  packages.push_back(std::make_shared<BaiduMapPackage>(ctx));
   packages.push_back(std::make_shared<ReactBindingXPackage>(ctx));
-  packages.push_back(std::make_shared<BootSplashPackage>(ctx));
+//  packages.push_back(std::make_shared<BootSplashPackage>(ctx));
   packages.push_back(std::make_shared<ColorMatrixImageFiltersPackage>(ctx));
   packages.push_back(std::make_shared<CheckboxPackage>(ctx));
   packages.push_back(std::make_shared<RNCNetInfoPackage>(ctx));
@@ -134,54 +117,43 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<CustomKeyboardPackage>(ctx));
   packages.push_back(std::make_shared<ExceptionHandlerPackage>(ctx));
   packages.push_back(std::make_shared<RNFileAccessPackage>(ctx));
-  packages.push_back(std::make_shared<FingerprintScannerPackage>(ctx));
-  packages.push_back(std::make_shared<RNOHHoleViewPackage>(ctx));
+//  packages.push_back(std::make_shared<FingerprintScannerPackage>(ctx));
   packages.push_back(std::make_shared<ImageCropPickerPackage>(ctx));
-  packages.push_back(std::make_shared<KeepAwakePackage>(ctx));
-  packages.push_back(std::make_shared<RNOHKeysPackage>(ctx));
-  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
-  packages.push_back(std::make_shared<RNOHMMKVStoragePackage>(ctx));
-  packages.push_back(std::make_shared<NfcManagerPackage>(ctx));
+//  packages.push_back(std::make_shared<KeepAwakePackage>(ctx));
+//  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
+//  packages.push_back(std::make_shared<RNOHMMKVStoragePackage>(ctx));
+//  packages.push_back(std::make_shared<NfcManagerPackage>(ctx));
   packages.push_back(std::make_shared<ViewPagerPackage>(ctx));
   packages.push_back(std::make_shared<PerformancePackage>(ctx));
   packages.push_back(std::make_shared<RNQuickBase64Package>(ctx));
-  packages.push_back(std::make_shared<ReanimatedPackage>(ctx));
+//  packages.push_back(std::make_shared<ReanimatedPackage>(ctx));
 //  packages.push_back(std::make_shared<SafeAreaViewPackage>(ctx));
   packages.push_back(std::make_shared<ShakePackage>(ctx));
-  packages.push_back(std::make_shared<SharedElementPackage>(ctx));
   packages.push_back(std::make_shared<SkiaPackage>(ctx));
-  packages.push_back(std::make_shared<SmartRefreshLayoutPackage>(ctx));
   packages.push_back(std::make_shared<RNSoundPlayerPackage>(ctx));
-  packages.push_back(std::make_shared<LinearTextGradientPackage>(ctx));
   packages.push_back(std::make_shared<RNTextSizePackage>(ctx));
   packages.push_back(std::make_shared<VisionCameraPackage>(ctx));
   packages.push_back(std::make_shared<RNWechatLibPackage>(ctx));
-  packages.push_back(std::make_shared<ToastPackage>(ctx));
+//  packages.push_back(std::make_shared<ToastPackage>(ctx));
   packages.push_back(std::make_shared<FlashListPackage>(ctx));
   packages.push_back(std::make_shared<MixpanelPackage>(ctx));
-  packages.push_back(std::make_shared<RNOpSqlitePackage>(ctx));
-  packages.push_back(std::make_shared<RNOHAppleAuthenticationPackage>(ctx));
+//  packages.push_back(std::make_shared<RNOHAppleAuthenticationPackage>(ctx));
   packages.push_back(std::make_shared<RNAudioRecorderPlayerPackage>(ctx));
   packages.push_back(std::make_shared<AudioPackage>(ctx));
   packages.push_back(std::make_shared<BackgroundTimerPackage>(ctx));
   packages.push_back(std::make_shared<BlurhashPackage>(ctx));
-  packages.push_back(std::make_shared<CardViewPackage>(ctx));
   packages.push_back(std::make_shared<ClipboardPackage>(ctx));
   packages.push_back(std::make_shared<BlurPackage>(ctx));
   packages.push_back(std::make_shared<DateTimePickerPackage>(ctx));
-  packages.push_back(std::make_shared<ProgressBarAndroidPackage>(ctx));
   packages.push_back(std::make_shared<ProgressViewPackage>(ctx));
   packages.push_back(std::make_shared<ToolbarAndroidPackage>(ctx));
-  packages.push_back(std::make_shared<ContextMenuPackage>(ctx));
-  packages.push_back(std::make_shared<EmailLinkRNOHGeneratedPackage>(ctx));
-  packages.push_back(std::make_shared<FFmpegKitPackage>(ctx));
-  packages.push_back(std::make_shared<RNOHGeneratedPackage>(ctx));
+//  packages.push_back(std::make_shared<EmailLinkRNOHGeneratedPackage>(ctx));
+//  packages.push_back(std::make_shared<FFmpegKitPackage>(ctx));
   packages.push_back(std::make_shared<RNHapticFeedbackPackage>(ctx));
   packages.push_back(std::make_shared<ImageEditorPackage>(ctx));
   packages.push_back(std::make_shared<RNImagePickerPackage>(ctx));
   packages.push_back(std::make_shared<ImageSequence2Package>(ctx));
   packages.push_back(std::make_shared<RNInCallManagerPackage>(ctx));
-  packages.push_back(std::make_shared<KeyboardControllerPackage>(ctx));
   packages.push_back(std::make_shared<LinearGradientPackage>(ctx));
   packages.push_back(std::make_shared<MaskedPackage>(ctx));
   packages.push_back(std::make_shared<RNMlkitOcrPackage>(ctx));
@@ -190,27 +162,24 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<RestartPackage>(ctx));
   packages.push_back(std::make_shared<SearchBarPackage>(ctx));
   packages.push_back(std::make_shared<SensorsPackage>(ctx));
-  packages.push_back(std::make_shared<SignatureCapturePackage>(ctx));
+//  packages.push_back(std::make_shared<SignatureCapturePackage>(ctx));
   packages.push_back(std::make_shared<SnackbarPackage>(ctx));
   packages.push_back(std::make_shared<SoundPackage>(ctx));
   packages.push_back(std::make_shared<SplashScreenPackage>(ctx));
   packages.push_back(std::make_shared<RNTextInputMaskPackage>(ctx));
   packages.push_back(std::make_shared<ThemeSwitchAnimationPackage>(ctx));
   packages.push_back(std::make_shared<UiLibPackage>(ctx));
-  packages.push_back(std::make_shared<RNCVideoPackage>(ctx));
+//  packages.push_back(std::make_shared<RNCVideoPackage>(ctx));
   packages.push_back(std::make_shared<ViewShotPackage>(ctx));
   packages.push_back(std::make_shared<VoicePackage>(ctx));
   packages.push_back(std::make_shared<WorkletsPackage>(ctx));
   packages.push_back(std::make_shared<RNBuglyPackage>(ctx));
   packages.push_back(std::make_shared<RNFSPackage>(ctx));
   packages.push_back(std::make_shared<AutoFillPackage>(ctx));
-  packages.push_back(std::make_shared<PickerPackage>(ctx));
-  packages.push_back(std::make_shared<SVGPackage>(ctx));
   packages.push_back(std::make_shared<WebViewPackage>(ctx));
-  packages.push_back(std::make_shared<RealmPackage>(ctx));
+//  packages.push_back(std::make_shared<RealmPackage>(ctx));
   packages.push_back(std::make_shared<LottieAnimationViewPackage>(ctx));
   packages.push_back(std::make_shared<AsyncStoragePackage>(ctx));
-  packages.push_back(std::make_shared<CreateThumbnailPackage>(ctx));
   packages.push_back(std::make_shared<DocumentPickerPackage>(ctx));
   packages.push_back(std::make_shared<FastImagePackage>(ctx));
   packages.push_back(std::make_shared<ImageColorsPackage>(ctx));

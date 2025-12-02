@@ -8,8 +8,9 @@
     "build": "node ./scripts/build.js",
     "test": "pnpm build",
     "harmony": "react-native run-harmony --no-packager",
-    "verify": "echo \"verify not supported\""
-  },
+    "verify": "echo \"verify not supported\"",
+    "codegen": "react-native codegen-harmony --project-root-path . --cpp-output-path ./harmony/entry/src/main/cpp/generated --rnoh-module-path ./harmony/oh_modules/@rnoh/react-native-openharmony"
+},
   "dependencies": {
     "@gorhom/portal": "latest",
     "@react-native-oh-tpl/async-storage": "latest",

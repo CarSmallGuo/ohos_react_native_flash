@@ -21,32 +21,7 @@ import {
 } from "@react-native-oh-tpl/react-native-charts-wrapper";
 
 
-import {
-  A_MAP_CIRCLE_VIEW_TYPE,
-  A_MAP_MARKER_TYPE,
-  A_MAP_POLYGON_TYPE,
-  A_MAP_POLYLINE_TYPE,
-  AMapCircle,
-  AMapMarker,
-  AMapPolygon,
-  AMapPolyline,
-  AMapView,
-  GOADE_MAP_VIEW_TYPE
-} from "@react-native-oh-tpl/react-native-amap3d";
-import {
-  BAIDU_MAP_OVERLAY_CIRCLE_TYPE,
-  BAIDU_MAP_OVERLAY_MARKER_TYPE,
-  BAIDU_MAP_OVERLAY_POLYGON_TYPE,
-  BAIDU_MAP_OVERLAY_POLYLINE_TYPE,
-  BAIDU_MAP_OVERLAY_TEXT_TYPE,
-  BAIDU_MAP_VIEW_TYPE,
-  BaiduMapOverlayCircle,
-  BaiduMapOverlayPolygon,
-  BaiduMapOverlayPolyline,
-  BaiduMapOverlayText,
-  BaiduMapOverlayMarker,
-  BaiduMapView
-} from '@react-native-oh-tpl/react-native-baidu-map';
+
 import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
 import { RNCCheckbox, CHECKBOX_TYPE } from "@react-native-ohos/checkbox";
 import { RNCSlider, SLIDER_TYPE } from "@react-native-oh-tpl/slider";
@@ -57,16 +32,14 @@ import { RNPDFView } from '@react-native-oh-tpl/react-native-view-pdf';
 import { VisionCameraView } from "@react-native-ohos/react-native-vision-camera";
 // import {  BlurView, BLUR_TYPE } from "@react-native-oh-tpl/blur";
 import { RNDateTimePicker, DATETIME_PICKER_VIEW_TYPE } from "@react-native-oh-tpl/datetimepicker";
-import { ProgressBarAndroid, PROGRESS_BAR_TYPE } from "@react-native-oh-tpl/progress-bar-android";
 import { RNCProgressView, PROGRESS_VIEW_TYPE } from "@react-native-ohos/progress-view";
 import { RNCToolbarAndroid} from 'rnoh-toolbar-android/src/main/ets/RNCToolbarAndroid';
 import { RNImageSequence } from "@react-native-ohos/react-native-image-sequence-2";
 import { RTNPdfView, PDF_VIEW_TYPE } from '@react-native-oh-tpl/react-native-pdf';
-import { NativeScan } from "@react-native-oh-tpl/react-native-qr-decode-image-camera";
 import { RNCSearchBar } from "@react-native-ohos/react-native-search-bar";
 import { SignatureCaptureArkView } from '@react-native-ohos/react-native-signature-capture'
 import { HighlighterView } from "@react-native-ohos/react-native-ui-lib";
-import { RNCVideo, RNC_VIDEO_TYPE } from "@react-native-oh-tpl/react-native-video";
+// import { RNCVideo, RNC_VIDEO_TYPE } from "@react-native-oh-tpl/react-native-video";
 // import { ClipPath } from '@react-native-oh-tpl/react-native-clippathview';
 import { RNDatePicker } from "@react-native-oh-tpl/react-native-date-picker";
 import { RNCPicker, PICKER_TYPE } from "@react-native-oh-tpl/picker";
@@ -150,61 +123,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
       ctx: ctx.rnComponentContext,
       tag: ctx.tag
     });
-  } else if (ctx.componentName === GOADE_MAP_VIEW_TYPE) {
-    AMapView({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === A_MAP_CIRCLE_VIEW_TYPE) {
-    AMapCircle({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === A_MAP_MARKER_TYPE) {
-    AMapMarker({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === A_MAP_POLYGON_TYPE) {
-    AMapPolygon({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === A_MAP_POLYLINE_TYPE) {
-    AMapPolyline({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === BAIDU_MAP_VIEW_TYPE) {
-    BaiduMapView({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
-  } else if (ctx.componentName === BAIDU_MAP_OVERLAY_CIRCLE_TYPE) {
-    BaiduMapOverlayCircle({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
-  } else if (ctx.componentName === BAIDU_MAP_OVERLAY_MARKER_TYPE) {
-    BaiduMapOverlayMarker({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
-  } else if (ctx.componentName === BAIDU_MAP_OVERLAY_POLYGON_TYPE) {
-    BaiduMapOverlayPolygon({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
-  } else if (ctx.componentName === BAIDU_MAP_OVERLAY_POLYLINE_TYPE) {
-    BaiduMapOverlayPolyline({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
-  } else if (ctx.componentName === BAIDU_MAP_OVERLAY_TEXT_TYPE) {
-    BaiduMapOverlayText({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
-    })
   } else if (ctx.componentName === RTNCameraKitView.NAME) {
     RTNCameraKitView({
       ctx: ctx.rnComponentContext,
@@ -295,11 +213,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
     })
-  } else if (ctx.componentName === PROGRESS_BAR_TYPE){
-    ProgressBarAndroid({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
   } else if (ctx.componentName === PROGRESS_VIEW_TYPE) {
     RNCProgressView({
       ctx: ctx.rnComponentContext,
@@ -320,11 +233,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
     })
-  } else if (ctx.componentName === NativeScan.NAME) {
-    NativeScan({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
   } else if (ctx.componentName === RNCSearchBar.NAME) {
     RNCSearchBar({
       ctx: ctx.rnComponentContext,
@@ -339,16 +247,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
     HighlighterView({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
-    })
-  } else if (ctx.componentName === RNC_VIDEO_TYPE) {
-    RNCVideo({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === RNDatePicker.NAME) {
-    RNDatePicker({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag
     })
   } else if (ctx.componentName === PICKER_TYPE) {
     RNCPicker({
@@ -439,8 +337,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
 }
 const arkTsComponentNames: Array<string> = [
   LOTTIE_TYPE,
-  A_MAP_CIRCLE_VIEW_TYPE,  A_MAP_MARKER_TYPE,  A_MAP_POLYGON_TYPE,  A_MAP_POLYLINE_TYPE,  GOADE_MAP_VIEW_TYPE,
-  BAIDU_MAP_VIEW_TYPE, BAIDU_MAP_OVERLAY_CIRCLE_TYPE, BAIDU_MAP_OVERLAY_MARKER_TYPE, BAIDU_MAP_OVERLAY_POLYGON_TYPE, BAIDU_MAP_OVERLAY_POLYLINE_TYPE, BAIDU_MAP_OVERLAY_TEXT_TYPE,
   RTNCameraKitView.NAME,
   BarCharts.NAME, LineCharts.NAME, HorizontalBarCharts.NAME, BubbleCharts.NAME, PieCharts.NAME, RadarCharts.NAME, ScatterCharts.NAME, CandleStickCharts.NAME, CombinedCharts.NAME,
   CHECKBOX_TYPE,
@@ -452,16 +348,13 @@ const arkTsComponentNames: Array<string> = [
   VisionCameraView.NAME,
   // BLUR_TYPE,
   DATETIME_PICKER_VIEW_TYPE,
-  PROGRESS_BAR_TYPE,
   PROGRESS_VIEW_TYPE,
   RNCToolbarAndroid.NAME,
   RNImageSequence.NAME,
   PDF_VIEW_TYPE,
-  NativeScan.NAME,
   RNCSearchBar.NAME,
   SignatureCaptureArkView.NAME,
   HighlighterView.NAME,
-  RNC_VIDEO_TYPE,
   RNDatePicker.NAME,
   PICKER_TYPE,
   WEB_VIEW,
