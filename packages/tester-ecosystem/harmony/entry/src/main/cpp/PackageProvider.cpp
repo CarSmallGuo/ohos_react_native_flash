@@ -28,11 +28,23 @@
 #include "SensorsPackage.h"
 #include "WorkletsPackage.h"
 #include "RNTextSizePackage.h"
-#include "MJRefreshPackage.h"
 #include "ReactNativeOhosReactNativeImageEditorPackage.h"
 #include "CustomKeyboardPackage.h"
 #include "RNBuglyPackage.h"
 #include "RNTextInputMaskPackage.h"
+#include "MixpanelPackage.h"
+#include "RNCompassHeadingPackage.h"
+#include "RNFileAccessPackage.h"
+#include "MMKVNativePackage.h"
+#include "RNQuickBase64Package.h"
+#include "SearchBarPackage.h"
+#include "SmartAssetsPackage.h"
+#include "SnackbarPackage.h"
+#include "RNSoundPlayerPackage.h"
+#include "RNThemeControlPackage.h"
+#include "ThemeSwitchAnimationPackage.h"
+#include "VoicePackage.h"
+#include "RNWechatLibPackage.h"
 
 using namespace rnoh;
 
@@ -66,11 +78,23 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<SensorsPackage>(ctx));
   packages.push_back(std::make_shared<WorkletsPackage>(ctx));
   packages.push_back(std::make_shared<RNTextSizePackage>(ctx));
-  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
   packages.push_back(std::make_shared<ImageEditorPackage>(ctx));
   packages.push_back(std::make_shared<CustomKeyboardPackage>(ctx));
   packages.push_back(std::make_shared<RNBuglyPackage>(ctx));
   packages.push_back(std::make_shared<RNTextInputMaskPackage>(ctx));
+  packages.push_back(std::make_shared<MixpanelPackage>(ctx));
+  packages.push_back(std::make_shared<RNCompassHeadingPackage>(ctx));
+  packages.push_back(std::make_shared<RNFileAccessPackage>(ctx));
+  packages.push_back(std::make_shared<RNOHMMKVStoragePackage>(ctx));
+  packages.push_back(std::make_shared<RNQuickBase64Package>(ctx));
+  packages.push_back(std::make_shared<SearchBarPackage>(ctx));
+  packages.push_back(std::make_shared<SmartAssetsPackage>(ctx));
+  packages.push_back(std::make_shared<SnackbarPackage>(ctx));
+  packages.push_back(std::make_shared<RNSoundPlayerPackage>(ctx));
+  packages.push_back(std::make_shared<RNThemeControlPackage>(ctx));
+  packages.push_back(std::make_shared<ThemeSwitchAnimationPackage>(ctx));
+  packages.push_back(std::make_shared<VoicePackage>(ctx));
+  packages.push_back(std::make_shared<RNWechatLibPackage>(ctx));
   // manual linking: END
   return packages;
 }
