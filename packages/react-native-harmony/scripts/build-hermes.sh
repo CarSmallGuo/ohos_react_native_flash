@@ -5,11 +5,16 @@ if [ -z "$DEVECO_SDK_HOME" ]; then
   exit 1
 fi
 
+HERMES_V1_ENABLED=${HERMES_V1_ENABLED:-false}
+
 HERMES_REPO_URL="https://github.com/facebook/hermes.git"
 
 # NOTE: these variables should be kept in sync with the React Native version RNOH is based off of
 REACT_NATIVE_VERSION="0.82.1"
 HERMES_TAG="hermes-2025-09-01-RNv0.82.0-265ef62ff3eb7289d17e366664ac0da82303e101"
+HERMES_V1_BRANCH="250829098.0.0-stable"
+HERMES_V1_COMMIT="76dc37932b176d196c39d52a3ca759e8b5ce7a68"
+HERMES_V1_VERSION="250829098.0.1"
 
 
 SCRIPT_PATH=$(realpath "$0")
@@ -18,28 +23,46 @@ THIRD_PARTY_DIR="$SCRIPT_DIR/../../tester/harmony/react_native_openharmony/src/m
 OUTPUT_DIR="$SCRIPT_DIR/out"
 HERMES_SRC_DIR="$OUTPUT_DIR/hermes"
 
-if [ ! -d "$HERMES_SRC_DIR" ]; then
-  # clone hermes repository
-  echo "Cloning hermes"
-  git clone -b "$HERMES_TAG" --depth 1 "$HERMES_REPO_URL" "$HERMES_SRC_DIR"
-  if [[ $? -ne 0 ]]; then
-    exit 1
-  fi
+HERMES_RELEASE_VERSION="for RN $REACT_NATIVE_VERSION"
 
-  # apply patch
-  echo
-  echo "Applying CMakeLists.txt patch to hermes"
-  (cd "$HERMES_SRC_DIR" && git apply "$SCRIPT_DIR/hermes_cmakelists.patch")
-  if [[ $? -ne 0 ]]; then
-    echo "FAILED to apply patch."
-    echo "Fix the CMakeLists.txt file yourself and generate a new patch for this version of hermes before running the build script again."
-    echo "See the 'git apply' output for details"
-    exit 1
-  fi
-  echo
+if [ -d "$HERMES_SRC_DIR" ]; then
+  echo "Removing existing Hermes sources at $HERMES_SRC_DIR"
+  rm -rf "$HERMES_SRC_DIR"
 fi
 
-ARCHITECTURES=("arm64-v8a" "armeabi-v7a" "x86_64")
+# clone hermes repository
+echo "Cloning hermes"
+if [ "$HERMES_V1_ENABLED" = "true" ]; then
+  HERMES_RELEASE_VERSION="$HERMES_V1_VERSION"
+  git clone --branch "$HERMES_V1_BRANCH" --single-branch "$HERMES_REPO_URL" "$HERMES_SRC_DIR"
+  if [ -n "$HERMES_V1_COMMIT" ]; then
+    (cd "$HERMES_SRC_DIR" && git checkout "$HERMES_V1_COMMIT")
+  fi
+else
+  git clone -b "$HERMES_TAG" --depth 1 "$HERMES_REPO_URL" "$HERMES_SRC_DIR"
+fi
+# apply patch
+echo
+echo "Applying CMakeLists.txt patch to hermes"
+if [ "$HERMES_V1_ENABLED" = "true" ]; then
+  (cd "$HERMES_SRC_DIR" && git apply "$SCRIPT_DIR/hermesv1_cmakelists.patch")
+else
+  (cd "$HERMES_SRC_DIR" && git apply "$SCRIPT_DIR/hermes_cmakelists.patch")
+fi
+if [ $? -ne 0 ]; then
+  echo "FAILED to apply patch."
+  echo "Fix the CMakeLists.txt file yourself and generate a new patch for this version of hermes before running the build script again."
+  echo "See the 'git apply' output for details"
+  exit 1
+fi
+echo
+
+if [ "$HERMES_V1_ENABLED" = "true" ]; then
+  # Hermes V1 fails to build on 32-bit (inline asm constraint '=t'); skip armeabi-v7a.
+  ARCHITECTURES=("arm64-v8a" "x86_64")
+else
+  ARCHITECTURES=("armeabi-v7a" "arm64-v8a" "x86_64")
+fi
 OHOS_SDK_NATIVE_DIR=$DEVECO_SDK_HOME/default/openharmony/native
 BUILD_HERMESC_DIR=$OUTPUT_DIR/hermesc
 JSI_DIR=$(realpath "$THIRD_PARTY_DIR/rn/ReactCommon/jsi")
@@ -48,7 +71,8 @@ JSI_DIR=$(realpath "$THIRD_PARTY_DIR/rn/ReactCommon/jsi")
 $OHOS_SDK_NATIVE_DIR/build-tools/cmake/bin/cmake \
   -S$HERMES_SRC_DIR \
   -B$BUILD_HERMESC_DIR \
-  -DJSI_DIR=$JSI_DIR
+  -DJSI_DIR=$JSI_DIR \
+  -DCMAKE_BUILD_TYPE=Release
 
 $OHOS_SDK_NATIVE_DIR/build-tools/cmake/bin/cmake \
   --build $BUILD_HERMESC_DIR \
@@ -78,7 +102,7 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
     -DHERMES_IS_ANDROID=True \
     -DHERMES_SLOW_DEBUG=False \
     -DHERMES_BUILD_SHARED_JSI=True \
-    -DHERMES_RELEASE_VERSION="for RN $REACT_NATIVE_VERSION" \
+    -DHERMES_RELEASE_VERSION="$HERMES_RELEASE_VERSION" \
     -DHERMES_ENABLE_INTL=False \
     -DHERMES_ENABLE_DEBUGGER=True \
     -DCMAKE_BUILD_WITH_INSTALL_RPATH=On \
@@ -96,6 +120,12 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
 done
 
 for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
-  echo "Copying $OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so to $THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
-  cp -f "$OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so" "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+  mkdir -p "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE"
+  if [ "$HERMES_V1_ENABLED" = "true" ]; then
+    echo "Copying $OUTPUT_DIR/${ARCHITECTURE}-lib/libhermesvm.so to $THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+    cp -f "$OUTPUT_DIR/${ARCHITECTURE}-lib/libhermesvm.so" "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+  else
+    echo "Copying $OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so to $THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+    cp -f "$OUTPUT_DIR/${ARCHITECTURE}-output/lib/libhermesvm.so" "$THIRD_PARTY_DIR/prebuilt/$ARCHITECTURE/libhermesvm.so"
+  fi
 done
