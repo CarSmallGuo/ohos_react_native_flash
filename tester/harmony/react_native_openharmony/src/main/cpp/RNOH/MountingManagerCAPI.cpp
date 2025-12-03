@@ -275,6 +275,7 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
               || newChildComponentInstance->getComponentHandle() == facebook::react::ImageShadowNode::Handle()
               || newChildComponentInstance->getComponentHandle() == facebook::react::RootShadowNode::Handle()
               || newChildComponentInstance->getComponentHandle() == facebook::react::ScrollViewShadowNode::Handle()
+              || newChildComponentInstance->getComponentName() == std::string("FastImageView")
             )) {
                 auto &node = newChildComponentInstance->getLocalRootArkUINode();
                 auto arkHandle = node.getArkUINodeHandle();
