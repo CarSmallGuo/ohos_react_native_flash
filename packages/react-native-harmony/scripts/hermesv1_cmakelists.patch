@@ -1,0 +1,22 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 02268a1f643a6f390ecee741e7a26418e0df7300..0a7ee734928161e05dcc4152fcd21a6dbba5f793 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -722,7 +722,7 @@ include_directories(BEFORE
+   )
+ 
+ if(HERMES_IS_ANDROID)
+-  find_package(fbjni REQUIRED CONFIG)
++  #find_package(fbjni REQUIRED CONFIG)
+ endif()
+ 
+ if("${CMAKE_CXX_COMPILER_ID}" MATCHES "MSVC")
+@@ -741,7 +741,7 @@ add_subdirectory(lib)
+ add_subdirectory(public)
+ add_subdirectory(external)
+ add_subdirectory(API)
+-add_subdirectory(android/intltest/java/com/facebook/hermes/test)
++#add_subdirectory(android/intltest/java/com/facebook/hermes/test)
+ 
+ if(HERMES_ENABLE_TOOLS)
+   add_subdirectory(tools)
