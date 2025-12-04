@@ -8,6 +8,7 @@
     "build": "node ./scripts/build.js",
     "test": "pnpm build",
     "harmony": "react-native run-harmony --no-packager",
+    "bundle:hermes-dev": "cross-env RNOH_TESTER_ONLY__TARGET_PLATFORM=harmony react-native bundle-harmony --dev --minify=false",
     "verify": "echo \"verify not supported\""
   },
   "dependencies": {
@@ -95,7 +96,6 @@
     "@react-native-oh-tpl/react-native-contacts": "latest",
     "@react-native-oh-tpl/react-native-date-picker": "latest",
     "@react-native-oh-tpl/react-native-exit-app": "latest",
-    "@react-native-oh-tpl/react-native-ffmpeg-kit": "latest",
     "@react-native-ohos/react-native-file-access": "latest",
     "@react-native-oh-tpl/react-native-file-selector": "latest",
     "@react-native-ohos/react-native-idle-timer": "latest",
@@ -115,7 +115,7 @@
     "@react-native-oh-tpl/react-native-tcp-socket": "latest",
     "@react-native-ohos/react-native-theme-control": "latest",
     "@react-native-ohos/react-native-theme-switch-animation": "latest",
-    "@react-native-oh-tpl/react-native-udp": "latest",
+    "@react-native-ohos/react-native-udp": "latest",
     "@react-native-oh-tpl/react-native-version-number": "latest",
     "@react-native-ohos/voice": "latest",
     "@react-native-ohos/react-native-wechat-lib": "latest",

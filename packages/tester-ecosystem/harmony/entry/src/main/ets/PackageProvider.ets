@@ -59,7 +59,7 @@ import { RNReactLocalizationPackage } from '@react-native-oh-tpl/react-native-lo
 import { RNJPushPackage } from "@react-native-oh-tpl/jpush-react-native/ts";
 import { RNTextInputMaskPackage } from '@react-native-oh-tpl/react-native-text-input-mask/ts'
 import { RNConfigPackage } from '@react-native-oh-tpl/react-native-config/ts';
-import {RNAlipayPackage} from '@react-native-oh-tpl/react-native-alipay/ts';
+import { RNAlipayPackage } from '@react-native-oh-tpl/react-native-alipay/ts';
 import { RNPlatformColorsPackage } from '@react-native-oh-tpl/platform-colors/ts';
 import { MixpanelPackage } from '@react-native-ohos/mixpanel-react-native/ts';
 import { RNBarsPackage } from '@react-native-oh-tpl/react-native-bars/ts';
@@ -80,10 +80,10 @@ import { RNSharePackage } from '@react-native-oh-tpl/react-native-share/ts';
 import { RNSnackbarPackage } from '@react-native-ohos/react-native-snackbar/ts';
 import { RNSoundPlayerPackage } from '@react-native-oh-tpl/react-native-sound-player/ts';
 import { RNSpinKitPackage } from '@react-native-oh-tpl/react-native-spinkit/ts';
-import { TcpSocketPackag e} from '@react-native-oh-tpl/react-native-tcp-socket/ts';
+import { TcpSocketPackage} from '@react-native-oh-tpl/react-native-tcp-socket/ts';
 import { RNThemeControlPackage } from '@react-native-ohos/react-native-theme-control/ts';
 import { RNThemeSwitchPackage } from "@react-native-ohos/react-native-theme-switch-animation/ts";
-import { RNUdpPackage } from '@react-native-oh-tpl/react_native_udp/ts';
+import { RNUdpPackage } from '@react-native-ohos/react-native-udp/ts';
 import { RNVersionNumberPackage } from '@react-native-oh-tpl/react-native-version-number/ts';
 import { RNVoicePackage } from '@react-native-ohos/voice/ts';
 import { WechatLibPackage } from '@react-native-ohos/react-native-wechat-lib/ts';

@@ -27,7 +27,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/segmented-control                       |        |
 | @react-native-oh-tpl/elements                                | ✅     |
 | @react-native-oh-tpl/flash-list                              | ✅     |
-| @react-native-oh-tpl/lottie-react-native                     | ✅     |
+| @react-native-ohos/lottie-react-native                       | ✅     |
 | @react-native-oh-tpl/react-native-apple-authentication       | ✅     |
 | @react-native-oh-tpl/react-native-alipay                     | ✅     |
 | @react-native-oh-tpl/react-native-autoheight-webview         |        |
@@ -54,7 +54,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-linear-gradient            | ✅     |
 | @react-native-oh-tpl/react-native-localization               | ✅     |
 | @react-native-oh-tpl/react-native-maps                       |        |
-| @react-native-oh-tpl/react-native-mjrefresh                  | ✅     |
+| @react-native-oh-tpl/react-native-mjrefresh                  | ❌     |
 | @react-native-oh-tpl/react-native-nfc-manager                | ✅     |
 | @react-native-oh-tpl/react-native-pager-view                 |        |
 | @react-native-oh-tpl/react-native-pdf                        |        |
@@ -161,3 +161,38 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/realm-js                                |        |
 | @react-native-oh-tpl/react-native-ssl-pinning                | ❌     |
 | @react-native-oh-tpl/rn-bugly                                | ✅     |
+| @react-native-oh-tpl/ting                                    | ✅     |
+| @react-native-oh-tpl/platform-colors                         | ✅     |
+| @react-native-ohos/mixpanel-react-native                     | ✅     |
+| @react-native-oh-tpl/react-native-bars                       | ✅     |
+| @react-native-ohos/react-native-compass-heading              | ✅     |
+| @react-native-oh-tpl/react-native-contacts                   | ✅     |
+| @react-native-oh-tpl/react-native-date-picker                | ✅     |
+| @react-native-oh-tpl/react-native-exit-app                   | ✅     |
+| @react-native-ohos/react-native-file-access                  | ✅     |
+| @react-native-oh-tpl/react-native-file-selector              | ✅     |
+| @react-native-ohos/react-native-idle-timer                   | ✅     |
+| @react-native-oh-tpl/react-native-image-marker               | ✅     |
+| @react-native-oh-tpl/react-native-localization-settings      | ✅     |
+| @react-native-oh-tpl/react-native-mail                       | ✅     |
+| @react-native-oh-tpl/react-native-mmkv-storage               | ✅     |
+| @react-native-oh-tpl/react-native-quick-base64               | ✅     |
+| @react-native-oh-tpl/react-native-screenshot-prevent         | ✅     |
+| @react-native-ohos/react-native-search-bar                   | ✅     |
+| @react-native-oh-tpl/react-native-send-intent                | ✅     |
+| @react-native-oh-tpl/react-native-share                      | ✅     |
+| @react-native-oh-tpl/react-native-smartassets                | ✅     |
+| @react-native-ohos/react-native-snackbar                     | ✅     |
+| @react-native-oh-tpl/react-native-sound-player               | ✅     |
+| @react-native-oh-tpl/react-native-spinkit                    | ✅     |
+| @react-native-oh-tpl/react-native-tcp-socket                 | ✅     |
+| @react-native-ohos/react-native-theme-control                | ✅     |
+| @react-native-ohos/react-native-theme-switch-animation       | ✅     |
+| @react-native-oh-tpl/react-native-udp                        | ✅     |
+| @react-native-oh-tpl/react-native-version-number             | ✅     |
+| @react-native-ohos/voice                                     | ✅     |
+| @react-native-ohos/react-native-wechat-lib                   | ✅     |
+| @react-native-oh-tpl/realm                                   | ✅     |
+| @react-native-oh-tpl/realm-react                             | ✅     |
+| @react-native-oh-tpl/react-native-ffmpeg-kit                 | ❌     |
+| "@react-native-ohos/react-native-background-fetch            | ❌     |
