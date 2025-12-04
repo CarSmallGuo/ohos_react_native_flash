@@ -223,16 +223,6 @@ class RefreshControlTotal extends React.Component {
             style={[styles.touchableContainer, { width: 180 }]}>
             <Text>progressBackgroundColor</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              this.setState({ progressViewOffset: 20 })
-              this.setState({ msg: '点击完成' })
-              console.log('progressViewOffset');
-            }}
-            style={[styles.touchableContainer, { width: 150 }]}>
-            <Text>progressViewOffset</Text>
-            <Text>{this.state.msg}</Text>
-          </TouchableOpacity>
         </View>
       </>
     )
