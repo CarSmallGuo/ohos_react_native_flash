@@ -152,29 +152,9 @@ class RefreshControlTotal extends React.Component {
     });
   };
 
-  render() {
-    const rows = this.state.rowData.map((row, ii) => {
-      return <Row key={ii} data={row} onClick={this._onClick} />;
-    });
+  _renderDescriptions = () => {
     return (
-      <ScrollView
-        style={styles.scrollview}
-        refreshControl={
-          <RefreshControl
-            //  refreshing={true}
-            refreshing={this.state.isRefreshing}
-            onRefresh={this._onRefresh}
-            tintColor={this.state.tintColor}   // tintColor:刷新指示器的颜色。 
-            title="Loading..."
-            titleColor="red"
-            colors={this.state.colors}    // colors:刷新指示器的颜色
-            progressBackgroundColor={this.state.progressBackgroundColor}
-            progressViewOffset={this.state.progressViewOffset}
-            enabled={this.state.enabled}
-            size={this.state.size}
-          />
-        }>
-        {rows}
+      <>
         <Text style={styles.titleMsg}>1.refreshing:</Text>
         <Text>预期效果：下拉刷新，显示指示器，刷新完成时，指示器消失</Text>
         <Text style={styles.titleMsg}>2.onRefresh:</Text>
@@ -195,6 +175,13 @@ class RefreshControlTotal extends React.Component {
         <Text>预期效果：下拉刷新，会显示文字'Loading...'</Text>
         <Text style={styles.titleMsg}>10.titleColor:</Text>
         <Text>预期效果：下拉刷新，指示器下的文字显示红色</Text>
+      </>
+    )
+  }
+
+  _renderButtons = () => {
+    return (
+      <>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           <TouchableOpacity
             onPress={() => {
@@ -247,6 +234,35 @@ class RefreshControlTotal extends React.Component {
             <Text>{this.state.msg}</Text>
           </TouchableOpacity>
         </View>
+      </>
+    )
+  }
+
+  render() {
+    const rows = this.state.rowData.map((row, ii) => {
+      return <Row key={ii} data={row} onClick={this._onClick} />;
+    });
+    return (
+      <ScrollView
+        style={styles.scrollview}
+        refreshControl={
+          <RefreshControl
+            //  refreshing={true}
+            refreshing={this.state.isRefreshing}
+            onRefresh={this._onRefresh}
+            tintColor={this.state.tintColor}   // tintColor:刷新指示器的颜色。 
+            title="Loading..."
+            titleColor="red"
+            colors={this.state.colors}    // colors:刷新指示器的颜色
+            progressBackgroundColor={this.state.progressBackgroundColor}
+            progressViewOffset={this.state.progressViewOffset}
+            enabled={this.state.enabled}
+            size={this.state.size}
+          />
+        }>
+        {rows}
+        {this._renderDescriptions()}
+        {this._renderButtons()}
       </ScrollView>
     );
   }
