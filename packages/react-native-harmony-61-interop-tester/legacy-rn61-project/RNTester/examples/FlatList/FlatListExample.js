@@ -32,6 +32,8 @@ const {
 const {Alert, Animated, StyleSheet, View} = require('react-native');
 
 import type {Item} from '../../components/ListExampleShared';
+import FlatListBasic from './Flatlist-basic.js'
+import FlatListNested from './FlatList-nested.js'
 
 const VIEWABILITY_CONFIG = {
   minimumViewTime: 3000,
@@ -247,12 +249,23 @@ const styles = StyleSheet.create({
 
 exports.title = '<FlatList>';
 exports.description = 'Performant, scrollable list of data.';
-exports.simpleExampleContainer = true;
 exports.examples = [
   {
     title: 'Simple list of items',
     render: function (): React.Element<typeof FlatListExample> {
       return <FlatListExample />;
+    },
+  },
+  {
+    title: 'FlatListBasic',
+    render: function (): React.Element {
+      return <FlatListBasic />;
+    },
+  },
+  {
+    title: 'FlatListNested',
+    render: function (): React.Element {
+      return <FlatListNested />;
     },
   },
 ];

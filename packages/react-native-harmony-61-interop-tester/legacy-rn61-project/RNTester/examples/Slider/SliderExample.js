@@ -29,6 +29,7 @@ class SliderExample extends React.Component<$FlowFixMeProps, $FlowFixMeState> {
           {this.state.value && +this.state.value.toFixed(3)}
         </Text>
         <Slider
+          testID="SlidertestID"
           {...this.props}
           onValueChange={value => this.setState({value: value})}
         />
@@ -153,6 +154,24 @@ exports.examples = [
           minimumTrackImage={require('../../assets/slider-left.png')}
           maximumTrackImage={require('../../assets/slider-right.png')}
         />
+      );
+    },
+  },
+  {
+    title: 'Disabled slider',
+    render(): React.Element<any> {
+      return (
+        <View>
+          <SliderExample
+            value={0.3}
+            disabled={true}
+            minimumTrackTintColor={'blue'}
+            maximumTrackTintColor={'red'}
+          />
+          <Text style={styles.text}>
+            This slider is disabled and cannot be moved
+          </Text>
+        </View>
       );
     },
   },
