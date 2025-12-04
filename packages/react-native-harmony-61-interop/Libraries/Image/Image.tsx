@@ -72,6 +72,8 @@ Image.getSizeWithHeaders = RNOHImage.getSizeWithHeaders;
 // @ts-ignore
 Image.prefetch = RNOHImage.prefetch;
 // @ts-ignore
+Image.abortPrefetch = RNOHImage.abortPrefetch
+// @ts-ignore
 Image.prefetchWithMetadata = RNOHImage.prefetchWithMetadata;
 // @ts-ignore
 Image.queryCache = RNOHImage.queryCache;

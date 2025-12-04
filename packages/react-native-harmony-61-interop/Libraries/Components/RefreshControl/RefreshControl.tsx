@@ -34,8 +34,10 @@ type RNOHRefreshControlSize = "default" | "large" | null | undefined;
 function adaptSize61(old: Size61): RNOHRefreshControlSize {
   switch (old) {
     case RefreshLayoutSize.LARGE:
+    case "large":  
       return "large";
     case RefreshLayoutSize.DEFAULT:
+    case "default":  
     default:
       return "default";
   }
