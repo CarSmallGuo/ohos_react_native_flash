@@ -1,4 +1,11 @@
 # Changelog
+## v0.77.35
+
+- fix: animated value test,([18330e801](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18330e8011a4779c2900d4dfddc0fd08f33d1f32))
+- [chore]: updated to version 6.0.2.110(0.77.34),([e6c50bcb2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6c50bcb222e8aaeaea7857bd4905ca906425cca))
+- feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
+- feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))
+
 ## v0.77.34
 - feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
 - feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))

@@ -4,6 +4,10 @@
 
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+## Internal: v0.77.35
+
+- [chore]: updated to version 6.0.2.110(0.77.34),([e6c50bcb2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6c50bcb222e8aaeaea7857bd4905ca906425cca))
+
 ## Internal: v0.77.34
 
 - feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
