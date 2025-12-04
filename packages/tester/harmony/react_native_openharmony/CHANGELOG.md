@@ -1,5 +1,9 @@
 # Changelog
 
+## Internal: v0.77.35
+
+- [chore]: updated to version 6.0.2.110(0.77.34),([e6c50bcb2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6c50bcb222e8aaeaea7857bd4905ca906425cca))
+
 ## Internal: v0.77.34
 
 - feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
