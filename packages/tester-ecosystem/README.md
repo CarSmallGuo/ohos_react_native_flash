@@ -188,7 +188,7 @@ NOTE: If you are a library maintainer and the status of your library in the tabl
 | @react-native-oh-tpl/react-native-tcp-socket                 | ✅     |
 | @react-native-ohos/react-native-theme-control                | ✅     |
 | @react-native-ohos/react-native-theme-switch-animation       | ✅     |
-| @react-native-oh-tpl/react-native-udp                        | ✅     |
+| @react-native-ohos/react-native-udp                          | ✅     |
 | @react-native-oh-tpl/react-native-version-number             | ✅     |
 | @react-native-ohos/voice                                     | ✅     |
 | @react-native-ohos/react-native-wechat-lib                   | ✅     |
