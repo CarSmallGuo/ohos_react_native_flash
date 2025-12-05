@@ -220,6 +220,40 @@ void MountingManagerCAPI::updateComponentWithShadowView(
     componentInstance->setProps(shadowView.props);
 }
 
+const std::unordered_set<facebook::react::ComponentHandle>&
+MountingManagerCAPI::getSupportedHandles() {
+  static const std::unordered_set<facebook::react::ComponentHandle>
+      supportedHandles = {
+          facebook::react::ParagraphShadowNode::Handle(),
+          facebook::react::TextShadowNode::Handle(),
+          facebook::react::RawTextShadowNode::Handle(),
+          facebook::react::ViewShadowNode::Handle(),
+          facebook::react::ImageShadowNode::Handle(),
+          facebook::react::RootShadowNode::Handle(),
+          facebook::react::TextInputShadowNode::Handle(),
+          facebook::react::ScrollViewShadowNode::Handle(),
+          facebook::react::SwitchShadowNode::Handle(),
+          facebook::react::PullToRefreshViewShadowNode::Handle(),
+          facebook::react::ActivityIndicatorViewShadowNode::Handle(),
+      };
+  return supportedHandles;
+}
+
+bool MountingManagerCAPI::isComponentSupportedForParallelization(
+    ComponentInstance::Shared const& componentInstance) const {
+  if (!componentInstance) {
+    return false;
+  }
+
+  if (getSupportedHandles().find(componentInstance->getComponentHandle()) !=
+      getSupportedHandles().end()) {
+    return true;
+  }
+
+  static const std::string FAST_IMAGE_VIEW = "FastImageView";
+  return componentInstance->getComponentName() == FAST_IMAGE_VIEW;
+}
+
 void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
     DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
              << "; componentName: "
@@ -267,17 +301,8 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
           // text need change stackNode
             parentComponentInstance->insertChild(
                 newChildComponentInstance, mutation.index);
-            static constexpr std::string_view FAST_IMAGE_VIEW = "FastImageView";
-            if (IsParallelizationWorkable() && (
-              newChildComponentInstance->getComponentHandle() == facebook::react::ParagraphShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::TextShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::RawTextShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::ViewShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::ImageShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::RootShadowNode::Handle()
-              || newChildComponentInstance->getComponentHandle() == facebook::react::ScrollViewShadowNode::Handle()
-              || std::string_view(newChildComponentInstance->getComponentName()) == FAST_IMAGE_VIEW
-            )) {
+            if (IsParallelizationWorkable() && 
+                isComponentSupportedForParallelization(newChildComponentInstance)) {
                 auto &node = newChildComponentInstance->getLocalRootArkUINode();
                 auto arkHandle = node.getArkUINodeHandle();
                 if (arkHandle) {
