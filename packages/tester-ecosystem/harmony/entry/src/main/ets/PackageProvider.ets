@@ -2,6 +2,7 @@ import { AsyncStoragePackage } from '@react-native-oh-tpl/async-storage';
 import { ClipboardPackage } from '@react-native-oh-tpl/clipboard';
 import { CookiesPackage } from '@react-native-oh-tpl/cookies';
 import { GeoLocationPackage } from '@react-native-oh-tpl/geolocation';
+import { LottieAnimationViewPackage } from '@react-native-ohos/lottie-react-native/ts';
 import { NetInfoPackage } from '@react-native-oh-tpl/netinfo/ts';
 import { ExceptionHandlerPackage } from '@react-native-oh-tpl/react-native-exception-handler';
 import { ImagePickerViewPackage } from '@react-native-oh-tpl/react-native-image-picker';
@@ -58,7 +59,34 @@ import { RNReactLocalizationPackage } from '@react-native-oh-tpl/react-native-lo
 import { RNJPushPackage } from "@react-native-oh-tpl/jpush-react-native/ts";
 import { RNTextInputMaskPackage } from '@react-native-oh-tpl/react-native-text-input-mask/ts'
 import { RNConfigPackage } from '@react-native-oh-tpl/react-native-config/ts';
-import {RNAlipayPackage} from '@react-native-oh-tpl/react-native-alipay/ts';
+import { RNAlipayPackage } from '@react-native-oh-tpl/react-native-alipay/ts';
+import { RNPlatformColorsPackage } from '@react-native-oh-tpl/platform-colors/ts';
+import { MixpanelPackage } from '@react-native-ohos/mixpanel-react-native/ts';
+import { RNBarsPackage } from '@react-native-oh-tpl/react-native-bars/ts';
+import { RNCompassHeadingPackage } from '@react-native-ohos/react-native-compass-heading/ts';
+import { ContactsPackage } from '@react-native-oh-tpl/react-native-contacts/ts';
+import { RNDatePickerPackage } from '@react-native-oh-tpl/react-native-date-picker/ts';
+import { ExitAppPackage } from '@react-native-oh-tpl/react-native-exit-app/ts';
+import { RNFileAccessPackage } from '@react-native-ohos/react-native-file-access/ts';
+import { RNFileSelectorPackage } from '@react-native-oh-tpl/react-native-file-selector/ts';
+import { RNIdleTimerPackage } from '@react-native-ohos/react-native-idle-timer/ts';
+import { RNImageMarkerPackage } from '@react-native-oh-tpl/react-native-image-marker/ts';
+import { RNLocalizationSettingsPackage } from '@react-native-oh-tpl/react-native-localization-settings/ts';
+import { RNMailPackage } from '@react-native-oh-tpl/react-native-mail/ts';
+import { RNQuickBase64Package } from '@react-native-oh-tpl/react-native-quick-base64/ts';
+import { RNScreenShotPreventPackage } from "@react-native-oh-tpl/react-native-screenshot-prevent/ts";
+import { RNSendIntentPackage } from '@react-native-oh-tpl/react-native-send-intent/ts';
+import { RNSharePackage } from '@react-native-oh-tpl/react-native-share/ts';
+import { RNSnackbarPackage } from '@react-native-ohos/react-native-snackbar/ts';
+import { RNSoundPlayerPackage } from '@react-native-oh-tpl/react-native-sound-player/ts';
+import { RNSpinKitPackage } from '@react-native-oh-tpl/react-native-spinkit/ts';
+import { TcpSocketPackage} from '@react-native-oh-tpl/react-native-tcp-socket/ts';
+import { RNThemeControlPackage } from '@react-native-ohos/react-native-theme-control/ts';
+import { RNThemeSwitchPackage } from "@react-native-ohos/react-native-theme-switch-animation/ts";
+import { RNUdpPackage } from '@react-native-ohos/react-native-udp/ts';
+import { RNVersionNumberPackage } from '@react-native-oh-tpl/react-native-version-number/ts';
+import { RNVoicePackage } from '@react-native-ohos/voice/ts';
+import { WechatLibPackage } from '@react-native-ohos/react-native-wechat-lib/ts';
 
 import type { RNPackageContext, RNPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from "./RNOHPackagesFactory"
@@ -127,5 +155,32 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new RNTextInputMaskPackage(ctx),
     new RNConfigPackage(ctx),
     new RNAlipayPackage(ctx),
+    new RNPlatformColorsPackage(ctx),
+    new MixpanelPackage(ctx),
+    new RNBarsPackage(ctx),
+    new RNCompassHeadingPackage(ctx),
+    new ContactsPackage(ctx),
+    new RNDatePickerPackage(ctx),
+    new ExitAppPackage(ctx),
+    new RNFileAccessPackage(ctx),
+    new RNFileSelectorPackage(ctx),
+    new RNIdleTimerPackage(ctx),
+    new RNImageMarkerPackage(ctx),
+    new RNLocalizationSettingsPackage(ctx),
+    new RNMailPackage(ctx),
+    new RNQuickBase64Package(ctx),
+    new RNScreenShotPreventPackage(ctx),
+    new RNSendIntentPackage(ctx),
+    new RNSharePackage(ctx),
+    new RNSnackbarPackage(ctx),
+    new RNSoundPlayerPackage(ctx),
+    new RNSpinKitPackage(ctx),
+    new TcpSocketPackage(ctx),
+    new RNThemeControlPackage(ctx),
+    new RNThemeSwitchPackage(ctx),
+    new RNUdpPackage(ctx),
+    new RNVersionNumberPackage(ctx),
+    new RNVoicePackage(ctx),
+    new WechatLibPackage(ctx),
   ]
 }
