@@ -7,7 +7,18 @@
 
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
+#include <react/renderer/components/image/ImageShadowNode.h>
+#include <react/renderer/components/rncore/ShadowNodes.h>
+#include <react/renderer/components/root/RootShadowNode.h>
+#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/RawTextShadowNode.h>
+#include <react/renderer/components/text/TextShadowNode.h>
+#include <react/renderer/components/textinput/TextInputShadowNode.h>
+#include <react/renderer/components/view/ViewShadowNode.h>
+#include "ParallelCheck.h"
 #include "RNOH/Performance/RNOHMarker.h"
+#include "RNOH/arkui/NativeNodeApi.h"
 
 namespace rnoh {
 
@@ -162,6 +173,40 @@ void MountingManagerCAPI::updateComponentWithShadowView(
   componentInstance->setEventEmitter(shadowView.eventEmitter);
   componentInstance->setState(shadowView.state);
   componentInstance->setProps(shadowView.props);
+}
+
+const std::unordered_set<facebook::react::ComponentHandle>&
+MountingManagerCAPI::getSupportedHandles() {
+  static const std::unordered_set<facebook::react::ComponentHandle>
+      supportedHandles = {
+          facebook::react::ParagraphShadowNode::Handle(),
+          facebook::react::TextShadowNode::Handle(),
+          facebook::react::RawTextShadowNode::Handle(),
+          facebook::react::ViewShadowNode::Handle(),
+          facebook::react::ImageShadowNode::Handle(),
+          facebook::react::RootShadowNode::Handle(),
+          facebook::react::TextInputShadowNode::Handle(),
+          facebook::react::ScrollViewShadowNode::Handle(),
+          facebook::react::SwitchShadowNode::Handle(),
+          facebook::react::PullToRefreshViewShadowNode::Handle(),
+          facebook::react::ActivityIndicatorViewShadowNode::Handle(),
+      };
+  return supportedHandles;
+}
+
+bool MountingManagerCAPI::isComponentSupportedForParallelization(
+    ComponentInstance::Shared const& componentInstance) const {
+  if (!componentInstance) {
+    return false;
+  }
+
+  if (getSupportedHandles().find(componentInstance->getComponentHandle()) !=
+      getSupportedHandles().end()) {
+    return true;
+  }
+
+  static const std::string FAST_IMAGE_VIEW = "FastImageView";
+  return componentInstance->getComponentName() == FAST_IMAGE_VIEW;
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
