@@ -9,6 +9,10 @@ import {
 } from '@rnoh/react-native-openharmony';
 import { getRNOHPackages } from '../PackageProvider';
 import { RNDateTimePicker, DATETIME_PICKER_VIEW_TYPE } from "@react-native-oh-tpl/datetimepicker"
+<<<<<<< HEAD
+=======
+import { LottieAnimationView, LOTTIE_TYPE } from '@react-native-ohos/lottie-react-native';
+>>>>>>> a6abd2412 (chore: link more libraries to tester-ecosystem7)
 import { RNCToolbarAndroid } from 'rnoh-toolbar-android/src/main/ets/RNCToolbarAndroid'
 import { RNPDFView } from '@react-native-oh-tpl/react-native-view-pdf'
 import {
@@ -26,6 +30,9 @@ import { RTNCameraKitView } from "@react-native-oh-tpl/react-native-camera-kit";
 import { HighlighterView } from "@react-native-oh-tpl/react-native-ui-lib";
 import { RNCImageCapInsets } from '@react-native-oh-tpl/react-native-image-capinsets-next';
 import { RNImageSequence } from "@react-native-ohos/react-native-image-sequence-2"
+import { RNDatePicker } from "@react-native-oh-tpl/react-native-date-picker";
+import { RNCSearchBar } from "@react-native-ohos/react-native-search-bar";
+import { SpinKitView } from "@react-native-oh-tpl/react-native-spinkit";
 
 @Builder
 export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
@@ -36,6 +43,11 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
    */
   if (ctx.componentName === DATETIME_PICKER_VIEW_TYPE) {
     RNDateTimePicker({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag,
+    })
+  } else if (ctx.componentName === LOTTIE_TYPE) {
+    LottieAnimationView({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
     })
@@ -114,9 +126,25 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
       ctx: ctx.rnComponentContext,
       tag: ctx.tag
     })
+  } else if (ctx.componentName === RNDatePicker.NAME) {
+    RNDatePicker({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag
+    })
+  } else if (ctx.componentName === RNCSearchBar.NAME) {
+    RNCSearchBar({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag
+    })
+  } else if (ctx.componentName === SpinKitView.NAME) {
+    SpinKitView({
+      ctx: ctx.rnComponentContext,
+      tag: ctx.tag
+    })
   }
 }
 
+const arkTsComponentNames: Array<string> = [ LOTTIE_TYPE, RNDatePicker.NAME, RNCSearchBar.NAME, SpinKitView.NAME ];
 const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent)
 
 @Entry
