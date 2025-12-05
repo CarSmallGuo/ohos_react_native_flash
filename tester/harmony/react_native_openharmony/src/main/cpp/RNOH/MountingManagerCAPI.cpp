@@ -221,7 +221,7 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 }
 
 const std::unordered_set<facebook::react::ComponentHandle>&
-MountingManagerCAPI::getSupportedHandles() {
+    MountingManagerCAPI::getSupportedHandles() {
   static const std::unordered_set<facebook::react::ComponentHandle>
       supportedHandles = {
           facebook::react::ParagraphShadowNode::Handle(),
@@ -301,7 +301,7 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
           // text need change stackNode
             parentComponentInstance->insertChild(
                 newChildComponentInstance, mutation.index);
-            if (IsParallelizationWorkable() && 
+            if (IsParallelizationWorkable() &&
                 isComponentSupportedForParallelization(newChildComponentInstance)) {
                 auto &node = newChildComponentInstance->getLocalRootArkUINode();
                 auto arkHandle = node.getArkUINodeHandle();
