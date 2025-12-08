@@ -433,6 +433,14 @@ class CppComponentInstance : public ComponentInstance,
           convertLayoutDirection(layoutMetrics.layoutDirection);
       localRoot.setDirection(direction);
     }
+    bool shouldReapplyState = m_state &&
+        (!m_hasStateLayoutMetrics || m_stateLayoutMetrics != layoutMetrics);
+    if (shouldReapplyState) {
+      m_layoutMetrics = layoutMetrics;
+      onStateChanged(m_state);
+      m_stateLayoutMetrics = layoutMetrics;
+      m_hasStateLayoutMetrics = true;
+    }
     markBoundingBoxAsDirty();
   }
 
@@ -813,6 +821,8 @@ class CppComponentInstance : public ComponentInstance,
   SharedConcreteProps m_props = ShadowNodeT::defaultSharedProps();
   SharedConcreteState m_state;
   SharedConcreteEventEmitter m_eventEmitter;
+  facebook::react::LayoutMetrics m_stateLayoutMetrics;
+  bool m_hasStateLayoutMetrics = false;
   std::optional<facebook::react::Rect> m_boundingBox;
   bool m_isClipping = false;
 
