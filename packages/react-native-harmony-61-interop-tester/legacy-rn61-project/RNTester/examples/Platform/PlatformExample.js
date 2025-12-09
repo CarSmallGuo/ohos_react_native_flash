@@ -69,17 +69,13 @@ const PlatformSelect = () => {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={{ padding: 5 }}>属性值：select</Text>
       <Text style={{ padding: 5 }}>预期结果：文本内容显示对应平台的背景颜色</Text>
-      <Text style={{ padding: 5 }}>1.Android平台显示红色背景</Text>
-      <Text style={{ padding: 5 }}>2.IOS平台显示绿色背景</Text>
-      <Text style={{ padding: 5 }}>3.Harmony平台显示黑色背景</Text>
-      <Text style={{ padding: 5 }}>4.其他平台显示蓝色背景</Text>
+      <Text style={{ padding: 5 }}>1.IOS平台显示绿色背景</Text>
+      <Text style={{ padding: 5 }}>2.Harmony平台显示黑色背景</Text>
+      <Text style={{ padding: 5 }}>3.其他平台显示蓝色背景</Text>
       <Text style={{ padding: 5 }}>实际结果：</Text>
       <Text style={{
         padding: 5,
         ...Platform.select({
-          android: {
-            backgroundColor: 'red'
-          },
           ios: {
             backgroundColor: 'green'
           },
