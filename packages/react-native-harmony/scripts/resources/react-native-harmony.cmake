@@ -47,7 +47,6 @@ target_include_directories(
     rnoh INTERFACE
     ${RNOH_APP_DIR}
     ${RNOH_CPP_DIR}/patches/react_native_core
-    ${RNOH_CPP_DIR}/patches/react_native_core/react/renderer/textlayoutmanager/platform/harmony
     ${RNOH_CPP_DIR}/RNOH/JSEngine/jsvm
     ${RNOH_CPP_DIR}/third-party/rn/ReactCommon
     ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/jsi

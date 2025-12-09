@@ -185,7 +185,7 @@ napi_value ArkJS::createFromRNOHError(rnoh::RNOHError const& e) {
 }
 
 napi_value ArkJS::createFromParsedError(
-    const facebook::react::JsErrorHandler::ParsedError& e) {
+    const facebook::react::JsErrorHandler::ProcessedError& e) {
   folly::dynamic errData = folly::dynamic::object;
   errData["message"] = e.message;
 

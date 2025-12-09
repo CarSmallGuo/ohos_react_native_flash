@@ -1,288 +1,3 @@
-diff --git a/.gitignore b/.gitignore
-index 0c64f7e5c43bcb3ee805c63ce120ed86c11f19db..91eabc4a0d26542bd7865a6a6063fffd01fdd69a 100644
---- a/.gitignore
-+++ b/.gitignore
-@@ -1,3 +1,9 @@
-+# RNOH patch - ignore the diff file
-+rnc.patch
-+
-+.yarn
-+**/*.tgz
-+
- # Xcode
- !**/*.xcodeproj
- !**/*.pbxproj
-diff --git a/LICENSE b/LICENSE
-index b93be90515ccd0b9daedaa589e42bf5929693f1f..0d2fb73292c858cfaa5055a81ec29f241652bf7e 100644
---- a/LICENSE
-+++ b/LICENSE
-@@ -1,4 +1,8 @@
--MIT License
-+The MIT License (MIT)
-+
-+Copyright (c) 2024
-+
-+Significant Portions derived from React Native (https://github.com/facebook/react-native):
- 
- Copyright (c) Meta Platforms, Inc. and affiliates.
- 
-@@ -18,4 +22,4 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
--SOFTWARE.
-+SOFTWARE.
-\ No newline at end of file
-diff --git a/README.md b/README.md
-index e5eb2b01fe5b52121b65371cf6a7cd1f19b51a71..88dcca1ef133bd364f206a99abb0c67141cf441d 100644
---- a/README.md
-+++ b/README.md
-@@ -1,147 +1,15 @@
--<h1 align="center">
--  <a href="https://reactnative.dev/">
--    React Native
--  </a>
--</h1>
-+# React Native Core
- 
--<p align="center">
--  <strong>Learn once, write anywhere:</strong><br>
--  Build mobile apps with React.
--</p>
-+Fork of react-native https://github.com/facebook/react-native. This repository adapts the React Native codebase to make it more extensible for out-of-tree platforms, particularly [React Native OpenHarmony](https://gitee.com/openharmony-sig/ohos_react_native/).
- 
--<p align="center">
--  <a href="https://github.com/facebook/react-native/blob/HEAD/LICENSE">
--    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="React Native is released under the MIT license." />
--  </a>
--  <a href="https://circleci.com/gh/facebook/react-native">
--    <img src="https://circleci.com/gh/facebook/react-native.svg?style=shield" alt="Current CircleCI build status." />
--  </a>
--  <a href="https://www.npmjs.org/package/react-native">
--    <img src="https://img.shields.io/npm/v/react-native?color=brightgreen&label=npm%20package" alt="Current npm package version." />
--  </a>
--  <a href="https://reactnative.dev/docs/contributing">
--    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome!" />
--  </a>
--  <a href="https://twitter.com/intent/follow?screen_name=reactnative">
--    <img src="https://img.shields.io/twitter/follow/reactnative.svg?label=Follow%20@reactnative" alt="Follow @reactnative" />
--  </a>
--</p>
-+Ideally, changes made in this repository will eventually be integrated into the upstream repository.
- 
--<h3 align="center">
--  <a href="https://reactnative.dev/docs/getting-started">Getting Started</a>
--  <span> · </span>
--  <a href="https://reactnative.dev/docs/tutorial">Learn the Basics</a>
--  <span> · </span>
--  <a href="https://reactnative.dev/showcase">Showcase</a>
--  <span> · </span>
--  <a href="https://reactnative.dev/docs/contributing">Contribute</a>
--  <span> · </span>
--  <a href="https://reactnative.dev/help">Community</a>
--  <span> · </span>
--  <a href="https://github.com/facebook/react-native/blob/HEAD/.github/SUPPORT.md">Support</a>
--</h3>
-+## What Are the Main Differences Compared to the Upstream Repository?
- 
--React Native brings [**React**'s][r] declarative UI framework to iOS and Android. With React Native, you use native UI controls and have full access to the native platform.
-+### `packages/react-native/ReactCommon`
- 
--- **Declarative.** React makes it painless to create interactive UIs. Declarative views make your code more predictable and easier to debug.
--- **Component-Based.** Build encapsulated components that manage their state, then compose them to make complex UIs.
--- **Developer Velocity.** See local changes in seconds. Changes to JavaScript code can be live reloaded without rebuilding the native app.
--- **Portability.** Reuse code across iOS, Android, and [other platforms][p].
-+Various files in ReactCommon that decouple them from Android/iOS platform.
- 
--React Native is developed and supported by many companies and individual core contributors. Find out more in our [ecosystem overview][e].
-+### `react-native/Libraries`
- 
--[r]: https://react.dev/
--[p]: https://reactnative.dev/docs/out-of-tree-platforms
--[e]: https://github.com/facebook/react-native/blob/HEAD/ECOSYSTEM.md
--
--## Contents
--
--- [Requirements](#-requirements)
--- [Building your first React Native app](#-building-your-first-react-native-app)
--- [Documentation](#-documentation)
--- [Upgrading](#-upgrading)
--- [How to Contribute](#-how-to-contribute)
--- [Code of Conduct](#code-of-conduct)
--- [License](#-license)
--
--
--## 📋 Requirements
--
--React Native apps may target iOS 13.4 and Android 6.0 (API 23) or newer. You may use Windows, macOS, or Linux as your development operating system, though building and running iOS apps is limited to macOS. Tools like [Expo](https://expo.dev) can be used to work around this.
--
--## 🎉 Building your first React Native app
--
--Follow the [Getting Started guide](https://reactnative.dev/docs/getting-started). The recommended way to install React Native depends on your project. Here you can find short guides for the most common scenarios:
--
--- [Trying out React Native][hello-world]
--- [Creating a New Application][new-app]
--- [Adding React Native to an Existing Application][existing]
--
--[hello-world]: https://snack.expo.dev/@samples/hello-world
--[new-app]: https://reactnative.dev/docs/getting-started
--[existing]: https://reactnative.dev/docs/integration-with-existing-apps
--
--## 📖 Documentation
--
--The full documentation for React Native can be found on our [website][docs].
--
--The React Native documentation discusses components, APIs, and topics that are specific to React Native. For further documentation on the React API that is shared between React Native and React DOM, refer to the [React documentation][r-docs].
--
--The source for the React Native documentation and website is hosted on a separate repository, [**@facebook/react-native-website**][repo-website].
--
--[docs]: https://reactnative.dev/docs/getting-started
--[r-docs]: https://react.dev/learn
--[repo-website]: https://github.com/facebook/react-native-website
--
--## 🚀 Upgrading
--
--Upgrading to new versions of React Native may give you access to more APIs, views, developer tools, and other goodies. See the [Upgrading Guide][u] for instructions.
--
--React Native releases are discussed [in this discussion repo](https://github.com/reactwg/react-native-releases/discussions).
--
--[u]: https://reactnative.dev/docs/upgrading
--[repo-releases]: https://github.com/react-native-community/react-native-releases
--
--## 👏 How to Contribute
--
--The main purpose of this repository is to continue evolving React Native core. We want to make contributing to this project as easy and transparent as possible, and we are grateful to the community for contributing bug fixes and improvements. Read below to learn how you can take part in improving React Native.
--
--### [Code of Conduct][code]
--
--Facebook has adopted a Code of Conduct that we expect project participants to adhere to.
--Please read the [full text][code] so that you can understand what actions will and will not be tolerated.
--
--[code]: https://code.fb.com/codeofconduct/
--
--### [Contributing Guide][contribute]
--
--Read our [**Contributing Guide**][contribute] to learn about our development process, how to propose bugfixes and improvements, and how to build and test your changes to React Native.
--
--[contribute]: https://reactnative.dev/docs/contributing
--
--### [Open Source Roadmap][roadmap]
--
--You can learn more about our vision for React Native in the [**Roadmap**][roadmap].
--
--[roadmap]: https://github.com/facebook/react-native/wiki/Roadmap
--
--### Good First Issues
--
--We have a list of [good first issues][gfi] that contain bugs which have a relatively limited scope. This is a great place to get started, gain experience, and get familiar with our contribution process.
--
--[gfi]: https://github.com/facebook/react-native/labels/good%20first%20issue
--
--### Discussions
--
--Larger discussions and proposals are discussed in [**@react-native-community/discussions-and-proposals**][repo-meta].
--
--[repo-meta]: https://github.com/react-native-community/discussions-and-proposals
--
--## 📄 License
--
--React Native is MIT licensed, as found in the [LICENSE][l] file.
--
--React Native documentation is Creative Commons licensed, as found in the [LICENSE-docs][ld] file.
--
--[l]: https://github.com/facebook/react-native/blob/main/LICENSE
--[ld]: https://github.com/facebook/react-native/blob/main/LICENSE-docs
-+This directory includes new 'delegate' files intended to be overridden by other platforms. Some original RN files were modified to call delegate methods.
-diff --git a/package.json b/package.json
-index d31502fd820d9ded9f4b2b19bc0953e4ae10d9d7..dc4b876f446dcb956d081ebce5bc9f492ea4b70f 100644
---- a/package.json
-+++ b/package.json
-@@ -32,11 +32,11 @@
-     "test-typescript": "dtslint packages/react-native/types",
-     "test": "jest",
-     "trigger-react-native-release": "node ./scripts/releases-local/trigger-react-native-release.js",
--    "update-lock": "npx yarn-deduplicate"
-+    "update-lock": "npx yarn-deduplicate",
-+    "generate-patch": "echo \"# last commit in this patch file is: $(git rev-parse HEAD)\" > rnc.patch && git diff cda796b88513b2be44a38ce6e2f3aff3e96436b1..HEAD >> rnc.patch"
-   },
-   "workspaces": [
--    "packages/*",
--    "tools/*",
-+    "packages/*",    "tools/*",
-     "!packages/helloworld"
-   ],
-   "devDependencies": {
-diff --git a/packages/core-cli-utils/package.json b/packages/core-cli-utils/package.json
-index dc233b4d5b3b5a0982c672596f15ba8543410286..bbb95deb88bd75c058b231760dbac658ab87af05 100644
---- a/packages/core-cli-utils/package.json
-+++ b/packages/core-cli-utils/package.json
-@@ -25,7 +25,5 @@
-   },
-   "files": [
-     "dist"
--  ],
--  "dependencies": {},
--  "devDependencies": {}
-+  ]
- }
-diff --git a/packages/react-native-codegen-typescript-test/package.json b/packages/react-native-codegen-typescript-test/package.json
-index ed2aacf5102de08b38ea1af329907ca9741ba94b..2b663df0795ea72d578ca68beb20c9f669250a5a 100644
---- a/packages/react-native-codegen-typescript-test/package.json
-+++ b/packages/react-native-codegen-typescript-test/package.json
-@@ -23,14 +23,14 @@
-   },
-   "devDependencies": {
-     "@babel/core": "^7.25.2",
--    "@babel/plugin-transform-class-properties": "^7.25.4",
--    "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7",
--    "@babel/plugin-transform-object-rest-spread": "^7.24.7",
--    "@babel/plugin-transform-optional-chaining": "^7.24.8",
-     "@babel/plugin-syntax-dynamic-import": "^7.8.3",
-     "@babel/plugin-transform-async-to-generator": "^7.24.7",
-+    "@babel/plugin-transform-class-properties": "^7.25.4",
-     "@babel/plugin-transform-destructuring": "^7.24.8",
-     "@babel/plugin-transform-flow-strip-types": "^7.25.2",
-+    "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7",
-+    "@babel/plugin-transform-object-rest-spread": "^7.24.7",
-+    "@babel/plugin-transform-optional-chaining": "^7.24.8",
-     "@babel/preset-env": "^7.25.3",
-     "@types/jest": "^29.5.3",
-     "jest": "^29.6.3",
-diff --git a/packages/react-native-codegen/package.json b/packages/react-native-codegen/package.json
-index daaf327da69d8d169aaa6408fd67f5df2cf3b29b..67ff41b1ac87a152d978a40496a8ac73b64d1f3d 100644
---- a/packages/react-native-codegen/package.json
-+++ b/packages/react-native-codegen/package.json
-@@ -39,14 +39,14 @@
-   },
-   "devDependencies": {
-     "@babel/core": "^7.25.2",
--    "@babel/plugin-transform-class-properties": "^7.25.4",
--    "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7",
--    "@babel/plugin-transform-object-rest-spread": "^7.24.7",
--    "@babel/plugin-transform-optional-chaining": "^7.24.8",
-     "@babel/plugin-syntax-dynamic-import": "^7.8.3",
-     "@babel/plugin-transform-async-to-generator": "^7.24.7",
-+    "@babel/plugin-transform-class-properties": "^7.25.4",
-     "@babel/plugin-transform-destructuring": "^7.24.8",
-     "@babel/plugin-transform-flow-strip-types": "^7.25.2",
-+    "@babel/plugin-transform-nullish-coalescing-operator": "^7.24.7",
-+    "@babel/plugin-transform-object-rest-spread": "^7.24.7",
-+    "@babel/plugin-transform-optional-chaining": "^7.24.8",
-     "@babel/preset-env": "^7.25.3",
-     "chalk": "^4.0.0",
-     "hermes-estree": "0.25.1",
-diff --git a/packages/react-native-test-renderer/package.json b/packages/react-native-test-renderer/package.json
-index 9df0c465fa7c7491ce7d78ceaf0f07ce64fb6ddd..e59fed29b45ad534ef9b1cb187d3222a79148ff4 100644
---- a/packages/react-native-test-renderer/package.json
-+++ b/packages/react-native-test-renderer/package.json
-@@ -10,7 +10,6 @@
-     "@babel/preset-env": "^7.25.3",
-     "@babel/preset-flow": "^7.20.0"
-   },
--  "dependencies": {},
-   "main": "src/index.js",
-   "peerDependencies": {
-     "jest": "^29.7.0"
 diff --git a/packages/react-native/Libraries/Alert/Alert.js b/packages/react-native/Libraries/Alert/Alert.js
 index a6b0585f7865e11b8b807cc4e2435cad8d196f18..a58470a8e8a27836a6ab6fe2261bd6a5ccd55057 100644
 --- a/packages/react-native/Libraries/Alert/Alert.js
@@ -2664,7 +2379,7 @@ index 0000000000000000000000000000000000000000..efc9b36f8340858fa3d7109822ac6f46
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInput.js b/packages/react-native/Libraries/Components/TextInput/TextInput.js
-index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b7b04aa59 100644
+index db199daa8b695ae65dfd13f72258ad50ec2b12d7..3bf2758402a2f068cec76551922c6d10b28bcef2 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInput.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInput.js
 @@ -30,12 +30,15 @@ import Text from '../../Text/Text';
@@ -2683,9 +2398,9 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
  type ReactRefSetter<T> = {current: null | T, ...} | ((ref: null | T) => mixed);
  type TextInputInstance = HostInstance & {
    +clear: () => void,
-@@ -1310,11 +1313,7 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1316,11 +1319,7 @@ function InternalTextInput(props: Props): React.Node {
          ? props.defaultValue
-         : '';
+         : undefined;
  
 -  const viewCommands =
 -    AndroidTextInputCommands ||
@@ -2696,7 +2411,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
  
    const [mostRecentEventCount, setMostRecentEventCount] = useState<number>(0);
    const useTextInputStateSynchronization =
-@@ -1469,6 +1468,8 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1475,6 +1474,8 @@ function InternalTextInput(props: Props): React.Node {
  
    const multiline = props.multiline ?? false;
  
@@ -2705,7 +2420,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
    let submitBehavior: SubmitBehavior;
    if (props.submitBehavior != null) {
      // `submitBehavior` is set explicitly
-@@ -1487,6 +1488,7 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1493,6 +1494,7 @@ function InternalTextInput(props: Props): React.Node {
    } else {
      // Single line
      if (props.blurOnSubmit !== false) {
@@ -2713,7 +2428,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
        submitBehavior = 'blurAndSubmit';
      } else {
        submitBehavior = 'submit';
-@@ -1518,7 +1520,7 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1524,7 +1526,7 @@ function InternalTextInput(props: Props): React.Node {
        },
        onPressIn: onPressIn,
        onPressOut: onPressOut,
@@ -2722,7 +2437,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
      }),
      [
        editable,
-@@ -1584,117 +1586,156 @@ function InternalTextInput(props: Props): React.Node {
+@@ -1590,117 +1592,156 @@ function InternalTextInput(props: Props): React.Node {
      }
    }
  
@@ -2988,7 +2703,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
    return (
      <TextAncestor.Provider value={true}>{textInput}</TextAncestor.Provider>
    );
-@@ -1711,14 +1752,14 @@ const enterKeyHintToReturnTypeMap = {
+@@ -1717,14 +1758,14 @@ const enterKeyHintToReturnTypeMap = {
  };
  
  const inputModeToKeyboardTypeMap = {
@@ -3011,7 +2726,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
  };
  
  // Map HTML autocomplete values to Android autoComplete values
-@@ -1817,6 +1858,14 @@ const ExportedForwardRef: component(
+@@ -1823,6 +1864,14 @@ const ExportedForwardRef: component(
    },
    forwardedRef: ReactRefSetter<TextInputInstance>,
  ) {
@@ -3026,7 +2741,7 @@ index dcf11237599d2f262012d88d0c0ff79ee9d3606d..6fdb48bb2501002477d4b667b12d035b
    return (
      <InternalTextInput
        allowFontScaling={allowFontScaling}
-@@ -1833,23 +1882,25 @@ const ExportedForwardRef: component(
+@@ -1839,23 +1888,25 @@ const ExportedForwardRef: component(
          inputMode == null ? showSoftInputOnFocus : inputMode !== 'none'
        }
        autoComplete={
@@ -3566,11 +3281,12 @@ index f01d96e0df11945b7c39c9d67b54fe0d76533d84..d966ab06e8fac8de9efb86368faf6fe2
    require('./setUpDeveloperTools');
 diff --git a/packages/react-native/Libraries/Core/setUpPlatform.js b/packages/react-native/Libraries/Core/setUpPlatform.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..a5c71df932e64cf18181dd0506c0cab8b404476b
+index 0000000000000000000000000000000000000000..9011cae07133b116fd0f94fa5540d6949cece217
 --- /dev/null
 +++ b/packages/react-native/Libraries/Core/setUpPlatform.js
 @@ -0,0 +1 @@
 +// This file is meant to be empty. Platforms are expected to "override" it by creating a new setUpPlatform file with a platform-specific extension.
+\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Core/setUpReactDevTools.js b/packages/react-native/Libraries/Core/setUpReactDevTools.js
 index 56c0228f834ec3b6fb59bdfc3b4f8a5cbdfc0026..c3f8816bc781591780002fc6e5aac70f8466d072 100644
 --- a/packages/react-native/Libraries/Core/setUpReactDevTools.js
@@ -3594,10 +3310,10 @@ index 56c0228f834ec3b6fb59bdfc3b4f8a5cbdfc0026..c3f8816bc781591780002fc6e5aac70f
        const devServer = getDevServer();
        const host = devServer.bundleLoadedFromServer
 diff --git a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
-index 22ac430c2190ef3af06e89e1d55210336354325d..c7646e6b7a8e8bcd084d5cd059c63f0dce79844e 100644
+index a6fa43b27feabd135b54bdb7e14d651e4abfd614..69433a789f2cdad17813b3694f79bbda248ad5a6 100644
 --- a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
 +++ b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
-@@ -141,6 +141,7 @@ export const __INTERNAL_VIEW_CONFIG: PartialViewConfig =
+@@ -140,6 +140,7 @@ export const __INTERNAL_VIEW_CONFIG: PartialViewConfig =
            },
          },
          validAttributes: {
@@ -3606,7 +3322,7 @@ index 22ac430c2190ef3af06e89e1d55210336354325d..c7646e6b7a8e8bcd084d5cd059c63f0d
            capInsets: {
              diff: require('../Utilities/differ/insetsDiffer'),
 diff --git a/packages/react-native/Libraries/Modal/Modal.js b/packages/react-native/Libraries/Modal/Modal.js
-index 345191ab52850f0d1fb5a4fa0c27543bbf95e680..90e09ad7b576f8b067061d0ba044b5224ee12041 100644
+index 3133a75c26f47e4c029e7ab6257e7161d177a4d0..d1045b57f9fa96c3f6e750bf183fc94df538e61d 100644
 --- a/packages/react-native/Libraries/Modal/Modal.js
 +++ b/packages/react-native/Libraries/Modal/Modal.js
 @@ -260,7 +260,7 @@ class Modal extends React.Component<Props, State> {
@@ -4079,33 +3795,30 @@ index 0000000000000000000000000000000000000000..9eb1887d930e9eb993c95ab3fba39934
 +  }
 +}
 diff --git a/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp b/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
-index 59cfe8d41e85e7065725bfaa74690a40a4a15b8f..904e26695a0046b73e8d2f15eebf1dd9ab3c7c73 100644
+index 702ee408f26c106543800a89987f11d59b32cf89..889f557964248c76ec99ce77b1fb10efb099f271 100644
 --- a/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
 +++ b/packages/react-native/ReactCommon/cxxreact/JSBigString.cpp
-@@ -38,7 +38,8 @@ JSBigFileString::JSBigFileString(int fd, size_t size, off_t offset /*= 0*/)
-     const static auto ps = sysconf(_SC_PAGESIZE);
-     auto d = lldiv(offset, ps);
+@@ -98,7 +98,7 @@ std::unique_ptr<const JSBigFileString> JSBigFileString::fromPath(
+     throw std::runtime_error(message.c_str());
+   }
  
--    m_mapOff = static_cast<off_t>(d.quot);
-+    // RNC_patch - multiply by page size so we get offset in bytes instead of number of pages.
-+    m_mapOff = static_cast<off_t>(d.quot) * ps;
-     m_pageOff = static_cast<off_t>(d.rem);
-     m_size = size + m_pageOff;
-   } else {
-diff --git a/packages/react-native/ReactCommon/cxxreact/SystraceSection.h b/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
-index f661be97142eee512a0c30351ea74336c791c78e..4108530d6d312a4746092424f0013149f249f13f 100644
---- a/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
-+++ b/packages/react-native/ReactCommon/cxxreact/SystraceSection.h
-@@ -7,10 +7,16 @@
+-  struct stat fileInfo {};
++  struct stat fileInfo{};
+   int res = ::fstat(fd, &fileInfo);
  
- #pragma once
- 
--#ifdef WITH_FBSYSTRACE
--#include <fbsystrace.h>
-+#ifdef WITH_CUSTOM_SYSTRACE // RNC_patch
-+#include <extras/SystraceSection.h> // RNC_patch
+   if (res == -1) {
+diff --git a/packages/react-native/ReactCommon/cxxreact/TraceSection.h b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
+index e635b9645c62906f7d0494dca492d05d2ab8f515..36d944e943985b5b36c519c0924affce0fb6c270 100644
+--- a/packages/react-native/ReactCommon/cxxreact/TraceSection.h
++++ b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
+@@ -16,6 +16,16 @@
+ #include <reactperflogger/ReactPerfettoCategories.h>
  #endif
  
++#ifdef WITH_CUSTOM_SYSTRACE // RNC_patch
++#include <extras/TraceSection.h> // RNC_patch
++#endif
++
 +// RNC_PATCH: BEGIN
 +#ifndef __unused
 +#define __unused __attribute__((unused))
@@ -4115,14 +3828,14 @@ index f661be97142eee512a0c30351ea74336c791c78e..4108530d6d312a4746092424f0013149
  #if defined(__APPLE__)
  // This is required so that OS_LOG_TARGET_HAS_10_15_FEATURES will be set.
  #include <os/trace_base.h>
-@@ -57,6 +63,8 @@ struct ConcreteSystraceSection {
+@@ -77,6 +87,8 @@ struct ConcreteTraceSection {
    fbsystrace::FbSystraceSection m_section;
  };
- using SystraceSectionUnwrapped = ConcreteSystraceSection;
-+#elif defined(WITH_CUSTOM_SYSTRACE) // RNC_patch
-+using SystraceSectionUnwrapped = CustomSystraceSection; // RNC_patch
+ using TraceSectionUnwrapped = ConcreteTraceSection;
++elif defined(WITH_CUSTOM_SYSTRACE) // RNC_patch
++    using TraceSectionUnwrapped = CustomSystraceSection; // RNC_patch
  #else
- struct DummySystraceSection {
+ struct DummyTraceSection {
   public:
 diff --git a/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt b/packages/react-native/ReactCommon/jserrorhandler/CMakeLists.txt
 index b05009bd70b6dd70960d692a5893944dd78fe283..b72eef700d79e2b781f247cc8cfcdb9a69836a2b 100644
@@ -4135,15 +3848,19 @@ index b05009bd70b6dd70960d692a5893944dd78fe283..b72eef700d79e2b781f247cc8cfcdb9a
 +        react_cxxreact # RNC_patch: JsErrorHandler imports <cxxreact/ErrorUtils.h>
  )
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
-index 2b6db3cd6ec855bf677b44387b424a59b4ee9d37..6a68492c9e564ece82a3524dde6e4de379af264f 100644
+index 6d23ab3ab31be7ae30536222db27a834ec0fdfc6..1151f20d0425f45e65057e25e25a1da0a246eb26 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
-@@ -11,14 +11,14 @@ add_compile_options(
+@@ -11,14 +11,22 @@ add_compile_options(
          -fexceptions
          -std=c++20)
  
 -include(${REACT_ANDROID_DIR}/src/main/jni/first-party/jni-lib-merge/SoMerging-utils.cmake)
-+# include(${REACT_ANDROID_DIR}/src/main/jni/first-party/jni-lib-merge/SoMerging-utils.cmake) # RNC_patch
++# RNC_patch: BEGIN
++if(DEFINED REACT_ANDROID_DIR)
++        include(${REACT_ANDROID_DIR}/src/main/jni/first-party/jni-lib-merge/SoMerging-utils.cmake)
++endif()
++# RNC_patch: END
  
  file(GLOB jsinspector_SRC CONFIGURE_DEPENDS *.cpp)
  # jsinspector contains singletons that hold app-global state (InspectorFlags, InspectorImpl).
@@ -4151,12 +3868,46 @@ index 2b6db3cd6ec855bf677b44387b424a59b4ee9d37..6a68492c9e564ece82a3524dde6e4de3
  # (even ones that don't depend on one another).
  add_library(jsinspector OBJECT ${jsinspector_SRC})
 -target_merge_so(jsinspector)
-+# target_merge_so(jsinspector) # RNC_patch
++# RNC_patch: BEGIN
++if(DEFINED REACT_ANDROID_DIR)
++        target_merge_so(jsinspector)
++endif()
++# RNC_patch: END
  
  target_include_directories(jsinspector PUBLIC ${REACT_COMMON_DIR})
  
+diff --git a/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
+index 6be78a9675ca002113f79a107099c9e370f24250..362a4732cc46e173df7515575485877734e04a41 100644
+--- a/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
+@@ -6,7 +6,11 @@
+ cmake_minimum_required(VERSION 3.13)
+ set(CMAKE_VERBOSE_MAKEFILE on)
+ 
+-include(${REACT_ANDROID_DIR}/src/main/jni/first-party/jni-lib-merge/SoMerging-utils.cmake)
++# RNC_patch: BEGIN
++if(DEFINED REACT_ANDROID_DIR)
++        include(${REACT_ANDROID_DIR}/src/main/jni/first-party/jni-lib-merge/SoMerging-utils.cmake)
++endif()
++# RNC_patch: END
+ 
+ add_compile_options(
+         -fexceptions
+@@ -17,7 +21,11 @@ add_compile_options(
+ file(GLOB jsinspector_tracing_SRC CONFIGURE_DEPENDS *.cpp)
+ 
+ add_library(jsinspector_tracing OBJECT ${jsinspector_tracing_SRC})
+-target_merge_so(jsinspector_tracing)
++# RNC_patch: BEGIN
++if(DEFINED REACT_ANDROID_DIR)
++        target_merge_so(jsinspector_tracing)
++endif()
++# RNC_patch: END
+ 
+ target_include_directories(jsinspector_tracing PUBLIC ${REACT_COMMON_DIR})
+ 
 diff --git a/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt b/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
-index 93289d66cdfd47a343856572bf2f9869be8deaf1..6a513f9838a0777d39f70d4ac1668de880960d9e 100644
+index 93289d66cdfd47a343856572bf2f9869be8deaf1..50cf7ce83c227b6c0e5a556f9b366c36a63de047 100644
 --- a/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/react/nativemodule/core/CMakeLists.txt
 @@ -14,20 +14,36 @@ add_compile_options(
@@ -4191,7 +3942,7 @@ index 93289d66cdfd47a343856572bf2f9869be8deaf1..6a513f9838a0777d39f70d4ac1668de8
  
 +# RNC_patch: BEGIN
 +if(DEFINED REACT_NATIVE_PLATFORM)
-+    target_include_directories(react_nativemodule_core PUBLIC
++    target_include_directories(react_nativemodule_core PUBLICj
 +        "${CMAKE_CURRENT_SOURCE_DIR}/platform/${REACT_NATIVE_PLATFORM}/")
 +endif()
 +# RNC_patch: END
@@ -4200,7 +3951,7 @@ index 93289d66cdfd47a343856572bf2f9869be8deaf1..6a513f9838a0777d39f70d4ac1668de8
          fbjni
          folly_runtime
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
-index f2317ba080f2027c351ff1296529f524be060803..49a90d9408829aa0e9afb812ac778ef73a13cb0d 100644
+index b20b4c900fb9c2c4db88136529f8369c4c378804..ef491590b6c0147809ab9a298560404a5618c834 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.cpp
 @@ -21,6 +21,8 @@ bool ParagraphAttributes::operator==(const ParagraphAttributes& rhs) const {
@@ -4335,7 +4086,7 @@ index de9e32008760d86f6e941fa76a59e63a3a6b6856..c08bd3a51ea5ff4c440692f8b8068253
  
    // Fabric uses slightly new names for Text components because of differences
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
-index 08dadd11f95b7479d4676059db00df4a81d8ffd2..5221882aa375292ecbd08a8b7ed9774b4b9948c6 100644
+index 3c0f8b94adde461537456af182a66023633d9714..1be1d533f0e628eacefe15af124f4173dccd1cdc 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.cpp
 @@ -44,6 +44,7 @@ jsi::Value ScrollEvent::asJSIValue(jsi::Runtime& runtime) const {
@@ -4347,7 +4098,7 @@ index 08dadd11f95b7479d4676059db00df4a81d8ffd2..5221882aa375292ecbd08a8b7ed9774b
    return payload;
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-index 8eac9e879b544810c17f0e87887799d1b69cb79d..0c927b927ca08d79f16068b45a4d53495d2c1671 100644
+index cb55148cf5d8887d194418f10219ab0b1bfb15fb..3433de9d04cdf15635153d3b32a5bbfd84a02d4a 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 @@ -20,6 +20,7 @@ struct ScrollEvent : public EventPayload {
@@ -4406,10 +4157,10 @@ index 6198066ac449c86c704b3aac28f935217b4d1416..1a8d7607314540adc3534d762dca03c5
  
  target_link_libraries(rrc_view
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
-index 1aec3ac18ac975e0b3c23a24b5931d2bc72780b4..8ba05dd2f14ebc9522ccc33be42a9098620dad72 100644
+index c9ad50ca5b8b5a843492e98527c900b62d748534..8201c6f4fd6c5304d1ce03d26c05d1ea601c8a67 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
-@@ -45,12 +45,14 @@ static inline void interpolateViewProps(
+@@ -49,12 +49,14 @@ static inline void interpolateViewProps(
    // that use RawProps/folly::dynamic instead of concrete props on the
    // mounting layer. Once we can remove this, we should change `rawProps` to
    // be const again.
@@ -4495,23 +4246,24 @@ index 527985d299021410d3de5f69c56606cc1b09f149..b7d40e2f37b344cdd93d0f2ad3e2b583
 +
  } // namespace facebook::react
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp b/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
-index 2e494ba7d2fc4386099d21caabe459f49b71dac6..c7040c122838136a226dbaec774456d563d47c7f 100644
+index a8bd7079d472897fcf40d1bd212b867cc4e5f80c..23d710ec77d82bdd53b145072eb0c817e785f702 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
-@@ -28,7 +28,7 @@ void Props::initialize(
-   nativeId = ReactNativeFeatureFlags::enableCppPropsIteratorSetter()
-       ? sourceProps.nativeId
-       : convertRawProp(context, rawProps, "nativeID", sourceProps.nativeId, {});
--#ifdef ANDROID
-+#ifdef RAW_PROPS_ENABLED
-   this->rawProps = (folly::dynamic)rawProps;
+@@ -42,6 +42,9 @@ void Props::initialize(
+     this->rawProps = rawProps.toDynamic(filterObjectKeys);
+   }
  #endif
++#ifdef RAW_PROPS_ENABLED
++  this->rawProps = rawProps.toDynamic();
++#endif
  }
+ 
+ void Props::setProp(
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.h b/packages/react-native/ReactCommon/react/renderer/core/Props.h
-index 144cc8a039d0d3d179f2cda98bd37ea5a0a5994f..b7766cc765b284c7d2710eabfb7637e46c1f67a6 100644
+index 0905361fbc4cf7202051e0e5b778e4fbec6bc432..d6d578716af14ffff915b4ee1dd97d69a0655fbd 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.h
 +++ b/packages/react-native/ReactCommon/react/renderer/core/Props.h
-@@ -57,7 +57,8 @@ class Props : public virtual Sealable, public virtual DebugStringConvertible {
+@@ -58,7 +58,8 @@ class Props : public virtual Sealable, public virtual DebugStringConvertible {
  
    std::string nativeId;
  
@@ -4522,7 +4274,7 @@ index 144cc8a039d0d3d179f2cda98bd37ea5a0a5994f..b7766cc765b284c7d2710eabfb7637e4
  
    virtual folly::dynamic getDiffProps(const Props* prevProps) const {
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
-index c849f3ed741b7272b8b3fe220c2707218f87fcf3..bd93b5092050d7a6fdce190c5aa6d20121c7ef63 100644
+index a1b924706877cc36c187ec14797d62a85a9df192..46d44714bb222f6172a1c75eb6a1af0604484567 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
 @@ -20,7 +20,7 @@ add_library(react_render_graphics OBJECT ${react_render_graphics_SRC})
@@ -4533,7 +4285,7 @@ index c849f3ed741b7272b8b3fe220c2707218f87fcf3..bd93b5092050d7a6fdce190c5aa6d201
 +          ${CMAKE_CURRENT_SOURCE_DIR}/platform/${REACT_NATIVE_PLATFORM}/ # RNC_PATCH
          )
  
- target_link_libraries(react_render_graphics glog fb fbjni folly_runtime react_debug react_utils)
+ target_link_libraries(react_render_graphics
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h b/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
 index ee0ee3e6a37681271ac3a34b5fe70d44f56fe9b6..0abacea1a320e524b72108e2068d0ab257135ff4 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
@@ -4549,6 +4301,67 @@ index ee0ee3e6a37681271ac3a34b5fe70d44f56fe9b6..0abacea1a320e524b72108e2068d0ab2
 +#endif
  
  } // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/react/renderer/imagemanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/imagemanager/CMakeLists.txt
+index f7aa941094de952b80cebf9c98c14f376debbe45..dec31f1bbc7d5e9b01e07914637c6c052fceceeb 100644
+--- a/packages/react-native/ReactCommon/react/renderer/imagemanager/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/imagemanager/CMakeLists.txt
+@@ -16,7 +16,7 @@ add_compile_options(
+ 
+ file(GLOB react_render_imagemanager_SRC CONFIGURE_DEPENDS
+         *.cpp
+-        platform/android/react/renderer/imagemanager/*.cpp)
++        platform/${REACT_NATIVE_PLATFORM}/react/renderer/imagemanager/*.cpp) # RNC_PATCH
+ 
+ add_library(react_render_imagemanager
+         OBJECT
+@@ -25,7 +25,7 @@ add_library(react_render_imagemanager
+ target_include_directories(react_render_imagemanager
+         PUBLIC
+           ${REACT_COMMON_DIR}
+-          ${CMAKE_CURRENT_SOURCE_DIR}/platform/android/
++          ${CMAKE_CURRENT_SOURCE_DIR}/platform/${REACT_NATIVE_PLATFORM}/ # RNC_PATCH
+         PRIVATE
+           ${CMAKE_CURRENT_SOURCE_DIR}
+         )
+diff --git a/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/CMakeLists.txt
+index 8edcc165b48b8f08daa56328a00acaea09069545..30456d40b6da2017732174d930eea47e53bb3516 100644
+--- a/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/CMakeLists.txt
+@@ -16,7 +16,7 @@ add_compile_options(
+ 
+ file(GLOB react_render_textlayourmanager_SRC CONFIGURE_DEPENDS
+         *.cpp
+-        platform/android/react/renderer/textlayoutmanager/*.cpp)
++        platform/${REACT_NATIVE_PLATFORM}/react/renderer/textlayoutmanager/*.cpp) # RNC_PATCH
+ 
+ add_library(react_render_textlayoutmanager
+         OBJECT
+@@ -26,7 +26,7 @@ target_include_directories(react_render_textlayoutmanager
+         PUBLIC
+           .
+           ${REACT_COMMON_DIR}
+-          ${CMAKE_CURRENT_SOURCE_DIR}/platform/android/
++          ${CMAKE_CURRENT_SOURCE_DIR}/platform/${REACT_NATIVE_PLATFORM}/ # RNC_PATCH
+ )
+ 
+ target_link_libraries(react_render_textlayoutmanager
+diff --git a/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/platform/cxx/TextLayoutManager.cpp b/packages/react-native/ReactCommon/react/renderer/textlayoutmanager/platform/cxx/react/renderer/textlayoutmanager/TextLayoutManager.cpp
+similarity index 100%
+rename from packages/react-native/ReactCommon/react/renderer/textlayoutmanager/platform/cxx/TextLayoutManager.cpp
+rename to packages/react-native/ReactCommon/react/renderer/textlayoutmanager/platform/cxx/react/renderer/textlayoutmanager/TextLayoutManager.cpp
+diff --git a/packages/react-native/ReactCommon/react/runtime/PlatformTimerRegistry.h b/packages/react-native/ReactCommon/react/runtime/PlatformTimerRegistry.h
+index 9b65875e5d55fb2fcaf93ad6c317e262ae96aa23..0d9077dd56e02383cd5dc183473e4be9f4b9d685 100644
+--- a/packages/react-native/ReactCommon/react/runtime/PlatformTimerRegistry.h
++++ b/packages/react-native/ReactCommon/react/runtime/PlatformTimerRegistry.h
+@@ -24,7 +24,7 @@ class PlatformTimerRegistry {
+ 
+   virtual void createRecurringTimer(uint32_t timerID, double delayMS) = 0;
+ 
+-  virtual ~PlatformTimerRegistry() noexcept = default;
++  virtual ~PlatformTimerRegistry() noexcept(false) = default;
+ };
+ 
+ using TimerManagerDelegate = PlatformTimerRegistry;
 diff --git a/packages/react-native/delegates/DelegateError.ts b/packages/react-native/delegates/DelegateError.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac37005563e509d74
@@ -4565,279 +4378,3 @@ index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac3700556
 +    super('Unsupported by the platform');
 +  }
 +}
-diff --git a/packages/react-native/package.json b/packages/react-native/package.json
-index bc8a3584880f299b88e1dafec078b47698153075..a2e5d6668cdde3ddd25e1738aa12d921a3ff85a5 100644
---- a/packages/react-native/package.json
-+++ b/packages/react-native/package.json
-@@ -1,100 +1,30 @@
- {
--  "name": "react-native",
--  "version": "0.77.1",
--  "description": "A framework for building native apps using React",
-+  "name": "@rnoh/react-native-core",
-+  "version": "0.77.4",
-+  "description": "Unofficial, platform independent core of React Native.",
-   "license": "MIT",
--  "repository": {
--    "type": "git",
--    "url": "git+https://github.com/facebook/react-native.git",
--    "directory": "packages/react-native"
--  },
--  "homepage": "https://reactnative.dev/",
--  "keywords": [
--    "react",
--    "react-native",
--    "android",
--    "ios",
--    "mobile",
--    "cross-platform",
--    "app-framework",
--    "mobile-development"
--  ],
--  "bugs": "https://github.com/facebook/react-native/issues",
-+  "keywords": [],
-   "engines": {
-     "node": ">=18"
-   },
--  "bin": {
--    "react-native": "cli.js"
--  },
-+  "bin": "cli.js",
-   "types": "types",
-   "jest-junit": {
-     "outputDirectory": "reports/junit",
-     "outputName": "js-test-results.xml"
-   },
-   "files": [
--    "android",
--    "build.gradle.kts",
--    "cli.js",
--    "flow",
--    "gradle.properties",
--    "gradle/libs.versions.toml",
--    "index.js",
--    "interface.js",
--    "jest-preset.js",
--    "jest",
--    "Libraries",
--    "LICENSE",
--    "React-Core.podspec",
--    "react-native.config.js",
--    "React.podspec",
--    "React",
--    "!React/Fabric/RCTThirdPartyFabricComponentsProvider.*",
--    "ReactAndroid",
--    "ReactApple",
-     "ReactCommon",
--    "README.md",
--    "rn-get-polyfills.js",
--    "scripts/compose-source-maps.js",
--    "scripts/find-node-for-xcode.sh",
--    "scripts/bundle.js",
--    "scripts/generate-codegen-artifacts.js",
--    "scripts/generate-provider-cli.js",
--    "scripts/generate-specs-cli.js",
--    "scripts/codegen",
--    "!scripts/codegen/__tests__",
--    "!scripts/codegen/__test_fixtures__",
--    "scripts/hermes/hermes-utils.js",
--    "scripts/hermes/prepare-hermes-for-build.js",
--    "scripts/ios-configure-glog.sh",
--    "scripts/xcode/ccache-clang++.sh",
--    "scripts/xcode/ccache-clang.sh",
--    "scripts/xcode/ccache.conf",
--    "scripts/xcode/with-environment.sh",
--    "scripts/native_modules.rb",
--    "scripts/node-binary.sh",
--    "scripts/packager.sh",
--    "scripts/packager-reporter.js",
--    "scripts/react_native_pods_utils/script_phases.rb",
--    "scripts/react_native_pods_utils/script_phases.sh",
--    "scripts/react_native_pods.rb",
--    "scripts/cocoapods",
--    "!scripts/cocoapods/__tests__",
--    "scripts/react-native-xcode.sh",
--    "sdks/.hermesversion",
--    "sdks/hermes-engine",
--    "sdks/hermesc",
--    "settings.gradle.kts",
-+    "Libraries",
-+    "types",
-+    "delegates",
-     "src",
--    "template.config.js",
--    "template",
--    "!template/node_modules",
--    "!template/package-lock.json",
--    "!template/yarn.lock",
--    "third-party-podspecs",
--    "types"
-+    "index.js",
-+    "react-native.config.js",
-+    "LICENSE"
-   ],
-   "scripts": {
--    "prepack": "node ./scripts/prepack.js",
-+    "_prepack": "node ./scripts/prepack.js",
-     "featureflags": "node ./scripts/featureflags/index.js"
-   },
-   "peerDependencies": {
-@@ -144,23 +74,5 @@
-     "whatwg-fetch": "^3.0.0",
-     "ws": "^6.2.3",
-     "yargs": "^17.6.2"
--  },
--  "codegenConfig": {
--    "libraries": [
--      {
--        "name": "FBReactNativeSpec",
--        "type": "modules",
--        "ios": {},
--        "android": {},
--        "jsSrcsDir": "src"
--      },
--      {
--        "name": "rncore",
--        "type": "components",
--        "ios": {},
--        "android": {},
--        "jsSrcsDir": "src"
--      }
--    ]
-   }
--}
-+}
-\ No newline at end of file
-diff --git a/packages/react-native/react-native.config.js b/packages/react-native/react-native.config.js
-index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061f6c178c0 100644
---- a/packages/react-native/react-native.config.js
-+++ b/packages/react-native/react-native.config.js
-@@ -1,119 +1,15 @@
- /**
-- * Copyright (c) Meta Platforms, Inc. and affiliates.
-- *
-- * This source code is licensed under the MIT license found in the
-- * LICENSE file in the root directory of this source tree.
-- *
-- * @format
-+ * If this configuration is not provided, react-native/Libraries/Core/InitializeCore.js isn't called and a bundle execution later fails.
-+ * @type {import("@react-native-community/cli-types").Config}
-  */
--
--'use strict';
--
--// React Native shouldn't be exporting itself like this, the Community Template should be be directly
--// depending on and injecting:
--// - @react-native-community/cli-platform-android
--// - @react-native-community/cli-platform-ios
--// - @react-native/community-cli-plugin (via the @react-native/core-cli-utils package)
--// - codegen command should be inhoused into @react-native-community/cli
--//
--// This is a temporary workaround.
--
--const verbose = process.env.DEBUG && process.env.DEBUG.includes('react-native');
--
--let android;
--try {
--  android = require('@react-native-community/cli-platform-android');
--} catch {
--  if (verbose) {
--    console.warn(
--      '@react-native-community/cli-platform-android not found, the react-native.config.js may be unusable.',
--    );
--  }
--}
--
--let ios;
--try {
--  ios = require('@react-native-community/cli-platform-ios');
--} catch {
--  if (verbose) {
--    console.warn(
--      '@react-native-community/cli-platform-ios not found, the react-native.config.js may be unusable.',
--    );
--  }
--}
--
--const commands = [];
--
--try {
--  const {
--    bundleCommand,
--    startCommand,
--  } = require('@react-native/community-cli-plugin');
--  commands.push(bundleCommand, startCommand);
--} catch (e) {
--  const known =
--    e.code === 'MODULE_NOT_FOUND' &&
--    e.message.includes('@react-native-community/cli-server-api');
--
--  if (!known) {
--    throw e;
--  }
--
--  if (verbose) {
--    console.warn(
--      '@react-native-community/cli-server-api not found, the react-native.config.js may be unusable.',
--    );
--  }
--}
--
--const codegenCommand = {
--  name: 'codegen',
--  options: [
--    {
--      name: '--path <path>',
--      description: 'Path to the React Native project root.',
--      default: process.cwd(),
--    },
--    {
--      name: '--platform <string>',
--      description:
--        'Target platform. Supported values: "android", "ios", "all".',
--      default: 'all',
--    },
--    {
--      name: '--outputPath <path>',
--      description: 'Path where generated artifacts will be output to.',
--    },
--  ],
--  func: (argv, config, args) =>
--    require('./scripts/codegen/generate-artifacts-executor').execute(
--      args.path,
--      args.platform,
--      args.outputPath,
--    ),
--};
--
--commands.push(codegenCommand);
--
- const config = {
--  commands,
--  platforms: {},
-+  platforms: {
-+    __core__: {
-+      npmPackageName: '@react-native-oh/react-native-core',
-+      projectConfig: () => ({}),
-+      dependencyConfig: () => ({}),
-+    },
-+  },
- };
- 
--if (ios != null) {
--  config.commands.push(...ios.commands);
--  config.platforms.ios = {
--    projectConfig: ios.projectConfig,
--    dependencyConfig: ios.dependencyConfig,
--  };
--}
--
--if (android != null) {
--  config.commands.push(...android.commands);
--  config.platforms.android = {
--    projectConfig: android.projectConfig,
--    dependencyConfig: android.dependencyConfig,
--  };
--}
--
- module.exports = config;

@@ -6,7 +6,7 @@
  */
 
 #include "TextMeasurer.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <native_drawing/drawing_register_font.h>
 #include <react/renderer/graphics/rounding.h>
 #include <memory>
@@ -78,8 +78,8 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::AttributedStringBox& attributedStringBox,
     const facebook::react::ParagraphAttributes& paragraphAttributes,
     const facebook::react::TextLayoutContext& layoutContext,
-    facebook::react::LayoutConstraints layoutConstraints) {
-  facebook::react::SystraceSection s("#RNOH::TextMeasurer::measure");
+    const facebook::react::LayoutConstraints& layoutConstraints) const {
+  facebook::react::TraceSection s("#RNOH::TextMeasurer::measure");
   auto textStorage = createTextStorage(
       attributedStringBox.getValue(),
       paragraphAttributes,
@@ -91,7 +91,7 @@ facebook::react::TextMeasurement TextMeasurer::measure(
 facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::AttributedStringBox& attributedStringBox,
     const facebook::react::ParagraphAttributes& paragraphAttributes,
-    const facebook::react::Size& size) {
+    const facebook::react::Size& size) const {
   auto& attributedString = attributedStringBox.getValue();
   auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
   paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
@@ -124,7 +124,7 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
 facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
     ArkUITypography& typography,
     std::u16string& u16Text,
-    bool hasAttachmentCharacter) {
+    bool hasAttachmentCharacter) const {
   auto metrics =
       OH_Drawing_TypographyGetLineMetrics(typography.m_typography.get());
   auto metricsSize = OH_Drawing_LineMetricsGetSize(metrics);
@@ -365,7 +365,7 @@ void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
   m_fontRegistry->updateThemeFont();
 }
 
-void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) {
+void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) const {
   std::lock_guard<std::mutex> lock(m_mutex);
   m_textStorageCache.set(
       {textStorage->attributedString,
@@ -378,7 +378,7 @@ void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) {
 }
 
 TextMeasurer::TextStorage::Shared TextMeasurer::getTextStorage(
-    const CacheKey& key) {
+    const CacheKey& key) const {
   std::lock_guard<std::mutex> lock(m_mutex);
   // right/left may be ceil/floor to integer, make width = right - left have
   // error of 2 at most

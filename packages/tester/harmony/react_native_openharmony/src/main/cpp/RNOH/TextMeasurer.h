@@ -23,7 +23,7 @@ namespace rnoh {
  */
 constexpr auto textStorageThreadSafeCacheSizeCap = size_t{2048};
 
-class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
+class TextMeasurer final : public facebook::react::TextLayoutManager {
  public:
   class CacheKey final {
    public:
@@ -113,10 +113,12 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   };
 
   TextMeasurer(
+      const facebook::react::ContextContainer::Shared& contextContainer,
       FeatureFlagRegistry::Shared featureFlagManager,
       FontRegistry::Shared fontRegistry,
       int id)
-      : m_featureFlagRegistry(featureFlagManager),
+      : TextLayoutManager(contextContainer),
+        m_featureFlagRegistry(featureFlagManager),
         m_fontRegistry(std::move(fontRegistry)),
         m_rnInstanceId(id) {}
 
@@ -128,12 +130,13 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
       const facebook::react::AttributedStringBox& attributedStringBox,
       const facebook::react::ParagraphAttributes& paragraphAttributes,
       const facebook::react::TextLayoutContext& layoutContext,
-      facebook::react::LayoutConstraints layoutConstraints) override;
+      const facebook::react::LayoutConstraints& layoutConstraints)
+      const override;
 
   facebook::react::LinesMeasurements measureLines(
       const facebook::react::AttributedStringBox& attributedStringBox,
       const facebook::react::ParagraphAttributes& paragraphAttributes,
-      const facebook::react::Size& size) override;
+      const facebook::react::Size& size) const override;
 
   TextStorage::Shared createTextStorage(
       facebook::react::AttributedString attributedString,
@@ -146,7 +149,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   /**
    * @threadSafe
    */
-  TextStorage::Shared getTextStorage(const CacheKey& key);
+  TextStorage::Shared getTextStorage(const CacheKey& key) const;
 
  private:
   TextStorage::Shared findFitFontSize(
@@ -163,19 +166,19 @@ class TextMeasurer final : public facebook::react::TextLayoutManagerDelegate {
   facebook::react::LinesMeasurements getLinesMeasurements(
       ArkUITypography& typography,
       std::u16string& u16Text,
-      bool hasAttachmentCharacter);
+      bool hasAttachmentCharacter) const;
 
   /**
    * @threadSafe
    */
-  void setTextStorage(const TextStorage::Shared textStorage);
+  void setTextStorage(const TextStorage::Shared textStorage) const;
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
   mutable folly::
       EvictingCacheMap<CacheKey, TextStorage::Shared, CacheKey::Hasher>
           m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
-  std::mutex m_mutex;
+  mutable std::mutex m_mutex;
 
   float m_fontScale = 1.0f;
   float m_scale = 1.0f;

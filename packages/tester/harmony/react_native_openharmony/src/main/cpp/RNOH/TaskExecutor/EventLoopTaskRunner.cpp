@@ -6,7 +6,7 @@
  */
 
 #include "EventLoopTaskRunner.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 #include "RNOH/Assert.h"
 #include "RNOH/RNOHError.h"
@@ -92,7 +92,7 @@ void EventLoopTaskRunner::executeTask() {
   Task task = popNextTask();
   if (task) {
     try {
-      facebook::react::SystraceSection s("#RNOH::TaskRunner::task");
+      facebook::react::TraceSection s("#RNOH::TaskRunner::task");
       task();
       // ensure the resources captured by the task are cleaned up
       task = nullptr;

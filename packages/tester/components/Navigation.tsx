@@ -133,6 +133,7 @@ export function IndexPage() {
             style={{
               flexDirection: 'row',
               alignItems: 'center',
+              justifyContent: 'space-between',
               paddingHorizontal: 16,
               paddingVertical: 16,
             }}>
@@ -141,13 +142,14 @@ export function IndexPage() {
                 color: '#EEE',
                 fontSize: 24,
                 fontWeight: 'bold',
-                padding: 16,
-                paddingBottom: 0,
               }}>
               RN Tester
               {'rnohArchitecture' in Platform.constants
                 ? (` (${Platform.constants.rnohArchitecture})` as string)
                 : ''}
+            </Text>
+            <Text style={{color: '#EEE'}}>
+              {`${Platform.constants.reactNativeVersion.major}.${Platform.constants.reactNativeVersion.minor}.${Platform.constants.reactNativeVersion.patch}`}
             </Text>
           </View>
           <Text style={styles.envStatusText}>

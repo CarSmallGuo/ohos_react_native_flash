@@ -6,7 +6,7 @@
  */
 
 #include "RNOH/MessageQueueThread.h"
-#include <cxxreact/SystraceSection.h>
+#include <cxxreact/TraceSection.h>
 #include <glog/logging.h>
 
 using namespace rnoh;
@@ -19,13 +19,12 @@ MessageQueueThread::~MessageQueueThread() {
 };
 
 void MessageQueueThread::runOnQueue(std::function<void()>&& func) {
-  facebook::react::SystraceSection s("#RNOH::MessageQueueThread::runOnQueue");
+  facebook::react::TraceSection s("#RNOH::MessageQueueThread::runOnQueue");
   taskExecutor->runTask(TaskThread::JS, std::move(func));
 }
 
 void MessageQueueThread::runOnQueueSync(std::function<void()>&& func) {
-  facebook::react::SystraceSection s(
-      "#RNOH::MessageQueueThread::runOnQueueSync");
+  facebook::react::TraceSection s("#RNOH::MessageQueueThread::runOnQueueSync");
   // NOTE: we store the shared_ptr in a local variable to ensure that the
   // TaskExecutor is not destroyed before the task is executed.
   auto taskExecutor = this->taskExecutor;

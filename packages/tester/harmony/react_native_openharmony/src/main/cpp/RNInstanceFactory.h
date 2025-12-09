@@ -102,10 +102,10 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
        fontPathByFontFamily) {
     fontRegistry->registerFont(fontFamilyName, fontPathRelativeToRawfileDir);
   }
-  auto textMeasurer =
-      std::make_shared<TextMeasurer>(featureFlagRegistry, fontRegistry, id);
+  auto textMeasurer = std::make_shared<TextMeasurer>(
+      contextContainer, featureFlagRegistry, fontRegistry, id);
   auto shadowViewRegistry = std::make_shared<ShadowViewRegistry>();
-  contextContainer->insert("textLayoutManagerDelegate", textMeasurer);
+  contextContainer->insert("TextLayoutManager", textMeasurer);
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::PROCESS_PACKAGES_START);
   PackageProvider packageProvider;
   auto packages = packageProvider.getPackages({});
