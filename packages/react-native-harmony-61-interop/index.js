@@ -144,7 +144,7 @@ module.exports = {
       .default;
   },
   get Platform() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Utilities/Platform');
+    return require('./Libraries/Utilities/Platform.harmony.ts');
   },
   get PlatformColor() {
     return require('@react-native-oh/react-native-harmony/Libraries/StyleSheet/PlatformColorValueTypes')
