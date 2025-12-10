@@ -18,6 +18,9 @@ const ScrollView = forwardRef((props, ref) => {
     scrollWithoutAnimationTo: (y, x) => {
       scrollViewRef.current?.scrollTo({ x, y, animated: false });
     },
+    setNativeProps: (nativeProps) => {
+      scrollViewRef.current?.setNativeProps(nativeProps);
+    },
     ...scrollViewRef.current
   }));
 
