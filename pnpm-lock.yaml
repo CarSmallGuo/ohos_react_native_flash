@@ -557,9 +557,6 @@ importers:
       '@react-native-oh-tpl/jpush-react-native':
         specifier: latest
         version: 3.1.1-0.0.5(jcore-react-native@2.2.8(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))
-      '@react-native-oh-tpl/lottie-react-native':
-        specifier: latest
-        version: 6.4.1-0.1.9-1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
       '@react-native-oh-tpl/masked-view':
         specifier: latest
         version: 0.2.9-0.2.2(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
@@ -659,9 +656,6 @@ importers:
       '@react-native-oh-tpl/react-native-localization':
         specifier: latest
         version: 2.3.2-0.0.1(react-native-localization@2.3.2(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0))(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
-      '@react-native-oh-tpl/react-native-mjrefresh':
-        specifier: latest
-        version: 0.7.0-0.1.2
       '@react-native-oh-tpl/react-native-mlkit-ocr':
         specifier: latest
         version: 0.3.0-0.0.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
@@ -746,12 +740,18 @@ importers:
       '@react-native-ohos/image-editor':
         specifier: latest
         version: 3.2.1-rc.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))
+      '@react-native-ohos/lottie-react-native':
+        specifier: latest
+        version: 7.2.3-rc.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
       '@react-native-ohos/react-native-image-sequence-2':
         specifier: latest
         version: 0.9.2-rc.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
       '@react-native-ohos/react-native-linear-gradient':
         specifier: latest
         version: 3.0.1-rc.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
+      '@react-native-ohos/react-native-mjrefresh':
+        specifier: latest
+        version: 0.7.1-rc.1
       '@react-native-ohos/react-native-sensors':
         specifier: latest
         version: 7.2.2-rc.2
@@ -2464,22 +2464,6 @@ packages:
     peerDependencies:
       react-native: '>= 0.50'
 
-  '@react-native-oh-tpl/lottie-react-native@6.4.1-0.1.9-1':
-    resolution: {integrity: sha512-nRXleAVXwZOgovLMYr1s+BmMH5PQNZ/asy/uIFQM55THafDuR/WJ9sQP6faj5Ddo/0ZWPPCIHyY2NmY6oWNEJw==}
-    peerDependencies:
-      '@dotlottie/react-player': ^1.6.1
-      '@lottiefiles/react-lottie-player': ^3.5.3
-      react: '*'
-      react-native: '>=0.46'
-      react-native-windows: '>=0.63.x'
-    peerDependenciesMeta:
-      '@dotlottie/react-player':
-        optional: true
-      '@lottiefiles/react-lottie-player':
-        optional: true
-      react-native-windows:
-        optional: true
-
   '@react-native-oh-tpl/masked-view@0.2.9-0.2.2':
     resolution: {integrity: sha512-WRd7qmyeshbGgVa6R0Fn4Muz1QXFYcquRyA/hwh8Oxo2rxavTK8XU/BAQAss8r5NJIdQPS5VGZGkB/7yJxl3sw==}
     peerDependencies:
@@ -2668,9 +2652,6 @@ packages:
       react-native-windows:
         optional: true
 
-  '@react-native-oh-tpl/react-native-mjrefresh@0.7.0-0.1.2':
-    resolution: {integrity: sha512-RhdpTah/+vgJERixkqE+v6EQNgRbb3A6x/pdn5CeMFi3NXWssGm0JkexALT7CJ3kf9RgnSHMFDkbxNfpmpfDuA==}
-
   '@react-native-oh-tpl/react-native-mlkit-ocr@0.3.0-0.0.1':
     resolution: {integrity: sha512-ttbTV+Xay75/TfFeX7KmrK5CjDAYxo1epjq7a7O9tzz/zq8BRAFRAXD7wwnxNLxVysZnDxDh5eMl0Hp7ioDzIg==}
     peerDependencies:
@@ -2831,6 +2812,25 @@ packages:
       react-native:
         optional: true
 
+  '@react-native-ohos/lottie-react-native@7.2.3-rc.1':
+    resolution: {integrity: sha512-0ZkK+Kdgc356MiGtDzqZ6A1LWdnHnWn6qC+QoZvMTiRZmvibZrv0uvPCQP1pnTTi2ZxbpMTvPhxwcKQe7NRN8A==}
+    peerDependencies:
+      '@dotlottie/react-player': ^1.6.1
+      '@lottiefiles/dotlottie-react': ^0.6.5
+      '@lottiefiles/react-lottie-player': ^3.5.3
+      react: '*'
+      react-native: '>=0.46'
+      react-native-windows: '>=0.63.x'
+    peerDependenciesMeta:
+      '@dotlottie/react-player':
+        optional: true
+      '@lottiefiles/dotlottie-react':
+        optional: true
+      '@lottiefiles/react-lottie-player':
+        optional: true
+      react-native-windows:
+        optional: true
+
   '@react-native-ohos/react-native-image-sequence-2@0.9.2-rc.1':
     resolution: {integrity: sha512-m8LB8IVxU7Y8sZnVMIdEkpnwZRgrURol7DIfm3R7xDXZcsLqsCufPW/gFCvov9+cEHJjlz1zZsVbZn9zbhY1lA==}
     peerDependencies:
@@ -2842,6 +2842,9 @@ packages:
     peerDependencies:
       react: '*'
       react-native: '*'
+
+  '@react-native-ohos/react-native-mjrefresh@0.7.1-rc.1':
+    resolution: {integrity: sha512-5f5kYjuZmz5NajHZdAqzQY0IBZUuFZopv8UnuZ7yKj7Xq7GOZRNjtPaS5v8vBIJCUoD0HLqeqvTBlyrxfn4nEw==}
 
   '@react-native-ohos/react-native-sensors@7.2.2-rc.2':
     resolution: {integrity: sha512-HWIY94lht1GPeSwJ2nAM0p6jobuADJBewC2DgVSJrvYXw+eNRN6YuyjnZCa8NGtWJQCJaz3XoPsDsqJXPJw+Nw==}
@@ -6064,18 +6067,15 @@ packages:
     resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
     hasBin: true
 
-  lottie-react-native@6.4.1:
-    resolution: {integrity: sha512-DPsUPSxLc3ZffeRQ/AtKtcUl4PzmJEEPt965tNpWSE4vhDkoGFxRe0TPZ45xX8/3HbGsUl48aMdLlAu28MEDsQ==}
+  lottie-react-native@7.2.2:
+    resolution: {integrity: sha512-pp3dnFVFZlfZzIL5qKGXju2d6RfnYhPbb8xQL9dYqvPbPy2EbnK2aFlv6jAZLYh0QjUGPEmRAgAAnsOOtT+H9Q==}
     peerDependencies:
-      '@dotlottie/react-player': ^1.6.1
-      '@lottiefiles/react-lottie-player': ^3.5.3
+      '@lottiefiles/dotlottie-react': ^0.6.5
       react: '*'
       react-native: '>=0.46'
       react-native-windows: '>=0.63.x'
     peerDependenciesMeta:
-      '@dotlottie/react-player':
-        optional: true
-      '@lottiefiles/react-lottie-player':
+      '@lottiefiles/dotlottie-react':
         optional: true
       react-native-windows:
         optional: true
@@ -11102,14 +11102,6 @@ snapshots:
     transitivePeerDependencies:
       - jcore-react-native
 
-  '@react-native-oh-tpl/lottie-react-native@6.4.1-0.1.9-1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)':
-    dependencies:
-      lottie-react-native: 6.4.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
-      react: 19.0.0
-      react-native: 0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)
-    optionalDependencies:
-      react-native-windows: 0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4)
-
   '@react-native-oh-tpl/masked-view@0.2.9-0.2.2(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@react-native-masked-view/masked-view': 0.3.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
@@ -11308,10 +11300,6 @@ snapshots:
     optionalDependencies:
       react-native-windows: 0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4)
 
-  '@react-native-oh-tpl/react-native-mjrefresh@0.7.0-0.1.2':
-    dependencies:
-      prop-types: 15.8.1
-
   '@react-native-oh-tpl/react-native-mlkit-ocr@0.3.0-0.0.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)':
     dependencies:
       react: 19.0.0
@@ -11504,6 +11492,14 @@ snapshots:
     optionalDependencies:
       react-native: 0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)
 
+  '@react-native-ohos/lottie-react-native@7.2.3-rc.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)':
+    dependencies:
+      lottie-react-native: 7.2.2(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)
+      react: 19.0.0
+      react-native: 0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)
+    optionalDependencies:
+      react-native-windows: 0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4)
+
   '@react-native-ohos/react-native-image-sequence-2@0.9.2-rc.1(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)':
     dependencies:
       react: 19.0.0
@@ -11513,6 +11509,10 @@ snapshots:
     dependencies:
       react: 19.0.0
       react-native: 0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)
+
+  '@react-native-ohos/react-native-mjrefresh@0.7.1-rc.1':
+    dependencies:
+      prop-types: 15.8.1
 
   '@react-native-ohos/react-native-sensors@7.2.2-rc.2':
     dependencies:
@@ -15855,7 +15855,7 @@ snapshots:
     dependencies:
       js-tokens: 4.0.0
 
-  lottie-react-native@6.4.1(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0):
+  lottie-react-native@7.2.2(react-native-windows@0.78.4(@babel/core@7.26.7)(@babel/preset-env@7.26.7(@babel/core@7.26.7))(@react-native-community/cli-server-api@15.0.1)(@types/react@19.2.2)(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0)(tslib@2.8.1)(typescript@5.5.4))(react-native@0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0))(react@19.0.0):
     dependencies:
       react: 19.0.0
       react-native: 0.79.5(@babel/core@7.26.7)(@react-native-community/cli@15.0.1(typescript@5.5.4))(@types/react@19.2.2)(react@19.0.0)

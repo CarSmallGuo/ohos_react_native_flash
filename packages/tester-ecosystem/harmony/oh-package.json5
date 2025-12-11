@@ -9,7 +9,7 @@
   repository: {},
   version: "1.0.0",
   dependencies: {
-    "@rnoh/react-native-openharmony": "file:../../react-native-harmony/harmony/react_native_openharmony.har",
+    "@rnoh/react-native-openharmony": "file:../../react-native-harmony/react_native_openharmony.har",
     "@react-native-oh-tpl/async-storage": "file:../../../node_modules/@react-native-oh-tpl/async-storage/harmony/async_storage.har",
     "@react-native-oh-tpl/blur": "file:../../../node_modules/@react-native-oh-tpl/blur/harmony/blur.har",
     "@react-native-oh-tpl/clipboard": "file:../../../node_modules/@react-native-oh-tpl/clipboard/harmony/clipboard.har",
@@ -17,7 +17,6 @@
     "@react-native-oh-tpl/datetimepicker": "file:../../../node_modules/@react-native-oh-tpl/datetimepicker/harmony/datetimepicker.har",
     "@react-native-oh-tpl/flash-list": "file:../../../node_modules/@react-native-oh-tpl/flash-list/harmony/flash_list.har",
     "@react-native-oh-tpl/geolocation": "file:../../../node_modules/@react-native-oh-tpl/geolocation/harmony/geolocation.har",
-    "@react-native-oh-tpl/lottie-react-native": "file:../../../node_modules/@react-native-oh-tpl/lottie-react-native/harmony/lottie.har",
     "@react-native-oh-tpl/masked-view": "file:../../../node_modules/@react-native-oh-tpl/masked-view/harmony/masked_view.har",
     "@react-native-oh-tpl/netinfo": "file:../../../node_modules/@react-native-oh-tpl/netinfo/harmony/netinfo.har",
     "@react-native-oh-tpl/react-native-exception-handler": "file:../../../node_modules/@react-native-oh-tpl/react-native-exception-handler/harmony/exception_handler.har",
@@ -54,7 +53,6 @@
     "@react-native-oh-tpl/react-native-restart": "file:../../../node_modules/@react-native-oh-tpl/react-native-restart/harmony/rn_restart.har",
     "@react-native-oh-tpl/react-native-http-bridge": "file:../../../node_modules/@react-native-oh-tpl/react-native-http-bridge/harmony/http_bridge.har",
     "@react-native-oh-tpl/react-native-amap-geolocation": "file:../../../node_modules/@react-native-oh-tpl/react-native-amap-geolocation/harmony/amap_geolocation.har",
-    "@react-native-oh-tpl/react-native-mjrefresh": "file:../../../node_modules/@react-native-oh-tpl/react-native-mjrefresh/harmony/mjrefresh.har",
     "@react-native-oh-tpl/react-native-user-agent": "file:../../../node_modules/@react-native-oh-tpl/react-native-user-agent/harmony/user_agent.har",
     "@react-native-oh-tpl/react-native-toast": "file:../../../node_modules/@react-native-oh-tpl/react-native-toast/harmony/rn_toast.har",
     "@react-native-oh-tpl/react-native-color-matrix-image-filters": "file:../../../node_modules/@react-native-oh-tpl/react-native-color-matrix-image-filters/harmony/color_matrix_image_filters.har",
@@ -82,6 +80,6 @@
     "rnoh-toolbar-android": "file:../../../node_modules/@react-native-ohos/toolbar-android/harmony/toolbar_android.har",
   },
   overrides: {
-    "@rnoh/react-native-openharmony": "file:../../tester/harmony/react_native_openharmony/build/default/outputs/default/react_native_openharmony.har",
+    "@rnoh/react-native-openharmony": "file:../../react-native-harmony/react_native_openharmony.har",
   },
 }

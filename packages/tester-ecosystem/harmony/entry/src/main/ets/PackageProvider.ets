@@ -2,7 +2,6 @@ import { AsyncStoragePackage } from '@react-native-oh-tpl/async-storage';
 import { ClipboardPackage } from '@react-native-oh-tpl/clipboard';
 import { CookiesPackage } from '@react-native-oh-tpl/cookies';
 import { GeoLocationPackage } from '@react-native-oh-tpl/geolocation';
-import { LottieAnimationViewPackage } from '@react-native-oh-tpl/lottie-react-native/ts';
 import { NetInfoPackage } from '@react-native-oh-tpl/netinfo/ts';
 import { ExceptionHandlerPackage } from '@react-native-oh-tpl/react-native-exception-handler';
 import { ImagePickerViewPackage } from '@react-native-oh-tpl/react-native-image-picker';
@@ -72,7 +71,6 @@ export function getRNOHPackages(ctx: RNPackageContext): RNPackage[] {
     new GeoLocationPackage(ctx),
     new NetInfoPackage(ctx),
     new CookiesPackage(ctx),
-    new LottieAnimationViewPackage(ctx),
     new ExceptionHandlerPackage(ctx),
     new ImagePickerViewPackage(ctx),
     new ToolbarAndroidPackage(ctx),
