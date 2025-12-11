@@ -98,6 +98,7 @@ Create 状态为在应用加载过程中，`UIAbility` 实例创建完成时触�
 | 参数名 | 类型                                                         | 说明                       |
 | ------ | ------------------------------------------------------------ | -------------------------- |
 | want   | [Want](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/want-overview-V5) | 用于在应用组件之间传递信息。 |
+| launchParam   | [AbilityConstant.LaunchParam](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-app-ability-abilityconstant#launchparam) | 应用启动参数，包含应用启动原因、应用上次退出原因等。 |
 
 
 #### onCreateDefaultHttpClient
