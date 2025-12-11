@@ -2,6 +2,14 @@
 
 ## Internal: v0.77.35
 
+- [chore]: updated to version 6.0.2.120(0.77.35),([90779701a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90779701a90b532d27e6d7f56c11349171f8922e))
+- fix: Invalid timeout issue for network request settings exceeding 60 seconds,([c424893c7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c424893c71489acba852143dc6958fcd69e6607a))
+- fix: alignItems:baseline,([984a97b24](https://gitcode.com/openharmony-sig/ohos_react_native/commit/984a97b2446182793eebfb4bc8cc5fc3174086ef))
+- Patch rn common to fix mounting under display none,([b2b2b8117](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b2b2b811773778179ede680f6922617adf1b5021))
+- feat: ScrollViewComponentInstance::setNestedScrollMode,([5b0ffb236](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5b0ffb236485568f74da134ef0e3547f67a30a75))
+
+## Internal: v0.77.35
+
 - [chore]: updated to version 6.0.2.110(0.77.34),([e6c50bcb2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6c50bcb222e8aaeaea7857bd4905ca906425cca))
 
 ## Internal: v0.77.34
