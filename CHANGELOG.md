@@ -1,4 +1,17 @@
 # Changelog
+## v0.77.36
+
+- doc:update demo_without_rnAbility,([0ec2893d2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ec2893d2a83be69d60b11d08495705f47d1a8de))
+- [chore]: updated to version 6.0.2.120(0.77.35),([90779701a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90779701a90b532d27e6d7f56c11349171f8922e))
+- fix: The size property of the RefreshControl component is not working.,([0e3d295cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0e3d295cf5d7032eedce685f7a36f552df34dfe5))
+- fix: Invalid timeout issue for network request settings exceeding 60 seconds,([c424893c7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c424893c71489acba852143dc6958fcd69e6607a))
+- fix: alignItems:baseline,([984a97b24](https://gitcode.com/openharmony-sig/ohos_react_native/commit/984a97b2446182793eebfb4bc8cc5fc3174086ef))
+- fix(interop61): Case sensitivity caused compilation errors on Windows.,([72e524453](https://gitcode.com/openharmony-sig/ohos_react_native/commit/72e524453640a44758f87c9ac88a3165275e8793))
+- fix: failing init-ws due to the wrong rnoh dependency version,([f0af10547](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f0af105476bb1a714e9efdcaebed3ed83d2cba1c))
+- Patch rn common to fix mounting under display none,([b2b2b8117](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b2b2b811773778179ede680f6922617adf1b5021))
+- feat: ScrollViewComponentInstance::setNestedScrollMode,([5b0ffb236](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5b0ffb236485568f74da134ef0e3547f67a30a75))
+- Fix Timers example on 0.61 to match behaviour in Android and RNOH,([daf0eb91d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/daf0eb91dbf527b7b4070ff4b353baa097f7e605))
+
 ## v0.77.35
 
 - fix: animated value test,([18330e801](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18330e8011a4779c2900d4dfddc0fd08f33d1f32))
