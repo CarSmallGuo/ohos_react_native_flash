@@ -257,7 +257,50 @@ function createHarmonyMetroConfig(options) {
               } else {
               }
             }
-          } else {
+            /**
+             * Special-case patch:
+             *
+             * VirtualizedList lives in a standalone package in the React Native
+             * monorepo (`@react-native/virtualized-list`). Because of that,
+             * the generic interop redirect logic does not catch its
+             * internal relative import:
+             *
+             *   "./VirtualizedList"
+             *
+             * When this import originates from inside the VirtualizedList package,
+             * we explicitly redirect it to the patched implementation provided
+             * by the Harmony interop package:
+             *
+             *   @react-native-oh/<interop-package>/patched-virtualized-list/VirtualizedList
+             *
+             * This redirect method is required until the Metro resolution logic is
+             * refactored to properly handle such cases.
+             */
+            } else if (
+              ctx.originModulePath.includes("@react-native/virtualized-list") &&
+              moduleName === "./VirtualizedList"
+            ) {
+              const interop = getHarmonyPackageByAliasMap(nodeModulesPaths)[reactNativeHarmonyPackageName];
+
+              // if interop exists in node_modules lets replace the path
+              if (interop) {
+                const newModuleName =
+                  `@react-native-oh` +
+                  (reactNativeInteropLibraryPackagePattern ??
+                    getRNInteropLibraryPackagePattern(
+                      interopExists.name
+                    )) +
+                  `patched-virtualized-list/VirtualizedList`;
+
+                try {
+                  return ctx.resolveRequest(
+                    ctx,
+                    newModuleName,
+                    HARMONY_PLATFORM_NAME
+                  );
+                } catch {}
+              }
+            } else {
             /**
              * Replace `react-native-foo` with `react-native-harmony-foo` if a package has harmony directory and proper package.json configuration e.g.
              *
