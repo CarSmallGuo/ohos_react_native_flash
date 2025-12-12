@@ -18,7 +18,7 @@ import resourceManager from '@ohos.resourceManager';
 import { WorkerThread } from "./WorkerThread"
 import common from '@ohos.app.ability.common'
 import { RNOHCorePackage } from '../RNOHCorePackage/Package'
-import { RNOHError, RNOHErrorEventEmitter,RNInstanceError  } from './RNOHError';
+import { RNOHError, RNOHErrorEventEmitter, RNInstanceError, RNInstanceErrorHandler  } from './RNOHError';
 import { JSEngineName } from './types';
 import { DevServerHelper } from './DevServerHelper';
 
@@ -50,7 +50,7 @@ export class RNInstanceRegistry {
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
   private launchUri?: string;
   private cacheDir?: string
-  private rnInstanceErrorHandler?: (err: RNInstanceError) => void;
+  private rnInstanceErrorHandler?: RNInstanceErrorHandler;
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -67,7 +67,7 @@ export class RNInstanceRegistry {
     workerThreadPromise: Promise<WorkerThread> | undefined,
     launchUri?: string,
     cacheDir?: string,
-    rnInstanceErrorHandler?: (err: RNInstanceError) => void,
+    rnInstanceErrorHandler?: RNInstanceErrorHandler,
   ) {
     this.uiAbilityContext = uiAbilityContext
     this.envId = envId

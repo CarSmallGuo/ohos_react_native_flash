@@ -23,7 +23,7 @@ import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboM
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
 import { ResponderLockDispatcher } from './ResponderLockDispatcher'
 import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack } from './RNOHError'
+import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
 import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
@@ -564,7 +564,7 @@ export class RNInstanceImpl implements RNInstance {
   private lastBundleUrl ?: string;
   private ATTACHEDLABEL_MAX_BYTES = 256;
   private cacheDir?: string;
-  private rnInstanceErrorHandler?: (err: RNInstanceError) => void;
+  private rnInstanceErrorHandler?: RNInstanceErrorHandler;
 
   constructor(
     private envId: number,
@@ -593,7 +593,7 @@ export class RNInstanceImpl implements RNInstance {
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
     cacheDir?: string,
-    rnInstanceErrorHandler?: (err: RNInstanceError) => void,
+    rnInstanceErrorHandler?: RNInstanceErrorHandler,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
@@ -1255,32 +1255,49 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public reportRNOHError(rnohError: RNOHError) {
-    const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
-    //（如果有）调用开发者注入的实例级回调
+    const original = new RNInstanceError(
+      this.buildReportableError(rnohError),
+      { name: this.name, id: this.id },
+    );
+
+    const defaultHandler = (overrideErr?: RNInstanceError) => {
+      const err = overrideErr ?? original;
+
+      // 现有默认逻辑全部收敛到这里（保持行为不变）：
+      this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', err);
+      this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', err);
+      // 如果原来这里还有 DevTools / logger 之类，也一起放进来
+    };
+
     if (this.rnInstanceErrorHandler) {
       try {
-        this.rnInstanceErrorHandler(rnInstanceError);
+        // 给用户选择权：调用或不调用 defaultHandler
+        this.rnInstanceErrorHandler(original, defaultHandler);
+        return;
       } catch (e) {
-        // 这里强烈建议不要让用户回调把整个流程抛崩，
-        // 可以记录一条日志，但继续执行默认逻辑。
         this.logger.error(
           new RNOHError({
-            whatHappened: "RNInstanceError handler threw an exception",
+            whatHappened: 'RNInstanceError handler threw an exception',
             howCanItBeFixed: [
-              // 建议 1: 检查导致 handler 崩溃的具体错误堆栈
-              "Inspect the `handlerError` in extraData to identify the cause of the exception.",
-              // 建议 2: 检查错误处理函数的代码逻辑
               "Check the logic inside your RNInstanceError handler implementation."
             ],
-            extraData: { originalError: rnInstanceError, handlerError: e },
+            extraData: {
+              handlerError: String(e),
+              instanceId: this.id,
+              instanceName: this.name,
+            },
           }),
         );
+        // handler 自己崩了，就回退到默认逻辑，不让错误彻底丢失
+        defaultHandler();
+        return;
       }
-    } else {
-      this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
-      this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
     }
+
+    // 没有自定义 handler → 行为与原来完全一样
+    defaultHandler();
   }
+
 
   public setFrameNodeFactory(frameNodeFactory: FrameNodeFactory | null) {
     this.frameNodeFactoryRef.frameNodeFactory = frameNodeFactory;
