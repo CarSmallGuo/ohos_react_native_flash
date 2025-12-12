@@ -16,7 +16,7 @@ import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClient, DefaultHttpClient } from "../HttpClient"
 import { EventEmitter } from './EventEmitter';
-import type { RNInstanceError } from './RNOHError';
+import type { RNInstanceError, RNInstanceErrorHandler } from './RNOHError';
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -85,10 +85,10 @@ export abstract class RNAbility extends UIAbility {
   // endregion
 
   /**
-   * Override this method to receive RNInstance-level errors reported via reportRNOHError(...).
-   * By default, no custom handler is registered.
+   * Override to handle RNInstance-level errors reported via reportRNOHError(...).
+   * Return undefined to use default error handling only.
    */
-  protected getRNInstanceErrorHandler(): ((err: RNInstanceError) => void) | undefined {
+  protected getRNInstanceErrorHandler(): RNInstanceErrorHandler | undefined {
     return undefined;
   }
 
