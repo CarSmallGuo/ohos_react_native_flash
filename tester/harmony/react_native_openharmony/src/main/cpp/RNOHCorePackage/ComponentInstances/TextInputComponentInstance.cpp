@@ -49,7 +49,8 @@ std::string TextInputComponentInstance::getTextContentFromState(SharedConcreteSt
   return contentStream.str();
 }
 
-void TextInputComponentInstance::onChange(std::string text) {
+void TextInputComponentInstance::onChange(std::string text, std::string extendStr) {
+  m_extendStr = extendStr;
   setTextContent(text, true);
   m_isTriggerChange = true;
 }
@@ -122,11 +123,16 @@ void TextInputComponentInstance::onTextSelectionChange(
   // it indicates that the cursor position has changed during the input process,
   // the input content may be incorrect at this point, and should be skipped.
   auto selectionFromEnd = countUtf16Characters(m_content) - location;
-  if (length == 0 && m_targetSelectionFromEnd.has_value() && selectionFromEnd != m_targetSelectionFromEnd.value()) {
+  if (length == 0 &&
+      m_lastContent != m_content &&
+      (!m_extendStr.empty() || m_lastExtendStr.empty()) &&
+      m_targetSelectionFromEnd.has_value() &&
+      selectionFromEnd != m_targetSelectionFromEnd.value()) {
     setTextContentAndSelection(m_lastContent, m_lastSelectionLocation, m_lastSelectionLocation);
     return;
   }
   m_lastContent = m_content;
+  m_lastExtendStr = m_extendStr;
   m_lastSelectionLocation = location;
   m_targetSelectionFromEnd = std::nullopt;
   if (m_isTriggerChange) {
