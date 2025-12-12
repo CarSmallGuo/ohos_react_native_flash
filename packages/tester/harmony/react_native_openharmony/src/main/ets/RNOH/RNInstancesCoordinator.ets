@@ -16,7 +16,7 @@ import { JSPackagerClient } from "./JSPackagerClient"
 import { InternalDevToolsController } from "./DevToolsController"
 import { DevMenu, InternalDevMenu, NoopDevMenu } from "./DevMenu"
 import { JSPackagerClientConfig } from "./JSPackagerClient"
-import { RNOHError, RNOHErrorEventEmitter } from "./RNOHError"
+import { RNOHError, RNOHErrorEventEmitter, RNInstanceError } from "./RNOHError"
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClient, DefaultHttpClient } from "../HttpClient"
 import { AbilityConstant, Want } from '@kit.AbilityKit';
@@ -60,6 +60,7 @@ export interface RNInstancesCoordinatorOptions {
    * Set to `true` (in each UIAbility), if your app bundle provides multiple UIAbilities that use RNOH.
    */
   disableCleaningRNInstances?: boolean,
+  onRNInstanceError?: (err: RNInstanceError) => void;
 }
 
 const RNOH_BANNER = '\n\n\n' +
@@ -257,7 +258,8 @@ export class RNInstancesCoordinator {
       this.uiAbilityContext.resourceManager,
       workerThreadPromise,
       this.options?.launchURI,
-      this.uiAbilityContext.cacheDir
+      this.uiAbilityContext.cacheDir,
+      this.options?.onRNInstanceError,
     )
 
     // Create PerfMonitorController after rnInstanceRegistry to capture startup markers

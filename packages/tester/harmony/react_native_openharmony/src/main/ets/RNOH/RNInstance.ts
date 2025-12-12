@@ -564,6 +564,7 @@ export class RNInstanceImpl implements RNInstance {
   private lastBundleUrl ?: string;
   private ATTACHEDLABEL_MAX_BYTES = 256;
   private cacheDir?: string;
+  private rnInstanceErrorHandler?: (err: RNInstanceError) => void;
 
   constructor(
     private envId: number,
@@ -592,6 +593,7 @@ export class RNInstanceImpl implements RNInstance {
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
     cacheDir?: string,
+    rnInstanceErrorHandler?: (err: RNInstanceError) => void,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
@@ -600,6 +602,7 @@ export class RNInstanceImpl implements RNInstance {
     this.backPressHandler = backPressHandler;
     this.cacheDir = cacheDir;
     this.onCreate();
+    this.rnInstanceErrorHandler = rnInstanceErrorHandler;
   }
 
   public getArchitecture(): 'C_API' {
@@ -1253,8 +1256,30 @@ export class RNInstanceImpl implements RNInstance {
 
   public reportRNOHError(rnohError: RNOHError) {
     const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
-    this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
-    this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError)
+    //（如果有）调用开发者注入的实例级回调
+    if (this.rnInstanceErrorHandler) {
+      try {
+        this.rnInstanceErrorHandler(rnInstanceError);
+      } catch (e) {
+        // 这里强烈建议不要让用户回调把整个流程抛崩，
+        // 可以记录一条日志，但继续执行默认逻辑。
+        this.logger.error(
+          new RNOHError({
+            whatHappened: "RNInstanceError handler threw an exception",
+            howCanItBeFixed: [
+              // 建议 1: 检查导致 handler 崩溃的具体错误堆栈
+              "Inspect the `handlerError` in extraData to identify the cause of the exception.",
+              // 建议 2: 检查错误处理函数的代码逻辑
+              "Check the logic inside your RNInstanceError handler implementation."
+            ],
+            extraData: { originalError: rnInstanceError, handlerError: e },
+          }),
+        );
+      }
+    } else {
+      this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
+      this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
+    }
   }
 
   public setFrameNodeFactory(frameNodeFactory: FrameNodeFactory | null) {

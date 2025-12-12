@@ -18,7 +18,7 @@ import resourceManager from '@ohos.resourceManager';
 import { WorkerThread } from "./WorkerThread"
 import common from '@ohos.app.ability.common'
 import { RNOHCorePackage } from '../RNOHCorePackage/Package'
-import { RNOHError, RNOHErrorEventEmitter } from './RNOHError';
+import { RNOHError, RNOHErrorEventEmitter,RNInstanceError  } from './RNOHError';
 import { JSEngineName } from './types';
 import { DevServerHelper } from './DevServerHelper';
 
@@ -50,6 +50,7 @@ export class RNInstanceRegistry {
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
   private launchUri?: string;
   private cacheDir?: string
+  private rnInstanceErrorHandler?: (err: RNInstanceError) => void;
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -65,7 +66,8 @@ export class RNInstanceRegistry {
     resourceManager: resourceManager.ResourceManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
     launchUri?: string,
-    cacheDir?: string
+    cacheDir?: string,
+    rnInstanceErrorHandler?: (err: RNInstanceError) => void,
   ) {
     this.uiAbilityContext = uiAbilityContext
     this.envId = envId
@@ -81,6 +83,7 @@ export class RNInstanceRegistry {
     this.workerThreadPromise = workerThreadPromise
     this.launchUri = launchUri
     this.cacheDir = cacheDir
+    this.rnInstanceErrorHandler = rnInstanceErrorHandler;
   }
 
   private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
@@ -131,6 +134,7 @@ export class RNInstanceRegistry {
       options.jsvmInitOptions,
       options.hspModuleName,
       this.cacheDir,
+      this.rnInstanceErrorHandler,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})
