@@ -9,7 +9,6 @@ import {
 } from '@rnoh/react-native-openharmony';
 import { getRNOHPackages } from '../PackageProvider';
 import { RNDateTimePicker, DATETIME_PICKER_VIEW_TYPE } from "@react-native-oh-tpl/datetimepicker"
-import { LottieAnimationView } from '@react-native-oh-tpl/lottie-react-native';
 import { RNCToolbarAndroid } from 'rnoh-toolbar-android/src/main/ets/RNCToolbarAndroid'
 import { RNPDFView } from '@react-native-oh-tpl/react-native-view-pdf'
 import {
@@ -37,11 +36,6 @@ export function buildCustomRNComponent(ctx: ComponentBuilderContext) {
    */
   if (ctx.componentName === DATETIME_PICKER_VIEW_TYPE) {
     RNDateTimePicker({
-      ctx: ctx.rnComponentContext,
-      tag: ctx.tag,
-    })
-  } else if (ctx.componentName === LottieAnimationView.NAME) {
-    LottieAnimationView({
       ctx: ctx.rnComponentContext,
       tag: ctx.tag,
     })

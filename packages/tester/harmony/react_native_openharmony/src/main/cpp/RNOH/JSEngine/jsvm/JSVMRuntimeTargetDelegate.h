@@ -11,6 +11,7 @@
 
 #include <cxxreact/MessageQueueThread.h>
 #include <jsinspector-modern/ReactCdp.h>
+#include <jsinspector-modern/tracing/RuntimeSamplingProfile.h>
 
 // TODO HERMES_ENABLE_DEBUGGER
 
@@ -51,6 +52,12 @@ class JSVMRuntimeTargetDelegate : public RuntimeTargetDelegate {
   std::unique_ptr<StackTrace> captureStackTrace(
       jsi::Runtime& runtime,
       size_t framesToSkip) override;
+
+  void enableSamplingProfiler() override;
+
+  void disableSamplingProfiler() override;
+
+  tracing::RuntimeSamplingProfile collectSamplingProfile() override;
 
  private:
   // We use the private implementation idiom to ensure this class has the same

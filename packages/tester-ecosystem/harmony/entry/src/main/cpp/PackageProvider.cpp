@@ -12,7 +12,6 @@
 #include "FlashListPackage.h"
 #include "GeoLocationPackage.h"
 #include "LinearGradientPackage.h"
-#include "LottieAnimationViewPackage.h"
 #include "MaskedPackage.h"
 #include "RNImagePickerPackage.h"
 #include "RNCNetInfoPackage.h"
@@ -28,7 +27,6 @@
 #include "SensorsPackage.h"
 #include "WorkletsPackage.h"
 #include "RNTextSizePackage.h"
-#include "MJRefreshPackage.h"
 #include "ReactNativeOhosReactNativeImageEditorPackage.h"
 #include "CustomKeyboardPackage.h"
 #include "RNBuglyPackage.h"
@@ -50,7 +48,6 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<FlashListPackage>(ctx));
   packages.push_back(std::make_shared<GeoLocationPackage>(ctx));
   packages.push_back(std::make_shared<LinearGradientPackage>(ctx));
-  packages.push_back(std::make_shared<LottieAnimationViewPackage>(ctx));
   packages.push_back(std::make_shared<MaskedPackage>(ctx));
   packages.push_back(std::make_shared<RNImagePickerPackage>(ctx));
   packages.push_back(std::make_shared<RNCNetInfoPackage>(ctx));
@@ -66,7 +63,6 @@ std::vector<std::shared_ptr<Package>> PackageProvider::getPackages(Package::Cont
   packages.push_back(std::make_shared<SensorsPackage>(ctx));
   packages.push_back(std::make_shared<WorkletsPackage>(ctx));
   packages.push_back(std::make_shared<RNTextSizePackage>(ctx));
-  packages.push_back(std::make_shared<MJRefreshPackage>(ctx));
   packages.push_back(std::make_shared<ImageEditorPackage>(ctx));
   packages.push_back(std::make_shared<CustomKeyboardPackage>(ctx));
   packages.push_back(std::make_shared<RNBuglyPackage>(ctx));
