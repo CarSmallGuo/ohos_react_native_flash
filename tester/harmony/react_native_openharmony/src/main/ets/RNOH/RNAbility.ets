@@ -22,6 +22,7 @@ import { requireCJLib } from 'libark_interop_loader.so';
 
 import { CangjieBridgeLib } from "./CangjieInterop";
 import {useCangjieImageLoader} from "./RNInstance";
+import deviceInfo from '@ohos.deviceInfo';
 
 
 /**
@@ -116,8 +117,10 @@ export abstract class RNAbility extends UIAbility {
     })
     AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
 
-    // 拉起仓颉功能
-    if(useCangjieImageLoader) {
+    // sdkApiVersionInfo等同于api版本
+    let sdkApiVersionInfo: number = deviceInfo.sdkApiVersion;
+    // 引入仓颉要求api >= 19 (5.1.1)
+    if(sdkApiVersionInfo >= 19 && useCangjieImageLoader) {
       let cjbridge = requireCJLib("libreactnative_ohcj.so") as CangjieBridgeLib
       cjbridge.initGlobalFuncs(this.context, this.context.cacheDir)
     }
