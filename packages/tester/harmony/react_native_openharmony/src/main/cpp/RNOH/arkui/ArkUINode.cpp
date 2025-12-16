@@ -122,7 +122,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
   try {
     auto eventType = OH_ArkUI_NodeEvent_GetEventType(event);
     auto node = OH_ArkUI_NodeEvent_GetNodeHandle(event);
-    ArkUINode *target = nullptr;
+    ArkUINode* target = nullptr;
 
     {
       std::lock_guard<std::mutex> lock(NODE_BY_HANDLE_MUTEX);
