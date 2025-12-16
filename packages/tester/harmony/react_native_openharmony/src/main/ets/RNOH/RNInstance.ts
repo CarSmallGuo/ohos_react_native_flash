@@ -23,7 +23,7 @@ import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboM
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
 import { ResponderLockDispatcher } from './ResponderLockDispatcher'
 import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler } from './RNOHError'
+import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler, RNOHContextData, RNInstanceWrappedExtraData } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
 import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
