@@ -19,7 +19,6 @@ std::size_t charToByteIndex(const std::string& content, std::size_t position) {
   const unsigned char* endOfBytes = currentByte + size;
 
   while (currentByte < endOfBytes && chars < position) {
-    // unsigned char c = contentByte[byteIndex];
     std::size_t charLen;
     if (*currentByte < 0x80) {
       charLen = 1;

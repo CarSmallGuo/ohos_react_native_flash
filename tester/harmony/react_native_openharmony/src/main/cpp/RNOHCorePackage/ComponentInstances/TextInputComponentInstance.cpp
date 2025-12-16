@@ -53,6 +53,17 @@ void TextInputComponentInstance::onChange(std::string text, std::string extendSt
   m_extendStr = extendStr;
   setTextContent(text, true);
   m_isTriggerChange = true;
+  if (m_lastSelectionLocation == m_selectionLocation && m_selectionLength == 0) {
+    m_lastContent = m_content;
+    m_lastExtendStr = m_extendStr;
+    m_targetSelectionFromEnd = std::nullopt;
+    m_nativeEventCount++;
+    if (m_eventEmitter) {
+      m_eventEmitter->onChange(getOnChangeMetrics());
+    }
+    m_valueChanged = true;
+    m_isTriggerChange = false;
+  }
 }
 
 void TextInputComponentInstance::onSubmit() {
@@ -544,7 +555,7 @@ void TextInputComponentInstance::setTextContentAndSelection(
     // swap to match behavior on Android
     std::swap(selectionStart, selectionEnd);
   }
-  if (!noNeedSet) {
+  if (!noNeedSet && m_extendStr.empty()) {
     m_textInputNode.setTextContent(content);      
     m_textAreaNode.setTextContent(content);
     m_textInputNode.setTextSelection(selectionStart, selectionEnd);
