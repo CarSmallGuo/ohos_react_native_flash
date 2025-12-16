@@ -330,11 +330,10 @@ void MountingManagerCAPI::finalizeMutationUpdates(
       }
     }
     if (componentInstance != nullptr) {
-      if (componentInstancesToFinalize.find(componentInstance) != componentInstancesToFinalize.end()) {
-        continue;
+      if (componentInstancesToFinalize.find(componentInstance) == componentInstancesToFinalize.end()) {
+        componentInstance->finalizeUpdates();
+        componentInstancesToFinalize.insert(componentInstance);
       }
-      componentInstance->finalizeUpdates();
-      componentInstancesToFinalize.insert(componentInstance);
     }
   }
 }
