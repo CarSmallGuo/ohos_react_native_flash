@@ -1246,11 +1246,22 @@ export class RNInstanceImpl implements RNInstance {
       ? (err as any).getExtraData()
       : undefined;
 
+    const errorContext: RNOHContextData = {
+      instanceName: this.getName() ?? '<anonymous>',
+      instanceId: this.getId(),
+      bundleUrl: this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>',
+      attachedLabel: this.attachedLabel ?? undefined,
+    };
+
+    const mergedExtra: RNInstanceWrappedExtraData = {
+      ...(origExtra as RNInstanceWrappedExtraData | undefined),  // 可能为 undefined
+      rnohContext: errorContext,
+    };
     return new RNOHError({
       whatHappened: err.getMessage(),
       howCanItBeFixed: err.getSuggestions(),
       customStack: header + stackStr,
-      extraData: origExtra
+      extraData: mergedExtra
     });
   }
 
