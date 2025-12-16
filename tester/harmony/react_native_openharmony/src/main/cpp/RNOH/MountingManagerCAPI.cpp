@@ -241,10 +241,6 @@ const std::unordered_set<facebook::react::ComponentHandle>&
 
 bool MountingManagerCAPI::isComponentSupportedForParallelization(
     ComponentInstance::Shared const& componentInstance) const {
-  if (!componentInstance) {
-    return false;
-  }
-
   if (getSupportedHandles().find(componentInstance->getComponentHandle()) !=
       getSupportedHandles().end()) {
     return true;
