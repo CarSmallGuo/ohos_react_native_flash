@@ -15,6 +15,7 @@
 #include <react/renderer/core/LayoutContext.h>
 #include <react/renderer/core/conversions.h>
 #include <react/renderer/textlayoutmanager/TextLayoutContext.h>
+#include <react/renderer/textlayoutmanager/TextLayoutManagerExtended.h>
 
 namespace facebook::react {
 
@@ -146,11 +147,11 @@ Float TextInputShadowNode::baseline(
       YGNodeLayoutGetPadding(&yogaNode_, YGEdgeTop);
 
   AttributedStringBox attributedStringBox{std::move(attributedString)};
-  return textLayoutManager_->baseline(
-             attributedStringBox,
-             getConcreteProps().getEffectiveParagraphAttributes(),
-             size) +
-      top;
+  auto lines =
+      TextLayoutManagerExtended(*textLayoutManager_)
+          .measureLines(
+              attributedStringBox, getConcreteProps().getEffectiveParagraphAttributes(), size);
+  return LineMeasurement::baseline(lines) + top;
 }
 
 void TextInputShadowNode::layout(LayoutContext layoutContext) {

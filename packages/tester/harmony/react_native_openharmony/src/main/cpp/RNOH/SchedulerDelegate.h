@@ -66,6 +66,10 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       bool isJSResponder,
       bool blockNativeResponder) override;
 
+  void schedulerShouldSynchronouslyUpdateViewOnUIThread(
+      facebook::react::Tag tag,
+      const folly::dynamic& props) override;
+
   void setScheduler(
       std::shared_ptr<facebook::react::Scheduler> const& scheduler);
 

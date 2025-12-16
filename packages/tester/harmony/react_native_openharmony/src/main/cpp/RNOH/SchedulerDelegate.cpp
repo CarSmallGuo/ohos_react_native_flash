@@ -209,4 +209,11 @@ void SchedulerDelegate::setScheduler(
   m_scheduler = scheduler;
 }
 
+void SchedulerDelegate::schedulerShouldSynchronouslyUpdateViewOnUIThread(
+    facebook::react::Tag tag,
+    const folly::dynamic& props) {
+  // We will investigate if this method should be implemented
+  // Now, it is similar to iOS implementation in RCTScheduler.mm:71-75
+}
+
 } // namespace rnoh
