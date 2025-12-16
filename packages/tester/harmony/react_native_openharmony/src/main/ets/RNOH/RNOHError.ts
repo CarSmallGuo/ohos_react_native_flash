@@ -9,6 +9,24 @@ import url from '@ohos.url';
 import http from '@ohos.net.http';
 
 import {EventEmitter} from './EventEmitter';
+// RNOHError.ts 中，靠近 RNInstanceError 定义处
+
+export interface RNOHContextData {
+  bundleUrl?: string;
+  attachedLabel?: string;
+  instanceName?: string;
+  instanceId?: number;
+}
+
+export interface RNInstanceWrappedExtraData {
+  rnohContext?: RNOHContextData;
+}
+
+export interface RNInstanceErrorExtraData {
+  rnInstanceName?: string;
+  rnInstanceId?: number;
+  wrappedData?: RNInstanceWrappedExtraData;
+}
 
 export interface ErrorData {
   whatHappened: string,
