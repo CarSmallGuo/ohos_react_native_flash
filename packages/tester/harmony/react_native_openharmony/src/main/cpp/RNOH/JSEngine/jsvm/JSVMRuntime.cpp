@@ -16,12 +16,7 @@
 #include "common.h"
 #include "hostProxy.h"
 
-#define DFX()              \
-  do {                     \
-    LOG(INFO) << __func__; \
-  } while (0)
-
-#define DFX()
+#define DFX() DLOG(INFO) << __func__
 namespace jsvm {
 
 bool JSVMRuntime::initialized = false;
@@ -383,6 +378,7 @@ bool JSVMRuntime::bigintIsUint64(const BigInt& value) {
   uint64_t resultValue = 0;
   JSVM_Status status =
       OH_JSVM_GetValueBigintUint64(env, jsvm_value, &resultValue, &lossless);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "GetValueBigintUint64 faild.");
 
   return lossless;
@@ -398,6 +394,7 @@ uint64_t JSVMRuntime::truncate(const BigInt& value) {
   uint64_t resultValue = 0;
   JSVM_Status status =
       OH_JSVM_GetValueBigintUint64(env, jsvm_value, &resultValue, &lossless);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "GetValueBigintUint64 faild.");
 
   return resultValue;
@@ -454,6 +451,7 @@ String JSVMRuntime::bigintToString(const BigInt& value, int radix) {
       1,
       toString_args,
       &toStringResult);
+  (void)status;
 
   return JSVMConverter::make<String>(env, toStringResult);
 }
@@ -594,7 +592,7 @@ void JSVMRuntime::setNativeState(
     std::shared_ptr<NativeState> state) {
   DFX();
   JSVMUtil::HandleScopeWrapper scope(env);
-  ObjectNativeState* objectNativeState = new ObjectNativeState(*this, state);
+  ObjectNativeState* objectNativeState = new ObjectNativeState(state);
   JSVM_Value object = JSVMConverter::PointerValueToJSVM(env, obj);
   OH_JSVM_Wrap(
       env,
@@ -618,6 +616,7 @@ Value JSVMRuntime::getProperty(const Object& object, const PropNameID& name) {
   JSVM_Value propResult = nullptr;
   JSVM_Status status =
       OH_JSVM_GetProperty(env, jsvm_object, jsvm_name, &propResult);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_GetProperty faild.");
 
   // If not get property, return undefined
@@ -710,6 +709,7 @@ bool JSVMRuntime::isArray(const Object& value) const {
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsArray(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsArray faild.");
 
   return result;
@@ -723,6 +723,7 @@ bool JSVMRuntime::isArrayBuffer(const Object& value) const {
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsArraybuffer(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsArraybuffer faild.");
 
   return result;
@@ -736,6 +737,7 @@ bool JSVMRuntime::isFunction(const Object& value) const {
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsFunction(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsFunction faild.");
 
   return result;

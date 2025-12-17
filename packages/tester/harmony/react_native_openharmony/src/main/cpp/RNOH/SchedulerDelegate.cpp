@@ -24,7 +24,7 @@ void SchedulerDelegate::schedulerDidUpdateShadowTree(
     const std::unordered_map<facebook::react::Tag, folly::dynamic>&
         tagToProps) {
   // no-op
-  // TODO: investigate if this method should be used on HarmonyOS
+  // We will investigate if this method should be used on HarmonyOS
 }
 
 void logTransactionTelemetryMarkers(MountingTransaction const& transaction) {
