@@ -16,12 +16,6 @@
 #include "common.h"
 #include "hostProxy.h"
 
-#define DFX()              \
-  do {                     \
-    LOG(INFO) << __func__; \
-  } while (0)
-
-#define DFX()
 namespace jsvm {
 
 bool JSVMRuntime::initialized = false;
@@ -32,7 +26,7 @@ thread_local bool JSVMPointerValue::isJsThread = false;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
     : hostObjectClass(nullptr) {
-  DFX();
+  DLOG(INFO) << __func__;
   static std::mutex lockInit;
   {
     const std::lock_guard<std::mutex> lock(lockInit);
@@ -87,7 +81,7 @@ JSVMRuntime::~JSVMRuntime() {
 Value JSVMRuntime::evaluateJavaScript(
     const std::shared_ptr<const Buffer>& buffer,
     const std::string& sourceURL) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   // 编译js代码
@@ -134,7 +128,7 @@ Value JSVMRuntime::evaluateJavaScript(
 std::shared_ptr<const PreparedJavaScript> JSVMRuntime::prepareJavaScript(
     const std::shared_ptr<const Buffer>& buffer,
     std::string sourceURL) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   // 编译js代码
@@ -165,7 +159,7 @@ std::shared_ptr<const PreparedJavaScript> JSVMRuntime::prepareJavaScript(
 
 Value JSVMRuntime::evaluatePreparedJavaScript(
     const std::shared_ptr<const PreparedJavaScript>& js) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   // codeCache还原为JSVM_Script
@@ -213,7 +207,7 @@ bool JSVMRuntime::drainMicrotasks(int maxMicrotasksHint) {
 
 // TODO: optimize
 Object JSVMRuntime::global() {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value global = nullptr;
@@ -232,38 +226,38 @@ bool JSVMRuntime::isInspectable() {
 
 Runtime::PointerValue* JSVMRuntime::cloneSymbol(
     const Runtime::PointerValue* pv) {
-  DFX();
+  DLOG(INFO) << __func__;
   return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneBigInt(
     const Runtime::PointerValue* pv) {
-  DFX();
+  DLOG(INFO) << __func__;
   return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneString(
     const Runtime::PointerValue* pv) {
-  DFX();
+  DLOG(INFO) << __func__;
   return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneObject(
     const Runtime::PointerValue* pv) {
-  DFX();
+  DLOG(INFO) << __func__;
   return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::clonePropNameID(
     const Runtime::PointerValue* pv) {
-  DFX();
+  DLOG(INFO) << __func__;
   return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 PropNameID JSVMRuntime::createPropNameIDFromAscii(
     const char* str,
     size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = nullptr;
@@ -274,7 +268,7 @@ PropNameID JSVMRuntime::createPropNameIDFromAscii(
 PropNameID JSVMRuntime::createPropNameIDFromUtf8(
     const uint8_t* utf8,
     size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = nullptr;
@@ -284,7 +278,7 @@ PropNameID JSVMRuntime::createPropNameIDFromUtf8(
 }
 
 PropNameID JSVMRuntime::createPropNameIDFromString(const String& str) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, str);
@@ -292,7 +286,7 @@ PropNameID JSVMRuntime::createPropNameIDFromString(const String& str) {
 }
 
 PropNameID JSVMRuntime::createPropNameIDFromSymbol(const Symbol& sym) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, sym);
@@ -300,7 +294,7 @@ PropNameID JSVMRuntime::createPropNameIDFromSymbol(const Symbol& sym) {
 }
 
 std::string JSVMRuntime::utf8(const PropNameID& propNameID) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, propNameID);
   bool isSymbol = false;
@@ -321,7 +315,7 @@ std::string JSVMRuntime::utf8(const PropNameID& propNameID) {
 bool JSVMRuntime::compare(
     const PropNameID& propNameID1,
     const PropNameID& propNameID2) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value lvalue = JSVMConverter::PointerValueToJSVM(env, propNameID1);
@@ -335,7 +329,7 @@ bool JSVMRuntime::compare(
 }
 
 std::string JSVMRuntime::symbolToString(const Symbol& symbol) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const char* funcName = "String";
@@ -361,7 +355,7 @@ BigInt JSVMRuntime::createBigIntFromUint64(uint64_t numberValue) {
 }
 
 bool JSVMRuntime::bigintIsInt64(const BigInt& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
@@ -374,7 +368,7 @@ bool JSVMRuntime::bigintIsInt64(const BigInt& value) {
 }
 
 bool JSVMRuntime::bigintIsUint64(const BigInt& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
@@ -383,13 +377,14 @@ bool JSVMRuntime::bigintIsUint64(const BigInt& value) {
   uint64_t resultValue = 0;
   JSVM_Status status =
       OH_JSVM_GetValueBigintUint64(env, jsvm_value, &resultValue, &lossless);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "GetValueBigintUint64 faild.");
 
   return lossless;
 }
 
 uint64_t JSVMRuntime::truncate(const BigInt& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
@@ -398,13 +393,14 @@ uint64_t JSVMRuntime::truncate(const BigInt& value) {
   uint64_t resultValue = 0;
   JSVM_Status status =
       OH_JSVM_GetValueBigintUint64(env, jsvm_value, &resultValue, &lossless);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "GetValueBigintUint64 faild.");
 
   return resultValue;
 }
 
 String JSVMRuntime::bigintToString(const BigInt& value, int radix) {
-  DFX();
+  DLOG(INFO) << __func__;
   if (radix < RADIX_MIN || radix > RADIX_MAX) {
     throw JSError(*this, "radix is not in the [2, 36] range.");
   }
@@ -454,12 +450,13 @@ String JSVMRuntime::bigintToString(const BigInt& value, int radix) {
       1,
       toString_args,
       &toStringResult);
+  (void)status;
 
   return JSVMConverter::make<String>(env, toStringResult);
 }
 
 String JSVMRuntime::createStringFromAscii(const char* str, size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value ptr = nullptr;
   OH_JSVM_CreateStringLatin1(env, str, length, &ptr);
@@ -467,7 +464,7 @@ String JSVMRuntime::createStringFromAscii(const char* str, size_t length) {
 }
 
 String JSVMRuntime::createStringFromUtf8(const uint8_t* utf8, size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value ptr = nullptr;
   const char* char_ptr = reinterpret_cast<const char*>(utf8);
@@ -476,19 +473,19 @@ String JSVMRuntime::createStringFromUtf8(const uint8_t* utf8, size_t length) {
 }
 
 std::string JSVMRuntime::utf8(const String& str) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value JSVMStr = JSVMConverter::PointerValueToJSVM(env, str);
   return GetValueString(JSVMStr);
 }
 
 Value JSVMRuntime::createValueFromJsonUtf8(const uint8_t* json, size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   return this->Runtime::createValueFromJsonUtf8(json, length);
 }
 
 Object JSVMRuntime::createObject() {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value ptr = nullptr;
   OH_JSVM_CreateObject(env, &ptr);
@@ -496,7 +493,7 @@ Object JSVMRuntime::createObject() {
 }
 
 Object JSVMRuntime::createObject(std::shared_ptr<HostObject> ho) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   HostObjectProxy* hostProxy = new HostObjectProxy(*this, env, ho);
@@ -550,7 +547,7 @@ Object JSVMRuntime::createObject(std::shared_ptr<HostObject> ho) {
 }
 
 std::shared_ptr<HostObject> JSVMRuntime::getHostObject(const Object& object) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value jsObject = JSVMConverter::PointerValueToJSVM(env, object);
 
@@ -561,7 +558,7 @@ std::shared_ptr<HostObject> JSVMRuntime::getHostObject(const Object& object) {
 }
 
 HostFunctionType& JSVMRuntime::getHostFunction(const Function& func) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value jsFunc = JSVMConverter::PointerValueToJSVM(env, func);
 
@@ -572,7 +569,7 @@ HostFunctionType& JSVMRuntime::getHostFunction(const Function& func) {
 }
 
 bool JSVMRuntime::hasNativeState(const Object& obj) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value jsObject = JSVMConverter::PointerValueToJSVM(env, obj);
   HostProxy* hostProxy = HostProxy::GetHostProxyFromJSVM(env, jsObject);
@@ -580,7 +577,7 @@ bool JSVMRuntime::hasNativeState(const Object& obj) {
 }
 
 std::shared_ptr<NativeState> JSVMRuntime::getNativeState(const Object& obj) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   const JSVM_Value jsObject = JSVMConverter::PointerValueToJSVM(env, obj);
   HostProxy* hostProxy = HostProxy::GetHostProxyFromJSVM(env, jsObject);
@@ -592,9 +589,9 @@ std::shared_ptr<NativeState> JSVMRuntime::getNativeState(const Object& obj) {
 void JSVMRuntime::setNativeState(
     const Object& obj,
     std::shared_ptr<NativeState> state) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
-  ObjectNativeState* objectNativeState = new ObjectNativeState(*this, state);
+  ObjectNativeState* objectNativeState = new ObjectNativeState(state);
   JSVM_Value object = JSVMConverter::PointerValueToJSVM(env, obj);
   OH_JSVM_Wrap(
       env,
@@ -608,7 +605,7 @@ void JSVMRuntime::setNativeState(
 }
 
 Value JSVMRuntime::getProperty(const Object& object, const PropNameID& name) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_object = JSVMConverter::PointerValueToJSVM(env, object);
@@ -618,6 +615,7 @@ Value JSVMRuntime::getProperty(const Object& object, const PropNameID& name) {
   JSVM_Value propResult = nullptr;
   JSVM_Status status =
       OH_JSVM_GetProperty(env, jsvm_object, jsvm_name, &propResult);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_GetProperty faild.");
 
   // If not get property, return undefined
@@ -625,7 +623,7 @@ Value JSVMRuntime::getProperty(const Object& object, const PropNameID& name) {
 }
 
 Value JSVMRuntime::getProperty(const Object& object, const String& name) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_object = JSVMConverter::PointerValueToJSVM(env, object);
@@ -641,7 +639,7 @@ Value JSVMRuntime::getProperty(const Object& object, const String& name) {
 }
 
 bool JSVMRuntime::hasProperty(const Object& value, const PropNameID& name) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_object = JSVMConverter::PointerValueToJSVM(env, value);
@@ -657,7 +655,7 @@ bool JSVMRuntime::hasProperty(const Object& value, const PropNameID& name) {
 }
 
 bool JSVMRuntime::hasProperty(const Object& value, const String& name) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_object = JSVMConverter::PointerValueToJSVM(env, value);
@@ -676,7 +674,7 @@ void JSVMRuntime::setPropertyValue(
     const Object& obj,
     const PropNameID& name,
     const Value& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value key = JSVMConverter::PointerValueToJSVM<PropNameID>(env, name);
@@ -691,7 +689,7 @@ void JSVMRuntime::setPropertyValue(
     const Object& obj,
     const String& name,
     const Value& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value key = JSVMConverter::PointerValueToJSVM<String>(env, name);
@@ -703,46 +701,49 @@ void JSVMRuntime::setPropertyValue(
 }
 
 bool JSVMRuntime::isArray(const Object& value) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsArray(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsArray faild.");
 
   return result;
 }
 
 bool JSVMRuntime::isArrayBuffer(const Object& value) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsArraybuffer(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsArraybuffer faild.");
 
   return result;
 }
 
 bool JSVMRuntime::isFunction(const Object& value) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   const JSVM_Value jsvm_value = JSVMConverter::PointerValueToJSVM(env, value);
 
   bool result = false;
   JSVM_Status status = OH_JSVM_IsFunction(env, jsvm_value, &result);
+  (void)status;
   RNOH_ASSERT(status == JSVM_OK && "OH_JSVM_IsFunction faild.");
 
   return result;
 }
 
 bool JSVMRuntime::isHostObject(const Object& object) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value jsObject = JSVMConverter::PointerValueToJSVM(env, object);
 
@@ -757,7 +758,7 @@ bool JSVMRuntime::isHostObject(const Object& object) const {
 }
 
 bool JSVMRuntime::isHostFunction(const Function& func) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value jsFunc = JSVMConverter::PointerValueToJSVM(env, func);
 
@@ -767,7 +768,7 @@ bool JSVMRuntime::isHostFunction(const Function& func) const {
 }
 
 Array JSVMRuntime::getPropertyNames(const Object& obj) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value props = nullptr;
@@ -777,7 +778,7 @@ Array JSVMRuntime::getPropertyNames(const Object& obj) {
 }
 
 WeakObject JSVMRuntime::createWeakObject(const Object& obj) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, obj);
@@ -785,12 +786,12 @@ WeakObject JSVMRuntime::createWeakObject(const Object& obj) {
 }
 
 Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
-  DFX();
+  DLOG(INFO) << __func__;
   return make<Object>(cloneObject(JSVMRuntime::getPointerValue(weakObj)));
 }
 
 Array JSVMRuntime::createArray(size_t length) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value ptr = nullptr;
   CALL_JSVM(env, OH_JSVM_CreateArrayWithLength(env, length, &ptr));
@@ -799,7 +800,7 @@ Array JSVMRuntime::createArray(size_t length) {
 
 ArrayBuffer JSVMRuntime::createArrayBuffer(
     std::shared_ptr<MutableBuffer> buffer) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
   JSVM_Value ptr = nullptr;
   void* arrayBufferPtr = nullptr;
@@ -810,7 +811,7 @@ ArrayBuffer JSVMRuntime::createArrayBuffer(
 }
 
 size_t JSVMRuntime::size(const Array& array) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, array);
@@ -821,7 +822,7 @@ size_t JSVMRuntime::size(const Array& array) {
 }
 
 size_t JSVMRuntime::size(const ArrayBuffer& arrayBuffer) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, arrayBuffer);
@@ -833,7 +834,7 @@ size_t JSVMRuntime::size(const ArrayBuffer& arrayBuffer) {
 }
 
 uint8_t* JSVMRuntime::data(const ArrayBuffer& arrayBuffer) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, arrayBuffer);
@@ -844,7 +845,7 @@ uint8_t* JSVMRuntime::data(const ArrayBuffer& arrayBuffer) {
 }
 
 Value JSVMRuntime::getValueAtIndex(const Array& array, size_t i) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, array);
@@ -862,7 +863,7 @@ void JSVMRuntime::setValueAtIndexImpl(
     const Array& array,
     size_t i,
     const Value& value) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value originValue = JSVMConverter::PointerValueToJSVM(env, array);
@@ -879,7 +880,7 @@ Function JSVMRuntime::createFunctionFromHostFunction(
     const PropNameID& name,
     unsigned int paramCount,
     HostFunctionType func) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   auto funcName = utf8(name);
@@ -909,7 +910,7 @@ Value JSVMRuntime::call(
     const Value& jsThis,
     const Value* args,
     size_t count) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value funcValue = JSVMConverter::PointerValueToJSVM(env, func);
@@ -928,7 +929,7 @@ Value JSVMRuntime::callAsConstructor(
     const Function& func,
     const Value* args,
     size_t count) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value funcValue = JSVMConverter::PointerValueToJSVM(env, func);
@@ -945,7 +946,7 @@ Value JSVMRuntime::callAsConstructor(
 }
 
 bool JSVMRuntime::strictEqualsCommon(const Pointer& a, const Pointer& b) const {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value lvalue = JSVMConverter::PointerValueToJSVM(env, a);
@@ -957,27 +958,27 @@ bool JSVMRuntime::strictEqualsCommon(const Pointer& a, const Pointer& b) const {
 }
 
 bool JSVMRuntime::strictEquals(const Symbol& a, const Symbol& b) const {
-  DFX();
+  DLOG(INFO) << __func__;
   return strictEqualsCommon(a, b);
 }
 
 bool JSVMRuntime::strictEquals(const BigInt& a, const BigInt& b) const {
-  DFX();
+  DLOG(INFO) << __func__;
   return strictEqualsCommon(a, b);
 }
 
 bool JSVMRuntime::strictEquals(const String& a, const String& b) const {
-  DFX();
+  DLOG(INFO) << __func__;
   return strictEqualsCommon(a, b);
 }
 
 bool JSVMRuntime::strictEquals(const Object& a, const Object& b) const {
-  DFX();
+  DLOG(INFO) << __func__;
   return strictEqualsCommon(a, b);
 }
 
 bool JSVMRuntime::instanceOf(const Object& o, const Function& f) {
-  DFX();
+  DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value obj = JSVMConverter::PointerValueToJSVM<Object>(env, o);

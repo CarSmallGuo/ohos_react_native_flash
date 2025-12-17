@@ -190,7 +190,7 @@ class JSVMRuntime : public Runtime {
 class JSVMPointerValue : public JSVMRuntime::PointerValue {
  public:
   JSVMPointerValue(JSVM_Env env, const JSVM_Value value, bool isWeak = false)
-      : env(env), isWeak(isWeak), reference(nullptr) {
+      : reference(nullptr), env(env), isWeak(isWeak) {
     uint32_t initialRef = 1;
     if (isWeak) {
       initialRef = 0;
