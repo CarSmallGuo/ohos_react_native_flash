@@ -99,8 +99,8 @@ class HostObjectProxy : public HostProxy {
 
 class ObjectNativeState : public HostProxy {
  public:
-  ObjectNativeState(JSVMRuntime& rt, std::shared_ptr<NativeState> state)
-      : HostProxy(ProxyType::T_NATIVE_STATE), nativeState(state), rt(rt) {}
+  explicit ObjectNativeState(std::shared_ptr<NativeState> state)
+      : HostProxy(ProxyType::T_NATIVE_STATE), nativeState(state) {}
 
   std::shared_ptr<NativeState> GetNativeState() const {
     return nativeState;
@@ -108,7 +108,6 @@ class ObjectNativeState : public HostProxy {
 
  private:
   std::shared_ptr<NativeState> nativeState;
-  JSVMRuntime& rt;
 };
 
 class HostFunctionProxy : public HostProxy {
