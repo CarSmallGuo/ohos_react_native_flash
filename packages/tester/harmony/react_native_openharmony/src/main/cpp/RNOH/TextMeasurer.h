@@ -8,8 +8,10 @@
 #pragma once
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/textlayoutmanager/TextLayoutManager.h>
+#include <react/renderer/textlayoutmanager/TextMeasureCache.h>
+#include <react/utils/SimpleThreadSafeCache.h>
 #include <codecvt>
-#include <mutex>
+#include <functional>
 #include <string>
 #include "ArkUITypography.h"
 #include "FontRegistry.h"
@@ -23,61 +25,71 @@ namespace rnoh {
  */
 constexpr auto textStorageThreadSafeCacheSizeCap = size_t{2048};
 
-class TextMeasurer final : public facebook::react::TextLayoutManager {
+class TextStorageCacheKey final {
  public:
-  class CacheKey final {
-   public:
-    facebook::react::AttributedString attributedString{};
-    facebook::react::ParagraphAttributes paragraphAttributes{};
-    facebook::react::TextLayoutContext layoutContext;
-    px ceiledWidth;
+  facebook::react::AttributedString attributedString{};
+  facebook::react::ParagraphAttributes paragraphAttributes{};
+  facebook::react::TextLayoutContext layoutContext;
+  px ceiledWidth;
 
-    bool operator==(const CacheKey& other) const {
-      auto& fragments = attributedString.getFragments();
-      auto& otherFragments = other.attributedString.getFragments();
+  bool operator==(const TextStorageCacheKey& other) const {
+    auto& fragments = attributedString.getFragments();
+    auto& otherFragments = other.attributedString.getFragments();
 
-      if (fragments.size() != otherFragments.size()) {
+    if (fragments.size() != otherFragments.size()) {
+      return false;
+    }
+
+    auto size = fragments.size();
+    for (auto i = size_t{0}; i < size; i++) {
+      auto& fragment = fragments.at(i);
+      auto& otherFragment = otherFragments.at(i);
+      if (!(fragment.string == otherFragment.string &&
+            fragment.textAttributes == otherFragment.textAttributes &&
+            // LayoutMetrics of an attachment fragment affects the size of a
+            // measured attributed string.
+            (!fragment.isAttachment() ||
+             (fragment.parentShadowView.layoutMetrics ==
+              otherFragment.parentShadowView.layoutMetrics)))) {
         return false;
       }
-
-      auto size = fragments.size();
-      for (auto i = size_t{0}; i < size; i++) {
-        auto& fragment = fragments.at(i);
-        auto& otherFragment = otherFragments.at(i);
-        if (!(fragment.string == otherFragment.string &&
-              fragment.textAttributes == otherFragment.textAttributes &&
-              // LayoutMetrics of an attachment fragment affects the size of a
-              // measured attributed string.
-              (!fragment.isAttachment() ||
-               (fragment.parentShadowView.layoutMetrics ==
-                otherFragment.parentShadowView.layoutMetrics)))) {
-          return false;
-        }
-      }
-
-      return paragraphAttributes == other.paragraphAttributes &&
-          layoutContext.pointScaleFactor ==
-          other.layoutContext.pointScaleFactor &&
-          ceiledWidth == other.ceiledWidth;
     }
-    struct Hasher {
-      size_t operator()(const CacheKey& key) const {
-        auto seed = size_t{0};
 
-        for (const auto& fragment : key.attributedString.getFragments()) {
-          facebook::react::hash_combine(
-              seed, fragment.string, fragment.textAttributes);
-        }
+    return paragraphAttributes == other.paragraphAttributes &&
+        layoutContext.pointScaleFactor ==
+        other.layoutContext.pointScaleFactor &&
+        ceiledWidth == other.ceiledWidth;
+  }
+};
 
-        facebook::react::hash_combine(
-            seed,
-            key.paragraphAttributes,
-            key.layoutContext.pointScaleFactor,
-            key.ceiledWidth);
-        return seed;
-      }
-    };
-  };
+} // namespace rnoh
+
+namespace std {
+template <>
+struct hash<rnoh::TextStorageCacheKey> {
+  size_t operator()(const rnoh::TextStorageCacheKey& key) const noexcept {
+    auto seed = size_t{0};
+
+    for (const auto& fragment : key.attributedString.getFragments()) {
+      facebook::react::hash_combine(
+          seed, fragment.string, fragment.textAttributes);
+    }
+
+    facebook::react::hash_combine(
+        seed,
+        key.paragraphAttributes,
+        key.layoutContext.pointScaleFactor,
+        key.ceiledWidth);
+    return seed;
+  }
+};
+} // namespace std
+
+namespace rnoh {
+
+class TextMeasurer final : public facebook::react::TextLayoutManager {
+ public:
+  using CacheKey = TextStorageCacheKey;
   /**
    * @threadSafe
    */
@@ -151,6 +163,11 @@ class TextMeasurer final : public facebook::react::TextLayoutManager {
   TextStorage::Shared getTextStorage(const CacheKey& key) const;
 
  private:
+  using TextStorageCache = facebook::react::SimpleThreadSafeCache<
+      CacheKey,
+      TextStorage::Shared,
+      textStorageThreadSafeCacheSizeCap>;
+
   TextStorage::Shared findFitFontSize(
       int maxFontSize,
       facebook::react::AttributedString const& attributedString,
@@ -174,10 +191,7 @@ class TextMeasurer final : public facebook::react::TextLayoutManager {
 
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   FontRegistry::Shared m_fontRegistry;
-  mutable folly::
-      EvictingCacheMap<CacheKey, TextStorage::Shared, CacheKey::Hasher>
-          m_textStorageCache{rnoh::textStorageThreadSafeCacheSizeCap};
-  mutable std::mutex m_mutex;
+  mutable TextStorageCache m_textStorageCache;
 
   float m_fontScale = 1.0f;
   float m_scale = 1.0f;

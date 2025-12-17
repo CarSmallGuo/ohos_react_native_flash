@@ -10,14 +10,25 @@
 
 #pragma once
 
-#include <react/renderer/components/rncore/EventEmitters.h>
-#include <react/renderer/components/rncore/Props.h>
-#include <react/renderer/components/rncore/States.h>
+#include <react/renderer/components/FBReactNativeSpec/EventEmitters.h>
+#include <react/renderer/components/FBReactNativeSpec/Props.h>
+#include <react/renderer/components/FBReactNativeSpec/States.h>
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
 #include <jsi/jsi.h>
 
-namespace facebook {
-namespace react {
+namespace facebook::react {
+
+// RNC_patch: BEGIN
+JSI_EXPORT extern const char SwitchComponentName[];
+
+/*
+ * `ShadowNode` for <Switch> component.
+ */
+using SwitchShadowNode = ConcreteViewShadowNode<
+    SwitchComponentName,
+    SwitchProps,
+    SwitchEventEmitter>;
+// RNC_patch: END
 
 JSI_EXPORT extern const char ActivityIndicatorViewComponentName[];
 
@@ -52,6 +63,17 @@ using AndroidSwipeRefreshLayoutShadowNode = ConcreteViewShadowNode<
     AndroidSwipeRefreshLayoutEventEmitter,
     AndroidSwipeRefreshLayoutState>;
 
+JSI_EXPORT extern const char DebuggingOverlayComponentName[];
+
+/*
+ * `ShadowNode` for <DebuggingOverlay> component.
+ */
+using DebuggingOverlayShadowNode = ConcreteViewShadowNode<
+    DebuggingOverlayComponentName,
+    DebuggingOverlayProps,
+    DebuggingOverlayEventEmitter,
+    DebuggingOverlayState>;
+
 JSI_EXPORT extern const char PullToRefreshViewComponentName[];
 
 /*
@@ -62,39 +84,6 @@ using PullToRefreshViewShadowNode = ConcreteViewShadowNode<
     PullToRefreshViewProps,
     PullToRefreshViewEventEmitter,
     PullToRefreshViewState>;
-
-JSI_EXPORT extern const char AndroidHorizontalScrollContentViewComponentName[];
-
-/*
- * `ShadowNode` for <AndroidHorizontalScrollContentView> component.
- */
-using AndroidHorizontalScrollContentViewShadowNode = ConcreteViewShadowNode<
-    AndroidHorizontalScrollContentViewComponentName,
-    AndroidHorizontalScrollContentViewProps,
-    AndroidHorizontalScrollContentViewEventEmitter,
-    AndroidHorizontalScrollContentViewState>;
-
-JSI_EXPORT extern const char SwitchComponentName[];
-
-/*
- * `ShadowNode` for <Switch> component.
- */
-using SwitchShadowNode = ConcreteViewShadowNode<
-    SwitchComponentName,
-    SwitchProps,
-    SwitchEventEmitter,
-    SwitchState>;
-
-JSI_EXPORT extern const char TraceUpdateOverlayComponentName[];
-
-/*
- * `ShadowNode` for <TraceUpdateOverlay> component.
- */
-using TraceUpdateOverlayShadowNode = ConcreteViewShadowNode<
-    TraceUpdateOverlayComponentName,
-    TraceUpdateOverlayProps,
-    TraceUpdateOverlayEventEmitter,
-    TraceUpdateOverlayState>;
 
 JSI_EXPORT extern const char UnimplementedNativeViewComponentName[];
 
@@ -107,5 +96,4 @@ using UnimplementedNativeViewShadowNode = ConcreteViewShadowNode<
     UnimplementedNativeViewEventEmitter,
     UnimplementedNativeViewState>;
 
-} // namespace react
-} // namespace facebook
+} // namespace facebook::react

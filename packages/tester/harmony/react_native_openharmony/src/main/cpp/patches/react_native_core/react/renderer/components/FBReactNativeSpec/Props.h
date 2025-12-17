@@ -10,14 +10,29 @@
 #pragma once
 
 #include <cinttypes>
-#include <jsi/jsi.h>
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/core/PropsParserContext.h>
 #include <react/renderer/graphics/Color.h>
 #include <vector>
 
-namespace facebook {
-namespace react {
+namespace facebook::react {
+
+class VirtualViewProps final : public ViewProps {
+ public:
+  VirtualViewProps() = default;
+  VirtualViewProps(const PropsParserContext& context, const VirtualViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  bool initialHidden{false};
+  int renderState{0};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
 
 enum class ActivityIndicatorViewSize { Small, Large };
 
@@ -35,17 +50,29 @@ static inline std::string toString(const ActivityIndicatorViewSize &value) {
   }
 }
 
-class JSI_EXPORT ActivityIndicatorViewProps final : public ViewProps {
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const ActivityIndicatorViewSize &value) {
+  return toString(value);
+}
+#endif
+
+class ActivityIndicatorViewProps final : public ViewProps {
  public:
   ActivityIndicatorViewProps() = default;
   ActivityIndicatorViewProps(const PropsParserContext& context, const ActivityIndicatorViewProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 
-  bool hidesWhenStopped{false};
-  bool animating{false};
+  bool hidesWhenStopped{true};
+  bool animating{true};
   SharedColor color{};
   ActivityIndicatorViewSize size{ActivityIndicatorViewSize::Small};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
 enum class AndroidDrawerLayoutKeyboardDismissMode { None, OnDrag };
@@ -63,6 +90,12 @@ static inline std::string toString(const AndroidDrawerLayoutKeyboardDismissMode 
     case AndroidDrawerLayoutKeyboardDismissMode::OnDrag: return "on-drag";
   }
 }
+
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const AndroidDrawerLayoutKeyboardDismissMode &value) {
+  return toString(value);
+}
+#endif
 enum class AndroidDrawerLayoutDrawerPosition { Left, Right };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, AndroidDrawerLayoutDrawerPosition &result) {
@@ -78,6 +111,12 @@ static inline std::string toString(const AndroidDrawerLayoutDrawerPosition &valu
     case AndroidDrawerLayoutDrawerPosition::Right: return "right";
   }
 }
+
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const AndroidDrawerLayoutDrawerPosition &value) {
+  return toString(value);
+}
+#endif
 enum class AndroidDrawerLayoutDrawerLockMode { Unlocked, LockedClosed, LockedOpen };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, AndroidDrawerLayoutDrawerLockMode &result) {
@@ -96,7 +135,13 @@ static inline std::string toString(const AndroidDrawerLayoutDrawerLockMode &valu
   }
 }
 
-class JSI_EXPORT AndroidDrawerLayoutProps final : public ViewProps {
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const AndroidDrawerLayoutDrawerLockMode &value) {
+  return toString(value);
+}
+#endif
+
+class AndroidDrawerLayoutProps final : public ViewProps {
  public:
   AndroidDrawerLayoutProps() = default;
   AndroidDrawerLayoutProps(const PropsParserContext& context, const AndroidDrawerLayoutProps &sourceProps, const RawProps &rawProps);
@@ -109,22 +154,28 @@ class JSI_EXPORT AndroidDrawerLayoutProps final : public ViewProps {
   Float drawerWidth{};
   AndroidDrawerLayoutDrawerLockMode drawerLockMode{AndroidDrawerLayoutDrawerLockMode::Unlocked};
   SharedColor statusBarBackgroundColor{};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
-class JSI_EXPORT AndroidProgressBarProps final : public ViewProps {
+class AndroidHorizontalScrollContentViewProps final : public ViewProps {
  public:
-  AndroidProgressBarProps() = default;
-  AndroidProgressBarProps(const PropsParserContext& context, const AndroidProgressBarProps &sourceProps, const RawProps &rawProps);
+  AndroidHorizontalScrollContentViewProps() = default;
+  AndroidHorizontalScrollContentViewProps(const PropsParserContext& context, const AndroidHorizontalScrollContentViewProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 
-  std::string styleAttr{};
-  std::string typeAttr{};
-  bool indeterminate{false};
-  double progress{0.0};
-  bool animating{true};
-  SharedColor color{};
-  std::string testID{""};
+  bool removeClippedSubviews{false};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
 enum class AndroidSwipeRefreshLayoutSize { Default, Large };
@@ -143,7 +194,13 @@ static inline std::string toString(const AndroidSwipeRefreshLayoutSize &value) {
   }
 }
 
-class JSI_EXPORT AndroidSwipeRefreshLayoutProps final : public ViewProps {
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const AndroidSwipeRefreshLayoutSize &value) {
+  return toString(value);
+}
+#endif
+
+class AndroidSwipeRefreshLayoutProps final : public ViewProps {
  public:
   AndroidSwipeRefreshLayoutProps() = default;
   AndroidSwipeRefreshLayoutProps(const PropsParserContext& context, const AndroidSwipeRefreshLayoutProps &sourceProps, const RawProps &rawProps);
@@ -156,43 +213,15 @@ class JSI_EXPORT AndroidSwipeRefreshLayoutProps final : public ViewProps {
   AndroidSwipeRefreshLayoutSize size{AndroidSwipeRefreshLayoutSize::Default};
   Float progressViewOffset{0.0};
   bool refreshing{false};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
-class JSI_EXPORT PullToRefreshViewProps final : public ViewProps {
- public:
-  PullToRefreshViewProps() = default;
-  PullToRefreshViewProps(const PropsParserContext& context, const PullToRefreshViewProps &sourceProps, const RawProps &rawProps);
-
-#pragma mark - Props
-
-  SharedColor tintColor{};
-  SharedColor titleColor{};
-  std::string title{};
-  Float progressViewOffset{0.0};
-  bool refreshing{false};
-};
-
-class JSI_EXPORT SafeAreaViewProps final : public ViewProps {
- public:
-  SafeAreaViewProps() = default;
-  SafeAreaViewProps(const PropsParserContext& context, const SafeAreaViewProps &sourceProps, const RawProps &rawProps);
-
-#pragma mark - Props
-
-  
-};
-
-class JSI_EXPORT AndroidHorizontalScrollContentViewProps final : public ViewProps {
- public:
-  AndroidHorizontalScrollContentViewProps() = default;
-  AndroidHorizontalScrollContentViewProps(const PropsParserContext& context, const AndroidHorizontalScrollContentViewProps &sourceProps, const RawProps &rawProps);
-
-#pragma mark - Props
-
-  bool removeClippedSubviews{false};
-};
-
-class JSI_EXPORT AndroidSwitchProps final : public ViewProps {
+class AndroidSwitchProps final : public ViewProps {
  public:
   AndroidSwitchProps() = default;
   AndroidSwitchProps(const PropsParserContext& context, const AndroidSwitchProps &sourceProps, const RawProps &rawProps);
@@ -208,26 +237,73 @@ class JSI_EXPORT AndroidSwitchProps final : public ViewProps {
   bool on{false};
   SharedColor thumbTintColor{};
   SharedColor trackTintColor{};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
-class JSI_EXPORT SwitchProps final : public ViewProps {
+class DebuggingOverlayProps final : public ViewProps {
  public:
-  SwitchProps() = default;
-  SwitchProps(const PropsParserContext& context, const SwitchProps &sourceProps, const RawProps &rawProps);
+  DebuggingOverlayProps() = default;
+  DebuggingOverlayProps(const PropsParserContext& context, const DebuggingOverlayProps &sourceProps, const RawProps &rawProps);
 
 #pragma mark - Props
 
-  bool disabled{false};
-  bool value{false};
-  SharedColor tintColor{};
-  SharedColor onTintColor{};
-  SharedColor thumbTintColor{};
-  SharedColor thumbColor{};
-  SharedColor trackColorForFalse{};
-  SharedColor trackColorForTrue{};
+  
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
-class JSI_EXPORT InputAccessoryProps final : public ViewProps {
+class AndroidProgressBarProps final : public ViewProps {
+ public:
+  AndroidProgressBarProps() = default;
+  AndroidProgressBarProps(const PropsParserContext& context, const AndroidProgressBarProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  std::string styleAttr{};
+  std::string typeAttr{};
+  bool indeterminate{false};
+  double progress{0.0};
+  bool animating{true};
+  SharedColor color{};
+  std::string testID{""};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
+
+class PullToRefreshViewProps final : public ViewProps {
+ public:
+  PullToRefreshViewProps() = default;
+  PullToRefreshViewProps(const PropsParserContext& context, const PullToRefreshViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  SharedColor tintColor{};
+  SharedColor titleColor{};
+  std::string title{};
+  Float progressViewOffset{0.0};
+  bool refreshing{false};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
+
+class InputAccessoryProps final : public ViewProps {
  public:
   InputAccessoryProps() = default;
   InputAccessoryProps(const PropsParserContext& context, const InputAccessoryProps &sourceProps, const RawProps &rawProps);
@@ -235,26 +311,12 @@ class JSI_EXPORT InputAccessoryProps final : public ViewProps {
 #pragma mark - Props
 
   SharedColor backgroundColor{};
-};
 
-class JSI_EXPORT TraceUpdateOverlayProps final : public ViewProps {
- public:
-  TraceUpdateOverlayProps() = default;
-  TraceUpdateOverlayProps(const PropsParserContext& context, const TraceUpdateOverlayProps &sourceProps, const RawProps &rawProps);
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
 
-#pragma mark - Props
-
-  
-};
-
-class JSI_EXPORT UnimplementedNativeViewProps final : public ViewProps {
- public:
-  UnimplementedNativeViewProps() = default;
-  UnimplementedNativeViewProps(const PropsParserContext& context, const UnimplementedNativeViewProps &sourceProps, const RawProps &rawProps);
-
-#pragma mark - Props
-
-  std::string name{""};
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
 enum class ModalHostViewAnimationType { None, Slide, Fade };
@@ -274,6 +336,12 @@ static inline std::string toString(const ModalHostViewAnimationType &value) {
     case ModalHostViewAnimationType::Fade: return "fade";
   }
 }
+
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const ModalHostViewAnimationType &value) {
+  return toString(value);
+}
+#endif
 enum class ModalHostViewPresentationStyle { FullScreen, PageSheet, FormSheet, OverFullScreen };
 
 static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, ModalHostViewPresentationStyle &result) {
@@ -293,7 +361,17 @@ static inline std::string toString(const ModalHostViewPresentationStyle &value) 
     case ModalHostViewPresentationStyle::OverFullScreen: return "overFullScreen";
   }
 }
+
+#ifdef RN_SERIALIZABLE_STATE
+static inline folly::dynamic toDynamic(const ModalHostViewPresentationStyle &value) {
+  return toString(value);
+}
+#endif
 using ModalHostViewSupportedOrientationsMask = uint32_t;
+
+struct ModalHostViewSupportedOrientationsMaskWrapped {
+  ModalHostViewSupportedOrientationsMask value;
+};
 
 enum class ModalHostViewSupportedOrientations: ModalHostViewSupportedOrientationsMask {
   Portrait = 1 << 0,
@@ -321,50 +399,50 @@ constexpr void operator|=(
   lhs = lhs | static_cast<ModalHostViewSupportedOrientationsMask>(rhs);
 }
 
-static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, ModalHostViewSupportedOrientationsMask &result) {
+static inline void fromRawValue(const PropsParserContext& context, const RawValue &value, ModalHostViewSupportedOrientationsMaskWrapped &wrapped) {
   auto items = std::vector<std::string>{value};
   for (const auto &item : items) {
     if (item == "portrait") {
-      result |= ModalHostViewSupportedOrientations::Portrait;
+      wrapped.value |= ModalHostViewSupportedOrientations::Portrait;
       continue;
     }
     if (item == "portrait-upside-down") {
-      result |= ModalHostViewSupportedOrientations::PortraitUpsideDown;
+      wrapped.value |= ModalHostViewSupportedOrientations::PortraitUpsideDown;
       continue;
     }
     if (item == "landscape") {
-      result |= ModalHostViewSupportedOrientations::Landscape;
+      wrapped.value |= ModalHostViewSupportedOrientations::Landscape;
       continue;
     }
     if (item == "landscape-left") {
-      result |= ModalHostViewSupportedOrientations::LandscapeLeft;
+      wrapped.value |= ModalHostViewSupportedOrientations::LandscapeLeft;
       continue;
     }
     if (item == "landscape-right") {
-      result |= ModalHostViewSupportedOrientations::LandscapeRight;
+      wrapped.value |= ModalHostViewSupportedOrientations::LandscapeRight;
       continue;
     }
     abort();
   }
 }
 
-static inline std::string toString(const ModalHostViewSupportedOrientationsMask &value) {
+static inline std::string toString(const ModalHostViewSupportedOrientationsMaskWrapped &wrapped) {
     auto result = std::string{};
     auto separator = std::string{", "};
 
-    if (value & ModalHostViewSupportedOrientations::Portrait) {
+    if (wrapped.value & ModalHostViewSupportedOrientations::Portrait) {
       result += "portrait" + separator;
     }
-    if (value & ModalHostViewSupportedOrientations::PortraitUpsideDown) {
+    if (wrapped.value & ModalHostViewSupportedOrientations::PortraitUpsideDown) {
       result += "portrait-upside-down" + separator;
     }
-    if (value & ModalHostViewSupportedOrientations::Landscape) {
+    if (wrapped.value & ModalHostViewSupportedOrientations::Landscape) {
       result += "landscape" + separator;
     }
-    if (value & ModalHostViewSupportedOrientations::LandscapeLeft) {
+    if (wrapped.value & ModalHostViewSupportedOrientations::LandscapeLeft) {
       result += "landscape-left" + separator;
     }
-    if (value & ModalHostViewSupportedOrientations::LandscapeRight) {
+    if (wrapped.value & ModalHostViewSupportedOrientations::LandscapeRight) {
       result += "landscape-right" + separator;
     }
     if (!result.empty()) {
@@ -373,7 +451,7 @@ static inline std::string toString(const ModalHostViewSupportedOrientationsMask 
     return result;
 }
 
-class JSI_EXPORT ModalHostViewProps final : public ViewProps {
+class ModalHostViewProps final : public ViewProps {
  public:
   ModalHostViewProps() = default;
   ModalHostViewProps(const PropsParserContext& context, const ModalHostViewProps &sourceProps, const RawProps &rawProps);
@@ -384,12 +462,74 @@ class JSI_EXPORT ModalHostViewProps final : public ViewProps {
   ModalHostViewPresentationStyle presentationStyle{ModalHostViewPresentationStyle::FullScreen};
   bool transparent{false};
   bool statusBarTranslucent{false};
+  bool navigationBarTranslucent{false};
   bool hardwareAccelerated{false};
   bool visible{false};
   bool animated{false};
+  bool allowSwipeDismissal{false};
   ModalHostViewSupportedOrientationsMask supportedOrientations{static_cast<ModalHostViewSupportedOrientationsMask>(ModalHostViewSupportedOrientations::Portrait)};
   int identifier{0};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
 };
 
-} // namespace react
-} // namespace facebook
+class SafeAreaViewProps final : public ViewProps {
+ public:
+  SafeAreaViewProps() = default;
+  SafeAreaViewProps(const PropsParserContext& context, const SafeAreaViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
+
+class SwitchProps final : public ViewProps {
+ public:
+  SwitchProps() = default;
+  SwitchProps(const PropsParserContext& context, const SwitchProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  bool disabled{false};
+  bool value{false};
+  SharedColor tintColor{};
+  SharedColor onTintColor{};
+  SharedColor thumbTintColor{};
+  SharedColor thumbColor{};
+  SharedColor trackColorForFalse{};
+  SharedColor trackColorForTrue{};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
+
+class UnimplementedNativeViewProps final : public ViewProps {
+ public:
+  UnimplementedNativeViewProps() = default;
+  UnimplementedNativeViewProps(const PropsParserContext& context, const UnimplementedNativeViewProps &sourceProps, const RawProps &rawProps);
+
+#pragma mark - Props
+
+  std::string name{""};
+
+  #ifdef RN_SERIALIZABLE_STATE
+  ComponentName getDiffPropsImplementationTarget() const override;
+
+  folly::dynamic getDiffProps(const Props* prevProps) const override;
+  #endif
+};
+
+} // namespace facebook::react

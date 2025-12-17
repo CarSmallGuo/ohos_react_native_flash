@@ -34,7 +34,7 @@ void RNOHMarker::logMarker(RNOHMarkerId markerId, size_t rnInstanceId) {
       markerId,
       rnInstanceId,
       nullptr,
-      facebook::react::JSExecutor::performanceNow());
+      HighResTimeStamp::now().toDOMHighResTimeStamp());
 }
 
 void RNOHMarker::logMarker(const std::string& markerId, size_t rnInstanceId) {
@@ -43,7 +43,7 @@ void RNOHMarker::logMarker(const std::string& markerId, size_t rnInstanceId) {
 
 void RNOHMarker::logMarker(RNOHMarkerId markerId, const char* tag) {
   notifyListeners(
-      markerId, -1, tag, facebook::react::JSExecutor::performanceNow());
+      markerId, -1, tag, HighResTimeStamp::now().toDOMHighResTimeStamp());
 }
 
 void RNOHMarker::logMarker(const std::string& markerId, const char* tag) {

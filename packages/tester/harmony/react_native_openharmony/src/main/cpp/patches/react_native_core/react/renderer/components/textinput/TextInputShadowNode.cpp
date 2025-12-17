@@ -20,6 +20,8 @@
 namespace facebook::react {
 
 extern const char TextInputComponentName[] = "TextInput";
+    
+    
 
 AttributedStringBox TextInputShadowNode::attributedStringBoxToMeasure(
     const LayoutContext& layoutContext) const {
@@ -40,20 +42,27 @@ AttributedStringBox TextInputShadowNode::attributedStringBoxToMeasure(
       : getAttributedString(layoutContext);
 
   if (attributedString.isEmpty()) {
-    const auto& placeholder = getConcreteProps().placeholder;
-    // Note: `zero-width space` is insufficient in some cases (e.g. when we need
-    // to measure the "hight" of the font).
-    // TODO T67606511: We will redefine the measurement of empty strings as part
-    // of T67606511
-    auto string = !placeholder.empty()
-        ? placeholder
-        : BaseTextShadowNode::getEmptyPlaceholder();
-    auto textAttributes = getConcreteProps().getEffectiveTextAttributes(
-        layoutContext.fontSizeMultiplier);
-    attributedString.appendFragment({string, textAttributes, {}});
+    attributedString = getPlaceholderAttributedString(layoutContext);
   }
 
   return AttributedStringBox{attributedString};
+}
+    
+AttributedString TextInputShadowNode::getPlaceholderAttributedString(
+    const LayoutContext& layoutContext) const {
+  const auto& props = getConcreteProps();
+
+  AttributedString attributedString;
+  attributedString.setBaseTextAttributes(
+      props.getEffectiveTextAttributes(layoutContext.fontSizeMultiplier));
+
+  if (!props.placeholder.empty()) {
+    attributedString.appendFragment(
+        {.string = props.placeholder,
+          .textAttributes = attributedString.getBaseTextAttributes(),
+          .parentShadowView = {}});
+  }
+  return attributedString;
 }
 
 AttributedString TextInputShadowNode::getAttributedString(
@@ -131,13 +140,7 @@ Float TextInputShadowNode::baseline(
   auto attributedString = getAttributedString(layoutContext);
 
   if (attributedString.isEmpty()) {
-    auto placeholderString = !getConcreteProps().placeholder.empty()
-        ? getConcreteProps().placeholder
-        : BaseTextShadowNode::getEmptyPlaceholder();
-    auto textAttributes = getConcreteProps().getEffectiveTextAttributes(
-        layoutContext.fontSizeMultiplier);
-    attributedString.appendFragment(
-        {std::move(placeholderString), textAttributes, {}});
+    attributedString = getPlaceholderAttributedString(layoutContext);
   }
 
   // Yoga expects a baseline relative to the Node's border-box edge instead of
