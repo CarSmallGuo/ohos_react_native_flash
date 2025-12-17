@@ -23,7 +23,7 @@ import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboM
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
 import { ResponderLockDispatcher } from './ResponderLockDispatcher'
 import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack } from './RNOHError'
+import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
 import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
@@ -523,6 +523,7 @@ export class RNInstanceImpl implements RNInstance {
   private attachedLabel: string = "";
   private lastBundleUrl ?: string;
   private ATTACHEDLABEL_MAX_BYTES = 256;
+  private rnInstanceErrorHandler?: RNInstanceErrorHandler;
   /**
    * @deprecated
    */
@@ -560,7 +561,8 @@ export class RNInstanceImpl implements RNInstance {
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
-    cacheDir?: string
+    cacheDir?: string,
+    rnInstanceErrorHandler?: RNInstanceErrorHandler,
   ) {
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
     this.httpClient = httpClient ?? httpClientProvider.getInstance(this);
@@ -578,7 +580,8 @@ export class RNInstanceImpl implements RNInstance {
     if (this.shouldUseCAPIArchitecture) {
       this.enableFeatureFlag("C_API_ARCH")
     }
-    this.onCreate()
+    this.onCreate();
+    this.rnInstanceErrorHandler = rnInstanceErrorHandler;
   }
 
   public getArchitecture() {
@@ -1114,9 +1117,40 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public reportRNOHError(rnohError: RNOHError) {
-    const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
-    this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
-    this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError)
+    const original = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
+    const defaultHandler = (overrideErr?: RNInstanceError) => {
+      const err = overrideErr ?? original;
+      // 现有默认逻辑全部收敛到这里：
+      this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', err);
+      this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', err);
+    };
+
+    if (this.rnInstanceErrorHandler) {
+      try {
+        // 给用户选择权：调用或不调用 defaultHandler
+        this.rnInstanceErrorHandler(original, defaultHandler);
+        return;
+      } catch (e) {
+        this.logger.error(
+          new RNOHError({
+            whatHappened: 'RNInstanceError handler threw an exception',
+            howCanItBeFixed: [
+              "Check the logic inside your RNInstanceError handler implementation."
+            ],
+            extraData: {
+              handlerError: String(e),
+              instanceId: this.id,
+              instanceName: this.name,
+            },
+          }),
+        );
+        // handler 自己崩了，就回退到默认逻辑，不让错误彻底丢失
+        defaultHandler();
+        return;
+      }
+    }
+    // 没有自定义 handler → 行为与原来完全一样
+    defaultHandler();
   }
 
   public setFrameNodeFactory(frameNodeFactory: FrameNodeFactory | null) {

@@ -18,6 +18,7 @@ import { HttpClient, DefaultHttpClient } from "../HttpClient"
 import { EnvironmentCallback } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { EventEmitter } from './EventEmitter';
+import type { RNInstanceError, RNInstanceErrorHandler } from './RNOHError';
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -85,6 +86,13 @@ export abstract class RNAbility extends UIAbility {
 
   // endregion
 
+  /**
+   * Override to handle RNInstance-level errors reported via reportRNOHError(...).
+   * Return undefined to use default error handling only.
+   */
+  protected getRNInstanceErrorHandler(): RNInstanceErrorHandler | undefined {
+    return undefined;
+  }
 
   private unregisterWindowListenerCallback = () => {
   }
@@ -107,7 +115,8 @@ export abstract class RNAbility extends UIAbility {
         host: "localhost",
         port: 8081
       } : undefined,
-      defaultHttpClient: this.onCreateDefaultHttpClient()
+      defaultHttpClient: this.onCreateDefaultHttpClient(),
+      onRNInstanceError: this.getRNInstanceErrorHandler(),
     })
     AppStorage.setOrCreate('RNOHCoreContext', this.rnInstancesCoordinator.getRNOHCoreContext())
   }

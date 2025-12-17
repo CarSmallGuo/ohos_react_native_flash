@@ -18,7 +18,7 @@ import { DevToolsController } from "./DevToolsController"
 import { InternalDevMenu, NoopDevMenu } from "./DevMenu"
 import { DevMenu } from './types'
 import { JSPackagerClientConfig } from "./JSPackagerClient"
-import { RNOHError, RNOHErrorEventEmitter } from "./RNOHError"
+import { RNOHError, RNOHErrorEventEmitter, RNInstanceError, RNInstanceErrorHandler } from "./RNOHError"
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClientProvider, DefaultHttpClientProvider } from './HttpClientProvider';
 import type { HttpClient } from "../HttpClient/ts"
@@ -63,6 +63,7 @@ export interface RNInstancesCoordinatorOptions {
    * Set to `true` (in each UIAbility), if your app bundle provides multiple UIAbilities that use RNOH.
    */
   disableCleaningRNInstances?: boolean,
+  onRNInstanceError?: RNInstanceErrorHandler;
 }
 
 const RNOH_BANNER = '\n\n\n' +
@@ -270,7 +271,8 @@ export class RNInstancesCoordinator {
       displayMetricsManager,
       workerThreadPromise,
       this.options?.launchURI,
-      this.uiAbilityContext.cacheDir
+      this.uiAbilityContext.cacheDir,
+      this.options?.onRNInstanceError,
     )
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.72.5",

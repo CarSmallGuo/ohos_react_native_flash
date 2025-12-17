@@ -16,6 +16,11 @@ export interface ErrorData {
   customStack?: RNOHErrorStack | string
 }
 
+export type RNInstanceErrorHandler = (
+  err: RNInstanceError,
+  defaultHandler: (err?: RNInstanceError) => void,
+) => void;
+
 export class RNOHError extends Error {
   protected data: undefined | ErrorData;
   protected rnohError: undefined | RNOHError;
