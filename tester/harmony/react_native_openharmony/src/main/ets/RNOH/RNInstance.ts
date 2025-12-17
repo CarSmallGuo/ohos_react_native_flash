@@ -23,7 +23,7 @@ import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboM
 import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
 import { ResponderLockDispatcher } from './ResponderLockDispatcher'
 import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler } from './RNOHError'
+import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack, RNInstanceErrorHandler, RNOHContextData, RNInstanceWrappedExtraData } from './RNOHError'
 import window from '@ohos.window'
 import { DevServerHelper } from './DevServerHelper'
 import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
@@ -1108,11 +1108,22 @@ export class RNInstanceImpl implements RNInstance {
       ? (err as any).getExtraData()
       : undefined;
 
+    const errorContext: RNOHContextData = {
+      instanceName: this.getName() ?? '<anonymous>',
+      instanceId: this.getId(),
+      bundleUrl: this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>',
+      attachedLabel: this.attachedLabel ?? undefined,
+    };
+
+    const mergedExtra: RNInstanceWrappedExtraData = {
+      ...(origExtra as RNInstanceWrappedExtraData | undefined),  // 可能为 undefined
+      rnohContext: errorContext,
+    };
     return new RNOHError({
       whatHappened: err.getMessage(),
       howCanItBeFixed: err.getSuggestions(),
       customStack: header + stackStr,
-      extraData: origExtra
+      extraData: mergedExtra
     });
   }
 

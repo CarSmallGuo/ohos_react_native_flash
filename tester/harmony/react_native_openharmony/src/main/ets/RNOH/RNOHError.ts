@@ -21,6 +21,28 @@ export type RNInstanceErrorHandler = (
   defaultHandler: (err?: RNInstanceError) => void,
 ) => void;
 
+export interface RNOHContextData {
+  bundleUrl?: string;
+  attachedLabel?: string;
+  instanceName?: string;
+  instanceId?: number;
+}
+
+export interface RNInstanceWrappedExtraData {
+  rnohContext?: RNOHContextData;
+}
+
+/**
+ * Shape of the object returned by RNInstanceError.getExtraData().
+ * Use this type when handling RNInstanceError to read rnInstanceName,
+ * rnInstanceId and wrappedData.rnohContext (bundleUrl, attachedLabel, etc.).
+ */
+export interface RNInstanceErrorExtraData {
+  rnInstanceName?: string;
+  rnInstanceId?: number;
+  wrappedData?: RNInstanceWrappedExtraData;
+}
+
 export class RNOHError extends Error {
   protected data: undefined | ErrorData;
   protected rnohError: undefined | RNOHError;
