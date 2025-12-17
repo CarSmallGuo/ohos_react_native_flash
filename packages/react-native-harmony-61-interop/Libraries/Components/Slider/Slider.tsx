@@ -130,8 +130,7 @@ const SliderComponent = (
   props: Props,
   forwardedRef?: Ref<typeof RCTSliderNativeComponent>,
 ) => {
-  const style = StyleSheet.compose(props.style, styles.slider);
-
+  const style = !props.style?.height ? StyleSheet.compose(props.style, styles.slider) : StyleSheet.compose(props.style, {});
   const {
     onValueChange,
     onSlidingComplete,
