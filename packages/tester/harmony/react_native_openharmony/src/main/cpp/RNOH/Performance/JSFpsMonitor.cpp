@@ -13,15 +13,30 @@ namespace rnoh {
 static constexpr double MS_TO_NS = 1e6; // 1ms = 1,000,000ns
 static constexpr double SEC_TO_NS = 1e9; // 1s = 1,000,000,000ns
 
+JSFpsMonitor::Shared JSFpsMonitor::create(
+    UITicker::Shared ticker,
+    std::shared_ptr<TaskExecutor> taskExecutor) {
+  auto monitor = Shared(
+      new JSFpsMonitor(std::move(ticker), std::move(taskExecutor)));
+  monitor->registerListener();
+  return monitor;
+}
+
 JSFpsMonitor::JSFpsMonitor(
     UITicker::Shared ticker,
     std::shared_ptr<TaskExecutor> taskExecutor)
-    : m_uiTicker(ticker), m_taskExecutor(taskExecutor) {
-  m_markerListener = std::make_unique<JSProductivityMarkerListener>(*this);
+    : m_uiTicker(std::move(ticker)), m_taskExecutor(std::move(taskExecutor)) {
 }
 
 JSFpsMonitor::~JSFpsMonitor() {
+  RNOHMarker::removeListener(m_markerListener);
   stop();
+}
+
+void JSFpsMonitor::registerListener() {
+  m_markerListener = std::make_shared<JSProductivityMarkerListener>(
+      weak_from_this());
+  RNOHMarker::addListener(m_markerListener);
 }
 
 void JSFpsMonitor::start() {
@@ -124,8 +139,8 @@ void JSFpsMonitor::correlateJSWorkWithUIFrame(UIFrame& frame) {
 }
 
 JSFpsMonitor::JSProductivityMarkerListener::JSProductivityMarkerListener(
-    JSFpsMonitor& monitor)
-    : RNOHMarker::RNOHMarkerListener(true), parentMonitor(monitor) {}
+    std::weak_ptr<JSFpsMonitor> monitor)
+    : m_monitor(std::move(monitor)) {}
 
 void JSFpsMonitor::JSProductivityMarkerListener::onMarkerReceived(
     RNOHMarker::RNOHMarkerId markerId,
@@ -133,6 +148,10 @@ void JSFpsMonitor::JSProductivityMarkerListener::onMarkerReceived(
     const std::string& tag,
     double timestamp,
     uint64_t value) {
+  auto monitor = m_monitor.lock();
+  if (monitor == nullptr) {
+    return;
+  }
   // Track JS work completion events that contribute to UI updates. It assumes
   // that the events below are sent by the currently active RNInstance.
   switch (markerId) {
@@ -140,13 +159,13 @@ void JSFpsMonitor::JSProductivityMarkerListener::onMarkerReceived(
     case RNOHMarker::RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_START:
     case RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START:
     case RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START:
-      parentMonitor.onJSWorkEnqueued(timestamp);
+      monitor->onJSWorkEnqueued(timestamp);
       break;
     case RNOHMarker::RNOHMarkerId::FABRIC_COMMIT_END:
     case RNOHMarker::RNOHMarkerId::FABRIC_UPDATE_UI_MAIN_THREAD_END:
     case RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_END:
     case RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_END:
-      parentMonitor.onJSWorkCompleted(timestamp);
+      monitor->onJSWorkCompleted(timestamp);
       break;
 
     default:

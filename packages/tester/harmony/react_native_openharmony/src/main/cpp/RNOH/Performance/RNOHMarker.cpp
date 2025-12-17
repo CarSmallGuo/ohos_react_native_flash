@@ -7,11 +7,40 @@
 
 #include "RNOHMarker.h"
 #include <glog/logging.h>
+#include <algorithm>
+#include <mutex>
+#include <vector>
 #include "RNOH/Assert.h"
 
 namespace rnoh {
 
-std::vector<RNOHMarker::RNOHMarkerListener*> RNOHMarker::listeners = {};
+std::vector<std::weak_ptr<RNOHMarker::RNOHMarkerListener>> RNOHMarker::listeners =
+    {};
+std::mutex RNOHMarker::listenersMutex = {};
+
+void RNOHMarker::addListener(RNOHMarkerListener::Shared listener) {
+  if (listener == nullptr) {
+    return;
+  }
+  std::scoped_lock lock{listenersMutex};
+  listeners.push_back(listener);
+}
+
+void RNOHMarker::removeListener(RNOHMarkerListener::Shared listener) {
+  if (listener == nullptr) {
+    return;
+  }
+  std::scoped_lock lock{listenersMutex};
+  listeners.erase(
+      std::remove_if(
+          listeners.begin(),
+          listeners.end(),
+          [&](const auto& weak) {
+            auto locked = weak.lock();
+            return locked == nullptr || locked.get() == listener.get();
+          }),
+      listeners.end());
+}
 
 void RNOHMarker::setLogMarkerIfNeeded() {
   static std::once_flag flag{};
@@ -76,7 +105,20 @@ void RNOHMarker::notifyListeners(
     const char* tag,
     double timestamp) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
-  for (auto& listener : listeners) {
+  std::vector<RNOHMarkerListener::Shared> snapshot;
+  {
+    std::scoped_lock lock{listenersMutex};
+    snapshot.reserve(listeners.size());
+    for (auto it = listeners.begin(); it != listeners.end();) {
+      if (auto shared = it->lock()) {
+        snapshot.push_back(std::move(shared));
+        ++it;
+      } else {
+        it = listeners.erase(it);
+      }
+    }
+  }
+  for (auto& listener : snapshot) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, timestamp, 0);
   }
 }
@@ -87,7 +129,20 @@ void RNOHMarker::notifyListeners(
     const char* tag,
     uint64_t value) {
   auto tagStr = tag == nullptr ? "" : std::string(tag);
-  for (auto& listener : listeners) {
+  std::vector<RNOHMarkerListener::Shared> snapshot;
+  {
+    std::scoped_lock lock{listenersMutex};
+    snapshot.reserve(listeners.size());
+    for (auto it = listeners.begin(); it != listeners.end();) {
+      if (auto shared = it->lock()) {
+        snapshot.push_back(std::move(shared));
+        ++it;
+      } else {
+        it = listeners.erase(it);
+      }
+    }
+  }
+  for (auto& listener : snapshot) {
     listener->onMarkerReceived(markerId, rnInstanceId, tagStr, 0, value);
   }
 }
@@ -98,16 +153,6 @@ void RNOHMarker::setAppStartTime(double appStartTime) {
 
 double RNOHMarker::getAppStartTime() {
   return sAppStartTime;
-}
-
-void RNOHMarker::addListener(RNOHMarkerListener* listener) {
-  listeners.push_back(listener);
-}
-
-void RNOHMarker::removeListener(RNOHMarkerListener* listener) {
-  listeners.erase(
-      std::remove(listeners.begin(), listeners.end(), listener),
-      listeners.end());
 }
 
 RNOHMarker::RNOHMarkerId RNOHMarker::harmonyMarkerIdForReactMarkerId(
