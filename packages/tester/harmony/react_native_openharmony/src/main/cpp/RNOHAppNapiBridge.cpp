@@ -108,11 +108,20 @@ static napi_value onInit(napi_env env, napi_callback_info info) {
   static int nextEnvId = 0;
   return invoke(env, [&] {
     RNOHMarker::setLogMarkerIfNeeded();
-
-    RNOHMarker::addListener(&PerformanceMetricsRegistry::getInstance());
+    static std::once_flag markerListenersOnceFlag{};
+    std::call_once(markerListenersOnceFlag, []() {
+      static auto performanceMetricsListener =
+          std::shared_ptr<PerformanceMetricsRegistry>(
+              &PerformanceMetricsRegistry::getInstance(),
+              [](PerformanceMetricsRegistry*) {});
+      RNOHMarker::addListener(performanceMetricsListener);
 #ifdef WITH_HITRACE_REACT_MARKER
-    RNOHMarker::addListener(&HiTraceRNOHMarkerListener::getInstance());
+      static auto hiTraceListener = std::shared_ptr<HiTraceRNOHMarkerListener>(
+          &HiTraceRNOHMarkerListener::getInstance(),
+          [](HiTraceRNOHMarkerListener*) {});
+      RNOHMarker::addListener(hiTraceListener);
 #endif
+    });
     LogSink::initializeLogging();
     auto logVerbosityLevel = 0;
 #ifdef LOG_VERBOSITY_LEVEL
@@ -333,8 +342,9 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
         INSPECTOR_HOST_TARGET_BY_INSTANCE_ID, rnInstanceId, nullptr);
 
     auto markerListener =
-        std::make_unique<RNInstanceInternal::RNInstanceRNOHMarkerListener>(
+        std::make_shared<RNInstanceInternal::RNInstanceRNOHMarkerListener>(
             arkTSChannel);
+    RNOHMarker::addListener(markerListener);
     RNOHMarker::logMarker(
         RNOHMarker::RNOHMarkerId::APP_STARTUP_START, rnInstanceId);
     RNOHMarker::logMarker(
