@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.82
+- chore: update react-native to 0.81.5,([fd54addc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fd54addc5840d5162871b8d7958443ded2741e2a?ref=0.82))
+- chore: Update react-native to 0.80.2,([b3e7537a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b3e7537a2cd3f78ab156ab4e34a30f8e99cc8982?ref=0.82))
+- chore: Update react-native to 0.79.5,([e1ae7b60](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e1ae7b60b1d628da94c000aada6c3bf2cf128e90?ref=0.82))
+- chore: Update react-native to 0.78.3,([12fd07e5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/12fd07e5786614f2305d073c181da8431cedf752?ref=0.82))
+
 ## v0.77.31
 - revert: Restore 0.77-compatible task runner destructors,([81d3b02cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/81d3b02cd5ba256c3f273c6230247de3ddf86407))
 - feat: Callbacks with Bundle and User's attachedLable INFO,([3b2e939bc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b2e939bc5595b5fe0a81e529cfd8df156a6b6f8))
