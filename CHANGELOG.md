@@ -1,4 +1,14 @@
 # Changelog
+## v0.77.37
+
+- [chore]: updated to version 6.0.2.130(0.77.36),([9a9134aee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9a9134aee4b60e51db3b9d5936ad9200ddab597f))
+- fix(interop61): In rn0.61, the reactNativeVersion field of the platform property is returning an incorrect value.,([c1943a0ab](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c1943a0abef5c36decc33100a1b51e6150a8e5ac))
+- Fix setNativeProps for scroll view base components on 61,([e5adb0974](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e5adb09742e86add6e8a418426db295be400d557))
+- reapply state on layout changes to fix text reflow,([a25c26448](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a25c2644802d910c9951d7c6513acfd7c4839d42))
+- fix: Addressing the Issue of Vague Documentation in the AutoLink Documentation,([8c6450a62](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8c6450a62749f41a2e89dc4d0420e65eeeecfa93))
+- tester: Added test cases related to version 0.61.,([cf4784d55](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cf4784d55637291b814c11cd2a55d069f91d2fc8))
+- chore: link more libraries to tester-ecosystem7,([a6abd2412](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a6abd24121669df5fdd6cb5c75dd1a433af6a510))
+
 ## v0.77.36
 
 - doc:update demo_without_rnAbility,([0ec2893d2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ec2893d2a83be69d60b11d08495705f47d1a8de))

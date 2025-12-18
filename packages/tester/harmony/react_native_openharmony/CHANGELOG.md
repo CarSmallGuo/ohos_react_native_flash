@@ -5,6 +5,12 @@
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
 ## Internal: v0.77.35
+## Internal: v0.77.37
+
+- [chore]: updated to version 6.0.2.130(0.77.36),([9a9134aee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9a9134aee4b60e51db3b9d5936ad9200ddab597f))
+- reapply state on layout changes to fix text reflow,([a25c26448](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a25c2644802d910c9951d7c6513acfd7c4839d42))
+
+## Internal: v0.77.36
 
 - [chore]: updated to version 6.0.2.120(0.77.35),([90779701a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90779701a90b532d27e6d7f56c11349171f8922e))
 - fix: Invalid timeout issue for network request settings exceeding 60 seconds,([c424893c7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c424893c71489acba852143dc6958fcd69e6607a))
