@@ -29,11 +29,13 @@ class MountingManagerCAPI final : public MountingManager {
   MountingManagerCAPI(
       ComponentInstanceRegistry::Shared componentInstanceRegistry,
       ComponentInstanceProvider::Shared componentInstanceProvider,
+      std::shared_ptr<const facebook::react::ContextContainer> contextContainer,
       MountingManager::Shared arkTSMountingManager,
       FeatureFlagRegistry::Shared featureFlagRegistry,
       ArkTSChannel::Shared arkTSChannel)
       : m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
         m_componentInstanceProvider(std::move(componentInstanceProvider)),
+        m_contextContainer(std::move(contextContainer)),
         m_arkTSMountingManager(std::move(arkTSMountingManager)),
         m_featureFlagRegistry(std::move(featureFlagRegistry)),
         m_arkTSChannel(std::move(arkTSChannel)){};
@@ -79,7 +81,7 @@ class MountingManagerCAPI final : public MountingManager {
 
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
   ComponentInstanceProvider::Shared m_componentInstanceProvider;
-  facebook::react::ContextContainer::Shared m_contextContainer;
+  std::shared_ptr<const facebook::react::ContextContainer> m_contextContainer;
   MountingManager::Shared m_arkTSMountingManager;
   FeatureFlagRegistry::Shared m_featureFlagRegistry;
   std::unordered_set<std::string> m_cApiComponentNames;

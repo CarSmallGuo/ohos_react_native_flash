@@ -93,7 +93,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
         });
       });
 
-  auto contextContainer = std::make_shared<facebook::react::ContextContainer>();
+  auto contextContainer =
+      std::shared_ptr<const facebook::react::ContextContainer>{
+          std::make_shared<facebook::react::ContextContainer>()};
   SharedNativeResourceManager resourceManager(
       OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
       OH_ResourceManager_ReleaseNativeResourceManager);
@@ -246,6 +248,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
   auto mountingManagerCAPI = std::make_shared<MountingManagerCAPI>(
       componentInstanceRegistry,
       componentInstanceProvider,
+      contextContainer,
       mountingManager,
       featureFlagRegistry,
       arkTSChannel);

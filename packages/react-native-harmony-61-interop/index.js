@@ -43,7 +43,7 @@ module.exports = {
   },
   get AppRegistry() {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/AppRegistry')
-      .default;
+      .AppRegistry;
   },
   get AppState() {
     const mod =
