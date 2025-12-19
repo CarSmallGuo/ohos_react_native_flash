@@ -25,11 +25,11 @@
 
 > 您可以连接测试机或模拟器后在bash中执行如下命令，之后直接从第8步开始
 > 
-> `git clone https://gitcode.com/openharmony-sig/ohos_react_native.git && cd ohos_react_native && git switch 0.77.1-rc.1-ohos && npm install -g pnpm@latest-10 && pnpm init-ws && pnpm dev`
+> `git clone https://gitcode.com/openharmony-sig/ohos_react_native.git && cd ohos_react_native && git switch 0.82 && npm install -g pnpm@latest-10 && pnpm init-ws && pnpm dev`
 
 1. 拉取本项目代码 `git clone https://gitcode.com/openharmony-sig/ohos_react_native.git`
 2. 进入项目目录 `cd ohos_react_native`
-3. 对 React Native 0.77 版本的适配当前在特性分支上进行，切换到该分支 `git switch 0.77.1-rc.1-ohos`
+3. 对 React Native 0.82 版本的适配当前在特性分支上进行，切换到该分支 `git switch 0.82`
 4. 安装pnpm `npm install -g pnpm@latest-10`
 5. 进行项目初始化 `pnpm init-ws` （过程中会拉取一批submodule和安装npm依赖，受网速影响可能耗时较长）
 6. 连接设备并开启usb调试功能，或启动模拟器
