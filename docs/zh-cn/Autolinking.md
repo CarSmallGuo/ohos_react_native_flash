@@ -137,6 +137,7 @@ npm install <library-with-native-dependencies> --save
 <br>CMakeLists.txt文件中增加autolink配置：
 
     ```ts
+    set(OH_MODULES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../../oh_modules")  // 根据实际路径修改
     include("${CMAKE_CURRENT_SOURCE_DIR}/autolinking.cmake")
     autolink_libraries(rnoh_app)
     ```
