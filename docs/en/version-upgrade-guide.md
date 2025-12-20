@@ -1,6 +1,6 @@
 # RN Framework Version Upgrade Guide
 
-This document provides guidance for two upgrade scenarios: [Minor Version Upgrade](#minor-version-upgrade) (e.g., 0.72.x to 0.72.y) and [Major Version Upgrade](#major-version-upgrade) (e.g., 0.72.x to 0.77.x).
+This document provides guidance for two upgrade scenarios: [Minor Version Upgrade](#minor-version-upgrade) (e.g., 0.72.x to 0.72.y) and [Major Version Upgrade](#major-version-upgrade) (e.g., 0.72.x to 0.77.x and 0.77.x to 0.82.x).
 
 # Minor Version Upgrade
 
@@ -104,6 +104,12 @@ yarn add @react-native-oh/react-native-harmony@x.x.x
 
 # Major Version Upgrade
 
+This section provides guidance for different major version upgrade scenarios:
+- [Upgrading from 0.72.x to 0.77.x](#upgrading-from-072x-to-077x)
+- [Upgrading from 0.77.x to 0.82.x](#upgrading-from-077x-to-082x)
+
+## Upgrading from 0.72.x to 0.77.x
+
 This section describes how to upgrade a RN project for OpenHarmony from 0.72.x to 0.77.x
 
 1. Upgrade RN project dependency versions
@@ -180,3 +186,67 @@ References:
 - [AwesomeProject template project changes from 0.72.5 to 0.77.1](https://react-native-community.github.io/upgrade-helper/?from=0.72.5&to=0.77.1)
 - [Upstream community non-compatible changes from 0.72.5 to 0.77.1](../zh-cn/上游社区不兼容变更.md)
 - [Upstream Community ChangeLog](https://github.com/facebook/react-native/blob/main/CHANGELOG-0.7x.md#v0725)
+
+## Upgrading from 0.77.x to 0.82.x
+
+This section describes how to upgrade a RN project for OpenHarmony from 0.77.x to 0.82.x
+
+1. Upgrade RN project dependency versions
+    - The following are required dependencies to upgrade:
+    ```json
+    {
+        ...
+        "dependencies": {
+            "react": "19.1.1",
+            "react-native": "0.82.1"
+        },
+        "devDependencies": {
+            "@react-native-community/cli": "20.0.0",
+            "@react-native/babel-preset": "0.82.1",
+        },
+    }
+    ```
+    - If any of the above dependencies are missing in your 0.77 project, add them and ensure the versions match those listed.
+    - The upstream community has also upgraded some development dependencies, which you may choose to follow:
+    ```json
+    {
+        ...
+        "devDependencies": {
+            "@babel/core": "^7.25.2",
+            "@babel/preset-env": "^7.25.3",
+            "@babel/runtime": "^7.25.0",
+            "@react-native-community/cli-platform-android": "20.0.0",
+            "@react-native-community/cli-platform-ios": "20.0.0",
+            "@react-native/eslint-config": "0.82.1",
+            "@react-native/metro-config": "0.82.1",
+            "@react-native/typescript-config": "0.82.1",
+            "@types/jest": "^29.5.13",
+            "@types/react": "^19.1.0",
+            "@types/react-test-renderer": "^19.1.0",
+            "eslint": "^8.19.0",
+            "jest": "^29.7.0",
+            "prettier": "3.3.0",
+            "react-test-renderer": "18.3.1",
+            "typescript": "^5.5.4"
+        }
+        
+    }
+    ```
+    - Tip: In VSCode, you can copy all devDependencies to the devDependencies of the project to be upgraded. Duplicate keys will be underlined; delete the old ones to complete the dependency addition and upgrade.
+2. Upgrade/add RNOH frontend dependencies. Afterward, run `npm i` to install dependencies. If you encounter dependency conflict errors, you can adjust the version of the dependency library in `package.json` according to the error message to resolve.
+    - Upgrade dependencies: "react-native-harmony" or "@xxx/react-native-harmony"
+      >Note: Keep the original package name. If the original `react-native-harmony` did not have an @organization prefix, do not add one when upgrading. If it had one, keep the previous "@xxx/react-native-harmony" name.
+    - Ensure devDependencies includes: "@react-native-oh/react-native-harmony-cli"
+3. Check and update configuration files
+    1. babel.config.js
+        - Confirm that the `presets` field in `module.exports` uses 'module:@react-native/babel-preset'
+        ```jsx
+        module.exports = {
+          presets: ['module:@react-native/babel-preset'],
+        };
+        ```
+4. When building the frontend bundle, if you encounter dependency conflict errors, you can modify configuration files such as `package.json`, `metro.config.js`, `babel.config.js` and adjust them according to the error prompts.
+
+References:
+- [AwesomeProject template project changes from 0.77.1 to 0.82.0](https://react-native-community.github.io/upgrade-helper/?from=0.77.1&to=0.82.0)
+- [Upstream Community ChangeLog](https://github.com/facebook/react-native/blob/main/CHANGELOG.md)
