@@ -1,3 +1,7 @@
+set(HERMES_V1_ENABLED OFF CACHE BOOL "Build with support for Hermes v1")
+
+message("HERMES_V1_ENABLED is set to: ${HERMES_V1_ENABLED}")
+
 # HERMES
 add_library(hermes-engine::hermesvm SHARED IMPORTED)
 target_compile_definitions(hermes-engine::hermesvm INTERFACE
@@ -23,6 +27,12 @@ add_react_common_subdir(hermes/inspector-modern)
 target_include_directories(hermes_inspector_modern
                            PRIVATE "${hermes_include_dirs}")
 target_compile_options(hermes_inspector_modern PRIVATE ${folly_FLAGS})
+
+if(HERMES_V1_ENABLED)
+  target_compile_definitions(hermes_executor_common PRIVATE HERMES_V1_ENABLED=1)
+  target_compile_definitions(bridgelesshermes PRIVATE HERMES_V1_ENABLED=1)
+  target_compile_definitions(hermes_inspector_modern PRIVATE HERMES_V1_ENABLED=1)
+endif()
 
 # hermestooling is a shared library where we merge all the hermes* related libraries.
 add_library(hermestooling

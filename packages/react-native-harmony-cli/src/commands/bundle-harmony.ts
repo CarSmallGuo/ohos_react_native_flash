@@ -17,8 +17,9 @@ const HERMESC_BIN_PATH = {
   linux: pathUtils.normalize('linux64-bin/hermesc'),
   win32: pathUtils.normalize('win64-bin/hermesc.exe'),
 };
+const isHermesV1Enabled = process.env.HERMES_V1_ENABLED?.toLowerCase() === 'true';
 const HERMESC_PATH_PREFIX = pathUtils.normalize(
-  './node_modules/react-native/sdks/hermesc/'
+  isHermesV1Enabled ? './node_modules/hermes-compiler/hermesc' : './node_modules/react-native/sdks/hermesc/'
 );
 const HARMONY_RESOURCE_PATH = pathUtils.normalize(
   './harmony/entry/src/main/resources/rawfile'

@@ -22,6 +22,8 @@
     "build:rnoh": "pnpm run --filter ./packages/react-native-harmony build",
     "//": "Clones hermes repo, builds it and replaces hermes binaries. Used on macOS. It may take a while. Hermes building script needs to be updated with every `react-native` upgrade and hermes binaries updated.",
     "build:hermes": "pnpm run --filter ./packages/react-native-harmony build:hermes",
+    "//": "Clones Hermes V1 repo, builds it and replaces Hermes V1 binaries. Used on macOS. It may take a while. Hermes V1 building script needs to be updated with every `react-native` upgrade and Hermes V1 binaries updated.",
+    "build:hermesv1": "pnpm run --filter ./packages/react-native-harmony build:hermesv1",
     "//": "Run RNOH tester project on OH device.",
     "harmony:tester": "pnpm run --filter ./packages/tester harmony",
     "//": "Run RN 61 Interop tester project on OH device.",
