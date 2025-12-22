@@ -787,9 +787,13 @@ void NativeAnimatedTurboModule::handleComponentEvent(
     std::string const& eventName,
     folly::dynamic payload) {
   auto lock = acquireLock();
-  auto propUpdates =
-      m_animatedNodesManager.handleEvent(tag, eventName, payload);
-  setNativeProps(propUpdates);
+  try {
+    auto propUpdates =
+        m_animatedNodesManager.handleEvent(tag, eventName, payload);
+    setNativeProps(propUpdates);
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "handleEvent Error in animation update: " << e.what();
+  }
 }
 
 std::weak_ptr<facebook::react::CallbackWrapper>
