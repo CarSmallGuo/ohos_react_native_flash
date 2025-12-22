@@ -5251,6 +5251,138 @@ index f28af1a1d..f3b398e32 100644
  
  /*
   * Provides convenient tools for aggregating and accessing telemetry data
+diff --git a/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.cpp b/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.cpp
+index 7b3ca3f19c3..a8726eb41e1 100644
+--- a/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.cpp
+@@ -228,6 +228,82 @@ Size SurfaceHandler::measure(
+   return rootShadowNode->getLayoutMetrics().frame.size;
+ }
+ 
++// RNOH patch begin
++// source:
++// https://github.com/facebook/react-native/commit/c008604e0a05460b440fcfaded70498594465916#diff-df8f759e9607fe7deebfc7013c461efaead6401232f4d440cf0429d7c029f282R236
++std::shared_ptr<const ShadowNode> SurfaceHandler::dirtyMeasurableNodesRecursive(
++    std::shared_ptr<const ShadowNode> node) const {
++  const auto nodeHasChildren = !node->getChildren().empty();
++  const auto isMeasurableYogaNode =
++      node->getTraits().check(ShadowNodeTraits::Trait::MeasurableYogaNode);
++
++  // Node is not measurable and has no children, its layout will not be affected
++  if (!nodeHasChildren && !isMeasurableYogaNode) {
++    return nullptr;
++  }
++
++  ShadowNode::SharedListOfShared newChildren =
++      ShadowNodeFragment::childrenPlaceholder();
++
++  if (nodeHasChildren) {
++    std::shared_ptr<std::vector<std::shared_ptr<const ShadowNode>>>
++        newChildrenMutable = nullptr;
++    for (size_t i = 0; i < node->getChildren().size(); i++) {
++      const auto& child = node->getChildren()[i];
++
++      if (const auto layoutableNode =
++              std::dynamic_pointer_cast<const YogaLayoutableShadowNode>(child);
++          layoutableNode != nullptr) {
++        auto newChild = dirtyMeasurableNodesRecursive(layoutableNode);
++
++        if (newChild != nullptr) {
++          if (newChildrenMutable == nullptr) {
++            newChildrenMutable = std::make_shared<
++                std::vector<std::shared_ptr<const ShadowNode>>>(
++                node->getChildren());
++            newChildren = newChildrenMutable;
++          }
++
++          (*newChildrenMutable)[i] = newChild;
++        }
++      }
++    }
++
++    // Node is not measurable and its children were not dirtied, its layout will
++    // not be affected
++    if (!isMeasurableYogaNode && newChildrenMutable == nullptr) {
++      return nullptr;
++    }
++  }
++
++  const auto newNode = node->getComponentDescriptor().cloneShadowNode(
++      *node,
++      {
++          .children = newChildren,
++          // Preserve the original state of the node
++          .state = node->getState(),
++      });
++
++  if (isMeasurableYogaNode) {
++    std::static_pointer_cast<YogaLayoutableShadowNode>(newNode)->dirtyLayout();
++  }
++
++  return newNode;
++}
++
++void SurfaceHandler::dirtyMeasurableNodes(ShadowNode& root) const {
++  for (const auto& child : root.getChildren()) {
++    if (const auto& layoutableNode =
++            std::dynamic_pointer_cast<const YogaLayoutableShadowNode>(child)) {
++      const auto newChild = dirtyMeasurableNodesRecursive(layoutableNode);
++      if (newChild != nullptr) {
++        root.replaceChild(*child, newChild);
++      }
++    }
++  }
++}
++// RNOH patch end
++
+ void SurfaceHandler::constraintLayout(
+     const LayoutConstraints& layoutConstraints,
+     const LayoutContext& layoutContext) const noexcept {
+@@ -258,8 +334,22 @@ void SurfaceHandler::constraintLayout(
+         link_.shadowTree && "`link_.shadowTree` must not be null.");
+     link_.shadowTree->commit(
+         [&](const RootShadowNode& oldRootShadowNode) {
+-          return oldRootShadowNode.clone(
++          // RNOH patch begin
++          // source:
++          // https://github.com/facebook/react-native/commit/c008604e0a05460b440fcfaded70498594465916#diff-df8f759e9607fe7deebfc7013c461efaead6401232f4d440cf0429d7c029f282R337
++          auto newRoot = oldRootShadowNode.clone(
+               propsParserContext, layoutConstraints, layoutContext);
++
++          // Dirty all measurable nodes when the fontSizeMultiplier changes to
++          // trigger re-measurement.
++          if (layoutContext.fontSizeMultiplier !=
++              oldRootShadowNode.getConcreteProps()
++                  .layoutContext.fontSizeMultiplier) {
++            dirtyMeasurableNodes(*newRoot);
++          }
++
++          return newRoot;
++          // RNOH patch end
+         },
+         {/* default commit options */});
+   }
+diff --git a/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.h b/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.h
+index 4963e237950..d84b2b0a00f 100644
+--- a/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.h
++++ b/packages/react-native/ReactCommon/react/renderer/scheduler/SurfaceHandler.h
+@@ -155,6 +155,16 @@ class SurfaceHandler {
+ 
+   void applyDisplayMode(DisplayMode displayMode) const noexcept;
+ 
++  // RNOH patch begin
++  // source:
++  // https://github.com/facebook/react-native/commit/c008604e0a05460b440fcfaded70498594465916#diff-54c6535817ef72a4ae4ecb1529d785be045bba8e87d1949dfa446b25aff85529R160
++  /*
++   * An utility for dirtying all measurable shadow nodes present in the tree.
++   */
++  void dirtyMeasurableNodes(ShadowNode& root) const;
++  std::shared_ptr<const ShadowNode> dirtyMeasurableNodesRecursive(
++      std::shared_ptr<const ShadowNode> node) const;
++  // RNOH patch end
+ #pragma mark - Link & Parameters
+ 
+   /*
 diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
 index 73b207554..7a690a934 100644
 --- a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt

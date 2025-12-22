@@ -193,6 +193,9 @@ void ArkUISurface::updateConstraints(
   auto layoutContext = m_surfaceHandler.getLayoutContext();
   layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
   layoutContext.pointScaleFactor = pixelRatio;
+  layoutContext.fontSizeMultiplier =
+    m_displayMetricsManager->getDisplayMetrics().windowPhysicalPixels
+      .fontScale;
   m_surfaceHandler.constraintLayout(layoutConstraints, layoutContext);
 }
 
