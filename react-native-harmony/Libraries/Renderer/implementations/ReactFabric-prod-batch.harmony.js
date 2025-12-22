@@ -18,8 +18,116 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
   Scheduler = require("scheduler");
 
 // RNOH patch begin
-const pendingNodes = [];
-const pendingAppendChilds = [];
+// Budget is counted by completeRoot intervals (i.e. updateHostContainer commits), NOT by batchCreateNode/batchAppendChild call times.
+// Within one completeRoot interval, the mode is frozen: either all batching (including threshold flush) OR all single (official path).
+const __RNOH_BATCH_DEFAULT_BUDGET =
+  typeof globalThis !== "undefined" &&
+  typeof globalThis.__RNOH_BATCH_BUDGET === "number" &&
+  globalThis.__RNOH_BATCH_BUDGET >= 0
+    ? (globalThis.__RNOH_BATCH_BUDGET | 0)
+    : 12;
+
+const __rnohBatchStateBySurface = new Map();
+const __rnohPendingNodesBySurface = new Map();
+const __rnohPendingAppendsBySurface = new Map();
+
+/**
+ * Cleanup all per-surface batching state to avoid leaking JS objects when a surface is stopped.
+ * This MUST be called when a surface is unmounted/stopped.
+ */
+function __rnohCleanupSurfaceState(surfaceId, reason) {
+  try {
+    __rnohBatchStateBySurface.delete(surfaceId);
+    __rnohPendingNodesBySurface.delete(surfaceId);
+    __rnohPendingAppendsBySurface.delete(surfaceId);
+  } catch (e) {
+    // best effort
+  }
+}
+
+// function __rnohLog(surfaceId, event, payload) {
+//   try {
+//     console.info(
+//       "__█__ __█__ __█__ [RNOH_BATCH][" +
+//         String(surfaceId) +
+//         "] " +
+//         event +
+//         " " +
+//         JSON.stringify(payload)
+//     );
+//   } catch (e) {}
+// }
+
+function __rnohGetSurfaceState(surfaceId) {
+  let st = __rnohBatchStateBySurface.get(surfaceId);
+  if (!st) {
+    st = {
+      budget: __RNOH_BATCH_DEFAULT_BUDGET,
+      commitCountDone: 0,
+      lockedSingle: false,
+      // frozen per current completeRoot interval
+      commitModeFrozen: false,
+      currentCommitMode: "batch",
+      currentCommitIndex: 0, // 1-based, = commitCountDone + 1 when frozen
+      totals: {
+        create: 0,
+        append: 0,
+        singleCreate: 0,
+        singleAppend: 0,
+        batchCreateCalls: 0,
+        batchAppendCalls: 0,
+      },
+      lastCommitTotals: {
+        create: 0,
+        append: 0,
+        singleCreate: 0,
+        singleAppend: 0,
+        batchCreateCalls: 0,
+        batchAppendCalls: 0,
+      },
+    };
+    __rnohBatchStateBySurface.set(surfaceId, st);
+    // __rnohLog(surfaceId, "surfaceInit", { budget: st.budget, mode: "batch" });
+  }
+  return st;
+}
+
+function __rnohGetPendingNodes(surfaceId) {
+  let arr = __rnohPendingNodesBySurface.get(surfaceId);
+  if (!arr) {
+    arr = [];
+    __rnohPendingNodesBySurface.set(surfaceId, arr);
+  }
+  return arr;
+}
+
+function __rnohGetPendingAppends(surfaceId) {
+  let arr = __rnohPendingAppendsBySurface.get(surfaceId);
+  if (!arr) {
+    arr = [];
+    __rnohPendingAppendsBySurface.set(surfaceId, arr);
+  }
+  return arr;
+}
+
+function __rnohEnsureCommitMode(surfaceId, hint) {
+  const st = __rnohGetSurfaceState(surfaceId);
+  if (!st.commitModeFrozen) {
+    st.currentCommitIndex = st.commitCountDone + 1;
+    st.currentCommitMode =
+      !st.lockedSingle && st.commitCountDone < st.budget ? "batch" : "single";
+    st.commitModeFrozen = true;
+    // __rnohLog(surfaceId, "commitStart", {
+    //   commitIndex: st.currentCommitIndex,
+    //   mode: st.currentCommitMode,
+    //   budget: st.budget,
+    //   commitCountDone: st.commitCountDone,
+    //   lockedSingle: st.lockedSingle,
+    //   hint: hint || "",
+    // });
+  }
+  return st.currentCommitMode === "batch";
+}
 // RNOH patch end
 
 function invokeGuardedCallbackImpl(name, func, context, a, b, c, d, e, f) {
@@ -1940,16 +2048,36 @@ var _nativeFabricUIManage = nativeFabricUIManager,
   nextReactTag = 2;
 registerEventHandler && registerEventHandler(dispatchEvent);
 // RNOH patch begin
-function flushPendingNodes() {
-  if (pendingNodes.length > 0) {
-    batchCreateNode(pendingNodes);
-    pendingNodes.splice(0);
+function flushPendingNodes(surfaceId, reason) {
+  const st = __rnohGetSurfaceState(surfaceId);
+  const arr = __rnohGetPendingNodes(surfaceId);
+  if (arr.length > 0) {
+    st.totals.batchCreateCalls += 1;
+    // __rnohLog(surfaceId, "flushNodes", {
+    //   reason: reason || "unknown",
+    //   callIndex: st.totals.batchCreateCalls,
+    //   commitIndex: st.currentCommitIndex,
+    //   count: arr.length,
+    // });
+    batchCreateNode(arr);
+    arr.splice(0);
   }
 }
 
-function flushPendingAppendChilds() {
-  batchAppendChild(pendingAppendChilds);
-  pendingAppendChilds.splice(0);
+function flushPendingAppendChilds(surfaceId, reason) {
+  const st = __rnohGetSurfaceState(surfaceId);
+  const arr = __rnohGetPendingAppends(surfaceId);
+  if (arr.length > 0) {
+    st.totals.batchAppendCalls += 1;
+    // __rnohLog(surfaceId, "flushAppends", {
+    //   reason: reason || "unknown",
+    //   callIndex: st.totals.batchAppendCalls,
+    //   commitIndex: st.currentCommitIndex,
+    //   count: arr.length,
+    // });
+    batchAppendChild(arr);
+    arr.splice(0);
+  }
 }
 // RNOH patch end
 var ReactFabricHostComponent = (function() {
@@ -2069,19 +2197,39 @@ function createTextInstance(
   hostContext = nextReactTag;
   nextReactTag += 2;
   // RNOH patch begin
-  let placeholder = {};
-  pendingNodes.push({
-    node: placeholder,
-    tag: hostContext,
-    uiViewClassName: "RCTRawText",
-    renderLanes: rootContainerInstance,
-    updatePayload: { text: text },
-    workInProgress: internalInstanceHandle,
-  });
-  if (pendingNodes.length % 500 == 0) {
-    flushPendingNodes();
+  var __sid = rootContainerInstance;
+  var __useBatch = __rnohEnsureCommitMode(__sid, "createTextInstance");
+  var __st = __rnohGetSurfaceState(__sid);
+  if (__useBatch) {
+    var __placeholder = {};
+    var __arr = __rnohGetPendingNodes(__sid);
+    __arr.push({
+      node: __placeholder,
+      tag: hostContext,
+      uiViewClassName: "RCTRawText",
+      renderLanes: __sid,
+      updatePayload: { text: text },
+      workInProgress: internalInstanceHandle,
+    });
+    __st.totals.create += 1;
+    if (__arr.length % 500 == 0) {
+      flushPendingNodes(__sid, "threshold");
+    }
+    return { node: __placeholder, _rnohSurfaceId: __sid };
+  } else {
+    __st.totals.create += 1;
+    __st.totals.singleCreate += 1;
+    return {
+      node: createNode(
+        hostContext,
+        "RCTRawText",
+        __sid,
+        { text: text },
+        internalInstanceHandle
+      ),
+      _rnohSurfaceId: __sid,
+    };
   }
-  return { node: placeholder };
   // RNOH patch end
 }
 var scheduleTimeout = setTimeout,
@@ -2096,7 +2244,8 @@ function cloneHiddenInstance(instance) {
   );
   return {
     node: cloneNodeWithNewProps(node, JSCompiler_inline_result),
-    canonical: instance.canonical
+    canonical: instance.canonical,
+    _rnohSurfaceId: instance._rnohSurfaceId
   };
 }
 function describeComponentFrame(name, source, ownerName) {
@@ -5404,20 +5553,40 @@ appendAllChildren = function(
         isHidden &&
         (instance = cloneHiddenInstance(instance));
       // RNOH patch begin
-      pendingAppendChilds.push({
-        parentTag: parent.node,
-        currentTag: instance.node,
-      });
+      var __sid = parent._rnohSurfaceId;
+      var __st = __rnohGetSurfaceState(__sid);
+      var __useBatch = __rnohEnsureCommitMode(__sid, "appendAllChildren");
+      if (__useBatch) {
+        __rnohGetPendingAppends(__sid).push({
+          parentTag: parent.node,
+          currentTag: instance.node,
+        });
+        __st.totals.append += 1;
+      } else {
+        appendChildNode(parent.node, instance.node);
+        __st.totals.append += 1;
+        __st.totals.singleAppend += 1;
+      }
       // RNOH patch end
     } else if (6 === node.tag) {
       instance = node.stateNode;
       if (needsVisibilityToggle && isHidden)
         throw Error("Not yet implemented.");
       // RNOH patch begin
-      pendingAppendChilds.push({
-        parentTag: parent.node,
-        currentTag: instance.node,
-      });
+      var __sid = parent._rnohSurfaceId;
+      var __st = __rnohGetSurfaceState(__sid);
+      var __useBatch = __rnohEnsureCommitMode(__sid, "appendAllChildren");
+      if (__useBatch) {
+        __rnohGetPendingAppends(__sid).push({
+          parentTag: parent.node,
+          currentTag: instance.node,
+        });
+        __st.totals.append += 1;
+      } else {
+        appendChildNode(parent.node, instance.node);
+        __st.totals.append += 1;
+        __st.totals.singleAppend += 1;
+      }
       // RNOH patch end
     } else if (4 !== node.tag)
       if (22 === node.tag && null !== node.memoizedState)
@@ -5478,16 +5647,74 @@ function appendAllChildrenToContainer(
 updateHostContainer = function(current, workInProgress) {
   var portalOrRoot = workInProgress.stateNode;
   if (!hadNoMutationsEffects(current, workInProgress)) {
-    //RNOH patch begin
-    flushPendingNodes()
-    flushPendingAppendChilds()
-    //RNOH patch end
+    var __sid = portalOrRoot.containerInfo;
+    var __st = __rnohGetSurfaceState(__sid);
+    var __useBatch = __rnohEnsureCommitMode(__sid, "updateHostContainer");
+    // log decision & per-commit deltas (counted by completeRoot interval)
+    // __rnohLog(__sid, "shouldBatch", {
+    //   shouldBatch: __useBatch,
+    //   mode: __useBatch ? "batch" : "single",
+    //   budget: __st.budget,
+    //   commitCountDone: __st.commitCountDone,
+    //   commitIndexNext: __st.commitCountDone + 1,
+    //   pendingNodes: __rnohGetPendingNodes(__sid).length,
+    //   pendingAppendChilds: __rnohGetPendingAppends(__sid).length,
+    //   deltaSinceLastCommit: {
+    //     create: __st.totals.create - __st.lastCommitTotals.create,
+    //     append: __st.totals.append - __st.lastCommitTotals.append,
+    //     singleCreate: __st.totals.singleCreate - __st.lastCommitTotals.singleCreate,
+    //     singleAppend: __st.totals.singleAppend - __st.lastCommitTotals.singleAppend,
+    //     batchCreateCalls:
+    //       __st.totals.batchCreateCalls - __st.lastCommitTotals.batchCreateCalls,
+    //     batchAppendCalls:
+    //       __st.totals.batchAppendCalls - __st.lastCommitTotals.batchAppendCalls,
+    //   },
+    //   lockedSingle: __st.lockedSingle,
+    // });
+
+    if (__useBatch) {
+      //RNOH patch begin
+      flushPendingNodes(__sid, "commit");
+      flushPendingAppendChilds(__sid, "commit");
+      //RNOH patch end
+    } else {
+      // hard guard: a completeRoot interval should never mix batch & single
+      // if (__rnohGetPendingNodes(__sid).length || __rnohGetPendingAppends(__sid).length) {
+      //   __rnohLog(__sid, "errorMixedCommit", {
+      //     pendingNodes: __rnohGetPendingNodes(__sid).length,
+      //     pendingAppendChilds: __rnohGetPendingAppends(__sid).length,
+      //     commitIndex: __st.currentCommitIndex,
+      //   });
+      // }
+    }
+
     current = portalOrRoot.containerInfo;
     var newChildSet = createChildNodeSet(current);
     appendAllChildrenToContainer(newChildSet, workInProgress, !1, !1);
     portalOrRoot.pendingChildren = newChildSet;
     workInProgress.flags |= 4;
     completeRoot(current, newChildSet);
+
+    // finalize this completeRoot interval
+    __st.commitCountDone += 1;
+    __st.lastCommitTotals = {
+      create: __st.totals.create,
+      append: __st.totals.append,
+      singleCreate: __st.totals.singleCreate,
+      singleAppend: __st.totals.singleAppend,
+      batchCreateCalls: __st.totals.batchCreateCalls,
+      batchAppendCalls: __st.totals.batchAppendCalls,
+    };
+    if (!__st.lockedSingle && __st.commitCountDone >= __st.budget) {
+      __st.lockedSingle = true;
+      // __rnohLog(__sid, "lockSingle", {
+      //   reason: "commitBudgetReached",
+      //   budget: __st.budget,
+      //   commitCountDone: __st.commitCountDone,
+      // });
+    }
+    __st.commitModeFrozen = false;
+    __st.currentCommitIndex = 0;
   }
 };
 updateHostComponent$1 = function(current, workInProgress, type, newProps) {
@@ -5523,7 +5750,8 @@ updateHostComponent$1 = function(current, workInProgress, type, newProps) {
             : null !== newProps
             ? cloneNodeWithNewChildrenAndProps(oldProps, newProps)
             : cloneNodeWithNewChildren(oldProps),
-          canonical: type.canonical
+          canonical: type.canonical,
+          _rnohSurfaceId: type._rnohSurfaceId
         }),
         (workInProgress.stateNode = type),
         current
@@ -5670,17 +5898,34 @@ function completeWork(current, workInProgress, renderLanes) {
         );
         // RNOH patch begin
         let renderLanes_tmp = renderLanes;
-        renderLanes = {};
-        pendingNodes.push({
-          node: renderLanes,
-          tag: current,
-          uiViewClassName: type.uiViewClassName,
-          renderLanes: renderLanes_tmp,
-          updatePayload: updatePayload,
-          workInProgress: workInProgress,
-        });
-        if (pendingNodes.length % 500 == 0) {
-          flushPendingNodes();
+        var __sid = renderLanes_tmp;
+        var __st = __rnohGetSurfaceState(__sid);
+        var __useBatch = __rnohEnsureCommitMode(__sid, "createHostComponent");
+        if (__useBatch) {
+          renderLanes = {};
+          var __arr = __rnohGetPendingNodes(__sid);
+          __arr.push({
+            node: renderLanes,
+            tag: current,
+            uiViewClassName: type.uiViewClassName,
+            renderLanes: renderLanes_tmp,
+            updatePayload: updatePayload,
+            workInProgress: workInProgress,
+          });
+          __st.totals.create += 1;
+          if (__arr.length % 500 == 0) {
+            flushPendingNodes(__sid, "threshold");
+          }
+        } else {
+          renderLanes = createNode(
+            current,
+            type.uiViewClassName,
+            renderLanes_tmp,
+            updatePayload,
+            workInProgress
+          );
+          __st.totals.create += 1;
+          __st.totals.singleCreate += 1;
         }
         // RNOH patch end
         current = new ReactFabricHostComponent(
@@ -5689,7 +5934,7 @@ function completeWork(current, workInProgress, renderLanes) {
           newProps,
           workInProgress
         );
-        current = { node: renderLanes, canonical: current };
+        current = { node: renderLanes, canonical: current, _rnohSurfaceId: renderLanes_tmp };
         appendAllChildren(current, workInProgress, !1, !1);
         workInProgress.stateNode = current;
         null !== workInProgress.ref && (workInProgress.flags |= 512);
@@ -8489,10 +8734,14 @@ exports.sendAccessibilityEvent = function(handle, eventType) {
 };
 exports.stopSurface = function(containerTag) {
   var root = roots.get(containerTag);
-  root &&
-    updateContainer(null, root, null, function() {
-      roots.delete(containerTag);
-    });
+  if (!root) {
+    __rnohCleanupSurfaceState(containerTag, "stopSurface");
+    return;
+  }
+  updateContainer(null, root, null, function() {
+    roots.delete(containerTag);
+    __rnohCleanupSurfaceState(containerTag, "stopSurface");
+  });
 };
 exports.unmountComponentAtNode = function(containerTag) {
   this.stopSurface(containerTag);
