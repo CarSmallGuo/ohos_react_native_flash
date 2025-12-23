@@ -106,6 +106,9 @@ export class RNInstanceRegistry {
       const imageSource = imageNameAndSource[1];
       imageSourceByName[imageName] = imageSource;
     }
+    // We have to initialize PerformanceMetricsRegistry before
+    // REACT_INSTANCE_INIT_START is logged
+    this.napiBridge.initializePerformanceMetrics(instanceId);
     const rnInstance = new RNInstanceImpl(
       this.envId,
       this.isDebugModeEnabled,

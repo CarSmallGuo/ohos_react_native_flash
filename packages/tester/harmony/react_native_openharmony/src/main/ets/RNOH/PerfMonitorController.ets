@@ -115,7 +115,8 @@ export class PerfMonitorController {
 
   public getPerformanceMetrics(): RNInstancePerformanceMetricsSnapshot {
     try {
-      return this.rnInstance.getPerformanceMetricsSnapshot();
+      const snapshot = this.rnInstance.getPerformanceMetricsSnapshot();
+      return snapshot ?? DEFAULT_PERFORMANCE_METRICS;
     }catch(error){
       this.logger.error(`Failed to get performance metrics: ${error}`);
       return DEFAULT_PERFORMANCE_METRICS;
