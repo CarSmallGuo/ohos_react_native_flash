@@ -34,7 +34,7 @@ import { WorkerThread } from "./WorkerThread"
 import font from "@ohos.font"
 import { common } from '@kit.AbilityKit'
 import { emitter } from '@kit.BasicServicesKit';
-import { JSPackagerClientConfig } from './JSPackagerClient'
+import type { JSPackagerClientConfig } from './JSPackagerClient'
 
 export type Resource = Exclude<font.FontOptions["familySrc"], string>
 
