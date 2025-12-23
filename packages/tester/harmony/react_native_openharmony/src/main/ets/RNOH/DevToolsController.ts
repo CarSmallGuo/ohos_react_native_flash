@@ -109,10 +109,6 @@ export class DevToolsController {
     this.eventEmitter.emit("TOGGLE_PERF_MONITOR");
   }
 
-  stopPerfMonitor(rnInstanceId: number): void {
-    this.eventEmitter.emit("STOP_PERF_MONITOR", rnInstanceId);
-  }
-
   /**
    * @brief Opens React Native DevTools.
    * Logs an error if it fails to open.
