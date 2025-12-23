@@ -10,7 +10,7 @@ import type {
   PlatformHarmonyStatic,
   PlatformHarmonyConstants,
   PlatformOSType,
-} from '@react-native-oh/react-native-harmony/Libraries/Utilities//Platform';
+} from '@react-native-oh/react-native-harmony/Libraries/Utilities/Platform';
 
 module.exports = {
   _constants: undefined,
@@ -18,7 +18,6 @@ module.exports = {
 
   get constants() {
     if (this._constants == null) {
-      // this._constants = NativePlatformConstantsHarmony.getConstants();
       const customOverrides = {
         reactNativeVersion:  {"major": 0, "minor": 61, "patch": 5}
       };
