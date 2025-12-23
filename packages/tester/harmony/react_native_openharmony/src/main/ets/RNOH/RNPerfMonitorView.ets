@@ -59,15 +59,6 @@ export struct RNPerfMonitorView {
   private setupPerfMonitorSubscriptions() {
     const emitter = this.ctx!.devToolsController.eventEmitter;
 
-    this.cleanUpCallbacks.push(emitter.subscribe('STOP_PERF_MONITOR', () => {
-      if (!this.visible) {
-        return
-      }
-      this.stopMetricsPolling()
-      this.perfMonitorController.stop();
-      this.visible = false
-    }))
-
     this.cleanUpCallbacks.push(emitter.subscribe('TOGGLE_PERF_MONITOR', () => {
       this.handleVisibilityToggle()
     }))
