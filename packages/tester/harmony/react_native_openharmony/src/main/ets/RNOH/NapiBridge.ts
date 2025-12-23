@@ -394,6 +394,11 @@ export class NapiBridge {
     return this.unwrapResult(result)
   }
 
+  initializePerformanceMetrics(rnInstanceId: number) {
+    const result = this.libRNOHApp?.initializePerformanceMetrics(rnInstanceId)
+    return this.unwrapResult(result)
+  }
+
   getNativeNodeIdByTag(instanceId: number, tag: Tag): string | undefined {
     const result = this.libRNOHApp?.getNativeNodeIdByTag(instanceId, tag)
     return this.unwrapResult(result)
@@ -438,7 +443,7 @@ export class NapiBridge {
     return this.unwrapResult(result)
   }
 
-  getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot {
+  getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot | undefined {
     const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(rnInstanceId)
     return this.unwrapResult(result)
   }

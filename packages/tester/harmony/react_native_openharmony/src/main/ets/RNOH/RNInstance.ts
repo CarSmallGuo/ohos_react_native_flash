@@ -1347,42 +1347,43 @@ export class RNInstanceImpl implements RNInstance {
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
   }
+
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
   public startJSFpsMonitor(callback: (fps: number) => void): void {
     this.napiBridge.startJSFpsMonitor(this.id, callback);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
   public stopJsFpsMonitor(): void {
     this.napiBridge.stopJsFpsMonitor(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController to get component instances count
+   */
   public getComponentInstancesCount(): number {
     return this.napiBridge.getComponentInstancesCount(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController to get runtime heap usage
- */
+   * @internal
+   * Called by PerfMonitorController to get runtime heap usage
+   */
   public getJSRuntimeHeapUsage(): number {
     return this.napiBridge.getJSRuntimeHeapUsage(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController to get runtime heap usage
- */
+   * @internal
+   * Called by PerfMonitorController to get performance metrics
+   */
   public getPerformanceMetricsSnapshot() {
     return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
   }

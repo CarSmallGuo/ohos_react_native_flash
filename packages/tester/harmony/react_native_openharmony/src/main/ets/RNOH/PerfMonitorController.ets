@@ -7,7 +7,7 @@
 
 import { UIFpsMonitor } from './UIFpsMonitor'
 import { RNOHLogger } from './RNOHLogger'
-import type {RNInstancePerformanceMetricsSnapshot} from "./NapiBridge.ts"
+import type { RNInstancePerformanceMetricsSnapshot } from "./NapiBridge.ts"
 import type { RNInstance } from './RNInstance';
 import { RNInstanceImpl } from './RNInstance';
 import { hidebug } from '@kit.PerformanceAnalysisKit';
@@ -18,7 +18,15 @@ export interface FpsMetrics {
 }
 
 export const DEFAULT_PERFORMANCE_METRICS: RNInstancePerformanceMetricsSnapshot = {
-  BUNDLE_SIZE: 0, SCRIPT_DOWNLOAD: 0, SCRIPT_EXECUTION: 0, REACT_INSTANCE_INIT: 0, TURBO_MODULE_SETUP: 0, INIT_REACT_RUNTIME: 0, ROOT_VIEW_TTI: 0, TURBO_MODULE_MAIN_THREAD_COUNT: 0, APP_STARTUP: 0
+  BUNDLE_SIZE: 0,
+  SCRIPT_DOWNLOAD: 0,
+  SCRIPT_EXECUTION: 0,
+  REACT_INSTANCE_INIT: 0,
+  TURBO_MODULE_SETUP: 0,
+  INIT_REACT_RUNTIME: 0,
+  ROOT_VIEW_TTI: 0, 
+  TURBO_MODULE_MAIN_THREAD_COUNT: 0,
+  APP_STARTUP: 0
 }
 
 export class PerfMonitorController {
@@ -49,13 +57,13 @@ export class PerfMonitorController {
     this.uiFpsMonitor.addOnFpsUpdateCallback(this.uiFpsCallback)
     this.isStarted = true
 
-      try {
-        this.rnInstance.startJSFpsMonitor((fps: number) => {
-          this.jsFps = fps
-        })
-      } catch (error) {
-        this.logger.error(`Failed to start JS FPS monitor for instance ${this.rnInstance.getId()}: ${JSON.stringify(error, null, 2)}`)
-      }
+    try {
+      this.rnInstance.startJSFpsMonitor((fps: number) => {
+        this.jsFps = fps
+      })
+    } catch (error) {
+      this.logger.error(`Failed to start JS FPS monitor for instance ${this.rnInstance.getId()}: ${JSON.stringify(error, null, 2)}`)
+    }
   }
 
   public stop(): void {
@@ -107,7 +115,8 @@ export class PerfMonitorController {
 
   public getPerformanceMetrics(): RNInstancePerformanceMetricsSnapshot {
     try {
-      return this.rnInstance.getPerformanceMetricsSnapshot();
+      const snapshot = this.rnInstance.getPerformanceMetricsSnapshot();
+      return snapshot ?? DEFAULT_PERFORMANCE_METRICS;
     }catch(error){
       this.logger.error(`Failed to get performance metrics: ${error}`);
       return DEFAULT_PERFORMANCE_METRICS;

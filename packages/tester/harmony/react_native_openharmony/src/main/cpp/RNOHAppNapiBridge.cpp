@@ -202,9 +202,6 @@ static napi_value getNextRNInstanceId(
   return invoke(env, [&] {
     auto id = nextId++;
     DLOG(INFO) << "getNextRNInstanceId: " << id;
-    // We have to initialize PerformanceMetricsRegistry before
-    // REACT_INSTANCE_INIT_START is logged
-    PerformanceMetricsRegistry::getInstance().addNewRNInstanceMetrics(id);
     return arkJS.createInt(id);
   });
 }
@@ -819,6 +816,19 @@ static napi_value logMarker(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value initializePerformanceMetrics(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    size_t rnInstanceId = arkJS.getDouble(args[0]);
+    PerformanceMetricsRegistry::getInstance().addNewRNInstanceMetrics(
+        rnInstanceId);
+    return arkJS.getNull();
+  });
+}
+
 /**
  * @thread: MAIN/WORKER
  */
@@ -1154,6 +1164,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"logMarker",
        nullptr,
        logMarker,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"initializePerformanceMetrics",
+       nullptr,
+       initializePerformanceMetrics,
        nullptr,
        nullptr,
        nullptr,
