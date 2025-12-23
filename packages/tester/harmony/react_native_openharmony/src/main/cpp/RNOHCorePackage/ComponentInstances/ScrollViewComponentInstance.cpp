@@ -744,10 +744,7 @@ void ScrollViewComponentInstance::onFinalizeUpdates() {
 
   // when parent isn't refresh node, set the position
   auto parent = this->getParent().lock();
-  bool isRefresh =
-      std::dynamic_pointer_cast<const PullToRefreshViewComponentInstance>(
-          this->getParent().lock()) != nullptr;
-  if (parent && !isRefresh) {
+  if (parent && !parent->isRefreshControlComponentInstance()) {
     this->getLocalRootArkUINode().setLayoutRect(m_layoutMetrics);
   }
   if (m_props->maintainVisibleContentPosition.has_value()) {
