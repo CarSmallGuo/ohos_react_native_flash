@@ -12,7 +12,7 @@ class HiTraceRNOHMarkerListener : public RNOHMarker::RNOHMarkerListener {
  public:
   using RNOHMarkerId = RNOHMarker::RNOHMarkerId;
 
-  HiTraceRNOHMarkerListener() : RNOHMarkerListener(false) {}
+  HiTraceRNOHMarkerListener() = default;
 
   static HiTraceRNOHMarkerListener& getInstance();
   void onMarkerReceived(

@@ -678,7 +678,7 @@ void RNInstanceInternal::startJSFpsMonitor(
     m_jsFpsMonitor.reset();
   }
 
-  m_jsFpsMonitor = std::make_shared<JSFpsMonitor>(m_uiTicker, m_taskExecutor);
+  m_jsFpsMonitor = JSFpsMonitor::create(m_uiTicker, m_taskExecutor);
 
   if (callback) {
     m_jsFpsMonitor->setPublishCallback(
