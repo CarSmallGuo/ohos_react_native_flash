@@ -1,4 +1,16 @@
 # Changelog
+## v.0.77.39
+
+- [chore]: updated to version 6.0.2.150(0.77.38),([c01f54e1b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c01f54e1b37b3f20f33c83090b58367962f60980))
+- fix: prevent crashes from RNOHMarker listener race conditions,([0fa949d32](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0fa949d32c6b9a2a8ec7fa95dbd3a2fe76295246))
+- docx: Dev Menu add,([9ed60ac60](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9ed60ac604906f394cdd0f92b232d55bf978f884))
+- refactor: remove unused stopPerfMonitor and fix crash,([75ada6640](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75ada66407b213ffa7af3811da86164e544e05b2))
+- fix: Fix development menu operations (d/r/reload) not working after port change,([59506c33f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/59506c33f544adcfa32b70b8ffdd71b6bda0289d))
+- fix: reactNativeVersion check,([b996271b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b996271b6424d372fac7ffb3aec9aff80c964c06))
+- fix: patched-virtualized-list is not included in the package,([437bd29c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/437bd29c90b05498dc245047063795f0a19e0539))
+- Add custom refresh control component instance support,([163a1be8c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/163a1be8c6fa458f642694b0b8e8f5f6240bba98))
+- fix: Catch exceptions thrown in handleComponentEventof NativeAnimatedTurboModule,([b970362a2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b970362a224c28614ffa13a44acb4ea1f2b94857))
+
 ## v.0.77.38
 
 - [chore]: updated to version 6.0.2.140(0.77.37),([03791cc80](https://gitcode.com/openharmony-sig/ohos_react_native/commit/03791cc80553a49fc0231304666b780e0473f409))
