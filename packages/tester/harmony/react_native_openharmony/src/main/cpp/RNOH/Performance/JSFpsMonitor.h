@@ -21,11 +21,14 @@
 
 namespace rnoh {
 
-class JSFpsMonitor {
+class JSFpsMonitor : public std::enable_shared_from_this<JSFpsMonitor> {
  public:
-  JSFpsMonitor(
+  using Shared = std::shared_ptr<JSFpsMonitor>;
+
+  static Shared create(
       UITicker::Shared ticker,
       std::shared_ptr<TaskExecutor> taskExecutor);
+
   ~JSFpsMonitor();
 
   void start();
@@ -35,7 +38,7 @@ class JSFpsMonitor {
  private:
   class JSProductivityMarkerListener : public RNOHMarker::RNOHMarkerListener {
    public:
-    explicit JSProductivityMarkerListener(JSFpsMonitor& monitor);
+    explicit JSProductivityMarkerListener(std::weak_ptr<JSFpsMonitor> monitor);
     void onMarkerReceived(
         RNOHMarker::RNOHMarkerId markerId,
         size_t rnInstanceId,
@@ -44,7 +47,7 @@ class JSFpsMonitor {
         uint64_t value) override;
 
    private:
-    JSFpsMonitor& parentMonitor;
+    std::weak_ptr<JSFpsMonitor> m_monitor;
   };
   struct UIFrame {
     int64_t startNs;
@@ -76,6 +79,11 @@ class JSFpsMonitor {
 
   std::function<void(double)> onFps{};
 
+  JSFpsMonitor(
+      UITicker::Shared ticker,
+      std::shared_ptr<TaskExecutor> taskExecutor);
+  void registerListener();
+
   void onJSWorkCompleted(double timestampMs);
   void onJSWorkEnqueued(double timestampMs);
 
@@ -106,7 +114,7 @@ class JSFpsMonitor {
       int64_t cutoffTime,
       GetTimestampFunc getTimestamp);
 
-  std::unique_ptr<JSProductivityMarkerListener> m_markerListener;
+  std::shared_ptr<JSProductivityMarkerListener> m_markerListener;
 };
 
 } // namespace rnoh
