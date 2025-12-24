@@ -30,6 +30,7 @@
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
 #include "RNOH/Performance/PerformanceMetricsRegistry.h"
+#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
@@ -60,7 +61,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     napi_env workerEnv,
     std::shared_ptr<TaskExecutor> taskExecutor,
     std::shared_ptr<ArkTSChannel> arkTSChannel,
-    RNOHMarker::RNOHMarkerListener::Unique markerListener,
+    RNOHMarker::RNOHMarkerListener::Shared markerListener,
     std::unique_ptr<NapiTaskRunner> workerTaskRunner,
     ArkTSBridge::Shared arkTSBridge,
     NapiRef mainArkTSTurboModuleProviderRef,
