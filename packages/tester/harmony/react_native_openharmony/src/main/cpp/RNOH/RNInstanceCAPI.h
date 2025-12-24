@@ -50,7 +50,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       bool shouldEnableDebugger,
       ArkTSBridge::Shared arkTSBridge,
       FontRegistry::Shared FontRegistry,
-      RNOHMarker::RNOHMarkerListener::Unique markerListener,
+      RNOHMarker::RNOHMarkerListener::Shared markerListener,
       ComponentJSIBinderByString componentJSIBinderByName,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
       std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
@@ -181,7 +181,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   ComponentInstanceFactory::Shared m_componentInstanceFactory;
   ArkTSMessageHub::Shared m_arkTSMessageHub;
   ComponentJSIBinderByString m_componentJSIBinderByName;
-  RNOHMarker::RNOHMarkerListener::Unique m_markerListener;
+  RNOHMarker::RNOHMarkerListener::Shared m_markerListener;
+  std::string m_cacheDir;
 };
 
 } // namespace rnoh

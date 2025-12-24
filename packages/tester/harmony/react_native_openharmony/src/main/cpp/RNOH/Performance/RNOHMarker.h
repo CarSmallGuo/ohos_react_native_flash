@@ -6,9 +6,12 @@
  */
 
 #pragma once
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include <cxxreact/JSExecutor.h>
 #include <cxxreact/ReactMarker.h>
@@ -85,7 +88,7 @@ class RNOHMarker {
 
   class RNOHMarkerListener {
    public:
-    using Unique = std::unique_ptr<RNOHMarkerListener>;
+    using Shared = std::shared_ptr<RNOHMarkerListener>;
 
     virtual void onMarkerReceived(
         RNOHMarkerId markerId,
@@ -94,21 +97,11 @@ class RNOHMarker {
         double timestamp,
         uint64_t value) = 0;
 
-    RNOHMarkerListener(bool autoRegister = true) {
-      if (autoRegister) {
-        RNOHMarker::addListener(this);
-      }
-    }
-
-    ~RNOHMarkerListener() {
-      RNOHMarker::removeListener(this);
-    }
+    virtual ~RNOHMarkerListener() noexcept = default;
   };
 
-  static std::vector<RNOHMarkerListener*> listeners;
-
-  static void addListener(RNOHMarkerListener* listener);
-  static void removeListener(RNOHMarkerListener* listener);
+  static void addListener(RNOHMarkerListener::Shared listener);
+  static void removeListener(RNOHMarkerListener::Shared listener);
   static void setLogMarkerIfNeeded();
   static void logMarker(RNOHMarkerId);
   static void logMarker(RNOHMarkerId, const char* tag);
@@ -136,6 +129,9 @@ class RNOHMarker {
       size_t rnInstanceId,
       const char* tag,
       double timestamp);
+
+  static std::vector<std::weak_ptr<RNOHMarkerListener>> listeners;
+  static std::mutex listenersMutex;
 
   static inline double sAppStartTime = 0.0;
   static double getAppStartTime();
