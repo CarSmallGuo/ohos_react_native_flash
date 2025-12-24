@@ -8,6 +8,8 @@
 #ifndef PERFORMANCEMETRICSREGISTRY_H
 #define PERFORMANCEMETRICSREGISTRY_H
 
+#include <mutex>
+
 #include "RNOHMarker.h"
 
 namespace rnoh {
@@ -62,7 +64,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
     std::unordered_map<PerformanceMetric, uint64_t> valueByMetric;
   };
 
-  PerformanceMetricsRegistry() : RNOHMarkerListener(false) {}
+  PerformanceMetricsRegistry() = default;
   PerformanceMetricsRegistry(const PerformanceMetricsRegistry&) = delete;
   PerformanceMetricsRegistry& operator=(const PerformanceMetricsRegistry&) =
       delete;
@@ -75,6 +77,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
   }
 
   void addNewRNInstanceMetrics(size_t rnInstanceId) {
+    std::scoped_lock lock{m_mutex};
     if (m_metricsByInstanceId.contains(rnInstanceId)) {
       return;
     }
@@ -91,6 +94,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
   }
 
   void removeRNInstanceMetrics(size_t rnInstanceId) {
+    std::scoped_lock lock{m_mutex};
     m_metricsByInstanceId.erase(rnInstanceId);
   }
 
@@ -100,6 +104,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
       const std::string& tag,
       double timestamp,
       uint64_t value) override {
+    std::scoped_lock lock{m_mutex};
     if (!m_metricsByInstanceId.contains(rnInstanceId)) {
       return;
     }
@@ -184,6 +189,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
   }
 
   std::optional<folly::dynamic> getSnapshot(size_t rnInstanceId) {
+    std::scoped_lock lock{m_mutex};
     if (!m_metricsByInstanceId.contains(rnInstanceId)) {
       return std::nullopt;
     }
@@ -206,6 +212,7 @@ class PerformanceMetricsRegistry : public RNOHMarker::RNOHMarkerListener {
   }
 
  private:
+  mutable std::mutex m_mutex;
   std::vector<PerformanceMetric> m_durationMetrics = {
       PerformanceMetric::TURBO_MODULE_SETUP,
       PerformanceMetric::INIT_JS_RUNTIME,
