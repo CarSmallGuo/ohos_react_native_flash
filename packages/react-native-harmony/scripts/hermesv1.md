@@ -1,6 +1,8 @@
 # Hermes V1 
 
-## Step 1: Build Hermes V1 binaries
+## Hermesv1 is currently only an experimental feature and is not enabled by default; at present, it can only be guaranteed to function normally.
+
+## Step 1: Build Hermes V1 binaries(**Only macOS can build)
 
 ```bash
 pnpm build:hermesv1
