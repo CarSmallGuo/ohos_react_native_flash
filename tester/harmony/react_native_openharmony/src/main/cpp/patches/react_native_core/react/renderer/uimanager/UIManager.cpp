@@ -16,10 +16,6 @@
 #include <react/renderer/uimanager/SurfaceRegistryBinding.h>
 #include <react/renderer/uimanager/UIManagerBinding.h>
 #include <react/renderer/uimanager/UIManagerCommitHook.h>
-// RNOH patch add header file
-#ifdef PARALLELIZATION_ON
-#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
-#endif
 
 #include <glog/logging.h>
 
@@ -107,13 +103,7 @@ ShadowNode::Shared UIManager::createNode(
   if (leakChecker_) {
     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
   }
-// RNOH patch begin
-#ifdef PARALLELIZATION_ON
-  for (auto* nodeOperationHook : nodeOperationHooks_) {
-    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
-  }
-#endif
-// RNOH patch end
+
   return shadowNode;
 }
 
@@ -156,14 +146,7 @@ ShadowNode::Shared UIManager::cloneNode(
           /* .props = */ props,
           /* .children = */ children,
       });
-// RNOH patch begin
-#ifdef PARALLELIZATION_ON
-  for (auto* nodeOperationHook : nodeOperationHooks_) {
-    nodeOperationHook->uiManagerDidCloneShadowNode(
-        shadowNode, *clonedShadowNode);
-  }
-#endif
-// RNOH patch end
+
   return clonedShadowNode;
 }
 
@@ -174,14 +157,6 @@ void UIManager::appendChild(
 
   auto &componentDescriptor = parentShadowNode->getComponentDescriptor();
   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
-// RNOH patch begin
-#ifdef PARALLELIZATION_ON
-  for (auto* nodeOperationHook : nodeOperationHooks_) {
-    nodeOperationHook->uiManagerDidAppendChildNode(
-        *parentShadowNode, *childShadowNode);
-  }
-#endif
-// RNOH patch end
 }
 
 void UIManager::completeSurface(
@@ -545,31 +520,6 @@ void UIManager::unregisterCommitHook(
   commitHooks_.erase(iterator);
   commitHook.commitHookWasUnregistered(*this);
 }
-// RNOH patch begin
-#ifdef PARALLELIZATION_ON
-void UIManager::registerNodeOperationHook(
-    UIManagerNodeOperationHook& nodeOperationHook) {
-  std::unique_lock lock(nodeOperationHookMutex_);
-  react_native_assert(
-      std::find(
-          nodeOperationHooks_.begin(),
-          nodeOperationHooks_.end(),
-          &nodeOperationHook) == nodeOperationHooks_.end());
-  nodeOperationHooks_.push_back(&nodeOperationHook);
-}
-
-void UIManager::unregisterNodeOperationHook(
-    UIManagerNodeOperationHook& nodeOperationHook) {
-  std::unique_lock lock(nodeOperationHookMutex_);
-  auto iterator = std::find(
-      nodeOperationHooks_.begin(),
-      nodeOperationHooks_.end(),
-      &nodeOperationHook);
-  react_native_assert(iterator != nodeOperationHooks_.end());
-  nodeOperationHooks_.erase(iterator);
-}
-#endif
-// RNOH patch end
 
 #pragma mark - ShadowTreeDelegate
 
