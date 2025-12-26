@@ -194,4 +194,9 @@ export abstract class RNAbility extends UIAbility {
   onShouldDisableCleaningRNInstances(): boolean {
     return false;
   }
+
+  protected setParallelizationEnabled(enabled: boolean): void {
+    console.log("SwitchXXX RNAbility.ets setParallelizationEnabled enabled:" + enabled);
+    this.rnInstancesCoordinator?.setParallelizationEnabled(enabled);
+  }
 }

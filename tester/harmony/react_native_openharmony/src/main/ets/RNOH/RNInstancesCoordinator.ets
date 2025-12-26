@@ -402,6 +402,11 @@ export class RNInstancesCoordinator {
     this.napiBridge.onMemoryLevel(memoryLevel);
   }
 
+  public setParallelizationEnabled(enabled: boolean): void {
+    console.log("SwitchXXX RNInstancesCoordinator.ets setParallelizationEnabled enabled:" + enabled);
+    this.napiBridge.setParallelizationEnabled(enabled);
+  }
+
   public onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam) {
     this.rnInstanceRegistry?.forEach((rnInstance) => {
       rnInstance.onNewWant(want.uri);

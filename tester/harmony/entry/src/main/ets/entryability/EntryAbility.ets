@@ -6,8 +6,18 @@
  */
 
 import {RNAbility} from '@rnoh/react-native-openharmony';
+import AbilityConstant from '@ohos.app.ability.AbilityConstant';
+import Want from '@ohos.app.ability.Want';
 
 export default class EntryAbility extends RNAbility {
+
+  onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    super.onCreate(want, launchParam)
+
+    console.log('SwitchXXX EntryAbility.ets onCreate setParallelizationEnabled')
+    this.setParallelizationEnabled(true);
+  }
+
   override getPagePath() {
     return 'pages/Index';
   }
