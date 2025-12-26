@@ -358,6 +358,10 @@ export class NapiBridge {
     this.libRNOHApp?.onMemoryLevel(level)
   }
 
+  setParallelizationEnabled(enabled: boolean): void {
+    this.libRNOHApp?.setParallelizationEnabled(enabled)
+  }
+
   updateState(instanceId: number, componentName: string, tag: Tag, state: unknown): void {
     this.libRNOHApp?.updateState(instanceId, componentName, tag, state)
   }
