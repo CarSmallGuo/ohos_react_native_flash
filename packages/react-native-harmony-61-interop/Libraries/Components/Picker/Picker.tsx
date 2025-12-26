@@ -184,17 +184,29 @@ export default class Picker extends React.Component<PickerProps> {
       testID
     } = this.props;
 
-    const flatStyle = StyleSheet.flatten(style);
+    const flatStyle = StyleSheet.flatten(style) ?? {};
+    const {
+      borderWidth,
+      borderColor,
+      borderRadius,
+      ...restStyle
+    } = flatStyle;
+    
+    const pickerBorderWidth = typeof borderWidth === 'number' ? borderWidth : undefined;
+    const pickerBorderRadius = typeof borderRadius === 'number' ? borderRadius : DEFAULT_RADIUS;
+    const pickerBorderColor = processColor(borderColor);
+    
+    const containerStyle = StyleSheet.compose(
+      { height: DEFAULT_HEIGHT, borderRadius: DEFAULT_RADIUS },
+      restStyle
+    );
     const flatItemStyle = StyleSheet.flatten(itemStyle);
     const flatSelectedItemStyle = StyleSheet.flatten(selectedItemStyle);
 
     return (
       <PickerNativeComponent
         testID={testID}
-        style={StyleSheet.compose(
-          { height: DEFAULT_HEIGHT, borderRadius: DEFAULT_RADIUS },
-          style
-        )}
+        style={containerStyle}
         selectedValue={selectedValue}
         enabled={enabled}
         mode={mode}
@@ -233,6 +245,9 @@ export default class Picker extends React.Component<PickerProps> {
               RNOH_BUTTON_COLOR_WITH_OPACITY_25
           ) ?? undefined
         }
+        pickerBorderWidth={pickerBorderWidth}
+        pickerBorderColor={pickerBorderColor}
+        pickerBorderRadius={pickerBorderRadius}
       />
     );
   }
