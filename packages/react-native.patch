@@ -1641,7 +1641,16 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..3fd2a008a7c533730bae90d9e392a241
 +    if (this._delegate.shouldDismissKeyboardOnScrollBeginDrag(this.props)) {
        dismissKeyboard();
      }
- 
+
+@@ -1731,7 +1739,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+         removeClippedSubviews={
+           // Subview clipping causes issues with sticky headers on Android and
+           // would be hard to fix properly in a performant way.
+-          Platform.OS === 'android' && hasStickyHeaders
++          (Platform.OS === 'android' || Platform.OS === 'harmony') && hasStickyHeaders
+             ? false
+             : this.props.removeClippedSubviews
+         }
 @@ -1798,18 +1806,20 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
        // default to true
        snapToEnd: this.props.snapToEnd !== false,
