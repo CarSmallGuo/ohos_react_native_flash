@@ -21,7 +21,7 @@
 
 ### 1. 路径基准规则
 
-本文档中所有**相对路径配置项**（如 `etsOutputPath`、`projectRootPath`、`bundleOutput` 等），均以**当前配置文件所在的鸿蒙侧工程根目录**为基准，而非配置文件自身的目录。
+本文档中所有**相对路径配置项**（如 `etsOutputPath`、`projectRootPath`、`bundleOutput` 等），均以**当前配置文件所在的Harmony工程根目录**为基准，而非配置文件自身的目录。
 
 ### 2. 插件导入路径
 
@@ -52,9 +52,9 @@ import {
 - 作用：指定 React Native 工程的 `node_modules` 目录位置，用于：
   - 定位 npm 包；
   - 推导 Harmony 工程与 RN 工程的相对位置。
-- 默认值：`../node_modules`（以鸿蒙侧工程根目录为基准的上一级目录）
+- 默认值：`../node_modules`（以Harmony工程根目录为基准的上一级目录）
 - 使用建议：
-  - 当 RN 工程与 Harmony 工程不在典型的「同级目录结构」时，建议显式配置为绝对路径或准确的相对路径；
+  - 当 RN 工程与 Harmony 工程不在典型的「同级目录结构」时，建议显式配置为**绝对路径**或准确的相对路径；
   - 若两个插件需指向同一 RN 工程的 `node_modules`，需手动配置相同值，而非依赖“共享”逻辑。
 
 ---
@@ -110,7 +110,7 @@ export type MetroConfig = {
       port: 8082, // 将设备上的 8082 端口转发到本机的 8082
     }
     ```
-  - 通常应与 **实际 Metro 服务监听的端口** 保持一致（例如你用 `react-native start --port 8082` 启动的端口），但真正的监听端口仍由 Metro 启动命令决定，而不是这里。
+  - 通常应与 **实际 Metro 服务监听的端口** 保持一致（例如用 `react-native start --port 8082` 启动的端口），但真正的监听端口仍由 Metro 启动命令决定，而不是这里。
 
 #### 启用 / 禁用规则
 
@@ -121,13 +121,13 @@ export type MetroConfig = {
     hdc rport tcp:8081 tcp:8081
     ```
 - 显式写 `metro: { port: xxx }`：
-  - 表示开启端口转发，并使用你指定的端口 `xxx`：
+  - 表示开启端口转发，并使用指定的端口 `xxx`：
     ```bash
     hdc rport tcp:xxx tcp:xxx
     ```
 - 显式写 `metro: null`：
   - 表示不会执行任何 `hdc rport` 命令；
-  - 不会影响应用是否去连接某个正在运行的 Metro 服务（只是不再由这个插件帮你做端口映射）。
+  - 不会影响应用是否去连接某个正在运行的 Metro 服务（只是不再由这个插件帮做端口映射）。
 
 ### 2. 代码生成配置：`codegen`
 
@@ -168,7 +168,7 @@ export type CodegenConfig = {
   - 显式禁用代码生成功能；
   - 不会执行任何 `react-native codegen-harmony` 命令。
 - `codegen: { ... }`：
-  - 启用代码生成，并根据你提供的参数决定输出位置与行为；
+  - 启用代码生成，并根据提供的参数决定输出位置与行为；
   - 启用时需满足：
     - `etsOutputPath` 或 `rnohModulePath` 至少设置一个；
     - 且能够在 `projectRootPath`（或其默认值）下找到 `node_modules/.bin/react-native`。
@@ -179,7 +179,7 @@ export type CodegenConfig = {
 
 - 作用：指定 RNOH 模块的入口路径，用于推导 ETS 输出路径（兼容旧的使用习惯）；
 - 一般推荐**直接配置 `etsOutputPath`**，`rnohModulePath` 可在迁移阶段使用；
-- 当你只配置 `rnohModulePath` 而未显式配置 `etsOutputPath` 时，工具会基于该路径推导 ETS 输出目录。
+- 当只配置 `rnohModulePath` 而未显式配置 `etsOutputPath` 时，工具会基于该路径推导 ETS 输出目录。
 
 ##### `etsOutputPath?: string`
 
@@ -352,7 +352,7 @@ if (
 | `dev?: boolean`            | 控制打包模式（开发/生产）           | `"false"`（字符串类型，若传入布尔值会自动转为字符串）                                                                                                                                      | 底层 CLI 侧默认值为 `true`，插件层会覆盖为 `"false"`；`true` 为开发模式（未压缩、含调试信息），`false` 为生产模式                                                                                            |
 | `entryFile?: string`       | 指定 bundle 入口文件                | `index.js`（CLI 底层默认值）                                                                                                                                                               | 例如可配置为 `index.tsx`、`src/main.tsx` 等，路径会被自动标准化                                                                                                                                              |
 | `config?: string`          | 指定 Metro 配置文件路径             | 无（CLI 底层会自动查找 `metro.config.js`）                                                                                                                                                 | 配置后会自动转换为**相对于 RN 工程根目录**的路径传递给 CLI                                                                                                                                                   |
-| `bundleOutput?: string`    | 指定 Bundle 输出路径（JS/HBC）      | CLI 底层默认规则：<br/>- `jsEngine: "hermes"` → `./harmony/entry/src/main/resources/rawfile/hermes_bundle.hbc`<br/>- 其他 → `./harmony/entry/src/main/resources/rawfile/bundle.harmony.js` | 配置后会自动转换为**相对于 RN 工程根目录**的路径传递给 CLI；若路径以 `.hbc` 结尾，强制生成 Hermes 字节码                                                                                                     |
+| `bundleOutput?: string`    | 指定 Bundle 输出路径（JS/HBC）      | CLI 底层默认规则：<br/>- `jsEngine: "hermes"` → `./harmony/entry/src/main/resources/rawfile/hermes_bundle.hbc`<br/>- other → `./harmony/entry/src/main/resources/rawfile/bundle.harmony.js` | 配置后会自动转换为**相对于 RN 工程根目录**的路径传递给 CLI；若路径以 `.hbc` 结尾，强制生成 Hermes 字节码                                                                                                     |
 | `jsEngine?: string`        | 指定 JS 引擎                        | `"any"`（CLI 底层默认值）                                                                                                                                                                  | 仅支持 `"any"` / `"hermes"`；<br/>- `"any"`：生成普通 JS Bundle；<br/>- `"hermes"`：默认生成 HBC 字节码（可被 `bundleOutput` 覆盖后缀）                                                                      |
 | `assetsDest?: string`      | 指定静态资源（图片/字体等）输出目录 | `./harmony/entry/src/main/resources/rawfile/assets`（CLI 底层默认值）                                                                                                                      | 配置后会自动转换为**相对于 RN 工程根目录**的路径传递给 CLI                                                                                                                                                   |
 | `sourcemapOutput?: string` | 指定 Source Map 输出路径            | 无                                                                                                                                                                                         | 配置后会自动转换为**相对于 RN 工程根目录**的路径传递给 CLI；仅配置此参数才会生成 Source Map                                                                                                                  |
@@ -377,7 +377,7 @@ bundler: {
   dev: false,    // 生产模式（默认false可省略）
   minify: true,  // 压缩代码（生产模式默认true）
   jsEngine: 'hermes', // 指定Hermes引擎
-  config: "../metro.config.js", // Metro配置文件（相对鸿蒙工程根目录）
+  config: "../metro.config.js", // Metro配置文件（相对Harmony工程根目录）
   entryFile: "index.js", // 入口文件
   bundleOutput: "./entry/src/main/resources/rawfile/hermes_bundle.hbc", // 生成HBC字节码
   assetsDest: "./entry/src/main/resources/rawfile/assets", // 静态资源输出路径
@@ -438,12 +438,12 @@ bundler: null
 
 2. **JS 引擎关键规则**：
 
-   - 仅支持 `"any"` / `"hermes"` 两个取值，其他值会直接报错；
+   - 仅支持 `"any"` / `"hermes"` 两个取值；
    - `bundleOutput` 后缀为 `.hbc` 时，无论 `jsEngine` 配置为何，都会强制生成 Hermes 字节码；
    - `hermescOptions` 仅在生成 HBC 时生效，普通 JS Bundle 会忽略该参数。
 
 3. **路径处理**：
-   所有路径配置均基于鸿蒙工程根目录，插件自动转换为 RN 工程根目录相对路径，无需手动调整。
+   所有路径配置均基于Harmony工程根目录，插件自动转换为 RN 工程根目录相对路径，无需手动调整。
 
 4. **执行触发**：
    仅在 `release` 构建模式、`nodeModulesPath` 存在、`enabled: true` 三个条件同时满足时，才会执行打包任务。
@@ -453,7 +453,7 @@ bundler: null
 ### 最终总结
 
 1. **插件分工与时机**：`createRNOHModulePlugin` 在工程 sync 阶段执行（模块初始化），`createRNOHProjectPlugin` 在编译构建阶段执行（打包）；
-2. **路径基准**：所有相对路径均以鸿蒙侧工程根目录为基准，而非配置文件目录；
+2. **路径基准**：所有相对路径均以Harmony工程根目录为基准，而非配置文件目录；
 3. **插件导入**：两个插件均从 `@rnoh/hvigor-plugin` 导入（实际路径在本地 hvigor 缓存目录）；
 4. **配置项独立性**：`nodeModulesPath` 为两个插件各自独立的配置项（仅参数名相同），并非共享配置；
 5. **核心差异**：`bundler` 仅属于 `createRNOHProjectPlugin`，`metro`/`codegen`/`autolinking` 仅属于 `createRNOHModulePlugin`；
