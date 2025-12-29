@@ -7,6 +7,16 @@
 
 ## Internal: v0.77.38
 
+- fix:Modify the launchParam parameter type,([7adce859f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7adce859f0e6b502363b7a3125f07a222334cf80))
+- [chore]: updated to version 6.0.2.150(0.77.38),([c01f54e1b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c01f54e1b37b3f20f33c83090b58367962f60980))
+- fix: prevent crashes from RNOHMarker listener race conditions,([0fa949d32](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0fa949d32c6b9a2a8ec7fa95dbd3a2fe76295246))
+- refactor: remove unused stopPerfMonitor and fix crash,([75ada6640](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75ada66407b213ffa7af3811da86164e544e05b2))
+- fix: Fix development menu operations (d/r/reload) not working after port change,([59506c33f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/59506c33f544adcfa32b70b8ffdd71b6bda0289d))
+- Add custom refresh control component instance support,([163a1be8c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/163a1be8c6fa458f642694b0b8e8f5f6240bba98))
+- fix: Catch exceptions thrown in handleComponentEventof NativeAnimatedTurboModule,([b970362a2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b970362a224c28614ffa13a44acb4ea1f2b94857))
+
+## Internal: v0.77.38
+
 - [chore]: updated to version 6.0.2.140(0.77.37),([03791cc80](https://gitcode.com/openharmony-sig/ohos_react_native/commit/03791cc80553a49fc0231304666b780e0473f409))
 - feat: Optimize calls to finalizeMutationUpdates method,([969922612](https://gitcode.com/openharmony-sig/ohos_react_native/commit/969922612ed671898dc44472e16ec459d1c977ff))
 - fix: jsvm code cache leak,([e6a993196](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6a993196520888a79cf45785231f484eae1b098))
