@@ -1651,7 +1651,6 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..3fd2a008a7c533730bae90d9e392a241
              ? false
              : this.props.removeClippedSubviews
          }
-
 @@ -1798,18 +1806,20 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
        // default to true
        snapToEnd: this.props.snapToEnd !== false,
