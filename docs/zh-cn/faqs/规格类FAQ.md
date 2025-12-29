@@ -74,3 +74,9 @@ const styles = StyleSheet.create({
 
 export default App;
 ```
+
+### ScrollView组件的 velocity 字段说明
+
+含义：velocity 代表组件的滚动速度
+
+说明：计算值与 android 对比有一定的差异，harmony 平台采用了最小二乘法拟合出瞬时速度来计算，比 android 更加线性。
