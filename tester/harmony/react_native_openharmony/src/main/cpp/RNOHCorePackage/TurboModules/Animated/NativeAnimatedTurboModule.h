@@ -145,13 +145,14 @@ class NativeAnimatedTurboModule
   void requestAnimationFrame();
 
   int32_t m_currentFrameRate = 0;
+  std::mutex m_nodesManagerLock;  
+  AnimatedNodesManager m_animatedNodesManager;
   std::unique_ptr<OH_DisplaySoloist, void (*)(OH_DisplaySoloist*)>
       m_nativeDisplaySoloist;
   std::shared_ptr<VSyncListener> m_vsyncListener =
       std::make_shared<VSyncListener>();
   std::atomic<bool> m_isDisplaySoloistRegistered{false};
-  AnimatedNodesManager m_animatedNodesManager;
-  std::mutex m_nodesManagerLock;
+  std::unique_ptr<std::weak_ptr<NativeAnimatedTurboModule>> m_weakSelfForDisplaySoloist = nullptr;
   bool m_initializedEventListener = false;
 };
 
