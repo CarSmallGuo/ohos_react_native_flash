@@ -23,6 +23,7 @@ import type { RNInstanceOptions } from './RNInstance';
 import type { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
 import { NapiBridge } from './NapiBridge';
 import { UIFpsMonitor } from './UIFpsMonitor';
+import libRNOHApp from 'librnoh_app.so';
 
 export type UIAbilityState = 'FOREGROUND' | 'BACKGROUND';
 
@@ -180,6 +181,10 @@ export class RNOHCoreContext {
   protected get erasedWorkerTaskRunner() {
     return this._rnohCoreContextDeps.erasedWorkerTaskRunner;
   }
+
+  setParallelizationEnabled(enabled: boolean): void {
+ 	  libRNOHApp?.setParallelizationEnabled(enabled);
+ 	}
 }
 
 /**

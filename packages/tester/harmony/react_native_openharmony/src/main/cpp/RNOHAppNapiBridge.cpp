@@ -29,6 +29,7 @@
 #include "RNOH/RNFeatureFlags.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
+#include "RNOH/ParallelCheck.h"
 #include "RNOH/RNInstanceInternal.h"
 #include "RNOH/Result.h"
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
@@ -963,6 +964,18 @@ static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
   });
 }
 
+static napi_value setParallelizationEnabled(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto enabled = arkJS.getBoolean(args[0]);
+    rnoh::SetParallelizationEnabled(enabled);
+    return arkJS.getUndefined();
+  });
+}
+
 static napi_value registerFont(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
@@ -1318,6 +1331,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"getPerformanceMetricsSnapshot",
        nullptr,
        ::getPerformanceMetricsSnapshot,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"setParallelizationEnabled",
+       nullptr,
+       ::setParallelizationEnabled,
        nullptr,
        nullptr,
        nullptr,

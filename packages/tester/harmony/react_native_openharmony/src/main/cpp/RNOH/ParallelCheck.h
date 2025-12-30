@@ -6,24 +6,27 @@
  */
 #pragma once
 #include "ApiVersionCheck.h"
+#include <atomic>
+#include <glog/logging.h>
 
 namespace rnoh {
-/**
- * @ThreadSafe
- * @internal
- * @brief Check if parallelization optimization is
- * enabled by user and API level >= 22
- *
- * @return true if API level >= 22
- * && user set PARALLELIZATION_ENABLE, false otherwise.
- */
+
+class RNInstanceCAPI;
+
+extern bool PARALLEL_RUNTIME_SWITCH;
+     
+inline bool GetParallelizationEnabled() {
+  return PARALLEL_RUNTIME_SWITCH;
+}
+
+void SetParallelizationEnabled(bool enabled);
 
 inline bool IsParallelizationEnabled() {
-#ifdef PARALLELIZATION_ON
-  return IsAtLeastApi22();
-#else
-  return false;
-#endif
+  #ifdef PARALLELIZATION_ON
+    return IsAtLeastApi22() && GetParallelizationEnabled();
+  #else
+    return false;
+  #endif
 }
 
 } // namespace rnoh
