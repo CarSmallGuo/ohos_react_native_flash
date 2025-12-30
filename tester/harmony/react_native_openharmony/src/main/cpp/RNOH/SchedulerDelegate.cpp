@@ -13,6 +13,378 @@
 #include "RNOH/ParallelCheck.h"
 #include "RNOH/FFRTConfig.h"
 
+#include <atomic>
+#include <chrono>
+#include <type_traits>
+#include <unordered_map>
+#include <cmath>
+#include <cstring>
+#include <cstdlib>
+#include <functional>
+#include <limits>
+#include <mutex>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <glog/logging.h>
+#include <native_vsync/native_vsync.h>
+
+namespace {
+
+class NextFrameDispatcher {
+public:
+  static NextFrameDispatcher& Get() {
+    static NextFrameDispatcher instance;
+    return instance;
+  }
+
+  void post(std::function<void()> task) {
+    {
+      std::lock_guard<std::mutex> lock(m_mutex);
+      m_pending.emplace_back(std::move(task));
+    }
+    requestIfNeeded();
+  }
+
+private:
+  NextFrameDispatcher() {
+    const char* name = "RNOH::SchedulerDelegate";
+    m_vsync = OH_NativeVSync_Create(name, static_cast<unsigned int>(std::strlen(name)));
+  }
+
+  ~NextFrameDispatcher() {
+    if (m_vsync != nullptr) {
+      OH_NativeVSync_Destroy(m_vsync);
+      m_vsync = nullptr;
+    }
+  }
+
+  static void onVsync(long long /*timestamp*/, void* data) {
+    auto* self = static_cast<NextFrameDispatcher*>(data);
+    self->m_requestInFlight.store(false, std::memory_order_release);
+    self->flush();
+  }
+
+  void requestIfNeeded() {
+    bool expected = false;
+    if (!m_requestInFlight.compare_exchange_strong(
+            expected, true, std::memory_order_acq_rel, std::memory_order_relaxed)) {
+      return;
+    }
+
+    if (m_vsync != nullptr) {
+      (void)OH_NativeVSync_RequestFrame(m_vsync, &NextFrameDispatcher::onVsync, this);
+      return;
+    }
+
+    m_requestInFlight.store(false, std::memory_order_release);
+    flush();
+  }
+
+  void flush() {
+    std::vector<std::function<void()>> tasks;
+    {
+      std::lock_guard<std::mutex> lock(m_mutex);
+      tasks.swap(m_pending);
+    }
+    for (auto& t : tasks) {
+      t();
+    }
+    bool hasMore = false;
+    {
+      std::lock_guard<std::mutex> lock(m_mutex);
+      hasMore = !m_pending.empty();
+    }
+    if (hasMore) {
+      requestIfNeeded();
+    }
+}
+
+private:
+  std::mutex m_mutex;
+  std::vector<std::function<void()>> m_pending;
+  std::atomic<bool> m_requestInFlight{false};
+  OH_NativeVSync* m_vsync{nullptr};
+};
+
+struct TwoBatchSplit {
+  bool enabled{false};
+  facebook::react::ShadowViewMutationList batchA;
+  facebook::react::ShadowViewMutationList batchB;
+};
+
+using SteadyClock = std::chrono::steady_clock;
+
+struct SurfaceLoadState {
+  SteadyClock::time_point firstSeen{};
+  SteadyClock::time_point lastSeen{};
+  uint32_t txCount{0};
+};
+
+static std::mutex g_surfaceLoadMutex;
+static std::unordered_map<facebook::react::SurfaceId, SurfaceLoadState> g_surfaceLoad;
+
+static inline void pruneSurfaceLoadLocked(SteadyClock::time_point now) {
+  if (g_surfaceLoad.size() <= 128) return;
+  const auto ttl = std::chrono::minutes(2);
+  for (auto it = g_surfaceLoad.begin(); it != g_surfaceLoad.end();) {
+    if (now - it->second.lastSeen > ttl) {
+      it = g_surfaceLoad.erase(it);
+    } else {
+      ++it;
+    }
+  }
+}
+
+static inline bool isInInitialLoadWindow(facebook::react::SurfaceId surfaceId) {
+  if (surfaceId == 0) {
+    return false;
+  }
+
+  constexpr int64_t kLoadWindowMs = 3000;           // 3s
+  constexpr uint32_t kLoadWindowMaxTransactions = 3; // first 3 transactions
+
+  const auto now = SteadyClock::now();
+  std::lock_guard<std::mutex> lock(g_surfaceLoadMutex);
+  pruneSurfaceLoadLocked(now);
+
+  auto& st = g_surfaceLoad[surfaceId];
+  if (st.firstSeen == SteadyClock::time_point{}) {
+    st.firstSeen = now;
+    st.txCount = 0;
+  }
+  st.lastSeen = now;
+  ++st.txCount;
+
+  const auto elapsedMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(now - st.firstSeen).count();
+  return elapsedMs < kLoadWindowMs || st.txCount <= kLoadWindowMaxTransactions;
+}
+
+static inline int estimateNonCreateCost(const facebook::react::ShadowViewMutation& m) {
+  using M = facebook::react::ShadowViewMutation;
+  switch (m.type) {
+    case M::Create:
+      return 0;
+    case M::Update:
+      return 2;
+    case M::Insert:
+      return 3;
+    case M::Remove:
+      return 3;
+    case M::Delete:
+      return 4;
+    default:
+      return 2;
+  }
+}
+
+static inline facebook::react::Tag getTargetTag(const facebook::react::ShadowViewMutation& m) {
+  using M = facebook::react::ShadowViewMutation;
+  switch (m.type) {
+    case M::Create:
+    case M::Insert:
+    case M::Update:
+      return m.newChildShadowView.tag;
+    case M::Remove:
+    case M::Delete:
+      return m.oldChildShadowView.tag;
+    default:
+      return (m.oldChildShadowView.tag != 0) ? m.oldChildShadowView.tag : m.newChildShadowView.tag;
+  }
+}
+
+static inline bool isStructuralWithParent(const facebook::react::ShadowViewMutation& m) {
+  using M = facebook::react::ShadowViewMutation;
+  return m.type == M::Insert || m.type == M::Remove;
+}
+
+static TwoBatchSplit splitNonCreateMutationsIntoTwoBatches(const facebook::react::ShadowViewMutationList& nonCreate) {
+  facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::splitNonCreateMutationsIntoTwoBatches");
+  
+  TwoBatchSplit out;
+  const size_t n = nonCreate.size();
+
+  // Pre-scan: used to (1) distinguish real "move" (Remove+Insert) from "delete" (Remove+Delete),
+  // and (2) protect Insert+Update chains for the same tag from being split across frames.
+  std::unordered_set<facebook::react::Tag> willInsertTags;
+  willInsertTags.reserve(n);
+  std::unordered_map<facebook::react::Tag, size_t> lastUpdateIndex;
+  lastUpdateIndex.reserve(n);
+
+  int quickTotalCost = 0;
+  for (size_t i = 0; i < n; ++i) {
+    const auto& m = nonCreate[i];
+    quickTotalCost += estimateNonCreateCost(m);
+
+    using M = facebook::react::ShadowViewMutation;
+    const auto tag = getTargetTag(m);
+    if (m.type == M::Insert) {
+      willInsertTags.insert(tag);
+    } else if (m.type == M::Update) {
+      lastUpdateIndex[tag] = i; // keep last
+    }
+  }
+
+  // Small & cheap batches don't benefit from extra frame; keep single batch.
+  // (Kept compatible with the original guard, but allow splitting if cost is high even when n is small.)
+  if (n < 60 && quickTotalCost < 120) {
+    out.enabled = false;
+    out.batchA = nonCreate;
+    return out;
+  }
+
+  struct Group {
+    size_t start{0};
+    size_t end{0};
+    int cost{0};
+  };
+
+  std::vector<Group> groups;
+  groups.reserve(16);
+
+  size_t groupStart = 0;
+  int groupCost = 0;
+
+  // openMovedTags: tags that have been Removed and are expected to be Inserted later (i.e. Move).
+  std::unordered_set<facebook::react::Tag> openMovedTags;
+  openMovedTags.reserve(64);
+
+  // pendingInitTags: tags that have been Inserted but still have Updates later in this same transaction.
+  // We store their last update index and prevent boundary split until those updates are consumed.
+  std::unordered_map<facebook::react::Tag, size_t> pendingInitTags;
+  pendingInitTags.reserve(64);
+
+  constexpr int kSoftSameParentBreakCost = 90; // allow breaking long Insert/Remove runs under same parent
+
+  auto pushGroup = [&](size_t endExclusive) {
+    if (endExclusive <= groupStart) return;
+    groups.push_back(Group{groupStart, endExclusive, groupCost});
+    groupStart = endExclusive;
+    groupCost = 0;
+  };
+
+  for (size_t i = 0; i < n; ++i) {
+    const auto& m = nonCreate[i];
+    groupCost += estimateNonCreateCost(m);
+
+    {
+      using M = facebook::react::ShadowViewMutation;
+      const auto tag = getTargetTag(m);
+
+      // Distinguish "move" vs "delete":
+      // - Only treat Remove as "move-open" if we know there will be a matching Insert later.
+      // - If it's a delete chain (Remove+Delete), do not block all boundaries.
+      if (m.type == M::Remove) {
+        if (willInsertTags.find(tag) != willInsertTags.end()) {
+          openMovedTags.insert(tag);
+        }
+        // For safety: if an inserted tag gets removed, it no longer needs init protection.
+        pendingInitTags.erase(tag);
+      } else if (m.type == M::Insert) {
+        // Close move-open when we see the matching Insert.
+        auto it = openMovedTags.find(tag);
+        if (it != openMovedTags.end()) openMovedTags.erase(it);
+
+        // Protect Insert+Update chain: if this tag has Updates later, keep it within the same group until last Update.
+        auto uIt = lastUpdateIndex.find(tag);
+        if (uIt != lastUpdateIndex.end() && uIt->second > i) {
+          pendingInitTags[tag] = uIt->second;
+        }
+      } else if (m.type == M::Update) {
+        // If this Update is the last Update for a tag we inserted, the init fence is closed here.
+        auto pIt = pendingInitTags.find(tag);
+        if (pIt != pendingInitTags.end() && pIt->second == i) {
+          pendingInitTags.erase(pIt);
+        }
+      } else if (m.type == M::Delete) {
+        // Remove+Delete is NOT a move; make sure it doesn't keep openMovedTags stuck.
+        openMovedTags.erase(tag);
+        pendingInitTags.erase(tag);
+      }
+    }
+
+    if (i + 1 < n) {
+      const auto& next = nonCreate[i + 1];
+
+      bool sameParentStructuralBlock = false;
+      if (isStructuralWithParent(m) && isStructuralWithParent(next)) {
+        if (m.parentShadowView.tag == next.parentShadowView.tag) {
+          sameParentStructuralBlock = true;
+        }
+      }
+
+      // boundaryAllowed must satisfy:
+      // 1) No open move chain (Remove ... Insert of same tag)
+      // 2) No pending Insert+Update init chains
+      // 3) Avoid cutting tiny same-parent structural runs, but allow a soft break once current group is big enough
+      const bool boundaryAllowed =
+          openMovedTags.empty() &&
+          pendingInitTags.empty() &&
+          (!sameParentStructuralBlock || groupCost >= kSoftSameParentBreakCost);
+
+      if (boundaryAllowed) {
+        pushGroup(i + 1);
+      }
+    }
+  }
+  pushGroup(n);
+
+  if (groups.size() <= 1) {
+    out.enabled = false;
+    out.batchA = nonCreate;
+    return out;
+  }
+
+  int totalCost = 0;
+  for (const auto& g : groups) totalCost += g.cost;
+
+  if (totalCost < 120) {
+    out.enabled = false;
+    out.batchA = nonCreate;
+    return out;
+  }
+
+  const int target = totalCost / 2;
+
+  size_t bestGroupBoundaryIndex = 0;
+  int bestDiff = std::numeric_limits<int>::max();
+
+  int prefixCost = 0;
+  for (size_t k = 1; k < groups.size(); ++k) {
+    prefixCost += groups[k - 1].cost;
+    const int diff = std::abs(prefixCost - target);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestGroupBoundaryIndex = k;
+    }
+  }
+
+  size_t splitIndex = groups[bestGroupBoundaryIndex - 1].end;
+  if (splitIndex == 0 || splitIndex >= n) {
+    if (n >= 2) {
+      splitIndex = n / 2;
+      if (splitIndex == 0) splitIndex = 1;
+      if (splitIndex >= n) splitIndex = n - 1;
+    } else {
+      out.enabled = false;
+      out.batchA = nonCreate;
+      return out;
+    }
+  }
+
+  out.enabled = true;
+  out.batchA = facebook::react::ShadowViewMutationList(nonCreate.begin(), nonCreate.begin() + splitIndex);
+  out.batchB = facebook::react::ShadowViewMutationList(nonCreate.begin() + splitIndex, nonCreate.end());
+  return out;
+}
+
+}
+
 namespace rnoh {
 
 void SchedulerDelegate::schedulerDidFinishTransaction(
@@ -33,14 +405,24 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
+
+        auto performOnMainThreadNextFrame =
+            [this](std::function<void(MountingManager::Shared const&)> task) {
+              NextFrameDispatcher::Get().post([this, t = std::move(task)]() mutable {
+                facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::onNextFrame");
+                this->performOnMainThread(std::move(t));
+              });
+            };
+
         if (IsParallelizationWorkable()) {
-            facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didMount");
+            facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::didMount size:", transaction->getMutations().size());
             auto job_partner = ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::get_main_partner(
                 ffrt::job_partner_attr()
                     .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
                     .qos(THREAD_PRIORITY_LEVEL_5));
             ShadowViewMutationList otherCreateMutationList;
             ShadowViewMutationList otherMutationList;
+
             for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
                 auto const &mutation = transaction->getMutations()[i];
                 if (mutation.type == facebook::react::ShadowViewMutation::Create) {
@@ -63,28 +445,68 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                 }
             }
             job_partner->wait();
-            
+
             performOnMainThread(
                 [transaction, otherCreateMutationList, taskTrace, this](
                 MountingManager::Shared const &mountingManager) {
-                    facebook::react::SystraceSection s(taskTrace.c_str());
+                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::otherCreate");
                     mountingManager->didMount(otherCreateMutationList);
                 });
-            performOnMainThread(
-                [transaction, otherMutationList, taskTrace, this](
-                    MountingManager::Shared const &mountingManager) {
+
+            const auto surfaceId = transaction->getSurfaceId();
+            const bool inLoadWindow = isInInitialLoadWindow(surfaceId);
+
+            if (inLoadWindow) {
+              auto allOther = std::move(otherMutationList);
+              performOnMainThread(
+                  [transaction, otherMutationList = std::move(allOther), taskTrace, this](
+                      MountingManager::Shared const& mountingManager) {
                     facebook::react::SystraceSection s(taskTrace.c_str());
                     mountingManager->didMount(otherMutationList);
                     mountingManager->finalizeMutationUpdates(transaction->getMutations());
+                  });
+              performOnMainThread(
+                [this](MountingManager::Shared const& mountingManager) {
+                  mountingManager->clearPreallocatedViews();
                 });
-            performOnMainThread(
-            [this](
-                MountingManager::Shared const& mountingManager) {
-                mountingManager->clearPreallocatedViews();
-            });
+              return;
+            }
+
+            auto split = splitNonCreateMutationsIntoTwoBatches(otherMutationList);
+            if (split.enabled) {
+              auto batchA = std::move(split.batchA);
+              auto batchB = std::move(split.batchB);
+
+              performOnMainThread(
+                  [batchA, this](MountingManager::Shared const& mountingManager) {
+                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::other-nonCreate-A size:", batchA.size());
+                    mountingManager->didMount(batchA);
+                  });
+              performOnMainThreadNextFrame(
+                  [transaction, batchB, this](MountingManager::Shared const& mountingManager) {
+                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::other-nonCreate-B size:", batchB.size());
+                    mountingManager->didMount(batchB);
+                    mountingManager->finalizeMutationUpdates(transaction->getMutations());
+                    mountingManager->clearPreallocatedViews();
+                  });
+            } else {
+              performOnMainThread(
+                  [transaction, otherMutationList, taskTrace, this](
+                      MountingManager::Shared const &mountingManager) {
+                    facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::other-and-finalize");
+                    mountingManager->didMount(otherMutationList);
+                    mountingManager->finalizeMutationUpdates(transaction->getMutations());
+                  });
+              performOnMainThread(
+                [this](MountingManager::Shared const& mountingManager) {
+                  facebook::react::SystraceSection s("#RNOH::SchedulerDelegate::clearPreallocatedViews");
+                  mountingManager->clearPreallocatedViews();
+                });
+            }
             logTransactionTelemetryMarkers(*transaction);
             return;
         }
+        
         auto mutationVecs = transaction->getMutations();
         facebook::react::ShadowViewMutationList mutationVec;
         facebook::react::ShadowViewMutationList otherMutation;
@@ -133,8 +555,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                 mountingManager->clearPreallocatedViews();
             });
         logTransactionTelemetryMarkers(*transaction);
-        facebook::react::SystraceSection s(
-            "#RNOH::TaskExecutor::runTask t", taskId);
+        facebook::react::SystraceSection s("#RNOH::TaskExecutor::runTask t", taskId);
       });
     if (auto mountingManager = m_mountingManager.lock()) {
         mountingManager->clearPreallocationRequestQueue();
