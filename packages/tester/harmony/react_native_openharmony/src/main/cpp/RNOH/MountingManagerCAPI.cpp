@@ -355,7 +355,8 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponent(
     facebook::react::ShadowView const& shadowView) {
   std::string componentName = shadowView.componentName;
-  if (m_cApiComponentNames.count(componentName) > 0 || componentName == "RootView") {
+  if (m_cApiComponentNames.count(componentName) > 0 ||
+      componentName == "RootView") {
     return true;
   }
   if (m_arkTSComponentNames.count(componentName) > 0) {

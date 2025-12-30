@@ -181,7 +181,8 @@ void SchedulerDelegate::performTransaction(
               [transaction, paraCreateMutationList, this, taskTrace](
                   MountingManager::Shared const& mountingManager) {
                 facebook::react::SystraceSection s(taskTrace.c_str());
-                mountingManager->finalizeMutationUpdates(paraCreateMutationList);
+                mountingManager->finalizeMutationUpdates(
+                    paraCreateMutationList);
                 this->reportMount(paraCreateMutationList);
               });
           performOnMainThread(
