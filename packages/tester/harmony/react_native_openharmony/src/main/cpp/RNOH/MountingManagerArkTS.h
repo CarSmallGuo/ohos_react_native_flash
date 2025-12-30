@@ -59,6 +59,8 @@ class MountingManagerArkTS final : public MountingManager {
 
   void handleMutation(Mutation const& mutation) override {}
 
+  void finalizeMutationUpdates(MutationList const& mutations) override {}
+
   void dispatchCommand(
       const facebook::react::ShadowView& shadowView,
       const std::string& commandName,

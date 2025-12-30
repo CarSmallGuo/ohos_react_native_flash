@@ -336,8 +336,7 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
         isArkTSMutation = !isCAPIComponent(mutation.oldChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Insert:
-        isArkTSMutation = !isCAPIComponent(mutation.parentShadowView) ||
-            !isCAPIComponent(mutation.newChildShadowView);
+        isArkTSMutation = !isCAPIComponent(mutation.newChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Remove:
         isArkTSMutation = !isCAPIComponent(mutation.parentShadowView) ||
@@ -356,7 +355,7 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponent(
     facebook::react::ShadowView const& shadowView) {
   std::string componentName = shadowView.componentName;
-  if (m_cApiComponentNames.count(componentName) > 0) {
+  if (m_cApiComponentNames.count(componentName) > 0 || componentName == "RootView") {
     return true;
   }
   if (m_arkTSComponentNames.count(componentName) > 0) {
