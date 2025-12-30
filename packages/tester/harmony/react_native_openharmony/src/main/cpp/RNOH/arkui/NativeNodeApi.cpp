@@ -8,11 +8,15 @@
 #include "NativeNodeApi.h"
 #include <glog/logging.h>
 #include "RNOH/ParallelCheck.h"
+#include <mutex>
 
 namespace rnoh {
 
+ArkUI_NativeNodeAPI_1* NativeNodeApi::INSTANCE = nullptr;
+std::mutex NativeNodeApi::instanceMutex;
+
 ArkUI_NativeNodeAPI_1* NativeNodeApi::getInstance() {
-  static ArkUI_NativeNodeAPI_1* INSTANCE = nullptr;
+  std::lock_guard<std::mutex> lock(instanceMutex);
   if (INSTANCE == nullptr) {
 #ifdef PARALLELIZATION_ON
     if (IsParallelizationEnabled()) {
@@ -31,6 +35,13 @@ ArkUI_NativeNodeAPI_1* NativeNodeApi::getInstance() {
     }
   }
   return INSTANCE;
+}
+
+void NativeNodeApi::resetInstance() {
+#ifdef C_API_ARCH
+  std::lock_guard<std::mutex> lock(instanceMutex);
+  INSTANCE = nullptr;
+#endif
 }
 
 } // namespace rnoh
