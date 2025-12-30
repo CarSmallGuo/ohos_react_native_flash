@@ -3700,6 +3700,24 @@ index 0000000000000000000000000000000000000000..02783bc0ebce947ee6c95ec5f8d11cb6
 +    return undefined;
 +  }
 +}
+diff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
+index 6c18c8d6170a9c30d09ec6323c8f1e5830b56236..6f8843717a0f535956844a3d44cc8cdf16c5e328 100644
+--- a/packages/react-native/Libraries/ReactNative/AppRegistry.js
++++ b/packages/react-native/Libraries/ReactNative/AppRegistry.js
+@@ -191,6 +191,13 @@ const AppRegistry = {
+     appParameters: AppParameters,
+     displayMode?: number,
+   ): void {
++    // RNOH patch begin
++    if (appParameters?.initialProps?.batchToNative !== undefined) {
++        global.__BATCH_TO_NATIVE__ = appParameters.initialProps.batchToNative;
++    } else {
++        global.__BATCH_TO_NATIVE__ = false;
++    }
++    // RNOH patch end
+     if (appKey !== 'LogBox') {
+       const logParams = __DEV__ ? ` with ${JSON.stringify(appParameters)}` : '';
+       const msg = `Running "${appKey}"${logParams}`;
 diff --git a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js b/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
 index 6bed4989c535a29284c5c60fc9602d23755877ef..db9652076ee334e47d7ee250c7424dbcd799861f 100644
 --- a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
@@ -3869,6 +3887,177 @@ index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4c
 +  isRTL: boolean;
 +  doLeftAndRightSwapInRTL: boolean;
 +}
+diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
+index 3e5cf860260b7cf3a50114c805a96d17167f1be0..b76b0ba41da0c866347622c709003df746b4a63a 100644
+--- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
++++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
+@@ -22,6 +22,11 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
+   getFiberCurrentPropsFromNode$1 = null,
+   getInstanceFromNode$1 = null,
+   getNodeFromInstance$1 = null;
++// RNOH patch begin
++let pendingNodes = [];
++let pendingAppendChilds = [];
++const PARALLELIZATIN_BACTH_NUM = 500;
++// RNOH patch end
+ function executeDispatch(event, listener, inst) {
+   event.currentTarget = getNodeFromInstance$1(inst);
+   try {
+@@ -1533,7 +1538,25 @@ var _nativeFabricUIManage = nativeFabricUIManager,
+   getViewConfigForType =
+     ReactNativePrivateInterface.ReactNativeViewConfigRegistry.get,
+   nextReactTag = 2;
++// RNOH patch begin
++var batchCreateNode, batchAppendChild;
++if (global.__BATCH_TO_NATIVE__) {
++  batchCreateNode = _nativeFabricUIManage.batchCreateNode;
++  batchAppendChild = _nativeFabricUIManage.batchAppendChild;
++}
++// RNOH patch end
+ registerEventHandler && registerEventHandler(dispatchEvent);
++// RNOH patch begin
++function flushPendingNodes() {
++  batchCreateNode(pendingNodes);
++  pendingNodes = [];
++}
++
++function flushPendingAppendChilds() {
++  batchAppendChild(pendingAppendChilds);
++  pendingAppendChilds = [];
++}
++// RNOH patch end
+ function createTextInstance(
+   text,
+   rootContainerInstance,
+@@ -1542,15 +1565,34 @@ function createTextInstance(
+ ) {
+   hostContext = nextReactTag;
+   nextReactTag += 2;
+-  return {
+-    node: createNode(
+-      hostContext,
+-      "RCTRawText",
+-      rootContainerInstance,
+-      { text: text },
+-      internalInstanceHandle
+-    )
+-  };
++  // RNOH patch begin
++  if (global.__BATCH_TO_NATIVE__) {
++    let placeholder = {};
++    pendingNodes.push({
++      node: placeholder,
++      tag: hostContext,
++      uiViewClassName: "RCTRawText",
++      renderLanes: rootContainerInstance,
++      updatePayload: { text: text },
++      workInProgress: internalInstanceHandle,
++    });
++    // Batch size of 500 determined experimentally as performance sweet spot
++    if (pendingNodes.length % PARALLELIZATIN_BACTH_NUM == 0) {
++      flushPendingNodes();
++    }
++    return { node: placeholder };
++  } else {
++  // RNOH patch end
++    return {
++      node: createNode(
++        hostContext,
++        "RCTRawText",
++        rootContainerInstance,
++        { text: text },
++        internalInstanceHandle
++      )
++    };
++  }
+ }
+ function getPublicInstance(instance) {
+   return null != instance.canonical && null != instance.canonical.publicInstance
+@@ -6009,12 +6051,30 @@ function appendAllChildren(
+       needsVisibilityToggle &&
+         isHidden &&
+         (instance = cloneHiddenInstance(instance));
+-      appendChildNode(parent.node, instance.node);
++      // RNOH patch begins
++      if (global.__BATCH_TO_NATIVE__) {
++        pendingAppendChilds.push({
++          parentTag: parent.node,
++          currentTag: instance.node,
++        });
++      } else {
++      // RNOH patch ends
++        appendChildNode(parent.node, instance.node);
++      }
+     } else if (6 === node.tag) {
+       instance = node.stateNode;
+       if (needsVisibilityToggle && isHidden)
+         throw Error("Not yet implemented.");
+-      appendChildNode(parent.node, instance.node);
++      // RNOH patch begin
++      if (global.__BATCH_TO_NATIVE__) {
++        pendingAppendChilds.push({
++          parentTag: parent.node,
++          currentTag: instance.node,
++        });
++      } else {
++      // RNOH patch end
++        appendChildNode(parent.node, instance.node);
++      }
+     } else if (4 !== node.tag)
+       if (22 === node.tag && null !== node.memoizedState)
+         (instance = node.child),
+@@ -6081,6 +6141,12 @@ function appendAllChildrenToContainer(
+ }
+ function updateHostContainer(current, workInProgress) {
+   if (doesRequireClone(current, workInProgress)) {
++    //RNOH patch begin
++    if (global.__BATCH_TO_NATIVE__) {
++      flushPendingNodes();
++      flushPendingAppendChilds();
++    }
++    //RNOH patch end
+     current = workInProgress.stateNode;
+     var container = current.containerInfo,
+       newChildSet = createChildNodeSet();
+@@ -6241,13 +6307,31 @@ function completeWork(current, workInProgress, renderLanes) {
+           newProps,
+           renderLanes.validAttributes
+         );
+-        oldProps = createNode(
+-          current,
+-          renderLanes.uiViewClassName,
+-          oldProps,
+-          updatePayload,
+-          workInProgress
+-        );
++        // RNOH patch begin
++        if (global.__BATCH_TO_NATIVE__) {
++          let oldProps_tmp = oldProps;
++          oldProps = {};
++          pendingNodes.push({
++            node: oldProps,
++            tag: current,
++            uiViewClassName: renderLanes.uiViewClassName,
++            renderLanes: oldProps_tmp,
++            updatePayload: updatePayload,
++            workInProgress: workInProgress,
++          });
++          if (pendingNodes.length % PARALLELIZATIN_BACTH_NUM == 0) {
++            flushPendingNodes();
++          }
++        } else {
++        // RNOH patch end
++          oldProps = createNode(
++            current,
++            renderLanes.uiViewClassName,
++            oldProps,
++            updatePayload,
++            workInProgress
++          );
++        }
+         updatePayload = ReactNativePrivateInterface.createPublicInstance(
+           current,
+           renderLanes,
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
 index 0a21bbac142bf6f22f2c1c4420fcc3609c9dc088..fd7573aa2e9555c4ce372e48a505b10e0cfb21c6 100644
 --- a/packages/react-native/Libraries/Share/Share.js
@@ -4478,6 +4667,103 @@ index 1aec3ac18ac975e0b3c23a24b5931d2bc72780b4..8ba05dd2f14ebc9522ccc33be42a9098
    }
  #endif
  }
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+index 20b92e97ac59af8a985d3f4b5f1e86d4c49fb2cb..41f4652e5ba2959d7cdc6553ec8a55e3bad5ca01 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+@@ -456,6 +456,7 @@ void YogaLayoutableShadowNode::updateYogaProps() {
+ }
+ 
+ void YogaLayoutableShadowNode::configureYogaTree(
++    float fontSizeMultiplier,
+     float pointScaleFactor,
+     YGErrata defaultErrata,
+     bool swapLeftAndRight) {
+@@ -465,6 +466,7 @@ void YogaLayoutableShadowNode::configureYogaTree(
+   YGErrata errata = resolveErrata(defaultErrata);
+   YGConfigSetErrata(&yogaConfig_, errata);
+   YGConfigSetPointScaleFactor(&yogaConfig_, pointScaleFactor);
++  YGConfigSetFontSizeMultiplier(&yogaConfig_, fontSizeMultiplier);
+ 
+   // TODO: `swapLeftAndRight` modified backing props and cannot be undone
+   if (swapLeftAndRight) {
+@@ -481,8 +483,11 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     const auto& child = *yogaLayoutableChildren_[i];
+     auto childLayoutMetrics = child.getLayoutMetrics();
+     auto childErrata = YGConfigGetErrata(&child.yogaConfig_);
++    auto childFontSizeMultiplier =
++        YGConfigGetFontSizeMultiplier(&child.yogaConfig_);
+ 
+     if (child.yogaTreeHasBeenConfigured_ &&
++        childFontSizeMultiplier == fontSizeMultiplier &&
+         childLayoutMetrics.pointScaleFactor == pointScaleFactor &&
+         childLayoutMetrics.wasLeftAndRightSwapped == swapLeftAndRight &&
+         childErrata == child.resolveErrata(errata)) {
+@@ -492,10 +497,13 @@ void YogaLayoutableShadowNode::configureYogaTree(
+     if (doesOwn(child)) {
+       auto& mutableChild = const_cast<YogaLayoutableShadowNode&>(child);
+       mutableChild.configureYogaTree(
+-          pointScaleFactor, child.resolveErrata(errata), swapLeftAndRight);
++          fontSizeMultiplier,
++          pointScaleFactor,
++          child.resolveErrata(errata),
++          swapLeftAndRight);
+     } else {
+       cloneChildInPlace(i).configureYogaTree(
+-          pointScaleFactor, errata, swapLeftAndRight);
++          fontSizeMultiplier, pointScaleFactor, errata, swapLeftAndRight);
+     }
+   }
+ }
+@@ -593,6 +601,7 @@ void YogaLayoutableShadowNode::layoutTree(
+   {
+     SystraceSection s2("YogaLayoutableShadowNode::configureYogaTree");
+     configureYogaTree(
++        layoutContext.fontSizeMultiplier,
+         layoutContext.pointScaleFactor,
+         YGErrataAll /*defaultErrata*/,
+         swapLeftAndRight);
+@@ -784,6 +793,10 @@ Rect YogaLayoutableShadowNode::getContentBounds() const {
+   return contentBounds;
+ }
+ 
++YGDirection YogaLayoutableShadowNode::getYGDirection() const {
++  return YGNodeLayoutGetDirection(&yogaNode_);
++}
++
+ /*static*/ void YogaLayoutableShadowNode::filterRawProps(RawProps& rawProps) {
+   if (ReactNativeFeatureFlags::excludeYogaFromRawProps()) {
+     // TODO: this shouldn't live in RawProps
+@@ -878,6 +891,8 @@ yoga::Config& YogaLayoutableShadowNode::initializeYogaConfig(
+   YGConfigSetCloneNodeFunc(
+       &config, YogaLayoutableShadowNode::yogaNodeCloneCallbackConnector);
+   if (previousConfig != nullptr) {
++    YGConfigSetFontSizeMultiplier(
++        &config, YGConfigGetFontSizeMultiplier(previousConfig));
+     YGConfigSetPointScaleFactor(
+         &config, YGConfigGetPointScaleFactor(previousConfig));
+     YGConfigSetErrata(&config, YGConfigGetErrata(previousConfig));
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+index 4c1c5a02a2b702557bf4d705dc12b95c6a060495..953c36bb2507f8020b82b5a11ec4249ffa583f4c 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.h
+@@ -85,6 +85,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+ 
+   Rect getContentBounds() const;
+ 
++  YGDirection getYGDirection() const;
++
+   static void filterRawProps(RawProps& rawProps);
+ 
+  protected:
+@@ -136,6 +138,7 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
+    * committed.
+    */
+   void configureYogaTree(
++      float fontSizeMultiplier,
+       float pointScaleFactor,
+       YGErrata defaultErrata,
+       bool swapLeftAndRight);
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/platform/cxx/react/renderer/components/view/HostPlatformViewProps.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..317c6cdb24eb48e4923ac100b2ebc743f302ead7
@@ -4547,6 +4833,20 @@ index 527985d299021410d3de5f69c56606cc1b09f149..b7d40e2f37b344cdd93d0f2ad3e2b583
 +};
 +
  } // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
+index 15454a44decf3481da7fa1ee44b1297e66d3300c..9b52d0eb073dd33349d0b54eb9c6a62e33e73d7f 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
+@@ -31,4 +31,8 @@ target_link_libraries(react_render_core
+         react_render_mapbuffer
+         react_render_runtimescheduler
+         react_utils
+-        runtimeexecutor)
++        runtimeexecutor
++        # RNOH patch begin
++        ffrt::ffrt_cpp
++        libffrt.z.so)
++        # RNOH patch end
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp b/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
 index 2e494ba7d2fc4386099d21caabe459f49b71dac6..c7040c122838136a226dbaec774456d563d47c7f 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.cpp
@@ -4574,6 +4874,115 @@ index 144cc8a039d0d3d179f2cda98bd37ea5a0a5994f..b7766cc765b284c7d2710eabfb7637e4
    folly::dynamic rawProps = folly::dynamic::object();
  
    virtual folly::dynamic getDiffProps(const Props* prevProps) const {
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
+index 06226c5267e3ef1977db5a118f725b68c000b032..2cef4c4aa4b450bb037e87cc124b353e8e87d84d 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
+@@ -11,6 +11,10 @@
+ #include <react/debug/react_native_assert.h>
+ #include <react/renderer/core/RawPropsKey.h>
+ #include <react/renderer/core/RawPropsParser.h>
++// RNOH patch add header file
++#ifdef PARALLELIZATION_ON
++#include <ffrt/cpp/pattern/job_partner.h>
++#endif
+ 
+ namespace facebook::react {
+ 
+@@ -173,12 +177,26 @@ void RawProps::parse(const RawPropsParser& parser) noexcept {
+  * will be removed as soon Android implementation does not need it.
+  */
+ RawProps::operator folly::dynamic() const noexcept {
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  folly::dynamic dynamicValue;
++#endif
++// RNOH patch end
+   switch (mode_) {
+     case Mode::Empty:
+       return folly::dynamic::object();
+     case Mode::JSI:
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++      ffrt::job_partner<>::submit_to_master(
++          [&] { dynamicValue = jsi::dynamicFromValue(
++          *runtime_, value_, ignoreYogaStyleProps_ ? isYogaStyleProp : nullptr); });
++      return dynamicValue;
++#else
+       return jsi::dynamicFromValue(
+           *runtime_, value_, ignoreYogaStyleProps_ ? isYogaStyleProp : nullptr);
++#endif
++// RNOH patch end
+     case Mode::Dynamic:
+       return dynamic_;
+   }
+diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
+index 122956d33c7c88c9d51e79e404ca3277bcbb846c..31e70cfe0f41850193b8f0729a1582621523d4a9 100644
+--- a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
+@@ -11,6 +11,10 @@
+ #include <react/renderer/core/RawProps.h>
+ 
+ #include <glog/logging.h>
++// RNOH patch add header file
++#ifdef PARALLELIZATION_ON
++#include <ffrt/cpp/pattern/job_partner.h>
++#endif
+ 
+ namespace facebook::react {
+ 
+@@ -112,6 +116,41 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
+       return;
+ 
+     case RawProps::Mode::JSI: {
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++      auto parsePropsTask = [&] {
++        auto& runtime = *rawProps.runtime_;
++        if (!rawProps.value_.isObject()) {
++          LOG(ERROR) << "Preparse props: rawProps value is not object";
++        }
++        react_native_assert(rawProps.value_.isObject());
++        auto object = rawProps.value_.asObject(runtime);
++
++        auto names = object.getPropertyNames(runtime);
++        auto count = names.size(runtime);
++        auto valueIndex = RawPropsValueIndex{0};
++
++        for (size_t i = 0; i < count; i++) {
++          auto nameValue = names.getValueAtIndex(runtime, i).getString(runtime);
++          auto name = nameValue.utf8(runtime);
++          auto keyIndex = nameToIndex_.at(
++              name.data(), static_cast<RawPropsPropNameLength>(name.size()));
++
++          if (keyIndex == kRawPropsValueIndexEmpty) {
++            continue;
++          }
++
++          rawProps.keyIndexToValueIndex_[keyIndex] = valueIndex;
++
++          auto value = object.getProperty(runtime, nameValue);
++          rawProps.values_.push_back(
++              RawValue(jsi::dynamicFromValue(runtime, value)));
++          valueIndex++;
++        }
++      };
++
++      ffrt::job_partner<>::submit_to_master(parsePropsTask);
++#else
+       auto& runtime = *rawProps.runtime_;
+       if (!rawProps.value_.isObject()) {
+         LOG(ERROR) << "Preparse props: rawProps value is not object";
+@@ -140,7 +179,8 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
+             RawValue(jsi::dynamicFromValue(runtime, value)));
+         valueIndex++;
+       }
+-
++#endif
++// RNOH patch end
+       break;
+     }
+ 
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
 index c849f3ed741b7272b8b3fe220c2707218f87fcf3..bd93b5092050d7a6fdce190c5aa6d20121c7ef63 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/CMakeLists.txt
@@ -4615,6 +5024,869 @@ index fc14dfdc540ce3cb85f544c869243f14e930a55b..4997229955d8a674085d8f0cc9acbb08
      // T153547836: Disabled on Android because the mounting infrastructure
      // is not fully ready yet.
      if (childShadowNode.getTraits().check(ShadowNodeTraits::Trait::Hidden)) {
+diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
+index c684b9f612061d41ffd22939f50745898f6d6943..c511727946a2d72ab4e8e683158ca85ff4f26f05 100644
+--- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
+@@ -24,10 +24,12 @@ bool TelemetryController::pullTransaction(
+     return false;
+   }
+ 
+-  auto transaction = std::move(*optional);
++  // RNOH patch begin
++  auto transaction = std::make_shared<MountingTransaction>(std::move(*optional));
+ 
+-  auto& telemetry = transaction.getTelemetry();
+-  auto numberOfMutations = static_cast<int>(transaction.getMutations().size());
++  auto &telemetry = transaction->getTelemetry();
++  auto numberOfMutations = static_cast<int>(transaction->getMutations().size());
++  // RNOH patch end
+ 
+   mutex_.lock();
+   auto compoundTelemetry = compoundTelemetry_;
+diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
+index f28af1a1d9f3c6f7ac8f591fdba241a14ae6a19a..f3b398e32c4d43c10c22e06418cbccde52485731 100644
+--- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
++++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
+@@ -17,9 +17,11 @@ namespace facebook::react {
+ 
+ class MountingCoordinator;
+ 
++// RNOH patch begin
+ using MountingTransactionCallback = std::function<void(
+-    const MountingTransaction& transaction,
+-    const SurfaceTelemetry& surfaceTelemetry)>;
++    std::shared_ptr<MountingTransaction> transaction,
++    SurfaceTelemetry const &surfaceTelemetry)>;
++// RNOH patch end
+ 
+ /*
+  * Provides convenient tools for aggregating and accessing telemetry data
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
+index 73b20755444251aa60e48f36071a303579cbd966..7a690a93462f6cab2f15e5f9fd88a2f5ae7b4e03 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
+@@ -41,4 +41,8 @@ target_link_libraries(react_render_uimanager
+         rrc_root
+         rrc_view
+         runtimeexecutor
++        # RNOH patch begin
++        ffrt::ffrt_cpp
++        libffrt.z.so
++        # RNOH patch end
+ )
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+index 9b9fe24cbe7875084f00a045861173aa5728320a..025218bf29843756e2dbe49b93edc18e10423681 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
+@@ -18,6 +18,10 @@
+ #include <react/renderer/uimanager/UIManagerBinding.h>
+ #include <react/renderer/uimanager/UIManagerCommitHook.h>
+ #include <react/renderer/uimanager/UIManagerMountHook.h>
++// RNOH patch add header file
++#ifdef PARALLELIZATION_ON
++#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
++#endif
+ 
+ #include <glog/logging.h>
+ 
+@@ -71,7 +75,13 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
+     SurfaceId surfaceId,
+     RawProps rawProps,
+     InstanceHandle::Shared instanceHandle) const {
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  {SystraceSection s("UIManager::createNode componentName = ",name);}
++#else
+   SystraceSection s("UIManager::createNode", "componentName", name);
++#endif
++// RNOH patch end
+ 
+   auto& componentDescriptor = componentDescriptorRegistry_->at(name);
+   auto fallbackDescriptor =
+@@ -106,7 +116,13 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
+   if (leakChecker_) {
+     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
+   }
+-
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
++  }
++#endif
++// RNOH patch end
+   return shadowNode;
+ }
+ 
+@@ -174,7 +190,14 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
+           .children = children,
+           .runtimeShadowNodeReference = false,
+       });
+-
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidCloneShadowNode(
++        shadowNode, *clonedShadowNode);
++  }
++#endif
++// RNOH patch end
+   return clonedShadowNode;
+ }
+ 
+@@ -185,6 +208,14 @@ void UIManager::appendChild(
+ 
+   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
+   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  for (auto* nodeOperationHook : nodeOperationHooks_) {
++    nodeOperationHook->uiManagerDidAppendChildNode(
++        *parentShadowNode, *childShadowNode);
++  }
++#endif
++// RNOH patch end
+ }
+ 
+ void UIManager::completeSurface(
+@@ -592,6 +623,31 @@ void UIManager::unregisterCommitHook(UIManagerCommitHook& commitHook) {
+   commitHooks_.erase(iterator);
+   commitHook.commitHookWasUnregistered(*this);
+ }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++void UIManager::registerNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  react_native_assert(
++      std::find(
++          nodeOperationHooks_.begin(),
++          nodeOperationHooks_.end(),
++          &nodeOperationHook) == nodeOperationHooks_.end());
++  nodeOperationHooks_.push_back(&nodeOperationHook);
++}
++
++void UIManager::unregisterNodeOperationHook(
++    UIManagerNodeOperationHook& nodeOperationHook) {
++  std::unique_lock lock(nodeOperationHookMutex_);
++  auto iterator = std::find(
++      nodeOperationHooks_.begin(),
++      nodeOperationHooks_.end(),
++      &nodeOperationHook);
++  react_native_assert(iterator != nodeOperationHooks_.end());
++  nodeOperationHooks_.erase(iterator);
++}
++#endif
++// RNOH patch end
+ 
+ void UIManager::registerMountHook(UIManagerMountHook& mountHook) {
+   std::unique_lock lock(mountHookMutex_);
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+index a84845d9a035a8eaa20d24d1e5f7fbbd8d60658c..b922609c3364674d4e385a41d24520be0a61ea88 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
+@@ -36,6 +36,11 @@ namespace facebook::react {
+ class UIManagerBinding;
+ class UIManagerCommitHook;
+ class UIManagerMountHook;
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++class UIManagerNodeOperationHook;
++#endif
++// RNOH patch end
+ 
+ class UIManager final : public ShadowTreeDelegate {
+  public:
+@@ -87,6 +92,16 @@ class UIManager final : public ShadowTreeDelegate {
+   void registerCommitHook(UIManagerCommitHook& commitHook);
+   void unregisterCommitHook(UIManagerCommitHook& commitHook);
+ 
++  /*
++   * RNOH patch
++   * Registers and unregisters a node operation hook.
++   */
++#ifdef PARALLELIZATION_ON
++  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
++  void unregisterNodeOperationHook(
++      UIManagerNodeOperationHook& nodeOperationHook);
++#endif
++
+   /*
+    * Registers and unregisters a mount hook.
+    */
+@@ -229,6 +244,12 @@ class UIManager final : public ShadowTreeDelegate {
+ 
+   mutable std::shared_mutex mountHookMutex_;
+   mutable std::vector<UIManagerMountHook*> mountHooks_;
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  mutable std::shared_mutex nodeOperationHookMutex_;
++  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
++#endif
++// RNOH patch end
+ 
+   std::unique_ptr<LeakChecker> leakChecker_;
+ 
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
+index a9a97a53dbc2f48d6f01e5aad7aff9113aadb2be..01fb0795a31d0f0b98bf6c05ea9b7c3af0d2b274 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
+@@ -20,6 +20,17 @@
+ #include <utility>
+ 
+ #include "bindingUtils.h"
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++#include <ffrt/cpp/pattern/job_partner.h>
++#include "RNOH/FFRTConfig.h"
++inline auto g_prehot = ffrt::submit_h(
++    [] {},
++    {},
++    {},
++    ffrt::task_attr().name("prehot").qos(ffrt::qos_user_initiated));
++#endif
++// RNOH patch end
+ 
+ namespace facebook::react {
+ 
+@@ -263,6 +274,224 @@ jsi::Value UIManagerBinding::get(
+           }
+         });
+   }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  if (methodName == "batchCreateNode") {
++    auto paramCount = 1;
++    return jsi::Function::createFromHostFunction(
++        runtime,
++        name,
++        paramCount,
++        [uiManager, methodName, paramCount](
++            jsi::Runtime& runtime,
++            const jsi::Value& /*thisValue*/,
++            const jsi::Value* arguments,
++            size_t count) -> jsi::Value {
++          try {
++            validateArgumentCount(runtime, methodName, paramCount, count);
++
++            auto nodeParamsArray =
++              arguments[0].asObject(runtime).asArray(runtime);
++          size_t arrayLength = nodeParamsArray.length(runtime);
++          struct Param {
++            Param(
++                Tag tag,
++                std::string&& name,
++                SurfaceId surfaceId,
++                std::shared_ptr<RawProps>&& rawProps,
++                InstanceHandle::Shared&& instanceHandle)
++                : tag(tag),
++                  name(std::forward<std::string>(name)),
++                  surfaceId(surfaceId),
++                  rawProps(std::forward<std::shared_ptr<RawProps>>(rawProps)),
++                  instanceHandle(std::forward<InstanceHandle::Shared>(instanceHandle)) {}
++            Tag tag;
++            std::string name;
++            SurfaceId surfaceId;
++            std::shared_ptr<RawProps> rawProps;
++            InstanceHandle::Shared instanceHandle;
++          };
++
++          std::vector<jsi::Object> nodes;
++          nodes.reserve(arrayLength);
++          std::vector<Param> params;
++          params.reserve(arrayLength);
++
++          auto ptag = jsi::String::createFromAscii(runtime, "tag");
++          auto puiViewClassName =
++              jsi::String::createFromAscii(runtime, "uiViewClassName");
++          auto prenderLanes =
++              jsi::String::createFromAscii(runtime, "renderLanes");
++          auto pupdatePayload =
++              jsi::String::createFromAscii(runtime, "updatePayload");
++          auto pworkInProgress =
++              jsi::String::createFromAscii(runtime, "workInProgress");
++          auto pnode = jsi::String::createFromAscii(runtime, "node");
++          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
++
++          constexpr bool test_flame =
++              false; // [opt] switch for profiling flame graph by repeating 1000 times
++                auto job_partner =
++                    ffrt::job_partner<rnoh::ScenarioID::SHADOW_TREE_PARALLELIZATION>::get_partner_of_this_thread(
++                        ffrt::job_partner_attr()
++                            .max_parallelism(rnoh::MAX_THREAD_NUM_SHADOW_TREE)
++                            .qos(rnoh::THREAD_PRIORITY_LEVEL_5));
++
++          for (size_t ii = 0; ii < (test_flame ? 1000 : 1); ++ii) {
++            constexpr uint64_t GROUP_NUM = 2; // [opt] switch for number of groups
++            constexpr uint64_t GROUP_NUM2 = 100; // [opt] switch for number of subgroups
++            constexpr uint64_t stack_size = 32 * 1024;
++            static std::array<char, stack_size> stack[GROUP_NUM * GROUP_NUM2];
++
++            uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
++            {
++              SystraceSection s(
++                  "UIManagerBinding::batchCreateNode:", arrayLength);
++              size_t ijob = 0;
++              for (size_t i = 0; i < arrayLength; ++i) {
++                auto nodeParamObj = nodeParamsArray.getValueAtIndex(runtime, i)
++                                        .getObject(runtime);
++                nodes.emplace_back(nodeParamObj.getProperty(runtime, pnode)
++                                       .getObject(runtime));
++                auto tag =
++                    tagFromValue(nodeParamObj.getProperty(runtime, ptag));
++                params.emplace_back(
++                    tag,
++                    stringFromValue(
++                        runtime,
++                        nodeParamObj.getProperty(runtime, puiViewClassName)),
++                    surfaceIdFromValue(
++                        runtime,
++                        nodeParamObj.getProperty(runtime, prenderLanes)),
++                    std::make_shared<RawProps>(
++                        runtime,
++                        nodeParamObj.getProperty(runtime, pupdatePayload)),
++                    instanceHandleFromValue(
++                        runtime,
++                        nodeParamObj.getProperty(runtime, pworkInProgress),
++                        tag));
++                auto p = &params[i];
++                if (!p->instanceHandle) {
++                  react_native_assert(false);
++                  return jsi::Value::undefined();
++                }
++
++                // Handle small scale directly
++                if (arrayLength < GROUP_NUM * GROUP_NUM2) {
++                  auto sn = uiManager->createNode(
++                      p->tag,
++                      p->name,
++                      p->surfaceId,
++                      std::move(*p->rawProps),
++                      p->instanceHandle);
++                  nodes[i].setProperty(
++                      runtime, pcobj, valueFromShadowNode(runtime, sn, true));
++                  continue;
++                }
++
++                if ((i % group) == (group - 1) || i == (arrayLength - 1)) {
++                  job_partner->submit(
++                      [&runtime,
++                       &params,
++                       &nodes,
++                       &pcobj,
++                       uiManager,
++                       i,
++                       group,
++                       &job_partner,
++                       stack_base = &stack[ijob * GROUP_NUM2]] {
++                        auto istart = i / group * group;
++                        auto num = i - istart + 1;
++                        uint64_t group2 = (num + GROUP_NUM2 - 1) /
++                            GROUP_NUM2; // Number of calculations per group
++                        uint64_t group_num2 =
++                            (num + group2 - 1) / group2; // Actual number of groups
++
++                        // Assign the first group_num2 - 1 groups to others
++                        for (uint64_t g2 = 0; g2 < group_num2 - 1; g2++) {
++                          job_partner->submit(
++                              [&runtime,
++                               &params,
++                               &nodes,
++                               &pcobj,
++                               uiManager,
++                               istart,
++                               g2,
++                               group2,
++                               &job_partner] {
++                                auto is = istart + g2 * group2;
++                                for (uint64_t j = is; j < is + group2; j++) {
++                                  auto p = &params[j];
++                                  auto sn = uiManager->createNode(
++                                      p->tag,
++                                      p->name,
++                                      p->surfaceId,
++                                      std::move(*p->rawProps),
++                                      p->instanceHandle);
++                                  auto& node = nodes[j];
++                                  if (job_partner->this_thread_is_master()) {
++                                    node.setProperty(
++                                        runtime,
++                                        pcobj,
++                                        valueFromShadowNode(runtime, sn, true));
++                                  } else {
++                                    job_partner->submit_to_master([&] {
++                                      node.setProperty(
++                                          runtime,
++                                          pcobj,
++                                          valueFromShadowNode(runtime, sn, true));
++                                    });
++                                  }
++                                }
++                              },
++                              &stack_base[g2 + 1],
++                              stack_size);
++                        }
++
++                        // Process the last group in this thread（JS）
++                        auto is = istart + (group_num2 - 1) * group2;
++                        for (uint64_t j = is; j <= i; j++) {
++                          auto p = &params[j];
++                          auto sn = uiManager->createNode(
++                              p->tag,
++                              p->name,
++                              p->surfaceId,
++                              std::move(*p->rawProps),
++                              p->instanceHandle);
++                          auto& node = nodes[j];
++                          if (job_partner->this_thread_is_master()) {
++                            node.setProperty(
++                                runtime,
++                                pcobj,
++                                valueFromShadowNode(runtime, sn, true));
++                          } else {
++                            job_partner->submit_to_master([&] {
++                              node.setProperty(
++                                  runtime,
++                                  pcobj,
++                                  valueFromShadowNode(runtime, sn, true));
++                            });
++                          }
++                        }
++                      },
++                      &stack[ijob * GROUP_NUM2],
++                      stack_size);
++                  ijob++;
++                }
++              }
++              job_partner->wait();
++            }
++          }
++        } catch (const std::logic_error& ex) {
++            LOG(FATAL) << "logic_error in createNode: " << ex.what();
++            return jsi::Value::undefined();
++          }
++
++          return jsi::Value::undefined();
++        });
++  }
++#endif
++// RNOH patch end
+ 
+   if (methodName == "setIsJSResponder") {
+     auto paramCount = 3;
+@@ -351,6 +580,46 @@ jsi::Value UIManagerBinding::get(
+               true);
+         });
+   }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  if (methodName == "batchCloneNodeWithNewChildren") {
++    auto paramCount = 1;
++    return jsi::Function::createFromHostFunction(
++        runtime,
++        name,
++        paramCount,
++        [uiManager, methodName](
++            jsi::Runtime& runtime,
++            const jsi::Value& /*thisValue*/,
++            const jsi::Value* arguments,
++            size_t count) -> jsi::Value {
++
++          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewChildren");
++          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
++          size_t arrayLength = tagPairsArray.length(runtime);
++          std::vector<jsi::Object> nodes;
++          nodes.reserve(arrayLength);
++          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
++          auto pnode = jsi::String::createFromAscii(runtime, "node");
++          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
++
++          for (size_t i = 0; i < arrayLength; ++i) {
++            auto tagPairObj =
++                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
++            nodes.emplace_back(
++                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
++            auto newProps = shadowNodeFromValue(
++                runtime, tagPairObj.getProperty(runtime, pnewProps));
++            auto sn = uiManager->cloneNode(
++                *newProps, ShadowNode::emptySharedShadowNodeSharedList(), RawProps());
++            nodes[i].setProperty(
++                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
++          }
++          return jsi::Value::undefined();
++        });
++  }
++#endif
++// RNOH patch end
+ 
+   // Semantic: Clones the node with *given* props and *same* children.
+   if (methodName == "cloneNodeWithNewProps") {
+@@ -375,6 +644,48 @@ jsi::Value UIManagerBinding::get(
+               true);
+         });
+   }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  if (methodName == "batchCloneNodeWithNewProps") {
++    auto paramCount = 1;
++    return jsi::Function::createFromHostFunction(
++        runtime,
++        name,
++        paramCount,
++        [uiManager, methodName, paramCount](
++            jsi::Runtime& runtime,
++            const jsi::Value& /*thisValue*/,
++            const jsi::Value* arguments,
++            size_t count) -> jsi::Value {
++          validateArgumentCount(runtime, methodName, paramCount, count);
++          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewProps");
++          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
++          size_t arrayLength = tagPairsArray.length(runtime);
++          std::vector<jsi::Object> nodes;
++          nodes.reserve(arrayLength);
++          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
++          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
++          auto pnode = jsi::String::createFromAscii(runtime, "node");
++          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
++
++          for (size_t i = 0; i < arrayLength; ++i) {
++            auto tagPairObj =
++                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
++            nodes.emplace_back(
++                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
++            auto newProps = shadowNodeFromValue(
++                runtime, tagPairObj.getProperty(runtime, pnewProps));
++            auto oldProps =
++                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
++            auto sn = uiManager->cloneNode(*newProps, nullptr, std::move(oldProps));
++            nodes[i].setProperty(
++                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
++          }
++          return jsi::Value::undefined();
++        });
++  }
++#endif
++// RNOH patch end
+ 
+   // Semantic: Clones the node with *given* props and *given* children.
+   if (methodName == "cloneNodeWithNewChildrenAndProps") {
+@@ -404,7 +715,52 @@ jsi::Value UIManagerBinding::get(
+               true);
+         });
+   }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  if (methodName == "batchCloneNodeWithNewChildrenAndProps") {
++    auto paramCount = 1;
++    return jsi::Function::createFromHostFunction(
++        runtime,
++        name,
++        paramCount,
++        [uiManager, methodName](
++            jsi::Runtime& runtime,
++            const jsi::Value& /*thisValue*/,
++            const jsi::Value* arguments,
++            size_t count) -> jsi::Value {
+ 
++         SystraceSection s(
++              "UIManagerBinding::batchCloneNodeWithNewChildrenAndProps");
++          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
++          size_t arrayLength = tagPairsArray.length(runtime);
++          std::vector<jsi::Object> nodes;
++          nodes.reserve(arrayLength);
++          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
++          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
++          auto pnode = jsi::String::createFromAscii(runtime, "node");
++          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
++
++          for (size_t i = 0; i < arrayLength; ++i) {
++            auto tagPairObj =
++                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
++            nodes.emplace_back(
++                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
++            auto newProps = shadowNodeFromValue(
++                runtime, tagPairObj.getProperty(runtime, pnewProps));
++            auto oldProps =
++                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
++            auto sn = uiManager->cloneNode(
++                *newProps,
++                ShadowNode::emptySharedShadowNodeSharedList(),
++                std::move(oldProps));
++            nodes[i].setProperty(
++                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
++          }
++          return jsi::Value::undefined();
++        });
++  }
++#endif
++// RNOH patch end
+   if (methodName == "appendChild") {
+     auto paramCount = 2;
+     return jsi::Function::createFromHostFunction(
+@@ -424,6 +780,42 @@ jsi::Value UIManagerBinding::get(
+           return jsi::Value::undefined();
+         });
+   }
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  if (methodName == "batchAppendChild") {
++    auto paramCount = 1;
++    return jsi::Function::createFromHostFunction(
++        runtime,
++        name,
++        paramCount,
++        [uiManager, methodName, paramCount](
++            jsi::Runtime& runtime,
++            const jsi::Value& /*thisValue*/,
++            const jsi::Value* arguments,
++            size_t count) -> jsi::Value {
++          validateArgumentCount(runtime, methodName, paramCount, count);
++
++          SystraceSection s("UIManagerBinding::batchAppendChild");
++          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
++          size_t arrayLength = tagPairsArray.length(runtime);
++          auto pparentTag = jsi::String::createFromAscii(runtime, "parentTag");
++          auto pcurrentTag =
++              jsi::String::createFromAscii(runtime, "currentTag");
++          for (size_t i = 0; i < arrayLength; ++i) {
++            auto tagPairObj =
++                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
++
++            auto parent = shadowNodeFromValue(
++                runtime, tagPairObj.getProperty(runtime, pparentTag));
++            auto child = shadowNodeFromValue(
++                runtime, tagPairObj.getProperty(runtime, pcurrentTag));
++            uiManager->appendChild(parent, child);
++          }
++          return jsi::Value::undefined();
++        });
++  }
++#endif
++// RNOH patch end
+ 
+   // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
+   if (methodName == "createChildSet") {
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..bee3fe1696968cceb9b6328525d7d516f38490cc
+--- /dev/null
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
+@@ -0,0 +1,43 @@
++/*
++ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#pragma once
++// RNOH patch add file
++#include <react/renderer/core/ShadowNode.h>
++
++namespace facebook::react {
++
++/*
++ * Implementing a node operation hook allows to observe nodes operations in the
++ * host platform.
++ */
++class UIManagerNodeOperationHook {
++ public:
++  /*
++   * Called right after a new shadow node was created.
++   */
++  virtual void uiManagerDidCreateShadowNode(
++      const ShadowNode& shadowNode) noexcept = 0;
++
++  /*
++   * Called right after a shadow node was cloned.
++   */
++  virtual void uiManagerDidCloneShadowNode(
++      const ShadowNode& shadowNode,
++      const ShadowNode& clonedShadowNode) noexcept = 0;
++
++  /*
++   * Called right after a new child node was inserted to a parent shadow node.
++   */
++  virtual void uiManagerDidAppendChildNode(
++      const ShadowNode& parentShadowNode,
++      const ShadowNode& childShadowNode) noexcept = 0;
++
++  virtual ~UIManagerNodeOperationHook() noexcept = default;
++};
++
++} // namespace facebook::react
+diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
+index b88b288c99bb6b706c6f782dafab1a92efd79692..bf405e99606d1b83e97053b3118ca87156b3e632 100644
+--- a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
++++ b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
+@@ -36,10 +36,26 @@ inline static ShadowNode::Shared shadowNodeFromValue(
+   if (value.isNull()) {
+     return nullptr;
+   }
+-
++// RNOH patch begin
++#ifdef PARALLELIZATION_ON
++  auto obj = value.getObject(runtime);
++  if (obj.hasProperty(runtime, "cobj")) {
++    auto cobjValue = obj.getProperty(runtime, "cobj");
++    if (cobjValue.isObject()) {
++      auto innerObj = cobjValue.getObject(runtime);
++      if (auto innerWrapper =
++              innerObj.getNativeState<ShadowNodeWrapper>(runtime)) {
++        return innerWrapper->shadowNode;
++      }
++    }
++  }
++  return obj.getNativeState<ShadowNodeWrapper>(runtime)->shadowNode;
++#else
+   return value.getObject(runtime)
+       .getNativeState<ShadowNodeWrapper>(runtime)
+       ->shadowNode;
++#endif
++// RNOH patch end
+ }
+ 
+ inline static jsi::Value valueFromShadowNode(
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+index b3a82e1adb1a044f216675a36fe539a247d966d1..ad32faf82e121408d801d789dfa0150c27df95ea 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.cpp
+@@ -47,6 +47,21 @@ float YGConfigGetPointScaleFactor(const YGConfigConstRef config) {
+   return resolveRef(config)->getPointScaleFactor();
+ }
+ 
++void YGConfigSetFontSizeMultiplier(
++    const YGConfigRef config,
++    const float fontSizeMultiplier) {
++  yoga::assertFatalWithConfig(
++      resolveRef(config),
++      fontSizeMultiplier >= 0.0f,
++      "Font size multiplier should not be less than zero");
++
++  resolveRef(config)->setFontSizeMultiplier(fontSizeMultiplier);
++}
++
++float YGConfigGetFontSizeMultiplier(const YGConfigConstRef config) {
++  return resolveRef(config)->getFontSizeMultiplier();
++}
++
+ void YGConfigSetErrata(YGConfigRef config, YGErrata errata) {
+   resolveRef(config)->setErrata(scopedEnum(errata));
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+index 12f6e204ada4042c761d983ffae549aef9c30115..c7d3c7764dc31d6d073317c1524ccca8bea0a1af 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/YGConfig.h
+@@ -59,6 +59,18 @@ YG_EXPORT void YGConfigSetUseWebDefaults(YGConfigRef config, bool enabled);
+  */
+ YG_EXPORT bool YGConfigGetUseWebDefaults(YGConfigConstRef config);
+ 
++/**
++ * Set the font size multiplier.
++ */
++YG_EXPORT void YGConfigSetFontSizeMultiplier(
++    YGConfigRef config,
++    float fontSizeMultiplier);
++
++/**
++ * Get the currently set font size multiplier.
++ */
++YG_EXPORT float YGConfigGetFontSizeMultiplier(YGConfigConstRef config);
++
+ /**
+  * Yoga will by default round final layout positions and dimensions to the
+  * nearst point. `pointScaleFactor` controls the density of the grid used for
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+index 0f5fb019cb18888de66bf6e61330114c34cd4662..ca2d2c7d5a39acaf77155c4e3b0af2124aab1235 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.cpp
+@@ -12,12 +12,15 @@
+ namespace facebook::yoga {
+ 
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig) {
+   return oldConfig.getErrata() != newConfig.getErrata() ||
+       oldConfig.getEnabledExperiments() != newConfig.getEnabledExperiments() ||
+       oldConfig.getPointScaleFactor() != newConfig.getPointScaleFactor() ||
+-      oldConfig.useWebDefaults() != newConfig.useWebDefaults();
++      oldConfig.useWebDefaults() != newConfig.useWebDefaults() ||
++      (nodeType == NodeType::Text &&
++       oldConfig.getFontSizeMultiplier() != newConfig.getFontSizeMultiplier());
+ }
+ 
+ void Config::setUseWebDefaults(bool useWebDefaults) {
+@@ -85,6 +88,17 @@ float Config::getPointScaleFactor() const {
+   return pointScaleFactor_;
+ }
+ 
++void Config::setFontSizeMultiplier(float fontSizeMultiplier) {
++  if (fontSizeMultiplier_ != fontSizeMultiplier) {
++    fontSizeMultiplier_ = fontSizeMultiplier;
++    version_++;
++  }
++}
++
++float Config::getFontSizeMultiplier() const {
++  return fontSizeMultiplier_;
++}
++
+ void Config::setContext(void* context) {
+   context_ = context;
+ }
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+index 7bcffd1484c941b7cd0589e07d2e4b00a37b55a8..135dec3b53044a6322c09f9d6982077717403dbc 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
++++ b/packages/react-native/ReactCommon/yoga/yoga/config/Config.h
+@@ -13,6 +13,7 @@
+ #include <yoga/enums/Errata.h>
+ #include <yoga/enums/ExperimentalFeature.h>
+ #include <yoga/enums/LogLevel.h>
++#include <yoga/enums/NodeType.h>
+ 
+ // Tag struct used to form the opaque YGConfigRef for the public C API
+ struct YGConfig {};
+@@ -27,6 +28,7 @@ using ExperimentalFeatureSet = std::bitset<ordinalCount<ExperimentalFeature>()>;
+ // Whether moving a node from an old to new config should dirty previously
+ // calculated layout results.
+ bool configUpdateInvalidatesLayout(
++    NodeType nodeType,
+     const Config& oldConfig,
+     const Config& newConfig);
+ 
+@@ -50,6 +52,9 @@ class YG_EXPORT Config : public ::YGConfig {
+   void setPointScaleFactor(float pointScaleFactor);
+   float getPointScaleFactor() const;
+ 
++  void setFontSizeMultiplier(float fontSizeMultiplier);
++  float getFontSizeMultiplier() const;
++
+   void setContext(void* context);
+   void* getContext() const;
+ 
+@@ -78,6 +83,7 @@ class YG_EXPORT Config : public ::YGConfig {
+   ExperimentalFeatureSet experimentalFeatures_{};
+   Errata errata_ = Errata::None;
+   float pointScaleFactor_ = 1.0f;
++  float fontSizeMultiplier_ = 1.0f;
+   void* context_ = nullptr;
+ };
+ 
+diff --git a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+index cf36ab09a49ea35da1564a84edb6fe4edfef8e3d..aa0892de5eb3979f46c9b4c7cdad5869b98366b7 100644
+--- a/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
++++ b/packages/react-native/ReactCommon/yoga/yoga/node/Node.cpp
+@@ -159,7 +159,7 @@ void Node::setConfig(yoga::Config* config) {
+       config->useWebDefaults() == config_->useWebDefaults(),
+       "UseWebDefaults may not be changed after constructing a Node");
+ 
+-  if (yoga::configUpdateInvalidatesLayout(*config_, *config)) {
++  if (yoga::configUpdateInvalidatesLayout(nodeType_, *config_, *config)) {
+     markDirtyAndPropagate();
+     layout_.configVersion = 0;
+   } else {
 diff --git a/packages/react-native/delegates/DelegateError.ts b/packages/react-native/delegates/DelegateError.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac37005563e509d74
@@ -4907,1042 +6179,3 @@ index 3b572bb1e9c6d6d436fd6ec19b6f98e314cd4b3f..460645b513fbb81a2c26b7bcda8f3061
 -}
 -
  module.exports = config;
-
-diff --git a/packages/react-native/Libraries/ReactNative/AppRegistry.js b/packages/react-native/Libraries/ReactNative/AppRegistry.js
-index 6c18c8d61..6f8843717 100644
---- a/packages/react-native/Libraries/ReactNative/AppRegistry.js
-+++ b/packages/react-native/Libraries/ReactNative/AppRegistry.js
-@@ -191,6 +191,13 @@ const AppRegistry = {
-     appParameters: AppParameters,
-     displayMode?: number,
-   ): void {
-+    // RNOH patch begin
-+    if (appParameters?.initialProps?.batchToNative !== undefined) {
-+        global.__BATCH_TO_NATIVE__ = appParameters.initialProps.batchToNative;
-+    } else {
-+        global.__BATCH_TO_NATIVE__ = false;
-+    }
-+    // RNOH patch end
-     if (appKey !== 'LogBox') {
-       const logParams = __DEV__ ? ` with ${JSON.stringify(appParameters)}` : '';
-       const msg = `Running "${appKey}"${logParams}`;
-
-diff --git a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 3e5cf8602..f37c80836 100644
---- a/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-+++ b/packages/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js
-@@ -22,6 +22,11 @@ var ReactNativePrivateInterface = require("react-native/Libraries/ReactPrivate/R
-   getFiberCurrentPropsFromNode$1 = null,
-   getInstanceFromNode$1 = null,
-   getNodeFromInstance$1 = null;
-+// RNOH patch begin
-+let pendingNodes = [];
-+let pendingAppendChilds = [];
-+const PARALLELIZATIN_BACTH_NUM = 500;
-+// RNOH patch end
- function executeDispatch(event, listener, inst) {
-   event.currentTarget = getNodeFromInstance$1(inst);
-   try {
-@@ -1533,7 +1537,25 @@ var _nativeFabricUIManage = nativeFabricUIManager,
-   getViewConfigForType =
-     ReactNativePrivateInterface.ReactNativeViewConfigRegistry.get,
-   nextReactTag = 2;
-+// RNOH patch begin
-+var batchCreateNode, batchAppendChild;
-+if (global.__BATCH_TO_NATIVE__) {
-+  batchCreateNode = _nativeFabricUIManage.batchCreateNode;
-+  batchAppendChild = _nativeFabricUIManage.batchAppendChild;
-+}
-+// RNOH patch end
- registerEventHandler && registerEventHandler(dispatchEvent);
-+// RNOH patch begin
-+function flushPendingNodes() {
-+  batchCreateNode(pendingNodes);
-+  pendingNodes = [];
-+}
-+
-+function flushPendingAppendChilds() {
-+  batchAppendChild(pendingAppendChilds);
-+  pendingAppendChilds = [];
-+}
-+// RNOH patch end
- function createTextInstance(
-   text,
-   rootContainerInstance,
-@@ -1542,15 +1564,34 @@ function createTextInstance(
- ) {
-   hostContext = nextReactTag;
-   nextReactTag += 2;
--  return {
--    node: createNode(
--      hostContext,
--      "RCTRawText",
--      rootContainerInstance,
--      { text: text },
--      internalInstanceHandle
--    )
--  };
-+  // RNOH patch begin
-+  if (global.__BATCH_TO_NATIVE__) {
-+    let placeholder = {};
-+    pendingNodes.push({
-+      node: placeholder,
-+      tag: hostContext,
-+      uiViewClassName: "RCTRawText",
-+      renderLanes: rootContainerInstance,
-+      updatePayload: { text: text },
-+      workInProgress: internalInstanceHandle,
-+    });
-+    // Batch size of 500 determined experimentally as performance sweet spot
-+    if (pendingNodes.length % PARALLELIZATIN_BACTH_NUM == 0) {
-+      flushPendingNodes();
-+    }
-+    return { node: placeholder };
-+  } else {
-+  // RNOH patch end
-+    return {
-+      node: createNode(
-+        hostContext,
-+        "RCTRawText",
-+        rootContainerInstance,
-+        { text: text },
-+        internalInstanceHandle
-+      )
-+    };
-+  }
- }
- function getPublicInstance(instance) {
-   return null != instance.canonical && null != instance.canonical.publicInstance
-@@ -6009,12 +6050,30 @@ function appendAllChildren(
-       needsVisibilityToggle &&
-         isHidden &&
-         (instance = cloneHiddenInstance(instance));
--      appendChildNode(parent.node, instance.node);
-+      // RNOH patch begins
-+      if (global.__BATCH_TO_NATIVE__) {
-+        pendingAppendChilds.push({
-+          parentTag: parent.node,
-+          currentTag: instance.node,
-+        });
-+      } else {
-+      // RNOH patch ends
-+        appendChildNode(parent.node, instance.node);
-+      }
-     } else if (6 === node.tag) {
-       instance = node.stateNode;
-       if (needsVisibilityToggle && isHidden)
-         throw Error("Not yet implemented.");
--      appendChildNode(parent.node, instance.node);
-+      // RNOH patch begin
-+      if (global.__BATCH_TO_NATIVE__) {
-+        pendingAppendChilds.push({
-+          parentTag: parent.node,
-+          currentTag: instance.node,
-+        });
-+      } else {
-+      // RNOH patch end
-+        appendChildNode(parent.node, instance.node);
-+      }
-     } else if (4 !== node.tag)
-       if (22 === node.tag && null !== node.memoizedState)
-         (instance = node.child),
-@@ -6081,6 +6140,12 @@ function appendAllChildrenToContainer(
- }
- function updateHostContainer(current, workInProgress) {
-   if (doesRequireClone(current, workInProgress)) {
-+    //RNOH patch begin
-+    if (global.__BATCH_TO_NATIVE__) {
-+      flushPendingNodes();
-+      flushPendingAppendChilds();
-+    }
-+    //RNOH patch end
-     current = workInProgress.stateNode;
-     var container = current.containerInfo,
-       newChildSet = createChildNodeSet();
-@@ -6241,13 +6306,31 @@ function completeWork(current, workInProgress, renderLanes) {
-           newProps,
-           renderLanes.validAttributes
-         );
--        oldProps = createNode(
--          current,
--          renderLanes.uiViewClassName,
--          oldProps,
--          updatePayload,
--          workInProgress
--        );
-+        // RNOH patch begin
-+        if (global.__BATCH_TO_NATIVE__) {
-+          let oldProps_tmp = oldProps;
-+          oldProps = {};
-+          pendingNodes.push({
-+            node: oldProps,
-+            tag: current,
-+            uiViewClassName: renderLanes.uiViewClassName,
-+            renderLanes: oldProps_tmp,
-+            updatePayload: updatePayload,
-+            workInProgress: workInProgress,
-+          });
-+          if (pendingNodes.length % PARALLELIZATIN_BACTH_NUM == 0) {
-+            flushPendingNodes();
-+          }
-+        } else {
-+        // RNOH patch end
-+          oldProps = createNode(
-+            current,
-+            renderLanes.uiViewClassName,
-+            oldProps,
-+            updatePayload,
-+            workInProgress
-+          );
-+        }
-         updatePayload = ReactNativePrivateInterface.createPublicInstance(
-           current,
-           renderLanes,
-
-diff --git a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
-index 15454a44d..9b52d0eb0 100644
---- a/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
-+++ b/packages/react-native/ReactCommon/react/renderer/core/CMakeLists.txt
-@@ -31,4 +31,8 @@ target_link_libraries(react_render_core
-         react_render_mapbuffer
-         react_render_runtimescheduler
-         react_utils
--        runtimeexecutor)
-+        runtimeexecutor
-+        # RNOH patch begin
-+        ffrt::ffrt_cpp
-+        libffrt.z.so)
-+        # RNOH patch end
-diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
-index 06226c526..a83a8340c 100644
---- a/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
-+++ b/packages/react-native/ReactCommon/react/renderer/core/RawProps.cpp
-@@ -11,6 +11,10 @@
- #include <react/debug/react_native_assert.h>
- #include <react/renderer/core/RawPropsKey.h>
- #include <react/renderer/core/RawPropsParser.h>
-+// RNOH patch add header file
-+#ifdef PARALLELIZATION_ON
-+#include <ffrt/cpp/pattern/job_partner.h>
-+#endif
- 
- namespace facebook::react {
- 
-@@ -173,12 +177,26 @@ void RawProps::parse(const RawPropsParser& parser) noexcept {
-  * will be removed as soon Android implementation does not need it.
-  */
- RawProps::operator folly::dynamic() const noexcept {
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  folly::dynamic dynamicValue;
-+#endif
-+// RNOH patch end
-   switch (mode_) {
-     case Mode::Empty:
-       return folly::dynamic::object();
-     case Mode::JSI:
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+      ffrt::job_partner<>::submit_to_master(
-+          [&] { dynamicValue = jsi::dynamicFromValue(
-+          *runtime_, value_, ignoreYogaStyleProps_ ? isYogaStyleProp : nullptr); });
-+      return dynamicValue;
-+#else
-       return jsi::dynamicFromValue(
-           *runtime_, value_, ignoreYogaStyleProps_ ? isYogaStyleProp : nullptr);
-+#endif
-+// RNOH patch end
-     case Mode::Dynamic:
-       return dynamic_;
-   }
-diff --git a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
-index 122956d33..555f88647 100644
---- a/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
-+++ b/packages/react-native/ReactCommon/react/renderer/core/RawPropsParser.cpp
-@@ -11,6 +11,10 @@
- #include <react/renderer/core/RawProps.h>
- 
- #include <glog/logging.h>
-+// RNOH patch add header file
-+#ifdef PARALLELIZATION_ON
-+#include <ffrt/cpp/pattern/job_partner.h>
-+#endif
- 
- namespace facebook::react {
- 
-@@ -112,6 +116,41 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
-       return;
- 
-     case RawProps::Mode::JSI: {
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+      auto parsePropsTask = [&] {
-+        auto& runtime = *rawProps.runtime_;
-+        if (!rawProps.value_.isObject()) {
-+          LOG(ERROR) << "Preparse props: rawProps value is not object";
-+        }
-+        react_native_assert(rawProps.value_.isObject());
-+        auto object = rawProps.value_.asObject(runtime);
-+
-+        auto names = object.getPropertyNames(runtime);
-+        auto count = names.size(runtime);
-+        auto valueIndex = RawPropsValueIndex{0};
-+
-+        for (size_t i = 0; i < count; i++) {
-+          auto nameValue = names.getValueAtIndex(runtime, i).getString(runtime);
-+          auto name = nameValue.utf8(runtime);
-+          auto keyIndex = nameToIndex_.at(
-+              name.data(), static_cast<RawPropsPropNameLength>(name.size()));
-+
-+          if (keyIndex == kRawPropsValueIndexEmpty) {
-+            continue;
-+          }
-+
-+          rawProps.keyIndexToValueIndex_[keyIndex] = valueIndex;
-+
-+          auto value = object.getProperty(runtime, nameValue);
-+          rawProps.values_.push_back(
-+              RawValue(jsi::dynamicFromValue(runtime, value)));
-+          valueIndex++;
-+        }
-+      };
-+
-+      ffrt::job_partner<>::submit_to_master(parsePropsTask);
-+#else
-       auto& runtime = *rawProps.runtime_;
-       if (!rawProps.value_.isObject()) {
-         LOG(ERROR) << "Preparse props: rawProps value is not object";
-@@ -140,7 +179,8 @@ void RawPropsParser::preparse(const RawProps& rawProps) const noexcept {
-             RawValue(jsi::dynamicFromValue(runtime, value)));
-         valueIndex++;
-       }
--
-+#endif
-+// RNOH patch end
-       break;
-     }
- 
-diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
-index c684b9f61..c51172794 100644
---- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
-+++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.cpp
-@@ -24,10 +24,12 @@ bool TelemetryController::pullTransaction(
-     return false;
-   }
- 
--  auto transaction = std::move(*optional);
-+  // RNOH patch begin
-+  auto transaction = std::make_shared<MountingTransaction>(std::move(*optional));
- 
--  auto& telemetry = transaction.getTelemetry();
--  auto numberOfMutations = static_cast<int>(transaction.getMutations().size());
-+  auto &telemetry = transaction->getTelemetry();
-+  auto numberOfMutations = static_cast<int>(transaction->getMutations().size());
-+  // RNOH patch end
- 
-   mutex_.lock();
-   auto compoundTelemetry = compoundTelemetry_;
-diff --git a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
-index f28af1a1d..f3b398e32 100644
---- a/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
-+++ b/packages/react-native/ReactCommon/react/renderer/mounting/TelemetryController.h
-@@ -17,9 +17,11 @@ namespace facebook::react {
- 
- class MountingCoordinator;
- 
-+// RNOH patch begin
- using MountingTransactionCallback = std::function<void(
--    const MountingTransaction& transaction,
--    const SurfaceTelemetry& surfaceTelemetry)>;
-+    std::shared_ptr<MountingTransaction> transaction,
-+    SurfaceTelemetry const &surfaceTelemetry)>;
-+// RNOH patch end
- 
- /*
-  * Provides convenient tools for aggregating and accessing telemetry data
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
-index 73b207554..7a690a934 100644
---- a/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/CMakeLists.txt
-@@ -41,4 +41,8 @@ target_link_libraries(react_render_uimanager
-         rrc_root
-         rrc_view
-         runtimeexecutor
-+        # RNOH patch begin
-+        ffrt::ffrt_cpp
-+        libffrt.z.so
-+        # RNOH patch end
- )
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
-index 9b9fe24cb..025218bf2 100644
---- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.cpp
-@@ -18,6 +18,10 @@
- #include <react/renderer/uimanager/UIManagerBinding.h>
- #include <react/renderer/uimanager/UIManagerCommitHook.h>
- #include <react/renderer/uimanager/UIManagerMountHook.h>
-+// RNOH patch add header file
-+#ifdef PARALLELIZATION_ON
-+#include <react/renderer/uimanager/UIManagerNodeOperationHook.h>
-+#endif
- 
- #include <glog/logging.h>
- 
-@@ -71,7 +75,13 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
-     SurfaceId surfaceId,
-     RawProps rawProps,
-     InstanceHandle::Shared instanceHandle) const {
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  {SystraceSection s("UIManager::createNode componentName = ",name);}
-+#else
-   SystraceSection s("UIManager::createNode", "componentName", name);
-+#endif
-+// RNOH patch end
- 
-   auto& componentDescriptor = componentDescriptorRegistry_->at(name);
-   auto fallbackDescriptor =
-@@ -106,7 +116,13 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
-   if (leakChecker_) {
-     leakChecker_->uiManagerDidCreateShadowNodeFamily(family);
-   }
--
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  for (auto* nodeOperationHook : nodeOperationHooks_) {
-+    nodeOperationHook->uiManagerDidCreateShadowNode(*shadowNode);
-+  }
-+#endif
-+// RNOH patch end
-   return shadowNode;
- }
- 
-@@ -174,7 +190,14 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
-           .children = children,
-           .runtimeShadowNodeReference = false,
-       });
--
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  for (auto* nodeOperationHook : nodeOperationHooks_) {
-+    nodeOperationHook->uiManagerDidCloneShadowNode(
-+        shadowNode, *clonedShadowNode);
-+  }
-+#endif
-+// RNOH patch end
-   return clonedShadowNode;
- }
- 
-@@ -185,6 +208,14 @@ void UIManager::appendChild(
- 
-   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
-   componentDescriptor.appendChild(parentShadowNode, childShadowNode);
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  for (auto* nodeOperationHook : nodeOperationHooks_) {
-+    nodeOperationHook->uiManagerDidAppendChildNode(
-+        *parentShadowNode, *childShadowNode);
-+  }
-+#endif
-+// RNOH patch end
- }
- 
- void UIManager::completeSurface(
-@@ -592,6 +623,31 @@ void UIManager::unregisterCommitHook(UIManagerCommitHook& commitHook) {
-   commitHooks_.erase(iterator);
-   commitHook.commitHookWasUnregistered(*this);
- }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+void UIManager::registerNodeOperationHook(
-+    UIManagerNodeOperationHook& nodeOperationHook) {
-+  std::unique_lock lock(nodeOperationHookMutex_);
-+  react_native_assert(
-+      std::find(
-+          nodeOperationHooks_.begin(),
-+          nodeOperationHooks_.end(),
-+          &nodeOperationHook) == nodeOperationHooks_.end());
-+  nodeOperationHooks_.push_back(&nodeOperationHook);
-+}
-+
-+void UIManager::unregisterNodeOperationHook(
-+    UIManagerNodeOperationHook& nodeOperationHook) {
-+  std::unique_lock lock(nodeOperationHookMutex_);
-+  auto iterator = std::find(
-+      nodeOperationHooks_.begin(),
-+      nodeOperationHooks_.end(),
-+      &nodeOperationHook);
-+  react_native_assert(iterator != nodeOperationHooks_.end());
-+  nodeOperationHooks_.erase(iterator);
-+}
-+#endif
-+// RNOH patch end
- 
- void UIManager::registerMountHook(UIManagerMountHook& mountHook) {
-   std::unique_lock lock(mountHookMutex_);
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
-index a84845d9a..146dadff7 100644
---- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManager.h
-@@ -36,6 +36,11 @@ namespace facebook::react {
- class UIManagerBinding;
- class UIManagerCommitHook;
- class UIManagerMountHook;
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+class UIManagerNodeOperationHook;
-+#endif
-+// RNOH patch end
- 
- class UIManager final : public ShadowTreeDelegate {
-  public:
-@@ -87,6 +92,16 @@ class UIManager final : public ShadowTreeDelegate {
-   void registerCommitHook(UIManagerCommitHook& commitHook);
-   void unregisterCommitHook(UIManagerCommitHook& commitHook);
- 
-+  /*
-+   * RNOH patch
-+   * Registers and unregisters a node operation hook.
-+   */
-+#ifdef PARALLELIZATION_ON
-+  void registerNodeOperationHook(UIManagerNodeOperationHook& nodeOperationHook);
-+  void unregisterNodeOperationHook(
-+      UIManagerNodeOperationHook& nodeOperationHook);
-+#endif
-+      
-   /*
-    * Registers and unregisters a mount hook.
-    */
-@@ -229,6 +244,12 @@ class UIManager final : public ShadowTreeDelegate {
- 
-   mutable std::shared_mutex mountHookMutex_;
-   mutable std::vector<UIManagerMountHook*> mountHooks_;
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  mutable std::shared_mutex nodeOperationHookMutex_;
-+  mutable std::vector<UIManagerNodeOperationHook*> nodeOperationHooks_;
-+#endif
-+// RNOH patch end
- 
-   std::unique_ptr<LeakChecker> leakChecker_;
- 
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
-index a9a97a53d..7ff699391 100644
---- a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerBinding.cpp
-@@ -20,6 +20,17 @@
- #include <utility>
- 
- #include "bindingUtils.h"
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+#include <ffrt/cpp/pattern/job_partner.h>
-+#include "RNOH/FFRTConfig.h"
-+inline auto g_prehot = ffrt::submit_h(
-+    [] {},
-+    {},
-+    {},
-+    ffrt::task_attr().name("prehot").qos(ffrt::qos_user_initiated));
-+#endif
-+// RNOH patch end
- 
- namespace facebook::react {
- 
-@@ -263,6 +274,224 @@ jsi::Value UIManagerBinding::get(
-           }
-         });
-   }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  if (methodName == "batchCreateNode") {
-+    auto paramCount = 1;
-+    return jsi::Function::createFromHostFunction(
-+        runtime,
-+        name,
-+        paramCount,
-+        [uiManager, methodName, paramCount](
-+            jsi::Runtime& runtime,
-+            const jsi::Value& /*thisValue*/,
-+            const jsi::Value* arguments,
-+            size_t count) -> jsi::Value {
-+          try {
-+            validateArgumentCount(runtime, methodName, paramCount, count);
-+
-+            auto nodeParamsArray =
-+              arguments[0].asObject(runtime).asArray(runtime);
-+          size_t arrayLength = nodeParamsArray.length(runtime);
-+          struct Param {
-+            Param(
-+                Tag tag,
-+                std::string&& name,
-+                SurfaceId surfaceId,
-+                std::shared_ptr<RawProps>&& rawProps,
-+                InstanceHandle::Shared&& instanceHandle)
-+                : tag(tag),
-+                  name(std::forward<std::string>(name)),
-+                  surfaceId(surfaceId),
-+                  rawProps(std::forward<std::shared_ptr<RawProps>>(rawProps)),
-+                  instanceHandle(std::forward<InstanceHandle::Shared>(instanceHandle)) {}
-+            Tag tag;
-+            std::string name;
-+            SurfaceId surfaceId;
-+            std::shared_ptr<RawProps> rawProps;
-+            InstanceHandle::Shared instanceHandle;
-+          };
-+
-+          std::vector<jsi::Object> nodes;
-+          nodes.reserve(arrayLength);
-+          std::vector<Param> params;
-+          params.reserve(arrayLength);
-+
-+          auto ptag = jsi::String::createFromAscii(runtime, "tag");
-+          auto puiViewClassName =
-+              jsi::String::createFromAscii(runtime, "uiViewClassName");
-+          auto prenderLanes =
-+              jsi::String::createFromAscii(runtime, "renderLanes");
-+          auto pupdatePayload =
-+              jsi::String::createFromAscii(runtime, "updatePayload");
-+          auto pworkInProgress =
-+              jsi::String::createFromAscii(runtime, "workInProgress");
-+          auto pnode = jsi::String::createFromAscii(runtime, "node");
-+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-+
-+          constexpr bool test_flame =
-+              false; // [opt] switch for profiling flame graph by repeating 1000 times
-+                auto job_partner =
-+                    ffrt::job_partner<rnoh::ScenarioID::SHADOW_TREE_PARALLELIZATION>::get_partner_of_this_thread(
-+                        ffrt::job_partner_attr()
-+                            .max_parallelism(rnoh::MAX_THREAD_NUM_SHADOW_TREE)
-+                            .qos(rnoh::THREAD_PRIORITY_LEVEL_5));
-+
-+          for (size_t ii = 0; ii < (test_flame ? 1000 : 1); ++ii) {
-+            constexpr uint64_t GROUP_NUM = 2; // [opt] switch for number of groups
-+            constexpr uint64_t GROUP_NUM2 = 100; // [opt] switch for number of subgroups
-+            constexpr uint64_t stack_size = 32 * 1024;
-+            static std::array<char, stack_size> stack[GROUP_NUM * GROUP_NUM2];
-+
-+            uint64_t group = (arrayLength + GROUP_NUM - 1) / GROUP_NUM;
-+            {
-+              SystraceSection s(
-+                  "UIManagerBinding::batchCreateNode:", arrayLength);
-+              size_t ijob = 0;
-+              for (size_t i = 0; i < arrayLength; ++i) {
-+                auto nodeParamObj = nodeParamsArray.getValueAtIndex(runtime, i)
-+                                        .getObject(runtime);
-+                nodes.emplace_back(nodeParamObj.getProperty(runtime, pnode)
-+                                       .getObject(runtime));
-+                auto tag =
-+                    tagFromValue(nodeParamObj.getProperty(runtime, ptag));
-+                params.emplace_back(
-+                    tag,
-+                    stringFromValue(
-+                        runtime,
-+                        nodeParamObj.getProperty(runtime, puiViewClassName)),
-+                    surfaceIdFromValue(
-+                        runtime,
-+                        nodeParamObj.getProperty(runtime, prenderLanes)),
-+                    std::make_shared<RawProps>(
-+                        runtime,
-+                        nodeParamObj.getProperty(runtime, pupdatePayload)),
-+                    instanceHandleFromValue(
-+                        runtime,
-+                        nodeParamObj.getProperty(runtime, pworkInProgress),
-+                        tag));
-+                auto p = &params[i];
-+                if (!p->instanceHandle) {
-+                  react_native_assert(false);
-+                  return jsi::Value::undefined();
-+                }
-+       
-+                // Handle small scale directly
-+                if (arrayLength < GROUP_NUM * GROUP_NUM2) {
-+                  auto sn = uiManager->createNode(
-+                      p->tag,
-+                      p->name,
-+                      p->surfaceId,
-+                      std::move(*p->rawProps),
-+                      p->instanceHandle);
-+                  nodes[i].setProperty(
-+                      runtime, pcobj, valueFromShadowNode(runtime, sn, true));
-+                  continue;
-+                }
-+
-+                if ((i % group) == (group - 1) || i == (arrayLength - 1)) {
-+                  job_partner->submit(
-+                      [&runtime,
-+                       &params,
-+                       &nodes,
-+                       &pcobj,
-+                       uiManager,
-+                       i,
-+                       group,
-+                       &job_partner,
-+                       stack_base = &stack[ijob * GROUP_NUM2]] {
-+                        auto istart = i / group * group;
-+                        auto num = i - istart + 1;
-+                        uint64_t group2 = (num + GROUP_NUM2 - 1) /
-+                            GROUP_NUM2; // Number of calculations per group
-+                        uint64_t group_num2 =
-+                            (num + group2 - 1) / group2; // Actual number of groups
-+
-+                        // Assign the first group_num2 - 1 groups to others
-+                        for (uint64_t g2 = 0; g2 < group_num2 - 1; g2++) {
-+                          job_partner->submit(
-+                              [&runtime,
-+                               &params,
-+                               &nodes,
-+                               &pcobj,
-+                               uiManager,
-+                               istart,
-+                               g2,
-+                               group2,
-+                               &job_partner] {
-+                                auto is = istart + g2 * group2;
-+                                for (uint64_t j = is; j < is + group2; j++) {
-+                                  auto p = &params[j];
-+                                  auto sn = uiManager->createNode(
-+                                      p->tag,
-+                                      p->name,
-+                                      p->surfaceId,
-+                                      std::move(*p->rawProps),
-+                                      p->instanceHandle);
-+                                  auto& node = nodes[j];
-+                                  if (job_partner->this_thread_is_master()) {
-+                                    node.setProperty(
-+                                        runtime,
-+                                        pcobj,
-+                                        valueFromShadowNode(runtime, sn, true));
-+                                  } else {
-+                                    job_partner->submit_to_master([&] {
-+                                      node.setProperty(
-+                                          runtime,
-+                                          pcobj,
-+                                          valueFromShadowNode(runtime, sn, true));
-+                                    });
-+                                  }
-+                                }
-+                              },
-+                              &stack_base[g2 + 1],
-+                              stack_size);
-+                        }
-+
-+                        // Process the last group in this thread（JS）
-+                        auto is = istart + (group_num2 - 1) * group2;
-+                        for (uint64_t j = is; j <= i; j++) {
-+                          auto p = &params[j];
-+                          auto sn = uiManager->createNode(
-+                              p->tag,
-+                              p->name,
-+                              p->surfaceId,
-+                              std::move(*p->rawProps),
-+                              p->instanceHandle);
-+                          auto& node = nodes[j];
-+                          if (job_partner->this_thread_is_master()) {
-+                            node.setProperty(
-+                                runtime,
-+                                pcobj,
-+                                valueFromShadowNode(runtime, sn, true));
-+                          } else {
-+                            job_partner->submit_to_master([&] {
-+                              node.setProperty(
-+                                  runtime,
-+                                  pcobj,
-+                                  valueFromShadowNode(runtime, sn, true));
-+                            });
-+                          }
-+                        }
-+                      },
-+                      &stack[ijob * GROUP_NUM2],
-+                      stack_size);
-+                  ijob++;
-+                }
-+              }
-+              job_partner->wait();
-+            }
-+          }
-+        } catch (const std::logic_error& ex) {
-+            LOG(FATAL) << "logic_error in createNode: " << ex.what();
-+            return jsi::Value::undefined();
-+          }
-+
-+          return jsi::Value::undefined();
-+        });
-+  }
-+#endif
-+// RNOH patch end
- 
-   if (methodName == "setIsJSResponder") {
-     auto paramCount = 3;
-@@ -351,6 +580,46 @@ jsi::Value UIManagerBinding::get(
-               true);
-         });
-   }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  if (methodName == "batchCloneNodeWithNewChildren") {
-+    auto paramCount = 1;
-+    return jsi::Function::createFromHostFunction(
-+        runtime,
-+        name,
-+        paramCount,
-+        [uiManager, methodName](
-+            jsi::Runtime& runtime,
-+            const jsi::Value& /*thisValue*/,
-+            const jsi::Value* arguments,
-+            size_t count) -> jsi::Value {
-+
-+          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewChildren");    
-+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
-+          size_t arrayLength = tagPairsArray.length(runtime);
-+          std::vector<jsi::Object> nodes;
-+          nodes.reserve(arrayLength);
-+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
-+          auto pnode = jsi::String::createFromAscii(runtime, "node");
-+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-+
-+          for (size_t i = 0; i < arrayLength; ++i) {
-+            auto tagPairObj =
-+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
-+            nodes.emplace_back(
-+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
-+            auto newProps = shadowNodeFromValue(
-+                runtime, tagPairObj.getProperty(runtime, pnewProps));
-+            auto sn = uiManager->cloneNode(
-+                *newProps, ShadowNode::emptySharedShadowNodeSharedList(), RawProps());
-+            nodes[i].setProperty(
-+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
-+          }
-+          return jsi::Value::undefined();
-+        });    
-+  }
-+#endif
-+// RNOH patch end
- 
-   // Semantic: Clones the node with *given* props and *same* children.
-   if (methodName == "cloneNodeWithNewProps") {
-@@ -375,6 +644,48 @@ jsi::Value UIManagerBinding::get(
-               true);
-         });
-   }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  if (methodName == "batchCloneNodeWithNewProps") {
-+    auto paramCount = 1;
-+    return jsi::Function::createFromHostFunction(
-+        runtime,
-+        name,
-+        paramCount,
-+        [uiManager, methodName, paramCount](
-+            jsi::Runtime& runtime,
-+            const jsi::Value& /*thisValue*/,
-+            const jsi::Value* arguments,
-+            size_t count) -> jsi::Value {
-+          validateArgumentCount(runtime, methodName, paramCount, count);
-+          SystraceSection s("UIManagerBinding::batchCloneNodeWithNewProps");
-+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
-+          size_t arrayLength = tagPairsArray.length(runtime);
-+          std::vector<jsi::Object> nodes;
-+          nodes.reserve(arrayLength);
-+          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
-+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
-+          auto pnode = jsi::String::createFromAscii(runtime, "node");
-+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-+
-+          for (size_t i = 0; i < arrayLength; ++i) {
-+            auto tagPairObj =
-+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
-+            nodes.emplace_back(
-+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
-+            auto newProps = shadowNodeFromValue(
-+                runtime, tagPairObj.getProperty(runtime, pnewProps));
-+            auto oldProps =
-+                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
-+            auto sn = uiManager->cloneNode(*newProps, nullptr, std::move(oldProps));
-+            nodes[i].setProperty(
-+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
-+          }
-+          return jsi::Value::undefined();    
-+        });
-+  }
-+#endif
-+// RNOH patch end
- 
-   // Semantic: Clones the node with *given* props and *given* children.
-   if (methodName == "cloneNodeWithNewChildrenAndProps") {
-@@ -404,7 +715,52 @@ jsi::Value UIManagerBinding::get(
-               true);
-         });
-   }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  if (methodName == "batchCloneNodeWithNewChildrenAndProps") {
-+    auto paramCount = 1;
-+    return jsi::Function::createFromHostFunction(
-+        runtime,
-+        name,
-+        paramCount,
-+        [uiManager, methodName](
-+            jsi::Runtime& runtime,
-+            const jsi::Value& /*thisValue*/,
-+            const jsi::Value* arguments,
-+            size_t count) -> jsi::Value {
- 
-+         SystraceSection s(
-+              "UIManagerBinding::batchCloneNodeWithNewChildrenAndProps");
-+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
-+          size_t arrayLength = tagPairsArray.length(runtime);
-+          std::vector<jsi::Object> nodes;
-+          nodes.reserve(arrayLength);
-+          auto poldProps = jsi::String::createFromAscii(runtime, "oldProps");
-+          auto pnewProps = jsi::String::createFromAscii(runtime, "newProps");
-+          auto pnode = jsi::String::createFromAscii(runtime, "node");
-+          auto pcobj = jsi::String::createFromAscii(runtime, "cobj");
-+
-+          for (size_t i = 0; i < arrayLength; ++i) {
-+            auto tagPairObj =
-+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
-+            nodes.emplace_back(
-+                tagPairObj.getProperty(runtime, pnode).getObject(runtime));
-+            auto newProps = shadowNodeFromValue(
-+                runtime, tagPairObj.getProperty(runtime, pnewProps));
-+            auto oldProps =
-+                RawProps(runtime, tagPairObj.getProperty(runtime, poldProps));
-+            auto sn = uiManager->cloneNode(
-+                *newProps,
-+                ShadowNode::emptySharedShadowNodeSharedList(),
-+                std::move(oldProps));
-+            nodes[i].setProperty(
-+                runtime, pcobj, valueFromShadowNode(runtime, sn, true));
-+          }
-+          return jsi::Value::undefined();
-+        });
-+  }
-+#endif
-+// RNOH patch end
-   if (methodName == "appendChild") {
-     auto paramCount = 2;
-     return jsi::Function::createFromHostFunction(
-@@ -424,6 +780,42 @@ jsi::Value UIManagerBinding::get(
-           return jsi::Value::undefined();
-         });
-   }
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  if (methodName == "batchAppendChild") {
-+    auto paramCount = 1;
-+    return jsi::Function::createFromHostFunction(
-+        runtime,
-+        name,
-+        paramCount,
-+        [uiManager, methodName, paramCount](
-+            jsi::Runtime& runtime,
-+            const jsi::Value& /*thisValue*/,
-+            const jsi::Value* arguments,
-+            size_t count) -> jsi::Value {
-+          validateArgumentCount(runtime, methodName, paramCount, count);
-+
-+          SystraceSection s("UIManagerBinding::batchAppendChild");
-+          auto tagPairsArray = arguments[0].asObject(runtime).asArray(runtime);
-+          size_t arrayLength = tagPairsArray.length(runtime);
-+          auto pparentTag = jsi::String::createFromAscii(runtime, "parentTag");
-+          auto pcurrentTag =
-+              jsi::String::createFromAscii(runtime, "currentTag");
-+          for (size_t i = 0; i < arrayLength; ++i) {
-+            auto tagPairObj =
-+                tagPairsArray.getValueAtIndex(runtime, i).getObject(runtime);
-+
-+            auto parent = shadowNodeFromValue(
-+                runtime, tagPairObj.getProperty(runtime, pparentTag));
-+            auto child = shadowNodeFromValue(
-+                runtime, tagPairObj.getProperty(runtime, pcurrentTag));
-+            uiManager->appendChild(parent, child);
-+          }
-+          return jsi::Value::undefined();
-+        });
-+  }
-+#endif
-+// RNOH patch end
- 
-   // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
-   if (methodName == "createChildSet") {
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
-new file mode 100644
-index 000000000..b601c6376
---- /dev/null
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/UIManagerNodeOperationHook.h
-@@ -0,0 +1,43 @@
-+/*
-+ * Copyright (c) Meta Platforms, Inc. and affiliates.
-+ *
-+ * This source code is licensed under the MIT license found in the
-+ * LICENSE file in the root directory of this source tree.
-+ */
-+
-+#pragma once
-+// RNOH patch add file
-+#include <react/renderer/core/ShadowNode.h>
-+
-+namespace facebook::react {
-+
-+/*
-+ * Implementing a node operation hook allows to observe nodes operations in the
-+ * host platform.
-+ */
-+class UIManagerNodeOperationHook {
-+ public:
-+  /*
-+   * Called right after a new shadow node was created.
-+   */
-+  virtual void uiManagerDidCreateShadowNode(
-+      const ShadowNode& shadowNode) noexcept = 0;
-+
-+  /*
-+   * Called right after a shadow node was cloned.
-+   */
-+  virtual void uiManagerDidCloneShadowNode(
-+      const ShadowNode& shadowNode,
-+      const ShadowNode& clonedShadowNode) noexcept = 0;
-+
-+  /*
-+   * Called right after a new child node was inserted to a parent shadow node.
-+   */
-+  virtual void uiManagerDidAppendChildNode(
-+      const ShadowNode& parentShadowNode,
-+      const ShadowNode& childShadowNode) noexcept = 0;
-+
-+  virtual ~UIManagerNodeOperationHook() noexcept = default;
-+};
-+
-+} // namespace facebook::react
-diff --git a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
-index b88b288c9..bf405e996 100644
---- a/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
-+++ b/packages/react-native/ReactCommon/react/renderer/uimanager/primitives.h
-@@ -36,10 +36,26 @@ inline static ShadowNode::Shared shadowNodeFromValue(
-   if (value.isNull()) {
-     return nullptr;
-   }
--
-+// RNOH patch begin
-+#ifdef PARALLELIZATION_ON
-+  auto obj = value.getObject(runtime);
-+  if (obj.hasProperty(runtime, "cobj")) {
-+    auto cobjValue = obj.getProperty(runtime, "cobj");
-+    if (cobjValue.isObject()) {
-+      auto innerObj = cobjValue.getObject(runtime);
-+      if (auto innerWrapper =
-+              innerObj.getNativeState<ShadowNodeWrapper>(runtime)) {
-+        return innerWrapper->shadowNode;
-+      }
-+    }
-+  }
-+  return obj.getNativeState<ShadowNodeWrapper>(runtime)->shadowNode;
-+#else
-   return value.getObject(runtime)
-       .getNativeState<ShadowNodeWrapper>(runtime)
-       ->shadowNode;
-+#endif
-+// RNOH patch end
- }
- 
- inline static jsi::Value valueFromShadowNode(

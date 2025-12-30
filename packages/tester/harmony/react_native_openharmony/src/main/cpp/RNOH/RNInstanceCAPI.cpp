@@ -11,7 +11,6 @@
 #include <react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h>
 #include <react/runtime/nativeviewconfig/LegacyUIManagerConstantsProviderBinding.h>
 #include <memory>
-#include "Assert.h"
 #include "NativeLogger.h"
 #include "Performance/NativeTracing.h"
 #include "RNInstance.h"
@@ -19,6 +18,7 @@
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOHError.h"
 #include "TaskExecutor/TaskExecutor.h"
+#include "TextMeasurer.h"
 
 using namespace facebook;
 namespace rnoh {
@@ -135,6 +135,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
   facebook::react::SystraceSection s(
@@ -151,6 +152,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -163,10 +165,10 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
-  facebook::react::SystraceSection s(
-      "#RNOH::RNInstanceCAPI::updateSurfaceConstraints");
+  facebook::react::SystraceSection s("#RNOH::RNInstanceCAPI::measureSurface");
   auto it = m_surfaceById.find(surfaceId);
   if (it == m_surfaceById.end()) {
     throw FatalRNOHError("Invalid surfaceId");
@@ -179,6 +181,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -191,6 +194,7 @@ void RNInstanceCAPI::startSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL,
     folly::dynamic&& initialProps) {
   DLOG(INFO) << "RNInstanceCAPI::startSurface";
@@ -207,6 +211,7 @@ void RNInstanceCAPI::startSurface(
       viewportOffsetY,
       pixelRatio,
       isRTL,
+      fontSizeMultiplier,
       std::move(initialProps),
       m_animationDriver);
 }
@@ -327,4 +332,40 @@ void RNInstanceCAPI::installJSBindings(facebook::jsi::Runtime& rt) {
       });
 }
 
+void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
+  if (payload.isNull()) {
+    return;
+  }
+
+  if (!payload.count("windowPhysicalPixels") ||
+      !payload.count("screenPhysicalPixels")) {
+    return;
+  }
+
+  auto screenPhysicalPixels =
+      PhysicalPixels::fromDynamic(payload["screenPhysicalPixels"]);
+
+  for (const auto& [_, surface] : m_surfaceById) {
+    surface->setDisplayMetrics(
+        screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
+  }
+
+  auto textMeasurer =
+      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
+          "textLayoutManagerDelegate");
+  if (!textMeasurer) {
+    return;
+  }
+  textMeasurer->setParams(
+      screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
+  m_fontRegistry->updateThemeFont();
+
+  auto windowPhysicalPixels =
+      PhysicalPixels::fromDynamic(payload["windowPhysicalPixels"]);
+  const double scaleRatioDpiX =
+      windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
+  const double scaleRatioDpiY =
+      windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
+  m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
+}
 } // namespace rnoh

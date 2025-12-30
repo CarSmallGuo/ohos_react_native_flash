@@ -101,6 +101,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) override;
 
   facebook::react::Size measureSurface(
@@ -112,6 +113,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL) override;
 
   void startSurface(
@@ -123,6 +125,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps) override;
   void setSurfaceProps(facebook::react::Tag surfaceId, folly::dynamic&& props)
@@ -180,6 +183,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 
   void installJSBindings(facebook::jsi::Runtime& rt) override;
+
+  void onConfigurationChange(folly::dynamic const& payload) override;
 
   std::unordered_map<facebook::react::SurfaceId, ArkUISurface::Shared>
       m_surfaceById;
