@@ -362,9 +362,9 @@ bool MountingManagerCAPI::isCAPIComponent(
   if (m_arkTSComponentNames.count(componentName) > 0) {
     return false;
   }
-  auto componentInstance =
+  auto isComponentPrecreated =
       m_componentInstanceProvider->hasComponentInstance(shadowView.tag);
-  if (componentInstance) {
+  if (isComponentPrecreated) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
   }
