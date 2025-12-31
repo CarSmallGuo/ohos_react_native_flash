@@ -389,6 +389,10 @@ export class NapiBridge {
     return this.unwrapResult(result)
   }
 
+  setParallelizationEnabled(enabled: boolean): void {
+ 	  this.libRNOHApp?.setParallelizationEnabled(enabled)
+ 	}
+
   logMarker(markerId: string, rnInstanceId: number) {
     const result = this.libRNOHApp?.logMarker(markerId, rnInstanceId)
     return this.unwrapResult(result)
