@@ -1,5 +1,11 @@
 # Changelog
 
+## Internal: v0.77.39
+
+- feat:并行化运行态开关,([cd23c2856](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cd23c2856cc8dbeb106e29b184791b47e6ad67d5))
+- feat: Modify the frame processing logic,([189a0bec5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/189a0bec50216c98998e6feb0aafa3e13d9bfbb9))
+- [chore]: updated to version 6.0.2.161(0.77.40),([ed766bd99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ed766bd996a8a6eac7b516e7ee6c1c0e1200b020))
+
 ## Internal: v0.77.38
 
 - fix:Modify the launchParam parameter type,([7adce859f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7adce859f0e6b502363b7a3125f07a222334cf80))

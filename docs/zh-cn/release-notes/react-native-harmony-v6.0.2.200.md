@@ -4,8 +4,8 @@
 
 | 名称                         | 版本号  |
 | ---------------------------- | ------- |
-| react-native-harmony.tgz     | 0.77.40 |
-| react-native-harmony-cli.tgz | 0.77.40 |
+| react-native-harmony.tgz     | 0.77.41 |
+| react-native-harmony-cli.tgz | 0.77.41 |
 
 配套IDE、SDK版本和手机ROM:
 
