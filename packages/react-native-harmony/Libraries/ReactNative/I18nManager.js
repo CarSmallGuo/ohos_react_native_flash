@@ -9,14 +9,9 @@
  */
 
 import type {I18nManagerConstants} from './NativeI18nManager';
-import type {EventSubscription} from '../vendor/emitter/EventEmitter';
 
+import Delegate from './delegates/I18nManagerDelegate';
 import NativeI18nManager from './NativeI18nManager';
-import RCTDeviceEventEmitter from '../EventEmitter/RCTDeviceEventEmitter';
-
-const i18nConstants: I18nManagerConstants = getI18nManagerConstants();
-
-let harmonyI18nConstants: I18nManagerConstants | null = null;
 
 function getI18nManagerConstants(): I18nManagerConstants {
   if (NativeI18nManager) {
@@ -31,43 +26,10 @@ function getI18nManagerConstants(): I18nManagerConstants {
   };
 }
 
-function getHarmonyI18nManagerConstants(): I18nManagerConstants {  
-  if (harmonyI18nConstants == null) {
-    harmonyI18nConstants = getI18nManagerConstants();
-  }
-  return harmonyI18nConstants;
-}
-
-function invalidateHarmonyI18nConstantsCache() {
-  harmonyI18nConstants = null;
-}
-
-let languageChangeListener: ?EventSubscription = null;
-
-function addLanguageListener() {
-  languageChangeListener = RCTDeviceEventEmitter.addListener("i18nManagerLanguageChanged", (event) => {
-    invalidateHarmonyI18nConstantsCache();
-  });
-}
-
-function setupLanguageChangeListener() {
-  if (!languageChangeListener) {    
-    try {
-      if (RCTDeviceEventEmitter && typeof RCTDeviceEventEmitter.addListener === 'function') {
-        addLanguageListener();
-      }
-    } catch (error) {
-      console.error('Failed to register listener:', error);
-    }
-  }
-}
-
-setupLanguageChangeListener();
+const DELEGATE = new Delegate({constantsCallback: getI18nManagerConstants});
 
 module.exports = {
-  getConstants: (): I18nManagerConstants => {
-    return getHarmonyI18nManagerConstants();
-  },
+  getConstants: DELEGATE.getConstants,
 
   allowRTL: (shouldAllow: boolean) => {
     if (!NativeI18nManager) {
@@ -75,7 +37,6 @@ module.exports = {
     }
 
     NativeI18nManager.allowRTL(shouldAllow);
-    invalidateHarmonyI18nConstantsCache();
   },
 
   forceRTL: (shouldForce: boolean) => {
@@ -84,7 +45,6 @@ module.exports = {
     }
 
     NativeI18nManager.forceRTL(shouldForce);
-    invalidateHarmonyI18nConstantsCache();
   },
 
   swapLeftAndRightInRTL: (flipStyles: boolean) => {
@@ -93,14 +53,12 @@ module.exports = {
     }
 
     NativeI18nManager.swapLeftAndRightInRTL(flipStyles);
-    invalidateHarmonyI18nConstantsCache();
   },
 
   get isRTL(): boolean {
-    return getHarmonyI18nManagerConstants().isRTL;
+    return DELEGATE.isRTL;
   },
-
   get doLeftAndRightSwapInRTL(): boolean {
-    return getHarmonyI18nManagerConstants().doLeftAndRightSwapInRTL;
+    return DELEGATE.doLeftAndRightSwapInRTL;
   },
 };
