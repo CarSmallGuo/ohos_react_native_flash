@@ -5,28 +5,27 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { BaseI18nManagerDelegate } from './BaseI18nManagerDelegate';
 import type {I18nManagerConstants} from '../NativeI18nManager';
-import type {I18nManagerContext} from './BaseI18nManagerDelegate';
-import {BaseI18nManagerDelegate} from './BaseI18nManagerDelegate';
-import RCTDeviceEventEmitter from '../../EventEmitter/RCTDeviceEventEmitter';
-import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
+import RCTDeviceEventEmitter from 'react-native/Libraries/EventEmitter/RCTDeviceEventEmitter';
+import type {EventSubscription} from 'react-native/Libraries/vendor/emitter/EventEmitter';
 
 export default class I18nManagerDelegate extends BaseI18nManagerDelegate {
-  _cachedConstants: I18nManagerConstants | null = null;
-  _languageChangeListener: ?EventSubscription = null;
+  private cachedConstants: I18nManagerConstants | null = null;
+  private languageChangeListener: EventSubscription | null = null;
 
-  constructor(ctx: I18nManagerContext) {
+  constructor(protected ctx: I18nManagerContext) {
     super(ctx);
-    this._setupLanguageChangeListener();
+    this.setupListener();
   }
 
-  _setupLanguageChangeListener(): void {
-    if (!this._languageChangeListener && RCTDeviceEventEmitter) {
+  private setupListener() {
+    if (!this.languageChangeListener && RCTDeviceEventEmitter) {
       try {
-        this._languageChangeListener = RCTDeviceEventEmitter.addListener(
-          'i18nManagerLanguageChanged',
+        this.languageChangeListener = RCTDeviceEventEmitter.addListener(
+          "i18nManagerLanguageChanged",
           () => {
-            this._cachedConstants = null;
+            this.cachedConstants = null;
           }
         );
       } catch (error) {
@@ -35,18 +34,22 @@ export default class I18nManagerDelegate extends BaseI18nManagerDelegate {
     }
   }
 
-  getConstants(): I18nManagerConstants {
-    if (this._cachedConstants == null) {
-      this._cachedConstants = this.ctx.constantsCallback();
+  private getCachedConstants(): I18nManagerConstants {
+    if (this.cachedConstants === null) {
+      this.cachedConstants = this.ctx.constantsCallback();
     }
-    return this._cachedConstants;
+    return this.cachedConstants;
   }
 
+  override getConstants = (): I18nManagerConstants => {
+    return this.getCachedConstants();
+  };
+
   get isRTL(): boolean {
-    return this.getConstants().isRTL;
+    return this.getCachedConstants().isRTL;
   }
 
   get doLeftAndRightSwapInRTL(): boolean {
-    return this.getConstants().doLeftAndRightSwapInRTL;
+    return this.getCachedConstants().doLeftAndRightSwapInRTL;
   }
 }
