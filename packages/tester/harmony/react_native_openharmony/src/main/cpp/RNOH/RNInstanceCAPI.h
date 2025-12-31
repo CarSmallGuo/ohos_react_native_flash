@@ -103,6 +103,18 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float pixelRatio,
       bool isRTL) override;
 
+  void updateSurfaceConstraints(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      float fontSizeMultiplier,
+      bool isRTL) override;
+
   facebook::react::Size measureSurface(
       facebook::react::Tag surfaceId,
       float minWidth,
@@ -114,6 +126,18 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float pixelRatio,
       bool isRTL) override;
 
+  facebook::react::Size measureSurface(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      float fontSizeMultiplier,
+      bool isRTL) override;
+
   void startSurface(
       facebook::react::Tag surfaceId,
       float minWidth,
@@ -123,6 +147,19 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      bool isRTL,
+      folly::dynamic&& initialProps);
+
+  void startSurface(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps) override;
   void setSurfaceProps(facebook::react::Tag surfaceId, folly::dynamic&& props)
@@ -180,6 +217,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 
   void installJSBindings(facebook::jsi::Runtime& rt) override;
+
+  void onConfigurationChange(folly::dynamic const& payload) override;
 
   std::unordered_map<facebook::react::SurfaceId, ArkUISurface::Shared>
       m_surfaceById;
