@@ -1,4 +1,11 @@
 # Changelog
+## v.0.77.41
+
+- feat:并行化运行态开关,([cd23c2856](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cd23c2856cc8dbeb106e29b184791b47e6ad67d5))
+- feat: Modify the frame processing logic,([189a0bec5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/189a0bec50216c98998e6feb0aafa3e13d9bfbb9))
+- [doc] 文档新增 ScrollView组件的 velocity 字段说明,([2f3664c11](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2f3664c117f3c2347c8050d8a73bcdc9d333784e))
+- [chore]: updated to version 6.0.2.161(0.77.40),([ed766bd99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ed766bd996a8a6eac7b516e7ee6c1c0e1200b020))
+
 ## v.0.77.40
 
 - fix: Unify the handling of ceiling attributes and removeClippedSubviews on harmony and android-77,([5d96726c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5d96726c97c14a55c21edf8d986757228a410a27))
