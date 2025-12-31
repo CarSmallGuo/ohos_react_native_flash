@@ -38,11 +38,11 @@ class FontRegistry {
   std::weak_ptr<NativeResourceManager> m_weakResourceManager;
   std::unordered_map<std::string, std::vector<uint8_t>>
       m_fontFileContentByFontFamily;
-  std::mutex m_fontFileContentByFontFamilyMtx;
+  mutable std::mutex m_fontFileContentByFontFamilyMtx;
   ThreadGuard m_threadGuard;
-  std::mutex m_fontCollectionMtx;
-  SharedFontCollection m_fontCollection;
-  std::mutex m_themeFontFamilyNameMtx;
+  mutable std::mutex m_fontCollectionMtx;
+  mutable SharedFontCollection m_fontCollection;
+  mutable std::mutex m_themeFontFamilyNameMtx;
   std::string m_themeFontFamilyName;
 
  public:
@@ -55,12 +55,12 @@ class FontRegistry {
   /**
    * @threadSafe
    */
-  SharedFontCollection getFontCollection();
+  SharedFontCollection getFontCollection() const;
 
   /**
    * @threadSafe
    */
-  std::string getThemeFontFamily();
+  std::string getThemeFontFamily() const;
 
   /**
    * @threadSafe
