@@ -13,16 +13,49 @@ export class I18nManagerTurboModule extends TurboModule {
 
   private RTLAllowed = true;
   private RTLForced = false;
+  private lastLanguage: string | null = null;
+  private cleanUpCallbacks: (() => void)[] = [];
+
+  constructor(protected ctx: TurboModuleContext) {
+    super(ctx);
+    this.lastLanguage = this.ctx.uiAbilityContext.config.language;
+    this.subscribeToLanguageChanges();
+  }
+
+  private subscribeToLanguageChanges() {
+    // Monitor for configuration update events and detect language changes.
+    const onConfigurationUpdate = (newConfig: any) => {
+      const newLanguage = newConfig?.language || this.ctx.uiAbilityContext.config.language;
+
+      if (this.lastLanguage !== newLanguage) {
+        this.lastLanguage = newLanguage;
+        const newIsRTL = this.RTLForced || (this.RTLAllowed && I18n.isRTL(newLanguage));
+        const eventPayload = {
+          localeIdentifier: newLanguage,
+          isRTL: newIsRTL
+        };
+        this.ctx.rnInstance.emitDeviceEvent("i18nManagerLanguageChanged", eventPayload);
+        this.ctx.rnInstance.updateRTL(newIsRTL);
+      }
+    };
+
+    this.cleanUpCallbacks.push(
+      this.ctx.rnInstance.subscribeToLifecycleEvents("CONFIGURATION_UPDATE", onConfigurationUpdate)
+    );
+  }
 
   get isRTL() {
     return this.RTLForced || (this.RTLAllowed && I18n.isRTL(this.ctx.uiAbilityContext.config.language));
   }
 
   getConstants() {
+    const currentLanguage = this.lastLanguage || this.ctx.uiAbilityContext.config.language;
+    const currentIsRTL = this.RTLForced || (this.RTLAllowed && I18n.isRTL(currentLanguage));
+
     return {
-      isRTL: this.isRTL,
+      isRTL: currentIsRTL,
       doLeftAndRightSwapInRTL: true,
-      localeIdentifier: this.ctx.uiAbilityContext.config.language
+      localeIdentifier: currentLanguage
     };
   }
 
@@ -34,5 +67,11 @@ export class I18nManagerTurboModule extends TurboModule {
   forceRTL(force: boolean) {
     this.RTLForced = force;
     this.ctx.rnInstance.updateRTL(this.isRTL);
+  }
+
+  __onDestroy__() {
+    super.__onDestroy__();
+    this.cleanUpCallbacks.forEach(cb => cb());
+    this.cleanUpCallbacks = [];
   }
 }
