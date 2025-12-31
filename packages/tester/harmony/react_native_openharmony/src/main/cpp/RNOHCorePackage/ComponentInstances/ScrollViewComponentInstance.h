@@ -340,6 +340,9 @@ class ScrollViewComponentInstance
   facebook::react::Point getContentViewOffset() const;
   bool shouldDisableScrollInteraction();
   void resetScrollInteraction();
+  void emitScrollEvent(
+      const std::string& eventName,
+      const facebook::react::ScrollViewEventEmitter::Metrics& metrics);
   ComponentInstance::Weak m_keyboardAvoider;
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand =
       std::nullopt;
