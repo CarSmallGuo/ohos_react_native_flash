@@ -30,7 +30,6 @@
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
 #include "RNOH/Performance/PerformanceMetricsRegistry.h"
-#include "RNOH/ParallelComponent.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOH/RNInstance.h"
 #include "RNOH/RNInstanceCAPI.h"
