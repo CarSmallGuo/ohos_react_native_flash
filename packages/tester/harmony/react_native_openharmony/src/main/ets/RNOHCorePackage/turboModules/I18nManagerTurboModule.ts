@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import type { TurboModuleContext } from '../../RNOH/TurboModule';
 import I18n from '@ohos.i18n';
 import { TurboModule } from "../../RNOH/TurboModule";
 
