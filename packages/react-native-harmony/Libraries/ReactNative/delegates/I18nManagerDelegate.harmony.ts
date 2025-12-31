@@ -13,57 +13,40 @@ import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
 
 export default class I18nManagerDelegate extends BaseI18nManagerDelegate {
   _cachedConstants: I18nManagerConstants | null = null;
-  _languageChangeListener: EventSubscription | null = null;
+  _languageChangeListener: ?EventSubscription = null;
 
-  constructor(protected ctx: I18nManagerContext) {
+  constructor(ctx: I18nManagerContext) {
     super(ctx);
     this._setupLanguageChangeListener();
   }
 
-  _getCachedConstants(): I18nManagerConstants {
+  _setupLanguageChangeListener(): void {
+    if (!this._languageChangeListener && RCTDeviceEventEmitter) {
+      try {
+        this._languageChangeListener = RCTDeviceEventEmitter.addListener(
+          'i18nManagerLanguageChanged',
+          () => {
+            this._cachedConstants = null;
+          }
+        );
+      } catch (error) {
+        console.error('Failed to register listener:', error);
+      }
+    }
+  }
+
+  getConstants(): I18nManagerConstants {
     if (this._cachedConstants == null) {
       this._cachedConstants = this.ctx.constantsCallback();
     }
     return this._cachedConstants;
   }
 
-  _invalidateCache() {
-    this._cachedConstants = null;
-  }
-
-  _setupLanguageChangeListener() {
-    if (!this._languageChangeListener) {
-      try {
-        if (RCTDeviceEventEmitter && typeof RCTDeviceEventEmitter.addListener === 'function') {
-          this._languageChangeListener = RCTDeviceEventEmitter.addListener(
-            "i18nManagerLanguageChanged", 
-            () => {
-              this._invalidateCache();
-            }
-          );
-        }
-      } catch (error) {
-        console.error('Failed to register language change listener:', error);
-      }
-    }
-  }
-
-  getConstants: () => I18nManagerConstants = () => {
-    return this._getCachedConstants();
-  };
-
   get isRTL(): boolean {
-    return this._getCachedConstants().isRTL;
+    return this.getConstants().isRTL;
   }
 
   get doLeftAndRightSwapInRTL(): boolean {
-    return this._getCachedConstants().doLeftAndRightSwapInRTL;
-  }
-
-  cleanup() {
-    if (this._languageChangeListener) {
-      this._languageChangeListener.remove();
-      this._languageChangeListener = null;
-    }
+    return this.getConstants().doLeftAndRightSwapInRTL;
   }
 }
