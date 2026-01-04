@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.82.2
+
+- [chore]: updated to version 6.1.0.230(0.82.1),([118327910](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1183279109afb2200eb257fee24f9d76fb406ef0))
+- fix:更新版本升级文档，增加已知社区不兼容变更,([caa7611f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/caa7611f90f3b31e6d8ec2b793fbef1c24a1e6fb))
+- fix：更新Hermes V1文档,([361b7a232](https://gitcode.com/openharmony-sig/ohos_react_native/commit/361b7a232d2e7f91eb03193f16e915ecddd70f76))
+
 ## v0.82.1
 
 - fix: animated value test,([66dfbc11d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/66dfbc11dbd450af652a719aad2480089cb1cb23))
@@ -233,7 +239,7 @@
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([884c8a85](https://gitcode.com/openharmony-sig/ohos_react_native/commit/884c8a8568ccb77b722a078590cb847f8114e02c))
 - fix: rnoh 0.77 package doesn't have all dependencies in package.json,([483f6519](https://gitcode.com/openharmony-sig/ohos_react_native/commit/483f65198cc4d7305b99b89553c8e9cd709a1084))
 - fix:crash due to destruction on main thread,([d113ce25](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d113ce259e730387e6935db15565463376c5fd4a))
-- ​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
+- fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
 - fix: Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
 - fix: C TextInput/TextArea with negative lineHeight behave differently from ArkTS TextInput/TextArea,([79cb8445](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79cb84456e7397b329379b97abd6bd98e0f79553))
 - [chore]: updated to version 6.0.0.500(0.77.14),([043573f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/043573f2e70deebc250aec307ac1a049e5e0098d))
