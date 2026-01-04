@@ -247,6 +247,14 @@ This section describes how to upgrade a RN project for OpenHarmony from 0.77.x t
         ```
 4. When building the frontend bundle, if you encounter dependency conflict errors, you can modify configuration files such as `package.json`, `metro.config.js`, `babel.config.js` and adjust them according to the error prompts.
 
+During the upgrade process, the upstream React Native community has introduced some breaking changes that developers need to adapt to. Common breaking changes include but are not limited to:
+- **Refs Deprecation**: String refs have been deprecated and will be officially removed in React 19. (https://github.com/facebook/react-native/commit/223e98cc4b656b94b48c88940114bfdc025f8ddf)
+- **NewAppScreen Component Redesigned and Migrated**: NewAppScreen has been redesigned and migrated to `react-native/new-app-screen`. (https://github.com/facebook/react-native/commit/3cf01020071c76f40499878674cc7aaf5dbe168a)
+- **Changes to infolog**: The `infoLog` has been removed from the react-native package. (https://github.com/facebook/react-native/commit/8a0cfec81584e966c9e6ea0f5e438022e0129bcd)
+- **ReactNativeFeatureFlags Changes**: `ReactNativeFeatureFlags` has been moved to `src/private`. (https://github.com/facebook/react-native/commit/fb4587780e8d6111139d73598a9a26ff392dee28)
+
+Be sure to check the upstream community's detailed change notes to understand the complete list of breaking changes. For specific breaking change details, please refer to the upstream community documentation in the references section below.
+
 References:
 - [AwesomeProject template project changes from 0.77.1 to 0.82.0](https://react-native-community.github.io/upgrade-helper/?from=0.77.1&to=0.82.0)
 - [Upstream Community ChangeLog](https://github.com/facebook/react-native/blob/main/CHANGELOG.md)
