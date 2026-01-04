@@ -121,8 +121,31 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      bool isRTL);
+
+  void updateSurfaceConstraints(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
       float fontSizeMultiplier,
       bool isRTL) override;
+
+  facebook::react::Size measureSurface(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      bool isRTL);
+
   facebook::react::Size measureSurface(
       facebook::react::Tag surfaceId,
       float minWidth,
@@ -134,6 +157,19 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float pixelRatio,
       float fontSizeMultiplier,
       bool isRTL) override;
+
+  void startSurface(
+      facebook::react::Tag surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      bool isRTL,
+      folly::dynamic&& initialProps);
+
   void startSurface(
       facebook::react::Tag surfaceId,
       float minWidth,

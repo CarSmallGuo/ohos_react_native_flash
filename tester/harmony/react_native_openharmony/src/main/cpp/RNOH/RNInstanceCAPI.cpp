@@ -397,6 +397,28 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    bool isRTL) {
+  RNInstanceCAPI::updateSurfaceConstraints(
+      surfaceId,
+      minWidth,
+      minHeight,
+      maxWidth,
+      maxHeight,
+      viewportOffsetX,
+      viewportOffsetY,
+      1.0f,
+      isRTL);
+}
+
+void RNInstanceCAPI::updateSurfaceConstraints(
+    facebook::react::Tag surfaceId,
+    float minWidth,
+    float minHeight,
+    float maxWidth,
+    float maxHeight,
+    float viewportOffsetX,
+    float viewportOffsetY,
+    float pixelRatio,
     float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
@@ -413,6 +435,28 @@ void RNInstanceCAPI::updateSurfaceConstraints(
       viewportOffsetY,
       pixelRatio,
       fontSizeMultiplier,
+      isRTL);
+}
+
+facebook::react::Size RNInstanceCAPI::measureSurface(
+    facebook::react::Tag surfaceId,
+    float minWidth,
+    float minHeight,
+    float maxWidth,
+    float maxHeight,
+    float viewportOffsetX,
+    float viewportOffsetY,
+    float pixelRatio,
+    bool isRTL) {
+  return RNInstanceCAPI::measureSurface(
+      surfaceId,
+      minWidth,
+      minHeight,
+      maxWidth,
+      maxHeight,
+      viewportOffsetX,
+      viewportOffsetY,
+      1.0f,
       isRTL);
 }
 
@@ -444,6 +488,30 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
       isRTL);
 }
 
+void RNInstanceCAPI::startSurface(
+    facebook::react::Tag surfaceId,
+    float minWidth,
+    float minHeight,
+    float maxWidth,
+    float maxHeight,
+    float viewportOffsetX,
+    float viewportOffsetY,
+    float pixelRatio,
+    bool isRTL,
+    folly::dynamic&& initialProps) {
+  RNInstanceCAPI::startSurface(
+      surfaceId,
+      minWidth,
+      minHeight,
+      maxWidth,
+      maxHeight,
+      viewportOffsetX,
+      viewportOffsetY,
+      pixelRatio,
+      1.0f,
+      isRTL,
+      std::move(initialProps));
+}
 void RNInstanceCAPI::startSurface(
     facebook::react::Tag surfaceId,
     float minWidth,
