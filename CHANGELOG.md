@@ -1,6 +1,14 @@
 # Changelog
 
+## v0.82.1
+
+- fix: animated value test,([66dfbc11d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/66dfbc11dbd450af652a719aad2480089cb1cb23))
+- feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
+- docs：updated documentation to version 0.82,([7ececdebe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7ececdebe5d8a3d8d60fd247e7984c3a84401320))
+- chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+
 ## v0.77.31
+
 - revert: Restore 0.77-compatible task runner destructors,([81d3b02cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/81d3b02cd5ba256c3f273c6230247de3ddf86407))
 - feat: Callbacks with Bundle and User's attachedLable INFO,([3b2e939bc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b2e939bc5595b5fe0a81e529cfd8df156a6b6f8))
 - chore: improve concurrent tester performance,([c2673c412](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c2673c4129f383b604b08073c41118498f73cd8a))
@@ -225,8 +233,8 @@
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([884c8a85](https://gitcode.com/openharmony-sig/ohos_react_native/commit/884c8a8568ccb77b722a078590cb847f8114e02c))
 - fix: rnoh 0.77 package doesn't have all dependencies in package.json,([483f6519](https://gitcode.com/openharmony-sig/ohos_react_native/commit/483f65198cc4d7305b99b89553c8e9cd709a1084))
 - fix:crash due to destruction on main thread,([d113ce25](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d113ce259e730387e6935db15565463376c5fd4a))
-- ​​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
-- fix:​​ Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
+- ​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
+- fix: Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
 - fix: C TextInput/TextArea with negative lineHeight behave differently from ArkTS TextInput/TextArea,([79cb8445](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79cb84456e7397b329379b97abd6bd98e0f79553))
 - [chore]: updated to version 6.0.0.500(0.77.14),([043573f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/043573f2e70deebc250aec307ac1a049e5e0098d))
 
