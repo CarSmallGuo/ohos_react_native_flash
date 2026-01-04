@@ -50,18 +50,12 @@ void TextStorageProvider::uiManagerDidCreateShadowNode(
   const auto& concreteProps = paragraphShadowNode.getConcreteProps();
   if (!concreteProps.paragraphAttributes.adjustsFontSizeToFit) {
     auto tag = shadowNode.getTag();
-    auto layoutDirection =
-        paragraphShadowNode.getLayoutMetrics().layoutDirection;
-    auto direction =
-        layoutDirection == facebook::react::LayoutDirection::RightToLeft
-        ? YGDirectionRTL
-        : YGDirectionLTR;
     performOnFFRTThread(
         tag,
         [tag,
          paragraphAttributes = concreteProps.paragraphAttributes,
          textAttributes = concreteProps.textAttributes,
-         direction,
+         direction = paragraphShadowNode.getYGDirection(),
          weakTextStorageProvider = weak_from_this()]() {
           if (auto textStorageProvider = weakTextStorageProvider.lock()) {
             textStorageProvider->emplaceBuilder(
