@@ -1,5 +1,9 @@
 # Changelog
 
+## Internal: v0.82.2
+
+- [chore]: updated to version 6.1.0.230(0.82.1),([118327910](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1183279109afb2200eb257fee24f9d76fb406ef0))
+
 ## Internal: v0.82.1
 
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))

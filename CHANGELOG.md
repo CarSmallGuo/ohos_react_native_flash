@@ -65,6 +65,12 @@
 - Fix dependency circle in interop 61,([6f49731f7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6f49731f7d9a8317ca8a06a4b6f4e581e7b89420))
 - Fix SafeAreaView measurement,([f426828f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f426828f94e84679ff50ef639cdf17bdec1bdd6b))
 
+## v0.82.2
+
+- [chore]: updated to version 6.1.0.230(0.82.1),([118327910](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1183279109afb2200eb257fee24f9d76fb406ef0))
+- fix:更新版本升级文档，增加已知社区不兼容变更,([caa7611f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/caa7611f90f3b31e6d8ec2b793fbef1c24a1e6fb))
+- fix：更新Hermes V1文档,([361b7a232](https://gitcode.com/openharmony-sig/ohos_react_native/commit/361b7a232d2e7f91eb03193f16e915ecddd70f76))
+
 ## v0.82.1
 
 - fix: animated value test,([66dfbc11d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/66dfbc11dbd450af652a719aad2480089cb1cb23))
