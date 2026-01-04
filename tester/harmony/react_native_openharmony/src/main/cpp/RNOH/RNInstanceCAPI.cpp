@@ -397,6 +397,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
   auto it = m_surfaceById.find(surfaceId);
@@ -411,6 +412,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -423,6 +425,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
   auto it = m_surfaceById.find(surfaceId);
@@ -437,6 +440,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -449,6 +453,7 @@ void RNInstanceCAPI::startSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL,
     folly::dynamic&& initialProps) {
   DLOG(INFO) << "RNInstanceCAPI::startSurface";
@@ -464,6 +469,7 @@ void RNInstanceCAPI::startSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
       std::move(initialProps),
       m_animationDriver);
@@ -540,9 +546,6 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
   float densityDpi = windowPhysicalPixels["densityDpi"].asDouble();
-  if (densityDpi == m_densityDpi) {
-    return;
-  }
   m_densityDpi = densityDpi;
   if (windowPhysicalPixels["scale"].isDouble() &&
       windowPhysicalPixels["fontScale"].isDouble()) {
@@ -556,6 +559,9 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
     if (textMeasurer) {
       textMeasurer->setTextMeasureParams(
           fontScale, scale, densityDpi, halfLeading);
+      for (const auto& [_, surface] : m_surfaceById) {
+        surface->updateLayoutScaling(scale, fontScale);
+      }
     }
     float xDpi = windowPhysicalPixels["xDpi"].asDouble();
     float yDpi = windowPhysicalPixels["yDpi"].asDouble();
