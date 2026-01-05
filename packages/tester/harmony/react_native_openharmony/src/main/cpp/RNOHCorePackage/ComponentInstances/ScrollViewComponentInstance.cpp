@@ -1121,7 +1121,10 @@ void ScrollViewComponentInstance::emitScrollEvent(
         "scroll",
         std::make_shared<facebook::react::ScrollEvent>(getScrollViewMetrics()));
   } else {
-    m_eventEmitter->dispatchEvent(eventName, customPayload);
+    m_eventEmitter->dispatchEvent(
+        eventName, [customPayload](facebook::jsi::Runtime& runtime) {
+          return facebook::jsi::valueFromDynamic(runtime, customPayload);
+        });
   }
 }
 
