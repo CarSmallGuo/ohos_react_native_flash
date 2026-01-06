@@ -85,10 +85,14 @@ class ArkUISurface : public Surface,
           animationDriver);
   void setProps(folly::dynamic const& props) override;
   void stop(std::function<void()> onStop);
+  void stopSynchronously();
   void setDisplayMode(facebook::react::DisplayMode displayMode);
   Surface::LayoutContext getLayoutContext() override;
   DisplayMetrics getDisplayMetrics() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;
+  const facebook::react::SurfaceHandler& getSurfaceHandler() const {
+    return m_surfaceHandler;
+  }
 
  private:
   facebook::react::SurfaceId m_surfaceId;
