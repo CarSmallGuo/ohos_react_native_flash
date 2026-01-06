@@ -12,6 +12,7 @@ import {
   UITurboModuleContext,
   UITurboModule,
 } from "@rnoh/react-native-openharmony"
+import { AsyncStorageTurboModule } from "./turboModules/async_storage/AsyncStorageTurboModule"
 import { RNCheckBox } from "./components/RNCheckBox"
 import { RNTimePickerNative } from "./components/RNTimePickerNative"
 import { RNDatePickerNative } from "./components/RNDatePickerNative"
@@ -24,7 +25,8 @@ import { RNPushNotificationIOS } from "./turboModules/push_notification_ios/RNPu
 import { RNPickerIOS } from "./components/RNPickerIOS"
 import { RNSlider } from "./components/RNSlider"
 import { RNSlider as RNSliderPatched } from "./patched/RNSlider"
-
+import { RNProgressWheel } from "./components/RNProgressWheel/RNProgressWheel"
+import { RNProgressBar } from "./components/RNProgressBar"
 import { RNC } from "./generated"
 
 export default class ReactHarmony61InteropPackage extends RNOHPackage {
@@ -38,11 +40,14 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result.set(RNSegmentedControl.NAME, wrapBuilder(buildRNSegmentedControl))
     result.set(RNPickerIOS.NAME, wrapBuilder(buildRNPickerIOS))
     result.set(RNSlider.NAME, wrapBuilder(buildRNSlider))
+    result.set(RNProgressWheel.NAME, wrapBuilder(buildRNProgressWheel))
+    result.set(RNProgressBar.NAME, wrapBuilder(buildRNProgressBar))
     return result;
   }
 
   override getUITurboModuleFactoryByNameMap() {
     return new Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>()
+      .set(AsyncStorageTurboModule.NAME, (ctx) => new AsyncStorageTurboModule(ctx))
       .set(RNDatePickerAndroidModule.NAME, (ctx) => new RNDatePickerAndroidModule(ctx))
       .set(RNTimePickerAndroidModule.NAME, (ctx) => new RNTimePickerAndroidModule(ctx))
       .set(RNPushNotificationIOS.NAME, (ctx) => new RNPushNotificationIOS(ctx));
@@ -59,6 +64,8 @@ export default class ReactHarmony61InteropPackage extends RNOHPackage {
     result[RNC.RNSegmentedControl.NAME] = (ctx) => new RNC.RNSegmentedControl.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNPickerIOS.NAME] = (ctx) => new RNC.RNPickerIOS.DescriptorWrapper(ctx.descriptor)
     result[RNC.RNSlider.NAME] = (ctx) => new RNSliderPatched.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNProgressWheel.NAME] = (ctx) => new RNC.RNProgressWheel.DescriptorWrapper(ctx.descriptor)
+    result[RNC.RNProgressBar.NAME] = (ctx) => new RNC.RNProgressBar.DescriptorWrapper(ctx.descriptor)
     return result;
   }
 }
@@ -118,9 +125,26 @@ function buildRNSegmentedControl(ctx: ComponentBuilderContext) {
     tag: ctx.tag,
   })
 }
+
 @Builder
 function buildRNPickerIOS(ctx: ComponentBuilderContext) {
   RNPickerIOS({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+@Builder
+function buildRNProgressWheel(ctx: ComponentBuilderContext) {
+  RNProgressWheel({
+    ctx: ctx.rnComponentContext,
+    tag: ctx.tag,
+  })
+}
+
+@Builder
+function buildRNProgressBar(ctx: ComponentBuilderContext) {
+  RNProgressBar({
     ctx: ctx.rnComponentContext,
     tag: ctx.tag,
   })

@@ -91,7 +91,9 @@ export struct RNPicker {
           this.eventEmitter?.emit("valueChange", { itemIndex: index, itemValue: this.getItemByIndex(index)?.value })
         })
         // BorderRadius is set here to round the highlight that appears after touching this component.
-        .borderRadius(this.descriptor.borderRadius)
+        .borderRadius(this.descriptor.props.pickerBorderRadius)
+        .borderWidth(this.descriptor.props.pickerBorderWidth)
+        .borderColor(this.descriptor.props.pickerBorderColor ? this.descriptor.props.pickerBorderColor.toRGBAString() : Color.Transparent)
         // Picker is transparent by default on Android.
         .backgroundColor(Color.Transparent)
         .fontColor(this.descriptor.props.fontColor.toRGBAString())
@@ -102,6 +104,7 @@ export struct RNPicker {
         .menuBackgroundColor(this.descriptor.backgroundColor)
         .width('100%')
         .height('100%')
+        .id(this.descriptor.props.testID)
     }
   }
 }

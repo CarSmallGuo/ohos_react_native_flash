@@ -201,7 +201,7 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
     if (this.isEncodedURI(str)) {
       return str;
     }
-    return encodeURI(str);
+    return str.replace(/[\u4e00-\u9fa5]/g, (char) => encodeURIComponent(char));
   }
 
   async sendRequest(query: Query, onRequestRegistered: (requestId: number) => void) {
@@ -282,6 +282,8 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
         header: query.headers,
         extraData: extraData,
         timeout: query.timeout,
+        readTimeout: query.timeout,
+        connectTimeout: query.timeout,
         multiFormDataList: multiFormDataList,
         onReceiveProgress: onReceiveProgress,
         onSendProgress: onSendProgress,

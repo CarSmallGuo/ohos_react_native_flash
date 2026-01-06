@@ -142,6 +142,10 @@ const ComponentExamples: Array<RNTesterExample> = [
     module: require('../examples/TextInput/TextInputExample'),
   },
   {
+    key: '[RNOH] TextInput:autoCompleteTypeExample',
+    module: require('../examples/TextInput/AutoCompleteTypeExample'),
+  },
+  {
     key: 'TouchableExample',
     module: require('../examples/Touchable/TouchableExample'),
   },
@@ -197,10 +201,10 @@ const APIExamples: Array<RNTesterExample> = [
     key: 'AppStateExample',
     module: require('../examples/AppState/AppStateExample'),
   },
-  // {
-  //   key: 'AsyncStorageExample',
-  //   module: require('../examples/AsyncStorage/AsyncStorageExample'),
-  // },
+  {
+    key: 'AsyncStorageExample',
+    module: require('../examples/AsyncStorage/AsyncStorageExample'),
+  },
   {
     key: 'BorderExample',
     module: require('../examples/Border/BorderExample'),

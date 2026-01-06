@@ -13,6 +13,7 @@
 #include <optional>
 #include "PullToRefreshViewComponentInstance.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
+#include "ScrollViewHelpers/LeastSquareSolver.h"
 #include "ViewComponentInstance.h"
 #include "conversions.h"
 
@@ -127,22 +128,26 @@ void ScrollViewComponentInstance::onChangeInternalState(
 }
 
 void ScrollViewComponentInstance::onEmitMomentumScrollBegin() {
-  m_eventEmitter->onMomentumScrollBegin(this->getScrollViewMetrics());
+  auto scrollViewMetrics = getScrollViewMetrics();
+  emitScrollEvent("momentumScrollBegin", scrollViewMetrics);
 }
 
 void ScrollViewComponentInstance::onEmitOnMomentumScrollEndEvent() {
   auto scrollViewMetrics = getScrollViewMetrics();
-  m_eventEmitter->onMomentumScrollEnd(scrollViewMetrics);
+  emitScrollEvent("momentumScrollEnd", scrollViewMetrics);
   updateStateWithContentOffset(scrollViewMetrics.contentOffset);
 }
 
 void ScrollViewComponentInstance::onEmitOnScrollBeginDragEvent() {
-  m_eventEmitter->onScrollBeginDrag(this->getScrollViewMetrics());
+  m_velocityTracker.reset();
+  auto scrollViewMetrics = getScrollViewMetrics();
+  emitScrollEvent("scrollBeginDrag", scrollViewMetrics);
 }
 
 void ScrollViewComponentInstance::onEmitOnScrollEvent() {
   auto scrollViewMetrics = getScrollViewMetrics();
-  if (!isContentSmallerThanContainer() && m_allowScrollPropagation &&
+  if (!m_isScrollNestedModeManagedByLibrary &&
+      !isContentSmallerThanContainer() && m_allowScrollPropagation &&
       !isAtEnd(scrollViewMetrics.contentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_ONLY);
     m_allowScrollPropagation = false;
@@ -164,9 +169,7 @@ void ScrollViewComponentInstance::onEmitOnScrollEvent() {
             << scrollViewMetrics.contentSize.height
             << "; containerSize: " << scrollViewMetrics.containerSize.width
             << ", " << scrollViewMetrics.containerSize.height << ")";
-    if (m_eventEmitter) {
-      m_eventEmitter->onScroll(scrollViewMetrics);
-    }
+    emitScrollEvent("scroll", scrollViewMetrics);
     // Similar millisecond checks are used on Android implementation
     static const int singleTimeframe = 17;
     if (now - m_lastStateUpdateTimeMs >= 3 * singleTimeframe) {
@@ -185,9 +188,7 @@ void ScrollViewComponentInstance::onEmitOnScrollEndDragEvent() {
     disableIntervalMomentum();
   }
   auto scrollViewMetrics = getScrollViewMetrics();
-  if (m_eventEmitter) {
-    m_eventEmitter->onScrollEndDrag(scrollViewMetrics);
-  }
+  emitScrollEvent("scrollEndDrag", scrollViewMetrics);
   updateStateWithContentOffset(scrollViewMetrics.contentOffset);
 }
 
@@ -281,11 +282,13 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
       m_internalState->onDragStop();
     }
   }
-  // When disableIntervalMomentum is used, we should set the
+  // When disableIntervalMomentum is used and the finger
+  // lifts off the screen, we should set the
   // offset in onScrollFrameBegin to 0. otherwise, in
   // nested-scroll scenarios, conflicting scroll events will
   // cause disableIntervalMomentum to be ignored.
-  if (!m_snapToOffsets.empty() && m_disableIntervalMomentum) {
+  if (!m_snapToOffsets.empty() && m_disableIntervalMomentum &&
+      newScrollNodeState == ScrollNodeState::SETTLING) {
     return 0;
   }
   return offset;
@@ -295,7 +298,8 @@ void ScrollViewComponentInstance::onScrollStop() {
   m_internalState->onScrollStop();
   m_allowNextScrollEvent = true;
 
-  if (!isContentSmallerThanContainer() && !m_allowScrollPropagation &&
+  if (!m_isScrollNestedModeManagedByLibrary &&
+      !isContentSmallerThanContainer() && !m_allowScrollPropagation &&
       isAtEnd(m_currentOffset)) {
     m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
     m_allowScrollPropagation = true;
@@ -621,11 +625,15 @@ void rnoh::ScrollViewComponentInstance::updateStateWithContentOffset(
 facebook::react::ScrollViewEventEmitter::Metrics
 ScrollViewComponentInstance::getScrollViewMetrics() {
   auto scrollViewMetrics = facebook::react::ScrollViewEventEmitter::Metrics();
+  auto currentOffset = getScrollOffset();
   scrollViewMetrics.responderIgnoreScroll = true;
   scrollViewMetrics.zoomScale = 1;
   scrollViewMetrics.contentSize = m_contentSize;
-  scrollViewMetrics.contentOffset = getScrollOffset();
+  scrollViewMetrics.contentOffset = currentOffset;
   scrollViewMetrics.containerSize = m_containerSize;
+  m_velocityTracker.add(currentOffset.x, currentOffset.y);
+  auto velocity = m_velocityTracker.getVelocity();
+  scrollViewMetrics.velocity = {x : velocity.first, y : velocity.second};
   return scrollViewMetrics;
 }
 
@@ -736,10 +744,7 @@ void ScrollViewComponentInstance::onFinalizeUpdates() {
 
   // when parent isn't refresh node, set the position
   auto parent = this->getParent().lock();
-  bool isRefresh =
-      std::dynamic_pointer_cast<const PullToRefreshViewComponentInstance>(
-          this->getParent().lock()) != nullptr;
-  if (parent && !isRefresh) {
+  if (parent && !parent->isRefreshControlComponentInstance()) {
     this->getLocalRootArkUINode().setLayoutRect(m_layoutMetrics);
   }
   if (m_props->maintainVisibleContentPosition.has_value()) {
@@ -808,9 +813,15 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
   dynamic containerSize =
       dynamic::object("width", scrollViewMetrics.containerSize.width)(
           "height", scrollViewMetrics.containerSize.height);
+  auto currentOffset = getScrollOffset();
+  m_velocityTracker.add(currentOffset.x, currentOffset.y);
+  auto velocity = m_velocityTracker.getVelocity();
+  dynamic velocityObj =
+      dynamic::object("x", velocity.first)("y", velocity.second);
   dynamic payload = dynamic::object("contentSize", contentSize)(
       "contentOffset", contentOffset)("contentInset", contentInset)(
-      "containerSize", containerSize)("zoomScale", scrollViewMetrics.zoomScale)(
+      "containerSize", containerSize)("velocity", velocityObj)(
+      "zoomScale", scrollViewMetrics.zoomScale)(
       "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll);
   return payload;
 }
@@ -1098,4 +1109,29 @@ facebook::react::Point ScrollViewComponentInstance::getScrollOffset() const {
   return scrollOffset;
 }
 
+void ScrollViewComponentInstance::emitScrollEvent(
+    const std::string& eventName,
+    const facebook::react::ScrollViewEventEmitter::Metrics& metrics) {
+  if (!m_eventEmitter) {
+    return;
+  }
+  auto customPayload = getScrollEventPayload(metrics);
+  if (eventName == "scroll") {
+    m_eventEmitter->dispatchUniqueEvent(
+        "scroll",
+        std::make_shared<facebook::react::ScrollEvent>(getScrollViewMetrics()));
+  } else {
+    m_eventEmitter->dispatchEvent(
+        eventName, [customPayload](facebook::jsi::Runtime& runtime) {
+          return facebook::jsi::valueFromDynamic(runtime, customPayload);
+        });
+  }
+}
+
+void ScrollViewComponentInstance::setNestedScrollMode(
+    ArkUI_ScrollNestedMode scrollForward,
+    ArkUI_ScrollNestedMode scrollBackward) {
+  m_isScrollNestedModeManagedByLibrary = true;
+  m_scrollNode.setNestedScroll(scrollForward, scrollBackward);
+}
 } // namespace rnoh

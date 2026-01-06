@@ -10,6 +10,7 @@
 #include <ReactCommon/RuntimeExecutor.h>
 #include <react/renderer/imagemanager/primitives.h>
 #include <unordered_map>
+#include <unordered_set>
 #include "RNInstance.h"
 #include "RNOH/ArkTSMessageHub.h"
 #include "RNOH/Assert.h"
@@ -21,9 +22,35 @@ constexpr char IMAGE_SOURCE_PENDING[] = "IMAGE_SOURCE_PENDING";
 
 namespace rnoh {
 
+static const std::unordered_set<std::string> VIDEO_FORMATS = {
+    ".mp4", ".mov",  ".avi", ".mpeg", ".mpg",  ".mkv",  ".flv",
+    ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
+    ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"};
+
 class ImageSourceResolver : public ArkTSMessageHub::Observer {
  public:
   using Shared = std::shared_ptr<ImageSourceResolver>;
+  bool isVideoUri(const std::string& uri) {
+    if (uri.empty()) {
+      return false;
+    }
+
+    std::string path = uri;
+    size_t paramIndex = uri.find('?');
+    if (paramIndex != std::string::npos) {
+      path = uri.substr(0, paramIndex);
+    }
+
+    size_t lastDot = path.find_last_of('.');
+    if (lastDot == std::string::npos) {
+      return false;
+    }
+
+    std::string suffix = path.substr(lastDot);
+    std::transform(suffix.begin(), suffix.end(), suffix.begin(), ::tolower);
+
+    return VIDEO_FORMATS.find(suffix) != VIDEO_FORMATS.end();
+  }
 
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
@@ -51,12 +78,26 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     ImageSourceResolver::Shared const& m_imageSourceResolver;
   };
 
-  facebook::react::ImageSource resolveImageSource(
+  // Based on Android MultiSourceHelper class, see:
+  // https://github.com/facebook/react-native/blob/v0.77.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.kt#L81
+  struct MultiSourceResolutionResult {
+    /**
+     * Get the best result overall (closest in size to the view's size).
+     */
+    facebook::react::ImageSource bestResult;
+    /**
+     * Get the best result URI (closest in size to the view's size) that is also
+     * in cache. If this would be the same as the URI in `bestResult`, this will
+     * return `std::nullopt` instead.
+     */
+    std::optional<std::string> bestResultUriInCache;
+  };
+
+  MultiSourceResolutionResult resolveImageSource(
       ImageSourceUpdateListener& listener,
       facebook::react::LayoutMetrics const& layoutMetrics,
       facebook::react::ImageSources const& newSourcesCandidates) {
     assertMainThread();
-
     auto imageCandidate = getBestSourceForSize(
         layoutMetrics.frame.size.width,
         layoutMetrics.frame.size.height,
@@ -64,13 +105,17 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         newSourcesCandidates);
 
     if (imageCandidate.type != facebook::react::ImageSource::Type::Remote) {
-      return imageCandidate;
+      return {imageCandidate};
     }
 
     // Subscribe to get information about prefetched URIs.
-    if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
-      removeListener(&listener);
+    if (isVideoUri(imageCandidate.uri)) {
       addListenerForURI(imageCandidate.uri, &listener);
+    } else {
+      if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
+        removeListener(&listener);
+        addListenerForURI(imageCandidate.uri, &listener);
+      }
     }
 
     if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
@@ -82,19 +127,18 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
       }
     }
 
-    if (auto it = remoteImageSourceMap.find(imageCandidate.uri);
-        it != remoteImageSourceMap.end()) {
-      if (it->second == IMAGE_SOURCE_PENDING) {
-        return imageCandidate;
-      }
-      imageCandidate.uri = it->second;
+    auto it = remoteImageSourceMap.find(imageCandidate.uri);
+    if (it == remoteImageSourceMap.end() ||
+        it->second == IMAGE_SOURCE_PENDING) {
+      return {imageCandidate};
     }
 
-    return imageCandidate;
+    // cache hit
+    return {imageCandidate, it->second};
   }
 
   // Based on Android MultiSourceHelper class, see:
-  // https://github.com/facebook/react-native/blob/v0.72.5/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.java
+  // https://github.com/facebook/react-native/blob/v0.72.5/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/imagehelper/MultiSourceHelper.java#L61
   facebook::react::ImageSource getBestSourceForSize(
       double width,
       double height,

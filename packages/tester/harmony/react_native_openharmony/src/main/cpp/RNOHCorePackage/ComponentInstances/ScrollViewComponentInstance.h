@@ -14,6 +14,7 @@
 #include "RNOH/arkui/StackNode.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
 #include "RNOHCorePackage/TurboModules/Animated/NativeAnimatedTurboModule.h"
+#include "ScrollViewHelpers/VelocityTracker.h"
 
 namespace rnoh {
 enum ScrollNodeState : int32_t { IDLE, DRAGGING, SETTLING, CANCELING };
@@ -185,6 +186,7 @@ class ScrollViewComponentInstance
   bool m_movedBySignificantOffset = false;
   float m_recentScrollFrameOffset = 0;
   bool m_shouldAdjustScrollPositionOnNextRender = false;
+  bool m_isScrollNestedModeManagedByLibrary = false;
   std::vector<facebook::react::Float> m_snapToOffsets = {};
   std::optional<ChildTagWithOffset> m_firstVisibleView = std::nullopt;
   std::unique_ptr<UIInputEventHandler> m_touchHandler;
@@ -311,6 +313,10 @@ class ScrollViewComponentInstance
 
   void onTouchEventActionUp();
 
+  void setNestedScrollMode(
+      ArkUI_ScrollNestedMode scrollForward,
+      ArkUI_ScrollNestedMode scrollBackward);
+
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
 
@@ -335,8 +341,12 @@ class ScrollViewComponentInstance
   facebook::react::Point getContentViewOffset() const;
   bool shouldDisableScrollInteraction();
   void resetScrollInteraction();
+  void emitScrollEvent(
+      const std::string& eventName,
+      const facebook::react::ScrollViewEventEmitter::Metrics& metrics);
   ComponentInstance::Weak m_keyboardAvoider;
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand =
       std::nullopt;
+  rnoh::VelocityTracker m_velocityTracker;
 };
 } // namespace rnoh

@@ -83,7 +83,7 @@ class ArkUISurface : public Surface,
       folly::dynamic const& initialProps,
       std::shared_ptr<facebook::react::LayoutAnimationDriver> const&
           animationDriver);
-  void setProps(folly::dynamic const& props);
+  void setProps(folly::dynamic const& props) override;
   void stop(std::function<void()> onStop);
   void setDisplayMode(facebook::react::DisplayMode displayMode);
   Surface::LayoutContext getLayoutContext() override;

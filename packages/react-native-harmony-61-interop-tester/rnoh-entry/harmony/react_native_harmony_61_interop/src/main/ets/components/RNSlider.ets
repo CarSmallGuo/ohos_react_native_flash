@@ -26,7 +26,7 @@ import {
   RNComponentContext,
   RNViewBase,
 } from '@rnoh/react-native-openharmony'
-import { RNSlider as GENERATED } from "../patched/RNSLider"
+import { RNSlider as GENERATED } from "../patched/RNSlider"
 
 @Component
 export struct RNSlider {
@@ -106,6 +106,7 @@ export struct RNSlider {
           from: this.descriptor.props.minimumValue,
           to: this.descriptor.props.maximumValue
         })
+        .id(this.descriptor.props.testID)
     }
   }
 }

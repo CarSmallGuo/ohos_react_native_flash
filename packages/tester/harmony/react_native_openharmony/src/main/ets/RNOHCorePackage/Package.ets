@@ -66,7 +66,6 @@ export class RNOHCorePackage extends RNOHPackage {
       .set(AccessibilityInfoTurboModule.NAME, (ctx) => new AccessibilityInfoTurboModule(ctx))
       .set(ActionSheetManagerTurboModule.NAME, (ctx) => new ActionSheetManagerTurboModule(ctx))
       .set(AlertManagerTurboModule.NAME, (ctx) => new AlertManagerTurboModule(ctx))
-      .set(AppStateTurboModule.NAME, (ctx) => new AppStateTurboModule(ctx))
       .set(DeviceEventManagerTurboModule.NAME, (ctx) => new DeviceEventManagerTurboModule(ctx))
       .set(DevSettingsTurboModule.NAME, (ctx) => new DevSettingsTurboModule(ctx))
       .set(DevMenuTurboModule.NAME, (ctx) => new DevMenuTurboModule(ctx))
@@ -74,7 +73,6 @@ export class RNOHCorePackage extends RNOHPackage {
       .set(ImageLoaderTurboModule.NAME, (ctx) => new ImageLoaderTurboModule(ctx))
       .set(KeyboardObserverTurboModule.NAME, (ctx) => new KeyboardObserverTurboModule(ctx))
       .set(NativeAnimatedTurboModule.NAME, (ctx) => new NativeAnimatedTurboModule(ctx))
-      .set(LinkingManagerTurboModule.NAME, (ctx) => new LinkingManagerTurboModule(ctx))
       .set(PlatformColorTurboModule.NAME, (ctx) => new PlatformColorTurboModule(ctx))
       .set(PlatformConstantsTurboModule.NAME, (ctx) => new PlatformConstantsTurboModule(ctx))
       .set(ShareTurboModule.NAME, (ctx) => new ShareTurboModule(ctx))
@@ -106,6 +104,8 @@ export class RNOHCorePackage extends RNOHPackage {
       .set(WebSocketTurboModule.NAME, (ctx) => new WebSocketTurboModule(ctx))
       .set(BlobTurboModule.NAME, (ctx) => new BlobTurboModule(ctx))
       .set(FileReaderTurboModule.NAME, (ctx) => new FileReaderTurboModule(ctx))
+      .set(LinkingManagerTurboModule.NAME, (ctx) => new LinkingManagerTurboModule(ctx))
+      .set(AppStateTurboModule.NAME, (ctx) => new AppStateTurboModule(ctx))
   }
 
   override createWrappedCustomRNComponentBuilderByComponentNameMap(): Map<string, WrappedBuilder<[ComponentBuilderContext]>> {

@@ -155,7 +155,7 @@ module.exports = {
       .default;
   },
   get Platform() {
-    return require('@react-native-oh/react-native-harmony/Libraries/Utilities/Platform');
+    return require('./Libraries/Utilities/Platform.harmony.ts');
   },
   get PlatformColor() {
     return require('@react-native-oh/react-native-harmony/Libraries/StyleSheet/PlatformColorValueTypes')
@@ -176,10 +176,6 @@ module.exports = {
   get RootTagContext() {
     return require('@react-native-oh/react-native-harmony/Libraries/ReactNative/RootTag')
       .RootTagContext;
-  },
-  get ProgressBarAndroid() {
-    // Placeholder
-    return require('@react-native-oh/react-native-harmony/Libraries/Components/View/View');
   },
   get SafeAreaView() {
     return require('@react-native-oh/react-native-harmony/Libraries/Components/SafeAreaView/SafeAreaView')
@@ -325,6 +321,9 @@ module.exports = {
   },
   // END: react-native-harmony specific exports
   // BEGIN: 61 specific exports
+  get AsyncStorage() {
+    return require('./Libraries/Storage').default;
+  },
   get CheckBox() {
     return require('./Libraries/Components/CheckBox/CheckBox').default;
   },
@@ -345,6 +344,10 @@ module.exports = {
   },
   get ProgressViewIOS() {
     return require('./Libraries/Components/ProgressViewIOS/ProgressViewIOS')
+      .default;
+  },
+  get ProgressBarAndroid() {
+    return require('./Libraries/Components/ProgressBarAndroid/ProgressBarAndroid')
       .default;
   },
   // Top-level legacy RN61 PropTypes exports

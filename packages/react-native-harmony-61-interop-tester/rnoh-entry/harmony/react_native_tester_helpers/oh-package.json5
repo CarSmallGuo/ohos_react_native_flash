@@ -1,0 +1,8 @@
+{
+  "name": "@rnoh/react-native-tester-helpers",
+  "version": "0.0.0",
+  "description": "Please describe the basic information.",
+  "main": "./src/main/ets/ReactNativeTesterHelpersPackage.ets",
+  "author": "",
+  "license": ""
+}

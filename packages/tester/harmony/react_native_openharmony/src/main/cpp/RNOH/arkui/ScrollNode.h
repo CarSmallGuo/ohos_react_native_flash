@@ -256,6 +256,9 @@ class ScrollNode : public ArkUINode {
    * NODE_SCROLL_NESTED_SCROLL.
    */
   void setNestedScroll(ArkUI_ScrollNestedMode scrollNestedMode);
+  void setNestedScroll(
+      ArkUI_ScrollNestedMode scrollForward,
+      ArkUI_ScrollNestedMode scrollBackward);
 
   /**
    * @brief Set whether to support scrolling gestures. When set to false,

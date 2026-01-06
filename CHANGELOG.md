@@ -1,4 +1,69 @@
 # Changelog
+## v.0.77.40
+
+- fix: Unify the handling of ceiling attributes and removeClippedSubviews on harmony and android-77,([5d96726c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5d96726c97c14a55c21edf8d986757228a410a27))
+- docx: hvigor configuration,([7ef255a5d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7ef255a5d298ad5b13b31d996e20fe58da785d32))
+- fix picker border not applying correctly,([4f23e8a91](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4f23e8a91372de10da9a51b48fcc928fceaf8f32))
+- fix:Modify the launchParam parameter type,([7adce859f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7adce859f0e6b502363b7a3125f07a222334cf80))
+- [chore]: updated to version 6.0.2.150(0.77.38),([c01f54e1b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c01f54e1b37b3f20f33c83090b58367962f60980))
+- fix: prevent crashes from RNOHMarker listener race conditions,([0fa949d32](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0fa949d32c6b9a2a8ec7fa95dbd3a2fe76295246))
+- docx: Dev Menu add,([9ed60ac60](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9ed60ac604906f394cdd0f92b232d55bf978f884))
+- refactor: remove unused stopPerfMonitor and fix crash,([75ada6640](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75ada66407b213ffa7af3811da86164e544e05b2))
+- fix: Fix development menu operations (d/r/reload) not working after port change,([59506c33f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/59506c33f544adcfa32b70b8ffdd71b6bda0289d))
+- fix: reactNativeVersion check,([b996271b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b996271b6424d372fac7ffb3aec9aff80c964c06))
+- fix: patched-virtualized-list is not included in the package,([437bd29c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/437bd29c90b05498dc245047063795f0a19e0539))
+- Add custom refresh control component instance support,([163a1be8c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/163a1be8c6fa458f642694b0b8e8f5f6240bba98))
+- fix: Catch exceptions thrown in handleComponentEventof NativeAnimatedTurboModule,([b970362a2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b970362a224c28614ffa13a44acb4ea1f2b94857))
+
+## v.0.77.38
+
+- [chore]: updated to version 6.0.2.140(0.77.37),([03791cc80](https://gitcode.com/openharmony-sig/ohos_react_native/commit/03791cc80553a49fc0231304666b780e0473f409))
+- fix: onEndReached called multiple times,([b65fb7f5f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b65fb7f5f9657767a727155a894701e69bf5b968))
+- feat: Optimize calls to finalizeMutationUpdates method,([969922612](https://gitcode.com/openharmony-sig/ohos_react_native/commit/969922612ed671898dc44472e16ec459d1c977ff))
+- fix: Fixed the white screen error during version verification,([6f291f016](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6f291f0161ea21cf3b9c164b772388d4ba7fc373))
+- fix: Fix the issue where the height attribute of the slider component does not take effect,([b7417ee46](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b7417ee462c151644b4f207b966e67d2f6b2f401))
+- fix: jsvm code cache leak,([e6a993196](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6a993196520888a79cf45785231f484eae1b098))
+- fix: Resolve abnormal formatting of network request paths,([32a314c2d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32a314c2da3ee0f68053e658a3ee853706db4bd2))
+- Add support for autoComplete prop in TextInput component,([7fd71823b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7fd71823b51623991b1191a0155a8194e1010df1))
+
+## v0.77.37
+
+- [chore]: updated to version 6.0.2.130(0.77.36),([9a9134aee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9a9134aee4b60e51db3b9d5936ad9200ddab597f))
+- fix(interop61): In rn0.61, the reactNativeVersion field of the platform property is returning an incorrect value.,([c1943a0ab](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c1943a0abef5c36decc33100a1b51e6150a8e5ac))
+- Fix setNativeProps for scroll view base components on 61,([e5adb0974](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e5adb09742e86add6e8a418426db295be400d557))
+- reapply state on layout changes to fix text reflow,([a25c26448](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a25c2644802d910c9951d7c6513acfd7c4839d42))
+- fix: Addressing the Issue of Vague Documentation in the AutoLink Documentation,([8c6450a62](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8c6450a62749f41a2e89dc4d0420e65eeeecfa93))
+- tester: Added test cases related to version 0.61.,([cf4784d55](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cf4784d55637291b814c11cd2a55d069f91d2fc8))
+- chore: link more libraries to tester-ecosystem7,([a6abd2412](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a6abd24121669df5fdd6cb5c75dd1a433af6a510))
+
+## v0.77.36
+
+- doc:update demo_without_rnAbility,([0ec2893d2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ec2893d2a83be69d60b11d08495705f47d1a8de))
+- [chore]: updated to version 6.0.2.120(0.77.35),([90779701a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/90779701a90b532d27e6d7f56c11349171f8922e))
+- fix: The size property of the RefreshControl component is not working.,([0e3d295cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0e3d295cf5d7032eedce685f7a36f552df34dfe5))
+- fix: Invalid timeout issue for network request settings exceeding 60 seconds,([c424893c7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c424893c71489acba852143dc6958fcd69e6607a))
+- fix: alignItems:baseline,([984a97b24](https://gitcode.com/openharmony-sig/ohos_react_native/commit/984a97b2446182793eebfb4bc8cc5fc3174086ef))
+- fix(interop61): Case sensitivity caused compilation errors on Windows.,([72e524453](https://gitcode.com/openharmony-sig/ohos_react_native/commit/72e524453640a44758f87c9ac88a3165275e8793))
+- fix: failing init-ws due to the wrong rnoh dependency version,([f0af10547](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f0af105476bb1a714e9efdcaebed3ed83d2cba1c))
+- Patch rn common to fix mounting under display none,([b2b2b8117](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b2b2b811773778179ede680f6922617adf1b5021))
+- feat: ScrollViewComponentInstance::setNestedScrollMode,([5b0ffb236](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5b0ffb236485568f74da134ef0e3547f67a30a75))
+- Fix Timers example on 0.61 to match behaviour in Android and RNOH,([daf0eb91d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/daf0eb91dbf527b7b4070ff4b353baa097f7e605))
+
+## v0.77.35
+
+- fix: animated value test,([18330e801](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18330e8011a4779c2900d4dfddc0fd08f33d1f32))
+- [chore]: updated to version 6.0.2.110(0.77.34),([e6c50bcb2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6c50bcb222e8aaeaea7857bd4905ca906425cca))
+- feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
+- feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))
+
+## v0.77.34
+- feat: sub-thread ArkUI component pre-creation and parallel create command execution,([4000f8980](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4000f898013186788ff75aa740dc1acbdedf201d))
+- feat(interop61): autolinking + chore(interop61): build script,([ecae667c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ecae667c879896e7ccb6e4582c75174e818e0b01))
+- fix(interop61): The testID attribute is not working.,([57ccf316e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/57ccf316e626ca1c7fea5a2d5b7c3e0b9aa5cf51))
+- Add direction param to the failing test cases in RTLExample (0.61 tester),([a7abc437b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a7abc437b98eebbea2ac84473d4afdb731669c70))
+- fix: Specification Limit Violation issue,([08572d9fe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/08572d9feba9c508d082c7a55c1b6f1108b0fcd5))
+- Fix dependency circle in interop 61,([6f49731f7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6f49731f7d9a8317ca8a06a4b6f4e581e7b89420))
+- Fix SafeAreaView measurement,([f426828f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f426828f94e84679ff50ef639cdf17bdec1bdd6b))
 
 ## v0.82.1
 
@@ -6,6 +71,33 @@
 - feat: add experimental Hermes V1 support,([8542d4831](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8542d4831ad2b405d2e6958614ee27dab6b77c00))
 - docs：updated documentation to version 0.82,([7ececdebe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7ececdebe5d8a3d8d60fd247e7984c3a84401320))
 - chore: update react-native to 0.82.1,([b240107cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b240107cfd3520da20d18f134c93aeb3a5bdae09))
+## v0.77.33
+- fix: fix the log format for successful bundle loading,([c982656d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c982656d3279dac724fa0165b5e91df6d064f7fe))
+- fix: the issue where ALL_CONTAINERS_CLICKABLE sometimes does not take effect.,([f99b1ae3a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f99b1ae3a10ee53e7dba9a1568134fed9219412c))
+- fix: appStateTM receives events only from its own RN instance,([1f50ffe48](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1f50ffe484df54e97275863eb677687fd9b9e9dc))
+- doc:update compilation-faqs.md,([cf4d88cc9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cf4d88cc94d0b2b8ea3126e6eb4d4864c3380020))
+- doc:Update Codegen.md,([afda8adfb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/afda8adfbb2b423296a92492767b6fd5d75cf706))
+- [chore]: updated to version 6.0.1.130(0.77.32),([3060bab8a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3060bab8a8f1c989b7d672e2201f3ceb8bb3c651))
+
+## v0.77.32
+- Feat: Scrollview add velocity,([30e05ee29](https://gitcode.com/openharmony-sig/ohos_react_native/commit/30e05ee299c5b58d82250796905bdaf5f5a2bc27))
+- feat(interop-61): Implement ProgressBarAndroid,([88a3d3148](https://gitcode.com/openharmony-sig/ohos_react_native/commit/88a3d3148e49182e310fba36e512644f0e00081f))
+- fix: imperative passing props to surface,([11a7c2323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/11a7c23235f90042eab98a67d4eaa978e6337be8))
+- fix: Multiple sandbox videos on the same path are not displayed,([0119a4756](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0119a4756d34ee1a4ad64741ddbb13b3a63d8595))
+- Feat: Migrate AppState, and Linking TurboModules to the worker thread,([2709dd0b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2709dd0b60fa7a111fbbb307b1d510261ae6f918))
+- fix:Fix when disableIntervalMomentum is set on the ScrollView, the ScrollView does not follow the finger while scrolling and only continues to scroll after the finger lifts off the screen.,([309103680](https://gitcode.com/openharmony-sig/ohos_react_native/commit/309103680faa9e401299ef6445e3db9c4c3d3c7b))
+- feat: Add support for oneTimeCode in textContentType,([f3affbdbe](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3affbdbeb04408c0cf726f701685b0ce812d3e4))
+- feat(interop-61): AsyncStorage,([0ae45eb26](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ae45eb26a8490fb4933d9fbf1cc6cf219923b6f))
+- fix: Image events should contain original uri instead of cache path,([0b86daab0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0b86daab01f0a9b5d0dcb2e4f11ed9806fb3547d))
+- chore: adapt scripts to bypass vulnerability in @react-native-community/cli,([0d3e3e902](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0d3e3e902ea03439fe87cfeb5f0bb2af2e0d585d))
+- fix: duplicate rootViewTag issues between different RNInstances,([6858feeea](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6858feeeae72fae891c7217b9e81537cb72fd287))
+- Fix PickerIOS not rendering items in some specific scenrios,([854551f95](https://gitcode.com/openharmony-sig/ohos_react_native/commit/854551f95ce7f8e18df99168f7d03e91367a4342))
+- chore: setup RNOH testing libraries in RN Tester 61,([e877d54a3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e877d54a32927e9820df1f66860df7f0ed36e7d9))
+- docs(interop-61): README.md,([ef65dfc96](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ef65dfc965d5e8374a2dc449a25ca622b9100e40))
+- fix: momentum and scroll drag events during pull to refresh,([75acce37d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/75acce37d25dae1098444dafbc5375a78ef3195d))
+- docs: turn off the obfuscation feature.,([ffc698dab](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ffc698dab68174f750a92cbb8ea7a3e71e494cd0))
+- [chore]: updated to version 6.0.1.120(0.77.31),([c4bae7184](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c4bae7184312ca8246e3f8ae0ee97fe1c8405547))
+- docs: fix RNInstance API-Description in en/zh-cn,([af8a871a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/af8a871a4ac886beb29af89b4f9e7a205ed824ac))
 
 ## v0.77.31
 
@@ -233,7 +325,7 @@
 - fix: In the TextInput component, when entering a bank card number, the cursor does not automatically move past the space after encountering one.,([884c8a85](https://gitcode.com/openharmony-sig/ohos_react_native/commit/884c8a8568ccb77b722a078590cb847f8114e02c))
 - fix: rnoh 0.77 package doesn't have all dependencies in package.json,([483f6519](https://gitcode.com/openharmony-sig/ohos_react_native/commit/483f65198cc4d7305b99b89553c8e9cd709a1084))
 - fix:crash due to destruction on main thread,([d113ce25](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d113ce259e730387e6935db15565463376c5fd4a))
-- ​fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
+- fix the componentInstance null pointer issue​.,([67f14115](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67f141155027bbff3e837f76199fbe6d89fc6322))
 - fix: Modal fails to appear on the right side when the RN page is displayed on the right in a Navigation split-screen layout.,([6fd2ce21](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6fd2ce210a581dd3a70afcdfa5c32925cc264e10))
 - fix: C TextInput/TextArea with negative lineHeight behave differently from ArkTS TextInput/TextArea,([79cb8445](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79cb84456e7397b329379b97abd6bd98e0f79553))
 - [chore]: updated to version 6.0.0.500(0.77.14),([043573f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/043573f2e70deebc250aec307ac1a049e5e0098d))

@@ -60,7 +60,7 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     napi_env workerEnv,
     std::shared_ptr<TaskExecutor> taskExecutor,
     std::shared_ptr<ArkTSChannel> arkTSChannel,
-    RNOHMarker::RNOHMarkerListener::Unique markerListener,
+    RNOHMarker::RNOHMarkerListener::Shared markerListener,
     std::unique_ptr<NapiTaskRunner> workerTaskRunner,
     ArkTSBridge::Shared arkTSBridge,
     NapiRef mainArkTSTurboModuleProviderRef,

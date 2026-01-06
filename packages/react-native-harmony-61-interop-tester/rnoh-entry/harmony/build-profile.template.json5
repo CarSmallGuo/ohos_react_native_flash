@@ -47,6 +47,18 @@
           ],
         },
       ],
+    },
+    {
+      name: 'react_native_tester_helpers',
+      srcPath: './react_native_tester_helpers',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
     }
   ],
 }

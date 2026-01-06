@@ -5,13 +5,14 @@
   "scripts": {
     "postinstall": "node ./scripts/create-build-profile",
     "dev": "concurrently -n 'metro,hdc-server' -c 'yellow,cyan,green' \"pnpm metro\" \"pnpm hdc-server\"",
-    "metro": "react-native start --port 8085 --client-logs",
+    "metro": "react-native start --host 127.0.0.1 --port 8085 --client-logs",
     "hdc-server": "hdc rport tcp:8088 tcp:8088 && npx hdc-server --port 8088",
     "bundle:hermes": "react-native bundle-harmony --dev=false --minify=true --js-engine=hermes --hermesc-dir ../../../node_modules/react-native/sdks/hermesc",
-    "harmony": "react-native run-harmony --port 8085",
+    "harmony": "react-native run-harmony --port 8085  --no-packager",
     "verify": "pnpm run typecheck && pnpm run lint:js",
     "typecheck": "tsc --noEmit",
-    "lint:js": "eslint index.js ./src --max-warnings 0"
+    "lint:js": "eslint index.js ./src --max-warnings 0",
+    "codegen-lib": "react-native codegen-lib-harmony --no-safety-check --arkts-components-spec-paths ./specs/components --npm-package-name rnoh-tester61 --cpp-output-path ./harmony/react_native_tester_helpers/src/main/cpp/generated --ets-output-path ./harmony/react_native_tester_helpers/src/main/ets/generated"
   },
   "dependencies": {
     "@react-native-oh/react-native-harmony": "workspace:*",

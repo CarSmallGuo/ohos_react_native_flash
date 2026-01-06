@@ -33,7 +33,8 @@ import font from "@ohos.font"
 import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
 import { JSEngineName } from './types'
 import { common } from '@kit.AbilityKit'
-
+import { emitter } from '@kit.BasicServicesKit'
+import type { JSPackagerClientConfig } from './JSPackagerClient'
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
 
@@ -87,6 +88,10 @@ export type StageChangeEventArgsByEventName = {
 };
 
 export type BundleExecutionStatus = 'RUNNING' | 'DONE';
+
+interface RNInstancesCoordinator {
+  updatePackagerClientConfig: (config: JSPackagerClientConfig) => void;
+}
 
 const rootDescriptor = {
   isDynamicBinder: false,
@@ -529,7 +534,7 @@ export interface FrameNodeFactory {
 
 export class RNInstanceImpl implements RNInstance {
   private turboModuleProvider: TurboModuleProvider<UITurboModule | AnyThreadTurboModule>;
-  private surfaceCounter = 0;
+  private static surfaceCounter = 0;
   private lifecycleState: LifecycleState = LifecycleState.BEFORE_CREATE
   private bundleExecutionStatusByBundleURL: Map<string, BundleExecutionStatus> = new Map()
   private rnInstanceErrorEventEmitter: RNInstanceErrorEventEmitter = new EventEmitter();
@@ -1011,6 +1016,12 @@ export class RNInstanceImpl implements RNInstance {
           true,
         ]);
         this.logger.info('Configured hot reloading');
+        const updateConfig = {
+          host: hotReloadConfig.host,
+          port: hotReloadConfig.port
+        }
+        const curInstancesCoordinator = AppStorage.get('RNInstancesCoordinator') as RNInstancesCoordinator;
+        curInstancesCoordinator?.updatePackagerClientConfig(updateConfig)
       }
       const isRemoteBundle = bundleURL.startsWith('http');
       if (this.shouldEnableDebugger && isRemoteBundle) {
@@ -1032,10 +1043,10 @@ export class RNInstanceImpl implements RNInstance {
       });
       this.logger.info(
         `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`,
-        {
+        JSON.stringify({
           bundleUrl: this.lastBundleUrl ?? '<unknown>',
           attachedLabel: this.attachedLabel || '',
-        }
+        })
       );
     } catch (err) {
       this.bundleExecutionStatusByBundleURL.delete(bundleURL);
@@ -1110,6 +1121,8 @@ export class RNInstanceImpl implements RNInstance {
     }
     this.lifecycleState = LifecycleState.READY;
     this.lifecycleEventEmitter.emit('FOREGROUND');
+    const foregroundEventName = `FOREGROUND_${this.id}`;
+    emitter.emit(foregroundEventName);
     this.postMessageToCpp('FOREGROUND', {});
   }
 
@@ -1119,6 +1132,8 @@ export class RNInstanceImpl implements RNInstance {
     }
     this.lifecycleState = LifecycleState.PAUSED;
     this.lifecycleEventEmitter.emit('BACKGROUND');
+    const backgroundEventName = `BACKGROUND_${this.id}`;
+    emitter.emit(backgroundEventName);
     this.postMessageToCpp('BACKGROUND', {});
   }
 
@@ -1144,15 +1159,19 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {
     if (windowStageEvent == window.WindowStageEventType.ACTIVE) {
       this.stageEventEmitter.emit('APP_STATE_FOCUS');
+      const appStateFocusEventName = `APP_STATE_FOCUS_${this.id}`;
+      emitter.emit(appStateFocusEventName);
     } else if (windowStageEvent == window.WindowStageEventType.INACTIVE) {
       this.stageEventEmitter.emit('APP_STATE_BLUR');
+      const appStateBlurEventName = `APP_STATE_BLUR_${this.id}`;
+      emitter.emit(appStateBlurEventName);
     }
   }
 
   private getNextSurfaceTag(): Tag {
     // NOTE: this is done to mirror the iOS implementation.
     // For details, see `RCTAllocateRootViewTag` in iOS implementation.
-    return this.surfaceCounter++ * 10 + 1;
+    return RNInstanceImpl.surfaceCounter++ * 10 + 1;
   }
 
   public shouldUIBeUpdated(): boolean {
@@ -1324,42 +1343,43 @@ export class RNInstanceImpl implements RNInstance {
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
   }
+
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
   public startJSFpsMonitor(callback: (fps: number) => void): void {
     this.napiBridge.startJSFpsMonitor(this.id, callback);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController when PerfMonitor is toggled
+   */
   public stopJsFpsMonitor(): void {
     this.napiBridge.stopJsFpsMonitor(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController when PerfMonitor is toggled
- */
+   * @internal
+   * Called by PerfMonitorController to get component instances count
+   */
   public getComponentInstancesCount(): number {
     return this.napiBridge.getComponentInstancesCount(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController to get runtime heap usage
- */
+   * @internal
+   * Called by PerfMonitorController to get runtime heap usage
+   */
   public getJSRuntimeHeapUsage(): number {
     return this.napiBridge.getJSRuntimeHeapUsage(this.id);
   }
 
   /**
- * @internal
- * Called by PerfMonitorController to get runtime heap usage
- */
+   * @internal
+   * Called by PerfMonitorController to get performance metrics
+   */
   public getPerformanceMetricsSnapshot() {
     return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
   }

@@ -22,10 +22,9 @@
   ],
   "scripts": {
     "build": "node ./scripts/build-har.js",
-    "build:har": "node ./scripts/build-har.js",
     "build:hermes": "sh ./scripts/build-hermes.sh",
     "build:hermesv1": "cross-env HERMES_V1_ENABLED=true sh ./scripts/build-hermes.sh",
-    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build:har",
+    "prepack": "cd .. && pnpm _integrate-upstream-code && cd react-native-harmony && pnpm build",
     "test": "jest",
     "verify": "npm run test"
   },
