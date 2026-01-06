@@ -74,6 +74,17 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
           }
         });
   }
+  template <typename Operation>
+  void performOnJSThread(Operation operation) {
+    m_taskExecutor->runTask(
+        TaskThread::JS,
+        [weakMountingManager = m_mountingManager,
+         operation = std::move(operation)] {
+          if (auto mountingManager = weakMountingManager.lock()) {
+            operation(mountingManager);
+          }
+        });
+  }
   static void logTransactionTelemetryMarkers(
       facebook::react::MountingTransaction const& transaction);
 

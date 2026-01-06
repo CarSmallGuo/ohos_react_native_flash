@@ -504,6 +504,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                           .qos(THREAD_PRIORITY_LEVEL_5));
           ShadowViewMutationList otherCreateMutationList;
           ShadowViewMutationList otherMutationList;
+          ShadowViewMutationList createMutationList;
 
           for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
             auto const& mutation = transaction->getMutations()[i];
@@ -521,6 +522,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                                << " failed: " << e.what();
                   }
                 });
+                createMutationList.push_back(mutation);
               } else {
                 otherCreateMutationList.push_back(mutation);
               }
@@ -529,6 +531,10 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
             }
           }
           job_partner->wait();
+          job_partner->submit([this, &createMutationList] {
+            this->m_mountingManager.lock()->finalizeMutationUpdates(
+                createMutationList);
+          });
 
           performOnMainThread(
               [transaction, otherCreateMutationList, taskTrace, this](
@@ -536,8 +542,10 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                 facebook::react::SystraceSection s(
                     "#RNOH::SchedulerDelegate::otherCreate");
                 mountingManager->didMount(otherCreateMutationList);
+                mountingManager->finalizeMutationUpdates(
+                    otherCreateMutationList);
               });
-
+          job_partner->wait();
           const auto surfaceId = transaction->getSurfaceId();
           const bool inLoadWindow = isInInitialLoadWindow(surfaceId);
           if (inLoadWindow) {
@@ -549,12 +557,13 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                  this](MountingManager::Shared const& mountingManager) {
                   facebook::react::SystraceSection s(taskTrace.c_str());
                   mountingManager->didMount(otherMutationList);
-                  mountingManager->finalizeMutationUpdates(
-                      transaction->getMutations());
-                });
-            performOnMainThread(
-                [this](MountingManager::Shared const& mountingManager) {
-                  mountingManager->clearPreallocatedViews();
+                  mountingManager->finalizeMutationUpdates(otherMutationList);
+                  performOnJSThread(
+                      [this](MountingManager::Shared const& mountingManager) {
+                        facebook::react::SystraceSection s(
+                            "#RNOH::SchedulerDelegate::clearPreallocatedViews");
+                        mountingManager->clearPreallocatedViews();
+                      });
                 });
             return;
           }
@@ -570,6 +579,7 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                       "#RNOH::SchedulerDelegate::other-nonCreate-A size:",
                       batchA.size());
                   mountingManager->didMount(batchA);
+                  mountingManager->finalizeMutationUpdates(batchA);
                 });
             performOnMainThreadNextFrame(
                 [transaction, batchB, this](
@@ -578,9 +588,13 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                       "#RNOH::SchedulerDelegate::other-nonCreate-B size:",
                       batchB.size());
                   mountingManager->didMount(batchB);
-                  mountingManager->finalizeMutationUpdates(
-                      transaction->getMutations());
-                  mountingManager->clearPreallocatedViews();
+                  mountingManager->finalizeMutationUpdates(batchB);
+                  performOnJSThread(
+                      [this](MountingManager::Shared const& mountingManager) {
+                        facebook::react::SystraceSection s(
+                            "#RNOH::SchedulerDelegate::clearPreallocatedViews");
+                        mountingManager->clearPreallocatedViews();
+                      });
                 });
           } else {
             performOnMainThread(
@@ -589,14 +603,13 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
                   facebook::react::SystraceSection s(
                       "#RNOH::SchedulerDelegate::other-and-finalize");
                   mountingManager->didMount(otherMutationList);
-                  mountingManager->finalizeMutationUpdates(
-                      transaction->getMutations());
-                });
-            performOnMainThread(
-                [this](MountingManager::Shared const& mountingManager) {
-                  facebook::react::SystraceSection s(
-                      "#RNOH::SchedulerDelegate::clearPreallocatedViews");
-                  mountingManager->clearPreallocatedViews();
+                  mountingManager->finalizeMutationUpdates(otherMutationList);
+                  performOnJSThread(
+                      [this](MountingManager::Shared const& mountingManager) {
+                        facebook::react::SystraceSection s(
+                            "#RNOH::SchedulerDelegate::clearPreallocatedViews");
+                        mountingManager->clearPreallocatedViews();
+                      });
                 });
           }
           logTransactionTelemetryMarkers(*transaction);
