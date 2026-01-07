@@ -1,0 +1,227 @@
+diff --git forkSrcPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h forkDstPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
+index d32fbc6870d48c61ef81cd10dae5d74ef9508ef0..5044046b8da2e409cd5098d4da243c83f1195a4a 100644
+--- forkSrcPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
++++ forkDstPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
+@@ -162,67 +162,125 @@ class CppComponentInstance : public ComponentInstance,
+     return m_layoutMetrics;
+   }
+ 
+-  bool containsPoint(facebook::react::Point const& point) const override {
++bool containsPoint(facebook::react::Point const& point) const override {
+     auto hitRect = getHitRect();
+-    return hitRect.containsPoint(point);
+-  }
++    
++    // 添加日志
++    LOG(INFO) << "TouchTarget::containsPoint: Component tag=" << getTag()
++              << ", Point(" << point.x << ", " << point.y 
++              << ") vs HitRect(" << hitRect.origin.x << ", " << hitRect.origin.y 
++              << ", " << hitRect.size.width << "x" << hitRect.size.height << ")";
++    
++    bool result = hitRect.containsPoint(point);
++    
++    LOG(INFO) << "TouchTarget::containsPoint: Result=" << result 
++              << " for tag=" << getTag();
++    return result;
++}
+ 
+-  bool containsPointInBoundingBox(
+-      facebook::react::Point const& point) override {
++bool containsPointInBoundingBox(facebook::react::Point const& point) override {
+     auto boundingBox = this->getBoundingBox();
+-    return boundingBox.containsPoint(point);
+-  }
++    
++    // 添加日志
++    LOG(INFO) << "TouchTarget::containsPointInBoundingBox: Component tag=" << getTag()
++              << ", Point(" << point.x << ", " << point.y 
++              << ") vs BoundingBox(" << boundingBox.origin.x << ", " << boundingBox.origin.y 
++              << ", " << boundingBox.size.width << "x" << boundingBox.size.height << ")";
++    
++    bool result = boundingBox.containsPoint(point);
++    
++    LOG(INFO) << "TouchTarget::containsPointInBoundingBox: Result=" << result 
++              << " for tag=" << getTag();
++    return result;
++}
+ 
+-  bool canHandleTouch() const override {
++bool canHandleTouch() const override {
+     auto parent = m_parent.lock();
+     if (parent && !parent->canChildrenHandleTouch()) {
+-      return false;
++        LOG(INFO) << "TouchTarget::canHandleTouch: Parent blocks touch for tag=" << getTag();
++        return false;
+     }
++    
+     if (m_props != nullptr) {
+-      auto props =
+-          std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
+-      return props->pointerEvents == facebook::react::PointerEventsMode::Auto ||
+-          props->pointerEvents == facebook::react::PointerEventsMode::BoxOnly;
++        auto props = std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
++        auto pointerEvents = props->pointerEvents;
++        
++        LOG(INFO) << "TouchTarget::canHandleTouch: Component tag=" << getTag()
++                  << ", pointerEvents=" << static_cast<int>(pointerEvents);
++                  
++        bool canHandle = pointerEvents == facebook::react::PointerEventsMode::Auto ||
++                        pointerEvents == facebook::react::PointerEventsMode::BoxOnly;
++        
++        LOG(INFO) << "TouchTarget::canHandleTouch: Result=" << canHandle 
++                  << " for tag=" << getTag();
++        return canHandle;
+     }
++    
++    LOG(INFO) << "TouchTarget::canHandleTouch: No props, default true for tag=" << getTag();
+     return true;
+-  };
++};
+ 
+-  bool canChildrenHandleTouch() const override {
++bool canChildrenHandleTouch() const override {
+     auto parent = m_parent.lock();
+     if (parent && !parent->canChildrenHandleTouch()) {
+-      return false;
++        LOG(INFO) << "TouchTarget::canChildrenHandleTouch: Parent blocks children touch for tag=" << getTag();
++        return false;
+     }
++    
+     if (m_props != nullptr) {
+-      auto props =
+-          std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
+-      return props->pointerEvents == facebook::react::PointerEventsMode::Auto ||
+-          props->pointerEvents == facebook::react::PointerEventsMode::BoxNone;
++        auto props = std::dynamic_pointer_cast<const facebook::react::ViewProps>(m_props);
++        auto pointerEvents = props->pointerEvents;
++        
++        LOG(INFO) << "TouchTarget::canChildrenHandleTouch: Component tag=" << getTag()
++                  << ", pointerEvents=" << static_cast<int>(pointerEvents);
++                  
++        bool canHandle = pointerEvents == facebook::react::PointerEventsMode::Auto ||
++                        pointerEvents == facebook::react::PointerEventsMode::BoxNone;
++        
++        LOG(INFO) << "TouchTarget::canChildrenHandleTouch: Result=" << canHandle 
++                  << " for tag=" << getTag();
++        return canHandle;
+     }
++    
++    LOG(INFO) << "TouchTarget::canChildrenHandleTouch: No props, default true for tag=" << getTag();
+     return true;
+-  };
++};
+ 
+-  bool canSubtreeHandleTouch(facebook::react::Point const& point) override {
++bool canSubtreeHandleTouch(facebook::react::Point const& point) override {
++    LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: Checking subtree for tag=" << getTag()
++              << ", point(" << point.x << ", " << point.y << ")";
++              
+     auto children = getTouchTargetChildren();
+     for (auto const& child : children) {
+-      if (child == nullptr) {
+-        continue;
+-      }
++        if (child == nullptr) {
++            LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: Child is null for tag=" << getTag();
++            continue;
++        }
+ 
+-      auto childPoint = computeChildPoint(point, child);
+-      if (child->canHandleTouch() && child->containsPoint(childPoint) &&
+-          child->getTouchEventEmitter()) {
+-        return true;
+-      }
++        auto childPoint = computeChildPoint(point, child);
++        LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: Child tag=" << child->getTouchTargetTag()
++                  << ", childPoint(" << childPoint.x << ", " << childPoint.y << ")";
++                  
++        if (child->canHandleTouch() && child->containsPoint(childPoint) &&
++            child->getTouchEventEmitter()) {
++            LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: Found handling child tag=" 
++                      << child->getTouchTargetTag();
++            return true;
++        }
+ 
+-      if (child->canChildrenHandleTouch() &&
+-          child->containsPointInBoundingBox(childPoint)) {
+-        if (child->canSubtreeHandleTouch(childPoint)) {
+-          return true;
++        if (child->canChildrenHandleTouch() &&
++            child->containsPointInBoundingBox(childPoint)) {
++            if (child->canSubtreeHandleTouch(childPoint)) {
++                LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: Subtree can handle for child tag=" 
++                          << child->getTouchTargetTag();
++                return true;
++            }
+         }
+-      }
+     }
++    
++    LOG(INFO) << "TouchTarget::canSubtreeHandleTouch: No subtree can handle for tag=" << getTag();
+     return false;
+-  };
++};
+ 
+   facebook::react::Tag getTouchTargetTag() const override {
+     return getTag();
+@@ -246,12 +304,18 @@ class CppComponentInstance : public ComponentInstance,
+     return m_transform;    
+   }
+ 
+-  facebook::react::Rect getBoundingBox() override {
++facebook::react::Rect getBoundingBox() override {
+     if (!m_boundingBox.has_value()) {
+-      calculateBoundingBox();
++        LOG(INFO) << "TouchTarget::getBoundingBox: Calculating for tag=" << getTag();
++        calculateBoundingBox();
+     }
+-    return m_boundingBox.value();
+-  };
++    
++    auto bbox = m_boundingBox.value();
++    LOG(INFO) << "TouchTarget::getBoundingBox: Component tag=" << getTag()
++              << ", boundingBox(" << bbox.origin.x << ", " << bbox.origin.y 
++              << ", " << bbox.size.width << "x" << bbox.size.height << ")";
++    return bbox;
++};
+ 
+   bool isClippingSubviews() const override {
+     return m_isClipping;
+@@ -565,17 +629,30 @@ class CppComponentInstance : public ComponentInstance,
+     }
+   }
+ 
+-  facebook::react::Rect getHitRect() const {
++facebook::react::Rect getHitRect() const {
+     facebook::react::Point origin = {0, 0};
+     auto size = m_layoutMetrics.frame.size;
++    
+     if (m_props) {
+-      origin -= {m_props->hitSlop.left, m_props->hitSlop.top};
+-      size +=
+-          {m_props->hitSlop.right + m_props->hitSlop.left,
+-           m_props->hitSlop.top + m_props->hitSlop.bottom};
++        origin -= {m_props->hitSlop.left, m_props->hitSlop.top};
++        size += {m_props->hitSlop.right + m_props->hitSlop.left,
++                 m_props->hitSlop.top + m_props->hitSlop.bottom};
+     }
+-    return {origin, size};
+-  };
++    
++    auto rect = facebook::react::Rect(origin, size);
++    
++    LOG(INFO) << "TouchTarget::getHitRect: Component tag=" << getTag()
++              << ", layoutMetrics frame(" << m_layoutMetrics.frame.origin.x 
++              << ", " << m_layoutMetrics.frame.origin.y 
++              << ", " << m_layoutMetrics.frame.size.width 
++              << "x" << m_layoutMetrics.frame.size.height 
++              << "), hitSlop(" << m_props->hitSlop.left << ", " << m_props->hitSlop.top 
++              << ", " << m_props->hitSlop.right << ", " << m_props->hitSlop.bottom 
++              << "), final rect(" << rect.origin.x << ", " << rect.origin.y 
++              << ", " << rect.size.width << "x" << rect.size.height << ")";
++    
++    return rect;
++};
+ 
+  private:
+ 

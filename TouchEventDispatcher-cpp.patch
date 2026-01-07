@@ -1,0 +1,93 @@
+diff --git forkSrcPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/arkui/TouchEventDispatcher.cpp forkDstPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/arkui/TouchEventDispatcher.cpp
+index 7d5c0b2584af8037b84c4bb0c72fb870c9bfbd88..b8fc544b17f3eacf339d2300d8dc59d4a6f8663b 100644
+--- forkSrcPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/arkui/TouchEventDispatcher.cpp
++++ forkDstPrefix/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/arkui/TouchEventDispatcher.cpp
+@@ -17,34 +17,62 @@ using Point = facebook::react::Point;
+ static std::pair<TouchTarget::Shared, Point> findTargetForTouchPoint(
+     Point const& point,
+     TouchTarget::Shared const& target) {
++  
++  LOG(INFO) << "findTargetForTouchPoint: Searching at point(" 
++            << point.x << ", " << point.y 
++            << ") for target tag: " << target->getTouchTargetTag();
++
+   bool canHandleTouch = target->canHandleTouch() &&
+       target->containsPoint(point) &&
+       (target->getTouchEventEmitter() != nullptr);
++      
+   bool canChildrenHandleTouch = target->canChildrenHandleTouch() &&
+       target->containsPointInBoundingBox(point);
+ 
++  LOG(INFO) << "findTargetForTouchPoint: Target tag " << target->getTouchTargetTag()
++            << " canHandleTouch: " << canHandleTouch 
++            << ", canChildrenHandleTouch: " << canChildrenHandleTouch;
++
++  // 修复：先检查子组件，如果子组件可以处理触摸，优先返回子组件
+   if (canChildrenHandleTouch) {
+     auto children = target->getTouchTargetChildren();
+-    // we want to check the children in reverse order, since the last child is
+-    // the topmost one
++    LOG(INFO) << "findTargetForTouchPoint: Target has " << children.size() << " children";
++    
++    // 注意：这里要正序遍历，因为最上层的组件应该在最后
++    // 但在 React Native 中，最晚渲染的组件（最上层）应该在前面
+     std::reverse(children.begin(), children.end());
+     for (auto const& child : children) {
+       if (child == nullptr) {
+         RNOH_ASSERT(child != nullptr);
+         continue;
+       }
++      
++      LOG(INFO) << "findTargetForTouchPoint: Checking child tag: " 
++                << child->getTouchTargetTag();
++                
+       auto childPoint = target->computeChildPoint(point, child);
++      LOG(INFO) << "findTargetForTouchPoint: Child point: (" 
++                << childPoint.x << ", " << childPoint.y << ")";
++                
+       auto result = findTargetForTouchPoint(childPoint, child);
+       if (result.first != nullptr) {
++        LOG(INFO) << "findTargetForTouchPoint: Found target in child: " 
++                  << result.first->getTouchTargetTag()
++                  << " at point(" << result.second.x << ", " << result.second.y << ")";
+         return result;
+       }
+     }
+   }
+ 
++  // 只有当没有子组件可以处理触摸时，才使用当前组件
+   if (canHandleTouch) {
++    LOG(INFO) << "findTargetForTouchPoint: Using current target: " 
++              << target->getTouchTargetTag()
++              << " at point(" << point.x << ", " << point.y << ")";
+     return std::make_pair(target, point);
+   }
+ 
++  LOG(INFO) << "findTargetForTouchPoint: No target found";
+   return std::make_pair(nullptr, Point{});
+ }
+ 
+@@ -180,6 +208,13 @@ std::vector<TouchPoint> getTouchesFromEvent(ArkUI_UIInputEvent* event) {
+ void TouchEventDispatcher::dispatchTouchEvent(
+     ArkUI_UIInputEvent* event,
+     TouchTarget::Shared const& rootTarget) {
++  // 添加事件分发的详细日志
++  auto action = OH_ArkUI_UIInputEvent_GetAction(event);
++  auto touchPoint = getActiveTouchFromEvent(event);
++  
++  LOG(INFO) << "dispatchTouchEvent: Action=" << action 
++            << ", Touch at (" << touchPoint.nodeX << ", " << touchPoint.nodeY << ")";
++
+ #ifdef C_API_ARCH
+   auto action = OH_ArkUI_UIInputEvent_GetAction(event);
+   auto timestamp = OH_ArkUI_UIInputEvent_GetEventTime(event);
+@@ -208,6 +243,9 @@ void TouchEventDispatcher::dispatchTouchEvent(
+               .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
+               .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
+           rootTarget);
++      LOG(INFO) << "dispatchTouchEvent: Found target tag=" 
++        << (touchTarget ? std::to_string(touchTarget->getTouchTargetTag()) : "nullptr")
++        << " for touch at (" << touchPoint.nodeX << ", " << touchPoint.nodeY << ")";
+       if (touchTarget == nullptr) {
+         continue;
+       }
