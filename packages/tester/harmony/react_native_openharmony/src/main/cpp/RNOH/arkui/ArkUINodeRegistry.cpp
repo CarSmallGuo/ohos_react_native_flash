@@ -28,6 +28,10 @@ ArkUINodeRegistry& ArkUINodeRegistry::getInstance() {
   return *instance;
 }
 
+bool ArkUINodeRegistry::isInitialized() {
+  return instance != nullptr;
+}
+
 void ArkUINodeRegistry::registerTouchHandler(
     ArkUINode* node,
     TouchEventHandler* touchEventHandler) {
@@ -54,6 +58,10 @@ void ArkUINodeRegistry::unregisterTouchHandler(ArkUINode* node) {
 }
 
 ArkUINodeRegistry::ArkUINodeRegistry(ArkTSBridge::Shared arkTSBridge) {
+  reinitializeNodeEventReceiver();
+}
+
+void ArkUINodeRegistry::reinitializeNodeEventReceiver() {
   NativeNodeApi::getInstance()->registerNodeEventReceiver(
       [](ArkUI_NodeEvent* event) {
         ArkUINodeRegistry::getInstance().receiveEvent(event);

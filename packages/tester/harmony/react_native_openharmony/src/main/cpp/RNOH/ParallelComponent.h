@@ -27,7 +27,6 @@ const std::unordered_set<facebook::react::ComponentHandle>
         facebook::react::ScrollViewShadowNode::Handle(),
         facebook::react::ViewShadowNode::Handle(),
         facebook::react::TextShadowNode::Handle(),
-        facebook::react::TextInputShadowNode::Handle(),
         facebook::react::RawTextShadowNode::Handle(),
         facebook::react::RootShadowNode::Handle(),
         facebook::react::SwitchShadowNode::Handle(),

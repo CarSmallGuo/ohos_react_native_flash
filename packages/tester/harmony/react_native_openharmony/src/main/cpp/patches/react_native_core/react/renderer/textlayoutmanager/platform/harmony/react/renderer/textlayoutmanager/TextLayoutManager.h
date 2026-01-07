@@ -27,15 +27,15 @@ using SharedTextLayoutManager = std::shared_ptr<const TextLayoutManager>;
 class TextLayoutManagerDelegate {
  public:
   virtual TextMeasurement measure(
-      const AttributedStringBox& attributedStringBox,
+      const AttributedString& attributedString,
       const ParagraphAttributes& paragraphAttributes,
       const TextLayoutContext& layoutContext,
-      LayoutConstraints layoutConstraints) = 0;
+      const LayoutConstraints& layoutConstraints) const = 0;
 
   virtual LinesMeasurements measureLines(
       const AttributedStringBox& attributedStringBox,
       const ParagraphAttributes& paragraphAttributes,
-      const Size& size) = 0;
+      const Size& size) const = 0;
 };
 
 /*
@@ -53,26 +53,17 @@ class TextLayoutManager {
   /*
    * Measures `attributedStringBox` using native text rendering infrastructure.
    */
-  virtual TextMeasurement measure(
+  TextMeasurement measure(
       const AttributedStringBox& attributedStringBox,
       const ParagraphAttributes& paragraphAttributes,
       const TextLayoutContext& layoutContext,
-      LayoutConstraints layoutConstraints) const;
-
-  /**
-   * Measures an AttributedString on the platform, as identified by some
-   * opaque cache ID.
-   */
-  virtual TextMeasurement measureCachedSpannableById(
-      int64_t cacheId,
-      const ParagraphAttributes& paragraphAttributes,
-      LayoutConstraints layoutConstraints) const;
+      const LayoutConstraints& layoutConstraints) const;
 
   /*
    * Measures lines of `attributedString` using native text rendering
    * infrastructure.
    */
-  virtual LinesMeasurements measureLines(
+  LinesMeasurements measureLines(
       const AttributedStringBox& attributedStringBox,
       const ParagraphAttributes& paragraphAttributes,
       const Size& size) const;
@@ -87,7 +78,7 @@ class TextLayoutManager {
    * Calculates baseline of `attributedString` using native text rendering
    * infrastructure.
    */
-  virtual Float baseline(
+  Float baseline(
       const AttributedStringBox& attributedStringBox,
       const ParagraphAttributes& paragraphAttributes,
       const Size& size) const;

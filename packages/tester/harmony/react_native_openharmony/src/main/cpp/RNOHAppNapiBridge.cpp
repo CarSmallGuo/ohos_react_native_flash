@@ -23,6 +23,7 @@
 #include "RNOH/JSEngineProvider.h"
 #include "RNOH/JSInspectorHostTargetDelegate.h"
 #include "RNOH/LogSink.h"
+#include "RNOH/ParallelCheck.h"
 #include "RNOH/Performance/HiTraceRNOHMarkerListener.h"
 #include "RNOH/Performance/PerformanceMetricsRegistry.h"
 #include "RNOH/Performance/RNOHMarker.h"
@@ -521,7 +522,7 @@ static napi_value updateSurfaceConstraints(
   return invoke(env, [&] {
     DLOG(INFO) << "updateSurfaceConstraints";
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 10);
+    auto args = arkJS.getCallbackArgs(info, 11);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -537,7 +538,8 @@ static napi_value updateSurfaceConstraints(
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]));
     return arkJS.getNull();
   });
 }
@@ -546,7 +548,7 @@ static napi_value measureSurface(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     DLOG(INFO) << "measureSurface";
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 10);
+    auto args = arkJS.getCallbackArgs(info, 11);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -561,7 +563,8 @@ static napi_value measureSurface(napi_env env, napi_callback_info info) {
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]));
     return arkJS.createObjectBuilder()
         .addProperty("width", size.width)
         .addProperty("height", size.height)
@@ -589,7 +592,7 @@ static napi_value createSurface(napi_env env, napi_callback_info info) {
 static napi_value startSurface(napi_env env, napi_callback_info info) {
   return invoke(env, [&] {
     ArkJS arkJS(env);
-    auto args = arkJS.getCallbackArgs(info, 11);
+    auto args = arkJS.getCallbackArgs(info, 12);
     size_t instanceId = arkJS.getDouble(args[0]);
     auto rnInstance = maybeGetInstanceById(instanceId);
     if (!rnInstance) {
@@ -606,8 +609,9 @@ static napi_value startSurface(napi_env env, napi_callback_info info) {
         arkJS.getDouble(args[6]),
         arkJS.getDouble(args[7]),
         arkJS.getDouble(args[8]),
-        arkJS.getBoolean(args[9]),
-        arkJS.getDynamic(args[10]));
+        arkJS.getDouble(args[9]),
+        arkJS.getBoolean(args[10]),
+        arkJS.getDynamic(args[11]));
     return arkJS.getNull();
   });
 }
@@ -960,6 +964,18 @@ static napi_value getNativeNodeIdByTag(napi_env env, napi_callback_info info) {
     auto nativeNodeId = rnInstanceCAPI->getNativeNodeIdByTag(tag);
     return nativeNodeId.has_value() ? arkJS.createString(nativeNodeId.value())
                                     : arkJS.getUndefined();
+  });
+}
+
+static napi_value setParallelizationEnabled(
+    napi_env env,
+    napi_callback_info info) {
+  return invoke(env, [&] {
+    ArkJS arkJS(env);
+    auto args = arkJS.getCallbackArgs(info, 1);
+    auto enabled = arkJS.getBoolean(args[0]);
+    rnoh::SetParallelizationEnabled(enabled);
+    return arkJS.getUndefined();
   });
 }
 
@@ -1318,6 +1334,14 @@ static napi_value Init(napi_env env, napi_value exports) {
       {"getPerformanceMetricsSnapshot",
        nullptr,
        ::getPerformanceMetricsSnapshot,
+       nullptr,
+       nullptr,
+       nullptr,
+       napi_default,
+       nullptr},
+      {"setParallelizationEnabled",
+       nullptr,
+       ::setParallelizationEnabled,
        nullptr,
        nullptr,
        nullptr,

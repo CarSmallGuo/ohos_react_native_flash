@@ -5,22 +5,25 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 #pragma once
+#include <glog/logging.h>
+#include <atomic>
 #include "ApiVersionCheck.h"
 
 namespace rnoh {
-/**
- * @ThreadSafe
- * @internal
- * @brief Check if parallelization optimization is
- * enabled by user and API level >= 22
- *
- * @return true if API level >= 22
- * && user set PARALLELIZATION_ENABLE, false otherwise.
- */
+
+class RNInstanceCAPI;
+
+extern bool PARALLEL_RUNTIME_SWITCH;
+
+inline bool GetParallelizationEnabled() {
+  return PARALLEL_RUNTIME_SWITCH;
+}
+
+void SetParallelizationEnabled(bool enabled);
 
 inline bool IsParallelizationEnabled() {
 #ifdef PARALLELIZATION_ON
-  return IsAtLeastApi22();
+  return IsAtLeastApi22() && GetParallelizationEnabled();
 #else
   return false;
 #endif

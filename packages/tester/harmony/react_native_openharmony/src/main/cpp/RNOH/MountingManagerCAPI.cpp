@@ -7,11 +7,18 @@
 
 #include "MountingManagerCAPI.h"
 #include <cxxreact/SystraceSection.h>
-#include "RNOH/FFRTConfig.h"
-#include "RNOH/ParallelCheck.h"
-#include "RNOH/ParallelComponent.h"
+#include <react/renderer/components/image/ImageShadowNode.h>
+#include <react/renderer/components/rncore/ShadowNodes.h>
+#include <react/renderer/components/root/RootShadowNode.h>
+#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/RawTextShadowNode.h>
+#include <react/renderer/components/text/TextShadowNode.h>
+#include <react/renderer/components/textinput/TextInputShadowNode.h>
+#include <react/renderer/components/view/ViewShadowNode.h>
+#include "ParallelCheck.h"
 #include "RNOH/Performance/RNOHMarker.h"
-#include "ffrt/cpp/pattern/job_partner.h"
+#include "RNOH/arkui/NativeNodeApi.h"
 
 namespace rnoh {
 
@@ -70,52 +77,14 @@ void MountingManagerCAPI::didMount(MutationList const& mutations) {
 
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::FABRIC_BATCH_EXECUTION_START);
   m_componentInstanceProvider->clearPreallocationRequestQueue();
-  auto agent =
-      ffrt::job_partner<ScenarioID::MUTATION_PARALLELIZATION>::get_main_partner(
-          ffrt::job_partner_attr()
-              .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
-              .qos(THREAD_PRIORITY_LEVEL_5));
-  for (uint64_t i = 0; i < mutations.size(); i++) {
-    auto const& mutation = mutations[i];
-    if (mutation.type == facebook::react::ShadowViewMutation::Create) {
-      if (IsParallelizationEnabled() &&
-          (parallelComponentHandles.find(
-               mutation.newChildShadowView.componentHandle) !=
-               parallelComponentHandles.end() ||
-           ComponentNameManager::getInstance().hasComponentName(
-               mutation.newChildShadowView.componentName))) {
-        agent->submit([this, &mutation] {
-          try {
-            this->handleMutation(mutation);
-          } catch (std::exception const& e) {
-            LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                       << "failed:" << e.what();
-          }
-        });
-      } else {
-        try {
-          this->handleMutation(mutation);
-        } catch (std::exception const& e) {
-          LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                     << "failed:" << e.what();
-        }
-      }
-    }
-  }
-
-  if (IsParallelizationEnabled()) {
-    agent->wait();
-  }
 
   for (uint64_t i = 0; i < mutations.size(); i++) {
     auto const& mutation = mutations[i];
-    if (mutation.type != facebook::react::ShadowViewMutation::Create) {
-      try {
-        this->handleMutation(mutation);
-      } catch (std::exception const& e) {
-        LOG(ERROR) << "Mutation" << getMutationNameFromType(mutation.type)
-                   << "failed:" << e.what();
-      }
+    try {
+      this->handleMutation(mutation);
+    } catch (std::exception const& e) {
+      LOG(ERROR) << "Mutation " << getMutationNameFromType(mutation.type)
+                 << " failed: " << e.what();
     }
   }
   this->finalizeMutationUpdates(mutations);
@@ -204,6 +173,36 @@ void MountingManagerCAPI::updateComponentWithShadowView(
   componentInstance->setEventEmitter(shadowView.eventEmitter);
   componentInstance->setState(shadowView.state);
   componentInstance->setProps(shadowView.props);
+}
+
+const std::unordered_set<facebook::react::ComponentHandle>&
+MountingManagerCAPI::getSupportedHandles() {
+  static const std::unordered_set<facebook::react::ComponentHandle>
+      supportedHandles = {
+          facebook::react::ParagraphShadowNode::Handle(),
+          facebook::react::TextShadowNode::Handle(),
+          facebook::react::RawTextShadowNode::Handle(),
+          facebook::react::ViewShadowNode::Handle(),
+          facebook::react::ImageShadowNode::Handle(),
+          facebook::react::RootShadowNode::Handle(),
+          facebook::react::TextInputShadowNode::Handle(),
+          facebook::react::ScrollViewShadowNode::Handle(),
+          facebook::react::SwitchShadowNode::Handle(),
+          facebook::react::PullToRefreshViewShadowNode::Handle(),
+          facebook::react::ActivityIndicatorViewShadowNode::Handle(),
+      };
+  return supportedHandles;
+}
+
+bool MountingManagerCAPI::isComponentSupportedForParallelization(
+    ComponentInstance::Shared const& componentInstance) const {
+  if (getSupportedHandles().find(componentInstance->getComponentHandle()) !=
+      getSupportedHandles().end()) {
+    return true;
+  }
+
+  static const std::string FAST_IMAGE_VIEW = "FastImageView";
+  return componentInstance->getComponentName() == FAST_IMAGE_VIEW;
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
@@ -340,8 +339,7 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
         isArkTSMutation = !isCAPIComponent(mutation.oldChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Insert:
-        isArkTSMutation = !isCAPIComponent(mutation.parentShadowView) ||
-            !isCAPIComponent(mutation.newChildShadowView);
+        isArkTSMutation = !isCAPIComponent(mutation.newChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Remove:
         isArkTSMutation = !isCAPIComponent(mutation.parentShadowView) ||
@@ -360,15 +358,16 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponent(
     facebook::react::ShadowView const& shadowView) {
   std::string componentName = shadowView.componentName;
-  if (m_cApiComponentNames.count(componentName) > 0) {
+  if (m_cApiComponentNames.count(componentName) > 0 ||
+      componentName == "RootView") {
     return true;
   }
   if (m_arkTSComponentNames.count(componentName) > 0) {
     return false;
   }
-  auto componentInstance =
+  auto isComponentPrecreated =
       m_componentInstanceProvider->hasComponentInstance(shadowView.tag);
-  if (componentInstance) {
+  if (isComponentPrecreated) {
     m_cApiComponentNames.insert(std::move(componentName));
     return true;
   }
