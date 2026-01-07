@@ -38,6 +38,7 @@ using MutationsListener = std::function<void(
  */
 class Surface {
  public:
+  virtual ~Surface() = default;
   /**
    * @actor RNOH_LIBRARY
    */
