@@ -26,7 +26,33 @@ export async function fetchDataFromUrl(url: string, options: FetchOptions = { us
     let headers: Object | undefined;
     let responseCode: number | undefined;
 
+    let dataReceiveProgressHandler: ((progress: { receiveSize: number, totalSize: number }) => void) | undefined;
+    let headersReceiveHandler: ((data: Object) => void) | undefined;
+    let dataReceiveHandler: ((chunk: ArrayBuffer) => void) | undefined;
+    let dataEndHandler: (() => void) | undefined;
+
     function cleanUp() {
+      try {
+        if (dataReceiveProgressHandler) {
+          httpRequest.off("dataReceiveProgress", dataReceiveProgressHandler);
+          dataReceiveProgressHandler = undefined;
+        }
+        if (headersReceiveHandler) {
+          httpRequest.off("headersReceive", headersReceiveHandler);
+          headersReceiveHandler = undefined;
+        }
+        if (dataReceiveHandler) {
+          httpRequest.off("dataReceive", dataReceiveHandler);
+          dataReceiveHandler = undefined;
+        }
+        if (dataEndHandler) {
+          httpRequest.off("dataEnd", dataEndHandler);
+          dataEndHandler = undefined;
+        }
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.warn("Failed to remove httpRequest listeners: " + err);
+      }
       httpRequest.destroy();
     }
 
@@ -37,20 +63,26 @@ export async function fetchDataFromUrl(url: string, options: FetchOptions = { us
       }
     }
 
-    httpRequest.on("dataReceiveProgress", ({receiveSize, totalSize}) => {
-      onProgress?.(receiveSize / totalSize)
-    })
+    dataReceiveProgressHandler = ({ receiveSize, totalSize }) => {
+      onProgress?.(receiveSize / totalSize);
+    };
 
-    httpRequest.on("headersReceive", (data) => {
+    httpRequest.on("dataReceiveProgress", dataReceiveProgressHandler);
+
+    headersReceiveHandler = (data) => {
       headers = data;
       maybeResolve();
-    })
+    };
 
-    httpRequest.on("dataReceive", (chunk) => {
+    httpRequest.on("headersReceive", headersReceiveHandler);
+
+    dataReceiveHandler = (chunk) => {
       dataChunks.push(chunk);
-    });
+    };
 
-    httpRequest.on("dataEnd", () => {
+    httpRequest.on("dataReceive", dataReceiveHandler);
+
+    dataEndHandler = () => {
       const totalLength = dataChunks.map(chunk => chunk.byteLength).reduce((acc, length) => acc + length, 0);
       const data = new Uint8Array(totalLength);
       let offset = 0;
@@ -61,7 +93,9 @@ export async function fetchDataFromUrl(url: string, options: FetchOptions = { us
       }
       result = data.buffer;
       maybeResolve();
-    });
+    };
+
+    httpRequest.on("dataEnd", dataEndHandler);
 
     try {
       httpRequest.requestInStream(
