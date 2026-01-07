@@ -74,23 +74,27 @@ void FontRegistry::addFontData(
     const std::string& name,
     std::vector<uint8_t> fontData) {
   m_threadGuard.assertThread();
-  auto lock = std::lock_guard(m_fontFileContentByFontFamilyMtx);
+  std::scoped_lock lock(m_fontFileContentByFontFamilyMtx, m_fontCollectionMtx);
   m_fontFileContentByFontFamily.insert_or_assign(name, std::move(fontData));
   // NOTE: fonts cannot be added to an existing collection, so we need to
   // recreate it the next time `getFontCollection` is called
-  auto fontCollectionLock = std::lock_guard(m_fontCollectionMtx);
   m_fontCollection.reset();
 }
 
 SharedFontCollection FontRegistry::getFontCollection() const {
-  auto lockFontCollection = std::lock_guard(m_fontCollectionMtx);
-  if (m_fontCollection) {
-    return m_fontCollection;
+  {
+    auto lockFontCollection = std::lock_guard(m_fontCollectionMtx);
+    if (m_fontCollection) {
+      return m_fontCollection;
+    }
   }
   SharedFontCollection fontCollection(
       OH_Drawing_CreateSharedFontCollection(),
       OH_Drawing_DestroyFontCollection);
-  auto lock = std::lock_guard(m_fontFileContentByFontFamilyMtx);
+  std::scoped_lock lock(m_fontCollectionMtx, m_fontFileContentByFontFamilyMtx);
+  if (m_fontCollection) {
+    return m_fontCollection;
+  }
   for (auto& [name, fileContent] : m_fontFileContentByFontFamily) {
     OH_Drawing_RegisterFontBuffer(
         fontCollection.get(),
