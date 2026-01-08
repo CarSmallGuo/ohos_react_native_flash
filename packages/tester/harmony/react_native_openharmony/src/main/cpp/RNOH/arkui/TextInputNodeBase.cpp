@@ -274,11 +274,15 @@ void TextInputNodeBase::setCommonFontAttributes(
     }
     float fontSize = static_cast<float>(textAttributes.fontSize);
     if (!allowFontScaling) {
-      maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
-          m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
+      maybeThrow(
+          NativeNodeApi::getInstance()->setLengthMetricUnit(
+              m_nodeHandle,
+              ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_VP));
     } else {
-      maybeThrow(NativeNodeApi::getInstance()->setLengthMetricUnit(
-          m_nodeHandle, ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
+      maybeThrow(
+          NativeNodeApi::getInstance()->setLengthMetricUnit(
+              m_nodeHandle,
+              ArkUI_LengthMetricUnit::ARKUI_LENGTH_METRIC_UNIT_FP));
     }
     std::array<ArkUI_NumberValue, 1> value = {{{.f32 = fontSize}}};
     ArkUI_AttributeItem item = {value.data(), value.size()};
@@ -303,6 +307,19 @@ void TextInputNodeBase::setCommonFontAttributes(
     m_nodeApi->setAttribute(m_nodeHandle, NODE_FONT_STYLE, &item);
   } else {
     m_nodeApi->resetAttribute(m_nodeHandle, NODE_FONT_STYLE);
+  }
+
+  if (!std::isnan(textAttributes.letterSpacing)) {
+    ArkUI_NumberValue value[] = {
+        {.f32 = static_cast<float>(textAttributes.letterSpacing)}};
+    ArkUI_AttributeItem item = {.value = value, .size = 1};
+    maybeThrow(
+        NativeNodeApi::getInstance()->setAttribute(
+            m_nodeHandle, NODE_TEXT_INPUT_LETTER_SPACING, &item));
+  } else {
+    maybeThrow(
+        NativeNodeApi::getInstance()->resetAttribute(
+            m_nodeHandle, NODE_TEXT_INPUT_LETTER_SPACING));
   }
 }
 
