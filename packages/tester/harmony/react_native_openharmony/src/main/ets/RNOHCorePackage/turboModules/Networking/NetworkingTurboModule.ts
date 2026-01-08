@@ -332,4 +332,16 @@ export class NetworkingTurboModule extends AnyThreadTurboModule {
   private createId(): number {
     return this.nextId++;
   }
+
+  public __onDestroy__() {
+    for (const [requestId, cancel] of this.requestCancellersById.entries()) {
+      try {
+        cancel();
+      } catch (e) {
+        // ignore cancellation errors during destroy
+      }
+      this.requestCancellersById.delete(requestId);
+    }
+    super.__onDestroy__();
+  }
 }
