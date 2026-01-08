@@ -8,6 +8,7 @@
 #include "TextMeasurer.h"
 #include <cxxreact/TraceSection.h>
 #include <native_drawing/drawing_register_font.h>
+#include <react/renderer/attributedstring/PlaceholderAttributedString.h>
 #include <react/renderer/graphics/rounding.h>
 #include <memory>
 #include "RNOH/ArkUITypography.h"
@@ -80,8 +81,10 @@ facebook::react::TextMeasurement TextMeasurer::measure(
     const facebook::react::TextLayoutContext& layoutContext,
     const facebook::react::LayoutConstraints& layoutConstraints) const {
   facebook::react::TraceSection s("#RNOH::TextMeasurer::measure");
+  auto attributedString = facebook::react::ensurePlaceholderIfEmpty_DO_NOT_USE(
+      attributedStringBox.getValue());
   auto textStorage = createTextStorage(
-      attributedStringBox.getValue(),
+      attributedString,
       paragraphAttributes,
       layoutContext,
       std::move(layoutConstraints));
@@ -94,7 +97,8 @@ facebook::react::LinesMeasurements TextMeasurer::measureLines(
     const facebook::react::AttributedStringBox& attributedStringBox,
     const facebook::react::ParagraphAttributes& paragraphAttributes,
     const facebook::react::Size& size) const {
-  auto& attributedString = attributedStringBox.getValue();
+  auto attributedString = facebook::react::ensurePlaceholderIfEmpty_DO_NOT_USE(
+      attributedStringBox.getValue());
   auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
   paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
   auto textStorage = getTextStorage(
