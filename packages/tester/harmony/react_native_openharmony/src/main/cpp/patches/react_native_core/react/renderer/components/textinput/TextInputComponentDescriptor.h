@@ -12,6 +12,8 @@
 
 namespace facebook::react {
 
+extern const char TextLayoutManagerKey[];
+
 /*
  * Descriptor for <TextInput> component.
  */
@@ -19,10 +21,10 @@ class TextInputComponentDescriptor final
     : public ConcreteComponentDescriptor<TextInputShadowNode> {
  public:
   TextInputComponentDescriptor(const ComponentDescriptorParameters& parameters)
-      : ConcreteComponentDescriptor<TextInputShadowNode>(parameters) {
-    textLayoutManager_ =
-        std::make_shared<const TextLayoutManager>(contextContainer_);
-  }
+      : ConcreteComponentDescriptor<TextInputShadowNode>(parameters),
+        textLayoutManager_(getManagerByName<TextLayoutManager>(
+            contextContainer_,
+            TextLayoutManagerKey)) {}
 
  protected:
   void adopt(ShadowNode& shadowNode) const override {
@@ -33,7 +35,7 @@ class TextInputComponentDescriptor final
   }
 
  private:
-  std::shared_ptr<const TextLayoutManager> textLayoutManager_;
+  const std::shared_ptr<const TextLayoutManager> textLayoutManager_;
 };
 
 } // namespace facebook::react

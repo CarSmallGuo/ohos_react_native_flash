@@ -104,10 +104,13 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
        fontPathByFontFamily) {
     fontRegistry->registerFont(fontFamilyName, fontPathRelativeToRawfileDir);
   }
-  auto textMeasurer = std::make_shared<TextMeasurer>(
-      contextContainer, featureFlagRegistry, fontRegistry, id);
+  // ContextContainer lookups are type-specific, so store the shared manager as
+  // TextLayoutManager for getManagerByName(TextLayoutManager).
+  std::shared_ptr<facebook::react::TextLayoutManager> textLayoutManager =
+      std::make_shared<TextMeasurer>(
+          contextContainer, featureFlagRegistry, fontRegistry, id);
   auto shadowViewRegistry = std::make_shared<ShadowViewRegistry>();
-  contextContainer->insert("TextLayoutManager", textMeasurer);
+  contextContainer->insert("TextLayoutManager", textLayoutManager);
   RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::PROCESS_PACKAGES_START);
   PackageProvider packageProvider;
   auto packages = packageProvider.getPackages({});
