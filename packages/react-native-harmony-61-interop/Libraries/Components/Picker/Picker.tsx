@@ -189,12 +189,32 @@ export default class Picker extends React.Component<PickerProps> {
       borderWidth,
       borderColor,
       borderRadius,
+      borderBottomLeftRadius,
+      borderBottomRightRadius,
+      borderTopLeftRadius,
+      borderTopRightRadius,
+      borderBottomStartRadius,
+      borderBottomEndRadius,
+      borderTopEndRadius,
+      borderTopStartRadius,
+      borderStyle,
+      borderBottomColor,
+      borderTopColor,
+      borderRightColor,
+      borderLeftColor,
       ...restStyle
     } = flatStyle;
-    
     const pickerBorderWidth = typeof borderWidth === 'number' ? borderWidth : undefined;
     const pickerBorderRadius = typeof borderRadius === 'number' ? borderRadius : DEFAULT_RADIUS;
+    const pickerBorderBottomLeftRadius = typeof borderBottomLeftRadius === 'number' ? borderBottomLeftRadius : (typeof borderBottomStartRadius === 'number' ? borderBottomStartRadius : 0);
+    const pickerBorderBottomRightRadius = typeof borderBottomRightRadius === 'number' ? borderBottomRightRadius : (typeof borderBottomEndRadius === 'number' ? borderBottomEndRadius : 0);
+    const pickerBorderTopLeftRadius = typeof borderTopLeftRadius === 'number' ? borderTopLeftRadius : (typeof borderTopStartRadius === 'number' ? borderTopStartRadius : 0);
+    const pickerBorderTopRightRadius = typeof borderTopRightRadius === 'number' ? borderTopRightRadius : (typeof borderTopEndRadius === 'number' ? borderTopEndRadius : 0);
     const pickerBorderColor = processColor(borderColor);
+    const pickerBorderBottomColor = processColor(borderBottomColor);
+    const pickerBorderTopColor = processColor(borderTopColor);
+    const pickerBorderRightColor = processColor(borderRightColor);
+    const pickerBorderLeftColor = processColor(borderLeftColor);
     
     const containerStyle = StyleSheet.compose(
       { height: DEFAULT_HEIGHT, borderRadius: DEFAULT_RADIUS },
@@ -247,7 +267,16 @@ export default class Picker extends React.Component<PickerProps> {
         }
         pickerBorderWidth={pickerBorderWidth}
         pickerBorderColor={pickerBorderColor}
+        pickerBorderBottomColor={pickerBorderBottomColor}
+        pickerBorderTopColor={pickerBorderTopColor}
+        pickerBorderRightColor={pickerBorderRightColor}
+        pickerBorderLeftColor={pickerBorderLeftColor}
         pickerBorderRadius={pickerBorderRadius}
+        pickerBorderBottomLeftRadius={pickerBorderBottomLeftRadius}
+        pickerBorderBottomRightRadius={pickerBorderBottomRightRadius}
+        pickerBorderTopLeftRadius={pickerBorderTopLeftRadius}
+        pickerBorderTopRightRadius={pickerBorderTopRightRadius}
+        pickerBorderStyle={borderStyle}
       />
     );
   }
