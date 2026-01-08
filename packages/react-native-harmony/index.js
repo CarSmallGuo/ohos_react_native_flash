@@ -130,6 +130,9 @@ module.exports = {
   get RootTagContext() {
     return require('./Libraries/ReactNative/RootTag').RootTagContext;
   },
+  get ReactNativeVersion() {
+    return require('./Libraries/Core/ReactNativeVersion').default;
+  },
   get SafeAreaView() {
     return require('./Libraries/Components/SafeAreaView/SafeAreaView').default;
   },
