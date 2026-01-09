@@ -35,6 +35,10 @@ const Platform: PlatformType = {
     return this.constants.deviceType === 'tv';
   },
 
+  get isVision() {
+    return false;
+  },
+
   get isTesting() {
     if (__DEV__) {
       return this.constants.isTesting;
