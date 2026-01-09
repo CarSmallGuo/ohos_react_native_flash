@@ -1,4 +1,17 @@
 # Changelog
+## v0.82.3
+
+- [chore]: updated to version 6.1.0.250(0.82.2),([3b12a9c87](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b12a9c878b1fd8824d1f3b425559cb22e1a893d))
+- fix:crash when surface using destroyed animationDriver(0.82),([3477a6516](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3477a651643df920d7651699b7a213ad2da45e71))
+- Fix: capture image URI by value to avoid crash when JS callback runs after instance destruction,([409e3d355](https://gitcode.com/openharmony-sig/ohos_react_native/commit/409e3d355406c54c30d2bf19d706b15f2dc8e2df))
+- fix:fix memory leak in TurboModule(0.82),([c56478622](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c56478622aee23466d20fcc72fee4ea876cf2d64))
+- fix:crash when AnimatedTM destroyed(0.82),([966d5fb27](https://gitcode.com/openharmony-sig/ohos_react_native/commit/966d5fb27a221769f3b71d86b31608479106e8a6))
+- fix:deadlock because inconsistent lock acquisition order(0.82),([c2815a9a7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c2815a9a7e5f85a836afe19567b197d0783742aa))
+- Modifications from version 0.77 migrated to 0.82,([58f13aeaf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/58f13aeaf49ebcb9efd808e8dcd117660a03723d))
+- 新增性能优化指南（82）,([84e1a2d56](https://gitcode.com/openharmony-sig/ohos_react_native/commit/84e1a2d56b23fbb633fca20bc6b53e65990e9465))
+- [chore]: updated to version 6.1.0.230(0.82.1),([118327910](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1183279109afb2200eb257fee24f9d76fb406ef0))
+- fix:更新版本升级文档，增加已知社区不兼容变更,([caa7611f9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/caa7611f90f3b31e6d8ec2b793fbef1c24a1e6fb))
+
 ## v.0.77.40
 
 - fix: Unify the handling of ceiling attributes and removeClippedSubviews on harmony and android-77,([5d96726c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5d96726c97c14a55c21edf8d986757228a410a27))
