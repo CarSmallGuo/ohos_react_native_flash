@@ -152,12 +152,32 @@ ArkUINode::ArkUINode(ArkUI_NodeHandle nodeHandle) : m_nodeHandle(nodeHandle) {
 }
 
 ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
+  std::shared_ptr<NodeApi> effectiveNodeApi = m_nodeApi;
   if (context != nullptr) {
-    RNOH_ASSERT(context->nodeApi != nullptr);
-    m_nodeApi = context->nodeApi;
+    if (context->nodeApi == nullptr) {
+      LOG(ERROR)
+          << "ArkUINode constructed with non-null Context but null nodeApi. "
+          << "Falling back to default NodeApi.";
+    } else {
+      effectiveNodeApi = context->nodeApi;
+    }
   }
+
+  if (!effectiveNodeApi || !effectiveNodeApi->isAvailable()) {
+    LOG(WARNING)
+        << "ArkUINode: NodeApi is not available, falling back to default "
+        << "NodeApi (NativeNodeApi path).";
+    effectiveNodeApi = std::make_shared<NodeApi>();
+  }
+
+  m_nodeApi = effectiveNodeApi;
   m_nodeHandle = m_nodeApi->createNode(nodeType);
-  RNOH_ASSERT(m_nodeHandle != nullptr);
+  if (m_nodeHandle == nullptr) {
+    LOG(ERROR) << "ArkUINode: createNode returned null, nodeType=" << nodeType
+               << ". ArkUI may be in an invalid state.";
+    RNOH_ASSERT(m_nodeHandle != nullptr);
+    return;
+  }
   maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
       m_nodeHandle, receiveEvent));
   {
