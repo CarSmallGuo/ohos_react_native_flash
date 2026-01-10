@@ -47,10 +47,18 @@ class ArkTSWebsocket : public jsinspector_modern::IWebSocket {
 
   ~ArkTSWebsocket() {
     m_threadGuard.assertThread();
-    ArkJS arkJS(m_env);
-    auto websocketObject = arkJS.getObject(m_thisRef);
-    auto closeImpl = websocketObject.getProperty("close");
-    arkJS.call(closeImpl, {}, arkJS.getReferenceValue(m_thisRef));
+    try {
+      ArkJS arkJS(m_env);
+      auto websocketObject = arkJS.getObject(m_thisRef);
+      auto closeImpl = websocketObject.getProperty("close");
+      // Call close() on the ArkTS websocket object.
+      // If the socket was already closed (set to undefined in onClose callback),
+      // this will fail gracefully and be caught by the exception handler.
+      arkJS.call(closeImpl, {}, arkJS.getReferenceValue(m_thisRef));
+    } catch (const std::exception& e) {
+      LOG(WARNING) << "Exception during ArkTSWebsocket cleanup, socket may already be closed: "
+                   << e.what();
+    }
   }
 
  private:

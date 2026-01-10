@@ -92,7 +92,9 @@ class ArkTSWebsocket implements InspectorWebsocket {
   }
 
   close(): void {
-    this.socket.close();
+    if (this.socket) {
+      this.socket.close();
+    }
   }
 }
 
