@@ -3770,7 +3770,7 @@ index b7252bd27c633b7414cf02a62848483f4118ae30..c3abdc9b06ca13a0b45ccd10cd198e05
    | 'native';
  type PlatformConstants = {
    isTesting: boolean;
-@@ -97,11 +98,32 @@ interface PlatformWebStatic extends PlatformStatic {
+@@ -97,11 +98,33 @@ interface PlatformWebStatic extends PlatformStatic {
    Version: string;
  }
  
@@ -3792,6 +3792,7 @@ index b7252bd27c633b7414cf02a62848483f4118ae30..c3abdc9b06ca13a0b45ccd10cd198e05
 +  OS: 'harmony';
 +  constants: PlatformHarmonyConstants;
 +  isPad: boolean;
++  isVision: boolean;
 +}
 +
  export type Platform =
