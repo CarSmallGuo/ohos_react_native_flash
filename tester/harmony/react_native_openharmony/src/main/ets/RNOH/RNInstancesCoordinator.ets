@@ -241,9 +241,7 @@ export class RNInstancesCoordinator {
     this.devMenu = devMenu;
     this.options = options;
     this.jsPackagerClient = jsPackagerClient;
-    if(this.jsPackagerClient) {
-      AppStorage.setOrCreate('jsPackagerClient', this.jsPackagerClient);
-    }
+    AppStorage.setOrCreate('jsPackagerClient', this.jsPackagerClient);
     this.defaultBackPressHandler = defaultBackPressHandler;
     this.globalRNOHErrorEventEmitter = globalRNOHErrorEventEmitter;
     const httpClientProvider = options?.httpClientProvider ?? new DefaultHttpClientProvider()
