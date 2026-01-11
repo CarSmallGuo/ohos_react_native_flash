@@ -1,0 +1,66 @@
+/**
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+#pragma once
+
+#include <memory>
+#include <string>
+#include <react/renderer/core/EventEmitter.h>
+#include <react/renderer/core/Props.h>
+#include <react/renderer/core/State.h>
+#include <react/renderer/core/ReactPrimitives.h>
+
+namespace rnoh {
+
+/**
+ * @brief DirectNodeManager 的接口类
+ * 用于在 UIManagerBinding 中引用，避免头文件依赖问题
+ * 直接暴露操作方法，避免跨库链接问题
+ */
+class DirectNodeManagerInterface {
+ public:
+  using Shared = std::shared_ptr<DirectNodeManagerInterface>;
+  using Weak = std::weak_ptr<DirectNodeManagerInterface>;
+
+  virtual ~DirectNodeManagerInterface() = default;
+
+  virtual bool isEnabled() const = 0;
+  virtual void scheduleFlush(facebook::react::SurfaceId surfaceId) = 0;
+
+  // 操作入队方法（替代直接访问 OpQueue）
+  virtual void pushCreate(
+      facebook::react::Tag tag,
+      facebook::react::SurfaceId surfaceId,
+      const std::string& componentName,
+      facebook::react::ComponentHandle componentHandle,
+      facebook::react::Props::Shared props,
+      facebook::react::State::Shared state,
+      facebook::react::SharedEventEmitter eventEmitter) = 0;
+
+  virtual void pushUpdateProps(
+      facebook::react::Tag tag,
+      facebook::react::Props::Shared props) = 0;
+
+  virtual void pushAppendChild(
+      facebook::react::Tag parentTag,
+      facebook::react::Tag childTag) = 0;
+
+  // ========== 预创建优化 API（v3.6）==========
+  
+  /**
+   * @brief 推送预创建请求（从 UIManagerBinding 调用）
+   * @note 在 JS 线程调用，会异步处理
+   */
+  virtual void pushPreallocationRequest(
+      facebook::react::Tag tag,
+      facebook::react::SurfaceId surfaceId,
+      const std::string& componentName,
+      facebook::react::ComponentHandle componentHandle) = 0;
+};
+
+} // namespace rnoh
+

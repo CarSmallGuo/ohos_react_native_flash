@@ -10,6 +10,7 @@
 #include <react/renderer/scheduler/SchedulerDelegate.h>
 #include <react/utils/Telemetry.h>
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
+#include "RNOH/DirectNodeManagerInterface.h"
 #include "RNOH/MountingManager.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
 
@@ -22,7 +23,7 @@ namespace rnoh {
  * Schedules operations on the main thread
  * and delegates them to the MountingManager.
  */
-class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
+class SchedulerDelegate : public facebook::react::SchedulerDelegate {
   using MountingCoordinator = facebook::react::MountingCoordinator;
   using ShadowNode = facebook::react::ShadowNode;
   using ShadowView = facebook::react::ShadowView;
@@ -33,11 +34,13 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       MountingManager::Shared mountingManager,
       TaskExecutor::Shared taskExecutor,
       ComponentInstancePreallocationRequestQueue::Weak
-          weakPreallocationRequestQueue)
+          weakPreallocationRequestQueue,
+      DirectNodeManagerInterface::Weak weakDirectNodeManager = {})
       : m_mountingManager(mountingManager),
         m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
-            std::move(weakPreallocationRequestQueue)){};
+            std::move(weakPreallocationRequestQueue)),
+        m_weakDirectNodeManager(std::move(weakDirectNodeManager)){};
 
   ~SchedulerDelegate() override;
 
@@ -102,6 +105,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
+  DirectNodeManagerInterface::Weak m_weakDirectNodeManager;  // 🔥 新增
   std::shared_ptr<TransactionState> m_transactionState =
       std::make_shared<TransactionState>();
   std::weak_ptr<facebook::react::Scheduler> m_scheduler{};

@@ -11,6 +11,11 @@
 #include "RNOH/Performance/RNOHMarker.h"
 
 namespace rnoh {
+// Temporarily disabled for compilation
+static bool IsParallelizationEnabled() {
+  return false;
+}
+
 SchedulerDelegate::~SchedulerDelegate() {
   DLOG(INFO) << "~SchedulerDelegate";
 }
@@ -72,6 +77,24 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
     const ShadowNode& shadowNode) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
+  
+  // 🔥 优先使用 DirectNodeManager（如果启用）
+  auto directNodeManager = m_weakDirectNodeManager.lock();
+  if (directNodeManager && directNodeManager->isEnabled()) {
+    // DirectNodeManager 模式：直接推送预创建请求
+    directNodeManager->pushPreallocationRequest(
+        shadowNode.getTag(),
+        shadowNode.getSurfaceId(),
+        std::string(shadowNode.getComponentName()),
+        shadowNode.getComponentHandle());
+    
+    DLOG(INFO) << "SchedulerDelegate: pushed preallocation to DirectNodeManager"
+               << " tag=" << shadowNode.getTag()
+               << " component=" << shadowNode.getComponentName();
+    return;
+  }
+  
+  // 原架构模式：使用 PreallocationRequestQueue
   auto preallocationRequestQueue = m_weakPreallocationRequestQueue.lock();
   if (preallocationRequestQueue == nullptr) {
     return;
@@ -121,20 +144,33 @@ void SchedulerDelegate::performTransaction(
     const std::shared_ptr<const MountingCoordinator>& mountingCoordinator) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::performTransaction");
+  // RNOH patch: DirectNodeManager 验证日志
+  LOG(INFO) << "[DirectNodeManager-Check] SchedulerDelegate::performTransaction called! "
+            << "This should NOT happen in DirectNodeManager mode";
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
   mountingCoordinator->getTelemetryController().pullTransaction(
-      [](auto const& transaction, auto const& /*surfaceTelemetry*/) {},
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [](const MountingTransaction& /*transaction*/, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {},
+      [this](const MountingTransaction& transaction, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {
         performOnMainThread(
-            [transaction](MountingManager::Shared const& mountingManager) {
+            [&transaction](MountingManager::Shared const& mountingManager) {
               mountingManager->doMount(transaction.getMutations());
             });
       },
-      [this](auto const& transaction, auto const& surfaceTelemetry) {
+      [this](const MountingTransaction& transaction, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
+        if (IsParallelizationEnabled()) {
+          performOnMainThread(
+              [&transaction,
+               this](MountingManager::Shared const& mountingManager) {
+                mountingManager->didMount(transaction.getMutations());
+                this->reportMount(transaction.getMutations());
+              });
+          logTransactionTelemetryMarkers(transaction);
+          return;
+        }
         auto allMutations = transaction.getMutations();
         facebook::react::ShadowViewMutationList sliceableMutations;
         facebook::react::ShadowViewMutationList otherMutations;

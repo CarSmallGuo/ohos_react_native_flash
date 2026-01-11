@@ -14,6 +14,10 @@
 #include "RNOH/ComponentInstanceFactory.h"
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
 #include "RNOH/ComponentInstanceRegistry.h"
+// 前向声明 DirectNodeManager
+namespace rnoh {
+class DirectNodeManager;
+}
 #include "RNOH/RNInstanceInternal.h"
 #include "RNOH/arkui/ArkUISurface.h"
 #include "RNOH/arkui/NodeContentHandle.h"
@@ -54,7 +58,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       ComponentJSIBinderByString componentJSIBinderByName,
       std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
       std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
-      std::string hspModuleName)
+      std::string hspModuleName,
+      std::string cacheDir)
       : RNInstanceInternal(
             id,
             contextContainer,
@@ -81,7 +86,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
         m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
         m_componentInstanceFactory(std::move(componentInstanceFactory)),
         m_componentJSIBinderByName(std::move(componentJSIBinderByName)),
-        m_markerListener(std::move(markerListener)) {}
+        m_markerListener(std::move(markerListener)),
+        m_cacheDir(cacheDir) {}
 
   ~RNInstanceCAPI() noexcept override;
 
@@ -151,6 +157,10 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::optional<std::string> getNativeNodeIdByTag(
       facebook::react::Tag tag) const;
 
+  std::string getCacheDir() {
+    return m_cacheDir;
+  }
+
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
 
@@ -170,6 +180,18 @@ class RNInstanceCAPI final : public RNInstanceInternal {
     }
   }
 
+  // DirectNodeManager 相关方法
+  std::shared_ptr<DirectNodeManager> getDirectNodeManager() {
+    return m_directNodeManager;
+  }
+
+  void setDirectNodeManager(std::shared_ptr<DirectNodeManager> directNodeManager);
+  
+  // 在 Scheduler 初始化后调用，将 DirectNodeManager 设置到 UIManagerBinding
+  void setupDirectNodeManagerBinding();
+
+  void setDirectNodeManagerEnabled(bool enabled);
+
  protected:
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 
@@ -182,6 +204,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   ArkTSMessageHub::Shared m_arkTSMessageHub;
   ComponentJSIBinderByString m_componentJSIBinderByName;
   RNOHMarker::RNOHMarkerListener::Unique m_markerListener;
+  std::string m_cacheDir;
+  std::shared_ptr<DirectNodeManager> m_directNodeManager;
 };
 
 } // namespace rnoh

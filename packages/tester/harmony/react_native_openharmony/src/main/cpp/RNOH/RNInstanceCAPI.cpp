@@ -9,9 +9,12 @@
 
 #include <react/renderer/componentregistry/native/NativeComponentRegistryBinding.h>
 #include <react/renderer/runtimescheduler/RuntimeSchedulerCallInvoker.h>
+#include <react/renderer/uimanager/UIManagerBinding.h>
 #include <react/runtime/nativeviewconfig/LegacyUIManagerConstantsProviderBinding.h>
 #include <memory>
 #include "Assert.h"
+#include "DirectNodeManager.h"
+#include "DirectNodeManagerInterface.h"
 #include "NativeLogger.h"
 #include "Performance/NativeTracing.h"
 #include "RNInstance.h"
@@ -324,6 +327,48 @@ void RNInstanceCAPI::installJSBindings(facebook::jsi::Runtime& rt) {
   facebook::react::LegacyUIManagerConstantsProviderBinding::install(
       rt, "getConstants", [](auto& rt) {
         return facebook::jsi::Value(facebook::jsi::Object(rt));
+      });
+}
+
+void RNInstanceCAPI::setDirectNodeManager(
+    std::shared_ptr<DirectNodeManager> directNodeManager) {
+  m_directNodeManager = directNodeManager;
+  DLOG(INFO) << "RNInstanceCAPI::setDirectNodeManager: DirectNodeManager set";
+}
+
+void RNInstanceCAPI::setDirectNodeManagerEnabled(bool enabled) {
+  if (m_directNodeManager) {
+    m_directNodeManager->setEnabled(enabled);
+  }
+}
+
+void RNInstanceCAPI::setupDirectNodeManagerBinding() {
+  if (!m_directNodeManager) {
+    DLOG(WARNING) << "RNInstanceCAPI::setupDirectNodeManagerBinding: "
+                     "DirectNodeManager is null";
+    return;
+  }
+
+  // 通过 runtimeExecutor 在 JS 线程中设置 UIManagerBinding
+  m_reactInstance->getBufferedRuntimeExecutor()(
+      [weakDirectNodeManager =
+           std::weak_ptr<DirectNodeManager>(m_directNodeManager)](
+          facebook::jsi::Runtime& rt) {
+        auto directNodeManager = weakDirectNodeManager.lock();
+        if (!directNodeManager) {
+          return;
+        }
+
+        auto uiManagerBinding =
+            facebook::react::UIManagerBinding::getBinding(rt);
+        if (uiManagerBinding) {
+          uiManagerBinding->setDirectNodeManager(
+              std::static_pointer_cast<DirectNodeManagerInterface>(directNodeManager));
+          DLOG(INFO) << "DirectNodeManager set to UIManagerBinding";
+        } else {
+          LOG(WARNING) << "UIManagerBinding not found, DirectNodeManager not "
+                          "set";
+        }
       });
 }
 

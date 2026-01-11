@@ -219,6 +219,7 @@ void ArkUINode::markDirty() {
 }
 
 ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
+  LOG(INFO) << "[DirectNodeManager-Debug] setPosition called: x=" << position.x << " y=" << position.y;
   ArkUI_NumberValue value[] = {
       static_cast<float>(position.x), static_cast<float>(position.y)};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
@@ -227,6 +228,7 @@ ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
 }
 
 ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
+  LOG(INFO) << "[DirectNodeManager-Debug] setSize called: width=" << size.width << " height=" << size.height;
   // HACK: ArkUI doesn't handle 0-sized views properly
   ArkUI_NumberValue widthValue[] = {
       static_cast<float>(size.width > 0 ? size.width : 0.01)};
@@ -362,6 +364,8 @@ ArkUINode& ArkUINode::setBorderColor(
 
 ArkUINode& ArkUINode::setBorderRadius(
     facebook::react::BorderRadii const& borderRadius) {
+  LOG(INFO) << "[DirectNodeManager-Debug] setBorderRadius called: topLeft=" 
+            << (borderRadius.topLeft.horizontal + borderRadius.topLeft.vertical) / 2;
   /* React Native introduced partial support for elliptical radii in version
    * 0.76. https://github.com/facebook/react-native/pull/46009.
    *
@@ -661,6 +665,8 @@ ArkUINode& ArkUINode::setBackgroundColor(
 }
 
 ArkUINode& ArkUINode::setBackgroundColor(uint32_t color) {
+  LOG(INFO) << "[DirectNodeManager-Debug] setBackgroundColor called: color=0x" 
+            << std::hex << color << std::dec;
   ArkUI_NumberValue preparedColorValue[] = {{.u32 = color}};
   ArkUI_AttributeItem colorItem = {
       preparedColorValue,
@@ -733,6 +739,28 @@ ArkUINode& ArkUINode::setAlignment(Alignment alignment) {
   ArkUI_AttributeItem alignmentItem = {
       alignmentValue, sizeof(alignmentValue) / sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_ALIGNMENT, &alignmentItem);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setStackAlignment(int32_t alignment) {
+  ArkUI_NumberValue value[] = {{.i32 = alignment}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setLayoutRectVp(float x, float y, float width, float height) {
+  // 使用 NODE_LAYOUT_RECT 设置位置和尺寸
+  // 注意：NODE_LAYOUT_RECT 接受整数值（物理像素），但我们传入 vp 值
+  // ArkUI 内部会处理转换
+  ArkUI_NumberValue value[] = {
+      {.i32 = static_cast<int32_t>(x)},
+      {.i32 = static_cast<int32_t>(y)},
+      {.i32 = static_cast<int32_t>(width)},
+      {.i32 = static_cast<int32_t>(height)}};
+  this->saveSize(value[2].i32, value[3].i32);
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_LAYOUT_RECT, &item);
   return *this;
 }
 
@@ -869,6 +897,127 @@ ArkUINode& ArkUINode::setZIndex(float index) {
   std::array<ArkUI_NumberValue, 1> values = {{{.f32 = index}}};
   ArkUI_AttributeItem item = {values.data(), values.size()};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_Z_INDEX, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setFlexGrow(float flexGrow) {
+  ArkUI_NumberValue value[] = {{.f32 = flexGrow}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_GROW, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setFlexShrink(float flexShrink) {
+  ArkUI_NumberValue value[] = {{.f32 = flexShrink}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_SHRINK, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setFlexBasis(float flexBasis) {
+  ArkUI_NumberValue value[] = {{.f32 = flexBasis}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_BASIS, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setAlignSelf(int32_t alignSelf) {
+  ArkUI_NumberValue value[] = {{.i32 = alignSelf}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_ALIGN_SELF, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setJustifyContent(int32_t justifyContent) {
+  // For Stack/Column/Row containers, use main axis alignment
+  // NODE_COLUMN_JUSTIFY_CONTENT or NODE_ROW_JUSTIFY_CONTENT
+  // For generic containers, we use NODE_STACK_ALIGN_CONTENT as a fallback
+  ArkUI_NumberValue value[] = {{.i32 = justifyContent}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  // Try to set both column and row justify content
+  // The actual effect depends on the container type
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_COLUMN_JUSTIFY_CONTENT, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setAlignItems(int32_t alignItems) {
+  // For Stack/Column/Row containers, use cross axis alignment
+  ArkUI_NumberValue value[] = {{.i32 = alignItems}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_COLUMN_ALIGN_ITEMS, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setFlexDirection(int32_t flexDirection) {
+  // For Row container: use direction property
+  // For Column container: swap row/column directions
+  // For Flex container: use NODE_FLEX_OPTION[0]
+  ArkUI_NumberValue value[] = {{.i32 = flexDirection}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  // Try to set direction - this works for Row/Column containers
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_DIRECTION, &item);
+  LOG(INFO) << "ArkUINode::setFlexDirection: " << flexDirection;
+  return *this;
+}
+
+ArkUINode& ArkUINode::setFlexWrap(int32_t flexWrap) {
+  // For Flex container: use NODE_FLEX_OPTION[1]
+  // Note: CustomNode/StackNode may not support wrap
+  ArkUI_NumberValue value[] = {{.i32 = flexWrap}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  // NODE_FLEX_WRAP is not a valid attribute, flexWrap is part of NODE_FLEX_OPTION
+  // For now, just log the value - full Flex support requires using ARKUI_NODE_FLEX
+  LOG(INFO) << "ArkUINode::setFlexWrap: " << flexWrap;
+  return *this;
+}
+
+ArkUINode& ArkUINode::setWidthPercent(float percent) {
+  ArkUI_NumberValue value[] = {{.f32 = percent}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH_PERCENT, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setHeightPercent(float percent) {
+  ArkUI_NumberValue value[] = {{.f32 = percent}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT_PERCENT, &item);
+  return *this;
+}
+
+ArkUINode& ArkUINode::setMinWidth(float minWidth) {
+  // NOTE: NODE_MIN_WIDTH is not available in current OpenHarmony SDK
+  // TODO: Implement when SDK supports it
+  LOG(WARNING) << "ArkUINode::setMinWidth is not supported in current SDK version";
+  return *this;
+}
+
+ArkUINode& ArkUINode::setMaxWidth(float maxWidth) {
+  // NOTE: NODE_MAX_WIDTH is not available in current OpenHarmony SDK
+  // TODO: Implement when SDK supports it
+  LOG(WARNING) << "ArkUINode::setMaxWidth is not supported in current SDK version";
+  return *this;
+}
+
+ArkUINode& ArkUINode::setMinHeight(float minHeight) {
+  // NOTE: NODE_MIN_HEIGHT is not available in current OpenHarmony SDK
+  // TODO: Implement when SDK supports it
+  LOG(WARNING) << "ArkUINode::setMinHeight is not supported in current SDK version";
+  return *this;
+}
+
+ArkUINode& ArkUINode::setMaxHeight(float maxHeight) {
+  // NOTE: NODE_MAX_HEIGHT is not available in current OpenHarmony SDK
+  // TODO: Implement when SDK supports it
+  LOG(WARNING) << "ArkUINode::setMaxHeight is not supported in current SDK version";
+  return *this;
+}
+
+ArkUINode& ArkUINode::setAlignContent(int32_t alignContent) {
+  ArkUI_NumberValue value[] = {{.i32 = alignContent}};
+  ArkUI_AttributeItem item = {.value = value, .size = 1};
+  // For Flex containers, alignContent controls multi-line alignment
+  m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_OPTION, &item);
   return *this;
 }
 

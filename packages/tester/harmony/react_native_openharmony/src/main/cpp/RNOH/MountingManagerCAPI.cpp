@@ -163,6 +163,14 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
+  // RNOH patch: DirectNodeManager 验证日志
+  LOG(INFO) << "[DirectNodeManager-Check] MountingManagerCAPI::handleMutation called! "
+            << "type=" << getMutationNameFromType(mutation.type)
+            << " component=" << (mutation.newChildShadowView.componentName != nullptr
+                   ? mutation.newChildShadowView.componentName : "null")
+            << " tag=" << mutation.newChildShadowView.tag
+            << " - This should NOT happen in DirectNodeManager mode";
+
   DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
            << "; componentName: "
            << (mutation.newChildShadowView.componentName != nullptr
@@ -345,5 +353,6 @@ void MountingManagerCAPI::schedulerDidSendAccessibilityEvent(
 void MountingManagerCAPI::clearPreallocatedViews() {
   m_componentInstanceProvider->clearPreallocatedViews();
 }
+
 
 } // namespace rnoh

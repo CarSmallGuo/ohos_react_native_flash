@@ -434,6 +434,23 @@ class ArkUINode {
   virtual ArkUINode& setAlignment(Alignment alignment);
 
   /**
+   * @brief Sets stack content alignment (for Stack/Custom nodes)
+   * @param alignment Alignment value for child content
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setStackAlignment(int32_t alignment);
+
+  /**
+   * @brief Sets layout rect using vp units (no scaling)
+   * @param x X position in vp
+   * @param y Y position in vp
+   * @param width Width in vp
+   * @param height Height in vp
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setLayoutRectVp(float x, float y, float width, float height);
+
+  /**
    * @brief Sets translation transition animation
    * @param translateX Target X translation
    * @param translateY Target Y translation
@@ -523,6 +540,113 @@ class ArkUINode {
    * @return Reference to this node for method chaining
    */
   virtual ArkUINode& setZIndex(float index);
+
+  // ========== Flex Layout Methods ==========
+  
+  /**
+   * @brief Sets flex grow factor
+   * @param flexGrow Flex grow value (0 = don't grow, >0 = grow proportionally)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setFlexGrow(float flexGrow);
+
+  /**
+   * @brief Sets flex shrink factor
+   * @param flexShrink Flex shrink value (0 = don't shrink, >0 = shrink proportionally)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setFlexShrink(float flexShrink);
+
+  /**
+   * @brief Sets flex basis
+   * @param flexBasis The initial main size of the flex item
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setFlexBasis(float flexBasis);
+
+  /**
+   * @brief Sets align self for flex item
+   * @param alignSelf Alignment value for this item (overrides parent's alignItems)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setAlignSelf(int32_t alignSelf);
+
+  /**
+   * @brief Sets justify content for flex container (main axis alignment)
+   * @param justifyContent Justify content value
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setJustifyContent(int32_t justifyContent);
+
+  /**
+   * @brief Sets align items for flex container (cross axis alignment)
+   * @param alignItems Align items value
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setAlignItems(int32_t alignItems);
+
+  /**
+   * @brief Sets flex direction for flex container
+   * @param flexDirection Flex direction value (Row, Column, etc.)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setFlexDirection(int32_t flexDirection);
+
+  /**
+   * @brief Sets flex wrap for flex container
+   * @param flexWrap Flex wrap value (NoWrap, Wrap, WrapReverse)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setFlexWrap(int32_t flexWrap);
+
+  /**
+   * @brief Sets width as percentage of parent
+   * @param percent Percentage value (0-100)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setWidthPercent(float percent);
+
+  /**
+   * @brief Sets height as percentage of parent
+   * @param percent Percentage value (0-100)
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setHeightPercent(float percent);
+
+  /**
+   * @brief Sets minimum width constraint
+   * @param minWidth Minimum width value in vp
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setMinWidth(float minWidth);
+
+  /**
+   * @brief Sets maximum width constraint
+   * @param maxWidth Maximum width value in vp
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setMaxWidth(float maxWidth);
+
+  /**
+   * @brief Sets minimum height constraint
+   * @param minHeight Minimum height value in vp
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setMinHeight(float minHeight);
+
+  /**
+   * @brief Sets maximum height constraint
+   * @param maxHeight Maximum height value in vp
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setMaxHeight(float maxHeight);
+
+  /**
+   * @brief Sets align content for flex container (multi-line alignment)
+   * @param alignContent Align content value
+   * @return Reference to this node for method chaining
+   */
+  virtual ArkUINode& setAlignContent(int32_t alignContent);
 
   /**
    * @brief Sets whether the current component and it's children should be
