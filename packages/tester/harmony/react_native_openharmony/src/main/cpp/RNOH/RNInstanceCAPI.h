@@ -87,7 +87,10 @@ class RNInstanceCAPI final : public RNInstanceInternal {
         m_componentInstanceFactory(std::move(componentInstanceFactory)),
         m_componentJSIBinderByName(std::move(componentJSIBinderByName)),
         m_markerListener(std::move(markerListener)),
-        m_cacheDir(cacheDir) {}
+        m_cacheDir(cacheDir) {
+    // 🔥 创建并初始化 DirectNodeManager
+    initializeDirectNodeManager();
+  }
 
   ~RNInstanceCAPI() noexcept override;
 
@@ -191,6 +194,10 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   void setupDirectNodeManagerBinding();
 
   void setDirectNodeManagerEnabled(bool enabled);
+
+ private:
+  // 初始化 DirectNodeManager
+  void initializeDirectNodeManager();
 
  protected:
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;

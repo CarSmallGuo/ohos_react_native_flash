@@ -24,7 +24,11 @@ DirectNodeManager::DirectNodeManager(
       m_registry(std::move(registry)),
       m_taskExecutor(std::move(taskExecutor)),
       m_displayMetricsManager(std::move(displayMetricsManager)),
-      m_uiTicker(std::move(uiTicker)) {}
+      m_uiTicker(std::move(uiTicker)) {
+  // 🔥 Direct Binding 状态日志
+  LOG(INFO) << "[DirectBinding] DirectNodeManager created, enabled="
+            << (m_enabled ? "TRUE" : "FALSE");
+}
 
 DirectNodeManager::~DirectNodeManager() {
   // 停止异步处理

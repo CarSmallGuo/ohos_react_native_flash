@@ -10,6 +10,7 @@
 #include <memory>
 #include <atomic>
 #include <deque>
+#include <glog/logging.h>
 #include "DirectNodeManagerInterface.h"
 #include "DirectNodeOpQueue.h"
 #include "ComponentInstance.h"
@@ -56,6 +57,8 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   
   void setEnabled(bool enabled) {
     m_enabled = enabled;
+    LOG(INFO) << "[DirectBinding] setEnabled called, enabled="
+              << (enabled ? "TRUE" : "FALSE");
   }
 
   // 获取操作队列（内部使用）
@@ -194,7 +197,7 @@ class DirectNodeManager : public DirectNodeManagerInterface,
 
  private:
   // 依赖
-  bool m_enabled = false;
+  bool m_enabled = true;
   DirectNodeOpQueue::Shared m_opQueue;
   ComponentInstanceFactory::Shared m_factory;
   ComponentInstanceRegistry::Shared m_registry;

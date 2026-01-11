@@ -16,6 +16,7 @@
 #include <react/renderer/componentregistry/ComponentDescriptorRegistry.h>
 #include <react/renderer/runtimescheduler/RuntimeSchedulerBinding.h>
 #include <react/renderer/scheduler/Scheduler.h>
+#include <react/renderer/uimanager/UIManagerBinding.h>
 #include <memory>
 #include <string_view>
 #include "HarmonyTimerRegistry.h"
@@ -210,11 +211,33 @@ void RNInstanceInternal::initializeScheduler(
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       m_mountingManager,
       m_taskExecutor,
-      m_componentInstancePreallocationRequestQueue);
+      m_componentInstancePreallocationRequestQueue,
+      m_weakDirectNodeManager);  // 🔥 传递 DirectNodeManager
   m_scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
   m_schedulerDelegate->setScheduler(m_scheduler);
   turboModuleProvider->setScheduler(m_scheduler);
+
+  // 🔥 设置 DirectNodeManager 到 UIManagerBinding
+  if (auto directNodeManager = m_weakDirectNodeManager.lock()) {
+    m_reactInstance->getBufferedRuntimeExecutor()(
+        [weakDirectNodeManager = m_weakDirectNodeManager](
+            facebook::jsi::Runtime& rt) {
+          auto dnm = weakDirectNodeManager.lock();
+          if (!dnm) {
+            return;
+          }
+          auto uiManagerBinding =
+              facebook::react::UIManagerBinding::getBinding(rt);
+          if (uiManagerBinding) {
+            uiManagerBinding->setDirectNodeManager(dnm);
+            LOG(INFO) << "[DirectBinding] DirectNodeManager bound to UIManagerBinding";
+          } else {
+            LOG(WARNING) << "[DirectBinding] UIManagerBinding not found";
+          }
+        });
+  }
+
   DLOG(INFO) << "RNInstanceInternal::initializeScheduler::end";
 }
 

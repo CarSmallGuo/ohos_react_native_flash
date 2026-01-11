@@ -77,9 +77,22 @@ void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
     const ShadowNode& shadowNode) {
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
-  
+
   // 🔥 优先使用 DirectNodeManager（如果启用）
   auto directNodeManager = m_weakDirectNodeManager.lock();
+
+  // 🔥 Direct Binding 状态检查日志（仅在首次调用时输出）
+  static bool loggedOnce = false;
+  if (!loggedOnce) {
+    loggedOnce = true;
+    if (directNodeManager) {
+      LOG(INFO) << "[DirectBinding] SchedulerDelegate has DirectNodeManager, isEnabled="
+                << (directNodeManager->isEnabled() ? "TRUE" : "FALSE");
+    } else {
+      LOG(INFO) << "[DirectBinding] SchedulerDelegate has NO DirectNodeManager (weak_ptr is null)";
+    }
+  }
+
   if (directNodeManager && directNodeManager->isEnabled()) {
     // DirectNodeManager 模式：直接推送预创建请求
     directNodeManager->pushPreallocationRequest(

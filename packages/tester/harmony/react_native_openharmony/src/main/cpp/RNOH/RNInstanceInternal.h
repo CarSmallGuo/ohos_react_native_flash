@@ -13,6 +13,7 @@
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSMessageHandler.h"
 #include "RNOH/ComponentInstancePreallocationRequestQueue.h"
+#include "RNOH/DirectNodeManagerInterface.h"
 #include "RNOH/FontRegistry.h"
 #include "RNOH/GlobalJSIBinder.h"
 #include "RNOH/InspectorHostTarget.h"
@@ -271,5 +272,7 @@ class RNInstanceInternal
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
   std::shared_ptr<JSFpsMonitor> m_jsFpsMonitor;
   std::atomic<int64_t> m_cachedJSRuntimeHeapUsage{0};
+  // Direct Binding 支持
+  DirectNodeManagerInterface::Weak m_weakDirectNodeManager;
 };
 } // namespace rnoh

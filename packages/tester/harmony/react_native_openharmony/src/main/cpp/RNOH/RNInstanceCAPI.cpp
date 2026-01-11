@@ -342,6 +342,23 @@ void RNInstanceCAPI::setDirectNodeManagerEnabled(bool enabled) {
   }
 }
 
+void RNInstanceCAPI::initializeDirectNodeManager() {
+  // 🔥 创建 DirectNodeManager
+  // 需要：ComponentInstanceFactory, ComponentInstanceRegistry, TaskExecutor,
+  //       DisplayMetricsManager (可选), UITicker (可选)
+  m_directNodeManager = std::make_shared<DirectNodeManager>(
+      m_componentInstanceFactory,
+      m_componentInstanceRegistry,
+      m_taskExecutor,
+      nullptr,  // DisplayMetricsManager - 稍后可以通过 contextContainer 获取
+      m_uiTicker);
+
+  // 设置到父类的 weak_ptr，供 SchedulerDelegate 使用
+  m_weakDirectNodeManager = m_directNodeManager;
+
+  LOG(INFO) << "[DirectBinding] DirectNodeManager initialized in RNInstanceCAPI";
+}
+
 void RNInstanceCAPI::setupDirectNodeManagerBinding() {
   if (!m_directNodeManager) {
     DLOG(WARNING) << "RNInstanceCAPI::setupDirectNodeManagerBinding: "
