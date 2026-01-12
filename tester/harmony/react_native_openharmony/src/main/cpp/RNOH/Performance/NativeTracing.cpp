@@ -11,7 +11,7 @@
 using namespace facebook::jsi;
 using namespace facebook;
 
-int32_t TRACE_TAG_REACT_APPS = 1 << 17;
+int32_t TRACE_TAG_REACT_APPS = 1 << 13;
 
 void rnoh::setupTracing(jsi::Runtime& runtime) {
   auto nativeTraceIsTracing = Function::createFromHostFunction(
