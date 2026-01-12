@@ -57,6 +57,7 @@ export abstract class RNAbility extends UIAbility {
         return;
       }
       logger.info("Succeeded in loading the content", JSON.stringify(data))
+      this.rnInstancesCoordinator?.onUpdateDecorHeight();
     });
   }
 
