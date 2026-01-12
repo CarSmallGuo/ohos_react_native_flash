@@ -813,9 +813,6 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
   dynamic containerSize =
       dynamic::object("width", scrollViewMetrics.containerSize.width)(
           "height", scrollViewMetrics.containerSize.height);
-  dynamic layoutMeasurement =
-      dynamic::object("width", scrollViewMetrics.containerSize.width)(
-          "height", scrollViewMetrics.containerSize.height);
   auto currentOffset = getScrollOffset();
   m_velocityTracker.add(currentOffset.x, currentOffset.y);
   auto velocity = m_velocityTracker.getVelocity();
@@ -826,7 +823,7 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
       "containerSize", containerSize)("velocity", velocityObj)(
       "zoomScale", scrollViewMetrics.zoomScale)(
       "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll)(
-      "layoutMeasurement", layoutMeasurement);
+      "layoutMeasurement", containerSize);
   return payload;
 }
 
