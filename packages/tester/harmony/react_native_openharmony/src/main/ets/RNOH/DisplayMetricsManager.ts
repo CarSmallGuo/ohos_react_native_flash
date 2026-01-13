@@ -62,6 +62,11 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
+  public updateDisplayId(displayId: number | undefined) {
+    this.displayId = displayId;
+    this.updateDisplayMetrics()
+  }
+
   public updateConfiguration(config: AbilityConfiguration.Configuration) {
     this.displayId = config.displayId;
     if (config.fontSizeScale) {
