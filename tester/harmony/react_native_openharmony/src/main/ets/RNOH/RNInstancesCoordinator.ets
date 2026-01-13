@@ -382,12 +382,13 @@ export class RNInstancesCoordinator {
   public onSystemDensityChange(density: number, windowRect: window.Rect) {
     const logger = this.logger.clone("onSystemDensityChange")
     logger.debug(`density=${density}`)
+    const windowSize: window.Size = { width: windowRect.width, height: windowRect.height }
     this.displayMetricsManager.updateDisplayMetrics()
-    this.displayMetricsManager.updateWindowSize(windowRect)
+    this.displayMetricsManager.updateWindowSize(windowSize)
     const displayMetrics = this.displayMetricsManager.getDisplayMetrics()
     this.rnInstanceRegistry.forEach((rnInstance) => {
       rnInstance.emitDeviceEvent('systemDensityChange', { density, displayMetrics })
-      rnInstance.onWindowSizeChange(windowRect)
+      rnInstance.onWindowSizeChange(windowSize)
     })
   }
 
