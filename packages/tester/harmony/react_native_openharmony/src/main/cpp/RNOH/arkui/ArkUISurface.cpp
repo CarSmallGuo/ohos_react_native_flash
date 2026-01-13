@@ -139,12 +139,6 @@ ArkUISurface& ArkUISurface::operator=(ArkUISurface&& other) noexcept {
 
 ArkUISurface::~ArkUISurface() noexcept {
   m_threadGuard.assertThread();
-  if (m_surfaceHandler.getStatus() == SurfaceHandler::Status::Running) {
-    LOG(WARNING) << "Tried to unregister a running surface with id "
-                 << m_surfaceId;
-    m_surfaceHandler.stop();
-  }
-  m_scheduler->unregisterSurface(m_surfaceHandler);
   if (m_componentInstanceRegistry != nullptr && m_rootView != nullptr) {
     // NOTE: we don't detach the view from NodeContent here,
     // since the Surface must already be `.stop()`ed before it's `unregistered`
@@ -283,6 +277,13 @@ void ArkUISurface::stop(std::function<void()> onStop) {
 
         ] { onStop(); });
       });
+}
+
+void ArkUISurface::stopSynchronously() {
+  m_threadGuard.assertThread();
+  if (m_surfaceHandler.getStatus() == SurfaceHandler::Status::Running) {
+    m_surfaceHandler.stop();
+  }
 }
 
 void ArkUISurface::setDisplayMode(facebook::react::DisplayMode displayMode) {

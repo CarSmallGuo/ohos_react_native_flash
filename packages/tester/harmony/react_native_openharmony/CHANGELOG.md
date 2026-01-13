@@ -1,6 +1,22 @@
 # Changelog
 
-## Internal: v0.77.38
+## Internal: v0.77.42
+
+- [chore]: updated to version 6.0.2.200(0.77.41),([b4b0e8fdc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b4b0e8fdcf091c59b09dcd233a89ba3409341e28))
+- Fix: capture image URI by value to avoid crash when JS callback runs after instance destruction,([ac5add422](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ac5add4228711eb2255b63d3d1500e3c0be33ad4))
+- fix:deadlock because inconsistent lock acquisition order,([278db7406](https://gitcode.com/openharmony-sig/ohos_react_native/commit/278db74062eacf494c34cf66eb354ad44505fde5))
+- fix:crash when surface using destroyed animationDriver,([f26ff90ef](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f26ff90ef89cf928dc00c6a46090c8d029b464d1))
+- fix:fix memory leak in TurboModule,([b52d3eb97](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b52d3eb97414114eb1eba7a95f43512cf909e3cd))
+- fix:crash when AnimatedTM destroyed,([db3d1196c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/db3d1196cb3c58770522bb1fbfc179dbbb1b2fb2))
+- fix：Supplement text measure,([17f21fc90](https://gitcode.com/openharmony-sig/ohos_react_native/commit/17f21fc906066f6529fdf03f4f031e37946943d0))
+
+## Internal: v0.77.41
+
+- feat:并行化运行态开关,([cd23c2856](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cd23c2856cc8dbeb106e29b184791b47e6ad67d5))
+- feat: Modify the frame processing logic,([189a0bec5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/189a0bec50216c98998e6feb0aafa3e13d9bfbb9))
+- [chore]: updated to version 6.0.2.161(0.77.40),([ed766bd99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ed766bd996a8a6eac7b516e7ee6c1c0e1200b020))
+
+## Internal: v0.77.39
 
 - fix:Modify the launchParam parameter type,([7adce859f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7adce859f0e6b502363b7a3125f07a222334cf80))
 - [chore]: updated to version 6.0.2.150(0.77.38),([c01f54e1b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c01f54e1b37b3f20f33c83090b58367962f60980))

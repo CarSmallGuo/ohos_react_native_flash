@@ -73,7 +73,8 @@ void ModalHostViewComponentInstance::updateDisplayRect(
        windowMetrics.top / windowMetrics.scale});
   facebook::react::Size screenSize = {
       .width = windowMetrics.width / windowMetrics.scale,
-      .height = windowMetrics.height / windowMetrics.scale};
+      .height = (windowMetrics.height - windowMetrics.decorHeight) /
+          windowMetrics.scale};
   state->updateState({screenSize});
   if (m_props->animationType ==
       facebook::react::ModalHostViewAnimationType::Slide) {

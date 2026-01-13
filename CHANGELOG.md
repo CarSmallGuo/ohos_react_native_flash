@@ -1,4 +1,23 @@
 # Changelog
+## v.0.77.42
+
+- fix: [0.61][Picker] borderRadius,borderstyle,borderColor is Not effective,([10e1104ad](https://gitcode.com/openharmony-sig/ohos_react_native/commit/10e1104ad92dd9eaa991f4a36d3bbd0ef8397c1c))
+- [chore]: updated to version 6.0.2.200(0.77.41),([b4b0e8fdc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b4b0e8fdcf091c59b09dcd233a89ba3409341e28))
+- Fix: capture image URI by value to avoid crash when JS callback runs after instance destruction,([ac5add422](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ac5add4228711eb2255b63d3d1500e3c0be33ad4))
+- fix:deadlock because inconsistent lock acquisition order,([278db7406](https://gitcode.com/openharmony-sig/ohos_react_native/commit/278db74062eacf494c34cf66eb354ad44505fde5))
+- fix:crash when surface using destroyed animationDriver,([f26ff90ef](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f26ff90ef89cf928dc00c6a46090c8d029b464d1))
+- fix:fix memory leak in TurboModule,([b52d3eb97](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b52d3eb97414114eb1eba7a95f43512cf909e3cd))
+- fix:crash when AnimatedTM destroyed,([db3d1196c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/db3d1196cb3c58770522bb1fbfc179dbbb1b2fb2))
+- 【轻量级 PR】update: 更新文件 规格类FAQ.md,([8715f61ff](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8715f61ffecce14ead3fba38e49704ef57af8712))
+- fix：Supplement text measure,([17f21fc90](https://gitcode.com/openharmony-sig/ohos_react_native/commit/17f21fc906066f6529fdf03f4f031e37946943d0))
+
+## v.0.77.41
+
+- feat:并行化运行态开关,([cd23c2856](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cd23c2856cc8dbeb106e29b184791b47e6ad67d5))
+- feat: Modify the frame processing logic,([189a0bec5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/189a0bec50216c98998e6feb0aafa3e13d9bfbb9))
+- [doc] 文档新增 ScrollView组件的 velocity 字段说明,([2f3664c11](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2f3664c117f3c2347c8050d8a73bcdc9d333784e))
+- [chore]: updated to version 6.0.2.161(0.77.40),([ed766bd99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ed766bd996a8a6eac7b516e7ee6c1c0e1200b020))
+
 ## v.0.77.40
 
 - fix: Unify the handling of ceiling attributes and removeClippedSubviews on harmony and android-77,([5d96726c9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5d96726c97c14a55c21edf8d986757228a410a27))

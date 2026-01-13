@@ -20,6 +20,7 @@ export struct RNPicker {
   @State private selectedIndex: number | undefined = undefined;
   private eventEmitter: GENERATED.EventEmitter | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
+  @State borderStyleVal: BorderStyle = BorderStyle.Solid
 
   aboutToAppear() {
     this.eventEmitter = new GENERATED.EventEmitter(this.ctx.rnInstance, this.tag)
@@ -31,7 +32,6 @@ export struct RNPicker {
         }
       }
     ))
-
   }
 
   private onDescriptorWrapperChange(descriptor: GENERATED.DescriptorWrapper) {
@@ -71,6 +71,18 @@ export struct RNPicker {
     return this.descriptor.props.items[index];
   }
 
+  // 转换为ArkUI支持的BorderStyle枚举类型
+  private getBorderStyle(): BorderStyle {
+    switch (this.descriptor.props.pickerBorderStyle) {
+      case 'dotted':
+        return BorderStyle.Dotted;
+      case 'dashed':
+        return BorderStyle.Dashed;
+      default: // 包含'solid'及其他未定义情况的默认处理
+        return BorderStyle.Solid;
+    }
+  }
+
   build() {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       Select(this.getSelectOptions())
@@ -91,9 +103,23 @@ export struct RNPicker {
           this.eventEmitter?.emit("valueChange", { itemIndex: index, itemValue: this.getItemByIndex(index)?.value })
         })
         // BorderRadius is set here to round the highlight that appears after touching this component.
-        .borderRadius(this.descriptor.props.pickerBorderRadius)
+        .borderRadius(this.descriptor.props.pickerBorderRadius ||
+          {
+            topRight: this.descriptor.props.pickerBorderTopRightRadius,
+            topLeft: this.descriptor.props.pickerBorderTopLeftRadius,
+            bottomLeft: this.descriptor.props.pickerBorderBottomLeftRadius,
+            bottomRight: this.descriptor.props.pickerBorderBottomRightRadius
+          })
+        .borderStyle(this.getBorderStyle())
         .borderWidth(this.descriptor.props.pickerBorderWidth)
-        .borderColor(this.descriptor.props.pickerBorderColor ? this.descriptor.props.pickerBorderColor.toRGBAString() : Color.Transparent)
+        .borderColor(
+          JSON.stringify(this.descriptor.props.pickerBorderColor) !==  '{"rgba":{"r":0,"g":0,"b":0,"a":255}}' ? this.descriptor.props.pickerBorderColor.toRGBAString() :
+          {
+            top: this.descriptor.props.pickerBorderTopColor.toRGBAString(),
+            bottom: this.descriptor.props.pickerBorderBottomColor.toRGBAString(),
+            left: this.descriptor.props.pickerBorderLeftColor.toRGBAString(),
+            right: this.descriptor.props.pickerBorderRightColor.toRGBAString(),
+          })
         // Picker is transparent by default on Android.
         .backgroundColor(Color.Transparent)
         .fontColor(this.descriptor.props.fontColor.toRGBAString())

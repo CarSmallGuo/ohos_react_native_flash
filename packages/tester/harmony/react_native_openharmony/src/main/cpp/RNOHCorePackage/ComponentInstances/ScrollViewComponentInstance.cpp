@@ -519,6 +519,13 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
     }
   }
 
+  if (m_rawProps.fadingEdgeLength != rawProps.fadingEdgeLength) {
+    m_rawProps.fadingEdgeLength = rawProps.fadingEdgeLength;
+    if (m_rawProps.fadingEdgeLength.has_value()) {
+      m_scrollNode.setFadingEdge(m_rawProps.fadingEdgeLength.value());
+    }
+  }
+
   if (!m_props || props->contentOffset != m_props->contentOffset ||
       props->scrollToOverflowEnabled != m_props->scrollToOverflowEnabled) {
     m_scrollNode.scrollTo(
@@ -822,7 +829,8 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
       "contentOffset", contentOffset)("contentInset", contentInset)(
       "containerSize", containerSize)("velocity", velocityObj)(
       "zoomScale", scrollViewMetrics.zoomScale)(
-      "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll);
+      "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll)(
+      "layoutMeasurement", containerSize);
   return payload;
 }
 
@@ -949,8 +957,11 @@ ScrollViewComponentInstance::ScrollViewRawProps::getFromDynamic(
   auto endFillColor = (value.count("endFillColor") > 0)
       ? std::optional(value["endFillColor"].asInt())
       : std::nullopt;
+  auto fadingEdgeLength = (value.count("fadingEdgeLength") > 0)
+      ? std::optional(value["fadingEdgeLength"].asDouble())
+      : std::nullopt;
 
-  return {overScrollMode, nestedEnabled, endFillColor};
+  return {overScrollMode, nestedEnabled, endFillColor, fadingEdgeLength};
 }
 
 facebook::react::Point ScrollViewComponentInstance::getContentViewOffset()

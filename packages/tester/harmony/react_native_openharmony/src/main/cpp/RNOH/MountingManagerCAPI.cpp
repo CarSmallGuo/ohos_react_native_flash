@@ -254,6 +254,15 @@ void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
               facebook::react::DisplayType::None) {
         parentComponentInstance->insertChild(
             newChildComponentInstance, mutation.index);
+        if (IsParallelizationEnabled() &&
+            isComponentSupportedForParallelization(newChildComponentInstance)) {
+          auto& node = newChildComponentInstance->getLocalRootArkUINode();
+          auto arkHandle = node.getArkUINodeHandle();
+          if (arkHandle) {
+            NativeNodeApi::getInstance()->markDirty(
+                arkHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+          }
+        }
       }
       break;
     }

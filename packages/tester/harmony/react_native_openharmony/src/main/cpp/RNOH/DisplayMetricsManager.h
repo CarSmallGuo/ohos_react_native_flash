@@ -16,6 +16,7 @@ struct PhysicalPixels {
   double left;
   double width;
   double height;
+  double decorHeight;
   double scale;
   double fontScale;
   double densityDpi;
