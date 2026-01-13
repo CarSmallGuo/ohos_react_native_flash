@@ -7,6 +7,7 @@
 
 #include "ScrollNode.h"
 #include <glog/logging.h>
+#include "RNOH/ApiVersionCheck.h"
 
 static constexpr std::array SCROLL_NODE_EVENT_TYPES{
     NODE_SCROLL_EVENT_ON_DID_SCROLL,
@@ -226,6 +227,17 @@ ScrollNode& ScrollNode::setCenterContent(bool centerContent) {
   std::array<ArkUI_NumberValue, 1> value = {{{.i32 = alignmentMode}}};
   ArkUI_AttributeItem item = {value.data(), value.size()};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item);
+  return *this;
+}
+
+ScrollNode& ScrollNode::setFadingEdge(float length) {
+  ArkUI_NumberValue value[] = {{.i32 = length > 0}, {.f32 = length}};
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  if (IsAtLeastApi14()) {
+    maybeThrow(
+        NativeNodeApi::getInstance()->setAttribute(
+            m_nodeHandle, NODE_SCROLL_FADING_EDGE, &item));
+  }
   return *this;
 }
 

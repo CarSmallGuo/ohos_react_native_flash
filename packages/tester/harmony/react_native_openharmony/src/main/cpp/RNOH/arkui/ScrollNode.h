@@ -220,6 +220,14 @@ class ScrollNode : public ArkUINode {
   ScrollNode& setCenterContent(bool centerContent);
 
   /**
+   * @brief Set the fading edge effect length for the scroll node.
+   *
+   * @param length The length of the fading edge effect. Unit is VP.
+   * @return ScrollNode& Reference to the ScrollNode object.
+   */
+  ScrollNode& setFadingEdge(float length);
+  
+  /**
    * @brief Checks if the scroll node is horizontal.
    *
    * @return Boolean indicating if the scroll node is horizontal.
