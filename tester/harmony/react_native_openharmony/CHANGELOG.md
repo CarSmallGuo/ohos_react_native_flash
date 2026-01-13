@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.72.111
+
+- fix the issue where the modified text in the onKeyPress function only displays the last character,([b298881b2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b298881b2928c9dd643b14a69a2ec699ed000a38))
+- [chore]: updated to version 6.0.2.210(0.72.110),([42dc696e8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/42dc696e8de0e449db3d85aec6588624b31ad5af))
+- Fix: Adjust Timing of getWindowDecorVisible Call to Prevent Exceptions,([fd45a5dba](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fd45a5dba103944af8438cebf9f03745a3ddf78d))
+- fix: Fix issue where Dev Menu could not be used without RNAbility.,([e74fcbcc5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e74fcbcc54a550e60c006724e5cc3b0ee6db85e0))
+
 ## 0.72.110
 
 - [chore]: updated to version 6.0.2.200(0.72.109),([c6f0acedd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c6f0acedd584f5cc49bdfddae3cd1434ef7a783e))
