@@ -35,6 +35,9 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
       ArkTSMessageHub::Observer(m_deps->arkTSMessageHub),
       m_textInputNode(m_arkUINodeCtx),
       m_textAreaNode(m_arkUINodeCtx) {
+  m_textInputNode.setInputFilter(".*");
+  m_textAreaNode.setInputFilter(".*");
+
   m_textInputNode.setPadding(resolveEdges(
       [this](auto edge) { return m_props->yogaStyle.padding(edge); }));
   m_textAreaNode.setPadding(resolveEdges(
@@ -468,10 +471,6 @@ void TextInputComponentInstance::onPropsChanged(
         [&props](auto edge) { return props->yogaStyle.padding(edge); }));
   }
 
-  if (!m_props) {
-    m_textInputNode.setInputFilter(".*");
-    m_textAreaNode.setInputFilter(".*");
-  }
   if (!m_props ||
       props->traits.showSoftInputOnFocus !=
           m_props->traits.showSoftInputOnFocus) {
