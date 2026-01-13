@@ -234,8 +234,7 @@ ScrollNode& ScrollNode::setFadingEdge(float length) {
   ArkUI_NumberValue value[] = {{.i32 = length > 0}, {.f32 = length}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   if (IsAtLeastApi14()) {
-    maybeThrow(NativeNodeApi::getInstance()->setAttribute(
-        m_nodeHandle, NODE_SCROLL_FADING_EDGE, &item));
+    m_nodeApi->setAttribute(m_nodeHandle, NODE_SCROLL_FADING_EDGE, &item);
   }
   return *this;
 }
