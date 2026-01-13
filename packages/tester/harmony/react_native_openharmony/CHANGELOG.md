@@ -1,5 +1,15 @@
 # Changelog
 
+## Internal: v0.77.43
+
+- feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc64](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
+- fix the issue that TextInput of the numeric keyboardType cannot display non-numeric symbols,([44a6dcd91](https://gitcode.com/openharmony-sig/ohos_react_native/commit/44a6dcd917955e73a3391ba11e8c3ef09cd91a11))
+- Fix: Adjust Timing of getWindowDecorVisible Call to Prevent Exceptions,([92abdd199](https://gitcode.com/openharmony-sig/ohos_react_native/commit/92abdd199133e4925d79389483deaf137bda2b61))
+- [chore]: updated to version 6.0.2.210(0.77.42),([d4a13b118](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d4a13b11859e2d23fe6b8c55fcea6e92c40d1e8f))
+- fix:scrollview layoutMeasurement field being undefined,([8004d8f57](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8004d8f576514c3f9b69b6d209975ed562ab7292))
+- fix: Fix issue where Dev Menu could not be used without RNAbility.,([d5a3a745e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d5a3a745e7b766ea0795efbc0041aedd531d19eb))
+- feat: supports adjusting the spacing between characters of TextInput by letterspacing,([e9b87dff3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e9b87dff343ea6991bf053765907386e167d0d04))
+
 ## Internal: v0.77.42
 
 - [chore]: updated to version 6.0.2.200(0.77.41),([b4b0e8fdc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b4b0e8fdcf091c59b09dcd233a89ba3409341e28))
