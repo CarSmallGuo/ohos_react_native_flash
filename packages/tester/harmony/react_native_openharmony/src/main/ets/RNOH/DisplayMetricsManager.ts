@@ -18,6 +18,7 @@ const defaultDisplayMetrics: DisplayMetrics = {
     left: 0,
     width: 0,
     height: 0,
+    decorHeight: 0,
     scale: 1,
     fontScale: 1,
     densityDpi: 480,
@@ -42,9 +43,30 @@ export class DisplayMetricsManager {
   private displayMetrics: DisplayMetrics = defaultDisplayMetrics;
   private logger: RNOHLogger
   private displayId: number | undefined;
+  private mainWindow: window.Window
 
   constructor(logger: RNOHLogger) {
     this.logger = logger.clone("DisplayMetricsManager");
+  }
+
+  public setMainWindow(mainWindow: window.Window) {
+    this.mainWindow = mainWindow;
+  }
+
+  public updateDecorHeight() {
+    try {
+      if (this.mainWindow.getWindowDecorVisible()) {
+        this.displayMetrics.windowPhysicalPixels.decorHeight =
+          this.mainWindow.getWindowDecorHeight() * this.displayMetrics.windowPhysicalPixels.scale;
+        this.logger.debug(`Window decor height: ${this.displayMetrics.windowPhysicalPixels.decorHeight}`);
+      } else {
+        this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
+      }
+    } catch (err) {
+      this.displayMetrics.windowPhysicalPixels.decorHeight = 0;
+      this.logger.error(`Failed to get window decor height: ${JSON.stringify(err)}`);
+    }
+    this.updateDisplayMetrics()
   }
 
   public updateWindowRect(windowRect: window.Rect) {
@@ -113,6 +135,7 @@ export class DisplayMetricsManager {
         left: this.displayMetrics.windowPhysicalPixels.left,
         width: this.displayMetrics.windowPhysicalPixels.width,
         height: this.displayMetrics.windowPhysicalPixels.height,
+        decorHeight: this.displayMetrics.windowPhysicalPixels.decorHeight,
         scale: currentDisplay.densityPixels,
         fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
         densityDpi: currentDisplay.densityDPI,
