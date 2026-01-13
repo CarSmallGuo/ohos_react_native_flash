@@ -822,7 +822,8 @@ folly::dynamic ScrollViewComponentInstance::getScrollEventPayload(
       "contentOffset", contentOffset)("contentInset", contentInset)(
       "containerSize", containerSize)("velocity", velocityObj)(
       "zoomScale", scrollViewMetrics.zoomScale)(
-      "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll);
+      "responderIgnoreScroll", scrollViewMetrics.responderIgnoreScroll)(
+      "layoutMeasurement", containerSize);
   return payload;
 }
 
