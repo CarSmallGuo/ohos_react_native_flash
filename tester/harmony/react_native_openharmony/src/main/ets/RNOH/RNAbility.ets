@@ -161,7 +161,8 @@ export abstract class RNAbility extends UIAbility {
           } catch (err) {
             logger.warn(`Failed to read getWindowDensityInfo: ${JSON.stringify(err)}`)
           }
-          this.rnInstancesCoordinator?.onSystemDensityChange(density, mainWindow.getWindowProperties().windowRect)
+          const windowRect = mainWindow.getWindowProperties().windowRect
+          this.rnInstancesCoordinator?.onSystemDensityChange(density, { width: windowRect.width, height: windowRect.height })
         }
         mainWindow.on('systemDensityChange', onSystemDensityChange)
       }
