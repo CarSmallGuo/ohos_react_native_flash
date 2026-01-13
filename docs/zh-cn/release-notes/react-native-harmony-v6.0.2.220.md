@@ -6,8 +6,8 @@
 | ---------------------------------------------- | --------- |
 | react-native-harmony.tgz                       | 0.72.110  |
 | react-native-harmony-cli.tgz                   | 0.0.41    |
-| react_native_openharmony-6.0.2.210.har         | 0.72.110  |
-| react_native_openharmony_release-6.0.2.210.har | 6.0.2.210 |
+| react_native_openharmony-6.0.2.220.har         | 0.72.110  |
+| react_native_openharmony_release-6.0.2.220.har | 6.0.2.220 |
 
 配套IDE、SDK版本和手机ROM:
 
