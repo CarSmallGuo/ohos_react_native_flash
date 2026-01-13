@@ -28,6 +28,9 @@ auto physicalPixelsFromNapiValue(napi_env env, napi_value value)
       ? static_cast<float>(
             arkJS.getDouble(arkJS.getObjectProperty(value, "left")))
       : 0.0f;
+  auto decorHeight = arkJS.hasProperty(value, "decorHeight") ?
+      static_cast<float>(arkJS.getDouble(arkJS.getObjectProperty(value, "decorHeight"))) :
+      0.0f;
   return {
       top,
       left,
@@ -35,6 +38,7 @@ auto physicalPixelsFromNapiValue(napi_env env, napi_value value)
           arkJS.getDouble(arkJS.getObjectProperty(value, "width"))),
       static_cast<float>(
           arkJS.getDouble(arkJS.getObjectProperty(value, "height"))),
+      decorHeight,
       static_cast<float>(
           arkJS.getDouble(arkJS.getObjectProperty(value, "scale"))),
       static_cast<float>(

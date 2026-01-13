@@ -288,6 +288,10 @@ export class RNInstancesCoordinator {
     this.onDestroyCallbacks = onDestoryCallbacks ?? []
   }
 
+  public setMainWindow(mainWindow: window.Window) {
+    this.displayMetricsManager.setMainWindow(mainWindow);
+  }
+
   public onDestroy() {
     const stopTracing = this.logger.clone("onDestroy").startTracing()
     const client = AppStorage.get('jsPackagerClient') as JSPackagerClient | undefined
@@ -356,6 +360,10 @@ export class RNInstancesCoordinator {
         width: windowRect.width
       })
     })
+  }
+
+  public onUpdateDecorHeight() {
+    this.displayMetricsManager.updateDecorHeight();
   }
 
   public onWindowSizeChange(windowSize: window.Size) {
