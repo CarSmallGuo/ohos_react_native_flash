@@ -389,6 +389,10 @@ export class RNInstancesCoordinator {
     }
   }
 
+  public setMainWindow(mainWindow: window.Window) {
+    this.displayMetricsManager.updateDisplayId(mainWindow.getWindowProperties().displayId);
+  }
+
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
     this.displayMetricsManager?.updateConfiguration(systemConfiguration);
 
