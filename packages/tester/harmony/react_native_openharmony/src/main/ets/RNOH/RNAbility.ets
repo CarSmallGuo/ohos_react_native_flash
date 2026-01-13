@@ -55,6 +55,7 @@ export abstract class RNAbility extends UIAbility {
         return;
       }
       logger.info("Succeeded in loading the content", JSON.stringify(data))
+      this.rnInstancesCoordinator?.onUpdateDecorHeight();
     });
   }
 
@@ -134,6 +135,7 @@ export abstract class RNAbility extends UIAbility {
     try {
       await this.onPrepareRNInstance(AppStorage.get<RNOHCoreContext>('RNOHCoreContext')!)
       const mainWindow = await windowStage.getMainWindow();
+      this.rnInstancesCoordinator?.setMainWindow(mainWindow);
       const onWindowSizeChange = (windowSize: window.Size) => {
         this.rnInstancesCoordinator?.onWindowSizeChange(windowSize)
       }
@@ -156,7 +158,8 @@ export abstract class RNAbility extends UIAbility {
       }
       await this.onWindowSetup(mainWindow)
       await this.onWindowStageSetup(windowStage)
-      this.rnInstancesCoordinator?.onWindowSizeChange(mainWindow.getWindowProperties().windowRect)
+      const windowRect = mainWindow.getWindowProperties().windowRect
+      this.rnInstancesCoordinator?.onWindowSizeChange({ width: windowRect.width, height: windowRect.height })
     } catch (err) {
       logger.error("Failed to setup window", JSON.stringify(err))
     } finally {
