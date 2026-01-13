@@ -11,6 +11,7 @@
 
 namespace rnoh {
 
+constexpr int API_LEVEL_14 = 14;
 constexpr int API_LEVEL_15 = 15;
 constexpr int API_LEVEL_20 = 20;
 constexpr int API_LEVEL_21 = 21;
@@ -39,6 +40,16 @@ inline bool IsAtLeastApi() {
  */
 inline bool IsAtLeastApi20() {
   return IsAtLeastApi<API_LEVEL_20>();
+}
+
+/**
+ * @ThreadSafe
+ *
+ * Check if current API level is at least 14.
+ * @return true if API level >= 14, false otherwise.
+ */
+inline bool IsAtLeastApi14() {
+  return IsAtLeastApi<API_LEVEL_14>();
 }
 
 /**
