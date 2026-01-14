@@ -111,9 +111,12 @@ void RNInstanceInternal::start() {
           binder->createBindings(rt, turboModuleProvider);
         }
       });
-  auto textMeasurer =
-      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "TextLayoutManager");
+  // TextMeasurer APIs are Harmony-specific, so downcast from the shared
+  // manager.
+  auto textMeasurer = std::dynamic_pointer_cast<rnoh::TextMeasurer>(
+      m_contextContainer
+          ->at<std::shared_ptr<facebook::react::TextLayoutManager>>(
+              "TextLayoutManager"));
 
   RNOH_ASSERT(textMeasurer != nullptr);
 
@@ -429,9 +432,12 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   if (!scale.isDouble() || !fontScale.isDouble()) {
     return;
   }
-  auto textMeasurer =
-      m_contextContainer->at<std::shared_ptr<rnoh::TextMeasurer>>(
-          "TextLayoutManager");
+  // TextMeasurer APIs are Harmony-specific, so downcast from the shared
+  // manager.
+  auto textMeasurer = std::dynamic_pointer_cast<rnoh::TextMeasurer>(
+      m_contextContainer
+          ->at<std::shared_ptr<facebook::react::TextLayoutManager>>(
+              "TextLayoutManager"));
   if (!textMeasurer) {
     return;
   }
