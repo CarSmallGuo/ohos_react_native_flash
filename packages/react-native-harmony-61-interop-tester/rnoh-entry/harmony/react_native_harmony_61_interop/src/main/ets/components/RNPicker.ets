@@ -117,8 +117,14 @@ export struct RNPicker {
           {
             top: this.descriptor.props.pickerBorderTopColor.toRGBAString(),
             bottom: this.descriptor.props.pickerBorderBottomColor.toRGBAString(),
-            left: this.descriptor.props.pickerBorderLeftColor.toRGBAString(),
-            right: this.descriptor.props.pickerBorderRightColor.toRGBAString(),
+            left: (this.descriptor.props.pickerBorderStartColor && 
+              JSON.stringify(this.descriptor.props.pickerBorderStartColor) !== '{"rgba":{"r":0,"g":0,"b":0,"a":255}}' ?
+              this.descriptor.props.pickerBorderStartColor.toRGBAString() :
+              this.descriptor.props.pickerBorderLeftColor.toRGBAString()),
+            right: (this.descriptor.props.pickerBorderEndColor && 
+              JSON.stringify(this.descriptor.props.pickerBorderEndColor) !== '{"rgba":{"r":0,"g":0,"b":0,"a":255}}' ?
+              this.descriptor.props.pickerBorderEndColor.toRGBAString() :
+              this.descriptor.props.pickerBorderRightColor.toRGBAString()),
           })
         // Picker is transparent by default on Android.
         .backgroundColor(Color.Transparent)
