@@ -1,6 +1,6 @@
 {
   "name": "@react-native-oh/template",
-  "version": "0.77.43",
+  "version": "0.77.44",
   "description": "RNOH template",
   "files": [
     "package.json",
