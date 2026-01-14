@@ -117,7 +117,6 @@ export struct RNPicker {
           {
             top: this.descriptor.props.pickerBorderTopColor.toRGBAString(),
             bottom: this.descriptor.props.pickerBorderBottomColor.toRGBAString(),
-            // 处理逻辑边框颜色，根据布局方向映射到物理边框
             left: (this.descriptor.props.pickerBorderStartColor && 
               JSON.stringify(this.descriptor.props.pickerBorderStartColor) !== '{"rgba":{"r":0,"g":0,"b":0,"a":255}}' ?
               this.descriptor.props.pickerBorderStartColor.toRGBAString() :
