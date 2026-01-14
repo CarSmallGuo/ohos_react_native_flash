@@ -70,8 +70,8 @@ class ArkTSWebsocket implements InspectorWebsocket {
   }
 
   private onClose(_closeResult: webSocket.CloseResult) {
-    this.socket = undefined;
     this.websocketDelegate.didClose();
+    this.socket = undefined;
   }
 
   private onError(err: BusinessError) {
@@ -92,7 +92,9 @@ class ArkTSWebsocket implements InspectorWebsocket {
   }
 
   close(): void {
-    this.socket.close();
+    if (this.socket) {
+      this.socket.close();
+    }
   }
 }
 
