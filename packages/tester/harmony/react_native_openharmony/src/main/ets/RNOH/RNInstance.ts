@@ -1285,6 +1285,7 @@ export class RNInstanceImpl implements RNInstance {
 
   public setUIContext(uiCtx: UIContext): void {
     this.uiCtx = uiCtx;
+    this.napiBridge.setUIContext(this.id, uiCtx);
   }
 
   public getUIContext(): UIContext {
