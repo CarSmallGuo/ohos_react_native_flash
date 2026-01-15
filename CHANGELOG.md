@@ -2,15 +2,12 @@
 
 ## v.0.77.44
 
-- [chore]: updated to version 6.0.2.230(0.77.44),([09e07fb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/09e07fb10f54f05ba3444bdd6998d236c09c682e))
+- [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
 - update: [Picker] borderStart/EndColor,([03c2042c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/03c2042c170c2e4b75417673d25741eb02769f23))
 - Fix the issue where the function batchCreateNode is undefined,([18225b4f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18225b4f260cd0d02a966cf586a9ba5b47f68779))
-- [chore]: updated to version 6.0.2.220(0.77.43),([914bb3f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/914bb3f269df2938ca6d11d6ad84a1913dbb4401))
 - fix：using_surface sample not use navdestination,([dec929f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dec929f29a7bd8afb13f331bef9ff7ecba23ee42))
 - fix: optimize SafeAreaView by caching insets to reduce TurboModule sync calls(0.77),([c9c7351b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c9c7351b7fbfeae4b42922085a0ae2166860061c))
 - feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
-- fix the issue that TextInput of the numeric keyboardType cannot display non-numeric symbols,([44a6dcd9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/44a6dcd917955e73a3391ba11e8c3ef09cd91a11))
-- Fix: Adjust Timing of getWindowDecorVisible Call to Prevent Exceptions,([92abdd19](https://gitcode.com/openharmony-sig/ohos_react_native/commit/92abdd199133e4925d79389483deaf137bda2b61))
 
 ## v.0.77.43
 

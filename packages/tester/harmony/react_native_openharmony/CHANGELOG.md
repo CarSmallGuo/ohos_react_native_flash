@@ -2,11 +2,8 @@
 
 ## Internal: v0.77.44
 
-- [chore]: updated to version 6.0.2.230(0.77.44),([09e07fb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/09e07fb10f54f05ba3444bdd6998d236c09c682e))
-- [chore]: updated to version 6.0.2.220(0.77.43),([914bb3f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/914bb3f269df2938ca6d11d6ad84a1913dbb4401))
+- [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
 - feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
-- fix the issue that TextInput of the numeric keyboardType cannot display non-numeric symbols,([44a6dcd9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/44a6dcd917955e73a3391ba11e8c3ef09cd91a11))
-- Fix: Adjust Timing of getWindowDecorVisible Call to Prevent Exceptions,([92abdd19](https://gitcode.com/openharmony-sig/ohos_react_native/commit/92abdd199133e4925d79389483deaf137bda2b61))
 
 ## Internal: v0.77.43
 
