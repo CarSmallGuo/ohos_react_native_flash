@@ -666,11 +666,17 @@ class CppComponentInstance : public ComponentInstance,
 
     facebook::react::BorderMetrics borderMetrics =
         m_props->resolveBorderMetrics(this->m_layoutMetrics);
+    auto isRTL = m_layoutMetrics.layoutDirection ==
+        facebook::react::LayoutDirection::RightToLeft;
+
     if (borderMetrics.borderWidths != m_oldBorderMetrics.borderWidths) {
       localRoot.setBorderWidth(borderMetrics.borderWidths);
     }
-    if (borderMetrics.borderColors != m_oldBorderMetrics.borderColors) {
-      localRoot.setBorderColor(borderMetrics.borderColors);
+    if (m_props->borderColors != m_oldBorderColors) {
+      auto resolvedBorderColors =
+          m_props->borderColors.resolve(isRTL, facebook::react::blackColor());
+
+      localRoot.setBorderColor(resolvedBorderColors);
     }
     if (borderMetrics.borderRadii != m_oldBorderMetrics.borderRadii ||
         !m_isRadiusSetValid) {
@@ -683,6 +689,7 @@ class CppComponentInstance : public ComponentInstance,
       localRoot.setBorderStyle(borderMetrics.borderStyles);
     }
     m_oldBorderMetrics = borderMetrics;
+    m_oldBorderColors = m_props->borderColors;
   }
 
   /**
@@ -710,6 +717,12 @@ class CppComponentInstance : public ComponentInstance,
  private:
   facebook::react::Transform m_transform =
       facebook::react::Transform::Identity();
+  // Track border colors separately to preserve "unset" vs explicit
+  // transparent (0). SharedColor uses 0 as the default value
+  // and transparent border was not set. Currently, we are duplicating
+  // data as we store borderColor also in m_oldBorderMetrics. It
+  // should be rethinked in the future.
+  facebook::react::CascadedBorderColors m_oldBorderColors;
 
   void setOpacity(facebook::react::SharedViewProps const& props) {
     auto isOpacityManagedByAnimated = getIgnoredPropKeys().count("opacity") > 0;

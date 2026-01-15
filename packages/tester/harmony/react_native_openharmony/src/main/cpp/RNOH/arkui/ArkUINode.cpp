@@ -345,22 +345,10 @@ ArkUINode& ArkUINode::setBorderWidth(
 
 ArkUINode& ArkUINode::setBorderColor(
     facebook::react::BorderColors const& borderColors) {
-  uint32_t borderTopColor = 0xff000000;
-  uint32_t borderRightColor = 0xff000000;
-  uint32_t borderBottomColor = 0xff000000;
-  uint32_t borderLeftColor = 0xff000000;
-  if (borderColors.top) {
-    borderTopColor = (uint32_t)*borderColors.top;
-  }
-  if (borderColors.right) {
-    borderRightColor = (uint32_t)*borderColors.right;
-  }
-  if (borderColors.bottom) {
-    borderBottomColor = (uint32_t)*borderColors.bottom;
-  }
-  if (borderColors.left) {
-    borderLeftColor = (uint32_t)*borderColors.left;
-  }
+  uint32_t borderTopColor = (uint32_t)*borderColors.top;
+  uint32_t borderRightColor = (uint32_t)*borderColors.right;
+  uint32_t borderBottomColor = (uint32_t)*borderColors.bottom;
+  uint32_t borderLeftColor = (uint32_t)*borderColors.left;
   ArkUI_NumberValue borderColorValue[] = {
       {.u32 = borderTopColor},
       {.u32 = borderRightColor},
