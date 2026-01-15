@@ -209,6 +209,7 @@ export class RNInstancesCoordinator {
   private onDestroyCallbacks: Function[];
   private timerId: number = 0;
   private lastChangeTime: number = 0;
+  private lastConfigUpdateTime: number = 0;
   private isWindowRectDrag: boolean = false;
   /**
   * Note: You may need to change this delay along with RNSurface's onMeasuredSize delay, 
@@ -383,21 +384,24 @@ export class RNInstancesCoordinator {
     }
   }
 
-  public onSystemDensityChange(density: number, windowSize: window.Size) {
-    const logger = this.logger.clone("onSystemDensityChange")
-    logger.debug(`density=${density}`)
-    this.displayMetricsManager.updateDisplayMetrics()
-    this.displayMetricsManager.updateWindowSize(windowSize)
-    const displayMetrics = this.displayMetricsManager.getDisplayMetrics()
-    this.rnInstanceRegistry.forEach((rnInstance) => {
-      rnInstance.emitDeviceEvent('systemDensityChange', { density, displayMetrics })
-      rnInstance.onWindowSizeChange(windowSize)
-    })
+  public onSystemDensityChange(density: number) {
+    const currentTime = Date.now();
+    if (currentTime - this.lastConfigUpdateTime < this.delayTime) {
+      return;
+    }
+    this.lastConfigUpdateTime = currentTime;
+    this.rnInstanceRegistry?.forEach((rnInstance): void => {
+      rnInstance.onSystemDensityChange();
+    });
   }
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
+    const currentTime = Date.now();
+    if (currentTime - this.lastConfigUpdateTime < this.delayTime) {
+      return;
+    }
+    this.lastConfigUpdateTime = currentTime;
     this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
-    
     const fontWeightScale = systemConfiguration.fontWeightScale;
     let isEmitBoldTextEvent = false;
     if (fontWeightScale !== undefined) {

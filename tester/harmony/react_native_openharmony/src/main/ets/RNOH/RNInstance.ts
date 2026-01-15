@@ -1018,6 +1018,10 @@ export class RNInstanceImpl implements RNInstance {
     this.emitDeviceEvent('url', { url: url });
   }
 
+  public onSystemDensityChange() {
+    this.lifecycleEventEmitter.emit("CONFIGURATION_UPDATE", undefined)
+  }
+
   public onConfigurationUpdate(...args: Parameters<UIAbility["onConfigurationUpdate"]>) {
     this.lifecycleEventEmitter.emit("CONFIGURATION_UPDATE", ...args)
   }

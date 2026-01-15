@@ -154,16 +154,7 @@ export abstract class RNAbility extends UIAbility {
       windowStage.on('windowStageEvent', onWindowStageChange)
       if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
         onSystemDensityChange = (density: number) => {
-          const logger = this.logger.clone("systemDensityChange")
-          logger.debug(`callbackDensity=${density}`)
-          try {
-            const densityInfo = mainWindow.getWindowDensityInfo()
-            logger.debug(`windowDensityInfo.customDensity=${densityInfo.customDensity}`)
-          } catch (err) {
-            logger.warn(`Failed to read getWindowDensityInfo: ${JSON.stringify(err)}`)
-          }
-          const windowRect = mainWindow.getWindowProperties().windowRect
-          this.rnInstancesCoordinator?.onSystemDensityChange(density, { width: windowRect.width, height: windowRect.height })
+          this.rnInstancesCoordinator?.onSystemDensityChange(density)
         }
         mainWindow.on('systemDensityChange', onSystemDensityChange)
       }
@@ -171,17 +162,10 @@ export abstract class RNAbility extends UIAbility {
       this.unregisterWindowListenerCallback = () => {
         try {
           mainWindow.off("windowSizeChange", onWindowSizeChange)
+          onSystemDensityChange && mainWindow.off("systemDensityChange", onSystemDensityChange)
+          onSystemDensityChange = undefined
         } catch {
           this.logger?.error("Error when trying to unsubscribe from window size changes")
-        }
-        if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
-          try {
-            if (onSystemDensityChange !== undefined) {
-              mainWindow.off("systemDensityChange", onSystemDensityChange)
-            }
-          } catch {
-            this.logger?.error("Error when trying to unsubscribe from system density changes")
-          }
         }
       }
       await this.onWindowSetup(mainWindow)
