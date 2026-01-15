@@ -178,8 +178,7 @@ ArkUINode::ArkUINode(ArkUI_NodeHandle nodeHandle) : m_nodeHandle(nodeHandle) {
 }
 
 ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
-  if (context != nullptr) {
-    RNOH_ASSERT(context->nodeApi != nullptr);
+  if (context != nullptr && context->nodeApi != nullptr) {
     m_nodeApi = context->nodeApi;
   }
   m_nodeHandle = m_nodeApi->createNode(nodeType);
