@@ -73,6 +73,7 @@
 #include "RNOHCorePackage/TurboModules/VibrationTurboModule.h"
 #include "RNOHCorePackage/TurboModules/WebSocketTurboModule.h"
 #include "TurboModules/ActionSheetManagerTurboModule.h"
+#include "RNOHCorePackage/TurboModules/RegisterPageNameTurboModule.h"
 
 namespace rnoh {
 
@@ -144,6 +145,8 @@ class RNOHCoreTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
       return std::make_shared<MicrotasksTurboModule>(ctx, name);
     } else if (name == "NativeIdleCallbacksCxx") {
       return std::make_shared<IdleCallbacksCxxTurboModule>(ctx, name);
+    } else if (name == "RegisterPageName") {
+      return std::make_shared<RegisterPageName>(ctx, name);
     }
     return nullptr;
   };
@@ -250,6 +253,12 @@ class RNOHCorePackage : public Package {
       const GlobalJSIBinder::Context& ctx) override {
     return {std::make_shared<rnoh::BlobCollectorJSIBinder>(ctx)};
   }
+    
+  std::vector<ArkTSMessageHandler::Shared> createArkTSMessageHandlers()
+      override {
+    return {std::make_shared<RegisterPageNameMessageHandler>()};
+  }
+    
   EventEmitRequestHandlers createEventEmitRequestHandlers() override {
     return {
         std::make_shared<DrawerLayoutAndroidEventEmitRequestHandler>(),
