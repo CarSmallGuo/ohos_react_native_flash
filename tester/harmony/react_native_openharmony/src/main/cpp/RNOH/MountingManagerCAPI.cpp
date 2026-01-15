@@ -301,7 +301,6 @@ void MountingManagerCAPI::handleMutation(Mutation const &mutation) {
 
         if (parentComponentInstance != nullptr &&
             newChildComponentInstance != nullptr) {
-          // text need change stackNode
             parentComponentInstance->insertChild(
                 newChildComponentInstance, mutation.index);
             if (IsParallelizationWorkable() &&

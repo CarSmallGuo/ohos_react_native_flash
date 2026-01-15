@@ -9,13 +9,12 @@
 #include <glog/logging.h>
 #include <react/renderer/components/root/RootComponentDescriptor.h>
 #include <react/renderer/debug/SystraceSection.h>
+#include "../ParallelCheck.h"
 #include "NativeNodeApi.h"
 #include "RNOH/Assert.h"
 #include "RNOH/Performance/HarmonyReactMarker.h"
 #include "TouchEventDispatcher.h"
 #include "UIInputEventHandler.h"
-#include "../ParallelCheck.h"
-
 
 namespace rnoh {
 
@@ -52,7 +51,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
   void onTouchEvent(ArkUI_UIInputEvent* event) override {
     m_touchEventDispatcher.dispatchTouchEvent(event, m_rootView);
   }
-  
+
   void onMessageReceived(ArkTSMessage const& message) {
     DLOG(INFO) << "onMessageReceived: " << message.name;
     if (message.name == "CANCEL_TOUCHES" &&
@@ -103,8 +102,7 @@ ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
   other.m_nodeContentHandle.reset();
 }
 
-ArkUISurface& ArkUISurface::operator=(
-    ArkUISurface&& other) noexcept {
+ArkUISurface& ArkUISurface::operator=(ArkUISurface&& other) noexcept {
   m_threadGuard.assertThread();
   std::swap(m_taskExecutor, other.m_taskExecutor);
   std::swap(m_surfaceId, other.m_surfaceId);
@@ -118,7 +116,7 @@ ArkUISurface& ArkUISurface::operator=(
 }
 
 ArkUISurface::~ArkUISurface() noexcept {
- if (m_surfaceHandler.getStatus() == SurfaceHandler::Status::Running) {
+  if (m_surfaceHandler.getStatus() == SurfaceHandler::Status::Running) {
     LOG(WARNING) << "Tried to unregister a running surface with id "
                  << m_surfaceId;
     m_surfaceHandler.stop();
@@ -215,7 +213,7 @@ void ArkUISurface::start(
     folly::dynamic const& initialProps,
     std::shared_ptr<facebook::react::LayoutAnimationDriver> const&
         animationDriver) {
-  m_threadGuard.assertThread();  
+  m_threadGuard.assertThread();
   folly::dynamic m_initialProps = initialProps;
   m_initialProps["batchToNative"] = IsParallelizationWorkable();
   this->setProps(m_initialProps);
@@ -240,8 +238,8 @@ void ArkUISurface::setProps(folly::dynamic const& props) {
 }
 
 void ArkUISurface::stop(std::function<void()> onStop) {
-    m_threadGuard.assertThread();
-            m_taskExecutor->runTask(
+  m_threadGuard.assertThread();
+  m_taskExecutor->runTask(
       TaskThread::JS,
       [weakSelf = weak_from_this(),
        taskExecutor = m_taskExecutor,
@@ -250,8 +248,8 @@ void ArkUISurface::stop(std::function<void()> onStop) {
         if (self != nullptr &&
             self->m_surfaceHandler.getStatus() ==
                 SurfaceHandler::Status::Running) {
-            DLOG(WARNING) << "Tried to unregister a running surface with id "
-                    << self->m_surfaceId;
+          DLOG(WARNING) << "Tried to unregister a running surface with id "
+                        << self->m_surfaceId;
           self->m_surfaceHandler.stop();
         }
         taskExecutor->runTask(
@@ -264,13 +262,12 @@ void ArkUISurface::stop(std::function<void()> onStop) {
       });
 }
 
-void ArkUISurface::setDisplayMode(
-    facebook::react::DisplayMode displayMode) {
+void ArkUISurface::setDisplayMode(facebook::react::DisplayMode displayMode) {
   m_threadGuard.assertThread();
   m_surfaceHandler.setDisplayMode(displayMode);
 }
 
-void ArkUISurface::updateLayoutScaling(
+void ArkUISurface::setDisplayMetrics(
     float pixelRatio,
     float fontSizeMultiplier) {
   m_threadGuard.assertThread();

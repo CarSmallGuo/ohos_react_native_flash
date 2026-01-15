@@ -90,6 +90,8 @@ class YogaLayoutableShadowNode : public LayoutableShadowNode {
 
   void layout(LayoutContext layoutContext) override;
 
+  YGDirection getYGDirection() const;
+
  protected:
   /*
    * Yoga config associated (only) with this particular node.

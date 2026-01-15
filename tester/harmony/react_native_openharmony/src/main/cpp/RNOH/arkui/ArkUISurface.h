@@ -24,9 +24,8 @@ namespace rnoh {
  * Wraps the `react::SurfaceHandle` and attaches the root component of the
  * React Native `Surface` to the ArkUI native component.
  */
-class ArkUISurface
-    : public Surface,
-      public std::enable_shared_from_this<ArkUISurface> {
+class ArkUISurface : public Surface,
+                     public std::enable_shared_from_this<ArkUISurface> {
  public:
   using Shared = std::shared_ptr<ArkUISurface>;
 
@@ -88,8 +87,8 @@ class ArkUISurface
   void setProps(folly::dynamic const& props);
   void stop(std::function<void()> onStop);
   void setDisplayMode(facebook::react::DisplayMode displayMode);
-  void updateLayoutScaling(float pixelRatio, float fontSizeMultiplier);
-    
+  void setDisplayMetrics(float pixelRatio, float fontSizeMultiplier);
+
   Surface::LayoutContext getLayoutContext() override;
   DisplayMetrics getDisplayMetrics() override;
 

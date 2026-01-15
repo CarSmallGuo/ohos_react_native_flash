@@ -86,10 +86,6 @@ using TextMeasureCache = SimpleThreadSafeCache<
 inline bool areTextAttributesEquivalentLayoutWise(
     TextAttributes const &lhs,
     TextAttributes const &rhs) {
-  // RNOH patch:
-  // Harmony skipped the second mesurement by setting textAttributes during first measurement
-  // Thus, all textAttributes should be compared here on Harmony platform
-  return lhs == rhs;
   // Here we check all attributes that affect layout metrics and don't check any
   // attributes that affect only a decorative aspect of displayed text (like
   // colors).
@@ -117,10 +113,6 @@ inline bool areTextAttributesEquivalentLayoutWise(
 
 inline size_t textAttributesHashLayoutWise(
     TextAttributes const &textAttributes) {
-  // RNOH patch:
-  // Harmony skipped the second mesurement by setting textAttributes during first measurement
-  // Thus, all textAttributes should be compared here on Harmony platform
-  return folly::hash::StdHasher()(textAttributes);
   // Taking into account the same props as
   // `areTextAttributesEquivalentLayoutWise` mentions.
   return folly::hash::hash_combine(

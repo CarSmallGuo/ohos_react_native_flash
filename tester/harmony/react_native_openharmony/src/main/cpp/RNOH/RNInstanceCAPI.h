@@ -75,6 +75,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
           componentInstancePreallocationRequestQueue,
       SharedNativeResourceManager nativeResourceManager,
       bool shouldEnableDebugger,
+      FontRegistry::Shared fontRegistry,
       bool shouldEnableBackgroundExecutor,
       std::string hspModuleName,
       std::string cacheDir)
@@ -83,7 +84,8 @@ class RNInstanceCAPI : public RNInstanceInternal,
             contextContainer,
             std::move(taskExecutor),
             std::move(nativeResourceManager),
-            hspModuleName),
+            hspModuleName,
+            std::move(fontRegistry)),
         m_shadowViewRegistry(shadowViewRegistry),
         m_turboModuleFactory(std::move(turboModuleFactory)),
         m_componentDescriptorProviderRegistry(
@@ -167,6 +169,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic&& initialProps);
 
@@ -241,7 +244,9 @@ class RNInstanceCAPI : public RNInstanceInternal,
   int getId() override {
     return m_id;
   }
-  std::string getCacheDir() override {return m_cacheDir;}
+  std::string getCacheDir() override {
+    return m_cacheDir;
+  }
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
   void registerFont(
@@ -258,6 +263,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
           << "RNInstanceCAPI::setArkUINodeContext: m_componentInstanceFactory is null";
     }
   }
+
  protected:
   std::map<
       facebook::react::Tag,
@@ -286,7 +292,6 @@ class RNInstanceCAPI : public RNInstanceInternal,
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
   ComponentInstanceFactory::Shared m_componentInstanceFactory;
   MountingManager::Shared m_mountingManager;
-  float m_densityDpi;
   std::mutex m_arkTSMessageHandlersMtx;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;

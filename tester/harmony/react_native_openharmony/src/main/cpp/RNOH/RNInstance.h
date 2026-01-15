@@ -17,9 +17,11 @@
 #include <react/renderer/animations/LayoutAnimationDriver.h>
 #include <react/renderer/scheduler/Scheduler.h>
 
+#include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/Assert.h"
 #include "RNOH/EventEmitRequestHandler.h"
+#include "RNOH/FontRegistry.h"
 #include "RNOH/MessageQueueThread.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/TaskExecutor/TaskExecutor.h"
@@ -144,7 +146,8 @@ class RNInstanceInternal : public RNInstance,
         std::shared_ptr<facebook::react::ContextContainer> contextContainer,
         std::shared_ptr<TaskExecutor> taskExecutor,
         SharedNativeResourceManager nativeResourceManager,
-        std::string hspModuleName);
+        std::string hspModuleName,
+        FontRegistry::Shared fontRegistry);
 
   virtual ~RNInstanceInternal() = default;
 
@@ -246,6 +249,7 @@ protected:
     facebook::react::ContextContainer::Shared m_contextContainer;
     std::unique_ptr<facebook::react::SchedulerDelegate> m_schedulerDelegate = nullptr;
     SharedNativeResourceManager m_nativeResourceManager;
+    FontRegistry::Shared m_fontRegistry;
     std::string m_bundlePath;
     std::string m_hspModuleName;
     /**

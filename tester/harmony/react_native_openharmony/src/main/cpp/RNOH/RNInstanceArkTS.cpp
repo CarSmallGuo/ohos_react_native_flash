@@ -109,7 +109,8 @@ void RNInstanceArkTS::initializeScheduler(
   m_schedulerDelegate = std::make_unique<rnoh::SchedulerDelegate>(
       MountingManager::Weak(m_mountingManager, m_isAboutToBeDestroyed),
       taskExecutor,
-      ComponentInstancePreallocationRequestQueue::Weak());
+      ComponentInstancePreallocationRequestQueue::Weak(),
+      TextStorageProvider::Weak());
   this->scheduler = std::make_shared<react::Scheduler>(
       schedulerToolbox, m_animationDriver.get(), m_schedulerDelegate.get());
   turboModuleProvider->setScheduler(this->scheduler);
@@ -154,7 +155,7 @@ facebook::react::Size RNInstanceArkTS::measureSurface(
     float pixelRatio,
     float fontSizeMultiplier,
     bool isRTL) {
-    throw std::runtime_error("Not implemented");
+  throw std::runtime_error("Not implemented");
 }
 
 void RNInstanceArkTS::startSurface(
@@ -376,10 +377,12 @@ void RNInstanceArkTS::onAnimationStarted() {
   this->unsubscribeUITickListener =
       m_uiTicker->subscribe([this](auto recentVSyncTimestamp) {
         this->taskExecutor->runTask(
-            TaskThread::MAIN, [weakSelf = weak_from_this(), recentVSyncTimestamp]() {
-                if (auto instance = std::dynamic_pointer_cast<RNInstanceArkTS>(weakSelf.lock())) {
-                    instance->onUITick(recentVSyncTimestamp);
-                }
+            TaskThread::MAIN,
+            [weakSelf = weak_from_this(), recentVSyncTimestamp]() {
+              if (auto instance = std::dynamic_pointer_cast<RNInstanceArkTS>(
+                      weakSelf.lock())) {
+                instance->onUITick(recentVSyncTimestamp);
+              }
             });
       });
 }
@@ -427,7 +430,7 @@ TurboModule::Shared RNInstanceArkTS::getTurboModule(const std::string& name) {
       return rnohTurboModule;
     } else {
       LOG(ERROR) << "TurboModule '" << name
-                  << "' should extend rnoh::TurboModule";
+                 << "' should extend rnoh::TurboModule";
       return nullptr;
     }
   }

@@ -656,6 +656,9 @@ void SchedulerDelegate::schedulerDidFinishTransaction(
   if (auto mountingManager = m_mountingManager.lock()) {
     mountingManager->clearPreallocationRequestQueue();
   }
+  if (auto textStorageProvider = m_weakStorageProvider.lock()) {
+    textStorageProvider->clear();
+  }
 }
 
 void SchedulerDelegate::logTransactionTelemetryMarkers(

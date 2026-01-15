@@ -130,33 +130,17 @@ auto ArkTSBridge::getSDKApiVersion() -> float {
 auto PhysicalPixels::fromNapiValue(napi_env env, napi_value value)
     -> PhysicalPixels {
   ArkJS arkJs(env);
-  auto top = arkJs.hasProperty(value, "top") ?
-      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "top"))) :
-      0.0f;
-  auto left = arkJs.hasProperty(value, "left") ?
-      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "left"))) :
-      0.0f;
-  auto decorHeight = arkJs.hasProperty(value, "decorHeight") ?
-      static_cast<float>(arkJs.getDouble(arkJs.getObjectProperty(value, "decorHeight"))) :
-      0.0f;
   return {
-      top,
-      left,
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "width"))),
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "height"))),
-      decorHeight,
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "scale"))),
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "fontScale"))),
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "densityDpi"))),
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "xDpi"))),
-      static_cast<float>(
-          arkJs.getDouble(arkJs.getObjectProperty(value, "yDpi"))),
+      arkJs.hasProperty(value, "top") ? arkJs.getDouble(arkJs.getObjectProperty(value, "top")) : 0.0f,
+      arkJs.hasProperty(value, "left") ? arkJs.getDouble(arkJs.getObjectProperty(value, "left")) : 0.0f,
+      arkJs.getDouble(arkJs.getObjectProperty(value, "width")),
+      arkJs.getDouble(arkJs.getObjectProperty(value, "height")),
+      arkJs.hasProperty(value, "decorHeight") ? arkJs.getDouble(arkJs.getObjectProperty(value, "decorHeight")) : 0.0f,
+      arkJs.getDouble(arkJs.getObjectProperty(value, "scale")),
+      arkJs.getDouble(arkJs.getObjectProperty(value, "fontScale")),
+      arkJs.getDouble(arkJs.getObjectProperty(value, "densityDpi")),
+      arkJs.getDouble(arkJs.getObjectProperty(value, "xDpi")),
+      arkJs.getDouble(arkJs.getObjectProperty(value, "yDpi")),
   };
 }
 

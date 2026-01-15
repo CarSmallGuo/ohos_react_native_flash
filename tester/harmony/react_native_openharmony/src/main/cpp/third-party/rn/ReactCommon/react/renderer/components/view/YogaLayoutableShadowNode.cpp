@@ -166,6 +166,11 @@ bool YogaLayoutableShadowNode::getIsLayoutClean() const {
   return !yogaNode_.isDirty();
 }
 
+YGDirection YogaLayoutableShadowNode::getYGDirection() const {
+  return YGNodeLayoutGetDirection(&yogaNode_);
+}
+
+
 #pragma mark - Mutating Methods
 
 void YogaLayoutableShadowNode::enableMeasurement() {
@@ -983,8 +988,8 @@ void YogaLayoutableShadowNode::ensureYogaChildrenAlignment() const {
   // - All Yoga children are owned/connected to corresponding children of
   //   this node.
 
-  auto &yogaChildren = yogaNode_.getChildren();
-  auto &children = yogaLayoutableChildren_;
+  auto& yogaChildren = yogaNode_.getChildren();
+  auto& children = yogaLayoutableChildren_;
 
   if (getTraits().check(ShadowNodeTraits::Trait::LeafYogaNode)) {
     react_native_assert(yogaChildren.empty());
@@ -994,11 +999,11 @@ void YogaLayoutableShadowNode::ensureYogaChildrenAlignment() const {
   react_native_assert(yogaChildren.size() == children.size());
 
   for (size_t i = 0; i < children.size(); i++) {
-    auto &yogaChild = yogaChildren.at(i);
-    auto &child = children.at(i);
+    auto& yogaChild = yogaChildren.at(i);
+    auto& child = children.at(i);
     react_native_assert(
         yogaChild->getContext() ==
-        traitCast<YogaLayoutableShadowNode const *>(child.get()));
+        traitCast<YogaLayoutableShadowNode const*>(child.get()));
   }
 #endif
 }
