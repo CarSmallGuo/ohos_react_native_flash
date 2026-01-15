@@ -383,9 +383,10 @@ export class RNInstancesCoordinator {
     }
   }
 
-  public onSystemDensityChange(density: number, windowSize: window.Size) {
+  public onSystemDensityChange(density: number, windowRect: window.Rect) {
     const logger = this.logger.clone("onSystemDensityChange")
     logger.debug(`density=${density}`)
+    const windowSize: window.Size = { width: windowRect.width, height: windowRect.height }
     this.displayMetricsManager.updateDisplayMetrics()
     this.displayMetricsManager.updateWindowSize(windowSize)
     const displayMetrics = this.displayMetricsManager.getDisplayMetrics()
