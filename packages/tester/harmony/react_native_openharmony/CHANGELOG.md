@@ -1,5 +1,10 @@
 # Changelog
 
+## Internal: v0.77.44
+
+- [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
+- feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
+
 ## Internal: v0.77.43
 
 - feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc64](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
