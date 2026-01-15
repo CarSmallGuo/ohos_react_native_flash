@@ -7,28 +7,26 @@
 
 import type common from '@ohos.app.ability.common'
 import window from '@ohos.window';
-import { RNOHLogger } from "./RNOHLogger"
+import { RNOHLogger } from './RNOHLogger'
 import { NapiBridge } from './NapiBridge';
-import { RNInstanceRegistry } from "./RNInstanceRegistry"
-import { RNOHContext, RNOHCoreContext, InternalRNOHCoreContext } from "./RNOHContext"
+import { RNInstanceRegistry } from './RNInstanceRegistry'
+import { InternalRNOHCoreContext, RNOHContext, RNOHCoreContext } from './RNOHContext'
 import { DisplayMetricsManager } from './DisplayMetricsManager';
-import { JSPackagerClient } from "./JSPackagerClient"
-import { InternalDevToolsController } from "./DevToolsController"
-import { DevMenu, InternalDevMenu, NoopDevMenu } from "./DevMenu"
-import { JSPackagerClientConfig } from "./JSPackagerClient"
-import { RNOHError, RNOHErrorEventEmitter } from "./RNOHError"
+import { JSPackagerClient, JSPackagerClientConfig } from './JSPackagerClient'
+import { InternalDevToolsController } from './DevToolsController'
+import { DevMenu, InternalDevMenu, NoopDevMenu } from './DevMenu'
+import { RNOHError, RNOHErrorEventEmitter } from './RNOHError'
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
-import { HttpClient, DefaultHttpClient } from "../HttpClient"
-import { AbilityConstant, Want } from '@kit.AbilityKit';
-import { WorkerThread } from "./WorkerThread"
+import { DefaultHttpClient, HttpClient } from '../HttpClient'
+import { AbilityConstant, bundleManager, Want } from '@kit.AbilityKit';
+import { WorkerThread } from './WorkerThread'
 import { SafeAreaInsetsProvider } from './SafeAreaInsetsProvider';
-import { bundleManager } from '@kit.AbilityKit';
 import { EventEmitter } from './EventEmitter';
 import { WorkerTaskRunner } from './WorkerTaskRunner';
 import { EtsUITurboModuleContext } from './EtsRNOHContext';
 import { RNSettingDialog } from './RNSettingDialog';
 import { JSEngineName } from './types';
-import { UIFpsMonitor, InternalUIFpsMonitor, NoopUIFpsMonitor } from "./UIFpsMonitor"
+import { InternalUIFpsMonitor, NoopUIFpsMonitor, UIFpsMonitor } from './UIFpsMonitor'
 
 /**
  * This interface allows providing dependencies in any order.
@@ -98,7 +96,7 @@ function getMetadata(name: string): string {
  * Use this class if RNAbility is too limiting for your use case, and adapting code to breaking changes is not a big deal in your project.
  */
 export class RNInstancesCoordinator {
-  private isBoldTextEnabled:boolean | undefined = undefined;
+  private isBoldTextEnabled: boolean | undefined = undefined;
   private static coordinatorByAbilityName: Map<string, RNInstancesCoordinator> = new Map();
 
   static create(dependencies: RNInstancesCoordinatorDependencies,
@@ -106,8 +104,8 @@ export class RNInstancesCoordinator {
     const abilityName = dependencies.uiAbilityContext.abilityInfo.name;
     const cachedCoordinator = RNInstancesCoordinator.coordinatorByAbilityName.get(abilityName);
     if (cachedCoordinator) {
-        console.error("Multiple RNInstancesCoordinator instances cannot be created in a single ability.");
-        return cachedCoordinator;
+      console.error("Multiple RNInstancesCoordinator instances cannot be created in a single ability.");
+      return cachedCoordinator;
     }
     dependencies.logger.info(RNOH_BANNER)
     const onDestroyCallbacks: Function[] = []
@@ -196,6 +194,8 @@ export class RNInstancesCoordinator {
   private lastChangeTime: number = 0;
   private isWindowRectDrag: boolean = false
   private uiFpsMonitor: UIFpsMonitor;
+  private windowId: number | undefined = undefined;
+  private bundleCodeDir: string | undefined = undefined;
   /**
    * Note: You may need to change this delay along with RNSurface's onMeasuredSize delay,
    * as both have an effect on window changes.
@@ -232,7 +232,7 @@ export class RNInstancesCoordinator {
     AppStorage.setOrCreate('jsPackagerClient', this.jsPackagerClient);
     this.defaultBackPressHandler = defaultBackPressHandler;
     this.globalRNOHErrorEventEmitter = globalRNOHErrorEventEmitter;
-    const workerThreadPromise = rnohWorkerScriptUrl !== undefined ? WorkerThread.create ({
+    const workerThreadPromise = rnohWorkerScriptUrl !== undefined ? WorkerThread.create({
       scriptUrl: rnohWorkerScriptUrl,
       name: "RNOHWorker",
       logger: logger,
@@ -257,6 +257,14 @@ export class RNInstancesCoordinator {
       options?.defaultHttpClient ?? new DefaultHttpClient(),
       this.uiAbilityContext.resourceManager,
       workerThreadPromise,
+      (rnInstance) => {
+        if (this.windowId !== undefined) {
+          rnInstance.postMessageToCpp("WINDOW_ID", this.windowId);
+        }
+        if (this.bundleCodeDir !== undefined) {
+          rnInstance.postMessageToCpp("BUNDLE_CODE_DIR", this.bundleCodeDir);
+        }
+      }
     )
 
     // Create PerfMonitorController after rnInstanceRegistry to capture startup markers
@@ -264,7 +272,7 @@ export class RNInstancesCoordinator {
       ? new InternalUIFpsMonitor(this.rawLogger)
       : new NoopUIFpsMonitor();
 
-    
+
     this.rnohCoreContext = new InternalRNOHCoreContext({
       reactNativeVersion: "0.82.1",
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
@@ -418,5 +426,18 @@ export class RNInstancesCoordinator {
     this.rnInstanceRegistry?.forEach((rnInstance) => {
       rnInstance.onNewWant(want.uri);
     })
+  }
+
+  public postMessageToCpp(name: string, payload: ESObject) {
+    if (name === "WINDOW_ID" && typeof payload === "number") {
+      this.windowId = payload;
+    }
+    if (name === "BUNDLE_CODE_DIR" && typeof payload === "string") {
+      this.bundleCodeDir = payload;
+    }
+
+    this.rnInstanceRegistry?.forEach((rnInstance) => {
+      rnInstance.postMessageToCpp(name, payload);
+    });
   }
 }
