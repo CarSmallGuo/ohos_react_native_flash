@@ -16,8 +16,9 @@ import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClient, DefaultHttpClient } from "../HttpClient"
 import { EnvironmentCallback } from '@kit.AbilityKit';
-import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { EventEmitter } from './EventEmitter';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { OH_API_LEVEL_15 } from './types';
 
 /**
@@ -148,22 +149,21 @@ export abstract class RNAbility extends UIAbility {
       const onWindowStageChange = (windowStageEvent: window.WindowStageEventType) => {
         this.rnInstancesCoordinator?.onWindowStageChange(windowStageEvent)
       }
-      let onSystemDensityChange: ((density: number) => void) | undefined = undefined;
+      const onSystemDensityChange = (density: number) => {
+        const logger = this.logger.clone("systemDensityChange")
+        logger.debug(`callbackDensity=${density}`)
+        try {
+          const densityInfo = mainWindow.getWindowDensityInfo()
+          logger.debug(`windowDensityInfo.customDensity=${densityInfo.customDensity}`)
+        } catch (err) {
+          logger.warn(`Failed to read getWindowDensityInfo: ${JSON.stringify(err)}`)
+        }
+        this.rnInstancesCoordinator?.onSystemDensityChange(density, mainWindow.getWindowProperties().windowRect)
+      }
       mainWindow.on('windowSizeChange', onWindowSizeChange)
       mainWindow.on('windowRectChange', onWindowReactChange)
       windowStage.on('windowStageEvent', onWindowStageChange)
       if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
-        onSystemDensityChange = (density: number) => {
-          const logger = this.logger.clone("systemDensityChange")
-          logger.debug(`callbackDensity=${density}`)
-          try {
-            const densityInfo = mainWindow.getWindowDensityInfo()
-            logger.debug(`windowDensityInfo.customDensity=${densityInfo.customDensity}`)
-          } catch (err) {
-            logger.warn(`Failed to read getWindowDensityInfo: ${JSON.stringify(err)}`)
-          }
-          this.rnInstancesCoordinator?.onSystemDensityChange(density, mainWindow.getWindowProperties().windowRect)
-        }
         mainWindow.on('systemDensityChange', onSystemDensityChange)
       }
       this.unregisterWindowListenerCallback()
@@ -173,11 +173,14 @@ export abstract class RNAbility extends UIAbility {
         } catch {
           this.logger?.error("Error when trying to unsubscribe from window size changes")
         }
+        try {
+          mainWindow.off("windowRectChange", onWindowReactChange)
+        } catch {
+          this.logger?.error("Error when trying to unsubscribe from window rect changes")
+        }
         if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
           try {
-            if (onSystemDensityChange !== undefined) {
-              mainWindow.off("systemDensityChange", onSystemDensityChange)
-            }
+            mainWindow.off("systemDensityChange", onSystemDensityChange)
           } catch {
             this.logger?.error("Error when trying to unsubscribe from system density changes")
           }
