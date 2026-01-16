@@ -1,5 +1,19 @@
 # Changelog
 
+## v.0.77.45
+
+- [chore]: updated to version 6.1.0.270(0.77.45),([e545a445a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e545a445a3dc5bdea50c225fd0fd32028dec07fa))
+- Revert：Fix layout jitter in SafeAreaView by refining bottom inset calculation(77),([cf2b25f38](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cf2b25f38cedf9e1108b32eea45b8e382c249b4b))
+- fix：fix doc links & abbr,([899ad9f76](https://gitcode.com/openharmony-sig/ohos_react_native/commit/899ad9f761957fe77219028ee2609fccb8bf6b99))
+- fix: the cursor jumping issue.,([ec6cbf11b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ec6cbf11b1fc782c58aeef4fc82e2acf106a3466))
+- fix:crash when nodeApi is nullptr,([342753b15](https://gitcode.com/openharmony-sig/ohos_react_native/commit/342753b156494c4553406dc31686cb8252e3ac11))
+- fix:crash when socket set to undefined before close,([1705f2472](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1705f24727f78125eb6ac32d2a1ada1d45c472c9))
+- update: [Picker] borderStart/EndColor,([03c2042c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/03c2042c170c2e4b75417673d25741eb02769f23))
+- Fix the issue where the function batchCreateNode is undefined,([18225b4f2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18225b4f260cd0d02a966cf586a9ba5b47f68779))
+- fix：using_surface sample not use navdestination,([dec929f29](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dec929f29a7bd8afb13f331bef9ff7ecba23ee42))
+- fix: optimize SafeAreaView by caching insets to reduce TurboModule sync calls(0.77),([c9c7351b7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c9c7351b7fbfeae4b42922085a0ae2166860061c))
+- feat: Support ScrollView fadingEdgeLength（0.77）,([64396fc64](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64396fc649f5d0564fc178f9a1452160aec731ef))
+
 ## v.0.77.44
 
 - [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
