@@ -8,13 +8,13 @@
 import UIAbility from '@ohos.app.ability.UIAbility';
 import type { RNOHLogger } from './RNOHLogger';
 import { StandardRNOHLogger } from './RNOHLogger';
-import { RNOHCoreContext } from "./RNOHContext"
+import { RNOHCoreContext } from './RNOHContext'
 import window from '@ohos.window';
 import Want from '@ohos.app.ability.Want';
-import { RNInstancesCoordinator } from "./RNInstancesCoordinator"
+import { RNInstancesCoordinator } from './RNInstancesCoordinator'
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
-import { HttpClient, DefaultHttpClient } from "../HttpClient"
+import { DefaultHttpClient, HttpClient } from '../HttpClient'
 import { EventEmitter } from './EventEmitter';
 
 /**
@@ -135,6 +135,9 @@ export abstract class RNAbility extends UIAbility {
     try {
       await this.onPrepareRNInstance(AppStorage.get<RNOHCoreContext>('RNOHCoreContext')!)
       const mainWindow = await windowStage.getMainWindow();
+      const windowID = mainWindow.getWindowProperties().id;
+      this.rnInstancesCoordinator?.postMessageToCpp("WINDOW_ID", windowID);
+      this.rnInstancesCoordinator?.postMessageToCpp("BUNDLE_CODE_DIR", this.context.bundleCodeDir);
       this.rnInstancesCoordinator?.setMainWindow(mainWindow);
       const onWindowSizeChange = (windowSize: window.Size) => {
         this.rnInstancesCoordinator?.onWindowSizeChange(windowSize)

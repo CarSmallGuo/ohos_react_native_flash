@@ -237,5 +237,8 @@ module.exports = {
     return require('./Libraries/Renderer/shims/ReactNative').default
       .dispatchCommand;
   },
+  get RegisterPageName() {
+    return require('./Libraries/RegisterPageName/RegisterPageName').default;
+  },
   // END: react-native-harmony specific exports
 };

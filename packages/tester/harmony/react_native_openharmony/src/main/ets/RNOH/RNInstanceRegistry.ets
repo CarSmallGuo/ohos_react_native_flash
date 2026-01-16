@@ -12,10 +12,10 @@ import type { NapiBridge } from './NapiBridge';
 import type { UITurboModuleContext } from './TurboModule'
 import type { RNOHLogger } from './RNOHLogger';
 import { DevToolsController, InternalDevToolsController } from './DevToolsController';
-import { HttpClient, DefaultHttpClient } from '../HttpClient';
-import { DisplayMetricsManager } from "./DisplayMetricsManager"
+import { DefaultHttpClient, HttpClient } from '../HttpClient';
+import { DisplayMetricsManager } from './DisplayMetricsManager'
 import resourceManager from '@ohos.resourceManager';
-import { WorkerThread } from "./WorkerThread"
+import { WorkerThread } from './WorkerThread'
 import common from '@ohos.app.ability.common'
 import { RNOHCorePackage } from '../RNOHCorePackage/Package'
 import { RNOHError, RNOHErrorEventEmitter } from './RNOHError';
@@ -49,6 +49,7 @@ export class RNInstanceRegistry {
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
   private launchUri?: string;
+  private onInstanceCreated?: (rnInstance: RNInstanceImpl) => void;
 
   constructor(
     uiAbilityContext: common.UIAbilityContext,
@@ -63,6 +64,7 @@ export class RNInstanceRegistry {
     defaultHttpClient: HttpClient,
     resourceManager: resourceManager.ResourceManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
+    onInstanceCreated?: (rnInstance: RNInstanceImpl) => void,
     launchUri?: string,
   ) {
     this.uiAbilityContext = uiAbilityContext
@@ -78,9 +80,10 @@ export class RNInstanceRegistry {
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
     this.launchUri = launchUri
+    this.onInstanceCreated = onInstanceCreated
   }
 
-  private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions) : Promise<RNInstance> {
+  private async createAndInitRNInstanceImpl(instanceId: number, options: RNInstanceOptions): Promise<RNInstance> {
     const workerThread = await this.workerThreadPromise
     if (workerThread !== undefined) {
       await this.createRNInstanceEnvOnWorker(workerThread, instanceId, options)
@@ -136,6 +139,7 @@ export class RNInstanceRegistry {
     packages.unshift(new RNOHCorePackage({}));
     await rnInstance.initialize(packages);
     this.instanceMap.set(instanceId, rnInstance);
+    this.onInstanceCreated?.(rnInstance);
     return rnInstance;
   }
 
