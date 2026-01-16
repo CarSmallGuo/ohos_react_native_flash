@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.72.113
+
+- [chore]: updated to version 6.1.0.270(0.72.113),([92c3f05b9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/92c3f05b9cf1bc44a8f9edcaaacb13513971ee90))
+- revert: The issue where changes to certain levels of display scaling cannot be monitored,([7affe308e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7affe308e6a80c292a4e1893ffd6a025de035b4a))
+- fix:The issue where changes to certain levels of display scaling cannot be monitored.,([aa2466981](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aa246698158a0e7a968acfb2b6b3a57a02da1d1f))
+- fix the issue where the modified text in the onKeyPress function only displays the last character,([b298881b2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b298881b2928c9dd643b14a69a2ec699ed000a38))
+
 ## 0.72.112
 
 - [chore]: updated to version 6.0.2.221(0.72.112),([c9a93b301](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c9a93b301fdc307d50c0f0e8a3afca546bdbf174))
