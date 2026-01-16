@@ -218,12 +218,17 @@ void rnoh::RNInstanceCAPI::emitComponentEvent(
 }
 
 void rnoh::RNInstanceCAPI::onMemoryLevel(size_t memoryLevel) {
-  DLOG(INFO) << "RNInstanceCAPI::onMemoryLevel";
+  LOG(INFO) << "RNInstanceCAPI::onMemoryLevel";
   // Android memory levels are 5, 10, 15, while Ark's are 0, 1, 2
-  static const int memoryLevels[] = {5, 10, 15};
+  static const int memoryLevels[] = {5, 10, 15, 20};
   if (this->instance) {
     this->instance->handleMemoryPressure(memoryLevels[memoryLevel]);
   }
+}
+
+void rnoh::RNInstanceCAPI::onBackground() {
+  LOG(INFO) << "RNInstanceCAPI::onBackground";
+  onMemoryLevel(3);
 }
 
 void rnoh::RNInstanceCAPI::updateState(
@@ -575,6 +580,8 @@ void RNInstanceCAPI::handleArkTSMessage(
   facebook::react::SystraceSection s("RNInstanceCAPI::handleArkTSMessage");
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
+  } else if (name == "BACKGROUND") {
+    onBackground();
   }
   std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);
   for (auto& arkTSMessageHandler : m_arkTSMessageHandlers) {

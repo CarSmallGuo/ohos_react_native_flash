@@ -336,6 +336,10 @@ void rnoh::RNInstanceArkTS::onMemoryLevel(size_t memoryLevel) {
   }
 }
 
+void rnoh::RNInstanceArkTS::onBackground() {
+  DLOG(INFO) << "RNInstanceArkTS::onBackground";
+}
+
 void rnoh::RNInstanceArkTS::updateState(
     napi_env env,
     std::string const& componentName,

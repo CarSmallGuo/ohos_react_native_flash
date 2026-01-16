@@ -199,6 +199,7 @@ class RNInstanceInternal : public RNInstance,
       std::string eventName,
       napi_value payload) = 0;
   virtual void onMemoryLevel(size_t memoryLevel) = 0;
+  virtual void onBackground() = 0;
   virtual void updateState(
       napi_env env,
       std::string const& componentName,

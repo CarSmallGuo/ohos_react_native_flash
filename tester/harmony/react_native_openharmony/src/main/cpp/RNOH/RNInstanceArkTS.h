@@ -165,6 +165,7 @@ class RNInstanceArkTS : public RNInstanceInternal,
       std::string eventName,
       napi_value payload) override;
   void onMemoryLevel(size_t memoryLevel) override;
+  void onBackground() override;
   void updateState(
       napi_env env,
       std::string const& componentName,

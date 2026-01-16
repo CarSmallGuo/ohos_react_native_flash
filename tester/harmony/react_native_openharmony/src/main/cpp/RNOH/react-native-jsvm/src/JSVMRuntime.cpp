@@ -31,11 +31,12 @@ thread_local bool JSVMPointerValue::isJsThread = false;
 thread_local JSVMPointerValue *JSVMPointerValue::head = nullptr;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
-    : hostObjectClass(nullptr) {
+    : hostObjectClass(nullptr), instrumentation_(*this) {
   DFX();
   static std::mutex lockInit;
   {
     const std::lock_guard<std::mutex> lock(lockInit);
+    LOG(INFO) << "  init_options =" << initOptions;
     if (!initialized) {
       auto len = initOptions.size();
       if (len > 0) {
@@ -48,6 +49,12 @@ JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
         }
         JSVM_InitOptions init_options{
             nullptr, &argc, (char**)args.data(), true};
+        LOG(INFO) << "JSVM_InitOptions:";
+        LOG(INFO) << "  argc=" << argc;
+        LOG(INFO) << "  args array:";
+        for (int i = 0; i < argc; i++) {
+          LOG(INFO) << "    args[" << i << "]=" << (args[i] ? args[i] : "(null)");
+        }
         OH_JSVM_Init(&init_options);
       } else {
         OH_JSVM_Init(nullptr);
@@ -188,12 +195,54 @@ Object JSVMRuntime::global()
 
 std::string JSVMRuntime::description()
 {
+    LOG(INFO) << "xxx test JSVMRuntime::description called";
     return "JSVM Runtime";
 }
 
 bool JSVMRuntime::isInspectable()
 {
     return false;
+}
+
+void JSVMRuntime::notifyMemoryPressure(JSVM_MemoryPressureLevel level)
+{
+    DFX();
+    OH_JSVM_MemoryPressureNotification(env, level);
+}
+
+
+Instrumentation& JSVMRuntime::instrumentation()
+{
+    LOG(INFO) << "xxx test JSVMRuntime::instrumentation called!";
+    LOG(INFO) << "xxx test JSVMRuntime::instrumentation - this pointer: " << (void*)this;
+    LOG(INFO) << "xxx test JSVMRuntime::instrumentation - description: " << description();
+    LOG(INFO) << "xxx test JSVMRuntime::instrumentation - About to return instrumentation_";
+    return instrumentation_;
+}
+
+void JSVMRuntime::JSVMInstrumentation::collectGarbage(std::string cause)
+{
+    DFX();
+    // Map memory pressure level strings to JSVM_MemoryPressureLevel
+    // Default to MODERATE if not recognized
+    JSVM_MemoryPressureLevel level = JSVM_MEMORY_PRESSURE_LEVEL_MODERATE;
+    
+    if (cause.find("CRITICAL") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_CRITICAL;
+    } else if (cause.find("MODERATE") != std::string::npos || 
+               cause.find("BACKGROUND") != std::string::npos ||
+               cause.find("COMPLETE") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_MODERATE;
+    } else if (cause.find("NONE") != std::string::npos || 
+               cause.find("LOW") != std::string::npos ||
+               cause.find("UI_HIDDEN") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_NONE;
+    }
+    
+    LOG(INFO) << "xxx test JSVMInstrumentation::collectGarbage called with cause: " << cause
+              << ", mapped to level: " << (level == JSVM_MEMORY_PRESSURE_LEVEL_CRITICAL ? "CRITICAL" :
+                                            level == JSVM_MEMORY_PRESSURE_LEVEL_MODERATE ? "MODERATE" : "NONE");
+    runtime_.notifyMemoryPressure(level);
 }
 
 inline Runtime::PointerValue *JSVMRuntime::clone(const Runtime::PointerValue *pv) {
