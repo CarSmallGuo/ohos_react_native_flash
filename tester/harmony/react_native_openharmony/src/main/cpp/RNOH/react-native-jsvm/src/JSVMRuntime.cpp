@@ -31,7 +31,7 @@ thread_local bool JSVMPointerValue::isJsThread = false;
 thread_local JSVMPointerValue *JSVMPointerValue::head = nullptr;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
-    : hostObjectClass(nullptr) {
+    : hostObjectClass(nullptr), instrumentation_(*this) {
   DFX();
   static std::mutex lockInit;
   {
@@ -188,12 +188,50 @@ Object JSVMRuntime::global()
 
 std::string JSVMRuntime::description()
 {
+    LOG(INFO) << "xxx test JSVMRuntime::description called";
     return "JSVM Runtime";
 }
 
 bool JSVMRuntime::isInspectable()
 {
     return false;
+}
+
+void JSVMRuntime::notifyMemoryPressure(JSVM_MemoryPressureLevel level)
+{
+    DFX();
+    OH_JSVM_MemoryPressureNotification(env, level);
+}
+
+
+Instrumentation& JSVMRuntime::instrumentation()
+{
+    return instrumentation_;
+}
+
+void JSVMRuntime::JSVMInstrumentation::collectGarbage(std::string cause)
+{
+    DFX();
+    // Map memory pressure level strings to JSVM_MemoryPressureLevel
+    // Default to MODERATE if not recognized
+    JSVM_MemoryPressureLevel level = JSVM_MEMORY_PRESSURE_LEVEL_MODERATE;
+    
+    if (cause.find("CRITICAL") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_CRITICAL;
+    } else if (cause.find("MODERATE") != std::string::npos || 
+               cause.find("BACKGROUND") != std::string::npos ||
+               cause.find("COMPLETE") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_MODERATE;
+    } else if (cause.find("NONE") != std::string::npos || 
+               cause.find("LOW") != std::string::npos ||
+               cause.find("UI_HIDDEN") != std::string::npos) {
+        level = JSVM_MEMORY_PRESSURE_LEVEL_NONE;
+    }
+    
+    LOG(INFO) << "JSVMInstrumentation::collectGarbage called with cause: " << cause
+              << ", mapped to level: " << (level == JSVM_MEMORY_PRESSURE_LEVEL_CRITICAL ? "CRITICAL" :
+                                            level == JSVM_MEMORY_PRESSURE_LEVEL_MODERATE ? "MODERATE" : "NONE");
+    runtime_.notifyMemoryPressure(level);
 }
 
 inline Runtime::PointerValue *JSVMRuntime::clone(const Runtime::PointerValue *pv) {
