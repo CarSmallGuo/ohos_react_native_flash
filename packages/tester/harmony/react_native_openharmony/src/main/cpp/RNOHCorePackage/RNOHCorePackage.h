@@ -65,6 +65,7 @@
 #include "RNOHCorePackage/TurboModules/PlatformColorTurboModule.h"
 #include "RNOHCorePackage/TurboModules/PlatformConstantsTurboModule.h"
 #include "RNOHCorePackage/TurboModules/ReactNativeFeatureFlagsTurboModule.h"
+#include "RNOHCorePackage/TurboModules/RegisterPageNameTurboModule.h"
 #include "RNOHCorePackage/TurboModules/SafeAreaTurboModule.h"
 #include "RNOHCorePackage/TurboModules/ShareTurboModule.h"
 #include "RNOHCorePackage/TurboModules/SourceCodeTurboModule.h"
@@ -144,6 +145,8 @@ class RNOHCoreTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
       return std::make_shared<MicrotasksTurboModule>(ctx, name);
     } else if (name == "NativeIdleCallbacksCxx") {
       return std::make_shared<IdleCallbacksCxxTurboModule>(ctx, name);
+    } else if (name == "RegisterPageName") {
+      return std::make_shared<RegisterPageName>(ctx, name);
     }
     return nullptr;
   };
@@ -151,7 +154,7 @@ class RNOHCoreTurboModuleFactoryDelegate : public TurboModuleFactoryDelegate {
 
 class RNOHCorePackage : public Package {
  public:
-  RNOHCorePackage(Package::Context ctx) : Package(ctx){};
+  RNOHCorePackage(Package::Context ctx) : Package(ctx) {}
 
   std::unique_ptr<TurboModuleFactoryDelegate> createTurboModuleFactoryDelegate()
       override {
@@ -250,6 +253,12 @@ class RNOHCorePackage : public Package {
       const GlobalJSIBinder::Context& ctx) override {
     return {std::make_shared<rnoh::BlobCollectorJSIBinder>(ctx)};
   }
+
+  std::vector<ArkTSMessageHandler::Shared> createArkTSMessageHandlers()
+      override {
+    return {std::make_shared<RegisterPageNameMessageHandler>()};
+  }
+
   EventEmitRequestHandlers createEventEmitRequestHandlers() override {
     return {
         std::make_shared<DrawerLayoutAndroidEventEmitRequestHandler>(),
