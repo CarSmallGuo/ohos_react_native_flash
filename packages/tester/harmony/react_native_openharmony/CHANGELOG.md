@@ -1,5 +1,15 @@
 # Changelog
 
+## Internal: v0.82.4
+
+- [chore]: updated to version 6.1.0.270(0.82.4),([081cceff0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/081cceff025adc5fafd284c8e5be52b028febf98))
+- fix: setting transparent borderColor,([32370a052](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32370a052db5b995a760b948bf3b8b9efc26ee85))
+- fix: the cursor jumping issue,([6333e6323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6333e63238adc88fadd045d3484d59d653d6f084))
+- fix:crash when nodeApi is nullptr(0.82),([754a2da27](https://gitcode.com/openharmony-sig/ohos_react_native/commit/754a2da27b5f8c0c8d8f532fb32a5b47587be997))
+- fix:crash when socket set to undefined before close,([fae39e8e0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fae39e8e03d603c15c47accbd611f78cf14b5b39))
+- Wrong Text/TextInput layout measurements,([9529568c3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9529568c350855093fa445f363b4531ae730c402))
+- fix:scrollview layoutMeasurement field being undefined（0.82）,([62a502d10](https://gitcode.com/openharmony-sig/ohos_react_native/commit/62a502d1045f993bfc3133bfe7db25609ed1766d))
+
 ## Internal: v0.82.3
 
 - [chore]: updated to version 6.1.0.250(0.82.2),([3b12a9c87](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b12a9c878b1fd8824d1f3b425559cb22e1a893d))

@@ -1,4 +1,19 @@
 # Changelog
+
+## v0.82.4
+
+- [chore]: updated to version 6.1.0.270(0.82.4),([081cceff0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/081cceff025adc5fafd284c8e5be52b028febf98))
+- Revert：Fix layout jitter in SafeAreaView by refining bottom inset calculation(82),([68cac5386](https://gitcode.com/openharmony-sig/ohos_react_native/commit/68cac53862e319a11f68c83744eeb251386602e1))
+- fix: setting transparent borderColor,([32370a052](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32370a052db5b995a760b948bf3b8b9efc26ee85))
+- fix：fix doc links & abbr,([9a923c26e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9a923c26e716aee82a4ce8adb9fd5d963417ea80))
+- fix: the cursor jumping issue,([6333e6323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6333e63238adc88fadd045d3484d59d653d6f084))
+- fix:crash when nodeApi is nullptr(0.82),([754a2da27](https://gitcode.com/openharmony-sig/ohos_react_native/commit/754a2da27b5f8c0c8d8f532fb32a5b47587be997))
+- fix:crash when socket set to undefined before close,([fae39e8e0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fae39e8e03d603c15c47accbd611f78cf14b5b39))
+- Wrong Text/TextInput layout measurements,([9529568c3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9529568c350855093fa445f363b4531ae730c402))
+- fix:scrollview layoutMeasurement field being undefined（0.82）,([62a502d10](https://gitcode.com/openharmony-sig/ohos_react_native/commit/62a502d1045f993bfc3133bfe7db25609ed1766d))
+- fix：using_surface sample not use navdestination,([ff14bec1a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ff14bec1a8762bbf4c2c93f4a7f2119fe19cad95))
+- fix: optimize SafeAreaView by caching insets to reduce TurboModule sync calls(0.82),([9e2ef73c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9e2ef73c1eb5c921b8a34a12bc3a584f51aeaf64))
+
 ## v0.82.3
 
 - [chore]: updated to version 6.1.0.250(0.82.2),([3b12a9c87](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b12a9c878b1fd8824d1f3b425559cb22e1a893d))
