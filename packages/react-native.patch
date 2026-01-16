@@ -4455,3 +4455,23 @@ index d35bf8057661714b4650a5da18f47f5b7eda3488..4f7b93f4f57e7c52865df43fea0d9152
    if (__DEV__ && enableDeveloperTools) {
      require('../../../Libraries/Core/checkNativeVersion');
      require('../../../Libraries/Core/setUpDeveloperTools');
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/rn/ReactCommon/react/renderer/components/textinput/TextInputState.h b/packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/rn/ReactCommon/react/renderer/components/textinput/TextInputState.h
+index d278f6818..b3d755475 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/rn/ReactCommon/react/renderer/components/textinput/TextInputState.h
++++ b/packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/rn/ReactCommon/react/renderer/components/textinput/TextInputState.h
+@@ -50,6 +50,13 @@ class TextInputState final {
+    */
+   ParagraphAttributes paragraphAttributes;
+
++  /*
++   * `TextLayoutManager` provides a connection to platform-specific
++   * text rendering infrastructure which is capable to render the
++   * `AttributedString`.
++   */
++  std::shared_ptr<TextLayoutManager const> layoutManager;
++
+   int64_t mostRecentEventCount{0};
+ };
+
+ 
+ 
