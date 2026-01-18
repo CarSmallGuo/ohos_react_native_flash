@@ -265,20 +265,27 @@ jsi::Value UIManagerBinding::get(
                   RawProps(runtime, arguments[3]),
                   std::move(instanceHandle));
 
-              // 🔥 v3.8: 禁用预创建优化（实测发现预创建增加了开销）
-              // 原因：预创建假设 tag 递增，但实际可能不匹配
-              // 且预创建仍在主线程执行，没有真正并行
-              // TODO: 后续可实现基于组件类型的对象池复用
-              
-              // 将当前节点的 CREATE 操作放入队列
-              directNodeManager->pushCreate(
-                  shadowNode->getTag(),
-                  shadowNode->getSurfaceId(),
-                  std::string(shadowNode->getComponentName()),
-                  shadowNode->getComponentHandle(),
-                  shadowNode->getProps(),
-                  shadowNode->getState(),
-                  shadowNode->getEventEmitter());
+              // 🔥 v3.14: 检查 FormsView trait，只为需要创建原生 View 的节点生成 CREATE 操作
+              // 这与 MountingManager 的行为保持一致，避免创建不必要的原生节点
+              // 例如：AppContainer 包裹的 View 没有 backgroundColor 等属性时，不需要创建原生 View
+              bool formsView = shadowNode->getTraits().check(
+                  ShadowNodeTraits::Trait::FormsView);
+
+              if (formsView) {
+                // 将当前节点的 CREATE 操作放入队列
+                directNodeManager->pushCreate(
+                    shadowNode->getTag(),
+                    shadowNode->getSurfaceId(),
+                    std::string(shadowNode->getComponentName()),
+                    shadowNode->getComponentHandle(),
+                    shadowNode->getProps(),
+                    shadowNode->getState(),
+                    shadowNode->getEventEmitter());
+              } else {
+                LOG(INFO) << "[UIManagerBinding::createNode] Skipping non-concrete view: tag="
+                          << shadowNode->getTag()
+                          << ", componentName=" << shadowNode->getComponentName();
+              }
 
               return valueFromShadowNode(runtime, shadowNode, true);
             }
@@ -531,8 +538,33 @@ jsi::Value UIManagerBinding::get(
           // 如果启用了 DirectNodeManager，额外记录操作到队列
           auto directNodeManager = weakDirectNodeManager.lock();
           if (directNodeManager && directNodeManager->isEnabled()) {
-            directNodeManager->pushAppendChild(
-                parentNode->getTag(), childNode->getTag());
+            // 🔥 v3.14: 检查 FormsView trait
+            // 只有当父节点和子节点都是 concrete view 时才记录 appendChild 操作
+            // 如果父节点不是 concrete view，需要找到最近的 concrete ancestor
+            // 如果子节点不是 concrete view，跳过（子节点的子节点会直接添加到 concrete parent）
+            bool parentFormsView = parentNode->getTraits().check(
+                ShadowNodeTraits::Trait::FormsView);
+            bool childFormsView = childNode->getTraits().check(
+                ShadowNodeTraits::Trait::FormsView);
+
+            if (childFormsView) {
+              if (parentFormsView) {
+                // 正常情况：父子都是 concrete view
+                directNodeManager->pushAppendChild(
+                    parentNode->getTag(), childNode->getTag());
+              } else {
+                // 父节点不是 concrete view，需要找到 concrete ancestor
+                // 在 completeRoot 时会处理这种情况，这里先记录到虚拟父节点
+                LOG(INFO) << "[UIManagerBinding::appendChild] Parent is not concrete view, "
+                          << "parent tag=" << parentNode->getTag()
+                          << ", child tag=" << childNode->getTag();
+                directNodeManager->pushAppendChild(
+                    parentNode->getTag(), childNode->getTag());
+              }
+            } else {
+              LOG(INFO) << "[UIManagerBinding::appendChild] Skipping non-concrete child: tag="
+                        << childNode->getTag();
+            }
           }
 
           return jsi::Value::undefined();
@@ -592,33 +624,53 @@ jsi::Value UIManagerBinding::get(
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
           LOG(INFO) << "[StreamingCreate] completeRoot CALLED!";
-          
+
           validateArgumentCount(runtime, methodName, paramCount, count);
 
           auto surfaceId = surfaceIdFromValue(runtime, arguments[0]);
-          
+
           LOG(INFO) << "[StreamingCreate] completeRoot surfaceId=" << surfaceId;
 
           // RNOH patch: DirectNodeManager mode
           auto directNodeManager = weakDirectNodeManager.lock();
-          
-          LOG(INFO) << "[StreamingCreate] completeRoot: directNodeManager=" 
+
+          LOG(INFO) << "[StreamingCreate] completeRoot: directNodeManager="
                     << (directNodeManager ? "exists" : "null")
                     << ", enabled=" << (directNodeManager ? directNodeManager->isEnabled() : false);
-          
+
           if (directNodeManager && directNodeManager->isEnabled()) {
             LOG(INFO) << "[StreamingCreate] completeRoot called, surfaceId=" << surfaceId;
-            
+
             // 核心切断点：不调用 completeSurface
             // 这样就不会触发 ShadowTree.commit() → Yoga 布局 → Diff
 
-            // 获取根节点的直接子节点列表，并添加到 RootView
+            // 🔥 v3.14: 递归查找 concrete children 并添加到 RootView
+            // 跳过非 concrete view (如 AppContainer 的包裹 View)
             auto rootChildren = shadowNodeListFromValue(runtime, arguments[1]);
             if (rootChildren) {
               LOG(INFO) << "[StreamingCreate] completeRoot: got " << rootChildren->size() << " root children";
+
+              // 递归函数：查找并添加 concrete children
+              std::function<void(const ShadowNode::Shared&, facebook::react::Tag)> addConcreteChildren;
+              addConcreteChildren = [&](const ShadowNode::Shared& node, facebook::react::Tag parentTag) {
+                bool isConcreteView = node->getTraits().check(
+                    ShadowNodeTraits::Trait::FormsView);
+
+                if (isConcreteView) {
+                  // 是 concrete view，添加到父节点
+                  directNodeManager->pushAppendChild(parentTag, node->getTag());
+                } else {
+                  // 不是 concrete view，递归处理其子节点
+                  LOG(INFO) << "[StreamingCreate] completeRoot: skipping non-concrete node tag="
+                            << node->getTag() << ", processing its children directly";
+                  for (const auto& child : node->getChildren()) {
+                    addConcreteChildren(child, parentTag);
+                  }
+                }
+              };
+
               for (const auto& child : *rootChildren) {
-                // 将每个子节点添加到 RootView (tag = surfaceId)
-                directNodeManager->pushAppendChild(surfaceId, child->getTag());
+                addConcreteChildren(child, surfaceId);
               }
             } else {
               LOG(WARNING) << "[StreamingCreate] completeRoot: rootChildren is null!";

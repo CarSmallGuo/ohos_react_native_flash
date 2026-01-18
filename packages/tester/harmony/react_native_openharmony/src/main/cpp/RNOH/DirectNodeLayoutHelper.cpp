@@ -91,6 +91,67 @@ facebook::react::LayoutMetrics DirectNodeLayoutHelper::calculateLayoutMetrics(
   return layoutMetrics;
 }
 
+bool DirectNodeLayoutHelper::hasExplicitSize(const facebook::react::ViewProps& props) {
+  const auto& yogaStyle = props.yogaStyle;
+
+  // 检查宽度是否明确指定
+  auto widthDim = yogaStyle.dimension(Dimension::Width);
+  bool hasExplicitWidth = (widthDim.unit() == Unit::Point || widthDim.unit() == Unit::Percent)
+                          && widthDim.value().isDefined();
+
+  // 检查高度是否明确指定
+  auto heightDim = yogaStyle.dimension(Dimension::Height);
+  bool hasExplicitHeight = (heightDim.unit() == Unit::Point || heightDim.unit() == Unit::Percent)
+                           && heightDim.value().isDefined();
+
+  // 检查是否有 flex 相关属性（flex: 1 等会让组件填充父容器）
+  auto flexGrow = yogaStyle.flexGrow();
+  auto flex = yogaStyle.flex();
+  bool hasFlexGrow = flexGrow.isDefined() && flexGrow.unwrap() > 0;
+  bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
+
+  // 检查是否是绝对定位（绝对定位需要明确尺寸或通过 left/right/top/bottom 推断）
+  bool isAbsolute = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
+
+  LOG(INFO) << "DirectNodeLayoutHelper::hasExplicitSize:"
+            << " width=" << hasExplicitWidth
+            << " height=" << hasExplicitHeight
+            << " flexGrow=" << hasFlexGrow
+            << " flex=" << hasFlex
+            << " absolute=" << isAbsolute;
+
+  // 如果宽度和高度都明确指定，返回 true
+  if (hasExplicitWidth && hasExplicitHeight) {
+    return true;
+  }
+
+  // 如果有 flex 属性，认为是明确的（会填充父容器）
+  // if (hasFlexGrow || hasFlex) {
+  //   return true;
+  // }
+
+  // 如果是绝对定位，检查是否可以从 position 属性推断尺寸
+  if (isAbsolute) {
+    auto leftPos = yogaStyle.position(Edge::Left);
+    auto rightPos = yogaStyle.position(Edge::Right);
+    auto topPos = yogaStyle.position(Edge::Top);
+    auto bottomPos = yogaStyle.position(Edge::Bottom);
+
+    bool hasLeftRight = (leftPos.unit() == Unit::Point && leftPos.value().isDefined())
+                        && (rightPos.unit() == Unit::Point && rightPos.value().isDefined());
+    bool hasTopBottom = (topPos.unit() == Unit::Point && topPos.value().isDefined())
+                        && (bottomPos.unit() == Unit::Point && bottomPos.value().isDefined());
+
+    // 如果可以从 left+right 或 top+bottom 推断尺寸，也认为是明确的
+    if ((hasExplicitWidth || hasLeftRight) && (hasExplicitHeight || hasTopBottom)) {
+      return true;
+    }
+  }
+
+  // 其他情况，没有明确指定尺寸
+  return false;
+}
+
 void DirectNodeLayoutHelper::applyFlexLayoutToNode(
     ArkUINode& node,
     const ViewProps& props) {

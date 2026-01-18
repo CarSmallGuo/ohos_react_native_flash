@@ -260,7 +260,7 @@ float DirectNodeManager::getPointScaleFactor() const {
   }
   
   // 降级方案：使用默认估算值
-  const float defaultScale = 3.0f;
+  const float defaultScale = 1.0f;
   return defaultScale;
 }
 
@@ -318,26 +318,54 @@ void DirectNodeManager::flushOperations() {
 }
 
 void DirectNodeManager::handleOperation(const DirectNodeOp& op) {
+  // 🔥 统一日志：打印所有操作的基本信息
+  std::string opTypeName;
   switch (op.type) {
     case DirectNodeOpType::CREATE:
+      opTypeName = "CREATE";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", componentName=" << op.componentName
+                << ", tag=" << op.tag;
       createNode(op);
       break;
     case DirectNodeOpType::UPDATE_PROPS:
+      opTypeName = "UPDATE_PROPS";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", tag=" << op.tag;
       updateProps(op);
       break;
     case DirectNodeOpType::UPDATE_STATE:
+      opTypeName = "UPDATE_STATE";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", tag=" << op.tag;
       updateState(op);
       break;
     case DirectNodeOpType::APPEND_CHILD:
+      opTypeName = "APPEND_CHILD";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", parentTag=" << op.parentTag
+                << ", childTag=" << op.tag;
       appendChild(op);
       break;
     case DirectNodeOpType::INSERT_CHILD:
+      opTypeName = "INSERT_CHILD";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", parentTag=" << op.parentTag
+                << ", childTag=" << op.tag
+                << ", index=" << op.index;
       insertChild(op);
       break;
     case DirectNodeOpType::REMOVE_CHILD:
+      opTypeName = "REMOVE_CHILD";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", parentTag=" << op.parentTag
+                << ", childTag=" << op.tag;
       removeChild(op);
       break;
     case DirectNodeOpType::DELETE:
+      opTypeName = "DELETE";
+      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                << ", tag=" << op.tag;
       deleteNode(op);
       break;
   }
@@ -489,7 +517,10 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
         DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
         DirectNodeLayoutHelper::applySizeConstraintsToNode(arkNode, *viewProps, parentSize);
         DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
-        
+
+        // CustomNode 默认不注册 onMeasure/onLayout 事件，让 ArkUI 自行计算布局
+        // 这样可以让 ArkUI 内部协同处理布局
+
         // 对于 flex 容器，使用百分比尺寸填满父容器
         if (usePercentSize) {
           arkNode.setWidthPercent(100.0f);
@@ -500,7 +531,7 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
           // 确保不裁剪子元素（特别是绝对定位的子元素）
           arkNode.setClip(false);
         }
-        
+
         // 对于所有容器，确保不裁剪绝对定位的子元素
         if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
           arkNode.setClip(false);
@@ -660,7 +691,9 @@ void DirectNodeManager::applyLayoutToNode(const DirectNodeOp& op) {
     DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
     DirectNodeLayoutHelper::applySizeConstraintsToNode(arkNode, *viewProps, parentSize);
     DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
-    
+
+    // CustomNode 默认不注册 onMeasure/onLayout 事件，让 ArkUI 自行计算布局
+
     if (usePercentSize) {
       arkNode.setWidthPercent(100.0f);
       arkNode.setHeightPercent(100.0f);
@@ -668,7 +701,7 @@ void DirectNodeManager::applyLayoutToNode(const DirectNodeOp& op) {
       arkNode.setFlexGrow(flexValue);
       arkNode.setClip(false);
     }
-    
+
     if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
       arkNode.setClip(false);
     }
@@ -685,8 +718,13 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
 
   auto componentInstance = m_registry->findByTag(op.tag);
   if (componentInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::updateProps] Component not found, tag=" << op.tag;
     return;
   }
+
+  // 🔥 打印组件信息
+  LOG(INFO) << "[DirectNodeManager::updateProps] componentName=" << componentInstance->getComponentName()
+            << ", tag=" << op.tag;
 
   if (op.props) {
     // 保存旧的 Props 用于比较
@@ -777,8 +815,13 @@ void DirectNodeManager::updateState(const DirectNodeOp& op) {
 
   auto componentInstance = m_registry->findByTag(op.tag);
   if (componentInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::updateState] Component not found, tag=" << op.tag;
     return;
   }
+
+  // 🔥 打印组件信息
+  LOG(INFO) << "[DirectNodeManager::updateState] componentName=" << componentInstance->getComponentName()
+            << ", tag=" << op.tag;
 
   if (op.state) {
     componentInstance->setState(op.state);
@@ -798,11 +841,19 @@ void DirectNodeManager::appendChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::appendChild] Parent not found, parentTag=" << op.parentTag;
     return;
   }
   if (childInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::appendChild] Child not found, childTag=" << op.tag;
     return;
   }
+
+  // 🔥 打印父子组件信息
+  LOG(INFO) << "[DirectNodeManager::appendChild] parent=" << parentInstance->getComponentName()
+            << "(tag=" << op.parentTag << ")"
+            << ", child=" << childInstance->getComponentName()
+            << "(tag=" << op.tag << ")";
 
   // 建立 ArkUI 父子关系
   parentInstance->insertChild(childInstance, parentInstance->getChildren().size());
@@ -844,8 +895,17 @@ void DirectNodeManager::insertChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr || childInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::insertChild] Component not found, parentTag=" << op.parentTag
+                 << ", childTag=" << op.tag;
     return;
   }
+
+  // 🔥 打印父子组件信息
+  LOG(INFO) << "[DirectNodeManager::insertChild] parent=" << parentInstance->getComponentName()
+            << "(tag=" << op.parentTag << ")"
+            << ", child=" << childInstance->getComponentName()
+            << "(tag=" << op.tag << ")"
+            << ", index=" << op.index;
 
   parentInstance->insertChild(childInstance, op.index);
   parentInstance->finalizeUpdates();
@@ -863,8 +923,16 @@ void DirectNodeManager::removeChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr || childInstance == nullptr) {
+    LOG(WARNING) << "[DirectNodeManager::removeChild] Component not found, parentTag=" << op.parentTag
+                 << ", childTag=" << op.tag;
     return;
   }
+
+  // 🔥 打印父子组件信息
+  LOG(INFO) << "[DirectNodeManager::removeChild] parent=" << parentInstance->getComponentName()
+            << "(tag=" << op.parentTag << ")"
+            << ", child=" << childInstance->getComponentName()
+            << "(tag=" << op.tag << ")";
 
   parentInstance->removeChild(childInstance);
   parentInstance->finalizeUpdates();
@@ -873,6 +941,15 @@ void DirectNodeManager::removeChild(const DirectNodeOp& op) {
 void DirectNodeManager::deleteNode(const DirectNodeOp& op) {
   facebook::react::SystraceSection s(
       "DirectNodeManager::deleteNode", "tag", op.tag);
+
+  // 🔥 在删除前获取组件名
+  auto componentInstance = m_registry->findByTag(op.tag);
+  if (componentInstance) {
+    LOG(INFO) << "[DirectNodeManager::deleteNode] componentName=" << componentInstance->getComponentName()
+              << ", tag=" << op.tag;
+  } else {
+    LOG(WARNING) << "[DirectNodeManager::deleteNode] Component not found, tag=" << op.tag;
+  }
 
   m_registry->deleteByTag(op.tag);
 }

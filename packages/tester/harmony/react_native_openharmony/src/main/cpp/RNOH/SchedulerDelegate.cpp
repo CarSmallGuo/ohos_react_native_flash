@@ -165,9 +165,14 @@ void SchedulerDelegate::performTransaction(
   mountingCoordinator->getTelemetryController().pullTransaction(
       [](const MountingTransaction& /*transaction*/, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {},
       [this](const MountingTransaction& transaction, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {
+        // 🔥 修复：按值捕获 mutations，避免悬空引用
+        auto mutations = transaction.getMutations();  // ⭐ 复制 mutations
+        LOG(INFO) << "[SchedulerDelegate] doMount phase: captured " << mutations.size() << " mutations";
+
         performOnMainThread(
-            [&transaction](MountingManager::Shared const& mountingManager) {
-              mountingManager->doMount(transaction.getMutations());
+            [mutations = std::move(mutations)](MountingManager::Shared const& mountingManager) {  // ⭐ 移动捕获
+              LOG(INFO) << "[SchedulerDelegate] doMount executing: " << mutations.size() << " mutations";
+              mountingManager->doMount(mutations);
             });
       },
       [this](const MountingTransaction& transaction, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {
@@ -175,11 +180,16 @@ void SchedulerDelegate::performTransaction(
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
         if (IsParallelizationEnabled()) {
+          // 🔥 修复：按值捕获 mutations，避免悬空引用
+          auto mutations = transaction.getMutations();  // ⭐ 复制 mutations
+          LOG(INFO) << "[SchedulerDelegate] didMount phase: captured " << mutations.size() << " mutations";
+
           performOnMainThread(
-              [&transaction,
+              [mutations = std::move(mutations),  // ⭐ 移动捕获
                this](MountingManager::Shared const& mountingManager) {
-                mountingManager->didMount(transaction.getMutations());
-                this->reportMount(transaction.getMutations());
+                LOG(INFO) << "[SchedulerDelegate] didMount executing: " << mutations.size() << " mutations";
+                mountingManager->didMount(mutations);
+                this->reportMount(mutations);
               });
           logTransactionTelemetryMarkers(transaction);
           return;

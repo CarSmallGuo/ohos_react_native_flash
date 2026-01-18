@@ -25,9 +25,8 @@
 
 #include <utility>
 #include <cstring>
-
 namespace {
-// 🔥 辅助函数：打印 ScrollView Props 详细信息（UIManager 层）
+
 void logScrollViewPropsInUIManager(const facebook::react::ShadowNode& shadowNode) {
   // 打印基本信息（所有组件都打印）
   LOG(INFO) << "[UIManager-ShadowNode] ========== ShadowNode Created/Updated ==========";

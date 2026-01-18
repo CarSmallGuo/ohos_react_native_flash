@@ -23,7 +23,7 @@ class DirectNodeLayoutHelper {
  public:
   /**
    * @brief 从 ViewProps 的 yogaStyle 计算 LayoutMetrics
-   * 
+   *
    * @param props ViewProps
    * @param parentSize 父容器尺寸（用于计算百分比）
    * @return LayoutMetrics
@@ -31,6 +31,18 @@ class DirectNodeLayoutHelper {
   static facebook::react::LayoutMetrics calculateLayoutMetrics(
       const facebook::react::ViewProps& props,
       facebook::react::Size parentSize = {0, 0});
+
+  /**
+   * @brief 检查 ViewProps 是否明确指定了尺寸
+   *
+   * 当 width/height 明确指定（Point 或 Percent 单位）时返回 true，
+   * 此时应该使用指定的值；当没有明确指定时返回 false，
+   * 此时应该让 ArkUI 自行计算尺寸。
+   *
+   * @param props ViewProps
+   * @return true 如果明确指定了尺寸，false 如果应该让 ArkUI 自行计算
+   */
+  static bool hasExplicitSize(const facebook::react::ViewProps& props);
 
   /**
    * @brief 将 Flex 布局属性应用到 ArkUI 节点

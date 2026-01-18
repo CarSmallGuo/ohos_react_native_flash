@@ -7,10 +7,13 @@
 
 #include "ViewComponentInstance.h"
 #include "conversions.h"
+#include <glog/logging.h>
 
 namespace rnoh {
 ViewComponentInstance::ViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)), m_customNode(m_arkUINodeCtx) {
+  LOG(INFO) << "[ViewComponentInstance] Constructor, tag=" << getTag()
+            << ", customNode handle=" << reinterpret_cast<uintptr_t>(m_customNode.getArkUINodeHandle());
   m_customNode.setCustomNodeDelegate(this);
 }
 

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <functional>
+#include <glog/logging.h>
 
 #include <react/renderer/components/modal/ModalHostViewState.h>
 #include <react/renderer/components/root/RootShadowNode.h>
@@ -49,7 +50,16 @@ class MountingManagerArkTS final : public MountingManager {
       : shadowViewRegistry(std::move(shadowViewRegistry)),
         triggerUICallback(std::move(triggerUICallback)),
         commandDispatcher(std::move(commandDispatcher)),
-        m_arkTSChannel(std::move(arkTSChannel)) {}
+        m_arkTSChannel(std::move(arkTSChannel)) {
+    // 🔥 构造函数日志：验证 shadowViewRegistry 是否有效
+    if (this->shadowViewRegistry) {
+      LOG(INFO) << "[MountingManagerArkTS] Constructor: shadowViewRegistry is VALID ("
+                << this->shadowViewRegistry.get() << ")";
+    } else {
+      LOG(ERROR) << "[MountingManagerArkTS] Constructor: shadowViewRegistry is NULL! "
+                 << "This will cause crashes in doMount!";
+    }
+  }
 
   void willMount(MutationList const& mutations) override;
 

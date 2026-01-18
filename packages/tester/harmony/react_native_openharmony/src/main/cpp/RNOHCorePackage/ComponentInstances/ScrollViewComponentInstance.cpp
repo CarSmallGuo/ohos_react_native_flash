@@ -308,6 +308,11 @@ void ScrollViewComponentInstance::onChildInserted(
     std::size_t index) {
   CppComponentInstance::onChildInserted(childComponentInstance, index);
 
+  LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+            << ", onChildInserted - child tag=" << childComponentInstance->getTag()
+            << ", index=" << index
+            << ", total children=" << (this->getChildren().size());
+
   m_contentContainerNode.insertChild(
       childComponentInstance->getLocalRootArkUINode(), index);
 }
@@ -322,6 +327,18 @@ void ScrollViewComponentInstance::onChildRemoved(
 
 void ScrollViewComponentInstance::onLayoutChanged(
     facebook::react::LayoutMetrics const& layoutMetrics) {
+  // 🔥 打印 ScrollView 的布局信息
+  LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+            << ", onLayoutChanged"
+            << ", frame=[" << layoutMetrics.frame.origin.x << ", "
+            << layoutMetrics.frame.origin.y << ", "
+            << layoutMetrics.frame.size.width << ", "
+            << layoutMetrics.frame.size.height << "]"
+            << ", containerSize=[" << m_containerSize.width << ", "
+            << m_containerSize.height << "]"
+            << ", m_contentSize=[" << m_contentSize.width << ", "
+            << m_contentSize.height << "]";
+
   // Not calling CppComponentInstance::onLayoutChanged due to bug in
   // setLayoutRect()
   if (layoutMetrics.pointScaleFactor != m_layoutMetrics.pointScaleFactor) {
@@ -346,6 +363,10 @@ void ScrollViewComponentInstance::onLayoutChanged(
   markBoundingBoxAsDirty();
 
   if (m_containerSize != layoutMetrics.frame.size) {
+    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+              << ", containerSize changed"
+              << ", old=[" << m_containerSize.width << ", " << m_containerSize.height << "]"
+              << ", new=[" << layoutMetrics.frame.size.width << ", " << layoutMetrics.frame.size.height << "]";
     m_containerSize = layoutMetrics.frame.size;
   }
   if (m_layoutMetrics.layoutDirection != layoutMetrics.layoutDirection) {
@@ -391,8 +412,13 @@ void rnoh::ScrollViewComponentInstance::onStateChanged(
   CppComponentInstance::onStateChanged(state);
   const auto& stateData = state->getData();
   if (m_contentSize != stateData.getContentSize()) {
-    m_contentContainerNode.setSize(stateData.getContentSize());
-    m_contentSize = stateData.getContentSize();
+    auto newContentSize = stateData.getContentSize();
+    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+              << ", onStateChanged - contentSize changed"
+              << ", old=[" << m_contentSize.width << ", " << m_contentSize.height << "]"
+              << ", new=[" << newContentSize.width << ", " << newContentSize.height << "]";
+    m_contentContainerNode.setSize(newContentSize);
+    m_contentSize = newContentSize;
   }
 }
 
@@ -432,7 +458,15 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   m_disableIntervalMomentum = props->disableIntervalMomentum;
   m_scrollToOverflowEnabled = props->scrollToOverflowEnabled;
   auto wasHorizontal = m_scrollNode.isHorizontal();
-  m_scrollNode.setHorizontal(isHorizontal(props))
+  auto newHorizontal = isHorizontal(props);
+
+  if (wasHorizontal != newHorizontal) {
+    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+              << ", onPropsChanged - scroll direction changed"
+              << ", horizontal: " << wasHorizontal << " -> " << newHorizontal;
+  }
+
+  m_scrollNode.setHorizontal(newHorizontal)
       .setFriction(getFrictionFromDecelerationRate(props->decelerationRate))
       .setEdgeEffect(
           props->bounces,
@@ -490,8 +524,13 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
 
   if (!m_props || props->contentOffset != m_props->contentOffset ||
       props->scrollToOverflowEnabled != m_props->scrollToOverflowEnabled) {
+    auto adjustedX = adjustOffsetIfRTL(props->contentOffset.x);
+    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+              << ", onPropsChanged - scrollTo called"
+              << ", offset=[" << adjustedX << ", " << props->contentOffset.y << "]"
+              << ", scrollToOverflowEnabled=" << m_scrollToOverflowEnabled;
     m_scrollNode.scrollTo(
-        adjustOffsetIfRTL(props->contentOffset.x),
+        adjustedX,
         props->contentOffset.y,
         false,
         m_scrollToOverflowEnabled);

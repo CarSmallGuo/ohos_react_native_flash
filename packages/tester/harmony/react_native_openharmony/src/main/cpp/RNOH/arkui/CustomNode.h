@@ -179,11 +179,33 @@ class CustomNode : public ArkUINode {
    */
   void onMeasure(ArkUI_NodeCustomEventType eventType);
 
+  /**
+   * @brief Enable custom measure/layout event handling.
+   *
+   * When enabled, the CustomNode will register for ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE
+   * and ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT events, and use the explicitly set
+   * measured size. When disabled, ArkUI will calculate the size internally.
+   *
+   * @param enable true to enable custom measure/layout, false to let ArkUI handle it
+   */
+  void setCustomMeasureEnabled(bool enable);
+
+  /**
+   * @brief Check if custom measure/layout is enabled.
+   * @return true if custom measure/layout is enabled
+   */
+  bool isCustomMeasureEnabled() const;
+
  private:
   static void receiveCustomEvent(ArkUI_NodeCustomEvent* event);
 
+  void registerMeasureEvents();
+  void unregisterMeasureEvents();
+
   int32_t m_measuredWidth = 0;
   int32_t m_measuredHeight = 0;
+  bool m_customMeasureEnabled = false;  // Default to false: let ArkUI handle layout
+  bool m_measureEventsRegistered = false;
 };
 
 } // namespace rnoh

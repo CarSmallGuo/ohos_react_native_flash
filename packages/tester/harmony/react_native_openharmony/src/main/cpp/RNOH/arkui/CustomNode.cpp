@@ -7,6 +7,7 @@
 
 #include "CustomNode.h"
 
+#include <atomic>
 #include <glog/logging.h>
 #include <memory>
 #include "NativeNodeApi.h"
@@ -32,25 +33,30 @@ void CustomNode::receiveCustomEvent(ArkUI_NodeCustomEvent* event) {
   }
 }
 
+// Static counter for CustomNode instances
+static std::atomic<int> s_customNodeCounter{0};
+
 CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
     : ArkUINode(context, ArkUI_NodeType::ARKUI_NODE_CUSTOM),
-      m_customNodeDelegate(nullptr) {
+      m_customNodeDelegate(nullptr),
+      m_customMeasureEnabled(false),  // Default to false: let ArkUI handle layout
+      m_measureEventsRegistered(false) {
+  int nodeIndex = s_customNodeCounter.fetch_add(1);
+  LOG(INFO) << "[CustomNode] Constructor called, index=" << nodeIndex
+            << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
+            << ", this=" << reinterpret_cast<uintptr_t>(this);
+
 #ifdef ALL_CONTAINERS_CLICKABLE
   registerNodeEvent(NODE_ON_CLICK);
 #endif
   registerNodeEvent(NODE_ON_HOVER);
   maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
       m_nodeHandle, receiveCustomEvent));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
-      ON_MEASURE_TARGET_ID,
-      this));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
-      ON_LAYOUT_TARGET_ID,
-      this));
+
+  // Do NOT register measure/layout events by default
+  // Let ArkUI handle layout internally for better coordination
+  // registerMeasureEvents();
+
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -122,10 +128,13 @@ void CustomNode::onLayout() {}
 CustomNode::~CustomNode() {
   unregisterNodeEvent(NODE_ON_CLICK);
   unregisterNodeEvent(NODE_ON_HOVER);
-  NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
-      m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE);
-  NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
-      m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT);
+  // Only unregister measure events if they were registered
+  if (m_measureEventsRegistered) {
+    NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
+        m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE);
+    NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
+        m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT);
+  }
   NativeNodeApi::getInstance()->removeNodeCustomEventReceiver(
       m_nodeHandle, receiveCustomEvent);
   NativeNodeApi::getInstance()->removeAllChildren(
@@ -179,4 +188,61 @@ int32_t CustomNode::getMeasuredWidth() {
 int32_t CustomNode::getMeasuredHeight() {
   return m_measuredHeight;
 }
+
+void CustomNode::setCustomMeasureEnabled(bool enable) {
+  if (m_customMeasureEnabled == enable) {
+    return;
+  }
+
+  m_customMeasureEnabled = enable;
+  LOG(INFO) << "[CustomNode] setCustomMeasureEnabled: " << (enable ? "true" : "false")
+            << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle);
+
+  if (enable) {
+    // Enable custom measure: register measure events
+    registerMeasureEvents();
+  } else {
+    // Disable custom measure: unregister measure events, let ArkUI calculate
+    unregisterMeasureEvents();
+  }
+}
+
+bool CustomNode::isCustomMeasureEnabled() const {
+  return m_customMeasureEnabled;
+}
+
+void CustomNode::registerMeasureEvents() {
+  if (m_measureEventsRegistered) {
+    return;
+  }
+
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
+      m_nodeHandle,
+      ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
+      ON_MEASURE_TARGET_ID,
+      this));
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
+      m_nodeHandle,
+      ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
+      ON_LAYOUT_TARGET_ID,
+      this));
+
+  m_measureEventsRegistered = true;
+  LOG(INFO) << "[CustomNode] Measure events registered";
+}
+
+void CustomNode::unregisterMeasureEvents() {
+  if (!m_measureEventsRegistered) {
+    return;
+  }
+
+  NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
+      m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE);
+  NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
+      m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT);
+
+  m_measureEventsRegistered = false;
+  LOG(INFO) << "[CustomNode] Measure events unregistered, ArkUI will calculate size";
+}
+
 } // namespace rnoh

@@ -7,10 +7,13 @@
 
 #include "RootViewComponentInstance.h"
 #include "conversions.h"
+#include <glog/logging.h>
 
 namespace rnoh {
 RootViewComponentInstance::RootViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)), m_stackNode(m_arkUINodeCtx) {
+  LOG(INFO) << "[RootViewComponentInstance] Constructor, tag=" << getTag()
+            << ", stackNode handle=" << reinterpret_cast<uintptr_t>(m_stackNode.getArkUINodeHandle());
   m_stackNode.setStackNodeDelegate(this);
 }
 

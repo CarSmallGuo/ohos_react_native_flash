@@ -7,15 +7,24 @@
 
 #include "StackNode.h"
 
+#include <atomic>
 #include <glog/logging.h>
 #include <memory>
 #include "NativeNodeApi.h"
 
 namespace rnoh {
 
+// Static counter for StackNode instances
+static std::atomic<int> s_stackNodeCounter{0};
+
 StackNode::StackNode(const ArkUINode::Context::Shared& context)
     : ArkUINode(context, ArkUI_NodeType::ARKUI_NODE_STACK),
       m_stackNodeDelegate(nullptr) {
+  int nodeIndex = s_stackNodeCounter.fetch_add(1);
+  LOG(INFO) << "[StackNode] Constructor called, index=" << nodeIndex
+            << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
+            << ", this=" << reinterpret_cast<uintptr_t>(this);
+
 #ifdef ALL_CONTAINERS_CLICKABLE
   registerNodeEvent(NODE_ON_CLICK);
 #endif
