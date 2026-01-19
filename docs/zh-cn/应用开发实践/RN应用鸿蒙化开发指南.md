@@ -92,7 +92,7 @@ npx react-native@0.72.5 init GuidePro --version 0.72.5 --skip-install
    "typescript": "4.8.4"  
    },  
    "engines": {  
-      "node": ">=16"  
+      "node": ">=20"  
    } 
 }
 ```
