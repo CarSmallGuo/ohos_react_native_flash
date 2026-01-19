@@ -16,6 +16,7 @@
 #include "Performance/NativeTracing.h"
 #include "RNInstance.h"
 #include "RNOH/Assert.h"
+#include "RNOH/ParallelCheck.h"
 #include "RNOH/Performance/RNOHMarker.h"
 #include "RNOHError.h"
 #include "TaskExecutor/TaskExecutor.h"
@@ -418,6 +419,28 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
 
+  auto windowPhysicalPixels =
+      PhysicalPixels::fromDynamic(payload["windowPhysicalPixels"]);
+  if (IsParallelizationEnabled()) {
+    static double s_lastWindowWidth = -1.0;
+    static double s_lastWindowHeight = -1.0;
+    if (windowPhysicalPixels.width && windowPhysicalPixels.height) {
+      double width = windowPhysicalPixels.width;
+      double height = windowPhysicalPixels.height;
+      if (width > 0.0 && height > 0.0) {
+        const bool hasLast =
+            s_lastWindowWidth > 0.0 && s_lastWindowHeight > 0.0;
+        const bool sizeChanged = hasLast &&
+            (width != s_lastWindowWidth || height != s_lastWindowHeight);
+        s_lastWindowWidth = width;
+        s_lastWindowHeight = height;
+        if (sizeChanged) {
+          SchedulerDelegate::markConfigurationChange();
+        }
+      }
+    }
+  }
+
   auto screenPhysicalPixels =
       PhysicalPixels::fromDynamic(payload["screenPhysicalPixels"]);
 
@@ -436,8 +459,6 @@ void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
       screenPhysicalPixels.scale, screenPhysicalPixels.fontScale);
   m_fontRegistry->updateThemeFont();
 
-  auto windowPhysicalPixels =
-      PhysicalPixels::fromDynamic(payload["windowPhysicalPixels"]);
   const double scaleRatioDpiX =
       windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
   const double scaleRatioDpiY =
