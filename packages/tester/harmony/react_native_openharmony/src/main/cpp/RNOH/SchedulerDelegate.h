@@ -51,6 +51,8 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       const std::shared_ptr<const MountingCoordinator>& mountingCoordinator)
       override;
 
+  static void markConfigurationChange();
+
   void schedulerDidRequestPreliminaryViewAllocation(
       const ShadowNode& shadowView) override;
 
