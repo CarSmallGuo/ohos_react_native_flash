@@ -367,7 +367,7 @@ class ArkUITypographyBuilder final {
       // fontSize * fontHeight = lineHeight, no direct ndk for setting
       // lineHeight so do it in this weird way
       double fontHeight = fragment.textAttributes.lineHeight / fontSize;
-      OH_Drawing_SetTextStyleFontHeight(textStyle.get(), fontHeight);
+      OH_Drawing_SetTextStyleFontHeight(textStyle.get(), fontHeight * m_scale);
     }
     if (fragment.textAttributes.fontWeight.has_value()) {
       OH_Drawing_SetTextStyleFontWeight(
