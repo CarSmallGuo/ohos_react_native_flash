@@ -11,7 +11,7 @@ This is a demo project that does not inherit the RNAbilty and switches from the 
 
 ## Environment Setup
 
-1. In the `RNProject` directory, execute **npm i** to install dependencies, then execute **npm run dev** to generate the bundle;
+1. In the `RNProject/MainProject` directory, execute **npm i** to install dependencies, then execute **npm run dev** to generate the bundle;
 2. Open `NativeProject` with DevEco Studio, execute **Sync and Refresh Project**;
 3. Click File > Project Structure > Signing Configs, log in and complete the signing;
 4. Click **run** in the upper right corner to start the project.
