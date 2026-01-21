@@ -1,4 +1,37 @@
 # Changelog
+
+## v0.82.5
+
+- delete View.js property,([64976f1e6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64976f1e6bc733f9bc99acd266faaaf46466920b))
+- fix：Limit font scaling,([319ba2281](https://gitcode.com/openharmony-sig/ohos_react_native/commit/319ba228183cd7e779df4928a07742291723a917))
+- delete delegate,([349ec91e1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/349ec91e1eea2d26ebc375ee21509f2856ab85c4))
+- fix the issue where the modified text in the onKeyPress function only displays the last character,([84df7b715](https://gitcode.com/openharmony-sig/ohos_react_native/commit/84df7b715e737ec503ede72a58d2c92320f8ed56))
+- fix the issue where the modified text in the onKeyPress function only displays the last character,([71050dfda](https://gitcode.com/openharmony-sig/ohos_react_native/commit/71050dfda1dd2e78e606f103a18b9c96e084ed63))
+- fix: version in release note & node version,([f3a6dec7d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3a6dec7d4b41836e5ae30528275452bf9fe6e19))
+- fix：Improve SDK version configuration guide,([6a6d0eeff](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6a6d0eeffeeae56c0f7a62edc82b9378a8675c3b))
+- Supplement document description (82),([65b434a7d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/65b434a7d71cb6a730c3098217c9991b9fd263d1))
+- TextInput组件搜索用例，输入框中的内容会再次刷新（82）,([b13f9808d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b13f9808da86c2b65f23b92888a9a11441647c78))
+- feat: Add page level DPI control interface.,([533a26a82](https://gitcode.com/openharmony-sig/ohos_react_native/commit/533a26a8211d94c78640631ed0508df2edb52a99))
+- Revert：Fix layout jitter in SafeAreaView by refining bottom inset calculation(82),([68cac5386](https://gitcode.com/openharmony-sig/ohos_react_native/commit/68cac53862e319a11f68c83744eeb251386602e1))
+- fix: setting transparent borderColor,([32370a052](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32370a052db5b995a760b948bf3b8b9efc26ee85))
+- fix：fix doc links & abbr,([9a923c26e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9a923c26e716aee82a4ce8adb9fd5d963417ea80))
+- fix: the cursor jumping issue,([6333e6323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6333e63238adc88fadd045d3484d59d653d6f084))
+- fix:crash when nodeApi is nullptr(0.82),([754a2da27](https://gitcode.com/openharmony-sig/ohos_react_native/commit/754a2da27b5f8c0c8d8f532fb32a5b47587be997))
+- fix:crash when socket set to undefined before close,([fae39e8e0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fae39e8e03d603c15c47accbd611f78cf14b5b39))
+- Wrong Text/TextInput layout measurements,([9529568c3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9529568c350855093fa445f363b4531ae730c402))
+- fix:scrollview layoutMeasurement field being undefined（0.82）,([62a502d10](https://gitcode.com/openharmony-sig/ohos_react_native/commit/62a502d1045f993bfc3133bfe7db25609ed1766d))
+- fix：using_surface sample not use navdestination,([ff14bec1a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ff14bec1a8762bbf4c2c93f4a7f2119fe19cad95))
+- fix: optimize SafeAreaView by caching insets to reduce TurboModule sync calls(0.82),([9e2ef73c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9e2ef73c1eb5c921b8a34a12bc3a584f51aeaf64))
+- feat: Support ScrollView fadingEdgeLength（0.82）,([18b45e7b4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/18b45e7b4c0c91ff39ddda0a923181241eb76421))
+- fix the issue that TextInput of the numeric keyboardType cannot display non-numeric symbols (0.82),([b36c304e1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b36c304e1a1af923dac6ca73ae0ddf05f44698fd))
+- Fix: Adjust Timing of getWindowDecorVisible Call to Prevent Exceptions,([38e3b1f6f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/38e3b1f6f93ba94d36dc957cbe53463b1ccc3ae3))
+- Fix layout jitter in SafeAreaView by refining bottom inset calculation(0.82),([8c7e7a014](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8c7e7a014bc130f23ec9ef01ddb8fc00c0edca76))
+- fix：Unified trace tag value,([d7e4e0174](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d7e4e01744c0cbdb4f8e5ab95a901e84d9825e24))
+- fix: Fix issue where Dev Menu could not be used without RNAbility.,([7d794458a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7d794458aec6aa1ff6f4f22402ffae382aad031f))
+- fix：Add the `isvision` property of `Platform` and return `false`.,([9129103b5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9129103b5914ff692f22549a0f94c3512cc5de23))
+- [chore]: updated to version 6.1.0.260(0.82.3),([6a8c821da](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6a8c821da875b937ea0d2a04a2324787d2fecac8))
+- fix: export ReactNativeVersion for test,([79ed89abc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79ed89abcfd07afcb5b5497badc5b00301fab30e))
+
 ## v0.82.3
 
 - [chore]: updated to version 6.1.0.250(0.82.2),([3b12a9c87](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b12a9c878b1fd8824d1f3b425559cb22e1a893d))

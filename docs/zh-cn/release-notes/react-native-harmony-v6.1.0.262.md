@@ -2,10 +2,10 @@
 
 当前React Native鸿蒙版本基于社区RN 0.82.1进行适配，发布版本信息如下：
 
-| 名称                         | 版本号 |
-| ---------------------------- | ------ |
-| react-native-harmony.tgz     | 0.82.3 |
-| react-native-harmony-cli.tgz | 0.82.3 |
+| 名称                         | 版本号 | 是否发布npm仓 |
+| ---------------------------- | ------ |------------- |
+| react-native-harmony.tgz     | 0.82.5 |   暂未发布   |
+| react-native-harmony-cli.tgz | 0.82.5 |   暂未发布   |
 
 配套IDE、SDK版本和手机ROM:
 
