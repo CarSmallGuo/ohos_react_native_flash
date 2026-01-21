@@ -184,6 +184,7 @@ void StyledStringWrapper::addTextFragment(
     fontSize = 14;
   }
 
+  const float fontMultiplier = resolveFontMultiplier(fragment.textAttributes);
   OH_Drawing_SetTextStyleFontSize(
       textStyle.get(), fontSize * m_scale * fontMultiplier);
 
