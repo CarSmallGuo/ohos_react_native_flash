@@ -41,6 +41,9 @@ export type Corners<T> = {
   bottomRight: T,
 }
 
+// The minimum supported SDK API version for getMaxFontSize is 13
+export const OH_API_LEVEL_13 = 13;
+
 export type PointerEvents = "auto" | "none" | "box-none" | "box-only"
 
 export type DisplayMetrics = {
