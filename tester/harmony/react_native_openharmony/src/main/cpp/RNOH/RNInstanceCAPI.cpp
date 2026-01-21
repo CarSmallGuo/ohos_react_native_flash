@@ -227,6 +227,12 @@ void rnoh::RNInstanceCAPI::onMemoryLevel(size_t memoryLevel) {
   }
 }
 
+void rnoh::RNInstanceCAPI::onBackground() {
+  DLOG(INFO) << "RNInstanceCAPI::onBackground";
+  // TRIM_MEMORY_BACKGROUND is 40, while here is 4 
+  onMemoryLevel(2);
+}
+
 void rnoh::RNInstanceCAPI::updateState(
     napi_env env,
     std::string const& componentName,
@@ -670,6 +676,8 @@ void RNInstanceCAPI::handleArkTSMessage(
   facebook::react::SystraceSection s("RNInstanceCAPI::handleArkTSMessage");
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
+  } else if (name == "BACKGROUND") {
+    onBackground();
   }
   std::lock_guard<std::mutex> lock(m_arkTSMessageHandlersMtx);
   for (auto& arkTSMessageHandler : m_arkTSMessageHandlers) {
