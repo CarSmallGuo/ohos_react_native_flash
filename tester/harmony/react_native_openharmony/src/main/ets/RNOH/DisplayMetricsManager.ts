@@ -5,13 +5,12 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { DisplayMetrics, OH_API_LEVEL_15 } from './types';
+import { DisplayMetrics, OH_API_LEVEL_13, OH_API_LEVEL_15 } from './types';
 import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
 import { RNOHError } from "./RNOHError"
 import { deviceInfo } from '@kit.BasicServicesKit';
-import UIContext from '@ohos.arkui.UIContext';
 
 const defaultDisplayMetrics: DisplayMetrics = {
   windowPhysicalPixels: {
@@ -44,6 +43,7 @@ export class DisplayMetricsManager {
   private displayMetrics: DisplayMetrics = defaultDisplayMetrics;
   private logger: RNOHLogger
   private mainWindow: window.Window
+  private maxFontScale: number = Number.MAX_VALUE;
 
   constructor(logger: RNOHLogger) {
     this.logger = logger.clone("DisplayMetricsManager");
@@ -51,6 +51,9 @@ export class DisplayMetricsManager {
 
   public setMainWindow(mainWindow: window.Window) {
     this.mainWindow = mainWindow;
+    if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_13) {
+      this.maxFontScale = Number(this.mainWindow.getUIContext().getMaxFontScale().toFixed(2));
+    }
   }
 
   public getFoldStatus(): display.FoldStatus {
@@ -126,6 +129,10 @@ export class DisplayMetricsManager {
         customDensityDpi = displayInstance.densityDPI;
         this.logger.error(`Failed to get customDensity: ${JSON.stringify(err)}`);
       }
+      this.displayMetrics.screenPhysicalPixels.fontScale =
+        Math.min(this.displayMetrics.screenPhysicalPixels.fontScale, this.maxFontScale);
+      this.displayMetrics.windowPhysicalPixels.fontScale =
+        Math.min(this.displayMetrics.windowPhysicalPixels.fontScale, this.maxFontScale);
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
