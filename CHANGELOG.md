@@ -1,16 +1,5 @@
 # Changelog
 
-## 6.1.0.270
-
-- [chore]: updated to version 6.1.0.270(0.72.113),([92c3f05b9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/92c3f05b9cf1bc44a8f9edcaaacb13513971ee90))
-- revert: The issue where changes to certain levels of display scaling cannot be monitored,([7affe308e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7affe308e6a80c292a4e1893ffd6a025de035b4a))
-- Revert：Fix layout jitter in SafeAreaView by refining bottom inset calculation,([3964ff680](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3964ff68080e956408d6bfb3268e633a25c4d213))
-- fix：fix doc links & abbr,([414345304](https://gitcode.com/openharmony-sig/ohos_react_native/commit/414345304840556bfc15866e0dee5aea8daf1d44))
-- fix:The issue where changes to certain levels of display scaling cannot be monitored.,([aa2466981](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aa246698158a0e7a968acfb2b6b3a57a02da1d1f))
-- fix: optimize SafeAreaView by caching insets to reduce TurboModule sync calls(0.72),([57335d2a5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/57335d2a5a67aa1888699417f70662cd3310aa1c))
-- fix：using_surface sample not use navdestination,([b82f3ba64](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b82f3ba64e3ca252932d534acdbf3625fc6f4dd0))
-- fix the issue where the modified text in the onKeyPress function only displays the last character,([b298881b2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b298881b2928c9dd643b14a69a2ec699ed000a38))
-
 ## 6.0.2.221
 
 - [chore]: updated to version 6.0.2.221(0.72.112),([c9a93b301](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c9a93b301fdc307d50c0f0e8a3afca546bdbf174))
