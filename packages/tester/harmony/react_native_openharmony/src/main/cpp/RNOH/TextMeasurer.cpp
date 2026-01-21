@@ -90,7 +90,6 @@ facebook::react::TextMeasurement TextMeasurer::measure(
       std::move(layoutConstraints));
   setTextStorage(textStorage);
   auto measurement = textStorage->arkUITypography.getMeasurement();
-  measurement.size = layoutConstraints.clamp(measurement.size);
   return measurement;
 }
 facebook::react::LinesMeasurements TextMeasurer::measureLines(
