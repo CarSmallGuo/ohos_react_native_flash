@@ -16,6 +16,11 @@
 #include <memory>
 #include "FontRegistry.h"
 #include "react/renderer/attributedstring/primitives.h"
+
+namespace facebook::react {
+class TextAttributes;
+}
+
 namespace rnoh {
 
 using SharedStyledString = std::shared_ptr<ArkUI_StyledString>;
@@ -33,12 +38,14 @@ class StyledStringWrapper final {
       SharedFontCollection fontCollection,
       const std::string& themeFontFamily,
       float scale,
-      float fontMultiplier)
+      float fontScale,
+      float defaultFontMultiplier)
       : m_styledString(
             OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()),
             OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
-        m_fontMultiplier(fontMultiplier),
+        m_fontScale(fontScale),
+        m_defaultFontMultiplier(defaultFontMultiplier),
         m_fontCollection(std::move(fontCollection)),
         m_themeFontFamilyName(themeFontFamily) {}
 
@@ -58,6 +65,9 @@ class StyledStringWrapper final {
  private:
   using FontVariant = facebook::react::FontVariant;
 
+  float resolveFontMultiplier(
+      const facebook::react::TextAttributes& textAttributes) const;
+
   void addTextFragment(
       const facebook::react::AttributedString::Fragment& fragment);
 
@@ -69,7 +79,8 @@ class StyledStringWrapper final {
   std::vector<size_t> m_fragmentLengths{};
   SharedFontCollection m_fontCollection;
   float m_scale;
-  float m_fontMultiplier;
+  float m_fontScale;
+  float m_defaultFontMultiplier;
   std::string m_themeFontFamilyName;
 
   friend class TextMeasurer;
