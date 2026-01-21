@@ -2672,7 +2672,7 @@ index 9ef598defee..67f87937d8e 100644
    }
  }
 diff --git a/packages/react-native/Libraries/Components/View/View.js b/packages/react-native/Libraries/Components/View/View.js
-index be74cb04c0d..eba6ba8916f 100644
+index be74cb04c0d..e5fbb67ace4 100644
 --- a/packages/react-native/Libraries/Components/View/View.js
 +++ b/packages/react-native/Libraries/Components/View/View.js
 @@ -12,6 +12,8 @@ import type {ViewProps} from './ViewPropTypes';
@@ -2684,37 +2684,23 @@ index be74cb04c0d..eba6ba8916f 100644
  import * as React from 'react';
  import {use} from 'react';
  
-@@ -113,7 +115,29 @@ component View(
+@@ -113,10 +115,16 @@ component View(
      };
    }
  
--  const actualView =
-+    const convertedProps = DELEGATE.convertAccessibilityStates(processedProps);
++  const convertedProps = DELEGATE.convertAccessibilityStates(processedProps);
 +
-+    const actualView = Platform.OS === 'harmony' ? (
-+      <ViewNativeComponent
-+        {...convertedProps}
-+        accessibilityLiveRegion={
-+          ariaLive === 'off' ? 'none' : ariaLive ?? accessibilityLiveRegion
-+        }
-+        accessibilityLabel={ariaLabel ?? accessibilityLabel}
-+        focusable={tabIndex !== undefined ? !tabIndex : focusable}
-+        accessibilityState={_accessibilityState}
-+        accessibilityElementsHidden={ariaHidden ?? accessibilityElementsHidden}
-+        accessibilityLabelledBy={_accessibilityLabelledBy}
-+        accessibilityValue={_accessibilityValue}
-+        importantForAccessibility={
-+          ariaHidden === true
-+            ? 'no-hide-descendants'
-+            : importantForAccessibility
-+        }
-+        nativeID={id ?? nativeID}
-+        ref={forwardedRef}
-+      />
-+    ) :
+   const actualView =
      ref == null ? (
++      Platform.OS === 'harmony' ?
++      <ViewNativeComponent {...convertedProps} /> :
        <ViewNativeComponent {...processedProps} />
      ) : (
++      Platform.OS === 'harmony' ?
++      <ViewNativeComponent {...convertedProps} ref={ref} /> :
+       <ViewNativeComponent {...processedProps} ref={ref} />
+     );
+ 
 diff --git a/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js b/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js
 index 155b1bf489c..062d6fcc261 100644
 --- a/packages/react-native/Libraries/NativeComponent/ViewConfigIgnore.js
@@ -2876,3 +2862,132 @@ index 1047396d6b5..ccb02f118e6 100644
          StyleSheet.compose(
            style,
 
+diff --git a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js b/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
+index 119e2a9815c..3130af89860 100644
+--- a/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
++++ b/packages/react-native/Libraries/ReactNative/BridgelessUIManager.js
+@@ -16,9 +16,18 @@ import type {UIManagerJSInterface} from '../Types/UIManagerJSInterface';
+ import {unstable_hasComponent} from '../NativeComponent/NativeComponentRegistryUnstable';
+ import defineLazyObjectProperty from '../Utilities/defineLazyObjectProperty';
+ import Platform from '../Utilities/Platform';
++import Delegate from './delegates/BridgelessUIManagerDelegate';
+ import {getFabricUIManager} from './FabricUIManager';
+ import nullthrows from 'nullthrows';
+ 
++const DELEGATE = new Delegate({});
++
++const PatchedPlatform = {
++  select(implementationByPlatformName) {
++    return implementationByPlatformName[DELEGATE.selectAndroidOrIOSImplementation()];
++  },
++};
++
+ function raiseSoftError(methodName: string, details?: string): void {
+   console.error(
+     `[ReactNative Architecture][JS] '${methodName}' is not available in the new React Native architecture.` +
+@@ -163,7 +172,104 @@ const UIManagerJSDeprecatedPlatformAPIs = Platform.select({
+   android: {},
+ });
+ 
+-const UIManagerJSPlatformAPIs = Platform.select({
++const UIManagerJSPlatformAPIs = Platform.OS === 'harmony' ?
++PatchedPlatform.select({
++  android: {
++    getConstantsForViewManager: (viewManagerName: string): ?Object => {
++      if (getConstantsForViewManager) {
++        return getConstantsForViewManager(viewManagerName);
++      }
++
++      raiseSoftError('getConstantsForViewManager');
++      return {};
++    },
++    getDefaultEventTypes: (): Array<string> => {
++      if (getDefaultEventTypes) {
++        return getDefaultEventTypesCached();
++      }
++
++      raiseSoftError('getDefaultEventTypes');
++      return [];
++    },
++    setLayoutAnimationEnabledExperimental: (enabled: boolean): void => {
++      if (__DEV__) {
++        console.warn(
++          'setLayoutAnimationEnabledExperimental is currently a no-op in the New Architecture.',
++        );
++      }
++    },
++    sendAccessibilityEvent: (reactTag: number, eventType: number): void => {
++      // Keep this in sync with java:FabricUIManager.sendAccessibilityEventFromJS
++      // and legacySendAccessibilityEvent.android.js
++      const AccessibilityEvent = {
++        TYPE_VIEW_FOCUSED: 0x00000008,
++        TYPE_WINDOW_STATE_CHANGED: 0x00000020,
++        TYPE_VIEW_CLICKED: 0x00000001,
++        TYPE_VIEW_HOVER_ENTER: 0x00000080,
++      };
++
++      let eventName = null;
++      if (eventType === AccessibilityEvent.TYPE_VIEW_FOCUSED) {
++        eventName = 'focus';
++      } else if (eventType === AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
++        eventName = 'windowStateChange';
++      } else if (eventType === AccessibilityEvent.TYPE_VIEW_CLICKED) {
++        eventName = 'click';
++      } else if (eventType === AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
++        eventName = 'viewHoverEnter';
++      } else {
++        console.error(
++          `sendAccessibilityEvent() dropping event: Called with unsupported eventType: ${eventType}`,
++        );
++        return;
++      }
++
++      const FabricUIManager = nullthrows(getFabricUIManager());
++      const shadowNode =
++        FabricUIManager.findShadowNodeByTag_DEPRECATED(reactTag);
++      if (!shadowNode) {
++        console.error(
++          `sendAccessibilityEvent() dropping event: Cannot find view with tag #${reactTag}`,
++        );
++        return;
++      }
++
++      FabricUIManager.sendAccessibilityEvent(shadowNode, eventName);
++    },
++  },
++  ios: {
++    /**
++     * TODO(T174674274): Implement lazy loading of legacy view managers in the new architecture.
++     *
++     * Leave this unimplemented until we implement lazy loading of legacy modules and view managers in the new architecture.
++     */
++    lazilyLoadView: (name: string): Object => {
++      raiseSoftError('lazilyLoadView');
++      return {};
++    },
++    focus: (reactTag: number): void => {
++      const FabricUIManager = nullthrows(getFabricUIManager());
++      const shadowNode =
++        FabricUIManager.findShadowNodeByTag_DEPRECATED(reactTag);
++      if (!shadowNode) {
++        console.error(`focus() noop: Cannot find view with tag #${reactTag}`);
++        return;
++      }
++      FabricUIManager.dispatchCommand(shadowNode, 'focus', []);
++    },
++    blur: (reactTag: number): void => {
++      const FabricUIManager = nullthrows(getFabricUIManager());
++      const shadowNode =
++        FabricUIManager.findShadowNodeByTag_DEPRECATED(reactTag);
++      if (!shadowNode) {
++        console.error(`blur() noop: Cannot find view with tag #${reactTag}`);
++        return;
++      }
++      FabricUIManager.dispatchCommand(shadowNode, 'blur', []);
++    },
++  },
++}) :
++Platform.select({
+   android: {
+     getConstantsForViewManager: (viewManagerName: string): ?Object => {
+       if (getConstantsForViewManager) {
