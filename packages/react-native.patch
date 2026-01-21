@@ -2991,3 +2991,20 @@ index 119e2a9815c..3130af89860 100644
    android: {
      getConstantsForViewManager: (viewManagerName: string): ?Object => {
        if (getConstantsForViewManager) {
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
+index 6ea8359a035..713380ddf34 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
+@@ -26,11 +26,7 @@
+       (size).width + kDefaultEpsilon >=             \
+           (layoutConstraints).minimumSize.width &&  \
+       (size).width - kDefaultEpsilon <=             \
+-          (layoutConstraints).maximumSize.width &&  \
+-      (size).height + kDefaultEpsilon >=            \
+-          (layoutConstraints).minimumSize.height && \
+-      (size).height - kDefaultEpsilon <=            \
+-          (layoutConstraints).maximumSize.height)
++          (layoutConstraints).maximumSize.width)
+ 
+ namespace facebook::react {
+ using Content = ParagraphShadowNode::Content;
