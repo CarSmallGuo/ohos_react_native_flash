@@ -5,7 +5,7 @@
  * LICENSE-MIT file in the root directory of this source tree.
  */
 
-import { DisplayMetrics, OH_API_LEVEL_15 } from './types';
+import { DisplayMetrics, OH_API_LEVEL_13, OH_API_LEVEL_15 } from './types';
 import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
@@ -98,11 +98,14 @@ export class DisplayMetricsManager {
   public updateDisplayMetrics() {
     try {
       let displayInstance: display.Display;
+      let maxFontSize: number = Number.MAX_VALUE;
       try {
         const windowDisplayId = this.mainWindow.getWindowProperties().displayId;
         if (windowDisplayId == undefined) {
           throw new Error("windowDisplayId is undefined!");
         }
+        deviceInfo.sdkApiVersion >= OH_API_LEVEL_13 &&
+          (maxFontSize = Number(this.mainWindow.getUIContext().getMaxFontScale().toFixed(2)));
         displayInstance = display.getDisplayByIdSync(windowDisplayId);
       } catch (err) {
         displayInstance = display.getDefaultDisplaySync();
@@ -126,6 +129,7 @@ export class DisplayMetricsManager {
         customDensityDpi = displayInstance.densityDPI;
         this.logger.error(`Failed to get customDensity: ${JSON.stringify(err)}`);
       }
+      const fontScale = Math.min(this.displayMetrics.screenPhysicalPixels.fontScale, maxFontSize);
       this.displayMetrics = {
         screenPhysicalPixels: {
           width: displayInstance.width,
