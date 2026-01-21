@@ -1,5 +1,11 @@
 # Changelog
 
+## Internal: v0.77.46
+
+- [chore]: updated to version 6.1.0.262(0.77.46),([dec0bfeb8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dec0bfeb821c0a0d79220fd29101042ad4732ef0))
+- fix：Limit font scaling,([8898012cf](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8898012cf498b322a1659012c0f223f05bbba48a))
+- fix the issue where the modified text in the onKeyPress function only displays the last character,([e5b7cd92b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e5b7cd92b254256c8000653649931811b303bce0))
+
 ## Internal: v0.77.44
 
 - [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
