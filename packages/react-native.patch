@@ -4455,3 +4455,19 @@ index d35bf8057661714b4650a5da18f47f5b7eda3488..4f7b93f4f57e7c52865df43fea0d9152
    if (__DEV__ && enableDeveloperTools) {
      require('../../../Libraries/Core/checkNativeVersion');
      require('../../../Libraries/Core/setUpDeveloperTools');
+
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
+index 6ea8359a035..ac9039d757a 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
+@@ -27,10 +27,6 @@
+           (layoutConstraints).minimumSize.width &&  \
+       (size).width - kDefaultEpsilon <=             \
+           (layoutConstraints).maximumSize.width &&  \
+-      (size).height + kDefaultEpsilon >=            \
+-          (layoutConstraints).minimumSize.height && \
+-      (size).height - kDefaultEpsilon <=            \
+-          (layoutConstraints).maximumSize.height)
+ 
+ namespace facebook::react {
+ using Content = ParagraphShadowNode::Content;
