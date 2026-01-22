@@ -2992,10 +2992,18 @@ index 119e2a9815c..3130af89860 100644
      getConstantsForViewManager: (viewManagerName: string): ?Object => {
        if (getConstantsForViewManager) {
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
-index 6ea8359a035..713380ddf34 100644
+index 6ea8359a0..9fba5bc4d 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
-@@ -26,11 +26,7 @@
+@@ -18,6 +18,7 @@
+ #include <react/renderer/telemetry/TransactionTelemetry.h>
+ #include <react/renderer/textlayoutmanager/TextLayoutContext.h>
+ #include <react/utils/FloatComparison.h>
++#include "RNOH/modalshrink/GuideLayout.h"
+ 
+ #include <react/renderer/components/text/ParagraphState.h>
+ 
+@@ -26,11 +27,7 @@
        (size).width + kDefaultEpsilon >=             \
            (layoutConstraints).minimumSize.width &&  \
        (size).width - kDefaultEpsilon <=             \
@@ -3008,3 +3016,127 @@ index 6ea8359a035..713380ddf34 100644
  
  namespace facebook::react {
  using Content = ParagraphShadowNode::Content;
+@@ -69,6 +66,14 @@ bool ParagraphShadowNode::shouldNewRevisionDirtyMeasurement(
+ 
+ const Content& ParagraphShadowNode::getContent(
+     const LayoutContext& layoutContext) const {
++  // Check if content cache refresh is needed (for recalculating font size
++  // during Modal scaling)
++  auto& guideLayout = GuideLayout::getInstance();
++  if (guideLayout.needsContentRefresh(getTag())) {
++    content_.reset();
++    guideLayout.markContentRefreshed(getTag());
++  }    
++  
+   if (content_.has_value()) {
+     return content_.value();
+   }
+@@ -78,6 +83,27 @@ const Content& ParagraphShadowNode::getContent(
+   auto textAttributes = TextAttributes::defaultTextAttributes();
+   textAttributes.fontSizeMultiplier = layoutContext.fontSizeMultiplier;
+   textAttributes.apply(getConcreteProps().textAttributes);
++
++  // Modal content font scaling handling
++  if (guideLayout.isModalContentShrinkEnabled() &&
++      guideLayout.isInModalSubtree(getTag())) {
++    float scaleFactor = guideLayout.getScaleFactor();
++    // Scale font size
++    if (!std::isnan(textAttributes.fontSize) && textAttributes.fontSize > 0) {
++      textAttributes.fontSize *= scaleFactor;
++    }
++    // Scale line height
++    if (!std::isnan(textAttributes.lineHeight) &&
++        textAttributes.lineHeight > 0) {
++      textAttributes.lineHeight *= scaleFactor;
++    }
++    // Scale letter spacing
++    if (!std::isnan(textAttributes.letterSpacing) &&
++        textAttributes.letterSpacing > 0) {
++      textAttributes.letterSpacing *= scaleFactor;
++    }
++  }
++
+   textAttributes.layoutDirection =
+       YGNodeLayoutGetDirection(&yogaNode_) == YGDirectionRTL
+       ? LayoutDirection::RightToLeft
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt b/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
+index 48d461669..bae9fd0ea 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/CMakeLists.txt
+@@ -16,13 +16,14 @@ react_native_android_selector(platform_SRC
+ file(GLOB rrc_view_SRC CONFIGURE_DEPENDS
+         *.cpp
+         ${platform_SRC})
+-
++# Add GuideLayout source file from RNOH/modalshrink
++list(APPEND rrc_view_SRC "${RNOH_CPP_DIR}/RNOH/modalshrink/GuideLayout.cpp")
+ add_library(rrc_view OBJECT ${rrc_view_SRC})
+ 
+ react_native_android_selector(platform_DIR
+         ${CMAKE_CURRENT_SOURCE_DIR}/platform/android/
+         ${CMAKE_CURRENT_SOURCE_DIR}/platform/cxx/)
+-target_include_directories(rrc_view PUBLIC ${REACT_COMMON_DIR} ${platform_DIR})
++target_include_directories(rrc_view PUBLIC ${REACT_COMMON_DIR} ${platform_DIR} ${RNOH_CPP_DIR})
+ 
+ target_link_libraries(rrc_view
+         folly_runtime
+diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+index 961a8bb25..278a127d2 100644
+--- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
++++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
+@@ -24,6 +24,7 @@
+ #include <algorithm>
+ #include <limits>
+ #include <memory>
++#include "RNOH/modalshrink/GuideLayout.h"
+ 
+ namespace facebook::react {
+ 
+@@ -97,8 +98,9 @@ YogaLayoutableShadowNode::YogaLayoutableShadowNode(
+     const ShadowNodeFragment& fragment)
+     : LayoutableShadowNode(sourceShadowNode, fragment),
+       yogaConfig_(FabricDefaultYogaLog),
+-      yogaNode_(static_cast<const YogaLayoutableShadowNode&>(sourceShadowNode)
+-                    .yogaNode_) {
++      yogaNode_(
++          static_cast<const YogaLayoutableShadowNode&>(sourceShadowNode)
++              .yogaNode_) {
+ // Note, cloned `yoga::Node` instance (copied using copy-constructor) inherits
+ // dirty flag, measure function, and other properties being set originally in
+ // the `YogaLayoutableShadowNode` constructor above.
+@@ -660,6 +662,35 @@ void YogaLayoutableShadowNode::layoutTree(
+     YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
+   }
+ 
++  // Modal content scaling handling (Two-phase commit approach)
++  if (GuideLayout::getInstance().isModalContentShrinkEnabled()) {
++    // First check if Modal node exists
++    YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
++
++    if (modalNode) {
++      // Only process when Modal exists
++      // Begin new layout cycle, clear previous scaling records (but keep
++      // modalSubtreeTags_)
++      GuideLayout::getInstance().beginLayoutCycle();
++
++      // Check if Modal height exceeds screen
++      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
++          &yogaNode_, ownerHeight);
++
++      if (needsRescale) {
++        // Reset state, apply scaling, recalculate
++        // Clear modalSubtreeTags_ before rescaling, will be recollected later
++        GuideLayout::getInstance().resetModalSubtreeTags();
++        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
++        GuideLayout::getInstance().scanAndScaleModalSubtrees(&yogaNode_);
++        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
++      }
++    } else {
++      // Clear all state when Modal doesn't exist
++      GuideLayout::getInstance().clearAllModalState();
++    }
++  }
++
+   // Update layout metrics for root node. Updated for children in
+   // YogaLayoutableShadowNode::layout
+   if (yogaNode_.getHasNewLayout()) {

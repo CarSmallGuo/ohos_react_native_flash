@@ -69,6 +69,7 @@ struct Index {
               "StintUltraCondensed-Regular": $rawfile('fonts/StintUltraCondensed-Regular.ttf'),
             },
             enableDebugger: this.rnohCoreContext?.isDebugModeEnabled,
+            enableModalContentShrink: true,
           },
           initialProps: { "foo": "bar" },
           appKey: "app_name",
