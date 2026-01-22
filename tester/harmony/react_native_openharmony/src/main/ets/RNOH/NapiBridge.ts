@@ -35,7 +35,11 @@ import type { DisplayMetrics, InspectorInstance } from './types'
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { UIContext } from '@kit.ArkUI';
 
-export type CppFeatureFlag = "ENABLE_NDK_TEXT_MEASURING" | "C_API_ARCH" | "WORKER_THREAD_ENABLED"
+export type CppFeatureFlag =
+  | 'ENABLE_NDK_TEXT_MEASURING'
+  | 'C_API_ARCH'
+  | 'WORKER_THREAD_ENABLED'
+  | 'ENABLE_MODAL_CONTENT_SHRINK';
 
 type RawRNOHError = {
   message: string,
