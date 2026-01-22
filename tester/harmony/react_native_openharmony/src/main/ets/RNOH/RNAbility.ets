@@ -15,9 +15,8 @@ import { RNInstancesCoordinator } from "./RNInstancesCoordinator"
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
 import { HttpClient, DefaultHttpClient } from "../HttpClient"
-import { EnvironmentCallback } from '@kit.AbilityKit';
-import { BusinessError } from '@kit.BasicServicesKit';
-import { EventEmitter } from './EventEmitter';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { OH_API_LEVEL_15 } from '../../../../ts';
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -153,10 +152,21 @@ export abstract class RNAbility extends UIAbility {
       mainWindow.on('windowSizeChange', onWindowSizeChange)
       mainWindow.on('windowRectChange', onWindowReactChange)
       windowStage.on('windowStageEvent', onWindowStageChange)
+      let onSystemDensityChange: undefined | Callback<number> = undefined
+      if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
+        onSystemDensityChange = (density: number)=> {
+          this.rnInstancesCoordinator?.onConfigurationUpdate(this.context.config)
+        }
+        mainWindow.on('systemDensityChange', onSystemDensityChange)
+      }
       this.unregisterWindowListenerCallback()
       this.unregisterWindowListenerCallback = () => {
         try {
           mainWindow.off("windowSizeChange", onWindowSizeChange)
+          if (onSystemDensityChange) {
+            mainWindow.off('systemDensityChange', onSystemDensityChange)
+            onSystemDensityChange = undefined
+          }
         } catch {
           this.logger?.error("Error when trying to unsubscribe from window size changes")
         }
