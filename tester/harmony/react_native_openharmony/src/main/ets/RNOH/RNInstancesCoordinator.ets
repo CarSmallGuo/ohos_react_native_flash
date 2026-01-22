@@ -210,6 +210,7 @@ export class RNInstancesCoordinator {
   private onDestroyCallbacks: Function[];
   private timerId: number = 0;
   private lastChangeTime: number = 0;
+  private lastDensityChangeTime: number = 0;
   private isWindowRectDrag: boolean = false;
   private windowId: number | undefined = undefined;
   private bundleCodeDir: string | undefined = undefined;
@@ -395,6 +396,12 @@ export class RNInstancesCoordinator {
   }
 
   public onConfigurationUpdate(systemConfiguration: AbilityConfiguration.Configuration) {
+    const currentTime = Date.now();
+    if (currentTime - this.lastDensityChangeTime < this.delayTime) {
+      this.lastDensityChangeTime = currentTime;
+      return;
+    }
+    this.lastDensityChangeTime = currentTime;
     this.displayMetricsManager?.setFontSizeScale(systemConfiguration.fontSizeScale);
 
     const fontWeightScale = systemConfiguration.fontWeightScale;
