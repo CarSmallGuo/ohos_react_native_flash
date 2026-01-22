@@ -30,7 +30,6 @@ class TextStorageBuilder final : public facebook::react::Sealable {
       : m_typographyStyle(paragraphAttributes),
         m_baseTextAttributes(baseTextAttributes),
         m_scale(pointScaleFactor),
-        m_maxFontScale(paragraphAttributes.maxFontSizeMultiplier),
         m_paragraphAttributes(paragraphAttributes),
         m_fontRegistry(fontRegistry),
         m_estimatedLength(0) {}
@@ -82,7 +81,6 @@ class TextStorageBuilder final : public facebook::react::Sealable {
 
   const facebook::react::TextAttributes m_baseTextAttributes;
   facebook::react::Float m_scale;
-  facebook::react::Float m_maxFontScale;
   facebook::react::AttributedString m_attributedString{};
   const facebook::react::ParagraphAttributes m_paragraphAttributes;
 
