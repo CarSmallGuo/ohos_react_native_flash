@@ -26,15 +26,14 @@ facebook::react::Float normalizeFontSize(facebook::react::Float fontSize) {
 
 double getOHDrawingFontSize(
     const facebook::react::TextAttributes& textAttributes,
-    facebook::react::Float pointScaleFactor,
-    facebook::react::Float maxFontSizeMultiplier) {
+    facebook::react::Float pointScaleFactor) {
   if (textAttributes.allowFontScaling.has_value() &&
       !textAttributes.allowFontScaling.value()) {
     return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor;
   }
-  if (!isnan(maxFontSizeMultiplier) && maxFontSizeMultiplier >= 1) {
+  if (!isnan(textAttributes.maxFontSizeMultiplier) && textAttributes.maxFontSizeMultiplier >= 1) {
     return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
-        std::min(textAttributes.fontSizeMultiplier, maxFontSizeMultiplier);
+        std::min(textAttributes.fontSizeMultiplier, textAttributes.maxFontSizeMultiplier);
   }
   return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
       textAttributes.fontSizeMultiplier;
@@ -201,8 +200,8 @@ StyledStringWrapper StyledStringWrapper::createStyledString(
       typographyStyle.get(),
       fontRegistry.getFontCollection(),
       fontRegistry.getThemeFontFamily(),
-      layoutContext.pointScaleFactor,
-      paragraphAttributes.maxFontSizeMultiplier);
+      layoutContext.pointScaleFactor
+    );
   for (auto const& fragment : attributedString.getFragments()) {
     styledStringWrapper.addFragment(fragment);
   }
@@ -219,7 +218,7 @@ void StyledStringWrapper::addText(
 
   OH_Drawing_SetTextStyleFontSize(
       textStyle.get(),
-      getOHDrawingFontSize(textAttributes, m_scale, m_maxFontScale));
+      getOHDrawingFontSize(textAttributes, m_scale));
 
   // halfLeading
   if (!isnan(textAttributes.lineHeight)) {
