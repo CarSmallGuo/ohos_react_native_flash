@@ -153,6 +153,10 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   // 获取真实的 pointScaleFactor
   float getPointScaleFactor() const;
 
+  // 获取屏幕尺寸（逻辑像素 vp）
+  float getScreenWidth() const;
+  float getScreenHeight() const;
+
   // ========== 异步预创建机制（v3.11）==========
   
   /**

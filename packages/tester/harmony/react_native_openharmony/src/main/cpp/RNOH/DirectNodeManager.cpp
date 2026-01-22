@@ -251,17 +251,78 @@ float DirectNodeManager::getPointScaleFactor() const {
     try {
       auto displayMetrics = m_displayMetricsManager->getDisplayMetrics();
       float scale = displayMetrics.windowPhysicalPixels.scale;
-      if (scale > 0) {
+
+      LOG(INFO) << "[DirectBinding Scale] getPointScaleFactor: raw scale=" << scale
+                << " windowPhysicalPixels: width=" << displayMetrics.windowPhysicalPixels.width
+                << " height=" << displayMetrics.windowPhysicalPixels.height
+                << " fontScale=" << displayMetrics.windowPhysicalPixels.fontScale
+                << " densityDpi=" << displayMetrics.windowPhysicalPixels.densityDpi;
+
+      // 防护：scale 应该是合理的像素密度比（通常在 1.0 到 10.0 之间）
+      // 如果 scale 值异常大（比如 > 10），可能是单位错误，需要修正
+      if (scale > 0 && scale <= 10.0f) {
+        LOG(INFO) << "[DirectBinding Scale] using scale=" << scale;
         return scale;
+      } else if (scale > 10.0f) {
+        // 可能是 densityDPI (如 350, 480) 被误用，尝试转换
+        // 标准基准密度是 160 DPI
+        LOG(WARNING) << "DirectNodeManager::getPointScaleFactor: scale value seems too large ("
+                     << scale << "), might be densityDPI. Using default 3.5";
+        return 3.5f;  // 使用常见的默认值
+      }
+    } catch (const std::exception& e) {
+      LOG(ERROR) << "[DirectBinding Scale] exception: " << e.what();
+    }
+  } else {
+    LOG(WARNING) << "[DirectBinding Scale] m_displayMetricsManager is null";
+  }
+
+  // 降级方案：使用默认估算值
+  const float defaultScale = 1.0f;
+  LOG(INFO) << "[DirectBinding Scale] using default scale=" << defaultScale;
+  return defaultScale;
+}
+
+float DirectNodeManager::getScreenWidth() const {
+  if (m_displayMetricsManager) {
+    try {
+      auto displayMetrics = m_displayMetricsManager->getDisplayMetrics();
+      float width = displayMetrics.windowPhysicalPixels.width;
+      float scale = displayMetrics.windowPhysicalPixels.scale;
+      if (width > 0 && scale > 0) {
+        // 防护：如果 scale 异常大，使用默认值
+        float safeScale = (scale <= 10.0f) ? scale : 3.5f;
+        // 转换为逻辑像素 (vp)
+        return width / safeScale;
       }
     } catch (const std::exception& e) {
       // 静默处理获取失败的情况
     }
   }
-  
-  // 降级方案：使用默认估算值
-  const float defaultScale = 1.0f;
-  return defaultScale;
+
+  // 返回 0 表示未知，调用方应该使用其他方式获取
+  return 0.0f;
+}
+
+float DirectNodeManager::getScreenHeight() const {
+  if (m_displayMetricsManager) {
+    try {
+      auto displayMetrics = m_displayMetricsManager->getDisplayMetrics();
+      float height = displayMetrics.windowPhysicalPixels.height;
+      float scale = displayMetrics.windowPhysicalPixels.scale;
+      if (height > 0 && scale > 0) {
+        // 防护：如果 scale 异常大，使用默认值
+        float safeScale = (scale <= 10.0f) ? scale : 3.5f;
+        // 转换为逻辑像素 (vp)
+        return height / safeScale;
+      }
+    } catch (const std::exception& e) {
+      // 静默处理获取失败的情况
+    }
+  }
+
+  // 返回 0 表示未知，调用方应该使用其他方式获取
+  return 0.0f;
 }
 
 void DirectNodeManager::flushOperations() {
@@ -394,6 +455,42 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
 
   // 设置属性和状态
   if (op.props) {
+    // 打印 props 中的尺寸信息
+    auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+    if (viewProps) {
+      const auto& yogaStyle = viewProps->yogaStyle;
+
+      // 获取 width 信息
+      auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
+      auto widthUnit = widthDim.unit();
+      bool widthDefined = widthDim.value().isDefined();
+      float widthValue = widthDefined ? widthDim.value().unwrap() : 0.0f;
+
+      // 获取 height 信息
+      auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
+      auto heightUnit = heightDim.unit();
+      bool heightDefined = heightDim.value().isDefined();
+      float heightValue = heightDefined ? heightDim.value().unwrap() : 0.0f;
+
+      // 获取 flex 信息
+      auto flexGrow = yogaStyle.flexGrow();
+      auto flex = yogaStyle.flex();
+      bool hasFlexGrow = flexGrow.isDefined() && flexGrow.unwrap() > 0;
+      bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
+
+      // Unit 枚举: Undefined=0, Point=1, Percent=2, Auto=3
+      LOG(INFO) << "[DirectBinding Props] tag=" << op.tag
+                << " component=" << op.componentName
+                << " | width: unit=" << static_cast<int>(widthUnit)
+                << " defined=" << (widthDefined ? "Y" : "N")
+                << " value=" << widthValue
+                << " | height: unit=" << static_cast<int>(heightUnit)
+                << " defined=" << (heightDefined ? "Y" : "N")
+                << " value=" << heightValue
+                << " | flex=" << (hasFlex ? flex.unwrap() : 0)
+                << " flexGrow=" << (hasFlexGrow ? flexGrow.unwrap() : 0);
+    }
+
     componentInstance->setProps(op.props);
   }
   if (op.state) {
@@ -407,81 +504,96 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
   if (op.props) {
     auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
     if (viewProps) {
+      LOG(INFO) << "[DirectBinding Layout] === START tag=" << op.tag << " component=" << op.componentName << " ===";
+
       // 计算 LayoutMetrics
       facebook::react::Size parentSize = {0, 0};
-      
+
       // 尝试获取 RootView 的尺寸作为参考
       auto rootInstance = m_registry->findByTag(op.surfaceId);
       if (rootInstance) {
         parentSize = rootInstance->getLayoutMetrics().frame.size;
       }
-      
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " parentSize=" << parentSize.width << "x" << parentSize.height;
+
       auto layoutMetrics = DirectNodeLayoutHelper::calculateLayoutMetrics(
           *viewProps, parentSize);
-      
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " calculatedSize=" << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height
+                << " origin=" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y;
+
       // 检查是否是 flex 容器
       // 注意：React Native 的 flex: 1 会设置 flex 属性，需要检查多个属性
       auto& yogaStyle = viewProps->yogaStyle;
       auto flexGrow = yogaStyle.flexGrow();
       auto flex = yogaStyle.flex();
-      
+
       // flex: 1 可能设置的是 flex() 或 flexGrow()
       bool hasFlexGrow = flexGrow.isDefined() && flexGrow.unwrap() > 0;
       bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
       bool isFlexContainer = hasFlexGrow || hasFlex;
       bool usePercentSize = false;
-      
-      // 日志已移除以提升性能
-      // DLOG(INFO) << "DirectNodeManager: flex check for tag=" << op.tag;
-      
+
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " hasFlex=" << (hasFlex ? "Y" : "N")
+                << " hasFlexGrow=" << (hasFlexGrow ? "Y" : "N") << " isFlexContainer=" << (isFlexContainer ? "Y" : "N");
+
       // 如果是 flex 容器且没有明确尺寸，使用百分比尺寸
-      if (isFlexContainer && 
-          layoutMetrics.frame.size.width == 0 && 
+      if (isFlexContainer &&
+          layoutMetrics.frame.size.width == 0 &&
           layoutMetrics.frame.size.height == 0) {
         usePercentSize = true;
+        LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> usePercentSize=TRUE (flex container without explicit size)";
       }
-      
+
       // 检查是否是绝对定位
       bool isAbsolutePosition = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
-      
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " isAbsolutePosition=" << (isAbsolutePosition ? "Y" : "N")
+                << " usePercentSize=" << (usePercentSize ? "Y" : "N");
+
       // 对于使用百分比尺寸的节点，不设置固定的 layoutMetrics 尺寸
       // 否则会覆盖百分比设置
       if (!usePercentSize) {
-        
+        LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: !usePercentSize";
+
         // 对于绝对定位，使用 setLayout(正确的measuredSize) + setSize(vp) + setOffset(vp) 组合
         if (isAbsolutePosition) {
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: isAbsolutePosition";
           // 1. 获取真实的 pointScaleFactor（从系统或使用默认值）
           const float realScaleFactor = getPointScaleFactor();
           auto measuredWidth = static_cast<int32_t>(layoutMetrics.frame.size.width * realScaleFactor + 0.5);
           auto measuredHeight = static_cast<int32_t>(layoutMetrics.frame.size.height * realScaleFactor + 0.5);
-          
+
           // 创建用于 setLayout 的 LayoutMetrics
           facebook::react::LayoutMetrics sizeMetrics = layoutMetrics;
           sizeMetrics.frame.origin = {0, 0};
           sizeMetrics.pointScaleFactor = realScaleFactor;
-          
+
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setLayout (absolute): size=" << sizeMetrics.frame.size.width << "x" << sizeMetrics.frame.size.height
+                    << " scaleFactor=" << realScaleFactor;
           componentInstance->setLayout(sizeMetrics);
-          
+
           auto& arkNode = componentInstance->getLocalRootArkUINode();
-          
+
           // 2. 使用 setSize (NODE_WIDTH/NODE_HEIGHT) 设置真实尺寸（vp 单位）
           //    这会覆盖 setLayout 中的 NODE_LAYOUT_RECT 设置的尺寸
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setSize: " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height;
           arkNode.setSize({
             .width = static_cast<float>(layoutMetrics.frame.size.width),
             .height = static_cast<float>(layoutMetrics.frame.size.height)
           });
-          
+
           // 3. 使用 setOffset (NODE_OFFSET) 设置绝对位置（vp 单位）
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setOffset: " << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y;
           arkNode.setOffset(
             static_cast<float>(layoutMetrics.frame.origin.x),
             static_cast<float>(layoutMetrics.frame.origin.y)
           );
-          
+
           // 4. 绝对定位的节点需要设置为不裁剪
           arkNode.setClip(false);
           arkNode.setOpacity(1.0f);
           arkNode.setZIndex(1.0f);
         } else {
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: non-absolute (normal layout)";
           // 对于非绝对定位的节点，调用 setLayout 但不设置具体位置
           // LayoutMetrics 的 origin 保持为 (0,0)，让 ArkUI 自然布局和 margin 处理位置
           facebook::react::LayoutMetrics sizeOnlyMetrics;
@@ -489,27 +601,42 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
           sizeOnlyMetrics.frame.size = layoutMetrics.frame.size;
           sizeOnlyMetrics.displayType = facebook::react::DisplayType::Flex;
           sizeOnlyMetrics.pointScaleFactor = 1.0f;
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setLayout (normal): size=" << sizeOnlyMetrics.frame.size.width << "x" << sizeOnlyMetrics.frame.size.height;
           componentInstance->setLayout(sizeOnlyMetrics);
         }
       } else {
-        // 对于百分比尺寸的节点（flex 容器），尝试使用父容器尺寸
-        // 如果父容器尺寸不可用，使用合理的默认值
+        LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: usePercentSize (flex container)";
+        // 对于百分比尺寸的节点（flex 容器），需要设置一个合理的布局约束
+        // 否则 ArkUI 在计算百分比时可能使用错误的默认最大值
+        // 使用父容器尺寸或屏幕尺寸作为约束
         facebook::react::LayoutMetrics flexMetrics;
         flexMetrics.frame.origin = {0, 0};
         flexMetrics.displayType = facebook::react::DisplayType::Flex;
-        
-        // 使用真实的 pointScaleFactor 计算 measuredSize
+
         const float realScaleFactor = getPointScaleFactor();
-        
-        // 优先使用父容器尺寸，否则使用屏幕尺寸或合理默认值
-        float containerWidth = parentSize.width > 0 ? parentSize.width : 1080.0f;  // 常见屏幕宽度
-        float containerHeight = parentSize.height > 0 ? parentSize.height : 1920.0f; // 常见屏幕高度
-        
-        flexMetrics.frame.size = {containerWidth, containerHeight};
         flexMetrics.pointScaleFactor = realScaleFactor;
-        componentInstance->setLayout(flexMetrics);
+
+        // 获取合理的容器尺寸：优先使用父容器尺寸，否则使用屏幕尺寸
+        float screenWidth = getScreenWidth();
+        float screenHeight = getScreenHeight();
+        float containerWidth = parentSize.width > 0 ? parentSize.width : screenWidth;
+        float containerHeight = parentSize.height > 0 ? parentSize.height : screenHeight;
+
+        LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " screenSize=" << screenWidth << "x" << screenHeight
+                  << " containerSize=" << containerWidth << "x" << containerHeight;
+
+        // 如果能获取到有效尺寸，设置为布局约束
+        // 这样 setWidthPercent(100%) 才能正确计算
+        if (containerWidth > 0 && containerHeight > 0) {
+          flexMetrics.frame.size = {containerWidth, containerHeight};
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setLayout (flex): size=" << flexMetrics.frame.size.width << "x" << flexMetrics.frame.size.height;
+          componentInstance->setLayout(flexMetrics);
+        } else {
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " SKIP setLayout (no valid container size)";
+        }
+        // 如果无法获取有效尺寸，不调用 setLayout，让 ArkUI 尝试自己处理
       }
-      
+
       // 应用 margin、padding、尺寸约束和 flex 布局属性到 ArkUI 节点
       try {
         auto& arkNode = componentInstance->getLocalRootArkUINode();
@@ -517,6 +644,7 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
         DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
         DirectNodeLayoutHelper::applySizeConstraintsToNode(arkNode, *viewProps, parentSize);
         DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
+        LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " applied margin/padding/sizeConstraints/flexLayout";
 
         // CustomNode 默认不注册 onMeasure/onLayout 事件，让 ArkUI 自行计算布局
         // 这样可以让 ArkUI 内部协同处理布局
@@ -530,14 +658,16 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
           arkNode.setFlexGrow(flexValue);
           // 确保不裁剪子元素（特别是绝对定位的子元素）
           arkNode.setClip(false);
+          LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setWidthPercent=100% setHeightPercent=100% setFlexGrow=" << flexValue;
         }
 
         // 对于所有容器，确保不裁剪绝对定位的子元素
         if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
           arkNode.setClip(false);
         }
-      } catch (const std::exception&) {
-        // 静默处理布局属性应用失败
+        LOG(INFO) << "[DirectBinding Layout] === END tag=" << op.tag << " ===";
+      } catch (const std::exception& e) {
+        LOG(ERROR) << "[DirectBinding Layout] tag=" << op.tag << " EXCEPTION: " << e.what();
       }
     }
   }
@@ -671,18 +801,25 @@ void DirectNodeManager::applyLayoutToNode(const DirectNodeOp& op) {
       componentInstance->setLayout(sizeOnlyMetrics);
     }
   } else {
+    // 对于百分比尺寸的节点（flex 容器），需要设置一个合理的布局约束
+    // 否则 ArkUI 在计算百分比时可能使用错误的默认最大值
     facebook::react::LayoutMetrics flexMetrics;
     flexMetrics.frame.origin = {0, 0};
     flexMetrics.displayType = facebook::react::DisplayType::Flex;
-    
+
     const float realScaleFactor = getPointScaleFactor();
-    
-    float containerWidth = parentSize.width > 0 ? parentSize.width : 1080.0f;
-    float containerHeight = parentSize.height > 0 ? parentSize.height : 1920.0f;
-    
-    flexMetrics.frame.size = {containerWidth, containerHeight};
     flexMetrics.pointScaleFactor = realScaleFactor;
-    componentInstance->setLayout(flexMetrics);
+
+    // 获取合理的容器尺寸：优先使用父容器尺寸，否则使用屏幕尺寸
+    float screenWidth = getScreenWidth();
+    float screenHeight = getScreenHeight();
+    float containerWidth = parentSize.width > 0 ? parentSize.width : screenWidth;
+    float containerHeight = parentSize.height > 0 ? parentSize.height : screenHeight;
+
+    if (containerWidth > 0 && containerHeight > 0) {
+      flexMetrics.frame.size = {containerWidth, containerHeight};
+      componentInstance->setLayout(flexMetrics);
+    }
   }
   
   try {

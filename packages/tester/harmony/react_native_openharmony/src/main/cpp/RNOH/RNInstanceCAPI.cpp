@@ -15,6 +15,7 @@
 #include "Assert.h"
 #include "DirectNodeManager.h"
 #include "DirectNodeManagerInterface.h"
+#include "DisplayMetricsManager.h"
 #include "NativeLogger.h"
 #include "Performance/NativeTracing.h"
 #include "RNInstance.h"
@@ -346,17 +347,22 @@ void RNInstanceCAPI::initializeDirectNodeManager() {
   // 🔥 创建 DirectNodeManager
   // 需要：ComponentInstanceFactory, ComponentInstanceRegistry, TaskExecutor,
   //       DisplayMetricsManager (可选), UITicker (可选)
+
+  // 使用 m_arkTSBridge 作为 DisplayMetricsManager（ArkTSBridge 实现了 DisplayMetricsManager 接口）
+  DisplayMetricsManager::Shared displayMetricsManager = m_arkTSBridge;
+
   m_directNodeManager = std::make_shared<DirectNodeManager>(
       m_componentInstanceFactory,
       m_componentInstanceRegistry,
       m_taskExecutor,
-      nullptr,  // DisplayMetricsManager - 稍后可以通过 contextContainer 获取
+      displayMetricsManager,
       m_uiTicker);
 
   // 设置到父类的 weak_ptr，供 SchedulerDelegate 使用
   m_weakDirectNodeManager = m_directNodeManager;
 
-  LOG(INFO) << "[DirectBinding] DirectNodeManager initialized in RNInstanceCAPI";
+  LOG(INFO) << "[DirectBinding] DirectNodeManager initialized in RNInstanceCAPI, "
+            << "displayMetricsManager=" << (displayMetricsManager ? "valid" : "null");
 }
 
 void RNInstanceCAPI::setupDirectNodeManagerBinding() {
