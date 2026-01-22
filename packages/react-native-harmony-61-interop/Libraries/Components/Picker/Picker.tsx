@@ -187,6 +187,12 @@ export default class Picker extends React.Component<PickerProps> {
     const flatStyle = StyleSheet.flatten(style) ?? {};
     const {
       borderWidth,
+      borderBottomWidth,
+      borderTopWidth,
+      borderRightWidth,
+      borderLeftWidth,
+      borderStartWidth,
+      borderEndWidth,
       borderColor,
       borderRadius,
       borderBottomLeftRadius,
@@ -207,12 +213,16 @@ export default class Picker extends React.Component<PickerProps> {
       ...restStyle
     } = flatStyle;
     const pickerBorderWidth = typeof borderWidth === 'number' ? borderWidth : undefined;
+    const pickerBorderTopWidth = typeof borderTopWidth === 'number' ? borderTopWidth : undefined;
+    const pickerBorderBottomWidth = typeof borderBottomWidth === 'number' ? borderBottomWidth : undefined;
+    const pickerBorderLeftWidth = typeof borderLeftWidth === 'number' ? borderLeftWidth : undefined;
+    const pickerBorderRightWidth = typeof borderRightWidth === 'number' ? borderRightWidth : undefined;
     const pickerBorderRadius = typeof borderRadius === 'number' ? borderRadius : DEFAULT_RADIUS;
     const pickerBorderBottomLeftRadius = typeof borderBottomLeftRadius === 'number' ? borderBottomLeftRadius : (typeof borderBottomStartRadius === 'number' ? borderBottomStartRadius : 0);
     const pickerBorderBottomRightRadius = typeof borderBottomRightRadius === 'number' ? borderBottomRightRadius : (typeof borderBottomEndRadius === 'number' ? borderBottomEndRadius : 0);
     const pickerBorderTopLeftRadius = typeof borderTopLeftRadius === 'number' ? borderTopLeftRadius : (typeof borderTopStartRadius === 'number' ? borderTopStartRadius : 0);
     const pickerBorderTopRightRadius = typeof borderTopRightRadius === 'number' ? borderTopRightRadius : (typeof borderTopEndRadius === 'number' ? borderTopEndRadius : 0);
-    const pickerBorderColor = processColor(borderColor);
+    const pickerBorderColor = processColor(borderColor === undefined ? "white" : borderColor);
     const pickerBorderBottomColor = processColor(borderBottomColor);
     const pickerBorderTopColor = processColor(borderTopColor);
     const pickerBorderRightColor = processColor(borderRightColor);
@@ -270,6 +280,10 @@ export default class Picker extends React.Component<PickerProps> {
           ) ?? undefined
         }
         pickerBorderWidth={pickerBorderWidth}
+        pickerBorderTopWidth={pickerBorderTopWidth}
+        pickerBorderBottomWidth={pickerBorderBottomWidth}
+        pickerBorderLeftWidth={pickerBorderLeftWidth}
+        pickerBorderRightWidth={pickerBorderRightWidth}
         pickerBorderColor={pickerBorderColor}
         pickerBorderBottomColor={pickerBorderBottomColor}
         pickerBorderTopColor={pickerBorderTopColor}

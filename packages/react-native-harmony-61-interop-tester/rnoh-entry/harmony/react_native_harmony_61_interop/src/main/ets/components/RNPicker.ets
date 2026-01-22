@@ -111,9 +111,14 @@ export struct RNPicker {
             bottomRight: this.descriptor.props.pickerBorderBottomRightRadius
           })
         .borderStyle(this.getBorderStyle())
-        .borderWidth(this.descriptor.props.pickerBorderWidth)
+        .borderWidth(this.descriptor.props.pickerBorderWidth ? this.descriptor.props.pickerBorderWidth : {
+          top: this.descriptor.props.pickerBorderTopWidth,
+          bottom: this.descriptor.props.pickerBorderBottomWidth,
+          left: this.descriptor.props.pickerBorderLeftWidth,
+          right: this.descriptor.props.pickerBorderRightWidth,
+        })
         .borderColor(
-          JSON.stringify(this.descriptor.props.pickerBorderColor) !==  '{"rgba":{"r":0,"g":0,"b":0,"a":255}}' ? this.descriptor.props.pickerBorderColor.toRGBAString() :
+          JSON.stringify(this.descriptor.props.pickerBorderColor) !==  '{"rgba":{"r":255,"g":255,"b":255,"a":255}}' ? this.descriptor.props.pickerBorderColor.toRGBAString() :
           {
             top: this.descriptor.props.pickerBorderTopColor.toRGBAString(),
             bottom: this.descriptor.props.pickerBorderBottomColor.toRGBAString(),
