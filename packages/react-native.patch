@@ -4653,7 +4653,7 @@ index 2e494ba7d2fc4386099d21caabe459f49b71dac6..c7040c122838136a226dbaec774456d5
        ? sourceProps.nativeId
        : convertRawProp(context, rawProps, "nativeID", sourceProps.nativeId, {});
 -#ifdef ANDROID
- +#ifdef RAW_PROPS_ENABLED
++#ifdef RAW_PROPS_ENABLED
    this->rawProps = (folly::dynamic)rawProps;
  #endif
  }
