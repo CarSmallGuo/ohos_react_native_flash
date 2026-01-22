@@ -16,11 +16,9 @@
 #include <memory>
 #include "FontRegistry.h"
 #include "react/renderer/attributedstring/primitives.h"
-
 namespace facebook::react {
 class TextAttributes;
 }
-
 namespace rnoh {
 
 using SharedStyledString = std::shared_ptr<ArkUI_StyledString>;
@@ -64,10 +62,8 @@ class StyledStringWrapper final {
 
  private:
   using FontVariant = facebook::react::FontVariant;
-
   float resolveFontMultiplier(
       const facebook::react::TextAttributes& textAttributes) const;
-
   void addTextFragment(
       const facebook::react::AttributedString::Fragment& fragment);
 
