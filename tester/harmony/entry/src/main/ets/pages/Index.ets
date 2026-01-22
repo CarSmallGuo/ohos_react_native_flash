@@ -81,6 +81,7 @@ struct Index {
             enableNDKTextMeasuring: true,
             enableBackgroundExecutor: false,
             enableCAPIArchitecture: true,
+            enableModalContentShrink: true,
             arkTsComponentNames: arkTsComponentNames,
             fontResourceByFontFamily: {
               // NOTE: you can provide fonts in `RNInstanceConfig` ahead of time, when creating the RN application
@@ -105,14 +106,14 @@ struct Index {
             new AnyJSBundleProvider([
               new MetroJSBundleProvider(),
               /**
-              * NOTE: to load the bundle from file, place it in
-              * `/data/app/el2/100/base/com.rnoh.tester/files/bundle.harmony.js`
-              * on your device. The path mismatch is due to app sandboxing on OpenHarmony
-              */
+               * NOTE: to load the bundle from file, place it in
+               * `/data/app/el2/100/base/com.rnoh.tester/files/bundle.harmony.js`
+               * on your device. The path mismatch is due to app sandboxing on OpenHarmony
+               */
               new FileJSBundleProvider('/data/storage/el2/base/files/bundle.harmony.js'),
               /**
-              * NOTE: The HBC format is recommended in a production environment. HBC is optimized pre-compiled bytecode.
-              */
+               * NOTE: The HBC format is recommended in a production environment. HBC is optimized pre-compiled bytecode.
+               */
               new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'hermes_bundle.hbc'),
               new ResourceJSBundleProvider(this.rnohCoreContext.uiAbilityContext.resourceManager, 'bundle.harmony.js')
             ]),
