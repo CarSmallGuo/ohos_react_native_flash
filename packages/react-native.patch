@@ -1819,7 +1819,7 @@ index 63c7c1dd1df318feba8771abb709ad3f2abc1e9a..05f7dfbd1327b8beffaec10cf98b3f88
  #endif
 +// RNC_PATCH
 +#ifdef RAW_PROPS_ENABLED
-+  this->rawProps = rawProps.toDynamic();
++  this->rawProps = folly::dynamic::merge(sourceProps.rawProps, rawProps.toDynamic());
 +#endif
  }
  
