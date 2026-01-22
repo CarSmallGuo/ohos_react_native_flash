@@ -31,9 +31,12 @@ double getOHDrawingFontSize(
       !textAttributes.allowFontScaling.value()) {
     return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor;
   }
-  if (!isnan(textAttributes.maxFontSizeMultiplier) && textAttributes.maxFontSizeMultiplier >= 1) {
+  if (!isnan(textAttributes.maxFontSizeMultiplier) &&
+      textAttributes.maxFontSizeMultiplier >= 1) {
     return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
-        std::min(textAttributes.fontSizeMultiplier, textAttributes.maxFontSizeMultiplier);
+        std::min(
+               textAttributes.fontSizeMultiplier,
+               textAttributes.maxFontSizeMultiplier);
   }
   return normalizeFontSize(textAttributes.fontSize) * pointScaleFactor *
       textAttributes.fontSizeMultiplier;
@@ -200,8 +203,7 @@ StyledStringWrapper StyledStringWrapper::createStyledString(
       typographyStyle.get(),
       fontRegistry.getFontCollection(),
       fontRegistry.getThemeFontFamily(),
-      layoutContext.pointScaleFactor
-    );
+      layoutContext.pointScaleFactor);
   for (auto const& fragment : attributedString.getFragments()) {
     styledStringWrapper.addFragment(fragment);
   }
@@ -217,8 +219,7 @@ void StyledStringWrapper::addText(
       OH_Drawing_CreateTextStyle(), OH_Drawing_DestroyTextStyle);
 
   OH_Drawing_SetTextStyleFontSize(
-      textStyle.get(),
-      getOHDrawingFontSize(textAttributes, m_scale));
+      textStyle.get(), getOHDrawingFontSize(textAttributes, m_scale));
 
   // halfLeading
   if (!isnan(textAttributes.lineHeight)) {
