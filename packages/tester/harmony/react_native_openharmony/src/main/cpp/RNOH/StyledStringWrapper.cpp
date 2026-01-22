@@ -146,7 +146,6 @@ void textCaseTransform(
       break;
   }
 }
-
 float StyledStringWrapper::resolveFontMultiplier(
     const facebook::react::TextAttributes& textAttributes) const {
   const bool hasAllowFontScaling = textAttributes.allowFontScaling.has_value();
@@ -170,7 +169,6 @@ float StyledStringWrapper::resolveFontMultiplier(
   
   return std::min(m_fontScale, maxMultiplier);
 }
-
 void StyledStringWrapper::addTextFragment(
     const facebook::react::AttributedString::Fragment& fragment) {
   UniqueTextStyle textStyle(
@@ -181,11 +179,9 @@ void StyledStringWrapper::addTextFragment(
     // set fontSize to default for negative values(same as iOS)
     fontSize = 14;
   }
-
   const float fontMultiplier = resolveFontMultiplier(fragment.textAttributes);
   OH_Drawing_SetTextStyleFontSize(
       textStyle.get(), fontSize * m_scale * fontMultiplier);
-
   // halfLeading
   if (!isnan(fragment.textAttributes.lineHeight)) {
     OH_Drawing_SetTextStyleHalfLeading(
