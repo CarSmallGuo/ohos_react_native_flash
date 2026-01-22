@@ -164,12 +164,10 @@ float StyledStringWrapper::resolveFontMultiplier(
   }
 
   const float maxMultiplier = textAttributes.maxFontSizeMultiplier;
-  if (!hasMaxFontSizeMultiplier || maxMultiplier == 0.0f) {
+  if (!hasMaxFontSizeMultiplier || maxMultiplier < 1.0f) {
     return m_fontScale;
   }
-  if (maxMultiplier < 1.0f) {
-    return m_fontScale;
-  }
+  
   return std::min(m_fontScale, maxMultiplier);
 }
 
