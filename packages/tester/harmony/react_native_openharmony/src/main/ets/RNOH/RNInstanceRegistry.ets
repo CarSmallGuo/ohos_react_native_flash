@@ -133,6 +133,7 @@ export class RNInstanceRegistry {
       options.backPressHandler,
       options.jsvmInitOptions,
       options.hspModuleName,
+      options.enableModalContentShrink ?? true,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})

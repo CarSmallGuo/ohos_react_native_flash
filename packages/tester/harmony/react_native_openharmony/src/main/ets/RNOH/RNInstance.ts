@@ -114,7 +114,8 @@ const rootDescriptor = {
 type FeatureFlagName =
   | 'ENABLE_RN_INSTANCE_CLEAN_UP'
   | 'IMAGE_LOADER'
-  | 'C_API_ARCH';
+  | 'C_API_ARCH'
+  | 'ENABLE_MODAL_CONTENT_SHRINK';
 
 /**
  * Coordinates information flow by passing information to other objects to facilitate their operations.
@@ -519,6 +520,13 @@ export type RNInstanceOptions = {
    * The config hspModuleName corresponds to the name in the module.json of the hsp module.
    */
   hspModuleName?: string;
+
+  /**
+ 	  * Enables modal content shrink feature for better layout adaptation on foldable devices.
+ 	  * When enabled, modal content will be adjusted based on the screen dimensions.
+ 	  * @default: true
+ 	*/
+ 	enableModalContentShrink?: boolean;
 };
 
 /**
@@ -590,6 +598,7 @@ export class RNInstanceImpl implements RNInstance {
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
+    private shouldEnableModalContentShrink: boolean = true,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
     this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
@@ -698,6 +707,9 @@ export class RNInstanceImpl implements RNInstance {
     if (this.workerThread != undefined) {
       cppFeatureFlags.push('WORKER_THREAD_ENABLED');
     }
+    if (this.shouldEnableModalContentShrink) {
+ 	    cppFeatureFlags.push('ENABLE_MODAL_CONTENT_SHRINK');
+ 	  }
     this.napiBridge.onCreateRNInstance(
       this.envId,
       this.id,
