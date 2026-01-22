@@ -38,6 +38,7 @@
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/UITicker.h"
 #include "RNOHCorePackage/RNOHCorePackage.h"
+#include "RNOH/modalshrink/GuideLayout.h"
 
 using namespace rnoh;
 
@@ -283,6 +284,11 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       std::move(inspectorHostTarget),
       hspModuleName);
   rnInstance->onCreate();
+  // Configure modal content shrink feature
+  auto enableModalContentShrink =
+      featureFlagRegistry->isFeatureFlagOn("ENABLE_MODAL_CONTENT_SHRINK");
+  facebook::react::GuideLayout::getInstance().setModalContentShrinkEnabled(
+      enableModalContentShrink);
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver = std::make_shared<ImageSourceResolver>(
       arkTSMessageHub, rnInstance, std::move(imageSourceByName));
