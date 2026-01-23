@@ -26,14 +26,13 @@ void TextStorageBuilder::appendRawFragment(
         m_typographyStyle.get(),
         m_fontRegistry->getFontCollection(),
         m_fontRegistry->getThemeFontFamily(),
-        m_scale,
-        m_maxFontScale);
+        m_scale);
   }
 
   facebook::react::TextAttributes textAttributes = m_baseTextAttributes;
   textAttributes.apply(rawFragment.textAttributes);
-  m_estimatedLength += rawFragment.string.size() *
-      getOHDrawingFontSize(textAttributes, m_scale, m_maxFontScale);
+  m_estimatedLength +=
+      rawFragment.string.size() * getOHDrawingFontSize(textAttributes, m_scale);
   if (m_estimatedLength <= LENGTH_THRESHOLD) {
     m_attributedString.ensureUnsealed();
     m_attributedString.appendFragment({rawFragment.string, textAttributes});
