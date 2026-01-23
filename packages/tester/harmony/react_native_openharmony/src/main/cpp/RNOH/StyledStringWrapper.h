@@ -25,8 +25,7 @@ using UniqueTextStyle = std::
 
 double getOHDrawingFontSize(
     const facebook::react::TextAttributes& textAttributes,
-    facebook::react::Float pointScaleFactor,
-    facebook::react::Float maxFontSizeMultiplier);
+    facebook::react::Float pointScaleFactor);
 
 /**
  * @internal
@@ -42,13 +41,11 @@ class StyledStringWrapper final : public facebook::react::Sealable {
       OH_Drawing_TypographyStyle* typographyStyle,
       SharedFontCollection fontCollection,
       const std::string& themeFontFamily,
-      float scale,
-      facebook::react::Float maxFontScale)
+      float scale)
       : m_styledString(
             OH_ArkUI_StyledString_Create(typographyStyle, fontCollection.get()),
             OH_ArkUI_StyledString_Destroy),
         m_scale(scale),
-        m_maxFontScale(maxFontScale),
         m_fontCollection(std::move(fontCollection)),
         m_themeFontFamilyName(themeFontFamily),
         m_textAlign(OH_Drawing_TypographyGetTextAlign(typographyStyle)) {}
@@ -83,7 +80,6 @@ class StyledStringWrapper final : public facebook::react::Sealable {
   std::vector<size_t> m_fragmentLengths{};
   SharedFontCollection m_fontCollection;
   float m_scale;
-  facebook::react::Float m_maxFontScale;
   std::string m_themeFontFamilyName;
   ThreadGuard m_threadGuard;
   OH_Drawing_TextAlign m_textAlign;
