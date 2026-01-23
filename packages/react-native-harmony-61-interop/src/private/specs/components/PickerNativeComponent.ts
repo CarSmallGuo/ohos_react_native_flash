@@ -42,6 +42,10 @@ interface RNPickerProps extends ViewProps {
   selectedItemFontColor?: ProcessedColorValue;
   selectedItemBackgroundColor?: ProcessedColorValue;
   pickerBorderWidth?: WithDefault<Int32, 0>;
+  pickerBorderBottomWidth?: WithDefault<Int32, 0>;
+  pickerBorderTopWidth?: WithDefault<Int32, 0>;
+  pickerBorderLeftWidth?: WithDefault<Int32, 0>;
+  pickerBorderRightWidth?: WithDefault<Int32, 0>;
   pickerBorderColor?: ProcessedColorValue;
   pickerBorderRadius?: WithDefault<Int32, 0>;
   pickerBorderBottomLeftRadius?: WithDefault<Int32, 0>;
