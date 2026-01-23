@@ -166,7 +166,7 @@ float StyledStringWrapper::resolveFontMultiplier(
   if (!hasMaxFontSizeMultiplier || maxMultiplier < 1.0f) {
     return m_fontScale;
   }
-  
+
   return std::min(m_fontScale, maxMultiplier);
 }
 void StyledStringWrapper::addTextFragment(
