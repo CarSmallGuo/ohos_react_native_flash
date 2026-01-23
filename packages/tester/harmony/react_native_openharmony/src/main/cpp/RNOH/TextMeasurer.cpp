@@ -209,12 +209,12 @@ StyledStringWrapper TextMeasurer::createStyledString(
     ParagraphAttributes const& paragraphAttributes) const {
   UniqueTypographyStyle typographyStyle(
       OH_Drawing_CreateTypographyStyle(), OH_Drawing_DestroyTypographyStyle);
-  float fontMultiplier = 1.0;
+  float defaultFontMultiplier = 1.0;
   if (paragraphAttributes.allowFontScaling) {
-    fontMultiplier = m_fontScale;
+    defaultFontMultiplier = m_fontScale;
     if (!isnan(paragraphAttributes.maxFontSizeMultiplier) &&
         paragraphAttributes.maxFontSizeMultiplier >= 1) {
-      fontMultiplier = std::min(
+      defaultFontMultiplier = std::min(
           m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
     }
   }
@@ -268,7 +268,8 @@ StyledStringWrapper TextMeasurer::createStyledString(
       m_fontRegistry->getFontCollection(),
       m_fontRegistry->getThemeFontFamily(),
       m_scale,
-      fontMultiplier);
+      m_fontScale,
+      defaultFontMultiplier);
   for (auto const& fragment : attributedString.getFragments()) {
     styledStringWrapper.addFragment(fragment);
   }
