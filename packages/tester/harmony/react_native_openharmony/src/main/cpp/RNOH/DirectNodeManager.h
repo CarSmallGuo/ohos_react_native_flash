@@ -125,6 +125,14 @@ class DirectNodeManager : public DirectNodeManagerInterface,
 
   // 具体操作实现
   void createNode(const DirectNodeOp& op);
+
+  // createNode 辅助函数
+  void logPropsInfo(facebook::react::Tag tag, const std::string& componentName,
+                    const facebook::react::ViewProps& viewProps);
+  void applyPropsAndStateToInstance(ComponentInstance::Shared componentInstance,
+                                    const DirectNodeOp& op);
+  void calculateAndApplyLayout(ComponentInstance::Shared componentInstance,
+                               const DirectNodeOp& op);
   
   /**
    * @brief 轻量创建节点（仅创建 + 注册 + 设置属性，不做布局计算）
