@@ -4653,8 +4653,9 @@ index 2e494ba7d2fc4386099d21caabe459f49b71dac6..c7040c122838136a226dbaec774456d5
        ? sourceProps.nativeId
        : convertRawProp(context, rawProps, "nativeID", sourceProps.nativeId, {});
 -#ifdef ANDROID
+-  this->rawProps = (folly::dynamic)rawProps;
 +#ifdef RAW_PROPS_ENABLED
-   this->rawProps = (folly::dynamic)rawProps;
++  this->rawProps = folly::dynamic::merge(sourceProps.rawProps, (folly::dynamic)rawProps);
  #endif
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.h b/packages/react-native/ReactCommon/react/renderer/core/Props.h
