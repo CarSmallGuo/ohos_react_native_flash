@@ -257,7 +257,7 @@ export class RNInstancesCoordinator {
       }
     }) : undefined
     this.workerTaskRunner = new WorkerTaskRunner(workerThreadPromise)
-
+    const reactNativeVersion = "0.72.5";
     this.rnInstanceRegistry = new RNInstanceRegistry(
       uiAbilityContext,
       this.envId,
@@ -275,6 +275,7 @@ export class RNInstancesCoordinator {
       workerThreadPromise,
       this.options?.launchURI,
       this.uiAbilityContext.cacheDir,
+      reactNativeVersion
       (rnInstance) => {
         if (this.windowId !== undefined) {
           rnInstance.postMessageToCpp("WINDOW_ID", this.windowId);
@@ -285,7 +286,7 @@ export class RNInstancesCoordinator {
       }
     )
     this.rnohCoreContext = new InternalRNOHCoreContext({
-      reactNativeVersion: "0.72.5",
+      reactNativeVersion: reactNativeVersion,
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
       logger: this.rawLogger,
       uiAbilityContext: this.uiAbilityContext,
