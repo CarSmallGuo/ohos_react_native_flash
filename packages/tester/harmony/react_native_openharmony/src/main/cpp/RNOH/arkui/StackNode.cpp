@@ -21,8 +21,19 @@ StackNode::StackNode(const ArkUINode::Context::Shared& context)
     : ArkUINode(context, ArkUI_NodeType::ARKUI_NODE_STACK),
       m_stackNodeDelegate(nullptr) {
   int nodeIndex = s_stackNodeCounter.fetch_add(1);
+
+  // Get Inspector UniqueId (requires API 20+)
+  // Try to call the function directly - if not available at link time,
+  // the build will fail and you'll know to upgrade SDK
+  int32_t uniqueId = -1;
+  int32_t result = OH_ArkUI_NodeUtils_GetNodeUniqueId(m_nodeHandle, &uniqueId);
+  if (result != 0) {
+    LOG(WARNING) << "[StackNode] Failed to get UniqueId, error=" << result;
+  }
+
   LOG(INFO) << "[StackNode] Constructor called, index=" << nodeIndex
             << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
+            << ", uniqueId(Inspector)=" << uniqueId
             << ", this=" << reinterpret_cast<uintptr_t>(this);
 
 #ifdef ALL_CONTAINERS_CLICKABLE

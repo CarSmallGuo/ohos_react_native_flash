@@ -408,9 +408,16 @@ class ArkUINode {
 
   /**
    * @brief Gets node identifier
-   * @return Node ID string
+   * @return Node ID string, or empty string if not set
    */
   virtual std::string getId() const;
+
+  /**
+   * @brief Gets the unique ID of this node (displayed in ArkUI Inspector)
+   * @note Requires API version 20+. Returns -1 if not available or on error.
+   * @return Unique node ID (Inspector ID), or -1 on failure
+   */
+  virtual int32_t getUniqueId() const;
 
   /**
    * @brief Sets opacity value

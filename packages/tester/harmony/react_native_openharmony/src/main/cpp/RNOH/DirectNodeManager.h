@@ -10,6 +10,7 @@
 #include <memory>
 #include <atomic>
 #include <deque>
+#include <unordered_map>
 #include <glog/logging.h>
 #include "DirectNodeManagerInterface.h"
 #include "DirectNodeOpQueue.h"
@@ -104,7 +105,7 @@ class DirectNodeManager : public DirectNodeManagerInterface,
 
   /**
    * @brief 预创建请求（兼容接口，当前实现为空操作）
-   * 
+   *
    * 说明：使用新的异步预创建机制，此接口不再需要
    */
   void pushPreallocationRequest(
@@ -118,6 +119,25 @@ class DirectNodeManager : public DirectNodeManagerInterface,
     (void)componentName;
     (void)componentHandle;
   }
+
+  // ========== 横竖屏变化处理 API ==========
+
+  /**
+   * @brief 约束变化时调用（横竖屏切换、窗口尺寸变化等）
+   *
+   * Direct Binding 模式下，跳过 ShadowTree commit，让 ArkUI 自己计算布局。
+   * 布局完成后通过 onNodeLayoutComplete 回调反向同步到 ComponentInstance。
+   */
+  void onConstraintsChanged(
+      facebook::react::SurfaceId surfaceId,
+      float minWidth,
+      float minHeight,
+      float maxWidth,
+      float maxHeight,
+      float viewportOffsetX,
+      float viewportOffsetY,
+      float pixelRatio,
+      bool isRTL) override;
 
  private:
   // 处理单个操作
@@ -207,6 +227,41 @@ class DirectNodeManager : public DirectNodeManagerInterface,
    */
   void recordFrameUsage(UITicker::Timestamp recentVSyncTimestamp);
 
+  // ========== 横竖屏变化处理内部方法 ==========
+
+  /**
+   * @brief 更新根节点约束（让 ArkUI 重新布局）
+   * @param surfaceId Surface ID
+   * @param maxWidth 最大宽度
+   * @param maxHeight 最大高度
+   */
+  void updateRootNodeConstraints(
+      facebook::react::SurfaceId surfaceId,
+      float maxWidth,
+      float maxHeight);
+
+  /**
+   * @brief 遍历所有节点并更新 layoutMetrics
+   *
+   * 当约束变化时，ArkUI 会自动重新布局。
+   * 此方法在布局完成后调用，同步布局信息到 ComponentInstance。
+   *
+   * @param surfaceId Surface ID
+   * @param pixelRatio 像素密度比
+   */
+  void syncLayoutMetricsFromArkUI(
+      facebook::react::SurfaceId surfaceId,
+      float pixelRatio);
+
+  /**
+   * @brief 对单个节点同步布局信息并触发 onLayout 事件
+   * @param componentInstance 组件实例
+   * @param pixelRatio 像素密度比
+   */
+  void syncSingleNodeLayout(
+      ComponentInstance::Shared componentInstance,
+      float pixelRatio);
+
  private:
   // 依赖
   bool m_enabled = true;
@@ -226,6 +281,19 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   // 🔥 待布局队列（预创建节点的布局延迟到 flush 阶段执行）
   std::vector<DirectNodeOp> m_pendingLayoutOps;
   std::mutex m_pendingLayoutMutex;
+
+  // 横竖屏变化处理相关
+  struct LayoutConstraintsInfo {
+    float minWidth = 0;
+    float minHeight = 0;
+    float maxWidth = 0;
+    float maxHeight = 0;
+    float viewportOffsetX = 0;
+    float viewportOffsetY = 0;
+    float pixelRatio = 1.0f;
+    bool isRTL = false;
+  };
+  std::unordered_map<facebook::react::SurfaceId, LayoutConstraintsInfo> m_layoutConstraints;
   
   // 动态帧预算优化（v3.12）
   std::deque<float> m_recentFrameUsage;  // 记录最近5帧的使用率

@@ -10,6 +10,7 @@
 #include <cxxreact/SystraceSection.h>
 #include <glog/logging.h>
 #include <react/renderer/components/view/ViewProps.h>
+#include <react/renderer/graphics/Color.h>
 #include <sstream>
 #include <iomanip>
 
@@ -585,8 +586,9 @@ void DirectNodeManager::calculateAndApplyLayout(
               << " origin=" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y;
   }
   // 情况2：有明确的固定尺寸 - 只设置尺寸，不设置位置
-  // 注意：不能用 setLayout，因为它会触发 setLayoutRect 强制设置位置为 (0,0)
+  // 注意：不能用 setLayoutRect，因为它会强制设置位置为 (0,0)
   // 这会覆盖父容器的 justifyContent/alignItems 居中效果
+  // 同样，也不能调用 setLayout()，因为它内部会调用 onLayoutChanged -> setLayoutRect
   else if (hasExplicitWidth && hasExplicitHeight) {
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Explicit Size";
 
@@ -595,6 +597,10 @@ void DirectNodeManager::calculateAndApplyLayout(
 
     // 只设置尺寸，让父容器的布局属性决定位置
     arkNode.setSize({width, height});
+
+    // 注意：这里不能调用 componentInstance->setLayout()
+    // 因为 setLayout 会触发 onLayoutChanged -> setLayoutRect，将位置设为 (0,0)
+    // 只更新内部的 layoutMetrics 缓存（如果需要的话）
 
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
               << " setSize: " << width << "x" << height;
@@ -1106,6 +1112,280 @@ void DirectNodeManager::deleteNode(const DirectNodeOp& op) {
   }
 
   m_registry->deleteByTag(op.tag);
+}
+
+// ========== 横竖屏变化处理实现 ==========
+
+void DirectNodeManager::onConstraintsChanged(
+    facebook::react::SurfaceId surfaceId,
+    float minWidth,
+    float minHeight,
+    float maxWidth,
+    float maxHeight,
+    float viewportOffsetX,
+    float viewportOffsetY,
+    float pixelRatio,
+    bool isRTL) {
+  facebook::react::SystraceSection s(
+      "DirectNodeManager::onConstraintsChanged",
+      "surfaceId", surfaceId,
+      "maxWidth", maxWidth,
+      "maxHeight", maxHeight);
+
+  LOG(INFO) << "[DirectBinding] onConstraintsChanged called:"
+            << " surfaceId=" << surfaceId
+            << " size=" << maxWidth << "x" << maxHeight
+            << " pixelRatio=" << pixelRatio
+            << " isRTL=" << (isRTL ? "true" : "false");
+
+  // 保存约束信息
+  LayoutConstraintsInfo& constraints = m_layoutConstraints[surfaceId];
+
+  // 检查约束是否真正变化
+  bool constraintsChanged =
+      constraints.maxWidth != maxWidth ||
+      constraints.maxHeight != maxHeight ||
+      constraints.pixelRatio != pixelRatio ||
+      constraints.isRTL != isRTL;
+
+  if (!constraintsChanged) {
+    LOG(INFO) << "[DirectBinding] onConstraintsChanged: constraints unchanged, skipping";
+    return;
+  }
+
+  // 更新保存的约束
+  constraints.minWidth = minWidth;
+  constraints.minHeight = minHeight;
+  constraints.maxWidth = maxWidth;
+  constraints.maxHeight = maxHeight;
+  constraints.viewportOffsetX = viewportOffsetX;
+  constraints.viewportOffsetY = viewportOffsetY;
+  constraints.pixelRatio = pixelRatio;
+  constraints.isRTL = isRTL;
+
+  // 1. 更新根节点约束 - ArkUI 会自动触发子树重新布局
+  updateRootNodeConstraints(surfaceId, maxWidth, maxHeight);
+
+  // 2. 在下一帧同步布局信息到 ComponentInstance
+  // 使用 TaskExecutor 延迟执行，确保 ArkUI 布局完成后再同步
+  auto weakSelf = weak_from_this();
+  m_taskExecutor->runTask(TaskThread::MAIN, [weakSelf, surfaceId, pixelRatio]() {
+    auto self = weakSelf.lock();
+    if (self == nullptr) {
+      return;
+    }
+    self->syncLayoutMetricsFromArkUI(surfaceId, pixelRatio);
+  });
+}
+
+void DirectNodeManager::updateRootNodeConstraints(
+    facebook::react::SurfaceId surfaceId,
+    float maxWidth,
+    float maxHeight) {
+  facebook::react::SystraceSection s("DirectNodeManager::updateRootNodeConstraints");
+
+  // 查找根节点
+  auto rootInstance = m_registry->findByTag(surfaceId);
+  if (rootInstance == nullptr) {
+    LOG(WARNING) << "[DirectBinding] updateRootNodeConstraints: root not found, surfaceId=" << surfaceId;
+    return;
+  }
+
+  LOG(INFO) << "[DirectBinding] updateRootNodeConstraints:"
+            << " surfaceId=" << surfaceId
+            << " newSize=" << maxWidth << "x" << maxHeight;
+
+  // 辅助函数：获取背景色的 RGBA 字符串
+  auto getBackgroundColorString = [](const ComponentInstance::Shared& instance) -> std::string {
+    auto props = instance->getProps();
+    if (!props) {
+      return "no_props";
+    }
+    auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(props);
+    if (!viewProps) {
+      return "not_view_props";
+    }
+    auto bgColor = viewProps->backgroundColor;
+    if (!bgColor) {
+      return "undefined";
+    }
+    uint8_t r = facebook::react::redFromColor(bgColor);
+    uint8_t g = facebook::react::greenFromColor(bgColor);
+    uint8_t b = facebook::react::blueFromColor(bgColor);
+    uint8_t a = facebook::react::alphaFromColor(bgColor);
+    std::ostringstream oss;
+    oss << "rgba(" << (int)r << "," << (int)g << "," << (int)b << "," << (int)a << ")";
+    return oss.str();
+  };
+
+  try {
+    auto& arkNode = rootInstance->getLocalRootArkUINode();
+
+    // ========== 调试日志：打印节点信息 ==========
+    LOG(INFO) << "[DirectBinding] DEBUG - Root Node Info:"
+              << " tag=" << rootInstance->getTag()
+              << " componentName=" << rootInstance->getComponentName()
+              << " uniqueId=" << arkNode.getUniqueId()
+              << " backgroundColor=" << getBackgroundColorString(rootInstance);
+
+    // 打印当前节点的 layoutMetrics
+    auto currentMetrics = rootInstance->getLayoutMetrics();
+    LOG(INFO) << "[DirectBinding] DEBUG - Root Node Layout:"
+              << " origin=(" << currentMetrics.frame.origin.x << ", " << currentMetrics.frame.origin.y << ")"
+              << " size=(" << currentMetrics.frame.size.width << "x" << currentMetrics.frame.size.height << ")"
+              << " pointScaleFactor=" << currentMetrics.pointScaleFactor;
+
+    // 打印子节点信息
+    const auto& children = rootInstance->getChildren();
+    LOG(INFO) << "[DirectBinding] DEBUG - Root has " << children.size() << " children";
+    for (size_t i = 0; i < children.size() && i < 5; ++i) {  // 最多打印5个子节点
+      auto child = children[i];
+      if (child) {
+        auto childMetrics = child->getLayoutMetrics();
+        LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "]:"
+                  << " tag=" << child->getTag()
+                  << " componentName=" << child->getComponentName()
+                  << " origin=(" << childMetrics.frame.origin.x << ", " << childMetrics.frame.origin.y << ")"
+                  << " size=(" << childMetrics.frame.size.width << "x" << childMetrics.frame.size.height << ")"
+                  << " backgroundColor=" << getBackgroundColorString(child);
+
+        // 尝试获取子节点的 ArkUINode 并打印其 UniqueId
+        try {
+          auto& childArkNode = child->getLocalRootArkUINode();
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] uniqueId=" << childArkNode.getUniqueId();
+        } catch (...) {
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] has no ArkUINode";
+        }
+
+        // 递归打印子节点的子节点（仅第一层）
+        const auto& grandChildren = child->getChildren();
+        if (!grandChildren.empty()) {
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] has " << grandChildren.size() << " grandchildren";
+          for (size_t j = 0; j < grandChildren.size() && j < 3; ++j) {  // 最多打印3个孙节点
+            auto grandChild = grandChildren[j];
+            if (grandChild) {
+              auto grandChildMetrics = grandChild->getLayoutMetrics();
+              LOG(INFO) << "[DirectBinding] DEBUG - GrandChild[" << i << "][" << j << "]:"
+                        << " tag=" << grandChild->getTag()
+                        << " componentName=" << grandChild->getComponentName()
+                        << " origin=(" << grandChildMetrics.frame.origin.x << ", " << grandChildMetrics.frame.origin.y << ")"
+                        << " size=(" << grandChildMetrics.frame.size.width << "x" << grandChildMetrics.frame.size.height << ")"
+                        << " backgroundColor=" << getBackgroundColorString(grandChild);
+            }
+          }
+        }
+      }
+    }
+
+    // 打印父节点信息
+    auto parentWeak = rootInstance->getParent();
+    auto parent = parentWeak.lock();
+    if (parent) {
+      LOG(INFO) << "[DirectBinding] DEBUG - Root has parent:"
+                << " tag=" << parent->getTag()
+                << " componentName=" << parent->getComponentName()
+                << " backgroundColor=" << getBackgroundColorString(parent);
+    } else {
+      LOG(INFO) << "[DirectBinding] DEBUG - Root has no parent (as expected for root)";
+    }
+    // ========== 调试日志结束 ==========
+
+    // 更新根节点尺寸
+    arkNode.setSize({maxWidth, maxHeight});
+
+    // 更新 layoutMetrics
+    facebook::react::LayoutMetrics rootMetrics = rootInstance->getLayoutMetrics();
+    rootMetrics.frame.size = {maxWidth, maxHeight};
+    rootMetrics.pointScaleFactor = getPointScaleFactor();
+    rootInstance->setLayout(rootMetrics);
+
+    LOG(INFO) << "[DirectBinding] Root node constraints updated successfully";
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "[DirectBinding] updateRootNodeConstraints exception: " << e.what();
+  }
+}
+
+void DirectNodeManager::syncLayoutMetricsFromArkUI(
+    facebook::react::SurfaceId surfaceId,
+    float pixelRatio) {
+  facebook::react::SystraceSection s("DirectNodeManager::syncLayoutMetricsFromArkUI");
+
+  LOG(INFO) << "[DirectBinding] syncLayoutMetricsFromArkUI:"
+            << " surfaceId=" << surfaceId
+            << " pixelRatio=" << pixelRatio;
+
+  // 遍历 Registry 中所有属于此 Surface 的组件
+  // 注意：ComponentInstanceRegistry 可能没有直接的遍历接口
+  // 这里采用从根节点递归遍历子树的方式
+
+  auto rootInstance = m_registry->findByTag(surfaceId);
+  if (rootInstance == nullptr) {
+    LOG(WARNING) << "[DirectBinding] syncLayoutMetricsFromArkUI: root not found";
+    return;
+  }
+
+  // 递归同步所有子节点的布局信息
+  std::function<void(ComponentInstance::Shared)> syncRecursive;
+  syncRecursive = [this, pixelRatio, &syncRecursive](ComponentInstance::Shared instance) {
+    if (instance == nullptr) {
+      return;
+    }
+
+    // 同步当前节点
+    syncSingleNodeLayout(instance, pixelRatio);
+
+    // 递归处理子节点
+    for (const auto& child : instance->getChildren()) {
+      syncRecursive(child);
+    }
+  };
+
+  // 从根节点开始递归
+  syncRecursive(rootInstance);
+
+  LOG(INFO) << "[DirectBinding] syncLayoutMetricsFromArkUI completed";
+}
+
+void DirectNodeManager::syncSingleNodeLayout(
+    ComponentInstance::Shared componentInstance,
+    float pixelRatio) {
+  if (componentInstance == nullptr) {
+    return;
+  }
+
+  try {
+    // 从 ArkUI 节点获取当前布局信息
+    // 注意：ArkUINode 需要提供获取布局的接口
+    // 这里先使用现有的 layoutMetrics，实际实现需要从 ArkUI 获取
+
+    auto currentMetrics = componentInstance->getLayoutMetrics();
+
+    // 尝试从 ArkUI 获取实际布局（如果有对应接口）
+    // 目前 ArkUINode 可能没有直接的获取布局 API
+    // 作为替代方案，我们可以：
+    // 1. 依赖 ArkUI 的 onAreaChange 回调
+    // 2. 或者手动触发 onLayout 事件
+
+    // 更新 pointScaleFactor
+    if (currentMetrics.pointScaleFactor != pixelRatio) {
+      currentMetrics.pointScaleFactor = pixelRatio;
+      componentInstance->setLayout(currentMetrics);
+
+      LOG(INFO) << "[DirectBinding] Updated layout for tag=" << componentInstance->getTag()
+                << " size=" << currentMetrics.frame.size.width << "x" << currentMetrics.frame.size.height
+                << " pixelRatio=" << pixelRatio;
+    }
+
+    // TODO: 触发 onLayout 事件
+    // 在 Direct Binding 模式下，onLayout 事件需要手动触发
+    // 但 ComponentInstance 基类没有直接暴露 EventEmitter
+    // 需要通过 CppComponentInstance 的具体实现来触发
+    // 这部分功能待后续完善，目前先确保布局同步正常工作
+
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "[DirectBinding] syncSingleNodeLayout exception for tag="
+               << componentInstance->getTag() << ": " << e.what();
+  }
 }
 
 } // namespace rnoh

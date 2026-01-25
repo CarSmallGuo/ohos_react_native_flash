@@ -85,6 +85,7 @@ ArkUISurface::ArkUISurface(
     ComponentInstanceRegistry::Shared componentInstanceRegistry,
     ComponentInstanceFactory::Shared const& componentInstanceFactory,
     ArkTSMessageHub::Shared arkTSMessageHub,
+    ArkTSChannel::Shared arkTSChannel,
     DisplayMetricsManager::Shared displayMetricsManager,
     SurfaceId surfaceId,
     size_t rnInstanceId,
@@ -93,6 +94,7 @@ ArkUISurface::ArkUISurface(
       m_scheduler(std::move(scheduler)),
       m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
       m_surfaceHandler(SurfaceHandler(appKey, surfaceId)),
+      m_arkTSChannel(std::move(arkTSChannel)),
       m_displayMetricsManager(std::move(displayMetricsManager)),
       m_rnInstanceId(rnInstanceId) {
   m_scheduler->registerSurface(m_surfaceHandler);
@@ -118,7 +120,8 @@ ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
       m_rootView(std::move(other.m_rootView)),
       m_componentInstanceRegistry(std::move(other.m_componentInstanceRegistry)),
       m_surfaceHandler(std::move(other.m_surfaceHandler)),
-      m_touchEventHandler(std::move(other.m_touchEventHandler)) {
+      m_touchEventHandler(std::move(other.m_touchEventHandler)),
+      m_arkTSChannel(std::move(other.m_arkTSChannel)) {
   m_threadGuard.assertThread();
   other.m_nodeContentHandle.reset();
 }
@@ -133,6 +136,7 @@ ArkUISurface& ArkUISurface::operator=(ArkUISurface&& other) noexcept {
   std::swap(m_componentInstanceRegistry, other.m_componentInstanceRegistry);
   std::swap(m_surfaceHandler, other.m_surfaceHandler);
   std::swap(m_touchEventHandler, other.m_touchEventHandler);
+  std::swap(m_arkTSChannel, other.m_arkTSChannel);
   return *this;
 }
 
@@ -182,6 +186,40 @@ void ArkUISurface::updateConstraints(
     float pixelRatio,
     bool isRTL) {
   m_threadGuard.assertThread();
+
+  // Direct Binding 模式：跳过 ShadowTree commit，让 ArkUI 自己计算布局
+  if (m_directNodeManager && m_directNodeManager->isEnabled()) {
+    LOG(INFO) << "[DirectBinding] ArkUISurface::updateConstraints - using Direct Binding mode"
+              << " surfaceId=" << m_surfaceId
+              << " size=" << maxWidth << "x" << maxHeight;
+
+    m_directNodeManager->onConstraintsChanged(
+        m_surfaceId,
+        minWidth,
+        minHeight,
+        maxWidth,
+        maxHeight,
+        viewportOffsetX,
+        viewportOffsetY,
+        pixelRatio,
+        isRTL);
+
+    // Direct Binding 模式下，需要手动通知 ArkTS 端更新 rootComponentSize
+    // 因为跳过了 ShadowTree commit，RootViewComponentInstance::onLayoutChanged 不会被调用
+    if (m_arkTSChannel) {
+      folly::dynamic payload = folly::dynamic::object("surfaceId", m_surfaceId)(
+          "width", maxWidth)("height", maxHeight);
+      m_arkTSChannel->postMessage(
+          "RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED", payload);
+      LOG(INFO) << "[DirectBinding] Posted ROOT_COMPONENT_DIMENSIONS_CHANGED"
+                << " surfaceId=" << m_surfaceId
+                << " width=" << maxWidth << " height=" << maxHeight;
+    }
+
+    return;
+  }
+
+  // 原有模式：走 ShadowTree commit 流程
   auto layoutConstraints = m_surfaceHandler.getLayoutConstraints();
   layoutConstraints.layoutDirection = isRTL
       ? facebook::react::LayoutDirection::RightToLeft
@@ -205,6 +243,18 @@ facebook::react::Size ArkUISurface::measure(
     float pixelRatio,
     bool isRTL) {
   m_threadGuard.assertThread();
+
+  // Direct Binding 模式：直接返回传入的约束尺寸
+  // 因为在 Direct Binding 模式下，updateConstraints() 跳过了 ShadowTree commit，
+  // 所以 m_surfaceHandler.measure() 返回的是旧的/过时的尺寸。
+  // 我们应该直接返回传入的约束尺寸，让 ArkUI 负责实际的布局计算。
+  if (m_directNodeManager && m_directNodeManager->isEnabled()) {
+    LOG(INFO) << "[DirectBinding] ArkUISurface::measure - returning constraint size directly"
+              << " size=" << maxWidth << "x" << maxHeight;
+    return {maxWidth, maxHeight};
+  }
+
+  // 原有模式：通过 ShadowTree 计算布局
   auto layoutConstraints = m_surfaceHandler.getLayoutConstraints();
   layoutConstraints.layoutDirection = isRTL
       ? facebook::react::LayoutDirection::RightToLeft

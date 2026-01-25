@@ -116,18 +116,26 @@ void RNInstanceCAPI::createSurface(
     facebook::react::Tag surfaceId,
     std::string const& moduleName) {
   DLOG(INFO) << "RNInstanceCAPI::createSurface";
-  m_surfaceById.emplace(
+  auto surface = std::make_shared<ArkUISurface>(
+      m_taskExecutor,
+      m_scheduler,
+      m_componentInstanceRegistry,
+      m_componentInstanceFactory,
+      m_arkTSMessageHub,
+      m_arkTSChannel,
+      m_arkTSBridge,
       surfaceId,
-      std::make_shared<ArkUISurface>(
-          m_taskExecutor,
-          m_scheduler,
-          m_componentInstanceRegistry,
-          m_componentInstanceFactory,
-          m_arkTSMessageHub,
-          m_arkTSBridge,
-          surfaceId,
-          m_id,
-          moduleName));
+      m_id,
+      moduleName);
+
+  // 设置 DirectNodeManager 到 ArkUISurface（用于 Direct Binding 模式下的横竖屏处理）
+  if (m_directNodeManager) {
+    surface->setDirectNodeManager(
+        std::static_pointer_cast<DirectNodeManagerInterface>(m_directNodeManager));
+    LOG(INFO) << "[DirectBinding] DirectNodeManager set to ArkUISurface, surfaceId=" << surfaceId;
+  }
+
+  m_surfaceById.emplace(surfaceId, std::move(surface));
 }
 
 void RNInstanceCAPI::updateSurfaceConstraints(

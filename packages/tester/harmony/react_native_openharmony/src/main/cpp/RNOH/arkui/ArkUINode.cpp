@@ -244,6 +244,11 @@ ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
       heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
 
   m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
+
+  // 保存尺寸（用于后续查询，如 syncLayoutMetricsFromArkUI）
+  // 注意：这里保存的是 vp 值，不是物理像素
+  this->saveSize(static_cast<int32_t>(size.width), static_cast<int32_t>(size.height));
+
   return *this;
 }
 
@@ -649,8 +654,22 @@ ArkUINode& ArkUINode::setId(std::string const& id) {
 std::string ArkUINode::getId() const {
   auto idItem =
       NativeNodeApi::getInstance()->getAttribute(m_nodeHandle, NODE_ID);
-  RNOH_ASSERT(idItem != nullptr);
+  // 🔥 修复：如果 NODE_ID 属性未设置，返回空字符串而不是访问无效指针
+  if (idItem == nullptr || idItem->string == nullptr) {
+    return "";
+  }
   return idItem->string;
+}
+
+int32_t ArkUINode::getUniqueId() const {
+  int32_t uniqueId = -1;
+  // OH_ArkUI_NodeUtils_GetNodeUniqueId requires API 20+
+  int32_t result = OH_ArkUI_NodeUtils_GetNodeUniqueId(m_nodeHandle, &uniqueId);
+  if (result != 0) {
+    // 返回 -1 表示获取失败（可能是 API 版本不够或节点无效）
+    return -1;
+  }
+  return uniqueId;
 }
 
 ArkUINode& ArkUINode::setBackgroundColor(
