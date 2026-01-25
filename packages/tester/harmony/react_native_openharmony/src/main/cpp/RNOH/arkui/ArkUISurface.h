@@ -16,6 +16,8 @@
 #include "RNOH/ThreadGuard.h"
 #include "RNOH/arkui/NodeContentHandle.h"
 #include "RNOH/arkui/UIInputEventHandler.h"
+#include "RNOH/ArkTSChannel.h"
+#include "RNOH/DirectNodeManagerInterface.h"
 
 namespace rnoh {
 
@@ -36,10 +38,12 @@ class ArkUISurface : public Surface,
       ComponentInstanceRegistry::Shared componentInstanceRegistry,
       ComponentInstanceFactory::Shared const& componentInstanceFactory,
       ArkTSMessageHub::Shared arkTSMessageHub,
+      ArkTSChannel::Shared arkTSChannel,
       DisplayMetricsManager::Shared displayMetricsManager,
       facebook::react::SurfaceId surfaceId,
       size_t rnInstanceId,
-      std::string const& appKey);
+      std::string const& appKey,
+      DirectNodeManagerInterface::Shared directNodeManager = nullptr);
 
   ArkUISurface(ArkUISurface const& other) = delete;
   ArkUISurface& operator=(ArkUISurface const& other) = delete;
@@ -89,6 +93,7 @@ class ArkUISurface : public Surface,
   Surface::LayoutContext getLayoutContext() override;
   DisplayMetrics getDisplayMetrics() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;
+  void setDirectNodeManager(DirectNodeManagerInterface::Shared directNodeManager);
 
  private:
   facebook::react::SurfaceId m_surfaceId;
@@ -102,6 +107,8 @@ class ArkUISurface : public Surface,
   std::shared_ptr<UIInputEventHandler> m_touchEventHandler;
   TaskExecutor::Shared m_taskExecutor;
   DisplayMetricsManager::Shared m_displayMetricsManager;
+  ArkTSChannel::Shared m_arkTSChannel;
+  DirectNodeManagerInterface::Shared m_directNodeManager;
 };
 
 } // namespace rnoh

@@ -152,13 +152,14 @@ bool DirectNodeLayoutHelper::hasExplicitSize(const facebook::react::ViewProps& p
   return false;
 }
 
-void DirectNodeLayoutHelper::applyFlexLayoutToNode(
+void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
     ArkUINode& node,
     const ViewProps& props) {
   const auto& yogaStyle = props.yogaStyle;
-  
+
   // ========== 子项属性 (Item Properties) ==========
-  
+  // 这些属性控制节点作为子项在父容器中的布局行为
+
   // 1. FlexGrow
   auto flexGrow = yogaStyle.flexGrow();
   if (flexGrow.isDefined() && flexGrow.unwrap() > 0) {
@@ -166,7 +167,7 @@ void DirectNodeLayoutHelper::applyFlexLayoutToNode(
     node.setFlexGrow(growValue);
     LOG(INFO) << "DirectNodeLayoutHelper: flexGrow=" << growValue;
   }
-  
+
   // 2. FlexShrink
   auto flexShrink = yogaStyle.flexShrink();
   if (flexShrink.isDefined()) {
@@ -174,7 +175,7 @@ void DirectNodeLayoutHelper::applyFlexLayoutToNode(
     node.setFlexShrink(shrinkValue);
     LOG(INFO) << "DirectNodeLayoutHelper: flexShrink=" << shrinkValue;
   }
-  
+
   // 3. FlexBasis
   auto flexBasis = yogaStyle.flexBasis();
   if (flexBasis.unit() == Unit::Point && flexBasis.value().isDefined()) {
@@ -182,7 +183,7 @@ void DirectNodeLayoutHelper::applyFlexLayoutToNode(
     node.setFlexBasis(basisValue);
     LOG(INFO) << "DirectNodeLayoutHelper: flexBasis=" << basisValue;
   }
-  
+
   // 4. AlignSelf
   auto alignSelf = yogaStyle.alignSelf();
   if (alignSelf != Align::Auto) {
@@ -190,18 +191,25 @@ void DirectNodeLayoutHelper::applyFlexLayoutToNode(
     node.setAlignSelf(arkAlignSelf);
     LOG(INFO) << "DirectNodeLayoutHelper: alignSelf=" << arkAlignSelf;
   }
-  
+}
+
+void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
+    ArkUINode& node,
+    const ViewProps& props) {
+  const auto& yogaStyle = props.yogaStyle;
+
   // ========== 容器属性 (Container Properties) ==========
-  
-  // 5. JustifyContent + AlignItems -> Stack Alignment
+  // 这些属性控制子节点的布局方式，只应在节点作为容器时调用
+
+  // 1. JustifyContent + AlignItems -> Stack Alignment
   // 对于 CustomNode/StackNode，使用 NODE_STACK_ALIGN_CONTENT 设置对齐
   auto justifyContent = yogaStyle.justifyContent();
   auto alignItems = yogaStyle.alignItems();
-  
+
   LOG(INFO) << "DirectNodeLayoutHelper: checking alignment"
             << " justifyContent=" << static_cast<int>(justifyContent)
             << " alignItems=" << static_cast<int>(alignItems);
-  
+
   // 将 justifyContent 和 alignItems 转换为 ArkUI Stack 对齐
   // ARKUI_ALIGNMENT 枚举:
   // ARKUI_ALIGNMENT_TOP_START = 0
@@ -213,61 +221,90 @@ void DirectNodeLayoutHelper::applyFlexLayoutToNode(
   // ARKUI_ALIGNMENT_BOTTOM_START = 6
   // ARKUI_ALIGNMENT_BOTTOM = 7
   // ARKUI_ALIGNMENT_BOTTOM_END = 8
-  
-  int32_t stackAlign = 0;  // 默认 TOP_START
-  
+
+  int32_t stackAlign = 0;  // 默认 TOP_START (与 React Native 默认行为一致)
+
   // 根据 justifyContent (主轴) 和 alignItems (交叉轴) 计算 Stack 对齐
   // React Native 默认 flexDirection 是 Column，所以主轴是垂直的
-  bool centerMainAxis = (justifyContent == Justify::Center);
-  bool centerCrossAxis = (alignItems == Align::Center);
-  
-  LOG(INFO) << "DirectNodeLayoutHelper: centerMainAxis=" << centerMainAxis
-            << " centerCrossAxis=" << centerCrossAxis;
-  
-  if (centerMainAxis && centerCrossAxis) {
-    stackAlign = 4;  // ARKUI_ALIGNMENT_CENTER
-  } else if (centerMainAxis) {
-    stackAlign = 3;  // ARKUI_ALIGNMENT_START (垂直居中，水平左对齐)
-  } else if (centerCrossAxis) {
-    stackAlign = 1;  // ARKUI_ALIGNMENT_TOP (水平居中，垂直顶部)
+  // justifyContent 控制垂直方向，alignItems 控制水平方向
+  auto flexDirection = yogaStyle.flexDirection();
+  bool isColumn = (flexDirection == FlexDirection::Column || flexDirection == FlexDirection::ColumnReverse);
+
+  if (isColumn) {
+    // Column 方向：justifyContent 控制垂直，alignItems 控制水平
+    int verticalAlign = 0;  // top
+    int horizontalAlign = 0;  // start
+
+    if (justifyContent == Justify::Center) {
+      verticalAlign = 1;  // center
+    } else if (justifyContent == Justify::FlexEnd) {
+      verticalAlign = 2;  // bottom
+    }
+
+    if (alignItems == Align::Center) {
+      horizontalAlign = 1;  // center
+    } else if (alignItems == Align::FlexEnd) {
+      horizontalAlign = 2;  // end
+    }
+
+    // 转换为 ARKUI_ALIGNMENT
+    // verticalAlign: 0=top, 1=center, 2=bottom
+    // horizontalAlign: 0=start, 1=center, 2=end
+    stackAlign = verticalAlign * 3 + horizontalAlign;
+  } else {
+    // Row 方向：justifyContent 控制水平，alignItems 控制垂直
+    int verticalAlign = 0;  // top
+    int horizontalAlign = 0;  // start
+
+    if (justifyContent == Justify::Center) {
+      horizontalAlign = 1;  // center
+    } else if (justifyContent == Justify::FlexEnd) {
+      horizontalAlign = 2;  // end
+    }
+
+    if (alignItems == Align::Center) {
+      verticalAlign = 1;  // center
+    } else if (alignItems == Align::FlexEnd) {
+      verticalAlign = 2;  // bottom
+    }
+
+    stackAlign = verticalAlign * 3 + horizontalAlign;
   }
-  
+
   // 使用 setStackAlignment 设置 Stack/Custom 节点的内容对齐
-  // NODE_STACK_ALIGN_CONTENT 才对 CustomNode 有效
   node.setStackAlignment(stackAlign);
   LOG(INFO) << "DirectNodeLayoutHelper: set stackAlign=" << stackAlign;
-  
-  // 6. JustifyContent (应用到 Container)
+
+  // 2. JustifyContent (应用到 Container)
   if (justifyContent != Justify::FlexStart) {
     int32_t arkJustifyContent = convertJustifyContent(justifyContent);
     node.setJustifyContent(arkJustifyContent);
     LOG(INFO) << "DirectNodeLayoutHelper: justifyContent=" << arkJustifyContent;
   }
-  
-  // 7. AlignItems (应用到 Container)
+
+  // 3. AlignItems (应用到 Container)
   if (alignItems != Align::Stretch) {
     int32_t arkAlignItems = convertAlignItems(alignItems);
     node.setAlignItems(arkAlignItems);
     LOG(INFO) << "DirectNodeLayoutHelper: alignItems=" << arkAlignItems;
   }
-  
-  // 8. FlexDirection (应用到 Container)
-  auto flexDirection = yogaStyle.flexDirection();
+
+  // 4. FlexDirection (应用到 Container)
   if (flexDirection != FlexDirection::Column) {
     int32_t arkFlexDirection = convertFlexDirection(flexDirection);
     node.setFlexDirection(arkFlexDirection);
     LOG(INFO) << "DirectNodeLayoutHelper: flexDirection=" << arkFlexDirection;
   }
-  
-  // 9. FlexWrap (应用到 Container)
+
+  // 5. FlexWrap (应用到 Container)
   auto flexWrap = yogaStyle.flexWrap();
   if (flexWrap != Wrap::NoWrap) {
     int32_t arkFlexWrap = convertFlexWrap(flexWrap);
     node.setFlexWrap(arkFlexWrap);
     LOG(INFO) << "DirectNodeLayoutHelper: flexWrap=" << arkFlexWrap;
   }
-  
-  // 10. AlignContent (应用到多行 Flex Container)
+
+  // 6. AlignContent (应用到多行 Flex Container)
   auto alignContent = yogaStyle.alignContent();
   if (alignContent != Align::FlexStart && alignContent != Align::Auto) {
     int32_t arkAlignContent = convertAlignContent(alignContent);

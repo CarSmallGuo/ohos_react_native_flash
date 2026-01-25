@@ -45,12 +45,28 @@ class DirectNodeLayoutHelper {
   static bool hasExplicitSize(const facebook::react::ViewProps& props);
 
   /**
-   * @brief 将 Flex 布局属性应用到 ArkUI 节点
-   * 
+   * @brief 将 Flex 子项属性应用到 ArkUI 节点
+   *
+   * 包括 flexGrow、flexShrink、flexBasis、alignSelf 等
+   * 这些属性控制节点在父容器中的布局行为
+   *
    * @param node ArkUI 节点
    * @param props ViewProps
    */
-  static void applyFlexLayoutToNode(
+  static void applyFlexItemPropertiesToNode(
+      ArkUINode& node,
+      const facebook::react::ViewProps& props);
+
+  /**
+   * @brief 将 Flex 容器属性应用到 ArkUI 节点
+   *
+   * 包括 flexDirection、justifyContent、alignItems、flexWrap、alignContent、stackAlignment 等
+   * 这些属性控制子节点的布局方式，只应在节点作为容器时调用
+   *
+   * @param node ArkUI 节点
+   * @param props ViewProps
+   */
+  static void applyFlexContainerPropertiesToNode(
       ArkUINode& node,
       const facebook::react::ViewProps& props);
 

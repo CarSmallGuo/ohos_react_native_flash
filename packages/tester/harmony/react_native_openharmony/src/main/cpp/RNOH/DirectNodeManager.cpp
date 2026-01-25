@@ -651,8 +651,10 @@ void DirectNodeManager::calculateAndApplyLayout(
     DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
     DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
 
-    // 应用 flex 布局属性（flexDirection, alignItems, justifyContent 等）
-    DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
+    // 应用 flex 子项属性（flexGrow, flexShrink, flexBasis, alignSelf）
+    DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
+    // 应用 flex 容器属性（flexDirection, alignItems, justifyContent 等）
+    DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *viewProps);
 
     // 设置 clip 属性
     if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
@@ -850,7 +852,8 @@ void DirectNodeManager::applyLayoutToNode(const DirectNodeOp& op) {
     DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
     DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
     DirectNodeLayoutHelper::applySizeConstraintsToNode(arkNode, *viewProps, parentSize);
-    DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
+    DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
+    DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *viewProps);
 
     // CustomNode 默认不注册 onMeasure/onLayout 事件，让 ArkUI 自行计算布局
 
@@ -902,7 +905,8 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
         // 1. 重新应用布局属性
         DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
         DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyFlexLayoutToNode(arkNode, *viewProps);
+        DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
+        DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *viewProps);
         
         // 2. 重新计算尺寸和位置
         facebook::react::Size parentSize = {0, 0};
@@ -1293,13 +1297,17 @@ void DirectNodeManager::updateRootNodeConstraints(
     // 更新根节点尺寸
     arkNode.setSize({maxWidth, maxHeight});
 
+    // 标记节点为 dirty，触发 ArkUI 对子树的重新布局计算
+    // 这会让 ArkUI 自动对 StackNode 的子节点（包括 CustomNode）进行重布局
+    arkNode.markDirty();
+
     // 更新 layoutMetrics
     facebook::react::LayoutMetrics rootMetrics = rootInstance->getLayoutMetrics();
     rootMetrics.frame.size = {maxWidth, maxHeight};
     rootMetrics.pointScaleFactor = getPointScaleFactor();
     rootInstance->setLayout(rootMetrics);
 
-    LOG(INFO) << "[DirectBinding] Root node constraints updated successfully";
+    LOG(INFO) << "[DirectBinding] Root node constraints updated successfully, markDirty called";
   } catch (const std::exception& e) {
     LOG(ERROR) << "[DirectBinding] updateRootNodeConstraints exception: " << e.what();
   }

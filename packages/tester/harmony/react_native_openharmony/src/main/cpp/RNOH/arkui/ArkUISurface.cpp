@@ -89,13 +89,15 @@ ArkUISurface::ArkUISurface(
     DisplayMetricsManager::Shared displayMetricsManager,
     SurfaceId surfaceId,
     size_t rnInstanceId,
-    std::string const& appKey)
+    std::string const& appKey,
+    DirectNodeManagerInterface::Shared directNodeManager)
     : m_surfaceId(surfaceId),
       m_scheduler(std::move(scheduler)),
       m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
       m_surfaceHandler(SurfaceHandler(appKey, surfaceId)),
       m_arkTSChannel(std::move(arkTSChannel)),
       m_displayMetricsManager(std::move(displayMetricsManager)),
+      m_directNodeManager(std::move(directNodeManager)),
       m_rnInstanceId(rnInstanceId) {
   m_scheduler->registerSurface(m_surfaceHandler);
   m_taskExecutor = taskExecutor;
@@ -121,7 +123,8 @@ ArkUISurface::ArkUISurface(ArkUISurface&& other) noexcept
       m_componentInstanceRegistry(std::move(other.m_componentInstanceRegistry)),
       m_surfaceHandler(std::move(other.m_surfaceHandler)),
       m_touchEventHandler(std::move(other.m_touchEventHandler)),
-      m_arkTSChannel(std::move(other.m_arkTSChannel)) {
+      m_arkTSChannel(std::move(other.m_arkTSChannel)),
+      m_directNodeManager(std::move(other.m_directNodeManager)) {
   m_threadGuard.assertThread();
   other.m_nodeContentHandle.reset();
 }
@@ -137,6 +140,7 @@ ArkUISurface& ArkUISurface::operator=(ArkUISurface&& other) noexcept {
   std::swap(m_surfaceHandler, other.m_surfaceHandler);
   std::swap(m_touchEventHandler, other.m_touchEventHandler);
   std::swap(m_arkTSChannel, other.m_arkTSChannel);
+  std::swap(m_directNodeManager, other.m_directNodeManager);
   return *this;
 }
 
@@ -348,5 +352,9 @@ DisplayMetrics ArkUISurface::getDisplayMetrics() {
 std::weak_ptr<UIInputEventHandler> ArkUISurface::getUIInputEventHandler() {
   return m_touchEventHandler;
 };
+
+void ArkUISurface::setDirectNodeManager(DirectNodeManagerInterface::Shared directNodeManager) {
+  m_directNodeManager = std::move(directNodeManager);
+}
 
 } // namespace rnoh
