@@ -23,6 +23,7 @@
 
 // RNOH patch: DirectNodeManager support
 #include "RNOH/DirectNodeManagerInterface.h"
+#include <react/renderer/components/view/ViewProps.h>
 namespace facebook::react {
 
 void UIManagerBinding::createAndInstallIfNeeded(
@@ -272,6 +273,23 @@ jsi::Value UIManagerBinding::get(
                   ShadowNodeTraits::Trait::FormsView);
 
               if (formsView) {
+                // 🔥 DEBUG: 打印 Props 中的 width/height 信息
+                auto props = shadowNode->getProps();
+                auto viewProps = std::dynamic_pointer_cast<const ViewProps>(props);
+                if (viewProps) {
+                  const auto& yogaStyle = viewProps->yogaStyle;
+                  auto widthDim = yogaStyle.dimension(yoga::Dimension::Width);
+                  auto heightDim = yogaStyle.dimension(yoga::Dimension::Height);
+                  LOG(INFO) << "[UIManagerBinding::pushCreate] tag=" << shadowNode->getTag()
+                            << " componentName=" << shadowNode->getComponentName()
+                            << " | width: unit=" << static_cast<int>(widthDim.unit())
+                            << " defined=" << (widthDim.value().isDefined() ? "Y" : "N")
+                            << " value=" << (widthDim.value().isDefined() ? widthDim.value().unwrap() : 0.0f)
+                            << " | height: unit=" << static_cast<int>(heightDim.unit())
+                            << " defined=" << (heightDim.value().isDefined() ? "Y" : "N")
+                            << " value=" << (heightDim.value().isDefined() ? heightDim.value().unwrap() : 0.0f);
+                }
+
                 // 将当前节点的 CREATE 操作放入队列
                 directNodeManager->pushCreate(
                     shadowNode->getTag(),
