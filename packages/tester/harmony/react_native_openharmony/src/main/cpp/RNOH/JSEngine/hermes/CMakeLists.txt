@@ -4,9 +4,10 @@ message("HERMES_V1_ENABLED is set to: ${HERMES_V1_ENABLED}")
 
 # HERMES
 add_library(hermes-engine::hermesvm SHARED IMPORTED)
-target_compile_definitions(hermes-engine::hermesvm INTERFACE
- # TODO: check if building in debug mode
-                    HERMES_ENABLE_DEBUGGER)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  target_compile_definitions(hermes-engine::hermesvm INTERFACE
+                             HERMES_ENABLE_DEBUGGER)
+endif()
 set_property(
   TARGET hermes-engine::hermesvm
   PROPERTY IMPORTED_LOCATION
