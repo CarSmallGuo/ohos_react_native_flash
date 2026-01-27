@@ -155,10 +155,10 @@ void TextInputComponentInstance::onTextSelectionChange(
     std::u16string newCharUtf16;
     bool noPreviousSelection = m_selectionLength == 0;
     int32_t newCursorPosition = location;
-    int32_t previousCursorPosition = m_lastSelectionLocation;
+    int32_t previousCursorPosition = m_selectionLocation;
     bool cursorDidNotMove = newCursorPosition == previousCursorPosition;
     bool cursorMovedBackwardsOrAtBeginningOfInput =
-        (newCursorPosition < m_lastSelectionLocation) || newCursorPosition <= 0;
+        (newCursorPosition < m_selectionLocation) || newCursorPosition <= 0;
     /**
      * Following part is to Check if cursor moved forward (not backward) and is
      * not at the start of input AND one of the following is true:
@@ -202,7 +202,6 @@ void TextInputComponentInstance::onTextSelectionChange(
     m_valueChanged = false;
   }
 
-  m_lastSelectionLocation = location;
   m_selectionLocation = location;
   m_selectionLength = length;
   m_selectionStart = static_cast<size_t>(location);
