@@ -52,6 +52,14 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
     return VIDEO_FORMATS.find(suffix) != VIDEO_FORMATS.end();
   }
 
+  bool isRemoteUri(const std::string& uri) {
+    if (uri.empty()) {
+      return false;
+    }
+    // Check if URI starts with "http" (matches both "http://" and "https://")
+    return uri.find("http", 0) == 0;
+  }
+
   ImageSourceResolver(
       ArkTSMessageHub::Shared const& subject,
       RNInstance::Weak rnInstance,
@@ -105,6 +113,10 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
         newSourcesCandidates);
 
     if (imageCandidate.type != facebook::react::ImageSource::Type::Remote) {
+      return {imageCandidate};
+    }
+
+    if (!isRemoteUri(imageCandidate.uri)) {
       return {imageCandidate};
     }
 
