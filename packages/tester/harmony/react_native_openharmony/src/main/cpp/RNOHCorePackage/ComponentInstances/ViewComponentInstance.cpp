@@ -10,11 +10,131 @@
 #include <glog/logging.h>
 
 namespace rnoh {
+
+bool ViewComponentInstance::shouldUseFlexNode(
+    const facebook::react::ViewProps& props) {
+  const auto& yogaStyle = props.yogaStyle;
+
+  // Condition 1: flexWrap is not 'nowrap'
+  // CustomNode's setFlexWrap is a no-op, so wrap requires FlexNode
+  auto flexWrap = yogaStyle.flexWrap();
+  if (flexWrap == facebook::yoga::Wrap::Wrap ||
+      flexWrap == facebook::yoga::Wrap::WrapReverse) {
+    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: flexWrap="
+              << static_cast<int>(flexWrap) << " -> true";
+    return true;
+  }
+
+  // Condition 2: flexDirection is not 'column'
+  // CustomNode's setFlexDirection actually sets NODE_DIRECTION (text direction),
+  // not flex direction, so row/row-reverse/column-reverse need FlexNode
+  auto flexDirection = yogaStyle.flexDirection();
+  if (flexDirection != facebook::yoga::FlexDirection::Column) {
+    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: flexDirection="
+              << static_cast<int>(flexDirection) << " -> true";
+    return true;
+  }
+
+  // Condition 3: justifyContent is space-between/space-around/space-evenly
+  // Stack's NODE_STACK_ALIGN_CONTENT only supports 9-grid alignment,
+  // cannot handle space distribution
+  auto justifyContent = yogaStyle.justifyContent();
+  if (justifyContent == facebook::yoga::Justify::SpaceBetween ||
+      justifyContent == facebook::yoga::Justify::SpaceAround ||
+      justifyContent == facebook::yoga::Justify::SpaceEvenly) {
+    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: justifyContent="
+              << static_cast<int>(justifyContent) << " -> true";
+    return true;
+  }
+
+  // Condition 4: Non-default justifyContent/alignItems combination
+  // Stack will stack children on top of each other, not arrange them
+  // To be safe, use FlexNode if not default values
+  auto alignItems = yogaStyle.alignItems();
+  if (justifyContent != facebook::yoga::Justify::FlexStart ||
+      (alignItems != facebook::yoga::Align::Stretch &&
+       alignItems != facebook::yoga::Align::Auto)) {
+    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: non-default "
+              << "justify/align -> true";
+    return true;
+  }
+
+  return false;
+}
+
 ViewComponentInstance::ViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)), m_customNode(m_arkUINodeCtx) {
+    : CppComponentInstance(std::move(context)) {
+  // Default: create CustomNode, may switch to FlexNode later in onPropsChanged
+  m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
+  m_customNode->setCustomNodeDelegate(this);
+  m_useFlexNode = false;
+  m_nodeInitialized = false;
+
   LOG(INFO) << "[ViewComponentInstance] Constructor, tag=" << getTag()
-            << ", customNode handle=" << reinterpret_cast<uintptr_t>(m_customNode.getArkUINodeHandle());
-  m_customNode.setCustomNodeDelegate(this);
+            << ", using CustomNode (default)"
+            << ", handle="
+            << reinterpret_cast<uintptr_t>(m_customNode->getArkUINodeHandle());
+}
+
+void ViewComponentInstance::initializeNode(
+    const facebook::react::ViewProps* props) {
+  if (!props) {
+    return;
+  }
+
+  bool needFlexNode = shouldUseFlexNode(*props);
+
+  // Only switch on first initialization to avoid losing children
+  if (!m_nodeInitialized) {
+    m_nodeInitialized = true;
+
+    if (needFlexNode) {
+      LOG(INFO) << "[ViewComponentInstance] Initializing with FlexNode, tag="
+                << getTag();
+
+      m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
+      m_flexNode->setFlexNodeDelegate(this);
+      m_customNode.reset();
+      m_useFlexNode = true;
+    } else {
+      LOG(INFO) << "[ViewComponentInstance] Initializing with CustomNode, tag="
+                << getTag();
+      // Already using CustomNode from constructor
+    }
+  } else if (needFlexNode != m_useFlexNode) {
+    // Log warning if props change would require different node type
+    LOG(WARNING) << "[ViewComponentInstance] Props changed would require "
+                 << "different node type (current: "
+                 << (m_useFlexNode ? "FlexNode" : "CustomNode")
+                 << ", needed: " << (needFlexNode ? "FlexNode" : "CustomNode")
+                 << "), but not switching to avoid losing children. tag="
+                 << getTag();
+  }
+}
+
+ArkUINode& ViewComponentInstance::getCurrentNode() {
+  if (m_useFlexNode && m_flexNode) {
+    return *m_flexNode;
+  }
+  return *m_customNode;
+}
+
+void ViewComponentInstance::insertChildToCurrentNode(
+    ArkUINode& child,
+    std::size_t index) {
+  if (m_useFlexNode && m_flexNode) {
+    m_flexNode->insertChild(child, index);
+  } else if (m_customNode) {
+    m_customNode->insertChild(child, index);
+  }
+}
+
+void ViewComponentInstance::removeChildFromCurrentNode(ArkUINode& child) {
+  if (m_useFlexNode && m_flexNode) {
+    m_flexNode->removeChild(child);
+  } else if (m_customNode) {
+    m_customNode->removeChild(child);
+  }
 }
 
 void ViewComponentInstance::onChildInserted(
@@ -24,7 +144,7 @@ void ViewComponentInstance::onChildInserted(
   if (m_props->removeClippedSubviews && !m_parent.expired()) {
     return;
   }
-  m_customNode.insertChild(
+  insertChildToCurrentNode(
       childComponentInstance->getLocalRootArkUINode(), index);
 }
 
@@ -32,8 +152,8 @@ void ViewComponentInstance::onChildRemoved(
     ComponentInstance::Shared const& childComponentInstance) {
   CppComponentInstance::onChildRemoved(childComponentInstance);
   m_childrenClippedState.erase(childComponentInstance->getTag());
-  m_customNode.removeChild(childComponentInstance->getLocalRootArkUINode());
-};
+  removeChildFromCurrentNode(childComponentInstance->getLocalRootArkUINode());
+}
 
 void ViewComponentInstance::onHoverIn() {
   if (m_eventEmitter != nullptr) {
@@ -64,14 +184,29 @@ bool ViewComponentInstance::isJSResponder() const {
 }
 
 void ViewComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
+  // Initialize node type before applying props
+  initializeNode(props.get());
+
   CppComponentInstance::onPropsChanged(props);
+
   if (!props->removeClippedSubviews && !m_childrenClippedState.empty()) {
     restoreClippedSubviews();
   }
+
+  // Apply focusable to the current node
   if (props->accessible) {
-    m_customNode.setFocusable(props->accessible);
+    if (m_useFlexNode && m_flexNode) {
+      m_flexNode->setFocusable(props->accessible);
+    } else if (m_customNode) {
+      m_customNode->setFocusable(props->accessible);
+    }
   } else if (props->rawProps.count("focusable") > 0) {
-    m_customNode.setFocusable(props->rawProps["focusable"].asBool());
+    bool focusable = props->rawProps["focusable"].asBool();
+    if (m_useFlexNode && m_flexNode) {
+      m_flexNode->setFocusable(focusable);
+    } else if (m_customNode) {
+      m_customNode->setFocusable(focusable);
+    }
   }
 }
 
@@ -93,7 +228,7 @@ void ViewComponentInstance::restoreClippedSubviews() {
     auto tag = child->getTag();
     if (auto it = m_childrenClippedState.find(tag);
         it != m_childrenClippedState.end() && it->second) {
-      m_customNode.insertChild(child->getLocalRootArkUINode(), i);
+      insertChildToCurrentNode(child->getLocalRootArkUINode(), i);
       it->second = false;
     }
     i++;
@@ -125,9 +260,9 @@ void ViewComponentInstance::updateClippedSubviews(bool childrenChange) {
     if (wasChildClipped) {
       m_childrenClippedState.insert_or_assign(tag, childClipped);
       if (childClipped) {
-        m_customNode.removeChild(child->getLocalRootArkUINode());
+        removeChildFromCurrentNode(child->getLocalRootArkUINode());
       } else {
-        m_customNode.insertChild(
+        insertChildToCurrentNode(
             child->getLocalRootArkUINode(), nextChildIndex);
       }
     }
@@ -156,7 +291,8 @@ void ViewComponentInstance::onClick() {
   }
 }
 
-CustomNode& ViewComponentInstance::getLocalRootArkUINode() {
-  return m_customNode;
+ArkUINode& ViewComponentInstance::getLocalRootArkUINode() {
+  return getCurrentNode();
 }
+
 } // namespace rnoh

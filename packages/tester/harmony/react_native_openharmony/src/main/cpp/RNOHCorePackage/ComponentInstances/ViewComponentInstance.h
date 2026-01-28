@@ -9,23 +9,71 @@
 #include <react/renderer/components/view/ViewShadowNode.h>
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/CustomNode.h"
+#include "RNOH/arkui/FlexNode.h"
 
 namespace rnoh {
+
+/**
+ * @brief Unified delegate interface that supports both CustomNode and FlexNode.
+ */
+class ViewNodeDelegate : public CustomNodeDelegate, public FlexNodeDelegate {
+ public:
+  virtual ~ViewNodeDelegate() = default;
+};
+
 class ViewComponentInstance
     : public CppComponentInstance<facebook::react::ViewShadowNode>,
-      public CustomNodeDelegate {
+      public ViewNodeDelegate {
  private:
   facebook::react::Size m_contentSize;
-  CustomNode m_customNode;
+
+  // Node type management: use either CustomNode or FlexNode
+  bool m_useFlexNode = false;
+  std::unique_ptr<CustomNode> m_customNode;
+  std::unique_ptr<FlexNode> m_flexNode;
+
   std::unordered_map<facebook::react::Tag, bool> m_childrenClippedState;
   facebook::react::Point m_previousOffset;
   bool m_isJSResponder = false;
+  bool m_nodeInitialized = false;
 
   bool isViewClipped(
       const ComponentInstance::Shared& child,
       facebook::react::Point currentOffset,
       facebook::react::Rect parentBoundingBox);
   void setIsJSResponder(bool isJSResponder) override;
+
+  /**
+   * @brief Determine if FlexNode should be used based on props.
+   *
+   * FlexNode is needed when any of the following conditions are met:
+   * - flexWrap is not 'nowrap'
+   * - flexDirection is not 'column'
+   * - justifyContent is 'space-between', 'space-around', or 'space-evenly'
+   *
+   * CustomNode (Stack) can only handle simple stacking with 9-grid alignment.
+   */
+  static bool shouldUseFlexNode(const facebook::react::ViewProps& props);
+
+  /**
+   * @brief Initialize or switch the underlying node based on props.
+   */
+  void initializeNode(const facebook::react::ViewProps* props);
+
+  /**
+   * @brief Helper to get the current active node.
+   */
+  ArkUINode& getCurrentNode();
+
+  /**
+   * @brief Insert child into the current node.
+   */
+  void insertChildToCurrentNode(ArkUINode& child, std::size_t index);
+
+  /**
+   * @brief Remove child from the current node.
+   */
+  void removeChildFromCurrentNode(ArkUINode& child);
 
  public:
   ViewComponentInstance(Context context);
@@ -47,6 +95,6 @@ class ViewComponentInstance
   void onHoverIn() override;
   void onHoverOut() override;
   bool isJSResponder() const override;
-  CustomNode& getLocalRootArkUINode() override;
+  ArkUINode& getLocalRootArkUINode() override;
 };
 } // namespace rnoh
