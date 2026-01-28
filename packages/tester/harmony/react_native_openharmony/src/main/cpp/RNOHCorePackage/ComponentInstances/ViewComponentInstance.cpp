@@ -137,9 +137,99 @@ void ViewComponentInstance::removeChildFromCurrentNode(ArkUINode& child) {
   }
 }
 
+bool ViewComponentInstance::childNeedsFlexNode(
+    const ComponentInstance::Shared& child) {
+  // Get child's props
+  auto childProps =
+      std::dynamic_pointer_cast<const facebook::react::ViewProps>(
+          child->getProps());
+
+  if (!childProps) {
+    return false; // Non-View component, no need to check
+  }
+
+  const auto& yogaStyle = childProps->yogaStyle;
+
+  // Check alignSelf
+  // alignSelf != Auto requires a real Flex container to work
+  auto alignSelf = yogaStyle.alignSelf();
+  if (alignSelf != facebook::yoga::Align::Auto) {
+    LOG(INFO) << "[ViewComponentInstance] childNeedsFlexNode: child tag="
+              << child->getTag()
+              << " has alignSelf=" << static_cast<int>(alignSelf)
+              << " -> need FlexNode";
+    return true;
+  }
+
+  // Optional: check other flex item properties that need Flex container
+  // e.g., flexGrow, flexShrink, flexBasis in certain scenarios
+  // For now, only check alignSelf
+
+  return false;
+}
+
+void ViewComponentInstance::upgradeToFlexNode() {
+  // Pre-check
+  if (m_useFlexNode) {
+    LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: already using "
+              << "FlexNode, tag=" << getTag();
+    return;
+  }
+
+  if (!m_customNode) {
+    LOG(ERROR) << "[ViewComponentInstance] upgradeToFlexNode: m_customNode "
+               << "is null, tag=" << getTag();
+    return;
+  }
+
+  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: starting upgrade, "
+            << "tag=" << getTag() << ", children count=" << m_children.size();
+
+  // 1. Collect all current child nodes' ArkUINode references
+  std::vector<ArkUINode*> childNodes;
+  childNodes.reserve(m_children.size());
+
+  for (const auto& child : m_children) {
+    childNodes.push_back(&child->getLocalRootArkUINode());
+  }
+
+  // 2. Remove all children from CustomNode
+  for (auto* childNode : childNodes) {
+    m_customNode->removeChild(*childNode);
+  }
+
+  // 3. Create new FlexNode
+  m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
+  m_flexNode->setFlexNodeDelegate(this);
+
+  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: FlexNode created, "
+            << "handle="
+            << reinterpret_cast<uintptr_t>(m_flexNode->getArkUINodeHandle());
+
+  // 4. Migrate children to FlexNode (preserve original order)
+  for (size_t i = 0; i < childNodes.size(); i++) {
+    m_flexNode->insertChild(*childNodes[i], i);
+  }
+
+  // 5. Release CustomNode
+  m_customNode.reset();
+
+  // 6. Update state flags
+  m_useFlexNode = true;
+
+  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: completed, tag="
+            << getTag() << ", migrated " << childNodes.size() << " children";
+}
+
 void ViewComponentInstance::onChildInserted(
     ComponentInstance::Shared const& childComponentInstance,
     std::size_t index) {
+  // Dynamic upgrade check: before inserting the child,
+  // check if we need to upgrade from CustomNode to FlexNode
+  if (!m_useFlexNode && childNeedsFlexNode(childComponentInstance)) {
+    upgradeToFlexNode();
+  }
+
   CppComponentInstance::onChildInserted(childComponentInstance, index);
   if (m_props->removeClippedSubviews && !m_parent.expired()) {
     return;

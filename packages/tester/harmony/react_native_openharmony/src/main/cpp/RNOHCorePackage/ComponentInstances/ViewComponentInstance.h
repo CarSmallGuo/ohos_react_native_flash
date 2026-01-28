@@ -75,6 +75,33 @@ class ViewComponentInstance
    */
   void removeChildFromCurrentNode(ArkUINode& child);
 
+  /**
+   * @brief Check if a child node requires FlexNode support.
+   *
+   * Checks the child's flex item properties (like alignSelf) to determine
+   * if the parent container needs to be upgraded to FlexNode.
+   *
+   * @param child The child component instance
+   * @return true if the child has properties that require FlexNode support
+   */
+  bool childNeedsFlexNode(const ComponentInstance::Shared& child);
+
+  /**
+   * @brief Dynamically upgrade from CustomNode to FlexNode.
+   *
+   * Upgrade process:
+   * 1. Collect all current child nodes from CustomNode
+   * 2. Remove all children from CustomNode
+   * 3. Create new FlexNode
+   * 4. Migrate children to FlexNode
+   * 5. Release CustomNode
+   * 6. Update state flags
+   *
+   * Note: This should be called in onChildInserted before actually inserting
+   * the child.
+   */
+  void upgradeToFlexNode();
+
  public:
   ViewComponentInstance(Context context);
 

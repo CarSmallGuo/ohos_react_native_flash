@@ -674,8 +674,14 @@ jsi::Value UIManagerBinding::get(
                 bool isConcreteView = node->getTraits().check(
                     ShadowNodeTraits::Trait::FormsView);
 
+                LOG(INFO) << "[StreamingCreate] completeRoot: checking node tag="
+                          << node->getTag() << ", FormsView=" << (isConcreteView ? "true" : "false")
+                          << ", parentTag=" << parentTag;
+
                 if (isConcreteView) {
                   // 是 concrete view，添加到父节点
+                  LOG(INFO) << "[StreamingCreate] completeRoot: adding concrete child tag="
+                            << node->getTag() << " to parent tag=" << parentTag;
                   directNodeManager->pushAppendChild(parentTag, node->getTag());
                 } else {
                   // 不是 concrete view，递归处理其子节点

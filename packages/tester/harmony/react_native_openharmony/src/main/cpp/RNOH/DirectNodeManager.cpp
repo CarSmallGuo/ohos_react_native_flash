@@ -634,15 +634,13 @@ void DirectNodeManager::calculateAndApplyLayout(
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
               << " setWidthPercent=100% setHeightPercent=100% setFlexGrow=" << flexValue;
   }
-  // 情况5：无尺寸定义（自动尺寸）- 只设置百分比 100%，让内容撑开
+  // 情况5：无尺寸定义（自动尺寸）- 不设置尺寸，让 ArkUI 根据内容自动计算
   else {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Auto Size (no explicit size)";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Auto Size (content-based)";
 
-    // 无明确尺寸，使用百分比 100% 填满父容器
-    arkNode.setWidthPercent(1.0f);
-    arkNode.setHeightPercent(1.0f);
-
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setWidthPercent=100% setHeightPercent=100%";
+    // 不设置任何尺寸属性，让 ArkUI Flex 布局根据内容自动计算
+    // 这样组件会根据其内容（如 Text）自动调整大小
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " no explicit size set, using content-based sizing";
   }
 
   // ========== 第3步：应用通用布局属性 ==========
