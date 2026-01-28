@@ -343,6 +343,7 @@ export interface AnyThreadTurboModuleContext {
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
   isDebugModeEnabled?: boolean;
+  reactNativeVersion: string;
 }
 
 /**
@@ -380,6 +381,7 @@ export type WorkerTurboModuleContextDependencies = {
   safeAreaInsetsProvider: SafeAreaInsetsProvider;
   launchUri?: string;
   isDebugModeEnabled?: boolean;
+  reactNativeVersion: string;
 };
 
 /**
@@ -392,8 +394,7 @@ export class WorkerTurboModuleContext implements AnyThreadTurboModuleContext {
    */
   constructor(
     public _workerTurboModuleContextDeps: WorkerTurboModuleContextDependencies,
-  ) {
-  }
+  ) {}
 
   /**
    * @returns RNOHLogger
@@ -442,5 +443,9 @@ export class WorkerTurboModuleContext implements AnyThreadTurboModuleContext {
    */
   get launchUri(): string | undefined {
     return this._workerTurboModuleContextDeps.launchUri;
+  }
+
+  get reactNativeVersion(): string {
+    return this._workerTurboModuleContextDeps.reactNativeVersion;
   }
 }

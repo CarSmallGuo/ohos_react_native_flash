@@ -53,6 +53,7 @@ interface CreateRNInstanceWorkerEnvPayload {
   architecture: "C_API"
   assetsDest: string
   launchUri: string
+  reactNativeVersion: string
 }
 
 class CreateRNInstanceWorkerEnvAckPayload {
@@ -200,6 +201,7 @@ export async function setupRNOHWorker(config: RNOHWorkerConfig) {
                   caPathProvider: rnInstanceConfig.caPathProvider ?? ((url: string) => ''),
                   safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
                   launchUri,
+                  reactNativeVersion: typedMessagePayload.reactNativeVersion,
                 },
                 uiTaskRunner: uiTaskRunner
               })

@@ -6,10 +6,15 @@
  */
 
 import deviceInfo from "@ohos.deviceInfo";
-import { TurboModule } from "../../RNOH/TurboModule";
+import { AnyThreadTurboModule } from '../../RNOH/TurboModule';
+import { AnyThreadTurboModuleContext } from '../../RNOH/RNOHContext';
 
-export class PlatformConstantsTurboModule extends TurboModule {
+export class PlatformConstantsTurboModule extends AnyThreadTurboModule {
   public static readonly NAME = 'PlatformConstants';
+
+  constructor(protected ctx: AnyThreadTurboModuleContext) {
+    super(ctx);
+  }
 
   getConstants() {
     let versionParts: unknown[] = this.ctx.reactNativeVersion.split('.', 3);
@@ -28,7 +33,7 @@ export class PlatformConstantsTurboModule extends TurboModule {
         minor: versionParts[1],
         patch: versionParts[2],
       },
-      rnohArchitecture: this.ctx.rnInstance.getArchitecture()
+      rnohArchitecture: this.ctx.rnInstance.getArchitecture(),
     };
   }
 }

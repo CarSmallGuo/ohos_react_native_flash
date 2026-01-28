@@ -48,6 +48,7 @@ export class RNInstanceRegistry {
   private resourceManager: resourceManager.ResourceManager
   private workerThreadPromise: Promise<WorkerThread> | undefined
   private instanceOptionsMap: Map<number, RNInstanceOptions> = new Map();
+  private reactNativeVersion: string;
   private launchUri?: string;
   private cacheDir?: string;
   private onInstanceCreated?: (rnInstance: RNInstanceImpl) => void
@@ -65,6 +66,7 @@ export class RNInstanceRegistry {
     defaultHttpClient: HttpClient,
     resourceManager: resourceManager.ResourceManager,
     workerThreadPromise: Promise<WorkerThread> | undefined,
+    reactNativeVersion: string,
     launchUri?: string,
     cacheDir?: string,
     onInstanceCreated?: (rnInstance: RNInstanceImpl) => void,
@@ -81,6 +83,7 @@ export class RNInstanceRegistry {
     this.defaultHttpClient = defaultHttpClient
     this.resourceManager = resourceManager
     this.workerThreadPromise = workerThreadPromise
+    this.reactNativeVersion = reactNativeVersion
     this.launchUri = launchUri
     this.cacheDir = cacheDir
     this.onInstanceCreated = onInstanceCreated
@@ -199,6 +202,7 @@ export class RNInstanceRegistry {
         architecture: "C_API",
         assetsDest: options.assetsDest ?? DEFAULT_ASSETS_DEST,
         launchUri: this.launchUri,
+        reactNativeVersion: this.reactNativeVersion,
       })
     }, 0)
     await workerThread.waitForMessage("RNOH_CREATE_WORKER_RN_INSTANCE_ACK",
