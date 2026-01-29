@@ -10,7 +10,10 @@
 
 #include <yoga/Yoga.h>
 #include <yoga/node/Node.h>
+#include <yoga/style/Style.h>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
 
 namespace facebook {
 namespace react {
@@ -24,11 +27,14 @@ class GuideLayout {
   }
 
   // Scaling function with percentage handling
-  // hasScaledPercent: tracks whether the first node with percentage has been
-  // scaled
+  // parentHasPercentWidth: whether any ancestor node has percentage width
+  // parentHasPercentHeight: whether any ancestor node has percentage height
+  // If parent has percentage, child's percentage won't be scaled (it inherits
+  // from parent's scaling)
   void scaleYogaNodeStyleWithPercentHandling(
       YGNodeRef yogaNode,
-      bool& hasScaledPercent);
+      bool parentHasPercentWidth,
+      bool parentHasPercentHeight);
 
   // Scan Yoga tree, find Modal nodes and scale their subtrees
   // Returns whether Modal was found and processed
@@ -47,6 +53,9 @@ class GuideLayout {
 
   // Reset Yoga tree layout state (used for recalculation)
   void resetYogaTreeState(YGNodeRef node);
+
+  // Restore original styles after layout calculation
+  void restoreOriginalStyles();
 
   // Set Modal content scaling feature toggle
   void setModalContentShrinkEnabled(bool enabled) {
@@ -68,6 +77,16 @@ class GuideLayout {
     return screenHeight_;
   }
 
+  // Get first non-zero top value
+  float getFirstNonZeroTop() const {
+    return firstNonZeroTop_;
+  }
+
+  // Check if Modal content uses absolute positioning
+  bool isModalContentAbsolute() const {
+    return modalContentIsAbsolute_;
+  }
+
   // Check if a node is in Modal subtree (used for font scaling)
   bool isInModalSubtree(int32_t tag) const {
     return modalSubtreeTags_.find(tag) != modalSubtreeTags_.end();
@@ -84,24 +103,19 @@ class GuideLayout {
     needsContentRefreshTags_.erase(tag);
   }
 
-  // Mark the beginning of a new layout cycle
-  void beginLayoutCycle() {
-    // Only clear scaling records for each new layout cycle, keep
-    // modalSubtreeTags_ to maintain font scaling state
-    scaledModalTags_.clear();
-    needsContentRefreshTags_.clear();
-  }
-
   // Clear all records when Modal no longer exists
   void clearAllModalState() {
-    scaledModalTags_.clear();
     modalSubtreeTags_.clear();
     needsContentRefreshTags_.clear();
+    originalStyles_.clear();
+    firstNonZeroTop_ = 0.0f;
+    modalContentIsAbsolute_ = false;
   }
 
   // Reset Modal subtree records (called before rescaling)
   void resetModalSubtreeTags() {
     modalSubtreeTags_.clear();
+    needsContentRefreshTags_.clear();
   }
 
   // Delete copy constructor and assignment operator
@@ -118,16 +132,24 @@ class GuideLayout {
   // Cached screen height
   float screenHeight_ = 0.0f;
 
-  bool enableModalContentShrink_ = true;
+  // First non-zero top value in Modal subtree
+  float firstNonZeroTop_ = 0.0f;
 
-  // Track Modal nodes that have been scaled (using ShadowNode's tag)
-  std::unordered_set<int32_t> scaledModalTags_;
+  // Whether Modal content uses absolute positioning
+  bool modalContentIsAbsolute_ = false;
+
+  bool enableModalContentShrink_ = true;
 
   // Track all node Tags in Modal subtree (used for font scaling judgment)
   std::unordered_set<int32_t> modalSubtreeTags_;
 
   // Track Paragraph nodes that need content cache refresh
   std::unordered_set<int32_t> needsContentRefreshTags_;
+
+  // Store original styles for restoration after layout calculation
+  // Key: ShadowNode Tag (stable across clones), Value: {YGNodeRef, Style}
+  std::unordered_map<int32_t, std::pair<YGNodeRef, yoga::Style>>
+      originalStyles_;
 
   // Collect all node Tags in Modal subtree
   void collectModalSubtreeTags(YGNodeRef yogaNode);
