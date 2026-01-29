@@ -24,11 +24,14 @@ class GuideLayout {
   }
 
   // Scaling function with percentage handling
-  // hasScaledPercent: tracks whether the first node with percentage has been
-  // scaled
+  // parentHasPercentWidth: whether any ancestor node has percentage width
+  // parentHasPercentHeight: whether any ancestor node has percentage height
+  // If parent has percentage, child's percentage won't be scaled (it inherits
+  // from parent's scaling)
   void scaleYogaNodeStyleWithPercentHandling(
       YGNodeRef yogaNode,
-      bool& hasScaledPercent);
+      bool parentHasPercentWidth,
+      bool parentHasPercentHeight);
 
   // Scan Yoga tree, find Modal nodes and scale their subtrees
   // Returns whether Modal was found and processed
