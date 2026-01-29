@@ -44,27 +44,16 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
   }
 
   if (std::strcmp(componentName, "ModalHostView") == 0) {
-    // Get Modal's tag
-    int32_t modalTag = shadowNode->getTag();
-
-    // Check if this Modal has already been scaled
-    if (scaledModalTags_.find(modalTag) != scaledModalTags_.end()) {
-      return true; // Already processed, don't scale again
-    }
-
     // Found Modal node, scale all its children
     // Use scaling function with percentage handling
-    bool hasScaledPercent = false;
+    // Modal node itself doesn't have percentage, so pass false for both
     size_t childCount = YGNodeGetChildCount(rootYogaNode);
     for (size_t i = 0; i < childCount; ++i) {
       YGNodeRef child = YGNodeGetChild(rootYogaNode, i);
-      scaleYogaNodeStyleWithPercentHandling(child, hasScaledPercent);
+      scaleYogaNodeStyleWithPercentHandling(child, false, false);
       // Collect all node Tags in subtree for font scaling judgment
       collectModalSubtreeTags(child);
     }
-
-    // Mark this Modal as already scaled
-    scaledModalTags_.insert(modalTag);
 
     foundModal = true;
     // No need to continue recursion, Modal's subtree has been processed
@@ -85,41 +74,52 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
 
 void GuideLayout::scaleYogaNodeStyleWithPercentHandling(
     YGNodeRef yogaNode,
-    bool& hasScaledPercent) {
+    bool parentHasPercentWidth,
+    bool parentHasPercentHeight) {
   if (!yogaNode) {
     return;
+  }
+
+  // Save original style before any modification (only save once per node)
+  if (originalStyles_.find(yogaNode) == originalStyles_.end()) {
+    originalStyles_[yogaNode] = yogaNode->getStyle();
   }
 
   auto style = yogaNode->getStyle();
   bool modified = false;
 
-  // Scale width - supports percentage
+  // Check if current node uses absolute positioning
+  bool isAbsolutePosition = (style.positionType() == YGPositionTypeAbsolute);
+
+  // Check if current node has percentage width/height
   YGValue width = style.dimensions()[YGDimensionWidth];
+  YGValue height = style.dimensions()[YGDimensionHeight];
+  bool currentHasPercentWidth = (width.unit == YGUnitPercent && width.value > 0);
+  bool currentHasPercentHeight = (height.unit == YGUnitPercent && height.value > 0);
+
+  // Scale width - supports percentage
   if (width.unit == YGUnitPoint && width.value > 0) {
     style.dimensions()[YGDimensionWidth] =
         YGValue{width.value * scaleFactor_, YGUnitPoint};
     modified = true;
-  } else if (
-      width.unit == YGUnitPercent && width.value > 0 && !hasScaledPercent) {
-    // Only scale the first node with percentage width encountered
+  } else if (currentHasPercentWidth && !parentHasPercentWidth) {
+    // Scale percentage width only if parent doesn't have percentage width
+    // If parent has percentage, child's percentage is relative to parent's scaled size
     style.dimensions()[YGDimensionWidth] =
         YGValue{width.value * scaleFactor_, YGUnitPercent};
-    hasScaledPercent = true;
     modified = true;
   }
 
-  // Scale height - supports percentage - supports percentage
-  YGValue height = style.dimensions()[YGDimensionHeight];
+  // Scale height - supports percentage
   if (height.unit == YGUnitPoint && height.value > 0) {
     style.dimensions()[YGDimensionHeight] =
         YGValue{height.value * scaleFactor_, YGUnitPoint};
     modified = true;
-  } else if (
-      height.unit == YGUnitPercent && height.value > 0 && !hasScaledPercent) {
-    // Only scale the first node with percentage height encountered
+  } else if (currentHasPercentHeight && !parentHasPercentHeight) {
+    // Scale percentage height only if parent doesn't have percentage height
+    // If parent has percentage, child's percentage is relative to parent's scaled size
     style.dimensions()[YGDimensionHeight] =
         YGValue{height.value * scaleFactor_, YGUnitPercent};
-    hasScaledPercent = true;
     modified = true;
   }
 
@@ -173,45 +173,20 @@ void GuideLayout::scaleYogaNodeStyleWithPercentHandling(
     }
   }
 
-  // Scale position (only process absolute values)
-  for (int edge = YGEdgeLeft; edge <= YGEdgeAll; ++edge) {
-    YGValue position = style.position()[static_cast<YGEdge>(edge)];
-    if (position.unit == YGUnitPoint && position.value != 0) {
-      style.position()[static_cast<YGEdge>(edge)] =
-          YGValue{position.value * scaleFactor_, YGUnitPoint};
-      modified = true;
-    }
-  }
-
-  // Scale gap (only process absolute values)
-  for (int gutter = YGGutterColumn; gutter <= YGGutterAll; ++gutter) {
-    YGValue gap = style.gap()[static_cast<YGGutter>(gutter)];
-    if (gap.unit == YGUnitPoint && gap.value > 0) {
-      style.gap()[static_cast<YGGutter>(gutter)] =
-          YGValue{gap.value * scaleFactor_, YGUnitPoint};
-      modified = true;
-    }
-  }
-
-  // Scale flexBasis (only process absolute values)
-  auto flexBasisRef = style.flexBasis();
-  YGValue flexBasis = static_cast<YGValue>(
-      static_cast<facebook::yoga::detail::CompactValue>(flexBasisRef));
-  if (flexBasis.unit == YGUnitPoint && flexBasis.value > 0) {
-    style.flexBasis() = YGValue{flexBasis.value * scaleFactor_, YGUnitPoint};
-    modified = true;
-  }
-
   if (modified) {
     yogaNode->setStyle(style);
     yogaNode->setDirty(true);
   }
 
-  // Recursively process child nodes, pass the same percentage flag
+  // Recursively process child nodes
+  // Pass whether current node or any ancestor has percentage width/height
+  bool childParentHasPercentWidth = parentHasPercentWidth || currentHasPercentWidth;
+  bool childParentHasPercentHeight = parentHasPercentHeight || currentHasPercentHeight;
+
   size_t childCount = YGNodeGetChildCount(yogaNode);
   for (size_t i = 0; i < childCount; ++i) {
     YGNodeRef child = YGNodeGetChild(yogaNode, i);
-    scaleYogaNodeStyleWithPercentHandling(child, hasScaledPercent);
+    scaleYogaNodeStyleWithPercentHandling(child, childParentHasPercentWidth, childParentHasPercentHeight);
   }
 }
 
@@ -251,54 +226,51 @@ float GuideLayout::findMaxContentHeight(YGNodeRef node, float screenHeight) {
     return 0;
   }
 
-  float nodeHeight = YGNodeLayoutGetHeight(node);
-  float maxHeight = 0;
+  // Get node's own layout height
+  float selfHeight = YGNodeLayoutGetHeight(node);
 
-  // Check if current node's style height is fixed (not flex-stretched)
-  auto style = node->getStyle();
-  YGValue styleHeight = style.dimensions()[YGDimensionHeight];
-
-  // If node has fixed height style (Point or Percent), and layout height
-  // exceeds screen This indicates it's an actual content container
-  bool hasFixedHeight =
-      (styleHeight.unit == YGUnitPoint && styleHeight.value > 0) ||
-      (styleHeight.unit == YGUnitPercent && styleHeight.value > 0);
-
-  if (hasFixedHeight && nodeHeight > 0) {
-    // This is a node with fixed height content
-    maxHeight = nodeHeight;
-  }
-
-  // Recursively check child nodes
+  // Calculate the maximum bottom position stretched by child nodes
+  float maxChildBottom = 0;
   size_t childCount = YGNodeGetChildCount(node);
+
   for (size_t i = 0; i < childCount; ++i) {
     YGNodeRef child = YGNodeGetChild(node, i);
-    float childMaxHeight = findMaxContentHeight(child, screenHeight);
-    if (childMaxHeight > maxHeight) {
-      maxHeight = childMaxHeight;
+    if (!child) {
+      continue;
+    }
+
+    // Get child's top offset relative to parent
+    float childTop = YGNodeLayoutGetTop(child);
+    
+    // Save first non-zero top value and check if it uses absolute positioning
+    if (firstNonZeroTop_ == 0.0f) {
+      firstNonZeroTop_ = childTop;
+    }
+        
+    if (!modalContentIsAbsolute_) {
+      auto childStyle = child->getStyle();
+      modalContentIsAbsolute_ = (childStyle.positionType() == YGPositionTypeAbsolute);
+    }    
+
+    // Recursively get child's effective height (considering its nested
+    // children)
+    float childEffectiveHeight = findMaxContentHeight(child, screenHeight);
+
+    // Child's bottom position in parent's coordinate system
+    float childBottom = childTop + childEffectiveHeight;
+
+    if (childBottom > maxChildBottom) {
+      maxChildBottom = childBottom;
     }
   }
 
-  // If no fixed-height child nodes found, check total height stretched by
-  // children
-  if (maxHeight == 0 && childCount > 0) {
-    float contentBottom = 0;
-    for (size_t i = 0; i < childCount; ++i) {
-      YGNodeRef child = YGNodeGetChild(node, i);
-      float childHeight = YGNodeLayoutGetHeight(child);
-      float childTop = YGNodeLayoutGetTop(child);
-      float childBottom = childTop + childHeight;
-      if (childBottom > contentBottom) {
-        contentBottom = childBottom;
-      }
-    }
-    // Only consider when content stretched by children exceeds screen
-    if (contentBottom > screenHeight) {
-      maxHeight = contentBottom;
-    }
-  }
+  // Determine effective height: max(self height, height stretched by children)
+  // For both percentage and non-percentage nodes, use the same rule so that
+  // padding/border and node's own height are not undercounted
+  float effectiveHeight =
+      (maxChildBottom > selfHeight) ? maxChildBottom : selfHeight;
 
-  return maxHeight;
+  return effectiveHeight;
 }
 
 YGNodeRef GuideLayout::findModalNode(YGNodeRef rootYogaNode) {
@@ -355,6 +327,12 @@ bool GuideLayout::checkModalNeedsScaling(
 
   // Cache available height
   screenHeight_ = availableHeight;
+  
+  // Reset first non-zero top value
+  firstNonZeroTop_ = 0.0f;
+  
+  // Reset absolute position flag
+  modalContentIsAbsolute_ = false;
 
   // Find Modal node
   YGNodeRef modalNode = findModalNode(rootYogaNode);
@@ -367,19 +345,37 @@ bool GuideLayout::checkModalNeedsScaling(
   // Recursively find maximum content height in Modal subtree (use original
   // screen height as reference)
   float maxContentHeight = findMaxContentHeight(modalNode, screenHeight);
+  // Skip scaling if Modal content uses absolute positioning
+  if (modalContentIsAbsolute_) {
+    scaleFactor_ = 1.0f;
+    return false;
+  }
 
-  // Determine if scaling is needed: content height exceeds original screen
-  // height
   bool needsScale = maxContentHeight > screenHeight;
-
+  
+  // Additional scaling condition: if firstNonZeroTop_ < 30
+  constexpr float MIN_TOP_THRESHOLD = 30.0f;
+  bool needsScaleForSmallTop = (firstNonZeroTop_ < MIN_TOP_THRESHOLD);
   if (needsScale) {
     // Auto-calculate scale factor: available height / content height
     float calculatedScale =
         (maxContentHeight > 0) ? availableHeight / maxContentHeight : 1.0f;
-
     // Scale factor cannot be less than MIN_SCALE_FACTOR (0.85)
     scaleFactor_ = (calculatedScale < MIN_SCALE_FACTOR) ? MIN_SCALE_FACTOR
                                                         : calculatedScale;
+  } else if (needsScaleForSmallTop) {
+    // Scale when top offset is too small (< 30)
+    // Scale factor = (screenHeight - 30) / (maxContentHeight - firstNonZeroTop_)
+    float adjustedAvailableHeight = screenHeight - MIN_TOP_THRESHOLD;
+    float adjustedContentHeight = screenHeight - firstNonZeroTop_;
+    float calculatedScale = (adjustedContentHeight > 0) 
+        ? adjustedAvailableHeight / adjustedContentHeight : 1.0f;
+    calculatedScale = (calculatedScale < scaleFactor_) ? calculatedScale
+                                                        : scaleFactor_;
+    // Scale factor cannot be less than MIN_SCALE_FACTOR (0.85)
+    scaleFactor_ = (calculatedScale < MIN_SCALE_FACTOR) ? MIN_SCALE_FACTOR
+                                                        : calculatedScale;
+    needsScale = true;
   } else {
     // No scaling needed, reset to 1.0
     scaleFactor_ = 1.0f;
@@ -405,6 +401,18 @@ void GuideLayout::resetYogaTreeState(YGNodeRef node) {
       resetYogaTreeState(child);
     }
   }
+}
+
+void GuideLayout::restoreOriginalStyles() {
+  for (const auto& pair : originalStyles_) {
+    YGNodeRef node = pair.first;
+    const YGStyle& style = pair.second;
+    if (node) {
+      node->setStyle(style);
+      // No need to setDirty since layout calculation is already done
+    }
+  }
+  originalStyles_.clear();
 }
 
 } // namespace react
