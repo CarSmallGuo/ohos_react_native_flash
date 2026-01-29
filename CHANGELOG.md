@@ -1,4 +1,7 @@
 # Changelog
+## 6.1.0.290
+
+- fix: TextInput compatible with API less than 15,([f65af46f8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f65af46f8a3f78b928826646917ff220e51af1e1  ))
 
 ## 6.1.0.262
 

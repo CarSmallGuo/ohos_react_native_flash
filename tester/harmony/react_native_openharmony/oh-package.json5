@@ -9,7 +9,7 @@
     org: '',
   },
   type: 'module',
-  version: '0.72.114',
+  version: '0.72.117',
   dependencies: {
     "@ppd/ffrt": "^1.1.5"
   },
