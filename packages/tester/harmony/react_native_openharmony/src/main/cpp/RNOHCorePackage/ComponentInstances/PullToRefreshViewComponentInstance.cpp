@@ -7,6 +7,7 @@
 
 #include "PullToRefreshViewComponentInstance.h"
 #include <react/renderer/components/FBReactNativeSpec/Props.h>
+#include "RNOH/RNInstanceInternal.h"
 #include "ScrollViewComponentInstance.h"
 
 using namespace rnoh;
@@ -145,6 +146,31 @@ void PullToRefreshViewComponentInstance::onRefresh() {
     m_eventEmitter->onRefresh({});
   }
   m_enableOnRefreshNativeEvent = true;
+  auto instance =
+      std::static_pointer_cast<RNInstanceInternal>(m_deps->rnInstance.lock());
+  if (!instance) {
+    return;
+  }
+  instance->getTaskExecutor()->runTask(
+      TaskThread::JS,
+      [wptr = this->weak_from_this(), wInstance = instance->weak_from_this()] {
+        auto ptr = std::static_pointer_cast<PullToRefreshViewComponentInstance>(
+            wptr.lock());
+        auto instance =
+            std::static_pointer_cast<RNInstanceInternal>(wInstance.lock());
+        if (!ptr || !instance || !ptr->m_props || ptr->m_props->refreshing) {
+          return;
+        }
+        instance->getTaskExecutor()->runTask(
+            TaskThread::MAIN, [wptr]() mutable {
+              auto ptr =
+                  std::static_pointer_cast<PullToRefreshViewComponentInstance>(
+                      wptr.lock());
+              if (ptr && ptr->m_props && !ptr->m_props->refreshing) {
+                ptr->getLocalRootArkUINode().setNativeRefreshing(false);
+              }
+            });
+      });
 }
 
 void PullToRefreshViewComponentInstance::onRefreshStateChanged(
