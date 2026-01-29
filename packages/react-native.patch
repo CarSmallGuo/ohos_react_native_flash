@@ -6465,7 +6465,7 @@ index 20b92e97ac5..83eb658bc64 100644
  
  namespace facebook::react {
  
-@@ -650,7 +651,36 @@
+@@ -650,7 +651,32 @@
      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
    }
  
@@ -6475,22 +6475,18 @@ index 20b92e97ac5..83eb658bc64 100644
 +    YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
 +
 +    if (modalNode) {
-+      // Only process when Modal exists
-+      // Begin new layout cycle, clear previous scaling records (but keep
-+      // modalSubtreeTags_)
-+      GuideLayout::getInstance().beginLayoutCycle();
-+
 +      // Check if Modal height exceeds screen
 +      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
 +          &yogaNode_, ownerHeight);
-+
 +      if (needsRescale) {
 +        // Reset state, apply scaling, recalculate
-+        // Clear modalSubtreeTags_ before rescaling, will be recollected later
 +        GuideLayout::getInstance().resetModalSubtreeTags();
 +        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
 +        GuideLayout::getInstance().scanAndScaleModalSubtrees(&yogaNode_);
 +        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
++        // Restore original styles after layout calculation to prevent repeated
++        // scaling
++        GuideLayout::getInstance().restoreOriginalStyles();
 +      }
 +    } else {
 +      // Clear all state when Modal doesn't exist
