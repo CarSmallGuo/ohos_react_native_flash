@@ -60,6 +60,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL);
 
   void updateConstraints(
@@ -70,6 +71,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL);
   void start(
       float minWidth,
@@ -79,6 +81,7 @@ class ArkUISurface : public Surface,
       float viewportOffsetX,
       float viewportOffsetY,
       float pixelRatio,
+      float fontSizeMultiplier,
       bool isRTL,
       folly::dynamic const& initialProps,
       std::shared_ptr<facebook::react::LayoutAnimationDriver> const&
@@ -87,6 +90,7 @@ class ArkUISurface : public Surface,
   void stop(std::function<void()> onStop);
   void stopSynchronously();
   void setDisplayMode(facebook::react::DisplayMode displayMode);
+  void setDisplayMetrics(float pixelRatio, float fontSizeMultiplier);
   Surface::LayoutContext getLayoutContext() override;
   DisplayMetrics getDisplayMetrics() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;

@@ -41,7 +41,7 @@ export interface  RNInstancePerformanceMetricsSnapshot {
   TURBO_MODULE_MAIN_THREAD_COUNT: number;
 }
 
-export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED"
+export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED" | "ENABLE_MODAL_CONTENT_SHRINK"
 
 type RawRNOHError = {
   message: string,
@@ -223,6 +223,7 @@ export class NapiBridge {
     surfaceOffsetX: number,
     surfaceOffsetY: number,
     pixelRatio: number,
+    fontSizeMultiplier: number | undefined,
     isRTL: boolean,
     initialProps: any) {
     const result = this.libRNOHApp?.startSurface(
@@ -235,6 +236,7 @@ export class NapiBridge {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier ?? 1.0,
       isRTL,
       initialProps,
     );
@@ -251,6 +253,7 @@ export class NapiBridge {
     surfaceOffsetX: number,
     surfaceOffsetY: number,
     pixelRatio: number,
+    fontSizeMultiplier: number | undefined,
     isRTL: boolean,
   ) {
     const result = this.libRNOHApp?.updateSurfaceConstraints(
@@ -263,6 +266,7 @@ export class NapiBridge {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier ?? 1.0,
       isRTL
     );
     return this.unwrapResult(result)
@@ -278,6 +282,7 @@ export class NapiBridge {
     surfaceOffsetX: number,
     surfaceOffsetY: number,
     pixelRatio: number,
+    fontSizeMultiplier: number | undefined,
     isRTL: boolean,
   ) {
     const result = this.libRNOHApp?.measureSurface(
@@ -290,6 +295,7 @@ export class NapiBridge {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier ?? 1.0,
       isRTL
     );
     return this.unwrapResult<{ width: number, height: number }>(result)

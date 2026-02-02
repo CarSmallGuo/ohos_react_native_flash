@@ -92,6 +92,7 @@ export class SurfaceHandle {
       maxWidth,
       maxHeight,
     } = getConstraints(ctx);
+    const fontSizeMultiplier = ctx.fontSizeMultiplier;
     this.napiBridge.startSurface(
       this.rnInstance.getId(),
       this.tag,
@@ -102,6 +103,7 @@ export class SurfaceHandle {
       ctx.surfaceOffsetX,
       ctx.surfaceOffsetY,
       ctx.pixelRatio,
+      fontSizeMultiplier,
       ctx.isRTL,
       this.props);
     this.running = true
@@ -142,6 +144,7 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
     } = ctx;
     this.surfaceCtx = {
@@ -152,7 +155,8 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       isRTL,
-      pixelRatio
+      pixelRatio,
+      fontSizeMultiplier
     };
 
     this.napiBridge.updateSurfaceConstraints(
@@ -165,6 +169,7 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
     );
   }
@@ -185,6 +190,7 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
     } = this.surfaceCtx;
 
     this.surfaceCtx = {
@@ -195,7 +201,8 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       isRTL,
-      pixelRatio
+      pixelRatio,
+      fontSizeMultiplier
     };
 
     this.napiBridge.updateSurfaceConstraints(
@@ -208,6 +215,7 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
     );
   }
@@ -229,11 +237,12 @@ export class SurfaceHandle {
       surfaceOffsetX,
       surfaceOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
     } = ctx
     return this.napiBridge.measureSurface(this.rnInstance.getId(), this.tag, minWidth, minHeight, maxWidth, maxHeight,
       surfaceOffsetX,
-      surfaceOffsetY, pixelRatio, isRTL)
+      surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL)
   }
 
   /**
