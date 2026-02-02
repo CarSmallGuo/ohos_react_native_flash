@@ -505,6 +505,9 @@ ScrollViewComponentInstance::handleGestureInterrupt(
 }
 
 void ScrollViewComponentInstance::regsiterGestureInterruptEvent() {
+  if (!IsAtLeastApi18()) {
+    return;
+  }
   auto api1 = OH_ArkUI_QueryModuleInterfaceByName(
       ARKUI_NATIVE_GESTURE, "ArkUI_NativeGestureAPI_1");
   if (!api1) {
