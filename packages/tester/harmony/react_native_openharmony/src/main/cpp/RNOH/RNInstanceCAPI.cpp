@@ -137,6 +137,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::updateSurfaceConstraints";
   facebook::react::TraceSection s(
@@ -153,6 +154,7 @@ void RNInstanceCAPI::updateSurfaceConstraints(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -165,6 +167,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL) {
   DLOG(INFO) << "RNInstanceCAPI::measureSurface";
   facebook::react::TraceSection s(
@@ -181,6 +184,7 @@ facebook::react::Size RNInstanceCAPI::measureSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL);
 }
 
@@ -193,6 +197,7 @@ void RNInstanceCAPI::startSurface(
     float viewportOffsetX,
     float viewportOffsetY,
     float pixelRatio,
+    float fontSizeMultiplier,
     bool isRTL,
     folly::dynamic&& initialProps) {
   DLOG(INFO) << "RNInstanceCAPI::startSurface";
@@ -208,6 +213,7 @@ void RNInstanceCAPI::startSurface(
       viewportOffsetX,
       viewportOffsetY,
       pixelRatio,
+      fontSizeMultiplier,
       isRTL,
       std::move(initialProps),
       m_animationDriver);
@@ -306,6 +312,14 @@ std::optional<Surface::Weak> RNInstanceCAPI::getSurfaceByRootTag(
   }
   return it->second;
 };
+
+void RNInstanceCAPI::updateSurfacesDisplayMetrics(
+    float pixelRatio,
+    float fontSizeMultiplier) {
+  for (const auto& [_, surface] : m_surfaceById) {
+    surface->setDisplayMetrics(pixelRatio, fontSizeMultiplier);
+  }
+}
 
 void RNInstanceCAPI::installJSBindings(facebook::jsi::Runtime& rt) {
   // install `console.log` (etc.) implementation

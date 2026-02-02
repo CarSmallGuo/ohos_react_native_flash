@@ -442,6 +442,7 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
     return;
   }
   textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
+  updateSurfacesDisplayMetrics(scale.asDouble(), fontScale.asDouble());
 
   auto windowPhysicalPixels =
       parsePhysicalPixels(payload["windowPhysicalPixels"]);
