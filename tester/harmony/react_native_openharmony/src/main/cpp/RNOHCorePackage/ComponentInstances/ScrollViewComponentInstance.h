@@ -6,6 +6,7 @@
  */
 
 #pragma once
+#include <arkui/native_gesture.h>
 #include <react/renderer/components/scrollview/ScrollViewEventEmitter.h>
 #include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
 #include "RNOH/CppComponentInstance.h"
@@ -171,11 +172,13 @@ class ScrollViewComponentInstance
   void setNestedScrollMode(ArkUI_ScrollNestedMode scrollForward, ArkUI_ScrollNestedMode scrollBackward);
 
   void onTouchEventActionUp();
-
+  ArkUI_GestureInterruptResult handleGestureInterrupt(ArkUI_GestureInterruptInfo* info);
+    
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
 
  private:
+  void regsiterGestureInterruptEvent();
   void updateStateWithContentOffset(facebook::react::Point contentOffset);
   void updateOffsetAfterChildChange(facebook::react::Point offset);
   bool isContentSmallerThanContainer(SharedConcreteProps const& props);
@@ -200,6 +203,8 @@ class ScrollViewComponentInstance
   bool shouldDisableScrollInteraction();
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand = std::nullopt;
   rnoh::VelocityTracker m_velocityTracker;
+  ArkUI_NativeGestureAPI_1  *scrollGestureApi1_;
+  ArkUI_NativeGestureAPI_2  *scrollGestureApi2_;
 };
 
 /**

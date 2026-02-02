@@ -6,6 +6,7 @@
  */
 
 #include "ScrollViewComponentInstance.h"
+#include <arkui/native_gesture.h>
 #include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
 #include <react/renderer/components/scrollview/ScrollViewState.h>
 #include <react/renderer/core/ConcreteState.h>
@@ -54,6 +55,7 @@ ScrollViewComponentInstance::ScrollViewComponentInstance(Context context)
   m_scrollNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
   m_scrollNode.setScrollNodeDelegate(this);
   m_scrollNode.setNestedScroll(ARKUI_SCROLL_NESTED_MODE_SELF_FIRST);
+  this->regsiterGestureInterruptEvent();
 }
 
 //  Called from PullToRefresh
@@ -450,7 +452,134 @@ void ScrollViewComponentInstance::onScrollStop() {
    * sticky component.
    */
   m_onPullToRefreshOffsetY = std::nullopt;
+}       
+
+static ArkUI_GestureInterruptResult GestureInterruptTrampoline(
+    ArkUI_GestureInterruptInfo* info) {
+//    auto* instance =
+//        static_cast<ScrollViewComponentInstance*>(userData);
+    // 获取自定义手势判定回调中的用户自定义信息
+    auto* instance = reinterpret_cast<ScrollViewComponentInstance *>(OH_ArkUI_GestureInterrupter_GetUserData(info));
+    if (!instance) {
+        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+    }
+
+    return instance->handleGestureInterrupt(info);
 }
+
+ArkUI_GestureInterruptResult
+ScrollViewComponentInstance::handleGestureInterrupt(
+    ArkUI_GestureInterruptInfo* info
+) {
+    auto outerRecognizer = OH_ArkUI_GestureInterruptInfo_GetRecognizer(info);
+    if (!outerRecognizer) {
+        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+    }
+
+    ArkUI_GestureDirectionMask mask;
+    OH_ArkUI_GetPanGestureDirectionMask(outerRecognizer, &mask);
+
+    if (mask != GESTURE_DIRECTION_HORIZONTAL) {
+        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+    }
+
+    auto* event = OH_ArkUI_GestureInterruptInfo_GetGestureEvent(info);
+    if (!event) {
+        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+    }
+    if (OH_ArkUI_IsBuiltInGesture(outerRecognizer) &&
+        scrollGestureApi1_->getGestureType(outerRecognizer) ==
+            ArkUI_GestureRecognizerType::PAN_GESTURE) {
+
+        auto offsetX = OH_ArkUI_PanGesture_GetOffsetX(event);
+
+        if (this->getScrollOffset().x <= 0 && offsetX > 0) {
+            LOG(INFO) << "hyb_log 右滑";
+            return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_REJECT;
+        } else if (this->getScrollOffset().x == (this->getScrollViewMetrics().contentSize.width) && offsetX < 0) {
+            LOG(INFO) << "hyb_log 左滑";
+            return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_REJECT;
+        }
+    }
+
+    return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+}
+
+void ScrollViewComponentInstance::regsiterGestureInterruptEvent() {
+    
+    auto api1 = OH_ArkUI_QueryModuleInterfaceByName(
+        ARKUI_NATIVE_GESTURE, "ArkUI_NativeGestureAPI_1");
+    if (!api1) {
+        return;
+    }
+    scrollGestureApi1_ =
+        reinterpret_cast<ArkUI_NativeGestureAPI_1*>(api1);
+    
+    auto api2 = OH_ArkUI_QueryModuleInterfaceByName(
+        ARKUI_NATIVE_GESTURE, "ArkUI_NativeGestureAPI_2");
+    if (!api2) {
+        return;
+    }
+    scrollGestureApi2_ =
+        reinterpret_cast<ArkUI_NativeGestureAPI_2*>(api2);
+
+    scrollGestureApi2_->setGestureInterrupterToNode(
+        this->getLocalRootArkUINode().getArkUINodeHandle(),
+        this,
+        GestureInterruptTrampoline
+    );
+}
+
+//static ArkUI_NativeGestureAPI_1 *scrollGestureApi = nullptr;
+//// 使用静态函数包装lambda
+//static std::function<ArkUI_GestureInterruptResult(ArkUI_GestureInterruptInfo*)> gLambdaWrapper;
+//void ScrollViewComponentInstance::regsiterGestureInterruptEvent() {
+//    auto gestureApi = OH_ArkUI_QueryModuleInterfaceByName(ARKUI_NATIVE_GESTURE, "ArkUI_NativeGestureAPI_1");
+//    if (!gestureApi) {
+//        return;
+//    }
+//    auto scrollGestureApi = reinterpret_cast<ArkUI_NativeGestureAPI_1 *>(gestureApi);
+//    if (!scrollGestureApi) {
+//        return;
+//    }
+//    auto GestureInterruptFunc = [this, &scrollGestureApi](ArkUI_GestureInterruptInfo *info) {
+//        auto outerRecognizer = OH_ArkUI_GestureInterruptInfo_GetRecognizer(info);
+//        if (!outerRecognizer) {
+//            return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+//        }
+//        // 获取手势的方向
+//        ArkUI_GestureDirectionMask mask;
+//        OH_ArkUI_GetPanGestureDirectionMask(outerRecognizer, &mask);
+//        if (mask == GESTURE_DIRECTION_HORIZONTAL) {
+//            LOG(INFO) << "hyb_log scroll GESTURE_DIRECTION_HORIZONTAL";
+//            ArkUI_GestureEvent *event = OH_ArkUI_GestureInterruptInfo_GetGestureEvent(info);
+//            if (!event) {
+//                return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+//            }
+////            if (OH_ArkUI_IsBuiltInGesture(outerRecognizer)） {
+//            if (OH_ArkUI_IsBuiltInGesture(outerRecognizer) &&
+//                scrollGestureApi->getGestureType(outerRecognizer) == ArkUI_GestureRecognizerType::PAN_GESTURE) {
+//                // 获取手势的水平位移
+//                auto offsetX = OH_ArkUI_PanGesture_GetOffsetX(event);
+//                LOG(INFO) << "hyb_log offsetY: " << offsetX;
+////                if (1) {
+//                if (this->isAtEnd(this->getScrollOffset())) {
+//                    if (offsetX > 0) {
+//                        LOG(INFO) << "hyb_log 右滑";
+//                        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_REJECT;
+//                    } else if (offsetX < 0) {
+//                        LOG(INFO) << "hyb_log 左滑";
+//                        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_REJECT;
+//                    }
+//                }
+//            }
+//        }
+//        return ArkUI_GestureInterruptResult::GESTURE_INTERRUPT_RESULT_CONTINUE;
+//    };
+//    gLambdaWrapper = GestureInterruptFunc;
+//    scrollGestureApi->setGestureInterrupterToNode(this->getLocalRootArkUINode().getArkUINodeHandle(),
+//                                                  gLambdaWrapper);
+//}
 
 float ScrollViewComponentInstance::onScrollFrameBegin(
     float offset,
