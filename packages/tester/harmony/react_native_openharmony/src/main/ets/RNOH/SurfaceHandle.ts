@@ -5,20 +5,20 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {DisplayMode} from './CppBridgeUtils';
-import type {Tag} from './DescriptorBase';
-import type {NapiBridge} from './NapiBridge';
-import type {RNInstance, SurfaceContext} from './RNInstance';
-import {NodeContent} from '@ohos.arkui.node';
-import {UIContext} from '@kit.ArkUI';
+import { DisplayMode } from './CppBridgeUtils'
+import type { Tag } from './DescriptorBase'
+import type { NapiBridge } from './NapiBridge'
+import type { RNInstance, SurfaceContext } from './RNInstance'
+import { NodeContent } from '@ohos.arkui.node'
+import { UIContext } from '@kit.ArkUI'
 
-export type SurfaceProps = Record<string, any>;
+export type SurfaceProps = Record<string, any>
 
 function getConstraints(ctx: SurfaceContext): {
-  minWidth: number;
-  minHeight: number;
-  maxWidth: number;
-  maxHeight: number;
+  minWidth: number
+  minHeight: number
+  maxWidth: number
+  maxHeight: number
 } {
   if ('width' in ctx) {
     return {
@@ -26,9 +26,9 @@ function getConstraints(ctx: SurfaceContext): {
       minHeight: ctx.height,
       maxWidth: ctx.width,
       maxHeight: ctx.height,
-    };
+    }
   } else {
-    return ctx;
+    return ctx
   }
 }
 
@@ -37,12 +37,12 @@ function getConstraints(ctx: SurfaceContext): {
  * @brief Native wrapper for cpp (and JS) methods of a surface
  */
 export class SurfaceHandle {
-  private destroyed: boolean = false;
-  private displayMode: DisplayMode = DisplayMode.Suspended;
-  private props: SurfaceProps;
-  private startingPromise: Promise<unknown> | undefined = undefined;
-  private running: boolean = false;
-  private surfaceCtx: SurfaceContext = null;
+  private destroyed: boolean = false
+  private displayMode: DisplayMode = DisplayMode.Suspended
+  private props: SurfaceProps
+  private startingPromise: Promise<unknown> | undefined = undefined
+  private running: boolean = false
+  private surfaceCtx: SurfaceContext = null
 
   /**
    * @param rnInstance - RNInstance Id
@@ -60,20 +60,16 @@ export class SurfaceHandle {
     private napiBridge: NapiBridge,
     private onDestroyed: (surfaceHandle: SurfaceHandle) => void,
   ) {
-    this.rnInstance.descriptorRegistry.createRootDescriptor(this.tag);
-    this.napiBridge.createSurface(
-      this.rnInstance.getId(),
-      this.tag,
-      this.appKey,
-    );
-    this.props = defaultProps;
+    this.rnInstance.descriptorRegistry.createRootDescriptor(this.tag)
+    this.napiBridge.createSurface(this.rnInstance.getId(), this.tag, this.appKey)
+    this.props = defaultProps
   }
 
   /**
    * @returns surface tag
    */
   public getTag(): Tag {
-    return this.tag;
+    return this.tag
   }
 
   /**
@@ -85,13 +81,13 @@ export class SurfaceHandle {
    */
   public start(ctx: SurfaceContext, props: SurfaceProps) {
     if (this.destroyed) {
-      throw new Error('start called on a destroyed surface');
+      throw new Error('start called on a destroyed surface')
     }
 
-    this.surfaceCtx = ctx;
-    this.props = {...this.defaultProps, ...props};
-    const {minWidth, minHeight, maxWidth, maxHeight} = getConstraints(ctx);
-    const fontSizeMultiplier = ctx.fontSizeMultiplier;
+    this.surfaceCtx = ctx
+    this.props = { ...this.defaultProps, ...props }
+    const { minWidth, minHeight, maxWidth, maxHeight } = getConstraints(ctx)
+    const fontSizeMultiplier = ctx.fontSizeMultiplier
     this.napiBridge.startSurface(
       this.rnInstance.getId(),
       this.tag,
@@ -105,8 +101,8 @@ export class SurfaceHandle {
       fontSizeMultiplier,
       ctx.isRTL,
       this.props,
-    );
-    this.running = true;
+    )
+    this.running = true
   }
 
   /**
@@ -116,10 +112,10 @@ export class SurfaceHandle {
    */
   public async stop() {
     if (this.destroyed) {
-      throw new Error('stop called on a destroyed surface');
+      throw new Error('stop called on a destroyed surface')
     }
-    await this.napiBridge.stopSurface(this.rnInstance.getId(), this.tag);
-    this.running = false;
+    await this.napiBridge.stopSurface(this.rnInstance.getId(), this.tag)
+    this.running = false
   }
 
   /**
@@ -130,16 +126,10 @@ export class SurfaceHandle {
    */
   public updateConstraints(ctx: SurfaceContext) {
     if (this.destroyed) {
-      throw new Error('updateConstraints called on a destroyed surface');
+      throw new Error('updateConstraints called on a destroyed surface')
     }
-    const {minWidth, minHeight, maxWidth, maxHeight} = getConstraints(ctx);
-    const {
-      surfaceOffsetX,
-      surfaceOffsetY,
-      pixelRatio,
-      fontSizeMultiplier,
-      isRTL,
-    } = ctx;
+    const { minWidth, minHeight, maxWidth, maxHeight } = getConstraints(ctx)
+    const { surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL } = ctx
     this.surfaceCtx = {
       minWidth,
       minHeight,
@@ -150,21 +140,9 @@ export class SurfaceHandle {
       isRTL,
       pixelRatio,
       fontSizeMultiplier,
-    };
+    }
 
-    this.napiBridge.updateSurfaceConstraints(
-      this.rnInstance.getId(),
-      this.tag,
-      minWidth,
-      minHeight,
-      maxWidth,
-      maxHeight,
-      surfaceOffsetX,
-      surfaceOffsetY,
-      pixelRatio,
-      fontSizeMultiplier,
-      isRTL,
-    );
+    this.napiBridge.updateSurfaceConstraints(this.rnInstance.getId(), this.tag, minWidth, minHeight, maxWidth, maxHeight, surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL)
   }
 
   /**
@@ -173,11 +151,8 @@ export class SurfaceHandle {
    * @param isRTL - layout direction
    */
   public updateRTL(isRTL: boolean) {
-    const {minWidth, minHeight, maxWidth, maxHeight} = getConstraints(
-      this.surfaceCtx,
-    );
-    const {surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier} =
-      this.surfaceCtx;
+    const { minWidth, minHeight, maxWidth, maxHeight } = getConstraints(this.surfaceCtx)
+    const { surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier } = this.surfaceCtx
 
     this.surfaceCtx = {
       minWidth,
@@ -189,21 +164,9 @@ export class SurfaceHandle {
       isRTL,
       pixelRatio,
       fontSizeMultiplier,
-    };
+    }
 
-    this.napiBridge.updateSurfaceConstraints(
-      this.rnInstance.getId(),
-      this.tag,
-      minWidth,
-      minHeight,
-      maxWidth,
-      maxHeight,
-      surfaceOffsetX,
-      surfaceOffsetY,
-      pixelRatio,
-      fontSizeMultiplier,
-      isRTL,
-    );
+    this.napiBridge.updateSurfaceConstraints(this.rnInstance.getId(), this.tag, minWidth, minHeight, maxWidth, maxHeight, surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL)
   }
 
   /**
@@ -213,34 +176,16 @@ export class SurfaceHandle {
    * @returns surface size
    */
   measure(ctx: SurfaceContext) {
-    const {minWidth, minHeight, maxWidth, maxHeight} = getConstraints(ctx);
-    const {
-      surfaceOffsetX,
-      surfaceOffsetY,
-      pixelRatio,
-      fontSizeMultiplier,
-      isRTL,
-    } = ctx;
-    return this.napiBridge.measureSurface(
-      this.rnInstance.getId(),
-      this.tag,
-      minWidth,
-      minHeight,
-      maxWidth,
-      maxHeight,
-      surfaceOffsetX,
-      surfaceOffsetY,
-      pixelRatio,
-      fontSizeMultiplier,
-      isRTL,
-    );
+    const { minWidth, minHeight, maxWidth, maxHeight } = getConstraints(ctx)
+    const { surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL } = ctx
+    return this.napiBridge.measureSurface(this.rnInstance.getId(), this.tag, minWidth, minHeight, maxWidth, maxHeight, surfaceOffsetX, surfaceOffsetY, pixelRatio, fontSizeMultiplier, isRTL)
   }
 
   /**
    * @returns current DisplayMode
    */
   public getDisplayMode(): DisplayMode {
-    return this.displayMode;
+    return this.displayMode
   }
 
   /**
@@ -250,20 +195,16 @@ export class SurfaceHandle {
    */
   public setDisplayMode(displayMode: DisplayMode) {
     if (this.destroyed) {
-      throw new Error('setDisplayMode called on a destroyed surface');
+      throw new Error('setDisplayMode called on a destroyed surface')
     }
-    this.napiBridge.setSurfaceDisplayMode(
-      this.rnInstance.getId(),
-      this.tag,
-      displayMode,
-    );
+    this.napiBridge.setSurfaceDisplayMode(this.rnInstance.getId(), this.tag, displayMode)
   }
 
   /**
    * @returns surface props.
    */
   public getProps(): SurfaceProps {
-    return this.props;
+    return this.props
   }
 
   /**
@@ -271,12 +212,8 @@ export class SurfaceHandle {
    * @param props - new props
    */
   public setProps(props: SurfaceProps) {
-    this.props = {...this.defaultProps, ...props};
-    this.napiBridge.setSurfaceProps(
-      this.rnInstance.getId(),
-      this.tag,
-      this.props,
-    );
+    this.props = { ...this.defaultProps, ...props }
+    this.napiBridge.setSurfaceProps(this.rnInstance.getId(), this.tag, this.props)
   }
 
   /**
@@ -286,29 +223,29 @@ export class SurfaceHandle {
    */
   public destroy() {
     if (this.destroyed) {
-      return;
+      return
     }
     if (this.running) {
-      throw new Error('Surface must be stopped before can be destroyed');
+      throw new Error('Surface must be stopped before can be destroyed')
     }
-    this.napiBridge.destroySurface(this.rnInstance.getId(), this.tag);
-    this.destroyed = true;
-    this.rnInstance.descriptorRegistry.deleteRootDescriptor(this.tag);
-    this.onDestroyed(this);
+    this.napiBridge.destroySurface(this.rnInstance.getId(), this.tag)
+    this.destroyed = true
+    this.rnInstance.descriptorRegistry.deleteRootDescriptor(this.tag)
+    this.onDestroyed(this)
   }
 
   /**
    * @returns if surface is running.
    */
   public isRunning() {
-    return this.running;
+    return this.running
   }
 
   /**
    * @returns if surface is destroyed.
    */
   public isDestroyed() {
-    return this.destroyed;
+    return this.destroyed
   }
 
   /**
@@ -318,12 +255,8 @@ export class SurfaceHandle {
    * @returns null
    * @throws RNOHError on cpp side if failed to get the RNInstance
    */
-  public attachRootView(
-    instanceId: number,
-    surfaceId: number,
-    nodeContent: NodeContent,
-  ) {
-    return this.napiBridge.attachRootView(instanceId, surfaceId, nodeContent);
+  public attachRootView(instanceId: number, surfaceId: number, nodeContent: NodeContent) {
+    return this.napiBridge.attachRootView(instanceId, surfaceId, nodeContent)
   }
 
   /**
@@ -333,9 +266,9 @@ export class SurfaceHandle {
    * @throws RNOHError on cpp side if failed to get the RNInstance
    */
   public detachRootView(instanceId: number, surfaceId: number) {
-    return this.napiBridge.detachRootView(instanceId, surfaceId);
+    return this.napiBridge.detachRootView(instanceId, surfaceId)
   }
   public setUIContext(instanceId: number, context: UIContext) {
-    return this.napiBridge.setUIContext(instanceId, context);
+    return this.napiBridge.setUIContext(instanceId, context)
   }
 }
