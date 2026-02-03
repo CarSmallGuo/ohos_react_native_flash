@@ -58,6 +58,10 @@ void TextInputComponentInstance::onChange(
     m_eventEmitter->onChange(getTextInputMetrics());
   }
   m_valueChanged = true;
+
+  int32_t contentLength = countUtf16Characters(m_content);
+  auto location = std::max<int32_t>(contentLength - m_endOffset, 0);
+  setSelection(location, 0);
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {
@@ -86,12 +90,9 @@ void TextInputComponentInstance::onBlur(ArkUINode* node) {
 
 void TextInputComponentInstance::onFocus(ArkUINode* node) {
   this->m_focused = true;
-  if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = m_selectionStart.value();
-  }
   if (this->m_clearTextOnFocus) {
-    m_textAreaNode.setTextContent("");
-    m_textInputNode.setTextContent("");
+    setTextContent("");
+    setSelection(0, 0);
   }
   if (m_props->traits.selectTextOnFocus) {
     m_textInputNode.setTextSelection(0, m_content.size());
@@ -134,21 +135,17 @@ void TextInputComponentInstance::onWillDelete(
   }
 }
 
+void TextInputComponentInstance::setSelection(int32_t location, int32_t length) {
+  m_selectionLocation = location;
+  m_selectionLength = length;
+  m_selectionStart = static_cast<size_t>(location);
+  m_selectionEnd = static_cast<size_t>(location + length);
+}
+
 void TextInputComponentInstance::onTextSelectionChange(
     ArkUINode* node,
     int32_t location,
     int32_t length) {
-  if (m_isControlledTextInput &&
-      m_hasLatestControlledValueChangeBeenProcessed) {
-    m_caretPositionForControlledInput = m_selectionStart.value();
-    /**
-     * `m_valueChanged` is used here because "setTextAndSelection" command is
-     * emitted only if value has changed.
-     */
-    if (m_valueChanged) {
-      m_hasLatestControlledValueChangeBeenProcessed = false;
-    }
-  }
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   } else if (m_valueChanged) {
@@ -198,17 +195,16 @@ void TextInputComponentInstance::onTextSelectionChange(
       m_eventEmitter->onKeyPress(keyPressMetrics);
     }
   }
-  if (m_valueChanged) {
-    m_valueChanged = false;
-  }
-
-  m_selectionLocation = location;
-  m_selectionLength = length;
-  m_selectionStart = static_cast<size_t>(location);
-  m_selectionEnd = static_cast<size_t>(location + length);
-  if (m_eventEmitter) {
+  if (m_eventEmitter != NULL) {
     m_eventEmitter->onSelectionChange(getTextInputMetrics());
   }
+  if (m_valueChanged) {
+    m_valueChanged = false;
+    return;
+  }
+  int32_t contentLength = countUtf16Characters(m_content);
+  m_endOffset = std::max<int32_t>(contentLength - location - length, 0);
+  setSelection(location, length);
 }
 
 void TextInputComponentInstance::onContentSizeChange(
@@ -278,7 +274,6 @@ TextInputComponentInstance::getOnContentSizeChangeMetrics() {
 void TextInputComponentInstance::onPropsChanged(
     SharedConcreteProps const& props) {
   m_multiline = props->traits.multiline;
-  m_isControlledTextInput = !props->text.empty();
   if (m_multiline) {
     m_textInputNode.setTextInputNodeDelegate(nullptr);
     m_textAreaNode.setTextAreaNodeDelegate(this);
@@ -576,36 +571,25 @@ int32_t TextInputComponentInstance::countUtf16Characters(
   }
   return len;
 }
-
-void TextInputComponentInstance::setTextContentAndSelection(
-    std::string const& content,
-    size_t selectionStart,
-    size_t selectionEnd) {
-  if (selectionStart > selectionEnd) {
-    // swap to match behavior on Android
-    std::swap(selectionStart, selectionEnd);
-  }
-
+void TextInputComponentInstance::setTextContent(std::string const& content) {
+  m_content = content;
   m_textInputNode.setTextContent(content);
   m_textAreaNode.setTextContent(content);
-  m_textInputNode.setTextSelection(selectionStart, selectionEnd);
-  m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
-  m_selectionStart = selectionStart;
-  m_selectionEnd = selectionEnd;
-  m_content = content;
 }
 
-void TextInputComponentInstance::setTextContent(std::string const& content) {
-  // NOTE: if selection isn't set explicitly by JS side, we want it to stay
-  // roughly in the same place, rather than have it move to the end of the
-  // input (which is the ArkUI default behaviour)
-  auto selectionFromEnd = countUtf16Characters(m_content) - m_selectionLocation;
-  auto selectionStart = countUtf16Characters(content) - selectionFromEnd;
-  auto selectionEnd = selectionStart + m_selectionLength;
-  if (m_isControlledTextInput) {
-    m_caretPositionForControlledInput = selectionStart;
+void TextInputComponentInstance::setTextSelection(int32_t selectionStart, int32_t selectionEnd) {
+  if (selectionStart < 0 || selectionEnd < 0) {
+    int32_t contentLength = countUtf16Characters(m_content);
+    int32_t location = contentLength - m_endOffset;
+    m_textInputNode.setTextSelection(location, location);
+    m_textAreaNode.setTextSelection(location, location);
+    return;
   }
-  setTextContentAndSelection(content, selectionStart, selectionEnd);
+  if (selectionStart > selectionEnd) {
+    std::swap(selectionStart, selectionEnd);
+  }
+  m_textInputNode.setTextSelection(selectionStart, selectionEnd);
+  m_textAreaNode.setTextSelection(selectionStart, selectionEnd);
 }
 
 void TextInputComponentInstance::onCommandReceived(
@@ -618,38 +602,18 @@ void TextInputComponentInstance::onCommandReceived(
       blur();
     }
     focus();
-    if (m_selectionStart.has_value() && m_selectionEnd.has_value() &&
-        !m_props->traits.selectTextOnFocus) {
-      m_textInputNode.setTextSelection(
-          m_selectionStart.value(), m_selectionEnd.value());
-      m_textAreaNode.setTextSelection(
-          m_selectionStart.value(), m_selectionEnd.value());
-    }
-    if (m_isControlledTextInput) {
-      m_caretPositionForControlledInput = m_selectionStart.value();
+    if (m_selectionStart.has_value() && m_selectionEnd.has_value() && !m_props->traits.selectTextOnFocus) {
+      setTextSelection(m_selectionStart.value(), m_selectionEnd.value());
     }
   } else if (commandName == "blur") {
     blur();
-  } else if (
-      commandName == "setTextAndSelection" && args.isArray() &&
-      args.size() == 4 && args[0].asInt() >= m_nativeEventCount) {
-    m_hasLatestControlledValueChangeBeenProcessed = true;
+  } else if (commandName == "setTextAndSelection" && args.isArray() && args.size() == 4 &&
+             args[0].asInt() >= m_nativeEventCount) {
     auto textContent = args[1].asString();
     auto selectionStart = args[2].asInt();
     auto selectionEnd = args[3].asInt();
-
-    if (selectionStart < 0) {
-      if (m_isControlledTextInput) {
-        setTextContentAndSelection(
-            textContent,
-            m_caretPositionForControlledInput,
-            m_caretPositionForControlledInput);
-      } else {
-        setTextContent(textContent);
-      }
-    } else {
-      setTextContentAndSelection(textContent, selectionStart, selectionEnd);
-    }
+    setTextContent(textContent);
+    setTextSelection(selectionStart, selectionEnd);
   }
 }
 
@@ -664,6 +628,10 @@ void TextInputComponentInstance::onStateChanged(
   auto content = getTextContentFromState(state);
 
   setTextContent(content);
+  int32_t contentLength = countUtf16Characters(content);
+  int32_t location = contentLength - m_endOffset;
+  setSelection(location, 0);
+  setTextSelection(location, location);
 }
 
 ArkUINode& TextInputComponentInstance::getLocalRootArkUINode() {
