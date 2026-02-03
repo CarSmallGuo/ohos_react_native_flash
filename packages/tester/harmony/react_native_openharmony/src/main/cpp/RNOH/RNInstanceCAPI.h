@@ -177,9 +177,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
   std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() override;
 
   void installJSBindings(facebook::jsi::Runtime& rt) override;
-  void updateSurfacesDisplayMetrics(
-      float pixelRatio,
-      float fontSizeMultiplier) override;    
+  void updateSurfacesDisplayMetrics(float pixelRatio, float fontSizeMultiplier)
+      override;
 
   std::unordered_map<facebook::react::SurfaceId, ArkUISurface::Shared>
       m_surfaceById;
