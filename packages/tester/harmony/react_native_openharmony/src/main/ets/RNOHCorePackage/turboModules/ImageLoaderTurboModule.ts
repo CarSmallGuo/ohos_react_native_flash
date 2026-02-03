@@ -5,17 +5,17 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { UITurboModule } from '../../RNOH/TurboModule';
+import { AnyThreadTurboModule } from '../../RNOH/TurboModule';
 import {
   RemoteImageDiskCache,
   RemoteImageLoader, RemoteImageMemoryCache
 } from '../../RemoteImageLoader';
-import { UITurboModuleContext } from '../../RNOH/RNOHContext';
+import { AnyThreadTurboModuleContext } from '../../RNOH/RNOHContext';
 import image from '@ohos.multimedia.image';
 import {fileIo} from '@kit.CoreFileKit';
 import {media} from '@kit.MediaKit';
 
-export class ImageLoaderTurboModule extends UITurboModule {
+export class ImageLoaderTurboModule extends AnyThreadTurboModule {
   static NAME = "ImageLoader" as const
   private imageLoader: RemoteImageLoader
   private videoThumbnailCache: RemoteImageDiskCache
@@ -26,7 +26,7 @@ export class ImageLoaderTurboModule extends UITurboModule {
     ".rm", ".rmvb", ".f4v", ".mxf"
   ]);
 
-  constructor(protected ctx: UITurboModuleContext) {
+  constructor(protected ctx: AnyThreadTurboModuleContext) {
     super(ctx)
     const cacheSize = 128;
     this.imageLoader = new RemoteImageLoader(
