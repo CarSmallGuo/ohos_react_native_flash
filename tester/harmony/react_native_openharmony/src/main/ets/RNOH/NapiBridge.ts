@@ -109,7 +109,7 @@ export class NapiBridge {
     return this.libRNOHApp?.onInit(shouldCleanUpRNInstances, {
       handleError: (err: RawRNOHError) => {
         arkTSBridgeHandler.handleError(new RNOHError({
-          whatHappened: err.message,
+            whatHappened: err.message,
           howCanItBeFixed: (err.suggestions ?? []),
           customStack: (err.stacktrace ?? []).join("\n"),
         }))
@@ -206,7 +206,7 @@ export class NapiBridge {
     bundle: JsBundle,
     sourceURL:
       string): Promise<void> {
-        return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
           this.libRNOHApp?.loadScript(instanceId, bundle, sourceURL, (errorMsg: string) => {
             errorMsg ? reject(new Error(errorMsg)) : resolve()
           });
@@ -382,7 +382,7 @@ export class NapiBridge {
         suggestions?: string[]
       }) => {
         handler.handleError(new RNOHError({
-          whatHappened: errData.message,
+            whatHappened: errData.message,
           howCanItBeFixed: (errData.suggestions ?? []),
           customStack: (errData.stacktrace ?? []).join("\n"),
         }))
@@ -393,6 +393,8 @@ export class NapiBridge {
       getMetadata: (name: string) => handler.getMetadata(name),
       getSDKApiVersion: () => deviceInfo.sdkApiVersion,
     });
+    const isSpecialEquipment = this.getDeviceInfo();
+    this.libRNOHApp?.setDeviceInfo(isSpecialEquipment);
   }
 
   postMessageToCpp(name: string, payload: any) {
@@ -427,5 +429,16 @@ export class NapiBridge {
   setUIContext(instanceId: number, context: UIContext) {
     const result = this.libRNOHApp?.setUIContext(instanceId, context)
     return this.unwrapResult(result);
+  }
+
+  getDeviceInfo(): boolean {
+    const deviceType: string = deviceInfo.deviceType; // 'phone' | 'tablet' | 'pc'
+    let isSpecialEquipment = false;
+    if (deviceType === 'tablet' || deviceType === 'pc') {
+      isSpecialEquipment = true;
+    } else if (deviceType === 'phone') {
+      isSpecialEquipment = display.isFoldable();
+    }
+    return isSpecialEquipment;
   }
 }
