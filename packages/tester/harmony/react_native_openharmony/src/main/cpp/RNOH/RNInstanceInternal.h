@@ -211,7 +211,7 @@ class RNInstanceInternal
   void initializeScheduler(
       std::shared_ptr<TurboModuleProvider> turboModuleProvider);
   virtual std::shared_ptr<TurboModuleProvider> createTurboModuleProvider() = 0;
-      virtual void updateSurfacesDisplayMetrics(
+  virtual void updateSurfacesDisplayMetrics(
       float pixelRatio,
       float fontSizeMultiplier) {}
   void onUITick(UITicker::Timestamp recentVSyncTimestamp);
