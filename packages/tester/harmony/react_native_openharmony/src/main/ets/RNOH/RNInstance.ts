@@ -5,63 +5,63 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type UIAbility from '@ohos.app.ability.UIAbility'
-import { UIContext } from '@kit.ArkUI'
-import { RNComponentCommandHub } from './RNComponentCommandHub'
-import { DescriptorRegistry, DescriptorWrapperFactory } from './DescriptorRegistry'
-import { ComponentManagerRegistry } from './ComponentManagerRegistry'
-import { SurfaceHandle } from './SurfaceHandle'
-import { TurboModuleProvider } from './TurboModuleProvider'
-import { EventEmitter, EventEmitterOptions } from './EventEmitter'
-import type { RNOHLogger } from './RNOHLogger'
-import type { CppFeatureFlag, NapiBridge } from './NapiBridge'
-import type { UITurboModuleContext } from './RNOHContext'
-import type { JSBundleProvider } from './JSBundleProvider'
-import { JSBundleProviderError } from './JSBundleProvider'
-import type { Tag } from './DescriptorBase'
-import type { AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboModuleFactory } from './RNPackage'
-import type { AnyThreadTurboModule, UITurboModule } from './TurboModule'
-import { ResponderLockDispatcher } from './ResponderLockDispatcher'
-import { DevToolsController } from './DevToolsController'
-import { RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack } from './RNOHError'
-import window from '@ohos.window'
-import { DevServerHelper } from './DevServerHelper'
-import { HttpClient, CAPathProvider } from '../HttpClient/HttpClient'
-import resourceManager from '@ohos.resourceManager'
-import { WorkerThread } from "./WorkerThread"
-import font from "@ohos.font"
-import { RNOHMarker, RNOHMarkerEventPayload } from './RNOHMarker'
-import { JSEngineName } from './types'
-import { common } from '@kit.AbilityKit'
-import { emitter } from '@kit.BasicServicesKit'
-import { JSPackagerClient } from "./JSPackagerClient"
+import type UIAbility from '@ohos.app.ability.UIAbility';
+import {UIContext} from '@kit.ArkUI';
+import {RNComponentCommandHub} from './RNComponentCommandHub';
+import {DescriptorRegistry, DescriptorWrapperFactory} from './DescriptorRegistry';
+import {ComponentManagerRegistry} from './ComponentManagerRegistry';
+import {SurfaceHandle} from './SurfaceHandle';
+import {TurboModuleProvider} from './TurboModuleProvider';
+import {EventEmitter, EventEmitterOptions} from './EventEmitter';
+import type {RNOHLogger} from './RNOHLogger';
+import type {CppFeatureFlag, NapiBridge} from './NapiBridge';
+import type {UITurboModuleContext} from './RNOHContext';
+import type {JSBundleProvider} from './JSBundleProvider';
+import {JSBundleProviderError} from './JSBundleProvider';
+import type {Tag} from './DescriptorBase';
+import type {AnyThreadTurboModuleFactory, RNPackage, RNPackageContext, UITurboModuleFactory} from './RNPackage';
+import type {AnyThreadTurboModule, UITurboModule} from './TurboModule';
+import {ResponderLockDispatcher} from './ResponderLockDispatcher';
+import {DevToolsController} from './DevToolsController';
+import {RNInstanceError, RNInstanceErrorEventEmitter, RNOHError, RNOHErrorEventEmitter, RNOHErrorStack} from './RNOHError';
+import window from '@ohos.window';
+import {DevServerHelper} from './DevServerHelper';
+import {HttpClient, CAPathProvider} from '../HttpClient/HttpClient';
+import resourceManager from '@ohos.resourceManager';
+import {WorkerThread} from './WorkerThread';
+import font from '@ohos.font';
+import {RNOHMarker, RNOHMarkerEventPayload} from './RNOHMarker';
+import {JSEngineName} from './types';
+import {common} from '@kit.AbilityKit';
+import {emitter} from '@kit.BasicServicesKit';
+import {JSPackagerClient} from './JSPackagerClient';
 
 export type Resource = Exclude<font.FontOptions['familySrc'], string>;
 
 /**
  * TouchEvent is globally available in *.ets files but can't be imported in *.ts.
  */
-type TouchEvent = unknown
+type TouchEvent = unknown;
 
 export type SurfaceContext = {
-  width: number
-  height: number
-  surfaceOffsetX: number
-  surfaceOffsetY: number
-  pixelRatio: number
-  fontSizeMultiplier?: number
-  isRTL: boolean
+  width: number;
+  height: number;
+  surfaceOffsetX: number;
+  surfaceOffsetY: number;
+  pixelRatio: number;
+  fontSizeMultiplier?: number;
+  isRTL: boolean;
 } | {
-  minWidth: number
-  minHeight: number
-  maxWidth: number
-  maxHeight: number
-  surfaceOffsetX: number
-  surfaceOffsetY: number
-  pixelRatio: number
-  fontSizeMultiplier?: number
-  isRTL: boolean
-}
+  minWidth: number;
+  minHeight: number;
+  maxWidth: number;
+  maxHeight: number;
+  surfaceOffsetX: number;
+  surfaceOffsetY: number;
+  pixelRatio: number;
+  fontSizeMultiplier?: number;
+  isRTL: boolean;
+};
 
 export enum LifecycleState {
   BEFORE_CREATE,
@@ -79,7 +79,7 @@ export type LifecycleEventArgsByEventName = {
       appKeys: string[];
     },
   ];
-  RELOAD: [{ reason: string | undefined }];
+  RELOAD: [{reason: string | undefined}];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
   WINDOW_RECT_DRAG: [isWindowRectDrag: boolean];
 };
@@ -113,11 +113,7 @@ const rootDescriptor = {
   },
 };
 
-type FeatureFlagName =
-  | 'ENABLE_RN_INSTANCE_CLEAN_UP'
-  | 'IMAGE_LOADER'
-  | 'C_API_ARCH'
-  | 'ENABLE_MODAL_CONTENT_SHRINK';
+type FeatureFlagName = 'ENABLE_RN_INSTANCE_CLEAN_UP' | 'IMAGE_LOADER' | 'C_API_ARCH' | 'ENABLE_MODAL_CONTENT_SHRINK';
 
 /**
  * Coordinates information flow by passing information to other objects to facilitate their operations.
@@ -150,19 +146,19 @@ export interface RNInstance {
   /**
    * Allows subscribing to various events. Check LifecycleEventArgsByEventName type for more information.
    */
-  subscribeToLifecycleEvents: <TEventName extends keyof LifecycleEventArgsByEventName,>(
+  subscribeToLifecycleEvents: <TEventName extends keyof LifecycleEventArgsByEventName>(
     eventName: TEventName,
     listener: (...args: LifecycleEventArgsByEventName[TEventName]) => void,
-    options?: EventEmitterOptions
+    options?: EventEmitterOptions,
   ) => () => void;
 
   /**
    * Similar to subscribeToLifecycleEvents but handles different set of events. It may be removed to unify subscribing to events.
    */
-  subscribeToStageChangeEvents: <TEventName extends keyof StageChangeEventArgsByEventName,>(
+  subscribeToStageChangeEvents: <TEventName extends keyof StageChangeEventArgsByEventName>(
     eventName: TEventName,
     listener: (...args: StageChangeEventArgsByEventName[TEventName]) => void,
-    options?: EventEmitterOptions
+    options?: EventEmitterOptions,
   ) => () => void;
 
   /**
@@ -171,11 +167,7 @@ export interface RNInstance {
    * @param functionName — name of the function defined in module.exports in that JS file
    * @param args - args that function should receive
    */
-  callRNFunction(
-    moduleName: string,
-    functionName: string,
-    args: unknown[],
-  ): void;
+  callRNFunction(moduleName: string, functionName: string, args: unknown[]): void;
 
   /**
    * Sends device events (e.g. "appearanceChanged") to React Native.
@@ -191,14 +183,12 @@ export interface RNInstance {
   /**
    * Used by RNApp to avoid loading the same bundle twice.
    */
-  getBundleExecutionStatus(
-    bundleURL: string,
-  ): BundleExecutionStatus | undefined;
+  getBundleExecutionStatus(bundleURL: string): BundleExecutionStatus | undefined;
 
   /**
    * Returns a SurfaceHandle that can be used to stop rendering when the RNSurface is not visible.
    */
-  getSurfaceHandleByAppKey(appKey: string): SurfaceHandle | undefined
+  getSurfaceHandleByAppKey(appKey: string): SurfaceHandle | undefined;
 
   /**
    * Enables feature flag. It may be removed in the future because usually feature flags need to be provided when creating
@@ -256,10 +246,7 @@ export interface RNInstance {
    * @param descriptorType - type of the descriptor
    * @param componentName - value to be provided in ComponentBuilderContext for given `descriptorType`
    */
-  bindComponentNameToDescriptorType(
-    componentName: string,
-    descriptorType: string,
-  );
+  bindComponentNameToDescriptorType(componentName: string, descriptorType: string);
 
   /**
    * Internal method related to bindComponentNameToDescriptorType.
@@ -313,7 +300,7 @@ export interface RNInstance {
    * Subscribes to exceptions in the framework, specific to this instance.
    * @returns A callback to unsubscribe.
    */
-  subscribeToRNOHErrors(listener: (err: RNOHError) => void): () => void
+  subscribeToRNOHErrors(listener: (err: RNOHError) => void): () => void;
 
   /**
    * @architecture: C-API
@@ -362,14 +349,11 @@ export interface RNInstance {
    * @param rootTouchTargetTag - The tag identifying the root touch target component.
    * @param touchEvent - The touch event to be sent.
    */
-  postTouchEventMessageToCpp(
-    rootTouchTargetTag: number,
-    touchEvent: TouchEvent,
-  );
+  postTouchEventMessageToCpp(rootTouchTargetTag: number, touchEvent: TouchEvent);
 
   /**
    * @returns The RN Window associated with this RNInstance.
-  */
+   */
   getRNWindow(): Promise<window.Window>;
 
   /**
@@ -402,8 +386,8 @@ export type JSVMInitOption = string;
  */
 export const JSVM_INIT_OPTIONS_PRESET = {
   DEFAULT: [],
-  LOW_MEMORY: ["--incremental-marking-hard-trigger=40", "--min-semi-space-size=1", "--max-semi-space-size=4"],
-  HIGH_PERFORMANCE: ["--incremental-marking-hard-trigger=80", "--min-semi-space-size=16", "--max-semi-space-size=16"]
+  LOW_MEMORY: ['--incremental-marking-hard-trigger=40', '--min-semi-space-size=1', '--max-semi-space-size=4'],
+  HIGH_PERFORMANCE: ['--incremental-marking-hard-trigger=80', '--min-semi-space-size=16', '--max-semi-space-size=16'],
 } as const satisfies Record<string, ReadonlyArray<JSVMInitOption>>;
 
 /**
@@ -503,7 +487,7 @@ export type RNInstanceOptions = {
    * @deprecated: Do not enable this option.
    */
   enableCAPIArchitecture?: boolean;
-   /**
+  /**
    * config the ArkTsComponent names to be use
    * @deprecated: Do not enable this option.
    */
@@ -524,11 +508,11 @@ export type RNInstanceOptions = {
   hspModuleName?: string;
 
   /**
- 	  * Enables modal content shrink feature for better layout adaptation on foldable devices.
- 	  * When enabled, modal content will be adjusted based on the screen dimensions.
- 	  * @default: true
- 	*/
- 	enableModalContentShrink?: boolean;
+   * Enables modal content shrink feature for better layout adaptation on foldable devices.
+   * When enabled, modal content will be adjusted based on the screen dimensions.
+   * @default: true
+   */
+  enableModalContentShrink?: boolean;
 };
 
 /**
@@ -541,16 +525,14 @@ export interface FrameNodeFactory {
 export class RNInstanceImpl implements RNInstance {
   private turboModuleProvider: TurboModuleProvider<UITurboModule | AnyThreadTurboModule>;
   private static surfaceCounter = 0;
-  private lifecycleState: LifecycleState = LifecycleState.BEFORE_CREATE
-  private bundleExecutionStatusByBundleURL: Map<string, BundleExecutionStatus> = new Map()
+  private lifecycleState: LifecycleState = LifecycleState.BEFORE_CREATE;
+  private bundleExecutionStatusByBundleURL: Map<string, BundleExecutionStatus> = new Map();
   private rnInstanceErrorEventEmitter: RNInstanceErrorEventEmitter = new EventEmitter();
   public descriptorRegistry: DescriptorRegistry;
   public componentCommandHub: RNComponentCommandHub;
   public componentManagerRegistry: ComponentManagerRegistry;
-  public lifecycleEventEmitter =
-    new EventEmitter<LifecycleEventArgsByEventName>();
-  public stageEventEmitter =
-    new EventEmitter<StageChangeEventArgsByEventName>();
+  public lifecycleEventEmitter = new EventEmitter<LifecycleEventArgsByEventName>();
+  public stageEventEmitter = new EventEmitter<StageChangeEventArgsByEventName>();
   public cppEventEmitter = new EventEmitter<Record<string, unknown[]>>();
   public backPressHandler: () => void | undefined;
   private componentNameByDescriptorType = new Map<string, string>();
@@ -559,19 +541,18 @@ export class RNInstanceImpl implements RNInstance {
   private responderLockDispatcher: ResponderLockDispatcher;
   private isFeatureFlagEnabledByName = new Map<FeatureFlagName, boolean>();
   private initialBundleUrl: string | undefined = undefined;
-  private frameNodeFactoryRef: { frameNodeFactory: FrameNodeFactory | null } = {
+  private frameNodeFactoryRef: {frameNodeFactory: FrameNodeFactory | null} = {
     frameNodeFactory: null,
   };
-  private unregisterWorkerMessageListener = () => {
-  };
+  private unregisterWorkerMessageListener = () => {};
   private uiCtx: UIContext;
   private defaultProps: Record<string, any>;
   private packages: RNPackage[] = [];
   private maybeDisconnectDebugger?: (() => void) | undefined = undefined;
   private unregisterDevToolsMessageListeners: (() => void)[] = [];
   private uiAbilityContext: common.UIAbilityContext = undefined;
-  private attachedLabel: string = "";
-  private lastBundleUrl ?: string;
+  private attachedLabel: string = '';
+  private lastBundleUrl?: string;
   private ATTACHEDLABEL_MAX_BYTES = 256;
 
   constructor(
@@ -585,9 +566,7 @@ export class RNInstanceImpl implements RNInstance {
     private napiBridge: NapiBridge,
     disableConcurrentRoot: boolean | undefined,
     private devToolsController: DevToolsController,
-    private createUITurboModuleContext: (
-      rnInstance: RNInstanceImpl,
-    ) => UITurboModuleContext,
+    private createUITurboModuleContext: (rnInstance: RNInstanceImpl) => UITurboModuleContext,
     private workerThread: WorkerThread | undefined,
     private shouldEnableDebugger: boolean,
     private shouldDisablePartialSyncOfDescriptorRegistryInCAPI: boolean,
@@ -602,10 +581,10 @@ export class RNInstanceImpl implements RNInstance {
     private hspModuleName?: string,
     private shouldEnableModalContentShrink: boolean = true,
   ) {
-    this.logMarker("REACT_INSTANCE_INIT_START")
-    this.defaultProps = { concurrentRoot: !disableConcurrentRoot };
+    this.logMarker('REACT_INSTANCE_INIT_START');
+    this.defaultProps = {concurrentRoot: !disableConcurrentRoot};
     this.logger = injectedLogger.clone('RNInstance');
-    this.frameNodeFactoryRef = { frameNodeFactory: null };
+    this.frameNodeFactoryRef = {frameNodeFactory: null};
     this.backPressHandler = backPressHandler;
     this.onCreate();
   }
@@ -627,15 +606,9 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public onCreate() {
-    this.componentManagerRegistry = new ComponentManagerRegistry(
-      this.injectedLogger,
-    );
+    this.componentManagerRegistry = new ComponentManagerRegistry(this.injectedLogger);
     this.componentCommandHub = new RNComponentCommandHub();
-    this.responderLockDispatcher = new ResponderLockDispatcher(
-      this.componentManagerRegistry,
-      this.componentCommandHub,
-      this.injectedLogger,
-    );
+    this.responderLockDispatcher = new ResponderLockDispatcher(this.componentManagerRegistry, this.componentCommandHub, this.injectedLogger);
     this.subscribeToDevTools();
     this.registerRNOHMarker();
   }
@@ -645,10 +618,7 @@ export class RNInstanceImpl implements RNInstance {
     this.unregisterWorkerMessageListener();
     for (const surfaceHandle of this.surfaceHandleByAppKey.values()) {
       if (surfaceHandle.isRunning()) {
-        this.logger.warn(
-          'Destroying instance with running surface with tag: ' +
-          surfaceHandle.getTag(),
-        );
+        this.logger.warn('Destroying instance with running surface with tag: ' + surfaceHandle.getTag());
         await surfaceHandle.stop();
       }
       surfaceHandle.destroy();
@@ -686,16 +656,14 @@ export class RNInstanceImpl implements RNInstance {
     return this.packages;
   }
 
-
   public async initialize(packages: RNPackage[]) {
     const stopTracing = this.logger.clone('initialize').startTracing();
     this.packages = packages;
-    const { descriptorWrapperFactoryByDescriptorType, turboModuleProvider } =
-      await this.processPackages(packages);
+    const {descriptorWrapperFactoryByDescriptorType, turboModuleProvider} = await this.processPackages(packages);
     this.turboModuleProvider = turboModuleProvider;
     this.descriptorRegistry = new DescriptorRegistry(
       {
-        '1': { ...rootDescriptor },
+        '1': {...rootDescriptor},
       },
       this.updateState.bind(this),
       this,
@@ -710,8 +678,8 @@ export class RNInstanceImpl implements RNInstance {
       cppFeatureFlags.push('WORKER_THREAD_ENABLED');
     }
     if (this.shouldEnableModalContentShrink) {
- 	    cppFeatureFlags.push('ENABLE_MODAL_CONTENT_SHRINK');
- 	  }
+      cppFeatureFlags.push('ENABLE_MODAL_CONTENT_SHRINK');
+    }
     this.napiBridge.onCreateRNInstance(
       this.envId,
       this.id,
@@ -744,11 +712,11 @@ export class RNInstanceImpl implements RNInstance {
       this.resourceManager,
       this.fontPathByFontFamily,
       this.jsvmInitOptions ?? JSVM_INIT_OPTIONS_PRESET.DEFAULT,
-      this.hspModuleName ?? "",
+      this.hspModuleName ?? '',
       this.imageSourceByName,
     );
     stopTracing();
-    this.logMarker("REACT_INSTANCE_INIT_STOP")
+    this.logMarker('REACT_INSTANCE_INIT_STOP');
   }
 
   private onCppMessage(type: string, payload: any) {
@@ -757,31 +725,32 @@ export class RNInstanceImpl implements RNInstance {
       switch (type) {
         case 'SCHEDULER_DID_SET_IS_JS_RESPONDER': {
           if (payload.blockNativeResponder) {
-            this.responderLockDispatcher.onBlockResponder(
-              payload.tag,
-              'REACT_NATIVE',
-            );
+            this.responderLockDispatcher.onBlockResponder(payload.tag, 'REACT_NATIVE');
           } else {
             this.responderLockDispatcher.onUnblockResponder('REACT_NATIVE');
           }
           break;
         }
-        case "RNOH_ERROR": {
-          this.reportRNOHError(new RNOHError({
-            whatHappened: payload.message,
-            howCanItBeFixed: [],
-            customStack: payload.stack,
-            extraData: payload.nested,
-          }));
+        case 'RNOH_ERROR': {
+          this.reportRNOHError(
+            new RNOHError({
+              whatHappened: payload.message,
+              howCanItBeFixed: [],
+              customStack: payload.stack,
+              extraData: payload.nested,
+            }),
+          );
           break;
         }
       }
     } catch (err) {
-      this.reportRNOHError(new RNOHError({
-        whatHappened: `Failed to handle CPP Message: ${type}`,
-        howCanItBeFixed: [],
-        extraData: err
-      }))
+      this.reportRNOHError(
+        new RNOHError({
+          whatHappened: `Failed to handle CPP Message: ${type}`,
+          howCanItBeFixed: [],
+          extraData: err,
+        }),
+      );
     }
   }
 
@@ -793,7 +762,7 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   private async processPackages(packages: RNPackage[]) {
-    this.logMarker("TURBO_MODULE_SETUP_START")
+    this.logMarker('TURBO_MODULE_SETUP_START');
     const logger = this.logger.clone('processPackages');
     const stopTracing = logger.startTracing();
     const turboModuleContext = this.createUITurboModuleContext(this);
@@ -807,26 +776,18 @@ export class RNInstanceImpl implements RNInstance {
       return traceName;
     }
 
-    type UIThreadTurboModuleFactory =
-      | UITurboModuleFactory
-      | AnyThreadTurboModuleFactory;
+    type UIThreadTurboModuleFactory = UITurboModuleFactory | AnyThreadTurboModuleFactory;
 
     const uiThreadTMFactoryPromises: Promise<UIThreadTurboModuleFactory>[] = [
       ...packages.map(async (pkg, idx) => {
-        logger
-          .clone(logPkgTraceName(pkg, idx))
-          .debug('createTurboModulesFactory');
-        const turboModuleFactory =
-          pkg.createTurboModulesFactory(turboModuleContext);
+        logger.clone(logPkgTraceName(pkg, idx)).debug('createTurboModulesFactory');
+        const turboModuleFactory = pkg.createTurboModulesFactory(turboModuleContext);
         await turboModuleFactory.prepareEagerTurboModules();
         return turboModuleFactory;
       }),
       ...packages.map(async (pkg, idx) => {
-        logger
-          .clone(logPkgTraceName(pkg, idx))
-          .debug('createUITurboModuleFactory');
-        const turboModuleFactory =
-          pkg.createUITurboModuleFactory(turboModuleContext);
+        logger.clone(logPkgTraceName(pkg, idx)).debug('createUITurboModuleFactory');
+        const turboModuleFactory = pkg.createUITurboModuleFactory(turboModuleContext);
         await turboModuleFactory.prepareEagerTurboModules();
         return turboModuleFactory;
       }),
@@ -834,11 +795,8 @@ export class RNInstanceImpl implements RNInstance {
     if (this.workerThread === undefined) {
       uiThreadTMFactoryPromises.push(
         ...packages.map(async (pkg, idx) => {
-          logger
-            .clone(logPkgTraceName(pkg, idx))
-            .debug('createAnyThreadTurboModuleFactory');
-          const turboModuleFactory =
-            pkg.createAnyThreadTurboModuleFactory(turboModuleContext);
+          logger.clone(logPkgTraceName(pkg, idx)).debug('createAnyThreadTurboModuleFactory');
+          const turboModuleFactory = pkg.createAnyThreadTurboModuleFactory(turboModuleContext);
           await turboModuleFactory?.prepareEagerTurboModules();
           return turboModuleFactory;
         }),
@@ -847,59 +805,50 @@ export class RNInstanceImpl implements RNInstance {
 
     const result = {
       descriptorWrapperFactoryByDescriptorType: packages.reduce((acc, pkg) => {
-        const descriptorWrapperFactoryByDescriptorType =
-          pkg.createDescriptorWrapperFactoryByDescriptorType({});
-        for (const [descriptorType, descriptorWrapperFactory] of Object.entries(
-          descriptorWrapperFactoryByDescriptorType,
-        )) {
+        const descriptorWrapperFactoryByDescriptorType = pkg.createDescriptorWrapperFactoryByDescriptorType({});
+        for (const [descriptorType, descriptorWrapperFactory] of Object.entries(descriptorWrapperFactoryByDescriptorType)) {
           acc.set(descriptorType, descriptorWrapperFactory);
         }
         return acc;
       }, new Map<string, DescriptorWrapperFactory>()),
       turboModuleProvider: new TurboModuleProvider<UITurboModule | AnyThreadTurboModule>(
-        (await Promise.all(uiThreadTMFactoryPromises)).filter(
-          factory => factory != null,
-        ),
+        (await Promise.all(uiThreadTMFactoryPromises)).filter(factory => factory != null),
         this.logger,
       ),
     };
     if (this.workerThread !== undefined) {
-      this.unregisterWorkerMessageListener =
-        this.workerThread.subscribeToMessages(async (type, payload) => {
-          if (type === 'RNOH_TURBO_MODULE_UI_TASK') {
-            const task = payload.task;
-            if (payload.rnInstanceId !== this.id) {
-              return;
-            }
-            const result = await (task.runnable.run(
-              turboModuleContext,
-              task.params,
-            ) as Promise<any>);
-            this.workerThread!.postMessage('RNOH_TURBO_MODULE_UI_TASK_RESULT', {
-              result,
-              taskId: task.id,
-              rnInstanceId: this.id,
-            });
+      this.unregisterWorkerMessageListener = this.workerThread.subscribeToMessages(async (type, payload) => {
+        if (type === 'RNOH_TURBO_MODULE_UI_TASK') {
+          const task = payload.task;
+          if (payload.rnInstanceId !== this.id) {
+            return;
           }
-        });
+          const result = await (task.runnable.run(turboModuleContext, task.params) as Promise<any>);
+          this.workerThread!.postMessage('RNOH_TURBO_MODULE_UI_TASK_RESULT', {
+            result,
+            taskId: task.id,
+            rnInstanceId: this.id,
+          });
+        }
+      });
     }
     stopTracing();
-    this.logMarker("TURBO_MODULE_SETUP_STOP")
+    this.logMarker('TURBO_MODULE_SETUP_STOP');
     return result;
   }
 
-  public subscribeToLifecycleEvents<TEventName extends keyof LifecycleEventArgsByEventName,>(
+  public subscribeToLifecycleEvents<TEventName extends keyof LifecycleEventArgsByEventName>(
     type: TEventName,
     listener: (...args: LifecycleEventArgsByEventName[TEventName]) => void,
-    options?: EventEmitterOptions
+    options?: EventEmitterOptions,
   ) {
     return this.lifecycleEventEmitter.subscribe(type, listener, options);
   }
 
-  public subscribeToStageChangeEvents<TEventName extends keyof StageChangeEventArgsByEventName,>(
+  public subscribeToStageChangeEvents<TEventName extends keyof StageChangeEventArgsByEventName>(
     eventName: TEventName,
     listener: (...args: StageChangeEventArgsByEventName[TEventName]) => void,
-    options?: EventEmitterOptions
+    options?: EventEmitterOptions,
   ): () => void {
     return this.stageEventEmitter.subscribe(eventName, listener, options);
   }
@@ -908,145 +857,95 @@ export class RNInstanceImpl implements RNInstance {
     return this.lifecycleState;
   }
 
-  public callRNFunction(
-    moduleName: string,
-    functionName: string,
-    args: unknown[],
-  ): void {
+  public callRNFunction(moduleName: string, functionName: string, args: unknown[]): void {
     if (this.lifecycleState === LifecycleState.BEFORE_CREATE) {
       // wait until the bundle has been loaded before calling the function
-      const cancel = this.subscribeToLifecycleEvents(
-        'JS_BUNDLE_EXECUTION_FINISH',
-        () => {
-          this.napiBridge.callRNFunction(
-            this.id,
-            moduleName,
-            functionName,
-            args,
-          );
-          cancel();
-        },
-      );
+      const cancel = this.subscribeToLifecycleEvents('JS_BUNDLE_EXECUTION_FINISH', () => {
+        this.napiBridge.callRNFunction(this.id, moduleName, functionName, args);
+        cancel();
+      });
       return;
     }
     this.napiBridge.callRNFunction(this.id, moduleName, functionName, args);
   }
 
-  public emitComponentEvent(
-    tag: Tag,
-    eventEmitRequestHandlerName: string,
-    payload: any,
-  ) {
-    this.napiBridge.emitComponentEvent(
-      this.id,
-      tag,
-      eventEmitRequestHandlerName,
-      payload,
-    );
+  public emitComponentEvent(tag: Tag, eventEmitRequestHandlerName: string, payload: any) {
+    this.napiBridge.emitComponentEvent(this.id, tag, eventEmitRequestHandlerName, payload);
   }
 
   public emitDeviceEvent(eventName: string, params: any) {
     this.callRNFunction('RCTDeviceEventEmitter', 'emit', [eventName, params]);
   }
 
-  public getBundleExecutionStatus(
-    bundleURL: string,
-  ): BundleExecutionStatus | undefined {
+  public getBundleExecutionStatus(bundleURL: string): BundleExecutionStatus | undefined {
     return this.bundleExecutionStatusByBundleURL.get(bundleURL);
   }
 
   public async runJSBundle(jsBundleProvider: JSBundleProvider) {
-    let bundleURL: string = "";
+    let bundleURL: string = '';
     const activeBundleUrl = jsBundleProvider.getURL();
     const processedBundleUrls: string[] = [];
     const stopTracing = this.logger.clone('runJSBundle').startTracing();
     const isMetroServer = jsBundleProvider.getHotReloadConfig() !== null;
     try {
-      this.devToolsController.eventEmitter.emit(
-        'SHOW_DEV_LOADING_VIEW',
-        this.id,
-        `Loading from ${jsBundleProvider.getHumanFriendlyURL()}...`,
-      );
+      this.devToolsController.eventEmitter.emit('SHOW_DEV_LOADING_VIEW', this.id, `Loading from ${jsBundleProvider.getHumanFriendlyURL()}...`);
       if (activeBundleUrl) {
-        this.bundleExecutionStatusByBundleURL.set(activeBundleUrl, "RUNNING");
+        this.bundleExecutionStatusByBundleURL.set(activeBundleUrl, 'RUNNING');
       }
       this.logMarker('DOWNLOAD_START');
-      const jsBundle = await jsBundleProvider.getBundle(progress => {
-        this.devToolsController.eventEmitter.emit(
-          'SHOW_DEV_LOADING_VIEW',
-          this.id,
-          `Loading from ${jsBundleProvider.getHumanFriendlyURL()} (${Math.round(progress * 100)}%)`,
-        );
-      },(currentProvider) => {
-        const currentURL = currentProvider.getURL();
-        if (currentURL) {
-          bundleURL = currentURL;
-          processedBundleUrls.push(currentURL);
-          this.bundleExecutionStatusByBundleURL.set(currentURL, "RUNNING");
-        }
-      });
+      const jsBundle = await jsBundleProvider.getBundle(
+        progress => {
+          this.devToolsController.eventEmitter.emit('SHOW_DEV_LOADING_VIEW', this.id, `Loading from ${jsBundleProvider.getHumanFriendlyURL()} (${Math.round(progress * 100)}%)`);
+        },
+        currentProvider => {
+          const currentURL = currentProvider.getURL();
+          if (currentURL) {
+            bundleURL = currentURL;
+            processedBundleUrls.push(currentURL);
+            this.bundleExecutionStatusByBundleURL.set(currentURL, 'RUNNING');
+          }
+        },
+      );
       this.logMarker('DOWNLOAD_END');
-      const bundleURLCur = jsBundleProvider.getURL()
-      if(bundleURLCur !== activeBundleUrl && processedBundleUrls.length){
-        for(const url of processedBundleUrls){
-          this.bundleExecutionStatusByBundleURL.delete(url)
+      const bundleURLCur = jsBundleProvider.getURL();
+      if (bundleURLCur !== activeBundleUrl && processedBundleUrls.length) {
+        for (const url of processedBundleUrls) {
+          this.bundleExecutionStatusByBundleURL.delete(url);
         }
-        this.bundleExecutionStatusByBundleURL.set(bundleURL, "RUNNING")
-      }else {
-        bundleURL = bundleURLCur
+        this.bundleExecutionStatusByBundleURL.set(bundleURL, 'RUNNING');
+      } else {
+        bundleURL = bundleURLCur;
       }
-      this.initialBundleUrl =
-        this.initialBundleUrl ?? bundleURL;
+      this.initialBundleUrl = this.initialBundleUrl ?? bundleURL;
       this.lastBundleUrl = bundleURL;
 
-      if (!this.isDebugModeEnabled
-        && this.jsEngineName === 'hermes' &&
-        !this.initialBundleUrl.endsWith('hbc')
-      ) {
+      if (!this.isDebugModeEnabled && this.jsEngineName === 'hermes' && !this.initialBundleUrl.endsWith('hbc')) {
         this.logger.warn(
           "It's recommended to use the Hermes Bytecode Compiler (HBC) bundle format when using the Hermes engine. " +
-            "Using this can lead to general JS execution performance improvements within your app.",
+            'Using this can lead to general JS execution performance improvements within your app.',
         );
       }
 
-      await this.napiBridge.loadScript(
-        this.id,
-        jsBundle,
-        this.initialBundleUrl,
-      );
+      await this.napiBridge.loadScript(this.id, jsBundle, this.initialBundleUrl);
 
       this.lifecycleState = LifecycleState.READY;
       const hotReloadConfig = jsBundleProvider.getHotReloadConfig();
       if (hotReloadConfig) {
-        this.callRNFunction('HMRClient', 'setup', [
-          'harmony',
-          hotReloadConfig.bundleEntry,
-          hotReloadConfig.host,
-          hotReloadConfig.port,
-          true,
-        ]);
+        this.callRNFunction('HMRClient', 'setup', ['harmony', hotReloadConfig.bundleEntry, hotReloadConfig.host, hotReloadConfig.port, true]);
         this.logger.info('Configured hot reloading');
         const updateConfig = {
           host: hotReloadConfig.host,
-          port: hotReloadConfig.port
-        }
-        const client = AppStorage.get("jsPackagerClient") as JSPackagerClient | undefined;
+          port: hotReloadConfig.port,
+        };
+        const client = AppStorage.get('jsPackagerClient') as JSPackagerClient | undefined;
         client?.updateConnect(updateConfig);
         if (!client) {
-          this.logger.warn(
-            "JSPackagerClient is not initialized. " +
-              "Please ensure RNInstancesCoordinator is used or register it manually."
-          )
+          this.logger.warn('JSPackagerClient is not initialized. ' + 'Please ensure RNInstancesCoordinator is used or register it manually.');
         }
       }
       const isRemoteBundle = bundleURL.startsWith('http');
       if (this.shouldEnableDebugger && isRemoteBundle) {
-        this.maybeDisconnectDebugger = DevServerHelper.connectToDevServer(
-          jsBundleProvider.getURL(),
-          this.logger,
-          this.napiBridge,
-          this.getName(),
-        );
+        this.maybeDisconnectDebugger = DevServerHelper.connectToDevServer(jsBundleProvider.getURL(), this.logger, this.napiBridge, this.getName());
       }
       this.bundleExecutionStatusByBundleURL.set(bundleURL, 'DONE');
       this.lifecycleEventEmitter.emit('JS_BUNDLE_EXECUTION_FINISH', {
@@ -1055,38 +954,35 @@ export class RNInstanceImpl implements RNInstance {
       });
       this.workerThread?.postMessage('JS_BUNDLE_EXECUTION_FINISH', {
         rnInstanceId: this.id,
-        bundleURL: jsBundleProvider.getURL()
+        bundleURL: jsBundleProvider.getURL(),
       });
       this.logger.info(
         `[RNInstance:${this.name ?? this.id}] JS bundle executed successfully`,
         JSON.stringify({
           bundleUrl: this.lastBundleUrl ?? '<unknown>',
           attachedLabel: this.attachedLabel || '',
-        })
+        }),
       );
     } catch (err) {
       this.bundleExecutionStatusByBundleURL.delete(bundleURL);
       if (err instanceof JSBundleProviderError) {
-        this.reportRNOHError(err)
+        this.reportRNOHError(err);
       } else {
         const suggestions: string[] = [];
         if (isMetroServer) {
-          suggestions.push(
-            'Please check your Metro Server console. Likely, the error details you need are displayed there.',
-          );
+          suggestions.push('Please check your Metro Server console. Likely, the error details you need are displayed there.');
         }
-        suggestions.push("Please revise your application code. It may contain syntax errors or unhandled exceptions at the top level that could be causing runtime failures.")
-        this.reportRNOHError(new RNOHError({
-          whatHappened: "Couldn't run a JS bundle",
-          howCanItBeFixed: suggestions,
-          extraData: err,
-        }))
+        suggestions.push('Please revise your application code. It may contain syntax errors or unhandled exceptions at the top level that could be causing runtime failures.');
+        this.reportRNOHError(
+          new RNOHError({
+            whatHappened: "Couldn't run a JS bundle",
+            howCanItBeFixed: suggestions,
+            extraData: err,
+          }),
+        );
       }
     } finally {
-      this.devToolsController.eventEmitter.emit(
-        'HIDE_DEV_LOADING_VIEW',
-        this.id,
-      );
+      this.devToolsController.eventEmitter.emit('HIDE_DEV_LOADING_VIEW', this.id);
       stopTracing();
     }
   }
@@ -1102,14 +998,7 @@ export class RNInstanceImpl implements RNInstance {
   public createSurface(appKey: string): SurfaceHandle {
     const stopTracing = this.logger.clone('createSurface').startTracing();
     const tag = this.getNextSurfaceTag();
-    const result = new SurfaceHandle(
-      this,
-      tag,
-      appKey,
-      this.defaultProps,
-      this.napiBridge,
-      handle => this.surfaceHandleByAppKey.delete(appKey),
-    );
+    const result = new SurfaceHandle(this, tag, appKey, this.defaultProps, this.napiBridge, handle => this.surfaceHandleByAppKey.delete(appKey));
     this.surfaceHandleByAppKey.set(appKey, result);
     stopTracing();
     return result;
@@ -1133,7 +1022,7 @@ export class RNInstanceImpl implements RNInstance {
 
   public onForeground() {
     if (this.lifecycleState === LifecycleState.BEFORE_CREATE) {
-      return
+      return;
     }
     this.lifecycleState = LifecycleState.READY;
     this.lifecycleEventEmitter.emit('FOREGROUND');
@@ -1144,7 +1033,7 @@ export class RNInstanceImpl implements RNInstance {
 
   public onBackground() {
     if (this.lifecycleState === LifecycleState.BEFORE_CREATE) {
-      return
+      return;
     }
     this.lifecycleState = LifecycleState.PAUSED;
     this.lifecycleEventEmitter.emit('BACKGROUND');
@@ -1154,17 +1043,15 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public onNewWant(url: string) {
-    this.emitDeviceEvent('url', { url: url });
+    this.emitDeviceEvent('url', {url: url});
   }
 
-  public onConfigurationUpdate(
-    ...args: Parameters<UIAbility['onConfigurationUpdate']>
-  ) {
+  public onConfigurationUpdate(...args: Parameters<UIAbility['onConfigurationUpdate']>) {
     this.lifecycleEventEmitter.emit('CONFIGURATION_UPDATE', ...args);
   }
 
   public onWindowReactChange(isWindowRectDrag: boolean) {
-    this.lifecycleEventEmitter.emit("WINDOW_RECT_DRAG", isWindowRectDrag);
+    this.lifecycleEventEmitter.emit('WINDOW_RECT_DRAG', isWindowRectDrag);
   }
 
   public onWindowSizeChange(windowSize: window.Size) {
@@ -1194,10 +1081,7 @@ export class RNInstanceImpl implements RNInstance {
     return this.lifecycleState === LifecycleState.READY;
   }
 
-  public bindComponentNameToDescriptorType(
-    componentName: string,
-    descriptorType: string,
-  ): void {
+  public bindComponentNameToDescriptorType(componentName: string, descriptorType: string): void {
     this.componentNameByDescriptorType.set(descriptorType, componentName);
   }
 
@@ -1214,25 +1098,21 @@ export class RNInstanceImpl implements RNInstance {
 
   private subscribeToDevTools() {
     const emitter = this.devToolsController.eventEmitter;
-    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () =>
-      this.emitDeviceEvent('toggleElementInspector', {}),
-    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () => this.emitDeviceEvent('toggleElementInspector', {})));
 
-    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DEV_MENU_SHOWN', () =>
-      this.emitDeviceEvent('RCTDevMenuShown', {}),
-    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DEV_MENU_SHOWN', () => this.emitDeviceEvent('RCTDevMenuShown', {})));
 
-    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DID_PRESS_MENU_ITEM', item =>
-      this.emitDeviceEvent('didPressMenuItem', item),
-    ));
+    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DID_PRESS_MENU_ITEM', item => this.emitDeviceEvent('didPressMenuItem', item)));
 
-    this.unregisterDevToolsMessageListeners.push(emitter.subscribe('OPEN_DEBUGGER', (onError) => {
-      DevServerHelper.openDebugger(this.initialBundleUrl, this.napiBridge, onError);
-    }));
+    this.unregisterDevToolsMessageListeners.push(
+      emitter.subscribe('OPEN_DEBUGGER', onError => {
+        DevServerHelper.openDebugger(this.initialBundleUrl, this.napiBridge, onError);
+      }),
+    );
   }
 
   public postMessageToCpp(name: string, payload: any): void {
-    this.napiBridge.postMessageToCpp(name, { rnInstanceId: this.id, payload });
+    this.napiBridge.postMessageToCpp(name, {rnInstanceId: this.id, payload});
   }
 
   public logMarker(markerId: string): void {
@@ -1240,11 +1120,11 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public subscribeToRNOHErrors(listener: (err: RNInstanceError) => void): () => void {
-    return this.rnInstanceErrorEventEmitter.subscribe("NEW_ERROR", listener)
+    return this.rnInstanceErrorEventEmitter.subscribe('NEW_ERROR', listener);
   }
 
   private toStackString(s: string | RNOHErrorStack | undefined): string {
-    return typeof s === 'string' ? s : (s?.toString() ?? '');
+    return typeof s === 'string' ? s : s?.toString() ?? '';
   }
 
   private buildErrorHeader(): string {
@@ -1254,29 +1134,27 @@ export class RNInstanceImpl implements RNInstance {
       `instanceId=${this.getId()}`,
       `bundleUrl=${this.lastBundleUrl ?? this.getInitialBundleUrl() ?? '<unknown>'}`,
       ...(this.attachedLabel ? [`attachedLabel=${this.attachedLabel}`] : []),
-      ''
+      '',
     ].join('\n');
   }
 
   private buildReportableError(err: RNOHError): RNOHError {
     const header = this.buildErrorHeader();
     const stackStr = this.toStackString(err.getStack());
-    const origExtra = typeof (err as any).getExtraData === 'function'
-      ? (err as any).getExtraData()
-      : undefined;
+    const origExtra = typeof (err as any).getExtraData === 'function' ? (err as any).getExtraData() : undefined;
 
     return new RNOHError({
       whatHappened: err.getMessage(),
       howCanItBeFixed: err.getSuggestions(),
       customStack: header + stackStr,
-      extraData: origExtra
+      extraData: origExtra,
     });
   }
 
   public reportRNOHError(rnohError: RNOHError) {
-    const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), { name: this.name, id: this.id });
+    const rnInstanceError = new RNInstanceError(this.buildReportableError(rnohError), {name: this.name, id: this.id});
     this.globalRNOHErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
-    this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError)
+    this.rnInstanceErrorEventEmitter.emit('NEW_ERROR', rnInstanceError);
   }
 
   public setFrameNodeFactory(frameNodeFactory: FrameNodeFactory | null) {
@@ -1284,7 +1162,7 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   public cancelTouches() {
-    this.postMessageToCpp('CANCEL_TOUCHES', { rnInstanceId: this.id });
+    this.postMessageToCpp('CANCEL_TOUCHES', {rnInstanceId: this.id});
   }
 
   public getNativeNodeIdByTag(tag: Tag): string | undefined {
@@ -1299,25 +1177,19 @@ export class RNInstanceImpl implements RNInstance {
     return this.uiCtx;
   }
 
-  public registerFont(
-    fontFamily: string,
-    fontResource: Resource | string,
-  ): void {
+  public registerFont(fontFamily: string, fontResource: Resource | string): void {
     const fontPath = (() => {
       if (typeof fontResource === 'string') {
         if (!fontResource.startsWith('/')) {
           throw new RNOHError({
-            whatHappened:
-              'Font path must be an absolute path or a $rawfile Resource',
-            howCanItBeFixed: [
-              'Provide an absolute path to the font (starting with a "/")',
-            ],
+            whatHappened: 'Font path must be an absolute path or a $rawfile Resource',
+            howCanItBeFixed: ['Provide an absolute path to the font (starting with a "/")'],
           });
         }
-        font.registerFont({ familyName: fontFamily, familySrc: `file://${fontResource}` })
+        font.registerFont({familyName: fontFamily, familySrc: `file://${fontResource}`});
         return fontResource;
       } else {
-        font.registerFont({ familyName: fontFamily, familySrc: fontResource });
+        font.registerFont({familyName: fontFamily, familySrc: fontResource});
         return fontResource.params![0];
       }
     })();
@@ -1325,10 +1197,7 @@ export class RNInstanceImpl implements RNInstance {
     this.napiBridge.registerFont(this.id, fontFamily, fontPath);
   }
 
-  public postTouchEventMessageToCpp(
-    rootTouchTargetTag: number,
-    touchEvent: TouchEvent,
-  ) {
+  public postTouchEventMessageToCpp(rootTouchTargetTag: number, touchEvent: TouchEvent) {
     this.postMessageToCpp('RNOH::TOUCH_EVENT', {
       tag: rootTouchTargetTag,
       touchEvent: touchEvent,
@@ -1336,12 +1205,7 @@ export class RNInstanceImpl implements RNInstance {
   }
 
   private registerRNOHMarker() {
-    this.cppEventEmitter.subscribe("logRNOHMarker",
-      (payload: RNOHMarkerEventPayload): void =>
-        RNOHMarker.notifyListeners(payload.markerId, payload.tag,
-          payload.timestamp
-        )
-    )
+    this.cppEventEmitter.subscribe('logRNOHMarker', (payload: RNOHMarkerEventPayload): void => RNOHMarker.notifyListeners(payload.markerId, payload.tag, payload.timestamp));
   }
 
   public setUIAbilityContext(uiAbilityContext: common.UIAbilityContext): void {
@@ -1354,8 +1218,11 @@ export class RNInstanceImpl implements RNInstance {
     try {
       return window.findWindow(this.uiCtx.getWindowName());
     } catch (exception) {
-      this.logger.warn(`Failed to get the window where RN is located., falling back to main window.
-      This is usually not a problem and the application should continue to work normally.`, exception);
+      this.logger.warn(
+        `Failed to get the window where RN is located., falling back to main window.
+      This is usually not a problem and the application should continue to work normally.`,
+        exception,
+      );
       return this.uiAbilityContext.windowStage.getMainWindowSync();
     }
   }
@@ -1407,9 +1274,7 @@ export class RNInstanceImpl implements RNInstance {
     }
     const truncated = attachedLabel.slice(0, this.ATTACHEDLABEL_MAX_BYTES);
     this.attachedLabel = truncated;
-    this.logger.warn(
-      `[RNInstance:${this.getName() ?? this.getId()}] attachedLabel exceeded ${this.ATTACHEDLABEL_MAX_BYTES} chars (was ${attachedLabel.length}); truncated.`
-    );
+    this.logger.warn(`[RNInstance:${this.getName() ?? this.getId()}] attachedLabel exceeded ${this.ATTACHEDLABEL_MAX_BYTES} chars (was ${attachedLabel.length}); truncated.`);
   }
 
   public getAttachedLabel(): string {
