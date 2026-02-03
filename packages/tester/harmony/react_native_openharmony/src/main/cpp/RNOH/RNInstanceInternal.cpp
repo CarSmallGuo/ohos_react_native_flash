@@ -536,7 +536,7 @@ void RNInstanceInternal::registerFont(
 
 RNInstanceInternal::RNInstanceRNOHMarkerListener::RNInstanceRNOHMarkerListener(
     ArkTSChannel::Weak arkTSChannel)
-    : m_arkTSChannel(arkTSChannel) {};
+    : m_arkTSChannel(arkTSChannel){};
 
 void RNInstanceInternal::RNInstanceRNOHMarkerListener::onMarkerReceived(
     const RNOHMarker::RNOHMarkerId markerId,
