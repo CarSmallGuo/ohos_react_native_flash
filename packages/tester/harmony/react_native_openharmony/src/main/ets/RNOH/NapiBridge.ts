@@ -31,7 +31,7 @@ import { UIContext } from '@kit.ArkUI';
 // Keep in sync with PerformanceMetric in PerformanceMetricsRegistry.h
 export interface  RNInstancePerformanceMetricsSnapshot {
   BUNDLE_SIZE: number;
-  SCRIPT_DOWNLOAD: number;
+  SCRIPT_DOWNLOAD: number; 
   SCRIPT_EXECUTION: number;
   REACT_INSTANCE_INIT: number;
   INIT_REACT_RUNTIME: number;
@@ -122,7 +122,7 @@ export class NapiBridge {
           customStack: err.stackFrames ?
             await RNOHErrorStack.fromBundledStackFrames(err.stackFrames,
               isDebugModeEnabled) :
-            (err.stacktrace ?? []).join("\n"),
+          (err.stacktrace ?? []).join("\n"),
         }))
       },
       getDisplayMetrics: () => arkTSBridgeHandler.getDisplayMetrics(),
