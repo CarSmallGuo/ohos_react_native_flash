@@ -369,7 +369,7 @@ export interface RNInstance {
 
   /**
    * @returns The RN Window associated with this RNInstance.
-   */
+  */
   getRNWindow(): Promise<window.Window>;
 
   /**
@@ -503,7 +503,7 @@ export type RNInstanceOptions = {
    * @deprecated: Do not enable this option.
    */
   enableCAPIArchitecture?: boolean;
-  /**
+   /**
    * config the ArkTsComponent names to be use
    * @deprecated: Do not enable this option.
    */
@@ -524,11 +524,11 @@ export type RNInstanceOptions = {
   hspModuleName?: string;
 
   /**
-   * Enables modal content shrink feature for better layout adaptation on foldable devices.
-   * When enabled, modal content will be adjusted based on the screen dimensions.
-   * @default: true
-   */
-  enableModalContentShrink?: boolean;
+ 	  * Enables modal content shrink feature for better layout adaptation on foldable devices.
+ 	  * When enabled, modal content will be adjusted based on the screen dimensions.
+ 	  * @default: true
+ 	*/
+ 	enableModalContentShrink?: boolean;
 };
 
 /**
@@ -710,8 +710,8 @@ export class RNInstanceImpl implements RNInstance {
       cppFeatureFlags.push('WORKER_THREAD_ENABLED');
     }
     if (this.shouldEnableModalContentShrink) {
-      cppFeatureFlags.push('ENABLE_MODAL_CONTENT_SHRINK');
-    }
+ 	    cppFeatureFlags.push('ENABLE_MODAL_CONTENT_SHRINK');
+ 	  }
     this.napiBridge.onCreateRNInstance(
       this.envId,
       this.id,
@@ -1215,15 +1215,15 @@ export class RNInstanceImpl implements RNInstance {
   private subscribeToDevTools() {
     const emitter = this.devToolsController.eventEmitter;
     this.unregisterDevToolsMessageListeners.push(emitter.subscribe('TOGGLE_ELEMENT_INSPECTOR', () =>
-    this.emitDeviceEvent('toggleElementInspector', {}),
+      this.emitDeviceEvent('toggleElementInspector', {}),
     ));
 
     this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DEV_MENU_SHOWN', () =>
-    this.emitDeviceEvent('RCTDevMenuShown', {}),
+      this.emitDeviceEvent('RCTDevMenuShown', {}),
     ));
 
     this.unregisterDevToolsMessageListeners.push(emitter.subscribe('DID_PRESS_MENU_ITEM', item =>
-    this.emitDeviceEvent('didPressMenuItem', item),
+      this.emitDeviceEvent('didPressMenuItem', item),
     ));
 
     this.unregisterDevToolsMessageListeners.push(emitter.subscribe('OPEN_DEBUGGER', (onError) => {
@@ -1308,7 +1308,7 @@ export class RNInstanceImpl implements RNInstance {
         if (!fontResource.startsWith('/')) {
           throw new RNOHError({
             whatHappened:
-            'Font path must be an absolute path or a $rawfile Resource',
+              'Font path must be an absolute path or a $rawfile Resource',
             howCanItBeFixed: [
               'Provide an absolute path to the font (starting with a "/")',
             ],
@@ -1338,9 +1338,9 @@ export class RNInstanceImpl implements RNInstance {
   private registerRNOHMarker() {
     this.cppEventEmitter.subscribe("logRNOHMarker",
       (payload: RNOHMarkerEventPayload): void =>
-      RNOHMarker.notifyListeners(payload.markerId, payload.tag,
-        payload.timestamp
-      )
+        RNOHMarker.notifyListeners(payload.markerId, payload.tag,
+          payload.timestamp
+        )
     )
   }
 
@@ -1362,7 +1362,7 @@ export class RNInstanceImpl implements RNInstance {
 
   /**
    * @internal
-  * Called by PerfMonitorController when PerfMonitor is toggled
+   * Called by PerfMonitorController when PerfMonitor is toggled
    */
   public startJSFpsMonitor(callback: (fps: number) => void): void {
     this.napiBridge.startJSFpsMonitor(this.id, callback);
@@ -1370,7 +1370,7 @@ export class RNInstanceImpl implements RNInstance {
 
   /**
    * @internal
-  * Called by PerfMonitorController when PerfMonitor is toggled
+   * Called by PerfMonitorController when PerfMonitor is toggled
    */
   public stopJsFpsMonitor(): void {
     this.napiBridge.stopJsFpsMonitor(this.id);
@@ -1378,7 +1378,7 @@ export class RNInstanceImpl implements RNInstance {
 
   /**
    * @internal
-  * Called by PerfMonitorController to get component instances count
+   * Called by PerfMonitorController to get component instances count
    */
   public getComponentInstancesCount(): number {
     return this.napiBridge.getComponentInstancesCount(this.id);
@@ -1386,7 +1386,7 @@ export class RNInstanceImpl implements RNInstance {
 
   /**
    * @internal
-  * Called by PerfMonitorController to get runtime heap usage
+   * Called by PerfMonitorController to get runtime heap usage
    */
   public getJSRuntimeHeapUsage(): number {
     return this.napiBridge.getJSRuntimeHeapUsage(this.id);
@@ -1394,7 +1394,7 @@ export class RNInstanceImpl implements RNInstance {
 
   /**
    * @internal
-  * Called by PerfMonitorController to get performance metrics
+   * Called by PerfMonitorController to get performance metrics
    */
   public getPerformanceMetricsSnapshot() {
     return this.napiBridge.getPerformanceMetricsSnapshot(this.id);
