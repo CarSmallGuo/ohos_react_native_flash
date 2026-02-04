@@ -264,6 +264,25 @@ void RNInstanceCAPI::setSurfaceDisplayMode(
   it->second->setDisplayMode(displayMode);
 }
 
+void RNInstanceCAPI::onConfigurationChange(folly::dynamic const& payload) {
+  RNInstanceInternal::onConfigurationChange(payload);
+  if (payload.isNull()) {
+    return;
+  }
+  if (!payload.count("screenPhysicalPixels")) {
+    return;
+  }
+  const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
+  const auto& scale = screenPhysicalPixels["scale"];
+  const auto& fontScale = screenPhysicalPixels["fontScale"];
+  if (!scale.isDouble() || !fontScale.isDouble()) {
+    return;
+  }
+  for (const auto& [_, surface] : m_surfaceById) {
+    surface->setDisplayMetrics(scale.asDouble(), fontScale.asDouble());
+  }
+}
+
 ComponentInstance::Shared RNInstanceCAPI::findComponentInstanceByTag(
     facebook::react::Tag tag) {
   return m_componentInstanceRegistry->findByTag(tag);
