@@ -66,6 +66,35 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
       collectModalSubtreeTags(child);
     }
 
+    // Add marginTop to L5 node for vertical centering after scaling
+    // Modal (L0) -> L1 -> L2 -> L3 -> L4 -> L5
+    // Calculate offset: screenHeight * (1 - scaleFactor) / 2
+    if (scaleFactor_ < 1.0f && screenHeight_ > 0) {
+      YGNodeRef L4 = findL4Node(rootYogaNode);
+      if (L4) {
+        auto* nodeL4 = toYogaNode(L4);
+        YGNodeRef L5 = nodeL4 ? nodeL4->getChild(0) : nullptr;
+        if (L5) {
+          float marginTopOffset = screenHeight_ * (1.0f - scaleFactor_) / 2.0f;
+          auto* nodeL5 = toYogaNode(L5);
+          auto& styleL5 = nodeL5->style();
+
+          // Get existing marginTop and add offset
+          auto existingMargin = styleL5.margin(yoga::Edge::Top);
+          float existingValue = 0.0f;
+          if (existingMargin.isPoints() &&
+              existingMargin.value().isDefined()) {
+            existingValue = existingMargin.value().unwrap();
+          }
+
+          styleL5.setMargin(
+              yoga::Edge::Top,
+              yoga::StyleLength::points(existingValue + marginTopOffset));
+          nodeL5->setDirty(true);
+        }
+      }
+    }
+
     foundModal = true;
     // No need to continue recursion, Modal's subtree has been processed
     return true;
@@ -375,38 +404,64 @@ YGNodeRef GuideLayout::findModalNode(YGNodeRef rootYogaNode) {
   return nullptr;
 }
 
-float GuideLayout::calculateTopDistance(YGNodeRef modalNode) {
-  // Calculate top distance: L4.top + L5.top
-  // Modal (L0) -> L1 -> L2 -> L3 -> L4 -> L5
-  const int DEFAULT_VALUE = 100;
+YGNodeRef GuideLayout::findL4Node(YGNodeRef modalNode) {
+  // Find L4 node: Modal (L0) -> L1 -> L2 -> L3 -> L4
+  if (!modalNode) {
+    return nullptr;
+  }
+
   auto* modal = toYogaNode(modalNode);
   if (!modal) {
-    return DEFAULT_VALUE;
+    return nullptr;
   }
 
   // Get L1: Modal's first child
   YGNodeRef L1 = modal->getChild(0);
-  auto* nodeL1 = toYogaNode(L1);
-  if (!nodeL1) {
-    return DEFAULT_VALUE;
+  if (!L1) {
+    return nullptr;
   }
 
   // Get L2: L1's first child
+  auto* nodeL1 = toYogaNode(L1);
+  if (!nodeL1) {
+    return nullptr;
+  }
   YGNodeRef L2 = nodeL1->getChild(0);
-  auto* nodeL2 = toYogaNode(L2);
-  if (!nodeL2) {
-    return DEFAULT_VALUE;
+  if (!L2) {
+    return nullptr;
   }
 
   // Get L3: L2's first child
+  auto* nodeL2 = toYogaNode(L2);
+  if (!nodeL2) {
+    return nullptr;
+  }
   YGNodeRef L3 = nodeL2->getChild(0);
-  auto* nodeL3 = toYogaNode(L3);
-  if (!nodeL3) {
-    return DEFAULT_VALUE;
+  if (!L3) {
+    return nullptr;
   }
 
   // Get L4: L3's first child
+  auto* nodeL3 = toYogaNode(L3);
+  if (!nodeL3) {
+    return nullptr;
+  }
   YGNodeRef L4 = nodeL3->getChild(0);
+
+  return L4;
+}
+
+float GuideLayout::calculateTopDistance(YGNodeRef modalNode) {
+  // Calculate top distance: L4.top + L5.top
+  // Modal (L0) -> L1 -> L2 -> L3 -> L4 -> L5
+  const int DEFAULT_VALUE = 100;
+
+  // Reuse findL4Node to get L4
+  YGNodeRef L4 = findL4Node(modalNode);
+  if (!L4) {
+    return DEFAULT_VALUE;
+  }
+
   auto* nodeL4 = toYogaNode(L4);
   if (!nodeL4) {
     return DEFAULT_VALUE;

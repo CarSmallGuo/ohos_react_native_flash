@@ -43,6 +43,9 @@ class GuideLayout {
   // Find Modal node
   YGNodeRef findModalNode(YGNodeRef rootYogaNode);
 
+  // Find L4 node (content container): Modal -> L1 -> L2 -> L3 -> L4
+  YGNodeRef findL4Node(YGNodeRef modalNode);
+
   // Check if Modal needs scaling (based on post-layout height)
   // If scaling is needed, automatically calculates and saves scale factor
   // Returns: true indicates scaling is needed
