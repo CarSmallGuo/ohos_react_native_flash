@@ -10,6 +10,7 @@
 
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <yoga/YGNode.h>
 
 // Forward declaration of YGNodeRef
@@ -41,6 +42,9 @@ class GuideLayout {
 
   // Find Modal node
   YGNodeRef findModalNode(YGNodeRef rootYogaNode);
+
+  // Find L4 node (content container): Modal -> L1 -> L2 -> L3 -> L4
+  YGNodeRef findL4Node(YGNodeRef modalNode);
 
   // Check if Modal needs scaling (based on post-layout height)
   // If scaling is needed, automatically calculates and saves scale factor
@@ -139,7 +143,8 @@ class GuideLayout {
   std::unordered_set<int32_t> needsContentRefreshTags_;
 
   // Store original styles for restoration after layout calculation
-  std::unordered_map<YGNodeRef, YGStyle> originalStyles_;
+  // Key: ShadowNode Tag (stable across clones), Value: {YGNodeRef, Style}
+  std::unordered_map<int32_t, std::pair<YGNodeRef, YGStyle>> originalStyles_;
 
   // Cached scale info for each Modal (key: Modal Tag)
   struct ModalScaleInfo {
