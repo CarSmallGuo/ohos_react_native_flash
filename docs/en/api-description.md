@@ -1,7 +1,5 @@
 # API Description
-
 > WARNING: This document may become outdated. Documentation comments directly in the code are more likely to be up-to-date
-
 
 ## RNAbility
 
@@ -102,6 +100,7 @@ In this implementation, the `RNInstancesCoordinator` and `RNOHCoreContext` insta
 | ------ | ------------------------------------------------------------ | -------------------------- |
 | want   | [Want](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/want-overview-V5) | Used to transfer information between application components.|
 | launchParam   | [AbilityConstant.LaunchParam](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-app-ability-abilityconstant#launchparam) | Parameters for application launch, including the reason for application launch and the reason for the last application exit.|
+
 
 #### onCreateDefaultHttpClient
 
@@ -366,11 +365,12 @@ Generally, the `createAndRegisterRNInstance` method in `RNOHCoreContext` is used
 | enableBackgroundExecutor | boolean | No  | Whether to start the background executor.    |
 | enableNDKTextMeasuring   | boolean | No  | Whether to enable the C++ native text measuring API.                   |
 | enableImageLoader        | boolean | No  | Whether to enable the image loader.                          |
+| enableAvifImage          | boolean | No  | Whether to enable AVIF image support (uses ArkTS Image in C-API architecture). |
 | enableCAPIArchitecture   | boolean | No  | Whether to enable the CAPI architecture. It is enabled by default.                |
 | assetsDest               | string  | No  | Path of the destination assets file.                          |
 | arkTsComponentNames      | Array<string>  | Yes  | Name of a ArkTS custom component.                          |
 | backPressHandler         | () => void  | No  | Custom handler logic when RN JS does not handle the back press event.  |
-| httpClient               | [HttpClient](https://developer.huawei.com/consumer/en/doc/system-References/network-httpclient-0000001073658008) | No | HTTP client class.   |
+| httpClient               | [HttpClient](https://developer.huawei.com/consumer/en/doc/system-References/network-httpclient-0000001073658008) | No | HTTP client class.  
 | caPathProvider | (url: string) => string | No | Specifies the CA certificate path rule |
 | fontResourceByFontFamily | Record<string, Resource>  | No  | Registration of a custom font.|
 
@@ -954,7 +954,7 @@ Starts a new UIAbility instance after it has been started and running in the for
 | --- | --- | --- | --- |
 | fontSizeScale | number \| undefined | Yes| Font size scaling ratio.|
 | logger | RNOHLogger | Yes| Log printing.|
-| uiAbilityContext | [UIAbilityContext](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/js-apis-inner-application-uiabilitycontext-V5) | Yes| Context of the ability that uses React Native.|
+| uiAbilityContext | [UIAbilityContext](https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/js-apis-inner-application-uiabilitycontext-V5) | Yes | Context required for integrating with compatible frameworks such as React Native. |
 | rnohWorkerScriptUrl | string | No| Attribute to enable the worker thread of RNInstance with the corresponding name. Some TurboModules can be enabled only after the worker thread is started.|
 | defaultBackPressHandler | Function | Yes| Native implementation of `exitApp` on the React side.|
 

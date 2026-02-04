@@ -407,6 +407,7 @@ const styles = StyleSheet.create({
 | enableBackgroundExecutor | boolean | 否   | 是否启动后台线程，建议关闭后台线程。     |
 | enableNDKTextMeasuring   | boolean | 否   | 是否启用C++原生文本测算接口。                    |
 | enableImageLoader        | boolean | 否   | 是否启动图片缓存。                           |
+| enableAvifImage          | boolean | 否   | 是否启用AVIF图片支持（CAPI架构下会用ArkTS Image渲染）。 |
 | enableCAPIArchitecture   | boolean | 否   | 是否使用CAPI架构，默认开启。                 |
 | assetsDest               | string  | 否   | 指定资源文件路径。                           |
 | arkTsComponentNames      | Array<string>  | 是   | ArkTS自定义组件的名称。                           |

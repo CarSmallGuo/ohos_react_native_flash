@@ -443,6 +443,11 @@ export type RNInstanceOptions = {
    */
   disableConcurrentRoot?: boolean;
   /**
+   * Ensures AVIF images are displayed when using the C-API architecture by rendering the Image component via ArkTS.
+   * When enabled, "Image" is appended to `arkTsComponentNames`.
+   */
+  enableAvifImage?: boolean,
+  /**
    * Specifies the path for RN to locate assets. Necessary in production environments where assets are not hosted by the Metro server.
    * Required if using a custom `--assets-dest` with `react-native bundle-harmony`.
    */
