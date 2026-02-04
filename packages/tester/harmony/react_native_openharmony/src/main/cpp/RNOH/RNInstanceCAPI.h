@@ -132,6 +132,8 @@ class RNInstanceCAPI final : public RNInstanceInternal {
       facebook::react::Tag surfaceId,
       facebook::react::DisplayMode displayMode) override;
 
+  void onConfigurationChange(folly::dynamic const& payload) override;
+
   void synchronouslyUpdateViewOnUIThread(
       facebook::react::Tag tag,
       folly::dynamic props) override;
