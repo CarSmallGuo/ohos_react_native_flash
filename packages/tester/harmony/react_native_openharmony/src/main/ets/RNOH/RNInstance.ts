@@ -442,6 +442,23 @@ export type RNInstanceOptions = {
    * where state updates are processed synchronously and separately.
    */
   disableConcurrentRoot?: boolean;
+  enableNDKTextMeasuring?: boolean,
+  /**
+   * @architecture: ArkTS
+   * Manages image loading and caching. When enabled, RNOH takes responsibility; when disabled, it delegates to ArkUI's Image component.
+   * Each approach presents issues under different scenarios.
+   */
+  enableImageLoader?: boolean,
+  /**
+   * Ensures AVIF images are displayed when using the C-API architecture by rendering the Image component via ArkTS.
+   * When enabled, "Image" is appended to `arkTsComponentNames`.
+   */
+  enableAvifImage?: boolean,
+  /**
+   * Toggles between the ArkTS (older, more stable but slower) and C-API (newer, less stable but faster) architectures.
+   * Choose based on preference for stability or performance.
+   */
+  enableCAPIArchitecture?: boolean,
   /**
    * Specifies the path for RN to locate assets. Necessary in production environments where assets are not hosted by the Metro server.
    * Required if using a custom `--assets-dest` with `react-native bundle-harmony`.

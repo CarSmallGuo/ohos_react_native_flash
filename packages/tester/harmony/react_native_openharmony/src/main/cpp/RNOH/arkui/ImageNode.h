@@ -10,6 +10,7 @@
  */
 #pragma once
 #include <react/renderer/imagemanager/primitives.h>
+#include <arkui/drawable_descriptor.h>
 #include "ArkUINode.h"
 
 namespace rnoh {
@@ -86,19 +87,15 @@ class ImageNode : public ArkUINode {
   ~ImageNode();
 
   /**
-   * @brief Sets a single image source from the given URI.
-   * @param src Image URI string.
-   * @return Reference to this ImageNode.
-   */
-  ImageNode& setSource(std::string const& src);
-
-  /**
    * @brief Sets the image source and optionally prepends a prefix.
    * @param uri The image URI.
    * @param prefix Optional prefix (default is RAWFILE path).
    * @return Reference to this ImageNode.
    */
   ImageNode& setSources(std::string const& uri, std::string prefix = "");
+  ImageNode& setSourceDrawable(
+      ArkUI_DrawableDescriptor* descriptor,
+      std::string const& uri = "");
 
   /**
    * @brief Sets the image resize (object-fit) mode.

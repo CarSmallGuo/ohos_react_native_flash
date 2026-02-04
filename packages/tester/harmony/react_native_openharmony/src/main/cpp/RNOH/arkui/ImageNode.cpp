@@ -77,13 +77,12 @@ ImageNode& ImageNode::setSources(std::string const& uri, std::string prefix) {
   return *this;
 }
 
-ImageNode& ImageNode::setSource(std::string const& imageSource) {
-  ArkUI_AttributeItem item = {.string = imageSource.c_str()};
-  m_uri = imageSource;
+ImageNode& ImageNode::setSourceDrawable(ArkUI_DrawableDescriptor* descriptor, std::string const& uri) {
+  m_uri = uri;
+  ArkUI_AttributeItem item = {.size = 0, .object = descriptor};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_IMAGE_SRC, &item);
   return *this;
 }
-
 ImageNode& ImageNode::setResizeMode(
     facebook::react::ImageResizeMode const& mode) {
   // Based on:

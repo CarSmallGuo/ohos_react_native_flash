@@ -13,7 +13,11 @@
 #include "RNOH/ImageSourceResolver.h"
 #include "RNOH/arkui/ImageNode.h"
 
+struct ArkUI_DrawableDescriptor;
+struct OH_PixelmapNative;
+
 namespace rnoh {
+
 class ImageComponentInstance
     : public CppComponentInstance<facebook::react::ImageShadowNode>,
       public ImageNodeDelegate,
@@ -23,6 +27,8 @@ class ImageComponentInstance
   using EventEmitter = facebook::react::EventEmitter;
 
   ImageNode m_imageNode;
+  ::ArkUI_DrawableDescriptor* m_avifDrawableDescriptor = nullptr;
+  ::OH_PixelmapNative* m_avifPixelmap = nullptr;
   struct ImageRawProps {
     std::optional<std::string> resizeMethod;
     std::optional<bool> focusable;
@@ -36,6 +42,8 @@ class ImageComponentInstance
   facebook::react::ImageSource m_imageSource;
 
   void setSources(facebook::react::ImageSources const& sources);
+  void clearAvifDrawable();
+  bool trySetAvifSource(std::string const& uri, std::string const& prefix);
   std::string getBundlePath();
   std::string getHspModuleName();
   std::string getAssetsPrefix();
@@ -62,6 +70,7 @@ class ImageComponentInstance
 
  public:
   ImageComponentInstance(Context context);
+  ~ImageComponentInstance() override;
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
   void onEventEmitterChanged(

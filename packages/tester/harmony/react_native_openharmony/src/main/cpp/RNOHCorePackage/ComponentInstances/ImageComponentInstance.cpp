@@ -7,11 +7,21 @@
 
 #include "ImageComponentInstance.h"
 #include <RNOH/RNInstanceInternal.h>
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <fstream>
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
 #include <sstream>
 #include <string_view>
+#include <vector>
+#include <arkui/drawable_descriptor.h>
+#include <multimedia/image_framework/image/pixelmap_native.h>
+#include <rawfile/raw_file_manager.h>
+#include "ffrt/cpp/pattern/job_partner.h"
+#include "third-party/avif/avif.h"
 
 namespace rnoh {
 
@@ -33,7 +43,178 @@ const std::unordered_set<std::string> validImageTypes = {
     "gif",
     "bmp",
     "webp",
+    "avif",
 };
+
+namespace {
+
+std::string toLowerAscii(std::string value) {
+  std::transform(value.begin(), value.end(), value.begin(),
+    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return value;
+}
+
+bool hasAvifExtension(std::string const& uri) {
+  auto end = uri.find_first_of("?#");
+  auto path = uri.substr(0, end);
+  auto dotPos = path.find_last_of('.');
+  if (dotPos == std::string::npos) {
+    return false;
+  }
+  auto ext = path.substr(dotPos + 1);
+  return toLowerAscii(ext) == "avif";
+}
+
+bool isAvifDataUri(std::string const& uri) {
+  if (uri.rfind(BASE_64_PREFIX, 0) != 0) {
+    return false;
+  }
+  auto base64Pos = uri.find(BASE_64_MARK);
+  if (base64Pos == std::string::npos) {
+    return false;
+  }
+  size_t mimeStart = BASE_64_PREFIX.length();
+  if (base64Pos <= mimeStart) {
+    return false;
+  }
+  auto mimeType = uri.substr(mimeStart, base64Pos - mimeStart);
+  auto lowerMimeType = toLowerAscii(mimeType);
+  return lowerMimeType == "image/avif" || lowerMimeType == "image/avif-sequence";
+}
+
+bool isAvifCandidate(std::string const& uri) {
+  if (uri.rfind(BASE_64_PREFIX, 0) == 0) {
+    return isAvifDataUri(uri);
+  }
+  return hasAvifExtension(uri);
+}
+
+int8_t decodeBase64Char(unsigned char c) {
+  if (c >= 'A' && c <= 'Z') {
+    return static_cast<int8_t>(c - 'A');
+  }
+  if (c >= 'a' && c <= 'z') {
+    return static_cast<int8_t>(c - 'a' + 26);
+  }
+  if (c >= '0' && c <= '9') {
+    return static_cast<int8_t>(c - '0' + 52);
+  }
+  if (c == '+') {
+    return 62;
+  }
+  if (c == '/') {
+    return 63;
+  }
+  return -1;
+}
+
+std::vector<uint8_t> decodeBase64(std::string const& input) {
+  std::vector<uint8_t> output;
+  output.reserve(input.size() * 3 / 4);
+  int val = 0;
+  int valb = -8;
+  for (unsigned char c : input) {
+    if (c == '=') {
+      break;
+    }
+    int8_t d = decodeBase64Char(c);
+    if (d < 0) {
+      continue;
+    }
+    val = (val << 6) + d;
+    valb += 6;
+    if (valb >= 0) {
+      output.push_back(static_cast<uint8_t>((val >> valb) & 0xFF));
+      valb -= 8;
+    }
+  }
+  return output;
+}
+
+std::vector<uint8_t> readFileBinary(std::string const& absolutePath) {
+  std::ifstream file(absolutePath, std::ifstream::binary);
+  if (!file.is_open()) {
+    return {};
+  }
+  file.seekg(0, std::ios::end);
+  auto length = file.tellg();
+  if (length <= 0) {
+    return {};
+  }
+  std::vector<uint8_t> buffer(static_cast<size_t>(length));
+  file.seekg(0, std::ios::beg);
+  file.read(reinterpret_cast<char*>(buffer.data()), length);
+  return buffer;
+}
+
+std::vector<uint8_t> readRawFile(NativeResourceManager const* resourceManager, std::string const& rawFilePath) {
+  if (resourceManager == nullptr) {
+    return {};
+  }
+  auto rawFile =
+      std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
+          OH_ResourceManager_OpenRawFile(
+              const_cast<NativeResourceManager*>(resourceManager), rawFilePath.c_str()),
+          OH_ResourceManager_CloseRawFile);
+  if (!rawFile) {
+    return {};
+  }
+  auto length = OH_ResourceManager_GetRawFileSize(rawFile.get());
+  if (length == 0) {
+    return {};
+  }
+  std::vector<uint8_t> buffer(length);
+  if (OH_ResourceManager_ReadRawFile(rawFile.get(), buffer.data(), length) != length) {
+    return {};
+  }
+  return buffer;
+}
+
+std::vector<uint8_t> loadAvifBufferFromUri(
+    std::string const& uri,
+    std::string const& prefix,
+    NativeResourceManager const* resourceManager) {
+  if (uri.rfind(BASE_64_PREFIX, 0) == 0) {
+    auto base64Pos = uri.find(BASE_64_MARK);
+    if (base64Pos == std::string::npos) {
+      return {};
+    }
+    auto base64 = uri.substr(base64Pos + BASE_64_FORMAT_LENGTH);
+    return decodeBase64(base64);
+  }
+
+  if (uri.rfind("asset://", 0) == 0) {
+    auto rawPath = std::string("assets/") + uri.substr(strlen("asset://"));
+    return readRawFile(resourceManager, rawPath);
+  }
+
+  if (uri.rfind("resource://RAWFILE/", 0) == 0) {
+    auto rawPath = uri.substr(strlen("resource://RAWFILE/"));
+    return readRawFile(resourceManager, rawPath);
+  }
+
+  if (uri.rfind("file://", 0) == 0) {
+    return readFileBinary(uri.substr(strlen("file://")));
+  }
+
+  if (!prefix.empty() && prefix.rfind("file://", 0) == 0 && !uri.empty() && uri[0] != '/') {
+    auto prefixPath = prefix.substr(strlen("file://"));
+    return readFileBinary(prefixPath + uri);
+  }
+
+  if (!prefix.empty() && prefix.rfind("resource://RAWFILE/", 0) == 0 && !uri.empty()) {
+    auto rawPath = prefix.substr(strlen("resource://RAWFILE/")) + uri;
+    return readRawFile(resourceManager, rawPath);
+  }
+
+  if (!uri.empty() && uri[0] == '/') {
+    return readFileBinary(uri);
+  }
+
+  return {};
+}
+
+} // namespace
 
 ImageComponentInstance::ImageComponentInstance(Context context)
     : CppComponentInstance(std::move(context)),
@@ -48,6 +229,10 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
+}
+
+ImageComponentInstance::~ImageComponentInstance() {
+  clearAvifDrawable();
 }
 
 bool isValidMimeType(const std::string& mimeType) {
@@ -111,8 +296,12 @@ void ImageComponentInstance::setSources(
       imageLocator.find(BASE_64_MARK) != std::string::npos) {
     imageLocator = processBase64Uri(imageLocator);
   }
-
-  this->getLocalRootArkUINode().setSource(imageLocator);
+  auto prefix = getAbsolutePathPrefix(getBundlePath());
+  clearAvifDrawable();
+  if (isAvifCandidate(imageLocator) && trySetAvifSource(imageLocator, prefix)) {
+    return;
+  }
+  this->getLocalRootArkUINode().setSources(imageLocator, prefix);
 }
 
 void ImageComponentInstance::onEventEmitterChanged(
@@ -245,6 +434,83 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
       this->getLocalRootArkUINode().resetAccessibilityText();
     }
   }
+}
+
+void ImageComponentInstance::clearAvifDrawable() {
+  if (m_avifDrawableDescriptor != nullptr) {
+    OH_ArkUI_DrawableDescriptor_Dispose(m_avifDrawableDescriptor);
+    m_avifDrawableDescriptor = nullptr;
+  }
+  if (m_avifPixelmap != nullptr) {
+    OH_PixelmapNative_Release(m_avifPixelmap);
+    m_avifPixelmap = nullptr;
+  }
+}
+
+bool ImageComponentInstance::trySetAvifSource(std::string const& uri, std::string const& prefix) {
+  auto rnInstance = m_deps->rnInstance.lock();
+  auto resourceManager = rnInstance ? rnInstance->getNativeResourceManager() : nullptr;
+  auto buffer = loadAvifBufferFromUri(uri, prefix, resourceManager);
+  if (buffer.empty()) {
+    return false;
+  }
+  if (isAvifImage(buffer.data(), static_cast<int>(buffer.size())) != 1) {
+    return false;
+  }
+  auto info = getInfo(buffer.data(), static_cast<int>(buffer.size()));
+  if (info == nullptr) {
+    return false;
+  }
+  auto width = info->width;
+  auto height = info->height;
+  encodedFree(info);
+  if (width == 0 || height == 0) {
+    return false;
+  }
+  std::vector<uint8_t> pixels(static_cast<size_t>(width) * height * 4);
+  auto stride = width * 4;
+  auto decoded = decode(
+      buffer.data(),
+      static_cast<int>(buffer.size()),
+      pixels.data(),
+      width,
+      height,
+      stride,
+      AVIF_RGB_FORMAT_BGRA,
+      0);
+  if (!decoded) {
+    return false;
+  }
+  OH_Pixelmap_InitializationOptions* options = nullptr;
+  if (OH_PixelmapInitializationOptions_Create(&options) != IMAGE_SUCCESS) {
+    return false;
+  }
+  OH_PixelmapInitializationOptions_SetWidth(options, width);
+  OH_PixelmapInitializationOptions_SetHeight(options, height);
+  OH_PixelmapInitializationOptions_SetPixelFormat(options, PIXEL_FORMAT_BGRA_8888);
+  OH_PixelmapInitializationOptions_SetSrcPixelFormat(options, PIXEL_FORMAT_BGRA_8888);
+  OH_PixelmapInitializationOptions_SetAlphaType(options, PIXELMAP_ALPHA_TYPE_UNPREMULTIPLIED);
+  OH_PixelmapInitializationOptions_SetEditable(options, false);
+  OH_PixelmapInitializationOptions_SetRowStride(options, static_cast<int32_t>(stride));
+  OH_PixelmapNative* pixelmap = nullptr;
+  auto imageErr = OH_PixelmapNative_CreatePixelmap(
+      pixels.data(),
+      pixels.size(),
+      options,
+      &pixelmap);
+  OH_PixelmapInitializationOptions_Release(options);
+  if (imageErr != IMAGE_SUCCESS || pixelmap == nullptr) {
+    return false;
+  }
+  auto descriptor = OH_ArkUI_DrawableDescriptor_CreateFromPixelMap(pixelmap);
+  if (descriptor == nullptr) {
+    OH_PixelmapNative_Release(pixelmap);
+    return false;
+  }
+  m_avifPixelmap = pixelmap;
+  m_avifDrawableDescriptor = descriptor;
+  this->getLocalRootArkUINode().setSourceDrawable(descriptor, uri);
+  return true;
 }
 
 void ImageComponentInstance::onImageSourceCacheUpdate() {

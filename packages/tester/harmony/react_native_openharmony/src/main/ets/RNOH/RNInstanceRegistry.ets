@@ -13,7 +13,6 @@ import type { UITurboModuleContext } from './TurboModule'
 import type { RNOHLogger } from './RNOHLogger';
 import { DevToolsController, InternalDevToolsController } from './DevToolsController';
 import { DefaultHttpClient, HttpClient } from '../HttpClient';
-import { DisplayMetricsManager } from './DisplayMetricsManager'
 import resourceManager from '@ohos.resourceManager';
 import { WorkerThread } from './WorkerThread'
 import common from '@ohos.app.ability.common'
