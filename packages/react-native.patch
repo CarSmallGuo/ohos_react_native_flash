@@ -392,7 +392,7 @@ index 0000000000000000000000000000000000000000..b65571189fe4486d9e1dd50cc61792ea
 +  ): Promise<number>;
 +}
 diff --git a/packages/react-native/Libraries/Components/Button.js b/packages/react-native/Libraries/Components/Button.js
-index 875d9b20933967d9f3872ec993f4ab6a453fa1d8..27db913f4a5461b2868ee3314c04ed746788bf74 100644
+index 875d9b20933..763849aac19 100644
 --- a/packages/react-native/Libraries/Components/Button.js
 +++ b/packages/react-native/Libraries/Components/Button.js
 @@ -26,6 +26,7 @@ import TouchableOpacity from './Touchable/TouchableOpacity';
@@ -403,17 +403,16 @@ index 875d9b20933967d9f3872ec993f4ab6a453fa1d8..27db913f4a5461b2868ee3314c04ed74
  
  export type ButtonProps = $ReadOnly<{
    /**
-@@ -281,6 +282,9 @@ export type ButtonProps = $ReadOnly<{
+@@ -281,6 +282,8 @@ export type ButtonProps = $ReadOnly<{
    ```
   */
  
-+
 +const DELEGATE = new ButtonDelegate({});
 +
  const NativeTouchable:
    | typeof TouchableNativeFeedback
    | typeof TouchableOpacity =
-@@ -363,6 +367,9 @@ const Button: component(
+@@ -363,6 +366,8 @@ const Button: component(
        ? 'no-hide-descendants'
        : importantForAccessibility;
  
@@ -423,7 +422,7 @@ index 875d9b20933967d9f3872ec993f4ab6a453fa1d8..27db913f4a5461b2868ee3314c04ed74
    return (
      <NativeTouchable
        accessible={accessible}
-@@ -388,7 +395,7 @@ const Button: component(
+@@ -388,7 +393,7 @@ const Button: component(
        // $FlowFixMe[prop-missing]
        // $FlowFixMe[incompatible-type]
        ref={ref}>
@@ -432,35 +431,35 @@ index 875d9b20933967d9f3872ec993f4ab6a453fa1d8..27db913f4a5461b2868ee3314c04ed74
          <Text style={textStyles} disabled={disabled}>
            {formattedTitle}
          </Text>
-@@ -401,6 +408,7 @@ Button.displayName = 'Button';
+@@ -401,6 +406,7 @@ Button.displayName = 'Button';
  
  const styles = StyleSheet.create({
    button: Platform.select({
-+    default: DELEGATE.getButtonStyle(),
++    harmony: DELEGATE.getButtonStyle(),
      ios: {},
      android: {
        elevation: 4,
-@@ -413,6 +421,7 @@ const styles = StyleSheet.create({
+@@ -413,6 +419,7 @@ const styles = StyleSheet.create({
      textAlign: 'center',
      margin: 8,
      ...Platform.select({
-+      default: DELEGATE.getTextStyle(),
++      harmony: DELEGATE.getTextStyle(),
        ios: {
          // iOS blue from https://developer.apple.com/ios/human-interface-guidelines/visual-design/color/
          color: '#007AFF',
-@@ -425,6 +434,7 @@ const styles = StyleSheet.create({
+@@ -425,6 +432,7 @@ const styles = StyleSheet.create({
      }),
    },
    buttonDisabled: Platform.select({
-+    default: DELEGATE.getButtonDisabledStyle(),
++    harmony: DELEGATE.getButtonDisabledStyle(),
      ios: {},
      android: {
        elevation: 0,
-@@ -432,6 +442,7 @@ const styles = StyleSheet.create({
+@@ -432,6 +440,7 @@ const styles = StyleSheet.create({
      },
    }),
    textDisabled: Platform.select({
-+    default: DELEGATE.getTextDisabledStyle(),
++    harmony: DELEGATE.getTextDisabledStyle(),
      ios: {
        color: '#cdcdcd',
      },
@@ -786,7 +785,7 @@ index 0000000000000000000000000000000000000000..2e833015402fdaa05c06fdbf18894b2a
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..155ca3da0927928774d89f030eb658bcc6e27b05 100644
+index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..04caf635d24 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 @@ -48,6 +48,7 @@ import View from '../View/View';
@@ -834,25 +833,26 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..155ca3da0927928774d89f030eb658bc
          return;
        }
        Commands.flashScrollIndicators(component);
-+    // RNC_patch
-+    this.setState(prev => ({...prev, showScrollIndicator: true}));
-+    setTimeout(() => {
-+      this.setState(prev => ({...prev, showScrollIndicator: false}));
-+    }, 500);
++      // RNC_patch
++      this.setState(prev => ({...prev, showScrollIndicator: true}));
++      setTimeout(() => {
++        this.setState(prev => ({...prev, showScrollIndicator: false}));
++      }, 500);
      };
  
    /**
-@@ -1282,6 +1293,9 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1282,6 +1293,10 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
      ) {
        dismissKeyboard();
      }
-+    if (this._delegate.shouldDismissKeyboardOnScrollBeginDrag(this.props)) {
++    if (Platform.OS === 'harmony' &&
++      this._delegate.shouldDismissKeyboardOnScrollBeginDrag(this.props)) {
 +      dismissKeyboard();
 +    }
  
      this.props.onScrollBeginDrag && this.props.onScrollBeginDrag(e);
    };
-@@ -1731,7 +1745,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1731,7 +1746,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
          removeClippedSubviews={
            // Subview clipping causes issues with sticky headers on Android and
            // would be hard to fix properly in a performant way.
@@ -861,7 +861,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..155ca3da0927928774d89f030eb658bc
              ? false
              : this.props.removeClippedSubviews
          }
-@@ -1809,7 +1823,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1809,7 +1824,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
            this.props.pagingEnabled === true ||
            this.props.snapToInterval != null ||
            this.props.snapToOffsets != null,
@@ -883,7 +883,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..155ca3da0927928774d89f030eb658bc
        maintainVisibleContentPosition:
          ReactNativeFeatureFlags.disableMaintainVisibleContentPosition()
            ? undefined
-@@ -1855,6 +1883,15 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1855,6 +1884,15 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
              {contentContainer}
            </NativeScrollView>,
          );
@@ -1825,14 +1825,14 @@ index 9bdf66b30184b9ecedc128da1c86a944b8121502..3729f797d033963c2b92ebbb435ebc43
        const devServer = getDevServer();
        const host = devServer.bundleLoadedFromServer
 diff --git a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
-index 6ad7da9a8db642bfec3bc37a54284057389392a1..c63d2abf29d08e5fc37794eb0c9faf5bb3c65a60 100644
+index 6ad7da9a8db..65ecfdb2b52 100644
 --- a/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
 +++ b/packages/react-native/Libraries/Image/ImageViewNativeComponent.js
 @@ -138,6 +138,7 @@ export const __INTERNAL_VIEW_CONFIG: PartialViewConfig =
            },
          },
          validAttributes: {
-+          fadeDuration: true,
++          ...(Platform.OS === 'harmony' ? {fadeDuration: true} : {}),
            blurRadius: true,
            capInsets: {
              diff: require('../Utilities/differ/insetsDiffer').default,
@@ -2305,10 +2305,10 @@ index b7252bd27c633b7414cf02a62848483f4118ae30..9b10bc20a8a3306e4458356f8473fb20
  
  export const Platform: Platform;
 diff --git a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
-index 410610e8ef64ad270b1111b0ff2a94e52b3edde5..c45a80be513fd213b05beff7da4a5c9a57d24b42 100644
+index 410610e8ef6..e8d912fd348 100644
 --- a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 +++ b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
-@@ -15,10 +15,13 @@ import type {
+@@ -15,10 +15,15 @@ import type {
    Timespan,
  } from './IPerformanceLogger';
  
@@ -2317,14 +2317,16 @@ index 410610e8ef64ad270b1111b0ff2a94e52b3edde5..c45a80be513fd213b05beff7da4a5c9a
  
  export const getCurrentTimestamp: () => number =
 -  global.nativeQPLTimestamp ?? (() => global.performance.now());
-+  global.nativeQPLTimestamp ?? Platform.OS === 'harmony' ?
-+    global.performance ? global.performance.now.bind(global.performance) : Date.now :
-+    (() => global.performance.now());
++  global.nativeQPLTimestamp ?? (
++    Platform.OS === 'harmony' 
++    ? (global.performance ? global.performance.now.bind(global.performance) : Date.now)
++    : (() => global.performance.now())
++  );
  
  class PerformanceLogger implements IPerformanceLogger {
    _timespans: {[key: string]: ?Timespan} = {};
 diff --git a/packages/react-native/Libraries/Vibration/Vibration.js b/packages/react-native/Libraries/Vibration/Vibration.js
-index 86b00c898a1331279b51bcfcbdfceeb881a6a7cb..0e55e7e2114a5e3f4e7f34b54e475ed31f09881d 100644
+index 86b00c898a1..a121e6d0e7e 100644
 --- a/packages/react-native/Libraries/Vibration/Vibration.js
 +++ b/packages/react-native/Libraries/Vibration/Vibration.js
 @@ -8,9 +8,11 @@
@@ -2348,15 +2350,6 @@ index 86b00c898a1331279b51bcfcbdfceeb881a6a7cb..0e55e7e2114a5e3f4e7f34b54e475ed3
        if (typeof pattern === 'number') {
          NativeVibration.vibrate(pattern);
        } else if (Array.isArray(pattern)) {
-@@ -101,7 +103,7 @@ const Vibration = {
-    * See https://reactnative.dev/docs/vibration#cancel
-    */
-   cancel: function () {
--    if (Platform.OS === 'ios') {
-+    if (Platform.OS === 'ios' || !DELEGATE.shouldUseAndroidImplementation()) {
-       _vibrating = false;
-     } else {
-       NativeVibration.cancel();
 diff --git a/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..4840a463418a14a6617e1a77c5507bd9d454e7df
