@@ -242,6 +242,7 @@ export class RNInstancesCoordinator {
     }) : undefined
     this.workerTaskRunner = new WorkerTaskRunner(workerThreadPromise)
 
+    const reactNativeVersion = "0.77.1";
     this.rnInstanceRegistry = new RNInstanceRegistry(
       uiAbilityContext,
       this.envId,
@@ -257,6 +258,7 @@ export class RNInstancesCoordinator {
       options?.defaultHttpClient ?? new DefaultHttpClient(),
       this.uiAbilityContext.resourceManager,
       workerThreadPromise,
+      reactNativeVersion,
       this.options?.launchURI,
       this.uiAbilityContext.cacheDir,
       (rnInstance) => {
@@ -276,7 +278,7 @@ export class RNInstancesCoordinator {
 
 
     this.rnohCoreContext = new InternalRNOHCoreContext({
-      reactNativeVersion: "0.77.1",
+      reactNativeVersion: reactNativeVersion,
       safeAreaInsetsProvider: new SafeAreaInsetsProvider(uiAbilityContext),
       logger: this.rawLogger,
       uiAbilityContext: this.uiAbilityContext,

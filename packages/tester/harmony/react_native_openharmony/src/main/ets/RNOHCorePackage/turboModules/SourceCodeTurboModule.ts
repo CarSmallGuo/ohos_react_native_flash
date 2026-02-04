@@ -5,12 +5,17 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { TurboModule } from "../../RNOH/TurboModule";
+import {AnyThreadTurboModule} from '../../RNOH/TurboModule';
+import {AnyThreadTurboModuleContext} from '../../RNOH/RNOHContext';
 
-export class SourceCodeTurboModule extends TurboModule {
+export class SourceCodeTurboModule extends AnyThreadTurboModule {
   public static readonly NAME = 'SourceCode';
 
-  getConstants(): { scriptURL: string | null; } {
-    return { scriptURL: this.ctx.rnInstance.getInitialBundleUrl() ?? '' };
+  constructor(protected ctx: AnyThreadTurboModuleContext) {
+    super(ctx);
+  }
+
+  getConstants(): {scriptURL: string | null} {
+    return {scriptURL: this.ctx.rnInstance.getInitialBundleUrl() ?? ''};
   }
 }
