@@ -2,20 +2,18 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE-MIT file in the root directory of this source tree.
+ * LICENSE file in the root directory of this source tree.
  */
 
 #include "TextMeasurer.h"
+#include <cxxreact/TraceSection.h>
 #include <native_drawing/drawing_register_font.h>
-#include <filesystem>
-#include <fstream>
-#include "RNInstance.h"
-#include "RNInstanceCAPI.h"
-#include "RNOH/ArkJS.h"
-#include "RNOH/ArkTSBridge.h"
+#include <react/renderer/attributedstring/PlaceholderAttributedString.h>
+#include <react/renderer/graphics/rounding.h>
+#include <memory>
 #include "RNOH/ArkUITypography.h"
-#include "RNOHCorePackage/ComponentInstances/TextConversions.h"
-#include "RNOHCorePackage/TurboModules/DeviceInfoTurboModule.h"
+#include "RNOH/StyledStringWrapper.h"
+#include "RNOH/TextConversions.h"
 
 namespace rnoh {
 
@@ -24,147 +22,7 @@ using AttributedString = facebook::react::AttributedString;
 using ParagraphAttributes = facebook::react::ParagraphAttributes;
 using LayoutConstraints = facebook::react::LayoutConstraints;
 
-TextMeasurement TextMeasurer::measure(
-    AttributedString attributedString,
-    ParagraphAttributes paragraphAttributes,
-    LayoutConstraints layoutConstraints) {
-    dealTextCase(attributedString, paragraphAttributes);
-    // calc typograph
-    facebook::react::TextMeasureCacheKey cacheKey{attributedString, paragraphAttributes, layoutConstraints};
-    std::optional<std::shared_ptr<TextMeasureInfo>> measureInfo = TextMeasureRegistry::getTextMeasureRegistry().getTextMeasureInfo(cacheKey, m_scale);
-    if (measureInfo.has_value()) {
-      if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
-        TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, measureInfo.value(), cacheKey);
-      }
-        const auto& typography = measureInfo.value()->typography;
-        auto height = typography.getHeight();
-        auto longestLineWidth = typography.getLongestLineWidth();
-        auto attachments = typography.getAttachments();
-        return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
-    }
-    if (paragraphAttributes.adjustsFontSizeToFit) {
-      int maxFontSize = 0;
-      for (const auto& fragment : attributedString.getFragments()) {
-        maxFontSize = std::max(maxFontSize, (int)fragment.textAttributes.fontSize);
-      }
-      std::pair<ArkUITypographyBuilder, ArkUITypography> measureRes = findFitFontSize(maxFontSize, attributedString, paragraphAttributes, layoutConstraints);
-      auto typographyBuilder = std::move(measureRes.first);
-      auto typography = std::move(measureRes.second);
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      auto attachments = typography.getAttachments();
-      if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
-        std::shared_ptr<TextMeasureInfo> textMeasureInfo = std::make_shared<TextMeasureInfo>(std::move(typographyBuilder), std::move(typography));
-        TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, textMeasureInfo, cacheKey);
-      }
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
-    } else {
-      auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-      auto typography = typographyBuilder.build();
-      auto height = typography.getHeight();
-      auto longestLineWidth = typography.getLongestLineWidth();
-      auto attachments = typography.getAttachments();
-      if (!attributedString.getFragments().empty()) {
-        std::string key = std::to_string(m_rnInstanceId) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.tag) + "_" + 
-          std::to_string(attributedString.getFragments()[0].parentShadowView.surfaceId);
-        std::shared_ptr<TextMeasureInfo> textMeasureInfo = std::make_shared<TextMeasureInfo>(std::move(typographyBuilder), std::move(typography));
-        TextMeasureRegistry::getTextMeasureRegistry().setTextMeasureInfo(key, textMeasureInfo, cacheKey);
-      }
-      return {{.width = longestLineWidth + 0.5, .height = height}, attachments};
-    }
-}
-
-void TextMeasurer::dealTextCase(
-    facebook::react::AttributedString& attributedString,
-    facebook::react::ParagraphAttributes const& paragraphAttributes) {
-    auto const& fragments = attributedString.getFragments();
-    auto canUseOHOSTextMeasurer = fragments.size() == 1 &&
-        !fragments[0].isAttachment() &&
-        isnan(fragments[0].textAttributes.letterSpacing) &&
-        isnan(fragments[0].textAttributes.lineHeight);
-    auto isNDKTextMeasuringEnabled =
-        this->m_featureFlagRegistry->getFeatureFlagStatus("ENABLE_NDK_TEXT_MEASURING");
-    if (canUseOHOSTextMeasurer || isNDKTextMeasuringEnabled) {
-        for (auto& fragment : attributedString.getFragments()) {
-            if (fragment.textAttributes.textTransform.has_value()) {
-                textCaseTransform(fragment.string, fragment.textAttributes.textTransform.value());
-            }
-            float fontMultiplier = 1.0;
-            if (paragraphAttributes.allowFontScaling) {
-                fontMultiplier = m_fontScale;
-                float maxFontSizeMultiplier = paragraphAttributes.maxFontSizeMultiplier;
-                if (!isnan(fragment.textAttributes.maxFontSizeMultiplier)) {
-                    maxFontSizeMultiplier = fragment.textAttributes.maxFontSizeMultiplier;
-                }
-                if (!isnan(maxFontSizeMultiplier) && maxFontSizeMultiplier >= 1) {
-                    fontMultiplier = std::min(m_fontScale, maxFontSizeMultiplier);
-                }
-            }
-            fragment.textAttributes.fontSize *= fontMultiplier;
-        }
-    }
-}
-
-ArkUITypographyBuilder TextMeasurer::measureTypography(
-    AttributedString const& attributedString,
-    ParagraphAttributes const& paragraphAttributes,
-    LayoutConstraints const& layoutConstraints) {
-  UniqueTypographyStyle typographyStyle(
-      OH_Drawing_CreateTypographyStyle(), OH_Drawing_DestroyTypographyStyle);
-
-  if (paragraphAttributes.ellipsizeMode == facebook::react::EllipsizeMode::Head) {
-    OH_Drawing_SetTypographyTextEllipsis(typographyStyle.get(), "...");
-    OH_Drawing_SetTypographyTextEllipsisModal(typographyStyle.get(), ELLIPSIS_MODAL_HEAD);
-  } else if (paragraphAttributes.ellipsizeMode == facebook::react::EllipsizeMode::Middle) {
-    OH_Drawing_SetTypographyTextEllipsis(typographyStyle.get(), "...");
-    OH_Drawing_SetTypographyTextEllipsisModal(typographyStyle.get(), ELLIPSIS_MODAL_MIDDLE);
-  } else if (paragraphAttributes.ellipsizeMode == facebook::react::EllipsizeMode::Tail) {
-    OH_Drawing_SetTypographyTextEllipsis(typographyStyle.get(), "...");
-    OH_Drawing_SetTypographyTextEllipsisModal(typographyStyle.get(), ELLIPSIS_MODAL_TAIL);
-  }
-  
-  if (paragraphAttributes.maximumNumberOfLines > 0) {
-    OH_Drawing_SetTypographyTextMaxLines(
-        typographyStyle.get(), paragraphAttributes.maximumNumberOfLines);
-  }
-
-  OH_Drawing_SetTypographyTextWordBreakType(
-      typographyStyle.get(),
-      TextConversions::getArkUIWordBreakStrategy(
-          paragraphAttributes.textBreakStrategy));
-
-  if (paragraphAttributes.writingDirection == facebook::react::WritingDirection::LeftToRight) {
-    OH_Drawing_SetTypographyTextDirection(typographyStyle.get(), TEXT_DIRECTION_LTR);
-  } else if (paragraphAttributes.writingDirection == facebook::react::WritingDirection::RightToLeft) {
-    OH_Drawing_SetTypographyTextDirection(typographyStyle.get(), TEXT_DIRECTION_RTL);
-  }
-  
-  if (!attributedString.getFragments().empty()) {
-    auto textAlign =
-        attributedString.getFragments()[0].textAttributes.alignment;
-    if (textAlign.has_value()) {
-      OH_Drawing_SetTypographyTextAlign(
-          typographyStyle.get(), getOHDrawingTextAlign(textAlign.value()));
-    }
-  }
-  ArkUITypographyBuilder typographyBuilder(
-      typographyStyle.get(), getFontCollection(), m_scale, m_halfleading, getDefaultFontFamilyName());
-  for (auto const& fragment : attributedString.getFragments()) {
-    typographyBuilder.addFragment(fragment);
-  }
-    typographyBuilder.setMaximumWidth(layoutConstraints.maximumSize.width * m_scale);
-    return typographyBuilder;
-}
-
-int32_t TextMeasurer::getOHDrawingTextAlign(
-    const facebook::react::TextAlignment& textAlign) {
+int32_t getOHDrawingTextAlign(const facebook::react::TextAlignment& textAlign) {
   int32_t align = OH_Drawing_TextAlign::TEXT_ALIGN_START;
   switch (textAlign) {
     case facebook::react::TextAlignment::Natural:
@@ -186,65 +44,314 @@ int32_t TextMeasurer::getOHDrawingTextAlign(
   return align;
 }
 
-std::vector<OH_Drawing_LineMetrics> TextMeasurer::getLineMetrics(
-    AttributedString const& attributedString,
-    ParagraphAttributes const& paragraphAttributes,
-    LayoutConstraints const& layoutConstraints) {
-  std::vector<OH_Drawing_LineMetrics> data;
-  ParagraphAttributes paragraphAttributesWithoutMaxLines = paragraphAttributes;
-  paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
-  auto typographyBuilder = measureTypography(attributedString, paragraphAttributesWithoutMaxLines, layoutConstraints);
-  auto typography = typographyBuilder.build();
-  typography.getLineMetrics(data);
-  for (int i = 0; i < data.size(); i++) {
-    data[i].width = static_cast<Float>(data[i].width) / m_scale;
-    data[i].height = static_cast<Float>(data[i].height) / m_scale;
-    data[i].ascender = static_cast<Float>(data[i].ascender) / m_scale;
-    data[i].capHeight = static_cast<Float>(data[i].capHeight) / m_scale;
-    data[i].descender = static_cast<Float>(data[i].descender) / m_scale;
-    data[i].x = static_cast<Float>(data[i].x) / m_scale;
-    data[i].y = static_cast<Float>(data[i].y) / m_scale;
-    data[i].xHeight = static_cast<Float>(data[i].xHeight) / m_scale;
+int32_t getOHDrawingTextDirection(
+    const facebook::react::WritingDirection& writingDirection) {
+  int32_t direction = OH_Drawing_TextDirection::TEXT_DIRECTION_LTR;
+  switch (writingDirection) {
+    case facebook::react::WritingDirection::Natural:
+    case facebook::react::WritingDirection::LeftToRight:
+      direction = OH_Drawing_TextDirection::TEXT_DIRECTION_LTR;
+      break;
+    case facebook::react::WritingDirection::RightToLeft:
+      direction = OH_Drawing_TextDirection::TEXT_DIRECTION_RTL;
+      break;
+    default:
+      break;
   }
-  return data;
+  return direction;
 }
 
-std::pair<ArkUITypographyBuilder, ArkUITypography> TextMeasurer::findFitFontSize(int maxFontSize, 
-  facebook::react::AttributedString& attributedString,
-  facebook::react::ParagraphAttributes& paragraphAttributes,
-  facebook::react::LayoutConstraints& layoutConstraints) {
+OH_Drawing_EllipsisModal mapEllipsizeMode(
+    facebook::react::EllipsizeMode ellipsizeMode) {
+  switch (ellipsizeMode) {
+    case facebook::react::EllipsizeMode::Head:
+      return ELLIPSIS_MODAL_HEAD;
+    case facebook::react::EllipsizeMode::Middle:
+      return ELLIPSIS_MODAL_MIDDLE;
+    case facebook::react::EllipsizeMode::Tail:
+      return ELLIPSIS_MODAL_TAIL;
+    default:
+      return ELLIPSIS_MODAL_TAIL;
+  }
+}
+
+facebook::react::TextMeasurement TextMeasurer::measure(
+    const facebook::react::AttributedStringBox& attributedStringBox,
+    const facebook::react::ParagraphAttributes& paragraphAttributes,
+    const facebook::react::TextLayoutContext& layoutContext,
+    const facebook::react::LayoutConstraints& layoutConstraints) const {
+  facebook::react::TraceSection s("#RNOH::TextMeasurer::measure");
+  auto attributedString = facebook::react::ensurePlaceholderIfEmpty_DO_NOT_USE(
+      attributedStringBox.getValue());
+  auto textStorage = createTextStorage(
+      attributedString,
+      paragraphAttributes,
+      layoutContext,
+      std::move(layoutConstraints));
+  setTextStorage(textStorage);
+  auto measurement = textStorage->arkUITypography.getMeasurement();
+  return measurement;
+}
+facebook::react::LinesMeasurements TextMeasurer::measureLines(
+    const facebook::react::AttributedStringBox& attributedStringBox,
+    const facebook::react::ParagraphAttributes& paragraphAttributes,
+    const facebook::react::Size& size) const {
+  auto attributedString = facebook::react::ensurePlaceholderIfEmpty_DO_NOT_USE(
+      attributedStringBox.getValue());
+  auto paragraphAttributesWithoutMaxLines = paragraphAttributes;
+  paragraphAttributesWithoutMaxLines.maximumNumberOfLines = {};
+  auto textStorage = getTextStorage(
+      {attributedString,
+       paragraphAttributesWithoutMaxLines,
+       {m_scale},
+       static_cast<int>(ceil(size.width * m_scale))});
+  if (!textStorage) {
+    textStorage = createTextStorage(
+        attributedString,
+        paragraphAttributesWithoutMaxLines,
+        {m_scale},
+        {size, size});
+  }
+  auto& typography = textStorage->arkUITypography;
+  std::stringstream ss;
+  bool hasAttachmentCharacter = false;
+  for (auto const& fragment : attributedString.getFragments()) {
+    if (fragment.isAttachment()) {
+      hasAttachmentCharacter = true;
+    }
+    ss << fragment.string;
+  }
+  std::u16string u16Text =
+      std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
+          .from_bytes(ss.str());
+  return getLinesMeasurements(typography, u16Text, hasAttachmentCharacter);
+};
+facebook::react::LinesMeasurements TextMeasurer::getLinesMeasurements(
+    ArkUITypography& typography,
+    std::u16string& u16Text,
+    bool hasAttachmentCharacter) const {
+  auto metrics =
+      OH_Drawing_TypographyGetLineMetrics(typography.m_typography.get());
+  auto metricsSize = OH_Drawing_LineMetricsGetSize(metrics);
+  facebook::react::LinesMeasurements lineMetrics;
+  lineMetrics.reserve(metricsSize);
+  for (int i = 0; i < metricsSize; i++) {
+    OH_Drawing_TypographyGetLineMetricsAt(
+        typography.m_typography.get(), i, metrics);
+    auto u16LineText = u16Text.substr(
+        metrics->startIndex, metrics->endIndex - metrics->startIndex);
+    if (hasAttachmentCharacter) {
+      // NOTE: Use std::remove and erase to remove the placeholder character
+      // `\uFFFC` in the UTF-16 string (corresponding to `0xFFFC` in UTF-16)
+      u16LineText.erase(
+          std::remove(u16LineText.begin(), u16LineText.end(), 0xFFFC),
+          u16LineText.end());
+    }
+    std::string lineText =
+        std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}
+            .to_bytes(u16LineText);
+    facebook::react::LineMeasurement measurement(
+        lineText,
+        {{metrics->x / m_scale, metrics->y / m_scale},
+         {metrics->width / m_scale, metrics->height / m_scale}},
+        metrics->descender / m_scale,
+        metrics->capHeight / m_scale,
+        metrics->ascender / m_scale,
+        metrics->xHeight / m_scale);
+    lineMetrics.push_back(std::move(measurement));
+  }
+  OH_Drawing_DestroyLineMetrics(metrics);
+  return lineMetrics;
+}
+TextMeasurer::TextStorage::Shared TextMeasurer::createTextStorage(
+    facebook::react::AttributedString attributedString,
+    facebook::react::ParagraphAttributes paragraphAttributes,
+    facebook::react::TextLayoutContext layoutContext,
+    facebook::react::LayoutConstraints layoutConstraints) const {
+  if (paragraphAttributes.adjustsFontSizeToFit) {
+    int maxFontSize = 0;
+    for (const auto& fragment : attributedString.getFragments()) {
+      maxFontSize =
+          std::max(maxFontSize, (int)fragment.textAttributes.fontSize);
+    }
+    return findFitFontSize(
+        maxFontSize,
+        attributedString,
+        paragraphAttributes,
+        layoutContext,
+        layoutConstraints);
+  }
+
+  auto styledString = createStyledString(attributedString, paragraphAttributes);
+  std::optional<facebook::react::TextAlignment> textAlign{};
+  if (!attributedString.getFragments().empty()) {
+    const auto& fragment = attributedString.getFragments()[0];
+    textAlign = fragment.textAttributes.alignment;
+  }
+  auto typography = ArkUITypography(
+      styledString.get(),
+      styledString.m_attachmentCount,
+      styledString.m_fragmentLengths,
+      layoutConstraints,
+      m_scale,
+      textAlign);
+  return std::make_shared<TextStorage>(
+      styledString,
+      std::move(typography),
+      attributedString,
+      paragraphAttributes,
+      layoutContext,
+      layoutConstraints);
+}
+
+StyledStringWrapper TextMeasurer::createStyledString(
+    AttributedString const& attributedString,
+    ParagraphAttributes const& paragraphAttributes) const {
+  UniqueTypographyStyle typographyStyle(
+      OH_Drawing_CreateTypographyStyle(), OH_Drawing_DestroyTypographyStyle);
+  float defaultFontMultiplier = 1.0;
+  if (paragraphAttributes.allowFontScaling) {
+    defaultFontMultiplier = m_fontScale;
+    if (!isnan(paragraphAttributes.maxFontSizeMultiplier) &&
+        paragraphAttributes.maxFontSizeMultiplier >= 1) {
+      defaultFontMultiplier = std::min(
+          m_fontScale, (float)paragraphAttributes.maxFontSizeMultiplier);
+    }
+  }
+
+  if (paragraphAttributes.ellipsizeMode !=
+      facebook::react::EllipsizeMode::Clip) {
+    OH_Drawing_SetTypographyTextEllipsis(typographyStyle.get(), "...");
+    OH_Drawing_SetTypographyTextEllipsisModal(
+        typographyStyle.get(),
+        mapEllipsizeMode(paragraphAttributes.ellipsizeMode));
+  }
+
+  if (paragraphAttributes.maximumNumberOfLines > 0) {
+    OH_Drawing_SetTypographyTextMaxLines(
+        typographyStyle.get(), paragraphAttributes.maximumNumberOfLines);
+  }
+
+  OH_Drawing_SetTypographyTextWordBreakType(
+      typographyStyle.get(),
+      TextConversions::getArkUIWordBreakStrategy(
+          paragraphAttributes.textBreakStrategy));
+
+  if (paragraphAttributes.writingDirection ==
+      facebook::react::WritingDirection::LeftToRight) {
+    OH_Drawing_SetTypographyTextDirection(
+        typographyStyle.get(), TEXT_DIRECTION_LTR);
+  } else if (
+      paragraphAttributes.writingDirection ==
+      facebook::react::WritingDirection::RightToLeft) {
+    OH_Drawing_SetTypographyTextDirection(
+        typographyStyle.get(), TEXT_DIRECTION_RTL);
+  }
+
+  if (!attributedString.getFragments().empty()) {
+    const auto& fragment = attributedString.getFragments()[0];
+    auto textAlign = fragment.textAttributes.alignment;
+    if (textAlign.has_value()) {
+      OH_Drawing_SetTypographyTextAlign(
+          typographyStyle.get(), getOHDrawingTextAlign(textAlign.value()));
+    }
+    auto textDirection = fragment.textAttributes.baseWritingDirection;
+    if (textDirection.has_value()) {
+      OH_Drawing_SetTypographyTextDirection(
+          typographyStyle.get(),
+          getOHDrawingTextDirection(textDirection.value()));
+    }
+  }
+
+  StyledStringWrapper styledStringWrapper(
+      typographyStyle.get(),
+      m_fontRegistry->getFontCollection(),
+      m_fontRegistry->getThemeFontFamily(),
+      m_scale,
+      m_fontScale,
+      defaultFontMultiplier);
+  for (auto const& fragment : attributedString.getFragments()) {
+    styledStringWrapper.addFragment(fragment);
+  }
+  return styledStringWrapper;
+}
+
+auto TextMeasurer::findFitFontSize(
+    int maxFontSize,
+    facebook::react::AttributedString const& attributedString,
+    facebook::react::ParagraphAttributes const& paragraphAttributes,
+    facebook::react::TextLayoutContext const& layoutContext,
+    facebook::react::LayoutConstraints const& layoutConstraints) const
+    -> TextStorage::Shared {
+  // check if already fit
+  auto finalStyledString =
+      createStyledString(attributedString, paragraphAttributes);
+  std::optional<facebook::react::TextAlignment> finalTextAlign{};
+  if (!attributedString.getFragments().empty()) {
+    const auto& fragment = attributedString.getFragments()[0];
+    finalTextAlign = fragment.textAttributes.alignment;
+  }
+  auto finalTypography = ArkUITypography(
+      finalStyledString.get(),
+      finalStyledString.m_attachmentCount,
+      finalStyledString.m_fragmentLengths,
+      layoutConstraints,
+      m_scale,
+      finalTextAlign);
+
+  if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
+      (paragraphAttributes.maximumNumberOfLines == 0 ||
+       !finalTypography.didExceedMaxLines())) {
+    return std::make_shared<TextStorage>(
+        finalStyledString,
+        std::move(finalTypography),
+        attributedString,
+        paragraphAttributes,
+        layoutContext,
+        layoutConstraints);
+  }
+
+  auto fittedAttributedString = attributedString;
+
   // init params
   int minFontSize = 1;
   if (!isnan(paragraphAttributes.minimumFontScale)) {
     minFontSize = ceil(paragraphAttributes.minimumFontScale * maxFontSize);
   }
-  int minFontSizeLimit = minFontSize;
   int finalFontSize = minFontSize;
   int initFontSize = maxFontSize;
   bool hasFit = false;
-  auto backupAttributedString = attributedString;
-  // check if already fit
-  auto finalTypographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-  auto finalTypography = finalTypographyBuilder.build();
-  if (finalTypography.getHeight() <= layoutConstraints.maximumSize.height &&
-     (paragraphAttributes.maximumNumberOfLines == 0 || !finalTypography.getExceedMaxLines())) {
-    return std::make_pair(std::move(finalTypographyBuilder), std::move(finalTypography));
-  }
   // find fit fontSize
-  while(minFontSize <= maxFontSize) {
+  while (minFontSize <= maxFontSize) {
     int curFontSize = ceil((minFontSize + maxFontSize) * 1.0 / 2);
     float ratio = 1.0 * curFontSize / initFontSize;
-    for (int i = 0; i < attributedString.getFragments().size(); ++i) {
-      int newFontSize = ceil(backupAttributedString.getFragments()[i].textAttributes.fontSize * ratio);
-      attributedString.getFragments()[i].textAttributes.fontSize = newFontSize;
+    for (int i = 0; i < fittedAttributedString.getFragments().size(); ++i) {
+      int newFontSize = ceil(
+          attributedString.getFragments()[i].textAttributes.fontSize * ratio);
+      fittedAttributedString.getFragments()[i].textAttributes.fontSize =
+          newFontSize;
     }
-    auto typographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    auto typography = typographyBuilder.build();
+
+    auto styledString =
+        createStyledString(fittedAttributedString, paragraphAttributes);
+    std::optional<facebook::react::TextAlignment> textAlign{};
+    if (!fittedAttributedString.getFragments().empty()) {
+      const auto& fragment = fittedAttributedString.getFragments()[0];
+      textAlign = fragment.textAttributes.alignment;
+    }
+    auto typography = ArkUITypography(
+        styledString.get(),
+        styledString.m_attachmentCount,
+        styledString.m_fragmentLengths,
+        layoutConstraints,
+        m_scale,
+        textAlign);
     if (typography.getHeight() <= layoutConstraints.maximumSize.height &&
-      (paragraphAttributes.maximumNumberOfLines == 0 || !typography.getExceedMaxLines())) {
+        (paragraphAttributes.maximumNumberOfLines == 0 ||
+         !typography.didExceedMaxLines())) {
       finalFontSize = curFontSize;
       finalTypography = std::move(typography);
-      finalTypographyBuilder = std::move(typographyBuilder);
+      finalStyledString = std::move(styledString);
       hasFit = true;
       minFontSize = curFontSize + 1;
     } else {
@@ -252,225 +359,75 @@ std::pair<ArkUITypographyBuilder, ArkUITypography> TextMeasurer::findFitFontSize
     }
   }
   if (!hasFit) {
-    finalFontSize = minFontSizeLimit;
+    fittedAttributedString = attributedString;
     float ratio = 1.0 * finalFontSize / initFontSize;
-    for (int i = 0; i < attributedString.getFragments().size(); ++i) {
+    for (int i = 0; i < fittedAttributedString.getFragments().size(); ++i) {
       int newFontSize = ceil(
-          backupAttributedString.getFragments()[i].textAttributes.fontSize *
-          ratio);
-      attributedString.getFragments()[i].textAttributes.fontSize = newFontSize;
+          attributedString.getFragments()[i].textAttributes.fontSize * ratio);
+      fittedAttributedString.getFragments()[i].textAttributes.fontSize =
+          newFontSize;
     }
-    finalTypographyBuilder = measureTypography(attributedString, paragraphAttributes, layoutConstraints);
-    finalTypography = finalTypographyBuilder.build();
+
+    auto styledString =
+        createStyledString(fittedAttributedString, paragraphAttributes);
+    std::optional<facebook::react::TextAlignment> textAlign{};
+    if (!fittedAttributedString.getFragments().empty()) {
+      const auto& fragment = fittedAttributedString.getFragments()[0];
+      textAlign = fragment.textAttributes.alignment;
+    }
+    finalTypography = ArkUITypography(
+        styledString.get(),
+        styledString.m_attachmentCount,
+        styledString.m_fragmentLengths,
+        layoutConstraints,
+        m_scale,
+        textAlign);
+    finalStyledString = std::move(styledString);
   }
-  float ratio = 1.0 * finalFontSize / initFontSize;
-  for (int i = 0; i < attributedString.getFragments().size(); ++i) {
-    int newFontSize = ceil(
-        backupAttributedString.getFragments()[i].textAttributes.fontSize *
-        ratio);
-    attributedString.getFragments()[i].textAttributes.fontSize = newFontSize;
-  }
-  return std::make_pair(std::move(finalTypographyBuilder), std::move(finalTypography));
+  return std::make_shared<TextStorage>(
+      finalStyledString,
+      std::move(finalTypography),
+      attributedString,
+      paragraphAttributes,
+      layoutContext,
+      layoutConstraints);
 }
 
-std::string TextMeasurer::stringCapitalize(const std::string& strInput) {
-  if (strInput.empty()) {
-    return strInput;
-  }
-
-  std::string strRes;
-  std::string split = " ";
-  std::vector<std::string> subStringVector;
-  subStringVector.clear();
-
-  std::string strSrc = strInput + split;
-  auto pos = strSrc.find(split);
-  auto step = split.size();
-
-  while (pos != std::string::npos) {
-    std::string strTemp = strSrc.substr(0, pos);
-    subStringVector.push_back(strTemp);
-
-    strSrc = strSrc.substr(pos + step, strSrc.size());
-    pos = strSrc.find(split);
-  }
-
-  for (auto subString : subStringVector) {
-    if (std::isalpha(subString[0]) != 0) {
-      std::transform(
-          subString.begin(),
-          subString.end(),
-          subString.begin(),
-          [](unsigned char c) { return std::tolower(c); });
-      subString[0] = std::toupper(static_cast<unsigned char>(subString[0]));
-    }
-    if (!strRes.empty()) {
-      strRes += split;
-    }
-    strRes += subString;
-  }
-  return strRes;
-}
-
-void TextMeasurer::textCaseTransform(std::string& textContent, facebook::react::TextTransform type) {
-  switch (type) {
-    case facebook::react::TextTransform::Uppercase: {
-      transform(textContent.begin(), textContent.end(), textContent.begin(), ::toupper);
-      break;
-    }
-    case facebook::react::TextTransform::Lowercase: {
-      transform(textContent.begin(), textContent.end(), textContent.begin(), ::tolower);
-      break;
-    }
-    case facebook::react::TextTransform::Capitalize: {
-      textContent = stringCapitalize(textContent);
-      break;
-    }
-    default:
-      break;
-  }
-}
-
-std::vector<uint8_t> readRawFile(
-    NativeResourceManager* resourceManager,
-    std::string const& rawfileRelativeFontFilePath) {
-  auto fontFile =
-      std::unique_ptr<RawFile, decltype(&OH_ResourceManager_CloseRawFile)>(
-          OH_ResourceManager_OpenRawFile(
-              resourceManager, rawfileRelativeFontFilePath.c_str()),
-          OH_ResourceManager_CloseRawFile);
-  if (!fontFile) {
-    throw RNOHError(
-        "Failed to open font fontFile: " + rawfileRelativeFontFilePath);
-  }
-  auto length = OH_ResourceManager_GetRawFileSize(fontFile.get());
-  std::vector<uint8_t> buffer(length);
-  if (OH_ResourceManager_ReadRawFile(fontFile.get(), buffer.data(), length) !=
-      length) {
-    throw RNOHError("Failed to read font file: " + rawfileRelativeFontFilePath);
-  }
-  return buffer;
-}
-
-std::vector<uint8_t> readSandboxFile(std::string const& absoluteFontFilePath) {
-  std::ifstream fontFile(absoluteFontFilePath, std::ifstream::binary);
-  if (!fontFile.is_open()) {
-    throw RNOHError("Failed to read font file: " + absoluteFontFilePath);
-  }
-  fontFile.seekg(0, std::ios::end);
-  auto length = fontFile.tellg();
-  fontFile.seekg(0, std::ios::beg);
-  std::vector<uint8_t> buffer(length);
-  fontFile.read(reinterpret_cast<char*>(buffer.data()), length);
-  return buffer;
-}
-
-void TextMeasurer::setDeviceScales(float fontScale, float scale) {
+void TextMeasurer::setTextMeasureParams(float fontScale, float scale) {
   m_fontScale = fontScale;
   m_scale = scale;
+  m_fontRegistry->updateThemeFont();
 }
 
-void TextMeasurer::setTextMeasureParams(float fontScale, float scale, float DPI, bool halfleading) {
-  m_fontScale = fontScale;
-  m_scale = scale;
-  m_halfleading = halfleading;
-  m_DPI = DPI;
-  updateDefaultFont();
+void TextMeasurer::setTextStorage(const TextStorage::Shared textStorage) const {
+  m_textStorageCache.get(
+      {textStorage->attributedString,
+       textStorage->paragraphAttributes,
+       textStorage->layoutContext,
+       static_cast<int>(ceil(
+           textStorage->arkUITypography.getMeasurement().size.width *
+           textStorage->layoutContext.pointScaleFactor))},
+      [textStorage]() { return textStorage; });
 }
 
-void TextMeasurer::registerFont(std::weak_ptr<NativeResourceManager> weakResourceManager, const std::string name, const std::string fontFilePath) {
-  auto resourceManager = weakResourceManager.lock();
-  if (resourceManager == nullptr) {
-    LOG(ERROR) << "Couldn't register font " << name
-               << " — resourceManager is nullptr";
-    return;
-  };
-  auto fontData = fontFilePath[0] == '/'
-      ? readSandboxFile(fontFilePath)
-      : readRawFile(resourceManager.get(), fontFilePath);
-  auto lock = std::lock_guard(m_fontFileContentByFontFamilyMtx);
-  m_fontFileContentByFontFamily.emplace(name, std::move(fontData));
-  // NOTE: fonts cannot be added to an existing collection, so we need to
-  // recreate it the next time `getFontCollection` is called
-  m_fontCollection.reset();
-  TextMeasureRegistry::getTextMeasureRegistry().clear();
-}
-
-void TextMeasurer::updateDefaultFont() {
-  auto lockDefaultFontFamilyName = std::lock_guard(m_defaultFontFamilyNameMtx);
-  m_defaultFontFamilyName.clear();
-  std::string path = "/data/themes/a/app";
-  if (!existDefaultFont(path)) {
-    path = "/data/themes/b/app";
-    if (!existDefaultFont(path)) {
-      return;
-    }
-  }
-  path = path.append("/fonts/");
-  for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-    auto entryPath = entry.path();
-    if (entry.is_regular_file() && entryPath.has_extension() && entryPath.extension() == ".ttf") {
-      if (m_defaultFontFamilyName == entryPath.stem()) {
-        return;
-      }
-      m_defaultFontFamilyName = entryPath.stem();
-      path = entryPath;
-      break;
-    }
-  }
-  if (m_defaultFontFamilyName.empty()) {
-    return;
-  }
-  auto fontData = readSandboxFile(path);
-  auto lock = std::lock_guard(m_fontFileContentByFontFamilyMtx);
-  m_fontFileContentByFontFamily.emplace(m_defaultFontFamilyName, std::move(fontData));
-  // NOTE: fonts cannot be added to an existing collection, so we need to
-  // recreate it the next time `getFontCollection` is called
-  m_fontCollection.reset();
-}
-
-
-bool TextMeasurer::existDefaultFont(std::string path) {
-  bool isFlagFileExist = false;
-  bool isFontDirExist = false;
-  try {
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(path)) {
-      auto entryPath = entry.path();
-      isFlagFileExist = isFlagFileExist || (entry.is_regular_file() && entryPath.filename() == "flag");
-      isFontDirExist = isFontDirExist || (entry.is_directory() && entryPath.filename() == "fonts");
-      if (isFlagFileExist && isFontDirExist) {
-        break;
+TextMeasurer::TextStorage::Shared TextMeasurer::getTextStorage(
+    const CacheKey& key) const {
+  // right/left may be ceil/floor to integer, make width = right - left have
+  // error of 2 at most
+  // errors ordered by frequency
+  static constexpr std::array<px, 4> errors = {-1, 0, +1, -2};
+  for (auto error : errors) {
+    CacheKey cacheKey = key;
+    cacheKey.ceiledWidth += error;
+    auto cachedStorage = m_textStorageCache.get(cacheKey);
+    if (cachedStorage) {
+      auto storage = cachedStorage.value();
+      if (storage) {
+        return storage;
       }
     }
-  } catch (...) {
-    return false;
   }
-  return isFlagFileExist && isFontDirExist;
-}
-
-SharedFontCollection TextMeasurer::getFontCollection() {
-  auto lockFontCollection = std::lock_guard(m_fontCollectionMtx);
-  if (m_fontCollection) {
-    return m_fontCollection;
-  }
-  SharedFontCollection fontCollection(
-      OH_Drawing_CreateSharedFontCollection(),
-      OH_Drawing_DestroyFontCollection);
-  auto lock = std::lock_guard(m_fontFileContentByFontFamilyMtx);
-  for (auto& [name, fileContent] : m_fontFileContentByFontFamily) {
-    OH_Drawing_RegisterFontBuffer(
-        fontCollection.get(),
-        name.c_str(),
-        fileContent.data(),
-        fileContent.size());
-  }
-  m_fontCollection = fontCollection;
-  return fontCollection;
-}
-
-std::string TextMeasurer::getDefaultFontFamilyName() {
-  auto lock = std::lock_guard(m_defaultFontFamilyNameMtx);
-  return m_defaultFontFamilyName;
+  return nullptr;
 }
 
 } // namespace rnoh
