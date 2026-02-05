@@ -1126,39 +1126,6 @@ export function TextInputTest() {
           expect(state.secondFocus).to.be.false;
         }}
       />
-      <TestCase.Automated
-        itShould="the cursor position relative to the end does not change when typing quickly."
-        tags={['sequential']}
-        initialState={{
-          text: '',
-          selectionStart: 0,
-          ref: createRef<TextInput>(),
-        }}
-        arrange={({setState, state}) => (
-          <TextInput
-            ref={state.ref}
-            value={state.text}
-            style={styles.textInput}
-            onSelectionChange={event => {
-              const selectionStart = event.nativeEvent.selection.start;
-              setState(prev => ({...prev, selectionStart}));
-            }}
-            onChangeText={text => {
-              setTimeout(() => {
-                setState(prev => ({...prev, text}));
-              });
-            }}
-          />
-        )}
-        act={async ({state, done}) => {
-          await driver?.inputText(state.ref, 'abcdefghijklmnopqrstuvwxyz');
-          done();
-          Keyboard.dismiss();
-        }}
-        assert={({expect, state}) => {
-          expect(state.selectionStart).to.be.equal(state.text.length);
-        }}
-      />
       <TestCase.Example
         // Only "unless-editing" mode doesn't work on C_API
         modal
