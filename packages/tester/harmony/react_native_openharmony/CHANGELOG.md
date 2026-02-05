@@ -1,5 +1,18 @@
 # Changelog
 
+## Internal: v0.82.8
+
+- [chore]: updated to version 6.1.0.300(0.82.8),([0d7a845e8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0d7a845e86286c2d0765ca31be70ddbc304f5e17))
+- update: 更新文件 TextMeasurer.cpp,([2e456e7d1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2e456e7d132ed4ea1d070786581e143a9fa58a60))
+- fix:Text enlarges when scaled below minimumFontScale.,([3383cb2f3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3383cb2f36c66c9f5a98705214358f44f2fd6c14))
+- fix:Text enlarges when scaled below minimumFontScale.,([6e18a06ee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6e18a06eefe1c905e25018d08a2bde38aeca35a8))
+- Revert "fix: the cursor jumping issue",([ac13b0971](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ac13b09712e38de4e6fa7dcf139191e2e9cc94d9))
+- Revert "fix the issue where the modified text in the onKeyPress function only displays the last character",([4e5104c90](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4e5104c90ac2367ce254ff85a20aab1e715c49a7))
+- fix:allowFontScaling does not update font in real-time when system font size is adjusted.,([ce362d8c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ce362d8c1b9e55a8c7ac58c47d96ebbad45b8ccc))
+- fix:Modify the relevant logic for modal scaling detection,([de584c48e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/de584c48e6d343ef7da6bece22b0d40728602e73))
+- fix: avoid disable refreshing before onRefresh callback,([73109c5b1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/73109c5b1c7819638738da31996ff11797ec457f))
+- fix:base64 image return remote source type,([fe217807b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fe217807b54e880333f65817e10bf01ad4631ed0))
+
 ## Internal: v0.82.5
 
 - fix：Limit font scaling,([319ba2281](https://gitcode.com/openharmony-sig/ohos_react_native/commit/319ba228183cd7e779df4928a07742291723a917))
