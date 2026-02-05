@@ -2,7 +2,7 @@
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
+ * LICENSE-MIT file in the root directory of this source tree.
  */
 
 #pragma once
@@ -18,27 +18,34 @@
 #include "RNOH/ArkTSBridge.h"
 #include "RNOH/ArkTSChannel.h"
 #include "RNOH/ArkTSMessageHandler.h"
-#include "RNOH/ComponentInstanceFactory.h"
-#include "RNOH/ComponentInstancePreallocationRequestQueue.h"
-#include "RNOH/ComponentInstanceRegistry.h"
-#include "RNOH/CustomComponentArkUINodeHandleFactory.h"
+#include "RNOH/ArkTSTurboModule.h"
+#include "RNOH/ComponentInstanceProvider.h"
 #include "RNOH/EventEmitRequestHandler.h"
 #include "RNOH/FeatureFlagRegistry.h"
-#include "RNOH/ImageSourceResolver.h"
 #include "RNOH/MountingManagerArkTS.h"
-#include "RNOH/MountingManagerCAPI.h"
 #include "RNOH/MutationsToNapiConverter.h"
 #include "RNOH/PackageProvider.h"
-#include "RNOH/ParallelComponent.h"
-#include "RNOH/Performance/RNOHMarker.h"
+#include "RNOH/Performance/HarmonyReactMarker.h"
 #include "RNOH/RNInstance.h"
+#include "RNOH/RNInstanceArkTS.h"
 #include "RNOH/RNInstanceCAPI.h"
+#include "RNOH/SchedulerDelegate.h"
 #include "RNOH/TaskExecutor/NapiTaskRunner.h"
 #include "RNOH/TextMeasurer.h"
 #include "RNOH/TurboModuleFactory.h"
 #include "RNOH/UITicker.h"
 #include "RNOH/modalshrink/GuideLayout.h"
 #include "RNOHCorePackage/RNOHCorePackage.h"
+
+#ifdef C_API_ARCH
+#include "RNOH/ComponentInstanceFactory.h"
+#include "RNOH/ComponentInstancePreallocationRequestQueue.h"
+#include "RNOH/ComponentInstanceRegistry.h"
+#include "RNOH/CustomComponentArkUINodeHandleFactory.h"
+#include "RNOH/ImageSourceResolver.h"
+#include "RNOH/MountingManagerCAPI.h"
+#include "RNOH/ParallelComponent.h"
+#endif
 
 using namespace rnoh;
 
@@ -56,12 +63,9 @@ class PackageToComponentInstanceFactoryDelegateAdapter
 };
 
 std::shared_ptr<RNInstanceInternal> createRNInstance(
-    size_t id,
+    int id,
     napi_env env,
     napi_env workerEnv,
-    std::shared_ptr<TaskExecutor> taskExecutor,
-    std::shared_ptr<ArkTSChannel> arkTSChannel,
-    RNOHMarker::RNOHMarkerListener::Shared markerListener,
     std::unique_ptr<NapiTaskRunner> workerTaskRunner,
     ArkTSBridge::Shared arkTSBridge,
     NapiRef mainArkTSTurboModuleProviderRef,
@@ -69,16 +73,29 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
     NapiRef frameNodeFactoryRef,
     MutationsListener mutationsListener,
     MountingManagerArkTS::CommandDispatcher commandDispatcher,
+    NapiRef napiEventDispatcherRef,
     FeatureFlagRegistry::Shared featureFlagRegistry,
     UITicker::Shared uiTicker,
     napi_value jsResourceManager,
     bool shouldEnableDebugger,
+    bool shouldEnableBackgroundExecutor,
+    std::unordered_set<std::string> arkTsComponentNames,
     std::unordered_map<std::string, std::string> fontPathByFontFamily,
-    std::unordered_map<std::string, std::string> imageSourceByName,
-    std::shared_ptr<facebook::react::JSRuntimeFactory> jsEngineProvider,
-    std::shared_ptr<InspectorHostTarget> inspectorHostTarget,
     std::string hspModuleName,
     std::string cacheDir) {
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_START, id);
+  auto shouldUseCAPIArchitecture =
+      featureFlagRegistry->getFeatureFlagStatus("C_API_ARCH");
+  auto enableModalContentShrink =
+      featureFlagRegistry->getFeatureFlagStatus("ENABLE_MODAL_CONTENT_SHRINK");
+  facebook::react::GuideLayout::getInstance().setModalContentShrinkEnabled(
+      enableModalContentShrink);
+  auto taskExecutor = std::make_shared<TaskExecutor>(
+      env, std::move(workerTaskRunner), shouldEnableBackgroundExecutor);
+  auto arkTSChannel = std::make_shared<ArkTSChannel>(
+      taskExecutor, ArkJS(env), napiEventDispatcherRef);
+
   taskExecutor->setExceptionHandler(
       [weakExecutor = std::weak_ptr(taskExecutor),
        weakArkTsBridge = std::weak_ptr(arkTSBridge)](std::exception_ptr e) {
@@ -96,28 +113,22 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       });
 
   auto contextContainer = std::make_shared<facebook::react::ContextContainer>();
-  SharedNativeResourceManager resourceManager(
-      OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
-      OH_ResourceManager_ReleaseNativeResourceManager);
-  auto fontRegistry = std::make_shared<FontRegistry>(resourceManager);
-  for (auto& [fontFamilyName, fontPathRelativeToRawfileDir] :
-       fontPathByFontFamily) {
-    fontRegistry->registerFont(fontFamilyName, fontPathRelativeToRawfileDir);
-  }
-  auto textMeasurer = std::make_shared<TextMeasurer>(fontRegistry);
+  auto textMeasurer = std::make_shared<TextMeasurer>(
+      env, taskExecutor, featureFlagRegistry, id);
   auto shadowViewRegistry = std::make_shared<ShadowViewRegistry>();
   contextContainer->insert("textLayoutManagerDelegate", textMeasurer);
-  RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::PROCESS_PACKAGES_START);
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::PROCESS_PACKAGES_START);
   PackageProvider packageProvider;
   auto packages = packageProvider.getPackages({});
-  RNOHMarker::logMarker(
-      RNOHMarker::RNOHMarkerId::PROCESS_CORE_REACT_PACKAGE_START);
+  HarmonyReactMarker::logMarker(HarmonyReactMarker::HarmonyReactMarkerId::
+                                    PROCESS_CORE_REACT_PACKAGE_START);
   packages.insert(
       packages.begin(),
       std::make_shared<RNOHCorePackage>(
           Package::Context{.shadowViewRegistry = shadowViewRegistry}));
-  RNOHMarker::logMarker(
-      RNOHMarker::RNOHMarkerId::PROCESS_CORE_REACT_PACKAGE_END);
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::PROCESS_CORE_REACT_PACKAGE_END);
   auto componentDescriptorProviderRegistry =
       std::make_shared<facebook::react::ComponentDescriptorProviderRegistry>();
   std::vector<std::shared_ptr<TurboModuleFactoryDelegate>>
@@ -137,27 +148,23 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       turboModuleFactoryDelegates.push_back(
           std::move(turboModuleFactoryDelegate));
     }
-    for (const auto& componentDescriptorProvider :
+    for (auto componentDescriptorProvider :
          package->createComponentDescriptorProviders()) {
       componentDescriptorProviderRegistry->add(componentDescriptorProvider);
     }
-    for (const auto& [name, componentJSIBinder] :
+    for (auto [name, componentJSIBinder] :
          package->createComponentJSIBinderByName()) {
       componentJSIBinderByName.insert({name, componentJSIBinder});
     };
-    for (const auto& [name, componentNapiBinder] :
+    for (auto [name, componentNapiBinder] :
          package->createComponentNapiBinderByName()) {
       componentNapiBinderByName.insert({name, componentNapiBinder});
     };
+
     for (auto& componentName : package->getComponentCreateInSubThread()) {
       ComponentNameManager::getInstance().addComponentName(componentName);
     };
-    auto deprecatedGlobalJSIBinders = package->createGlobalJSIBinders();
-    auto packageGlobalJSIBinders = package->createGlobalJSIBinders({});
-    globalJSIBinders.insert(
-        globalJSIBinders.end(),
-        std::make_move_iterator(deprecatedGlobalJSIBinders.begin()),
-        std::make_move_iterator(deprecatedGlobalJSIBinders.end()));
+    auto packageGlobalJSIBinders = package->createGlobalJSIBinders();
     globalJSIBinders.insert(
         globalJSIBinders.end(),
         std::make_move_iterator(packageGlobalJSIBinders.begin()),
@@ -182,19 +189,20 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       arkTSMessageHandlers.push_back(arkTSMessageHandler);
     }
   }
-  RNOHMarker::logMarker(RNOHMarker::RNOHMarkerId::PROCESS_PACKAGES_END);
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::PROCESS_PACKAGES_END);
   auto arkTSMessageHub = std::make_shared<ArkTSMessageHub>();
   auto turboModuleFactory = TurboModuleFactory(
       {
           // clang-format off
-        {TaskThread::MAIN, {.napiEnv = env, .arkTSTurboModuleProviderRef = std::move(mainArkTSTurboModuleProviderRef)}},
-        {TaskThread::WORKER, {.napiEnv = workerEnv, .arkTSTurboModuleProviderRef = std::move(workerArkTSTurboModuleProviderRef)}},
+        {TaskThread::MAIN, {.napiEnv = env, .arkTSTurboModuleProviderRef = mainArkTSTurboModuleProviderRef}},
+        {TaskThread::WORKER, {.napiEnv = workerEnv, .arkTSTurboModuleProviderRef = workerArkTSTurboModuleProviderRef}},
       }, // clang-format on
       featureFlagRegistry,
+      std::move(componentJSIBinderByName),
       taskExecutor,
       std::move(turboModuleFactoryDelegates),
-      arkTSMessageHub,
-      arkTSBridge);
+      arkTSMessageHub);
   auto mutationsToNapiConverter = std::make_shared<MutationsToNapiConverter>(
       std::move(componentNapiBinderByName));
   auto mountingManager = std::make_shared<MountingManagerArkTS>(
@@ -220,40 +228,97 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       },
       arkTSChannel);
   arkTSMessageHandlers.emplace_back(arkTSMessageHub);
-  auto componentInstanceDependencies =
-      std::make_shared<ComponentInstance::Dependencies>();
-  componentInstanceDependencies->arkTSChannel = arkTSChannel;
-  componentInstanceDependencies->arkTsMessageHub = arkTSMessageHub;
-  componentInstanceDependencies->arkTSMessageHub = arkTSMessageHub;
-  componentInstanceDependencies->displayMetricsManager = arkTSBridge;
-  componentInstanceDependencies->taskExecutor = taskExecutor;
-  auto customComponentArkUINodeFactory =
-      std::make_shared<CustomComponentArkUINodeHandleFactory>(
-          env, frameNodeFactoryRef);
-  auto componentInstanceFactory = std::make_shared<ComponentInstanceFactory>(
-      componentInstanceFactoryDelegates,
-      componentInstanceDependencies,
-      customComponentArkUINodeFactory);
-  auto componentInstanceRegistry =
-      std::make_shared<ComponentInstanceRegistry>();
-  componentInstanceDependencies->componentInstanceRegistry =
-      componentInstanceRegistry;
-  auto componentInstancePreallocationRequestQueue =
-      std::make_shared<ComponentInstancePreallocationRequestQueue>();
-  auto componentInstanceProvider = std::make_shared<ComponentInstanceProvider>(
-      componentInstancePreallocationRequestQueue,
-      componentInstanceFactory,
-      componentInstanceRegistry,
-      uiTicker,
-      taskExecutor);
-  componentInstanceProvider->initialize();
-  auto mountingManagerCAPI = std::make_shared<MountingManagerCAPI>(
-      componentInstanceRegistry,
-      componentInstanceProvider,
-      mountingManager,
-      featureFlagRegistry,
-      arkTSChannel);
-  auto rnInstance = std::make_shared<RNInstanceCAPI>(
+  if (shouldUseCAPIArchitecture) {
+#ifdef C_API_ARCH
+    auto componentInstanceDependencies =
+        std::make_shared<ComponentInstance::Dependencies>();
+    componentInstanceDependencies->arkTSChannel = arkTSChannel;
+    componentInstanceDependencies->arkTSMessageHub = arkTSMessageHub;
+    auto customComponentArkUINodeFactory =
+        std::make_shared<CustomComponentArkUINodeHandleFactory>(
+            env, frameNodeFactoryRef);
+    auto componentInstanceFactory = std::make_shared<ComponentInstanceFactory>(
+        componentInstanceFactoryDelegates,
+        componentInstanceDependencies,
+        customComponentArkUINodeFactory);
+    auto componentInstanceRegistry =
+        std::make_shared<ComponentInstanceRegistry>();
+    componentInstanceDependencies->componentInstanceRegistry =
+        componentInstanceRegistry;
+    auto componentInstancePreallocationRequestQueue =
+        std::make_shared<ComponentInstancePreallocationRequestQueue>();
+    auto componentInstanceProvider =
+        std::make_shared<ComponentInstanceProvider>(
+            componentInstancePreallocationRequestQueue,
+            componentInstanceFactory,
+            componentInstanceRegistry,
+            uiTicker,
+            taskExecutor);
+    componentInstanceProvider->initialize();
+    auto mountingManagerCAPI = std::make_shared<MountingManagerCAPI>(
+        componentInstanceRegistry,
+        componentInstanceFactory,
+        componentInstanceProvider,
+        mountingManager,
+        arkTsComponentNames,
+        featureFlagRegistry,
+        arkTSChannel);
+    SharedNativeResourceManager nativeResourceManager(
+        OH_ResourceManager_InitNativeResourceManager(env, jsResourceManager),
+        OH_ResourceManager_ReleaseNativeResourceManager);
+    for (auto& [fontFamilyName, fontPathRelativeToRawfileDir] :
+         fontPathByFontFamily) {
+      textMeasurer->registerFont(
+          nativeResourceManager, fontFamilyName, fontPathRelativeToRawfileDir);
+    }
+    auto rnInstance = std::make_shared<RNInstanceCAPI>(
+        id,
+        contextContainer,
+        std::move(turboModuleFactory),
+        taskExecutor,
+        componentDescriptorProviderRegistry,
+        mutationsToNapiConverter,
+        eventEmitRequestHandlers,
+        globalJSIBinders,
+        uiTicker,
+        shadowViewRegistry,
+        std::move(mountingManagerCAPI),
+        std::move(arkTSMessageHandlers),
+        std::move(arkTSChannel),
+        arkTSMessageHub,
+        componentInstanceRegistry,
+        componentInstanceFactory,
+        componentInstancePreallocationRequestQueue,
+        std::move(nativeResourceManager),
+        shouldEnableDebugger,
+        shouldEnableBackgroundExecutor,
+        hspModuleName,
+        cacheDir);
+    rnInstance->onCreate();
+    componentInstanceDependencies->rnInstance = rnInstance;
+    std::string imageCacheDir = cacheDir;
+    if (!imageCacheDir.empty()) {
+      if (imageCacheDir.back() != '/') {
+        imageCacheDir += '/';
+      }
+      imageCacheDir += "rn_image_cache";
+    }
+    auto imageSourceResolver =
+        std::make_shared<ImageSourceResolver>(arkTSMessageHub, imageCacheDir);
+    componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
+    HarmonyReactMarker::logMarker(
+        HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);
+    return rnInstance;
+#else
+    LOG(FATAL)
+        << "The C_API architecture also needs to be enabled on the CPP side. Have you set the "
+           "RNOH_C_API_ARCH=\"1\" environment variable, completely closed and reopened DevEco Studio and "
+           "run Build > Clean Project?";
+#endif
+  }
+  HarmonyReactMarker::logMarker(
+      HarmonyReactMarker::HarmonyReactMarkerId::REACT_INSTANCE_INIT_STOP, id);
+  return std::make_shared<RNInstanceArkTS>(
       id,
       contextContainer,
       std::move(turboModuleFactory),
@@ -264,34 +329,9 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       globalJSIBinders,
       uiTicker,
       shadowViewRegistry,
-      std::move(mountingManagerCAPI),
+      arkTSChannel,
+      std::move(mountingManager),
       std::move(arkTSMessageHandlers),
-      std::move(arkTSChannel),
-      arkTSMessageHub,
-      componentInstanceRegistry,
-      componentInstanceFactory,
-      componentInstancePreallocationRequestQueue,
-      std::move(resourceManager),
       shouldEnableDebugger,
-      arkTSBridge,
-      std::move(fontRegistry),
-      std::move(markerListener),
-      std::move(componentJSIBinderByName),
-      std::move(jsEngineProvider),
-      std::move(inspectorHostTarget),
-      hspModuleName,
-      cacheDir);
-  rnInstance->onCreate();
-
-  // Configure modal content shrink feature
-  auto enableModalContentShrink =
-      featureFlagRegistry->isFeatureFlagOn("ENABLE_MODAL_CONTENT_SHRINK");
-  facebook::react::GuideLayout::getInstance().setModalContentShrinkEnabled(
-      enableModalContentShrink);
-
-  componentInstanceDependencies->rnInstance = rnInstance;
-  auto imageSourceResolver = std::make_shared<ImageSourceResolver>(
-      arkTSMessageHub, rnInstance, std::move(imageSourceByName), cacheDir);
-  componentInstanceDependencies->imageSourceResolver = imageSourceResolver;
-  return rnInstance;
+      shouldEnableBackgroundExecutor);
 }

@@ -9,10 +9,12 @@
     org: '',
   },
   type: 'module',
-  version: '0.77.44',
+  version: '0.72.114',
   dependencies: {
-    "@ppd/ffrt": "1.1.5"
+    "@ppd/ffrt": "^1.1.5",
+    "@cangjie-tpc/avifhybrid": "file:./har/avif4hybrid.har"
   },
   main: 'index.ets',
-  repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/0.77.1-rc.1-ohos'
+  repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/master',
+  "modelVersion": ""
 }
