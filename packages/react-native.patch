@@ -4269,6 +4269,12 @@ index de53360ce2f043e3cd5742a2dd12e17283c40a9c..b58b83179f77bbc1000554a935311382
        sourceParagraphAttributes.maximumFontSize,
        defaultParagraphAttributes.maximumFontSize);
 +  // RNC_PATCH: BEGIN
++  paragraphAttributes.minimumFontScale = convertRawProp(
++      context,
++      rawProps,
++      "minimumFontScale",
++      sourceParagraphAttributes.minimumFontScale,
++      defaultParagraphAttributes.minimumFontScale);
 +  paragraphAttributes.writingDirection = convertRawProp(
 +      context,
 +      rawProps,
