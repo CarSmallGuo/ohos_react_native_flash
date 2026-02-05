@@ -43,6 +43,17 @@ OHOS_SDK_NATIVE_DIR=$DEVECO_SDK_HOME/default/openharmony/native
 BUILD_HERMESC_DIR=$OUTPUT_DIR/hermesc
 JSI_DIR=$(realpath "$THIRD_PARTY_DIR/rn/ReactCommon/jsi")
 
+# Build knobs:
+# - Default build type: Release
+# - In Release: disable debugger to avoid HERMES_ENABLE_DEBUGGER codepaths
+# - In Debug/RelWithDebInfo: enable debugger for development
+BUILD_TYPE="${BUILD_TYPE:-Release}"
+if [[ "$BUILD_TYPE" == "Debug" || "$BUILD_TYPE" == "RelWithDebInfo" ]]; then
+  HERMES_ENABLE_DEBUGGER="${HERMES_ENABLE_DEBUGGER:-True}"
+else
+  HERMES_ENABLE_DEBUGGER="${HERMES_ENABLE_DEBUGGER:-False}"
+fi
+
 # hermes compiler
 $OHOS_SDK_NATIVE_DIR/build-tools/cmake/bin/cmake \
   -S$HERMES_SRC_DIR \
@@ -79,11 +90,11 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
     -DHERMES_BUILD_SHARED_JSI=True \
     -DHERMES_RELEASE_VERSION="for RN $REACT_NATIVE_VERSION" \
     -DHERMES_ENABLE_INTL=False \
-    -DHERMES_ENABLE_DEBUGGER=True \
+    -DHERMES_ENABLE_DEBUGGER=$HERMES_ENABLE_DEBUGGER \
     -DCMAKE_BUILD_WITH_INSTALL_RPATH=On \
     -DHERMES_ENABLE_TEST_SUITE=False \
     -DHERMES_UNICODE_LITE=True \
-    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
     -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG" \
     -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG" \
     -DCMAKE_SHARED_LINKER_FLAGS_RELEASE="-Wl,--strip-debug"
