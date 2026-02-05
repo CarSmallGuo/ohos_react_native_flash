@@ -320,7 +320,6 @@ auto TextMeasurer::findFitFontSize(
   }
   int finalFontSize = minFontSize;
   int initFontSize = maxFontSize;
-  bool hasFit = false;
   // find fit fontSize
   while (minFontSize <= maxFontSize) {
     int curFontSize = ceil((minFontSize + maxFontSize) * 1.0 / 2);
@@ -352,37 +351,10 @@ auto TextMeasurer::findFitFontSize(
       finalFontSize = curFontSize;
       finalTypography = std::move(typography);
       finalStyledString = std::move(styledString);
-      hasFit = true;
       minFontSize = curFontSize + 1;
     } else {
       maxFontSize = curFontSize - 1;
     }
-  }
-  if (!hasFit) {
-    fittedAttributedString = attributedString;
-    float ratio = 1.0 * finalFontSize / initFontSize;
-    for (int i = 0; i < fittedAttributedString.getFragments().size(); ++i) {
-      int newFontSize = ceil(
-          attributedString.getFragments()[i].textAttributes.fontSize * ratio);
-      fittedAttributedString.getFragments()[i].textAttributes.fontSize =
-          newFontSize;
-    }
-
-    auto styledString =
-        createStyledString(fittedAttributedString, paragraphAttributes);
-    std::optional<facebook::react::TextAlignment> textAlign{};
-    if (!fittedAttributedString.getFragments().empty()) {
-      const auto& fragment = fittedAttributedString.getFragments()[0];
-      textAlign = fragment.textAttributes.alignment;
-    }
-    finalTypography = ArkUITypography(
-        styledString.get(),
-        styledString.m_attachmentCount,
-        styledString.m_fragmentLengths,
-        layoutConstraints,
-        m_scale,
-        textAlign);
-    finalStyledString = std::move(styledString);
   }
   return std::make_shared<TextStorage>(
       finalStyledString,
