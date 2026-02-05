@@ -4264,7 +4264,7 @@ diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/c
 index de53360ce2f043e3cd5742a2dd12e17283c40a9c..b58b83179f77bbc1000554a935311382172b70cf 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-@@ -827,6 +827,26 @@ inline ParagraphAttributes convertRawProp(
+@@ -827,6 +827,32 @@ inline ParagraphAttributes convertRawProp(
        "maximumFontSize",
        sourceParagraphAttributes.maximumFontSize,
        defaultParagraphAttributes.maximumFontSize);
