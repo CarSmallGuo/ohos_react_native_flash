@@ -11,6 +11,7 @@
 #include <yoga/Yoga.h>
 #include <yoga/node/Node.h>
 #include <yoga/style/Style.h>
+#include <mutex>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -42,6 +43,9 @@ class GuideLayout {
 
   // Find Modal node
   YGNodeRef findModalNode(YGNodeRef rootYogaNode);
+
+  // Find L4 node (content container): Modal -> L1 -> L2 -> L3 -> L4
+  YGNodeRef findL4Node(YGNodeRef modalNode);
 
   // Check if Modal needs scaling (based on post-layout height)
   // If scaling is needed, automatically calculates and saves scale factor
@@ -84,22 +88,26 @@ class GuideLayout {
 
   // Check if a node is in Modal subtree (used for font scaling)
   bool isInModalSubtree(int32_t tag) const {
+    std::lock_guard<std::mutex> lock(mutex_);
     return modalSubtreeTags_.find(tag) != modalSubtreeTags_.end();
   }
 
   // Check if a node needs content cache refresh (used for Paragraph font
   // scaling)
   bool needsContentRefresh(int32_t tag) const {
+    std::lock_guard<std::mutex> lock(mutex_);
     return needsContentRefreshTags_.find(tag) != needsContentRefreshTags_.end();
   }
 
   // Mark that a node's content cache has been refreshed
   void markContentRefreshed(int32_t tag) {
+    std::lock_guard<std::mutex> lock(mutex_);
     needsContentRefreshTags_.erase(tag);
   }
 
   // Clear all records when Modal no longer exists
   void clearAllModalState() {
+    std::lock_guard<std::mutex> lock(mutex_);
     modalSubtreeTags_.clear();
     needsContentRefreshTags_.clear();
     originalStyles_.clear();
@@ -111,6 +119,7 @@ class GuideLayout {
   // Note: Do NOT clear needsContentRefreshTags_ here to avoid triggering
   // content_.reset() during layout, which can cause ParagraphCache crash
   void resetModalSubtreeTags() {
+    std::lock_guard<std::mutex> lock(mutex_);
     modalSubtreeTags_.clear();
     needsContentRefreshTags_.clear();
   }
@@ -120,6 +129,9 @@ class GuideLayout {
   GuideLayout& operator=(const GuideLayout&) = delete;
 
  private:
+  // Mutex for thread-safe access to shared data
+  mutable std::mutex mutex_;
+
   // Minimum scale factor limit
   static constexpr float MIN_SCALE_FACTOR = 0.85f;
 

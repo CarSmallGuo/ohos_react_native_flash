@@ -88,7 +88,7 @@
                 <filteritem type="filepath" name="LICENSE-RNCommunity" desc="LICENSE from react-native-community" />
             </filefilter>
             <filefilter name="binaryFileTypePolicyFilter" desc="">
-               
+                <filteritem type="filename" name="libhermes*.so" desc="Precompiled hermes binaries" />
                 <filteritem type="filename" name="rnoh-testerino-.*.tgz" desc="Testing dependency" />
                 <filteritem type="filename" name="rnoh-hvigor-plugin-.*.tgz"
                     desc="hvigor plugin for autolinking, code generation, etc." />
