@@ -3870,10 +3870,10 @@ index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4c
 +  doLeftAndRightSwapInRTL: boolean;
 +}
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
-index 0a21bbac142bf6f22f2c1c4420fcc3609c9dc088..fd7573aa2e9555c4ce372e48a505b10e0cfb21c6 100644
+index 0a21bbac142..ad97417ecd7 100644
 --- a/packages/react-native/Libraries/Share/Share.js
 +++ b/packages/react-native/Libraries/Share/Share.js
-@@ -9,12 +9,15 @@
+@@ -9,23 +9,26 @@
   */
  
  import NativeActionSheetManager from '../ActionSheetIOS/NativeActionSheetManager';
@@ -3888,23 +3888,55 @@ index 0a21bbac142bf6f22f2c1c4420fcc3609c9dc088..fd7573aa2e9555c4ce372e48a505b10e
 +
  export type ShareContent =
    | {
-       title?: string,
-@@ -88,6 +91,7 @@ class Share {
+-      title?: string,
+-      url: string,
+-      message?: string,
+-    }
++    title?: string,
++    url: string,
++    message?: string,
++  }
+   | {
+-      title?: string,
+-      url?: string,
+-      message: string,
+-    };
++    title?: string,
++    url?: string,
++    message: string,
++  };
+ export type ShareOptions = {
+   dialogTitle?: string,
+   excludedActivityTypes?: Array<string>,
+@@ -74,20 +77,22 @@ class Share {
+   static share(
+     content: ShareContent,
+     options: ShareOptions = {},
+-  ): Promise<{action: string, activityType: ?string}> {
++  ): Promise<{ action: string, activityType: ?string }> {
+     invariant(
+       typeof content === 'object' && content !== null,
+       'Content to share must be a valid object',
+     );
+-    invariant(
+-      typeof content.url === 'string' || typeof content.message === 'string',
+-      'At least one of URL or message is required',
+-    );
+     invariant(
+       typeof options === 'object' && options !== null,
        'Options must be a valid object',
      );
- 
-+    return DELEGATE.onShare(content, options);
+-
++    if (Platform.OS === 'harmony') {
++      return DELEGATE.onShare(content, options);
++    }
++    invariant(
++      typeof content.url === 'string' || typeof content.message === 'string',
++      'At least one of URL or message is required',
++    );
      if (Platform.OS === 'android') {
        invariant(
          NativeShareModule,
-@@ -102,6 +106,7 @@ class Share {
-         title: content.title,
-         message:
-           typeof content.message === 'string' ? content.message : undefined,
-+        url: typeof content.url === 'string' ? content.url : undefined, // RNC_patch
-       };
- 
-       return NativeShareModule.share(newContent, options.dialogTitle).then(
 diff --git a/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts b/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..f349349d6e738aa65b0e72816c75cf98af016687
