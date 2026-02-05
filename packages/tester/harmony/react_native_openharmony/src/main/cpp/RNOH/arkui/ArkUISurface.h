@@ -87,6 +87,7 @@ class ArkUISurface : public Surface,
   void stop(std::function<void()> onStop);
   void stopSynchronously();
   void setDisplayMode(facebook::react::DisplayMode displayMode);
+  void setDisplayMetrics(float pixelRatio, float fontSizeMultiplier);
   Surface::LayoutContext getLayoutContext() override;
   DisplayMetrics getDisplayMetrics() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;
