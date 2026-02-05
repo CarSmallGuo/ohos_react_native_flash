@@ -2766,11 +2766,15 @@ index 48e0e03c646..af1f7639982 100644
 +  }
  };
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
-index adfc6efc750..dfea11efa53 100644
+index adfc6efc750..42649997483 100644
 --- a/packages/react-native/Libraries/Share/Share.js
 +++ b/packages/react-native/Libraries/Share/Share.js
-@@ -11,11 +11,13 @@
- import type {ColorValue} from '../StyleSheet/StyleSheet';
+@@ -8,26 +8,28 @@
+  * @format
+  */
+ 
+-import type {ColorValue} from '../StyleSheet/StyleSheet';
++import type { ColorValue } from '../StyleSheet/StyleSheet';
  
  import NativeActionSheetManager from '../ActionSheetIOS/NativeActionSheetManager';
 +import Delegate from './delegates/ShareDelegate';
@@ -2783,15 +2787,68 @@ index adfc6efc750..dfea11efa53 100644
  
  export type ShareContent =
    | {
-@@ -162,6 +164,8 @@ class Share {
-           },
-         );
-       });
-+    } else if (Platform.OS === 'harmony') { 
+-      title?: string,
+-      url: string,
+-      message?: string,
+-    }
++    title?: string,
++    url: string,
++    message?: string,
++  }
+   | {
+-      title?: string,
+-      url?: string,
+-      message: string,
+-    };
++    title?: string,
++    url?: string,
++    message: string,
++  };
+ export type ShareOptions = {
+   dialogTitle?: string,
+   excludedActivityTypes?: Array<string>,
+@@ -81,17 +83,13 @@ class Share {
+   static share(
+     content: ShareContent,
+     options?: ShareOptions = {},
+-  ): Promise<{action: string, activityType: ?string}> {
++  ): Promise<{ action: string, activityType: ?string }> {
+     invariant(
+       /* $FlowFixMe[invalid-compare] Error discovered during Constant Condition
+        * roll out. See https://fburl.com/workplace/5whu3i34. */
+       typeof content === 'object' && content !== null,
+       'Content to share must be a valid object',
+     );
+-    invariant(
+-      typeof content.url === 'string' || typeof content.message === 'string',
+-      'At least one of URL or message is required',
+-    );
+     invariant(
+       /* $FlowFixMe[invalid-compare] Error discovered during Constant Condition
+        * roll out. See https://fburl.com/workplace/5whu3i34. */
+@@ -99,6 +97,15 @@ class Share {
+       'Options must be a valid object',
+     );
+ 
++    if (Platform.OS === 'harmony') {
 +      return DELEGATE.onShare(content, options);
-     } else {
-       return Promise.reject(new Error('Unsupported platform'));
-     }
++    }
++
++    invariant(
++      typeof content.url === 'string' || typeof content.message === 'string',
++      'At least one of URL or message is required',
++    );
++
+     if (Platform.OS === 'android') {
+       invariant(
+         NativeShareModule,
+@@ -179,4 +186,4 @@ class Share {
+   static dismissedAction: 'dismissedAction' = 'dismissedAction';
+ }
+ 
+-export default Share;
++export default Share;
+\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js b/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
 index 410610e8ef6..e8d912fd348 100644
 --- a/packages/react-native/Libraries/Utilities/createPerformanceLogger.js
