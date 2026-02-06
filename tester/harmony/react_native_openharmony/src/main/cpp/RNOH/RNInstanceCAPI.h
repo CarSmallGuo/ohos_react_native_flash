@@ -242,6 +242,7 @@ class RNInstanceCAPI : public RNInstanceInternal,
     return m_id;
   }
   std::string getCacheDir() override {return m_cacheDir;}
+  void onBackground();
   std::optional<Surface::Weak> getSurfaceByRootTag(
       facebook::react::Tag rootTag) override;
   void registerFont(
