@@ -8,7 +8,8 @@
 import type { AssetData } from 'metro';
 // @ts-ignore
 import { getBasePath } from '@react-native/assets-registry/path-support';
-import { Dimensions, Platform } from 'react-native';
+import { Dimensions } from '../Utilities/Dimensions';
+import { Platform } from '../Utilities/Platform';
 
 const ALLOWED_SCALES: number[] = [1, 2, 3, 4];
 
