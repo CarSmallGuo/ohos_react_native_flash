@@ -339,6 +339,8 @@ void rnoh::RNInstanceArkTS::onMemoryLevel(size_t memoryLevel) {
   }
 }
 
+void rnoh::RNInstanceArkTS::onBackground() {}
+
 void rnoh::RNInstanceArkTS::updateState(
     napi_env env,
     std::string const& componentName,
@@ -404,6 +406,9 @@ void RNInstanceArkTS::handleArkTSMessage(
     const std::string& name,
     folly::dynamic const& payload) {
   facebook::react::SystraceSection s("RNInstanceArkTS::handleArkTSMessage");
+  if (name == "BACKGROUND") {
+    onBackground();
+  }
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {
     arkTSMessageHandler->handleArkTSMessage(
         {.messageName = name,
