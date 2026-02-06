@@ -1,5 +1,19 @@
 # Changelog
 
+## v.0.77.49
+
+- [chore]: updated to version 6.1.0.300(0.77.49),([25e8a61ad](https://gitcode.com/openharmony-sig/ohos_react_native/commit/25e8a61ad2860c4d4783f20eea422de976449714))
+- fix: share.js support title,([15469b67d](https://gitcode.com/openharmony-sig/ohos_react_native/commit/15469b67d51c12eac0ada66b9bc331f158a6633c))
+- docx: Supplement the status bar usage instructions,([199b18cde](https://gitcode.com/openharmony-sig/ohos_react_native/commit/199b18cde461b7b498a16cc0bb49270ecadac9e6))
+- Revert "fix: the cursor jumping issue.",([98e516a36](https://gitcode.com/openharmony-sig/ohos_react_native/commit/98e516a3615980fa92e29b4ddc002be95e2763e5))
+- Revert "fix the issue where the modified text in the onKeyPress function only displays the last character",([887029fc3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/887029fc35d966474a8e55535c625b0dc6138c94))
+- Revert ReactFabric-prod.js,([5bb9e8487](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5bb9e84875ead36cca7982b86997046cfecd57c3))
+- fix:Modify the relevant logic for modal scaling detection,([d33cd1439](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d33cd14399f959e4bea8dd5919a00938797fd211))
+- Fix: Mounting issue for CAPI components under ArkTS components,([943ca6bb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/943ca6bb11d5cd807ccb4ccbbed32ab5b077eb9f))
+- fix: avoid disable refreshing before onRefresh callback,([55127def4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/55127def43ea96aa6f474a17f5f28cc0f1fd6dcb))
+- feat: Some turbomodules are executed in the worker thread.,([07bdbe5c8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/07bdbe5c8b8990d913a158e37cdb42420c320532))
+- fix:base64 image return remote source type,([af68162f1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/af68162f18ccc44e96f18969888fb41199d3748f))
+
 ## v.0.77.44
 
 - [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
