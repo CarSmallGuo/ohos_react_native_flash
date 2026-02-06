@@ -334,8 +334,24 @@ void rnoh::RNInstanceArkTS::emitComponentEvent(
 void rnoh::RNInstanceArkTS::onMemoryLevel(size_t memoryLevel) {
   // Android memory levels are 5, 10, 15, while Ark's are 0, 1, 2
   static const int memoryLevels[] = {5, 10, 15};
+  constexpr size_t memoryLevelsCount =
+      sizeof(memoryLevels) / sizeof(memoryLevels[0]);
+  if (memoryLevel >= memoryLevelsCount) {
+    LOG(WARNING) << "RNInstanceArkTS::onMemoryLevel: invalid memoryLevel="
+                 << memoryLevel;
+    return;
+  }
   if (this->instance) {
     this->instance->handleMemoryPressure(memoryLevels[memoryLevel]);
+  }
+}
+
+void rnoh::RNInstanceArkTS::onBackground() {
+  DLOG(INFO) << "RNInstanceArkTS::onBackground";
+  // Match Android's TRIM_MEMORY_BACKGROUND (40).
+  constexpr int TRIM_MEMORY_BACKGROUND = 40;
+  if (this->instance) {
+    this->instance->handleMemoryPressure(TRIM_MEMORY_BACKGROUND);
   }
 }
 
@@ -404,6 +420,9 @@ void RNInstanceArkTS::handleArkTSMessage(
     const std::string& name,
     folly::dynamic const& payload) {
   facebook::react::SystraceSection s("RNInstanceArkTS::handleArkTSMessage");
+  if (name == "BACKGROUND") {
+    onBackground();
+  }
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {
     arkTSMessageHandler->handleArkTSMessage(
         {.messageName = name,
