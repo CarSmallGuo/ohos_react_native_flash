@@ -4,8 +4,8 @@
 
 | 名称                         | 版本号 | 是否发布npm仓 |
 | ---------------------------- | ------ |------------- |
-| react-native-harmony.tgz     | 0.82.8 |   暂未发布   |
-| react-native-harmony-cli.tgz | 0.82.8 |   暂未发布   |
+| react-native-harmony.tgz     | 0.82.9 |   暂未发布   |
+| react-native-harmony-cli.tgz | 0.82.9 |   暂未发布   |
 
 配套IDE、SDK版本和手机ROM:
 
