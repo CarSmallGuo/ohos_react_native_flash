@@ -6,6 +6,7 @@
  */
 
 import image from '@ohos.multimedia.image';
+import util from '@ohos.util';
 import type { RemoteImageMemoryCache } from './RemoteImageCache';
 import { RemoteImageLoaderError } from './RemoteImageLoaderError';
 import request from '@ohos.request';
@@ -14,11 +15,13 @@ import fs from '@ohos.file.fs';
 import { fetchDataFromUrl, FetchOptions, FetchResult } from '../RNOH/HttpRequestHelper';
 import { RemoteImageSource } from './RemoteImageSource';
 import { common } from '@kit.AbilityKit';
+import { decodeAvifToRGBA, isAvifUri } from './AvifHybridDecoder';
 
 export class RemoteImageLoader {
   private activeRequestByUrl: Map<string, Promise<FetchResult>> = new Map();
   private activePrefetchByUrl: Map<string, Promise<boolean>> = new Map();
   private abortRequestById: Map<number, request.DownloadTask> = new Map()
+  private base64Helper: util.Base64Helper = new util.Base64Helper();
 
   public constructor(
     private memoryCache: RemoteImageMemoryCache,
@@ -52,7 +55,7 @@ export class RemoteImageLoader {
 
   public async getImageSource(uri: string, headers?: Record<string, any>): Promise<RemoteImageSource> {
     if (uri.startsWith("data:")) {
-      const imageSource = image.createImageSource(uri);
+      const imageSource = await this.createImageSourceFromDataUri(uri);
       return new RemoteImageSource(imageSource, '');
     }
     if (this.memoryCache.has(uri)) {
@@ -93,10 +96,7 @@ export class RemoteImageLoader {
       return this.memoryCache.get(uri);
     }
 
-    const imageSource = image.createImageSource(response.result);
-    if (imageSource === null) {
-      throw new RemoteImageLoaderError("Couldn't create ImageSource");
-    }
+    const { imageSource, cacheData } = await this.createImageSourceFromBytes(uri, response.result);
     // NOTE: workaround for `Image` component not supporting redirects or ImageSource sources.
     // If the image is an animated GIF, we cannot convert it to a PixelMap
     // since that would display a single frame only.
@@ -109,7 +109,7 @@ export class RemoteImageLoader {
 
     if (!this.activePrefetchByUrl.has(uri) && !this.diskCache.has(uri)) {
       // some other component might have prefetched it
-      const promise = this.saveFile(uri, response.result);
+      const promise = this.saveFile(uri, cacheData);
       this.activePrefetchByUrl.set(uri, promise);
       promise.finally(() => {
         this.activePrefetchByUrl.delete(uri);
@@ -135,6 +135,85 @@ export class RemoteImageLoader {
       );
     }
     return true;
+  }
+
+  private toArrayBuffer(uint8Array: Uint8Array): ArrayBuffer {
+    return uint8Array.buffer.slice(
+      uint8Array.byteOffset,
+      uint8Array.byteOffset + uint8Array.byteLength,
+    );
+  }
+
+  private async createImageSourceFromDataUri(uri: string): Promise<image.ImageSource> {
+    let source: image.ImageSource | null = null;
+    try {
+      source = image.createImageSource(uri);
+    } catch (_) {
+    }
+    if (source !== null) {
+      return source;
+    }
+
+    if (!isAvifUri(uri)) {
+      throw new RemoteImageLoaderError("Couldn't create ImageSource");
+    }
+
+    const delimiterIndex = uri.indexOf(',');
+    if (delimiterIndex === -1) {
+      throw new RemoteImageLoaderError('Invalid data URI');
+    }
+    const encodedPart = uri.slice(delimiterIndex + 1);
+    const bytes = this.base64Helper.decodeSync(encodedPart);
+    const { imageSource } = await this.createImageSourceFromBytes(uri, this.toArrayBuffer(bytes));
+    return imageSource;
+  }
+
+  private async createImageSourceFromBytes(
+    uri: string,
+    data: ArrayBuffer,
+  ): Promise<{ imageSource: image.ImageSource, cacheData: ArrayBuffer }> {
+    let source: image.ImageSource | null = null;
+    try {
+      source = image.createImageSource(data);
+    } catch (_) {
+    }
+    if (source !== null) {
+      return { imageSource: source, cacheData: data };
+    }
+
+    if (!isAvifUri(uri)) {
+      throw new RemoteImageLoaderError("Couldn't create ImageSource");
+    }
+
+    try {
+      const { width, height, rgba } = await decodeAvifToRGBA(data);
+      const options: image.InitializationOptions = {
+        editable: false,
+        pixelFormat: 3,
+        size: {
+          width,
+          height,
+        },
+      };
+      const pixelMap = await image.createPixelMap(rgba, options);
+      try {
+        const imagePacker = image.createImagePacker();
+        const pngData = await imagePacker.packing(pixelMap, {
+          format: 'image/png',
+          quality: 100,
+        });
+        const pngSource = image.createImageSource(pngData);
+        if (pngSource === null) {
+          throw new Error("Couldn't create PNG ImageSource from decoded AVIF");
+        }
+        return { imageSource: pngSource, cacheData: pngData };
+      } finally {
+        pixelMap.release();
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : `${error}`;
+      throw new RemoteImageLoaderError(`Couldn't decode AVIF image: ${message}`);
+    }
   }
 
   public abortRequest(requestId: number): void {
@@ -195,6 +274,13 @@ export class RemoteImageLoader {
   }
 
   private async downloadFile(uri: string, requestId: number): Promise<boolean> {
+    if (isAvifUri(uri)) {
+      const response = await this.fetchImage(uri);
+      const { cacheData } = await this.createImageSourceFromBytes(uri, response.result);
+      await this.saveFile(uri, cacheData);
+      return true;
+    }
+
     const path = this.diskCache.getLocation(uri);
     const tempPath = path + '_tmp';
 

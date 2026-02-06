@@ -33,6 +33,7 @@ const std::unordered_set<std::string> validImageTypes = {
     "gif",
     "bmp",
     "webp",
+    "avif",
 };
 
 ImageComponentInstance::ImageComponentInstance(Context context)
