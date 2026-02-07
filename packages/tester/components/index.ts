@@ -1,4 +1,6 @@
 export * from './Button';
+export * from './AVIFImage';
+export * from './Image';
 export * from './colorUtils';
 export * from './Effect';
 export * from './Navigation';
