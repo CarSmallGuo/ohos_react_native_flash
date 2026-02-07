@@ -15,6 +15,13 @@ import { ViewDynamicProps } from '../RNViewBase/types';
 import { AvifAnimatedDecoder, createAvifAnimatedDecoder } from '../../../RemoteImageLoader/AvifHybridDecoder';
 
 type AVIFImageDescriptor = Descriptor<'AVIFImage', ViewDynamicProps>;
+type AVIFSourceItem = {
+  uri?: string;
+};
+type AVIFRawProps = {
+  source?: AVIFSourceItem | Array<AVIFSourceItem>;
+  resizeMode?: string;
+};
 
 @Builder
 export function buildAVIFImage(ctx: ComponentBuilderContext) {
@@ -70,33 +77,29 @@ export struct RNAVIFImage {
   }
 
   private resolveSourceUri(): string | undefined {
-    const rawProps = this.descriptor.rawProps as Record<string, unknown>;
+    const rawProps = this.descriptor.rawProps as AVIFRawProps;
     const source = rawProps['source'];
     if (!source) {
       return undefined;
     }
     if (Array.isArray(source)) {
       for (const sourceEntry of source) {
-        if (sourceEntry && typeof sourceEntry === 'object') {
-          const uri = (sourceEntry as Record<string, unknown>)['uri'];
-          if (typeof uri === 'string' && uri.length > 0) {
-            return uri;
-          }
+        const uri = sourceEntry.uri;
+        if (typeof uri === 'string' && uri.length > 0) {
+          return uri;
         }
       }
       return undefined;
     }
-    if (typeof source === 'object') {
-      const uri = (source as Record<string, unknown>)['uri'];
-      if (typeof uri === 'string' && uri.length > 0) {
-        return uri;
-      }
+    const uri = source.uri;
+    if (typeof uri === 'string' && uri.length > 0) {
+      return uri;
     }
     return undefined;
   }
 
   private resolveImageFit(): ImageFit {
-    const rawProps = this.descriptor.rawProps as Record<string, unknown>;
+    const rawProps = this.descriptor.rawProps as AVIFRawProps;
     const resizeMode = rawProps['resizeMode'];
     if (resizeMode === 'contain') {
       return ImageFit.Contain;
