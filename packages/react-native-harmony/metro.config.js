@@ -13,12 +13,49 @@ const colors = require('colors/safe');
 const HARMONY_PLATFORM_NAME = 'harmony';
 const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
 
-const baseJSBundle =
-  require('metro/private/DeltaBundler/Serializers/baseJSBundle').default ??
-  require('metro/src/DeltaBundler/Serializers/baseJSBundle');
-const bundleToString =
-  require('metro/private/lib/bundleToString').default ??
-  require('metro/src/lib/bundleToString');
+let baseJSBundle;
+let bundleToString;
+
+// ---- baseJSBundle ----
+try {
+  baseJSBundle = require(
+    'metro/private/DeltaBundler/Serializers/baseJSBundle'
+  ).default;
+  console.log('[metro] baseJSBundle from metro/private');
+} catch (e1) {
+  try {
+    baseJSBundle = require(
+      'metro/src/DeltaBundler/Serializers/baseJSBundle'
+    );
+    console.log('[metro] baseJSBundle from metro/src');
+  } catch (e2) {
+    console.error('[metro] baseJSBundle NOT FOUND in private nor src');
+    console.error(e1?.message);
+    console.error(e2?.message);
+    throw e2; // 保持失败，避免静默
+  }
+}
+
+// ---- bundleToString ----
+try {
+  bundleToString = require(
+    'metro/private/lib/bundleToString'
+  ).default;
+  console.log('[metro] bundleToString from metro/private');
+} catch (e1) {
+  try {
+    bundleToString = require(
+      'metro/src/lib/bundleToString'
+    );
+    console.log('[metro] bundleToString from metro/src');
+  } catch (e2) {
+    console.error('[metro] bundleToString NOT FOUND in private nor src');
+    console.error(e1?.message);
+    console.error(e2?.message);
+    throw e2;
+  }
+}
+
 
 /**
  * @param msg {string}
