@@ -15,13 +15,15 @@ import { ViewDynamicProps } from '../RNViewBase/types';
 import { AvifAnimatedDecoder, createAvifAnimatedDecoder } from '../../../RemoteImageLoader/AvifHybridDecoder';
 
 type AVIFImageDescriptor = Descriptor<'AVIFImage', ViewDynamicProps>;
-type AVIFSourceItem = {
-  uri?: string;
-};
-type AVIFRawProps = {
-  source?: AVIFSourceItem | Array<AVIFSourceItem>;
-  resizeMode?: string;
-};
+
+class AVIFSourceItem {
+  uri?: string = undefined;
+}
+
+class AVIFRawProps {
+  source?: AVIFSourceItem | Array<AVIFSourceItem> = undefined;
+  resizeMode?: string = undefined;
+}
 
 @Builder
 export function buildAVIFImage(ctx: ComponentBuilderContext) {
