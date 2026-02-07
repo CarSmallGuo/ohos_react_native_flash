@@ -7,3 +7,4 @@
 
 export * from "./RNViewBase"
 export * from "./RNComponentFactory"
+export * from "./AVIFImage/AVIFImage"

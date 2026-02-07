@@ -17,6 +17,11 @@ import { RemoteImageSource } from './RemoteImageSource';
 import { common } from '@kit.AbilityKit';
 import { decodeAvifToRGBA, isAvifUri } from './AvifHybridDecoder';
 
+type DiskCacheUpdate = {
+  remoteUri: string;
+  fileUri: string;
+}
+
 export class RemoteImageLoader {
   private activeRequestByUrl: Map<string, Promise<FetchResult>> = new Map();
   private activePrefetchByUrl: Map<string, Promise<boolean>> = new Map();
@@ -27,7 +32,7 @@ export class RemoteImageLoader {
     private memoryCache: RemoteImageMemoryCache,
     private diskCache: RemoteImageDiskCache,
     private context: common.UIAbilityContext,
-    private onDiskCacheUpdate: (e: {remoteUri: string, fileUri: string}) => void,
+    private onDiskCacheUpdate: (e: DiskCacheUpdate) => void,
   ) {
   }
 
@@ -121,13 +126,7 @@ export class RemoteImageLoader {
   private async saveFile(uri: string, arrayBuffer: ArrayBuffer) {
     try {
       const path = this.diskCache.getLocation(uri);
-      const file = await fs.open(
-        path,
-        // eslint-disable-next-line no-bitwise
-        fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE,
-      );
-      await fs.write(file.fd, arrayBuffer);
-      fs.close(file);
+      await this.writeArrayBufferToFile(path, arrayBuffer);
       this.diskCache.set(uri);
     } catch (error) {
       console.error(
@@ -135,6 +134,16 @@ export class RemoteImageLoader {
       );
     }
     return true;
+  }
+
+  private async writeArrayBufferToFile(path: string, arrayBuffer: ArrayBuffer) {
+    const file = await fs.open(
+      path,
+      // eslint-disable-next-line no-bitwise
+      fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE,
+    );
+    await fs.write(file.fd, arrayBuffer);
+    fs.close(file);
   }
 
   private toArrayBuffer(uint8Array: Uint8Array): ArrayBuffer {
@@ -186,33 +195,41 @@ export class RemoteImageLoader {
     }
 
     try {
-      const { width, height, rgba } = await decodeAvifToRGBA(data);
-      const options: image.InitializationOptions = {
-        editable: false,
-        pixelFormat: 3,
-        size: {
-          width,
-          height,
-        },
-      };
-      const pixelMap = await image.createPixelMap(rgba, options);
-      try {
-        const imagePacker = image.createImagePacker();
-        const pngData = await imagePacker.packing(pixelMap, {
-          format: 'image/png',
-          quality: 100,
-        });
-        const pngSource = image.createImageSource(pngData);
-        if (pngSource === null) {
-          throw new Error("Couldn't create PNG ImageSource from decoded AVIF");
-        }
-        return { imageSource: pngSource, cacheData: pngData };
-      } finally {
-        pixelMap.release();
+      const frame = await decodeAvifToRGBA(data);
+      const pngData = await this.packRgbaToPng(frame.width, frame.height, frame.rgba);
+      const pngSource = image.createImageSource(pngData);
+      if (pngSource === null) {
+        throw new Error("Couldn't create PNG ImageSource from decoded AVIF");
       }
+      return { imageSource: pngSource, cacheData: pngData };
     } catch (error) {
       const message = error instanceof Error ? error.message : `${error}`;
       throw new RemoteImageLoaderError(`Couldn't decode AVIF image: ${message}`);
+    }
+  }
+
+  private async packRgbaToPng(
+    width: number,
+    height: number,
+    rgba: ArrayBuffer,
+  ): Promise<ArrayBuffer> {
+    const options: image.InitializationOptions = {
+      editable: false,
+      pixelFormat: 3,
+      size: {
+        width,
+        height,
+      },
+    };
+    const pixelMap = await image.createPixelMap(rgba, options);
+    try {
+      const imagePacker = image.createImagePacker();
+      return await imagePacker.packing(pixelMap, {
+        format: 'image/png',
+        quality: 100,
+      });
+    } finally {
+      pixelMap.release();
     }
   }
 

@@ -45,6 +45,7 @@ import {
   buildDrawerLayoutAndroid,
   RNDrawerLayoutAndroid
 } from './components/RNDrawerLayoutAndroid/RNDrawerLayoutAndroid';
+import { buildAVIFImage, RNAVIFImage } from './components/AVIFImage/AVIFImage';
 import { ComponentBuilderContext } from '../RNOH';
 import {
   buildRNDrawerLayoutChildWrapperView,
@@ -112,6 +113,7 @@ export class RNOHCorePackage extends RNOHPackage {
     return new Map()
       .set(RNDrawerLayoutAndroid.NAME, wrapBuilder(buildDrawerLayoutAndroid))
       .set(RNDrawerLayoutChildWrapperView.NAME, wrapBuilder(buildRNDrawerLayoutChildWrapperView))
+      .set(RNAVIFImage.NAME, wrapBuilder(buildAVIFImage))
   }
 
   override getDebugName() {

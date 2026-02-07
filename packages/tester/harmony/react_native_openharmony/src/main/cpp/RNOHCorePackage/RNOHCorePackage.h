@@ -15,6 +15,7 @@
 #include <react/renderer/components/text/TextComponentDescriptor.h>
 #include <react/renderer/components/textinput/TextInputComponentDescriptor.h>
 #include <react/renderer/components/view/ViewComponentDescriptor.h>
+#include "RNOH/BaseComponentNapiBinder.h"
 #include "ComponentBinders/DrawerLayoutAndroidJSIBinder.h"
 #include "ComponentBinders/DrawerLayoutChildViewJSIBinder.h"
 #include "RNOH/ArkTSTurboModule.h"
@@ -28,6 +29,7 @@
 #include "RNOHCorePackage/ComponentBinders/TextComponentJSIBinder.h"
 #include "RNOHCorePackage/ComponentBinders/TextInputComponentJSIBinder.h"
 #include "RNOHCorePackage/ComponentBinders/ViewComponentJSIBinder.h"
+#include "RNOHCorePackage/ComponentDescriptors/AVIFImageComponentDescriptor.h"
 #include "RNOHCorePackage/ComponentDescriptors/ModalHostViewComponentDescriptorProvider.h"
 #include "RNOHCorePackage/ComponentInstances/ActivityIndicatorComponentInstance.h"
 #include "RNOHCorePackage/ComponentInstances/ImageComponentInstance.h"
@@ -223,7 +225,15 @@ class RNOHCorePackage : public Package {
         facebook::react::concreteComponentDescriptorProvider<
             facebook::react::ActivityIndicatorViewComponentDescriptor>(),
         facebook::react::concreteComponentDescriptorProvider<
+            facebook::react::AVIFImageComponentDescriptor>(),
+        facebook::react::concreteComponentDescriptorProvider<
             facebook::react::AndroidDrawerLayoutComponentDescriptor>()};
+  }
+
+  ComponentNapiBinderByString createComponentNapiBinderByName() override {
+    return {
+        {"AVIFImage", std::make_shared<BaseComponentNapiBinder>()},
+    };
   }
 
   ComponentJSIBinderByString createComponentJSIBinderByName() override {
