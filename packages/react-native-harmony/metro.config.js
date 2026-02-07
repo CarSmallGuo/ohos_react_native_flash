@@ -13,11 +13,12 @@ const colors = require('colors/safe');
 const HARMONY_PLATFORM_NAME = 'harmony';
 const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
 
-const baseJSBundle = 
-  require("metro/private/DeltaBundler/Serializers/baseJSBundle").default 
-  ?? require('metro/src/DeltaBundler/Serializers/baseJSBundle');
-const bundleToString = require("metro/private/lib/bundleToString").default
-  ?? require('metro/src/lib/bundleToString');
+const baseJSBundle =
+  require('metro/private/DeltaBundler/Serializers/baseJSBundle').default ??
+  require('metro/src/DeltaBundler/Serializers/baseJSBundle');
+const bundleToString =
+  require('metro/private/lib/bundleToString').default ??
+  require('metro/src/lib/bundleToString');
 
 /**
  * @param msg {string}
