@@ -10,9 +10,10 @@ import {
 const DATA_AVIF_REGEX = /^data:image\/avif(?:;[^,]*)?,/i;
 const AVIF_URI_SUFFIX_REGEX = /\.avif($|[?#])/i;
 
-let NativeAVIFImage: React.ComponentType<any> | undefined;
+type NativeAVIFImageProps = ImageProps;
+let NativeAVIFImage: React.ComponentType<NativeAVIFImageProps> | undefined;
 
-function getNativeAVIFImage(): React.ComponentType<any> | undefined {
+function getNativeAVIFImage(): React.ComponentType<NativeAVIFImageProps> | undefined {
   if (NativeAVIFImage) {
     return NativeAVIFImage;
   }
@@ -79,4 +80,3 @@ export function AVIFImage(props: ImageProps) {
 
   return <NativeComponent {...props} />;
 }
-

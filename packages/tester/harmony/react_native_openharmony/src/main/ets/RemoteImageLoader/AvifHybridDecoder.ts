@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { CJAvifDecoder, CJReturnValue, CustomLib } from '@cangjie-tpc/avifhybrid';
+import type { CJAvifDecoder, CJReturnValue } from '@cangjie-tpc/avifhybrid';
 
 type AvifDecoderCtor = new () => CJAvifDecoder;
 
@@ -86,11 +86,10 @@ async function getDecoderCtor(): Promise<AvifDecoderCtor | undefined> {
   if (!decoderCtorPromise) {
     decoderCtorPromise = (async () => {
       try {
-        const mod = await import('@cangjie-tpc/avifhybrid') as unknown as CustomLib & Record<string, unknown>;
-        const maybeCtor = mod?.CJAvifDecoder
-          ?? (mod?.default as Record<string, unknown> | undefined)?.CJAvifDecoder;
+        const mod = await import('@cangjie-tpc/avifhybrid');
+        const maybeCtor = mod.CJAvifDecoder;
         if (typeof maybeCtor === 'function') {
-          return maybeCtor as unknown as AvifDecoderCtor;
+          return maybeCtor;
         }
       } catch (_) {
       }
