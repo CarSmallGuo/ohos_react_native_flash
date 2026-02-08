@@ -102,6 +102,15 @@ class ViewComponentInstance
    */
   void upgradeToFlexNode();
 
+  /**
+   * @brief Re-apply layout properties to the current ArkUI node.
+   *
+   * Called after upgradeToFlexNode to migrate layout properties
+   * (size, percent, flex, margin, padding, etc.) from the destroyed
+   * CustomNode to the new FlexNode.
+   */
+  void reapplyLayoutToCurrentNode();
+
  public:
   ViewComponentInstance(Context context);
 
@@ -112,6 +121,7 @@ class ViewComponentInstance
       ComponentInstance::Shared const& childComponentInstance) override;
 
   void onPropsChanged(SharedConcreteProps const& props) override;
+  void onLayoutChanged(facebook::react::LayoutMetrics const& layoutMetrics) override;
 
   void updateClippedSubviews(bool childrenChange = false);
   void restoreClippedSubviews();
@@ -123,5 +133,15 @@ class ViewComponentInstance
   void onHoverOut() override;
   bool isJSResponder() const override;
   ArkUINode& getLocalRootArkUINode() override;
+
+  /**
+   * @brief Returns false when using FlexNode for relatively-positioned nodes.
+   *
+   * In FlexNode (ARKUI_NODE_FLEX), the Flex engine handles child positioning.
+   * Calling setLayoutRect (NODE_LAYOUT_RECT) conflicts with the Flex engine,
+   * causing all children to stack at (0,0). Only absolute-positioned nodes
+   * need setLayoutRect for explicit positioning.
+   */
+  bool shouldApplyLayoutRect() const;
 };
 } // namespace rnoh

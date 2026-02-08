@@ -7,109 +7,89 @@
 
 #include "ViewComponentInstance.h"
 #include "conversions.h"
+#include "RNOH/DirectNodeLayoutHelper.h"
 #include <glog/logging.h>
 
 namespace rnoh {
 
+// ============================================================================
+// FlexNode-First Strategy:
+// View components now default to FlexNode instead of CustomNode.
+// CustomNode code is preserved for potential future optimizations.
+// ============================================================================
+
 bool ViewComponentInstance::shouldUseFlexNode(
     const facebook::react::ViewProps& props) {
+  // FlexNode-First: Always return true
+  (void)props;
+  return true;
+  
+  /* === Original logic (preserved) ===
   const auto& yogaStyle = props.yogaStyle;
-
-  // Condition 1: flexWrap is not 'nowrap'
-  // CustomNode's setFlexWrap is a no-op, so wrap requires FlexNode
   auto flexWrap = yogaStyle.flexWrap();
+  auto flexDirection = yogaStyle.flexDirection();
+  auto justifyContent = yogaStyle.justifyContent();
+  auto alignItems = yogaStyle.alignItems();
+
   if (flexWrap == facebook::yoga::Wrap::Wrap ||
       flexWrap == facebook::yoga::Wrap::WrapReverse) {
-    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: flexWrap="
-              << static_cast<int>(flexWrap) << " -> true";
     return true;
   }
-
-  // Condition 2: flexDirection is not 'column'
-  // CustomNode's setFlexDirection actually sets NODE_DIRECTION (text direction),
-  // not flex direction, so row/row-reverse/column-reverse need FlexNode
-  auto flexDirection = yogaStyle.flexDirection();
   if (flexDirection != facebook::yoga::FlexDirection::Column) {
-    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: flexDirection="
-              << static_cast<int>(flexDirection) << " -> true";
     return true;
   }
-
-  // Condition 3: justifyContent is space-between/space-around/space-evenly
-  // Stack's NODE_STACK_ALIGN_CONTENT only supports 9-grid alignment,
-  // cannot handle space distribution
-  auto justifyContent = yogaStyle.justifyContent();
   if (justifyContent == facebook::yoga::Justify::SpaceBetween ||
       justifyContent == facebook::yoga::Justify::SpaceAround ||
       justifyContent == facebook::yoga::Justify::SpaceEvenly) {
-    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: justifyContent="
-              << static_cast<int>(justifyContent) << " -> true";
     return true;
   }
-
-  // Condition 4: Non-default justifyContent/alignItems combination
-  // Stack will stack children on top of each other, not arrange them
-  // To be safe, use FlexNode if not default values
-  auto alignItems = yogaStyle.alignItems();
   if (justifyContent != facebook::yoga::Justify::FlexStart ||
       (alignItems != facebook::yoga::Align::Stretch &&
        alignItems != facebook::yoga::Align::Auto)) {
-    LOG(INFO) << "[ViewComponentInstance] shouldUseFlexNode: non-default "
-              << "justify/align -> true";
     return true;
   }
-
   return false;
+  */
 }
 
 ViewComponentInstance::ViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)) {
-  // Default: create CustomNode, may switch to FlexNode later in onPropsChanged
+  // FlexNode-First: Create FlexNode by default
+  m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
+  m_flexNode->setFlexNodeDelegate(this);
+  m_useFlexNode = true;
+  m_nodeInitialized = true;
+  
+  /* === Original CustomNode init (preserved) ===
   m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
   m_customNode->setCustomNodeDelegate(this);
   m_useFlexNode = false;
   m_nodeInitialized = false;
-
-  LOG(INFO) << "[ViewComponentInstance] Constructor, tag=" << getTag()
-            << ", using CustomNode (default)"
-            << ", handle="
-            << reinterpret_cast<uintptr_t>(m_customNode->getArkUINodeHandle());
+  */
+  
+  LOG(INFO) << "[ViewCI] Created with FlexNode, tag=" << getTag();
 }
 
 void ViewComponentInstance::initializeNode(
     const facebook::react::ViewProps* props) {
+  // FlexNode-First: Node already initialized in constructor, nothing to do
+  (void)props;
+  
+  /* === Original logic (preserved) ===
   if (!props) {
     return;
   }
-
   bool needFlexNode = shouldUseFlexNode(*props);
-
-  // Only switch on first initialization to avoid losing children
   if (!m_nodeInitialized) {
     m_nodeInitialized = true;
-
     if (needFlexNode) {
-      LOG(INFO) << "[ViewComponentInstance] Initializing with FlexNode, tag="
-                << getTag();
-
       m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
       m_flexNode->setFlexNodeDelegate(this);
       m_customNode.reset();
       m_useFlexNode = true;
-    } else {
-      LOG(INFO) << "[ViewComponentInstance] Initializing with CustomNode, tag="
-                << getTag();
-      // Already using CustomNode from constructor
     }
-  } else if (needFlexNode != m_useFlexNode) {
-    // Log warning if props change would require different node type
-    LOG(WARNING) << "[ViewComponentInstance] Props changed would require "
-                 << "different node type (current: "
-                 << (m_useFlexNode ? "FlexNode" : "CustomNode")
-                 << ", needed: " << (needFlexNode ? "FlexNode" : "CustomNode")
-                 << "), but not switching to avoid losing children. tag="
-                 << getTag();
   }
+  */
 }
 
 ArkUINode& ViewComponentInstance::getCurrentNode() {
@@ -169,23 +149,17 @@ bool ViewComponentInstance::childNeedsFlexNode(
 }
 
 void ViewComponentInstance::upgradeToFlexNode() {
-  // Pre-check
   if (m_useFlexNode) {
-    LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: already using "
-              << "FlexNode, tag=" << getTag();
     return;
   }
 
   if (!m_customNode) {
-    LOG(ERROR) << "[ViewComponentInstance] upgradeToFlexNode: m_customNode "
-               << "is null, tag=" << getTag();
+    LOG(ERROR) << "[ViewCI] upgradeToFlexNode: m_customNode is null, tag=" << getTag();
     return;
   }
 
-  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: starting upgrade, "
-            << "tag=" << getTag() << ", children count=" << m_children.size();
+  LOG(INFO) << "[ViewCI] tag=" << getTag() << " upgradeToFlexNode, children=" << m_children.size();
 
-  // 1. Collect all current child nodes' ArkUINode references
   std::vector<ArkUINode*> childNodes;
   childNodes.reserve(m_children.size());
 
@@ -193,42 +167,104 @@ void ViewComponentInstance::upgradeToFlexNode() {
     childNodes.push_back(&child->getLocalRootArkUINode());
   }
 
-  // 2. Remove all children from CustomNode
   for (auto* childNode : childNodes) {
     m_customNode->removeChild(*childNode);
   }
 
-  // 3. Create new FlexNode
   m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
   m_flexNode->setFlexNodeDelegate(this);
 
-  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: FlexNode created, "
-            << "handle="
-            << reinterpret_cast<uintptr_t>(m_flexNode->getArkUINodeHandle());
-
-  // 4. Migrate children to FlexNode (preserve original order)
   for (size_t i = 0; i < childNodes.size(); i++) {
     m_flexNode->insertChild(*childNodes[i], i);
   }
 
-  // 5. Release CustomNode
   m_customNode.reset();
-
-  // 6. Update state flags
   m_useFlexNode = true;
 
-  LOG(INFO) << "[ViewComponentInstance] upgradeToFlexNode: completed, tag="
-            << getTag() << ", migrated " << childNodes.size() << " children";
+  // Re-apply layout properties to the new FlexNode.
+  // calculateAndApplyLayout was called before the upgrade and set properties
+  // on the old CustomNode. Those properties are lost when CustomNode is
+  // destroyed, so we must re-apply them to the new FlexNode.
+  reapplyLayoutToCurrentNode();
+}
+
+void ViewComponentInstance::reapplyLayoutToCurrentNode() {
+  if (!m_props) {
+    return;
+  }
+
+  auto& arkNode = getCurrentNode();
+  const auto& yogaStyle = m_props->yogaStyle;
+
+  // Re-apply size/flex strategy (mirrors calculateAndApplyLayout logic)
+  auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
+  auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
+
+  bool hasExplicitWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
+                          widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
+  bool hasExplicitHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
+                           heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
+  bool hasPercentWidth = widthDim.unit() == facebook::yoga::Unit::Percent;
+  bool hasPercentHeight = heightDim.unit() == facebook::yoga::Unit::Percent;
+
+  auto flexGrow = yogaStyle.flexGrow();
+  auto flex = yogaStyle.flex();
+  bool hasFlexGrow = flexGrow.isDefined() && flexGrow.unwrap() > 0;
+  bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
+
+  bool isAbsolutePosition = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
+
+  if (isAbsolutePosition) {
+    // Absolute positioning is handled via setLayout, which operates on
+    // ComponentInstance level (not tied to ArkUI node handle), so no
+    // re-application needed here.
+  } else if (hasExplicitWidth && hasExplicitHeight) {
+    float width = widthDim.value().unwrap();
+    float height = heightDim.value().unwrap();
+    arkNode.setSize({width, height});
+  } else if (hasPercentWidth || hasPercentHeight) {
+    if (hasPercentWidth) {
+      arkNode.setWidthPercent(widthDim.value().unwrap());
+    }
+    if (hasPercentHeight) {
+      arkNode.setHeightPercent(heightDim.value().unwrap());
+    }
+  } else if (hasFlex || hasFlexGrow) {
+    arkNode.setWidthPercent(1.0f);
+    arkNode.setHeightPercent(1.0f);
+    float flexValue = hasFlex ? flex.unwrap() : flexGrow.unwrap();
+    arkNode.setFlexGrow(flexValue);
+  }
+
+  // Re-apply common layout properties
+  DirectNodeLayoutHelper::applyMarginToNode(arkNode, *m_props);
+  DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *m_props);
+  DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *m_props);
+  DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *m_props);
+
+  // Re-apply visual properties that were set on the old CustomNode
+  arkNode.setBackgroundColor(m_props->backgroundColor);
+
+  if (m_props->getClipsContentToBounds()) {
+    arkNode.setClip(true);
+  } else if (yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
+    arkNode.setClip(false);
+  }
+
+  arkNode.setId(getIdFromProps(m_props));
+
+  LOG(INFO) << "[ViewCI] tag=" << getTag() << " reapplyLayoutToCurrentNode done";
 }
 
 void ViewComponentInstance::onChildInserted(
     ComponentInstance::Shared const& childComponentInstance,
     std::size_t index) {
-  // Dynamic upgrade check: before inserting the child,
-  // check if we need to upgrade from CustomNode to FlexNode
+  // FlexNode-First: No upgrade check needed, always using FlexNode
+  /* === Original upgrade logic (preserved) ===
   if (!m_useFlexNode && childNeedsFlexNode(childComponentInstance)) {
     upgradeToFlexNode();
   }
+  */
 
   CppComponentInstance::onChildInserted(childComponentInstance, index);
   if (m_props->removeClippedSubviews && !m_parent.expired()) {
@@ -383,6 +419,76 @@ void ViewComponentInstance::onClick() {
 
 ArkUINode& ViewComponentInstance::getLocalRootArkUINode() {
   return getCurrentNode();
+}
+
+bool ViewComponentInstance::shouldApplyLayoutRect() const {
+  if (!m_useFlexNode || !m_flexNode) {
+    // CustomNode has no layout engine, needs setLayoutRect for positioning
+    return true;
+  }
+
+  // FlexNode (ARKUI_NODE_FLEX) has a built-in Flex layout engine.
+  // For relatively-positioned children, the Flex engine handles positioning.
+  // Calling setLayoutRect (NODE_LAYOUT_RECT) conflicts with the Flex engine.
+  // Only absolute-positioned nodes need setLayoutRect for explicit positioning.
+  if (m_props) {
+    const auto& yogaStyle = m_props->yogaStyle;
+    if (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void ViewComponentInstance::onLayoutChanged(
+    const facebook::react::LayoutMetrics& layoutMetrics) {
+  auto maybeLocalRoot = maybeGetLocalRoot();
+  if (!maybeLocalRoot) {
+    return;
+  }
+  auto& localRoot = *maybeLocalRoot;
+
+  // Apply layout rect only when needed (absolute positioning or CustomNode)
+  if (shouldApplyLayoutRect()) {
+    localRoot.setLayoutRect(
+        layoutMetrics.frame.origin,
+        layoutMetrics.frame.size,
+        layoutMetrics.pointScaleFactor);
+  } else {
+    // For FlexNode with relative positioning:
+    // Only apply size, let FlexNode's layout engine handle position
+    localRoot.setSize({
+        static_cast<float>(layoutMetrics.frame.size.width),
+        static_cast<float>(layoutMetrics.frame.size.height)
+    });
+  }
+
+  // Apply transform if changed
+  auto transform = m_props->resolveTransform(layoutMetrics);
+  if (transform != m_transform) {
+    m_transform = transform;
+    localRoot.setTransform(m_transform, layoutMetrics.pointScaleFactor);
+  }
+
+  // Update shadow if pixel density changed
+  if (layoutMetrics.pointScaleFactor != m_layoutMetrics.pointScaleFactor) {
+    localRoot.setShadow(
+        m_props->shadowColor,
+        m_props->shadowOffset,
+        m_props->shadowOpacity,
+        m_props->shadowRadius,
+        layoutMetrics.pointScaleFactor);
+  }
+
+  // Update layout direction if changed
+  if (layoutMetrics.layoutDirection != m_layoutMetrics.layoutDirection) {
+    ArkUI_Direction direction =
+        convertLayoutDirection(layoutMetrics.layoutDirection);
+    localRoot.setDirection(direction);
+  }
+
+  markBoundingBoxAsDirty();
 }
 
 } // namespace rnoh
