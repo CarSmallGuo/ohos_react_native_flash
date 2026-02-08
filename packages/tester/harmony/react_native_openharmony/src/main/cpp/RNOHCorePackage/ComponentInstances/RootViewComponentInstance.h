@@ -8,14 +8,14 @@
 #pragma once
 #include <react/renderer/components/root/RootShadowNode.h>
 #include "RNOH/CppComponentInstance.h"
-#include "RNOH/arkui/StackNode.h"
+#include "RNOH/arkui/FlexNode.h"
 
 namespace rnoh {
 class RootViewComponentInstance
     : public CppComponentInstance<facebook::react::RootShadowNode>,
-      public StackNodeDelegate {
+      public FlexNodeDelegate {
  private:
-  StackNode m_stackNode;
+  FlexNode m_flexNode;
 
  public:
   RootViewComponentInstance(Context context);
@@ -32,7 +32,7 @@ class RootViewComponentInstance
   void onClick() override;
   void onHoverIn() override;
   void onHoverOut() override;
-  StackNode& getLocalRootArkUINode() override;
+  FlexNode& getLocalRootArkUINode() override;
 
   bool canHandleTouch() const override {
     return false;

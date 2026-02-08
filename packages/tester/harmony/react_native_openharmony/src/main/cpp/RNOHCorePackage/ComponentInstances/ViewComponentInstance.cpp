@@ -464,12 +464,9 @@ void ViewComponentInstance::onLayoutChanged(
     });
   }
 
-  // Apply transform if changed
+  // Apply transform
   auto transform = m_props->resolveTransform(layoutMetrics);
-  if (transform != m_transform) {
-    m_transform = transform;
-    localRoot.setTransform(m_transform, layoutMetrics.pointScaleFactor);
-  }
+  localRoot.setTransform(transform, layoutMetrics.pointScaleFactor);
 
   // Update shadow if pixel density changed
   if (layoutMetrics.pointScaleFactor != m_layoutMetrics.pointScaleFactor) {

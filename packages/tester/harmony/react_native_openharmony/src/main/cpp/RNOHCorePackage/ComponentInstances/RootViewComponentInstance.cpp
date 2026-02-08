@@ -11,24 +11,24 @@
 
 namespace rnoh {
 RootViewComponentInstance::RootViewComponentInstance(Context context)
-    : CppComponentInstance(std::move(context)), m_stackNode(m_arkUINodeCtx) {
+    : CppComponentInstance(std::move(context)), m_flexNode(m_arkUINodeCtx) {
   LOG(INFO) << "[RootViewComponentInstance] Constructor, tag=" << getTag()
-            << ", stackNode handle=" << reinterpret_cast<uintptr_t>(m_stackNode.getArkUINodeHandle());
-  m_stackNode.setStackNodeDelegate(this);
+            << ", FlexNode handle=" << reinterpret_cast<uintptr_t>(m_flexNode.getArkUINodeHandle());
+  m_flexNode.setFlexNodeDelegate(this);
 }
 
 void RootViewComponentInstance::onChildInserted(
     ComponentInstance::Shared const& childComponentInstance,
     std::size_t index) {
   CppComponentInstance::onChildInserted(childComponentInstance, index);
-  m_stackNode.insertChild(
+  m_flexNode.insertChild(
       childComponentInstance->getLocalRootArkUINode(), index);
 }
 
 void RootViewComponentInstance::onChildRemoved(
     ComponentInstance::Shared const& childComponentInstance) {
   CppComponentInstance::onChildRemoved(childComponentInstance);
-  m_stackNode.removeChild(childComponentInstance->getLocalRootArkUINode());
+  m_flexNode.removeChild(childComponentInstance->getLocalRootArkUINode());
 };
 
 void RootViewComponentInstance::onHoverIn() {
@@ -57,8 +57,8 @@ void RootViewComponentInstance::onClick() {
   }
 }
 
-StackNode& RootViewComponentInstance::getLocalRootArkUINode() {
-  return m_stackNode;
+FlexNode& RootViewComponentInstance::getLocalRootArkUINode() {
+  return m_flexNode;
 }
 
 void RootViewComponentInstance::onLayoutChanged(
