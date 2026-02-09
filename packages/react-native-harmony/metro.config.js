@@ -12,49 +12,90 @@ const colors = require('colors/safe');
 const HARMONY_PLATFORM_NAME = 'harmony';
 const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
 
-let baseJSBundle;
-let bundleToString;
+function resolveMetroRoot() {
+  const errors = [];
 
-// ---- baseJSBundle ----
-try {
-  baseJSBundle = require(
-    'metro/private/DeltaBundler/Serializers/baseJSBundle'
-  ).default;
-  console.log('[metro] baseJSBundle from metro/private');
-} catch (e1) {
-  try {
-    baseJSBundle = require(
-      'metro/src/DeltaBundler/Serializers/baseJSBundle'
-    );
-    console.log('[metro] baseJSBundle from metro/src');
-  } catch (e2) {
-    console.error('[metro] baseJSBundle NOT FOUND in private nor src');
-    console.error(e1?.message);
-    console.error(e2?.message);
-    throw e2; // 保持失败，避免静默
+  if (process.env.METRO_ROOT) {
+    return process.env.METRO_ROOT;
   }
+
+  try {
+    const metroPkg = require.resolve('metro/package.json', {
+      paths: [process.cwd()],
+    });
+    return pathUtils.dirname(metroPkg);
+  } catch (e) {
+    if (e && e.code !== 'MODULE_NOT_FOUND') {
+      errors.push(
+        new Error(
+          '[metro] Failed to resolve metro from cwd (' +
+            process.cwd() +
+            '): ' +
+            e.message
+        )
+      );
+    } else {
+      errors.push(
+        new Error(
+          '[metro] metro not found from cwd (' + process.cwd() + ')'
+        )
+      );
+    }
+  }
+
+  try {
+    const rnohPkg = require.resolve(
+      '@react-native-oh/react-native-harmony/package.json'
+    );
+    const rnohRoot = pathUtils.dirname(rnohPkg);
+
+    const metroPkg = require.resolve('metro/package.json', {
+      paths: [rnohRoot],
+    });
+    return pathUtils.dirname(metroPkg);
+  } catch (e) {
+    if (e && e.code !== 'MODULE_NOT_FOUND') {
+      errors.push(
+        new Error(
+          '[metro] Failed to resolve metro from react-native-harmony: ' +
+            e.message
+        )
+      );
+    } else {
+      errors.push(
+        new Error(
+          '[metro] metro not found relative to react-native-harmony'
+        )
+      );
+    }
+  }
+
+  const message =
+    '[metro] Cannot resolve metro package.\n' +
+    'Tried:\n' +
+    '  1. METRO_ROOT\n' +
+    '  2. cwd (' + process.cwd() + ')\n' +
+    '  3. react-native-harmony dependency\n\n' +
+    'Errors:\n' +
+    errors.map(e => '  - ' + e.message).join('\n') +
+    '\n\n' +
+    'Please ensure metro is installed or provide METRO_ROOT explicitly.';
+
+  throw new Error(message);
 }
 
-// ---- bundleToString ----
-try {
-  bundleToString = require(
-    'metro/private/lib/bundleToString'
-  ).default;
-  console.log('[metro] bundleToString from metro/private');
-} catch (e1) {
-  try {
-    bundleToString = require(
-      'metro/src/lib/bundleToString'
-    );
-    console.log('[metro] bundleToString from metro/src');
-  } catch (e2) {
-    console.error('[metro] bundleToString NOT FOUND in private nor src');
-    console.error(e1?.message);
-    console.error(e2?.message);
-    throw e2;
-  }
+function requireFromMetro(relativePath) {
+  const metroRoot = resolveMetroRoot();
+  return require(pathUtils.join(metroRoot, relativePath));
 }
 
+const baseJSBundle = requireFromMetro(
+  'src/DeltaBundler/Serializers/baseJSBundle'
+);
+
+const bundleToString = requireFromMetro(
+  'src/lib/bundleToString'
+);
 
 /**
  * @param msg {string}
