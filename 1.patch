@@ -1,0 +1,967 @@
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
+index 7c9bae52c..acda3b51c 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
++++ b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/CppComponentInstance.h
+@@ -768,7 +768,7 @@ class CppComponentInstance : public ComponentInstance,
+         mode = HitTestMode::HTM_DEFAULT;
+       }
+     } else if (IsAtLeastApi20()) {
+-      mode = HitTestMode::HTM_BLOCK_DESCENDANTS;
++      mode = HitTestMode::HTM_BLOCK;
+     }
+     OH_ArkUI_PointerEvent_SetInterceptHitTestMode(event, mode);
+   }
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/ImageSourceResolver.h b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/ImageSourceResolver.h
+index eb7f3474c..afc80b1d7 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/ImageSourceResolver.h
++++ b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOH/ImageSourceResolver.h
+@@ -13,6 +13,7 @@
+ #include <regex>
+ #include <unordered_map>
+ #include <unordered_set>
++#include <vector>
+ #include "RNInstance.h"
+ #include "RNOH/ArkTSMessageHub.h"
+ #include "RNOH/Assert.h"
+@@ -28,6 +29,8 @@ static const std::unordered_set<std::string> VIDEO_FORMATS = {
+     ".wmv", ".m2ts", ".vob", ".ts",   ".webm", ".m3u8", ".mpd",
+     ".3gp", ".3g2",  ".rm",  ".rmvb", ".f4v",  ".mxf"};
+ 
++constexpr std::string_view IMAGE_SOURCE_RESOLVER_LOG_PREFIX = "[ImageSourceResolver]";
++
+ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+  public:
+   using Shared = std::shared_ptr<ImageSourceResolver>;
+@@ -61,6 +64,19 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+     return uri.find("http", 0) == 0;
+   }
+ 
++  bool isAvifUri(const std::string& uri) {
++    if (uri.empty()) {
++      return false;
++    }
++    auto queryPos = uri.find('?');
++    auto normalizedUri = queryPos == std::string::npos ? uri : uri.substr(0, queryPos);
++    std::string lowerUri = normalizedUri;
++    std::transform(lowerUri.begin(), lowerUri.end(), lowerUri.begin(), ::tolower);
++    auto hasAvifSuffix = lowerUri.size() >= 5 &&
++        lowerUri.compare(lowerUri.size() - 5, 5, ".avif") == 0;
++    return hasAvifSuffix || lowerUri.rfind("data:image/avif", 0) == 0;
++  }
++
+   ImageSourceResolver(
+       ArkTSMessageHub::Shared const& subject,
+       RNInstance::Weak rnInstance,
+@@ -133,31 +149,40 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+         layoutMetrics.pointScaleFactor,
+         newSourcesCandidates);
+ 
+-    if (imageCandidate.type != facebook::react::ImageSource::Type::Remote) {
++    LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++              << " resolveImageSource uri=" << imageCandidate.uri
++              << " sourceType=" << static_cast<int>(imageCandidate.type)
++              << " candidates=" << newSourcesCandidates.size();
++
++    auto shouldResolveViaImageLoader =
++        (imageCandidate.type == facebook::react::ImageSource::Type::Remote &&
++         isRemoteUri(imageCandidate.uri)) ||
++        isAvifUri(imageCandidate.uri);
++    if (!shouldResolveViaImageLoader) {
++      LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                << " bypass ImageLoader for uri=" << imageCandidate.uri;
+       return {imageCandidate};
+     }
+ 
+-    if (!isRemoteUri(imageCandidate.uri)) {
+-      return {imageCandidate};
+-    }
++    LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++              << " route to ImageLoader for uri=" << imageCandidate.uri;
+ 
+     {
+       // Subscribe to get information about prefetched URIs.
+       std::lock_guard<std::mutex> lock(m_uriListenersMapMutex);
+-      if (isVideoUri(imageCandidate.uri)) {
+-        addListenerForURI(imageCandidate.uri, &listener);
+-      } else {
+-        if (uriListenersMap.find(imageCandidate.uri) == uriListenersMap.end()) {
+-          removeListener(&listener);
+-          addListenerForURI(imageCandidate.uri, &listener);
+-        }
++      if (listener.observedUri != imageCandidate.uri) {
++        removeListener(&listener);
+       }
++      addListenerForURI(imageCandidate.uri, &listener);
+     }
+ 
+     {
+       std::shared_lock sharedLock(m_remoteImageSourceMapSharedMutex);
+       auto it = remoteImageSourceMap.find(imageCandidate.uri);
+       if (it != remoteImageSourceMap.end()) {
++        LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                  << " memory map hit uri=" << imageCandidate.uri
++                  << " mapped =" << it->second;
+         return {imageCandidate, it->second};
+       }
+     }
+@@ -169,11 +194,16 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+       if (it == remoteImageSourceMap.end()) {
+         auto resolvedFileUri = getPrefetchedImageFileUri(imageCandidate.uri);
+         if (!resolvedFileUri.empty()) {
++          LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                    << " prefetch resolved uri=" << imageCandidate.uri
++                    << " mapped=" << resolvedFileUri;
+           remoteImageSourceMap.emplace(imageCandidate.uri, resolvedFileUri);
+           return {imageCandidate, resolvedFileUri};
+         }
+       }
+     }
++    LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++              << " no cached mapping yet uri=" << imageCandidate.uri;
+     return {imageCandidate};
+   }
+ 
+@@ -258,15 +288,30 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+     if (message.name == "UPDATE_IMAGE_SOURCE_MAP") {
+       auto remoteUri = message.payload["remoteUri"].asString();
+       auto fileUri = message.payload["fileUri"].asString();
++      LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                << " onMessageReceived UPDATE_IMAGE_SOURCE_MAP remoteUri="
++                << remoteUri << " fileUri=" << fileUri;
+       remoteImageSourceMap.insert_or_assign(remoteUri, fileUri);
+-      auto it = uriListenersMap.find(remoteUri);
+-      if (it == uriListenersMap.end()) {
+-        return;
++      std::vector<ImageSourceUpdateListener*> listeners;
++      {
++        std::lock_guard<std::mutex> lock(m_uriListenersMapMutex);
++        auto it = uriListenersMap.find(remoteUri);
++        if (it == uriListenersMap.end()) {
++          LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                    << " no listeners for remoteUri=" << remoteUri;
++          return;
++        }
++        listeners = it->second;
++        uriListenersMap.erase(it);
+       }
+-      auto& listeners = it->second;
+-      for (auto listener : listeners) {
+-        listener->onImageSourceCacheUpdate();
+-        removeListenerForURI(remoteUri, listener);
++
++      LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                << " notifying listeners count=" << listeners.size()
++                << " remoteUri=" << remoteUri;
++      for (auto* listener : listeners) {
++        if (listener != nullptr) {
++          listener->onImageSourceCacheUpdate();
++        }
+       }
+     }
+   }
+@@ -307,15 +352,61 @@ class ImageSourceResolver : public ArkTSMessageHub::Observer {
+     }
+     const auto diskCacheKey = getDiskCacheKey(imageUri);
+     const auto imageLocation = getFilePath(diskCacheKey);
+-    std::lock_guard lock(m_imageDiskCacheMapMutex);
+-    if (auto it = imageDiskCacheMap.find(diskCacheKey);
+-        it != imageDiskCacheMap.end()) {
+-      if (std::filesystem::exists(imageLocation)) {
+-        return "file://" + imageLocation;
+-      } else {
+-        imageDiskCacheMap.erase(diskCacheKey);
++    LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++              << " getPrefetchedImageFileUri uri=" << imageUri;
++    {
++      std::lock_guard lock(m_imageDiskCacheMapMutex);
++      if (auto it = imageDiskCacheMap.find(diskCacheKey);
++          it != imageDiskCacheMap.end()) {
++        if (std::filesystem::exists(imageLocation)) {
++          LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                    << " disk cache hit uri=" << imageUri
++                    << " file=" << imageLocation;
++          return "file://" + imageLocation;
++        } else {
++          imageDiskCacheMap.erase(diskCacheKey);
++        }
+       }
+     }
++
++    auto rnInstance = m_rnInstance.lock();
++    if (!rnInstance) {
++      return imageUri;
++    }
++    auto imageLoaderTM = rnInstance->getTurboModule<ArkTSTurboModule>("ImageLoader");
++    if (!imageLoaderTM) {
++      return imageUri;
++    }
++    try {
++      auto result = imageLoaderTM->callSync(
++          "getPrefetchResult", std::vector<ArkJS::IntermediaryArg>{imageUri});
++      LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                << " getPrefetchResult returned type=" << result.typeName();
++        if (result.isString()) {
++          auto resultUri = result.getString();
++        
++          if (resultUri == "pending") {
++            LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                      << " getPrefetchResult pending uri=" << imageUri
++                      << " -> return empty to avoid fallback";
++            return {}; // 鍏抽敭锛氫笉瑕?fallback 鍒板師濮?AVIF
++          }
++        
++          if (!resultUri.empty()) {
++            LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++                      << " getPrefetchResult mapped uri=" << imageUri
++                      << " -> " << resultUri;
++            if (resultUri.rfind("file://", 0) == 0) {
++              updateImageDiskCacheMap(diskCacheKey);
++            }
++            return resultUri;
++          }
++        }
++    } catch (const std::exception& e) {
++      LOG(WARNING) << "ImageSourceResolver getPrefetchResult failed: " << e.what();
++    }
++    LOG(INFO) << IMAGE_SOURCE_RESOLVER_LOG_PREFIX
++              << " getPrefetchedImageFileUri fallback original uri=" << imageUri;
+     return imageUri;
+   }
+ 
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentInstances/ImageComponentInstance.cpp b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentInstances/ImageComponentInstance.cpp
+index 61423e5d3..e0b06028f 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentInstances/ImageComponentInstance.cpp
++++ b/packages/tester/harmony/react_native_openharmony/src/main/cpp/RNOHCorePackage/ComponentInstances/ImageComponentInstance.cpp
+@@ -35,6 +35,21 @@ const std::unordered_set<std::string> validImageTypes = {
+     "webp",
+     "avif",
+ };
++const std::string AVIF_DECODE_REQUEST = "AVIF_DECODE_REQUEST";
++const std::string AVIF_DECODE_RESULT  = "AVIF_DECODE_RESULT";
++
++constexpr std::string_view IMAGE_COMPONENT_LOG_PREFIX = "[ImageComponentInstance]";
++
++std::string sanitizeUriForLog(const std::string& uri) {
++  if (uri.rfind("data:", 0) == 0) {
++    return "data:(omitted)";
++  }
++  constexpr size_t kMaxLen = 180;
++  if (uri.size() <= kMaxLen) {
++    return uri;
++  }
++  return uri.substr(0, kMaxLen) + "...";
++}
+ 
+ ImageComponentInstance::ImageComponentInstance(Context context)
+     : CppComponentInstance(std::move(context)),
+@@ -91,6 +106,14 @@ void ImageComponentInstance::setSources(
+   auto resolveResult = m_deps->imageSourceResolver->resolveImageSource(
+       *this, m_layoutMetrics, sources);
+ 
++  LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX
++            << " setSources sourcesCount=" << sources.size()
++            << " bestUri=" << sanitizeUriForLog(resolveResult.bestResult.uri)
++            << " bestUriInCache="
++            << (resolveResult.bestResultUriInCache.has_value()
++                    ? sanitizeUriForLog(resolveResult.bestResultUriInCache.value())
++                    : std::string("<none>"));
++
+   // The general image source info is kept by this object as a field.
+   // The original, out-of-cache URI is used for event payloads.
+   m_imageSource = std::move(resolveResult.bestResult);
+@@ -114,6 +137,8 @@ void ImageComponentInstance::setSources(
+   }
+ 
+   this->getLocalRootArkUINode().setSource(imageLocator);
++  LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX
++            << " setSource finalLocator=" << sanitizeUriForLog(imageLocator);
+ }
+ 
+ void ImageComponentInstance::onEventEmitterChanged(
+@@ -163,6 +188,7 @@ void ImageComponentInstance::dispatchEvent(
+       eventTypeString = "partialLoad";
+       break;
+   }
++    LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX << eventTypeString;
+   m_eventEmitter->dispatchEvent(eventTypeString, payloadFactory);
+ }
+ 
+@@ -172,6 +198,7 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
+   auto rawProps = ImageRawProps::getFromDynamic(props->rawProps);
+ 
+   if (m_props->sources != props->sources) {
++    LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX << " onPropsChanged sources updated";
+     setSources(props->sources);
+     dispatchOrScheduleEvent(EventType::ON_LOAD_START);
+   }
+@@ -249,6 +276,9 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
+ }
+ 
+ void ImageComponentInstance::onImageSourceCacheUpdate() {
++  LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX
++            << " onImageSourceCacheUpdate observedUri="
++            << sanitizeUriForLog(observedUri);
+   setSources({m_state->getData().getImageSource()});
+ }
+ 
+@@ -263,6 +293,9 @@ ImageNode& ImageComponentInstance::getLocalRootArkUINode() {
+ }
+ 
+ void ImageComponentInstance::onComplete(float width, float height) {
++  LOG(INFO) << IMAGE_COMPONENT_LOG_PREFIX
++            << " onComplete uri=" << sanitizeUriForLog(m_imageSource.uri)
++            << " size=" << width << "x" << height;
+   dispatchOrScheduleEvent(
+       EventType::ON_LOAD,
+       [uri = m_imageSource.uri, width, height](
+@@ -292,6 +325,9 @@ void ImageComponentInstance::onError(int32_t errorCode) {
+   }
+ 
+   errMsg += std::string("error code: ") + std::to_string(errorCode);
++  LOG(ERROR) << IMAGE_COMPONENT_LOG_PREFIX
++             << " onError uri=" << sanitizeUriForLog(m_imageSource.uri)
++             << " " << errMsg;
+   dispatchOrScheduleEvent(
+       EventType::ON_ERROR, [errMsg](facebook::jsi::Runtime& runtime) {
+         auto payload = facebook::jsi::Object(runtime);
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOHCorePackage/turboModules/ImageLoaderTurboModule.ts b/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOHCorePackage/turboModules/ImageLoaderTurboModule.ts
+index 0494e9bd2..48004d4dd 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOHCorePackage/turboModules/ImageLoaderTurboModule.ts
++++ b/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOHCorePackage/turboModules/ImageLoaderTurboModule.ts
+@@ -14,6 +14,9 @@ import { AnyThreadTurboModuleContext } from '../../RNOH/RNOHContext';
+ import image from '@ohos.multimedia.image';
+ import {fileIo} from '@kit.CoreFileKit';
+ import {media} from '@kit.MediaKit';
++import { isAvifUri } from '../../RemoteImageLoader/AvifUri';
++
++const IMAGE_LOADER_LOG_PREFIX = "[ImageLoaderTurboModule]";
+ 
+ export class ImageLoaderTurboModule extends AnyThreadTurboModule {
+   static NAME = "ImageLoader" as const
+@@ -32,6 +35,7 @@ export class ImageLoaderTurboModule extends AnyThreadTurboModule {
+     this.imageLoader = new RemoteImageLoader(
+       new RemoteImageMemoryCache(cacheSize), new RemoteImageDiskCache(cacheSize, `${ctx.uiAbilityContext.cacheDir}/rn_image_cache`),
+       ctx.uiAbilityContext, ({ remoteUri, fileUri }) => {
++      this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} postMessageToCpp ${remoteUri} ${fileUri} `)
+       ctx.rnInstance.postMessageToCpp('UPDATE_IMAGE_SOURCE_MAP', {
+         remoteUri,
+         fileUri,
+@@ -98,42 +102,192 @@ export class ImageLoaderTurboModule extends AnyThreadTurboModule {
+             });
+           });
+       } else {
+-       this.ctx.logger.info('pixelMap is undefined');
++        this.ctx.logger.info('pixelMap is undefined');
+       }
+     } catch (e) {
+       this.ctx.logger.error(JSON.stringify(e));
+     }
+   }
+ 
+-private isVideoUri(uri: string): boolean {
+-  if (!uri) {
+-    return false;
+-  } 
++  private isVideoUri(uri: string): boolean {
++    if (!uri) {
++      return false;
++    }
++
++    const paramIndex = uri.indexOf('?');
++    const path = paramIndex === -1 ? uri : uri.substring(0, paramIndex);
+ 
+-  const paramIndex = uri.indexOf('?');
+-  const path = paramIndex === -1 ? uri : uri.substring(0, paramIndex);
++    const lastDotIndex = path.lastIndexOf('.');
++    if (lastDotIndex === -1) {
++      return false;
++    }
+ 
+-  const lastDotIndex = path.lastIndexOf('.');
+-  if (lastDotIndex === -1) {
+-    return false;
++    const uriSuffix = path.slice(lastDotIndex);
++    const uriSuffixLower = uriSuffix.toLowerCase();
++
++    return ImageLoaderTurboModule.VIDEO_FORMATS.has(uriSuffixLower);
++  }
++  private avifTranscodedMap: Map<string, string> = new Map();
++  private fileUriToPath(fileUri: string): string {
++    if (!fileUri) return fileUri;
++    return fileUri.startsWith('file://') ? fileUri.slice('file://'.length) : fileUri;
+   }
+ 
+-  const uriSuffix = path.slice(lastDotIndex); 
+-  const uriSuffixLower = uriSuffix.toLowerCase();
+-  
+-  return ImageLoaderTurboModule.VIDEO_FORMATS.has(uriSuffixLower);
+-}
++  private async fileUriExists(fileUri: string): Promise<boolean> {
++    const path = this.fileUriToPath(fileUri);
++    try {
++      const fd = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
++      fileIo.closeSync(fd);
++      return true;
++    } catch (_) {
++      return false;
++    }
++  }
++
++  private async readFileUriToUint8Array(fileUri: string): Promise<Uint8Array> {
++    const path = this.fileUriToPath(fileUri);
++    const fd = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
++    try {
++      const st = fileIo.statSync(fd.fd);
++      const buf = new ArrayBuffer(st.size);
++      fileIo.readSync(fd.fd, buf);
++      return new Uint8Array(buf);
++    } finally {
++      fileIo.closeSync(fd);
++    }
++  }
++
++  private async writeArrayBufferToFileUri(fileUri: string, data: ArrayBuffer): Promise<void> {
++    const path = this.fileUriToPath(fileUri);
++    const fd = fileIo.openSync(
++      path,
++      fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC
++    );
++    try {
++      await fileIo.write(fd.fd, data);
++    } finally {
++      fileIo.closeSync(fd);
++    }
++  }
++
++  private async decodeAvifBytesViaBridge(bytes: ArrayBuffer): Promise<{ width: number, height: number, rgba: ArrayBuffer }> {
++    const g: any = globalThis as any;
++    const bridge = g.__RNOH_AVIF_DECODE_BRIDGE__;
++    if (!bridge || typeof bridge.decodeAvifToRGBA !== 'function') {
++      throw new Error('AVIF bridge not registered: globalThis.__RNOH_AVIF_DECODE_BRIDGE__');
++    }
++    return await bridge.decodeAvifToRGBA(bytes);
++  }
++
++  private async transcodeAvifToPngAndOverrideMapping(remoteUri: string): Promise<string | undefined> {
++    const cached = this.avifTranscodedMap.get(remoteUri);
++    if (cached) return cached;
++
++    const avifFileUri = this.imageLoader.getPrefetchResult(remoteUri);
++    if (!avifFileUri || avifFileUri === 'pending') return undefined;
++
++    const pngFileUri = `${avifFileUri}.png`;
++
++    if (await this.fileUriExists(pngFileUri)) {
++      this.avifTranscodedMap.set(remoteUri, pngFileUri);
++      this.ctx.rnInstance.postMessageToCpp('UPDATE_IMAGE_SOURCE_MAP', { remoteUri, fileUri: pngFileUri });
++      return pngFileUri;
++    }
++
++    // 1) 璇?avif bytes
++    const avifBytes = await this.readFileUriToUint8Array(avifFileUri);
++
++    // 2) bridge 瑙ｇ爜 -> RGBA
++    const frame = await this.decodeAvifBytesViaBridge(avifBytes.buffer);
++
++    // frame.rgba 鏄?ArrayBuffer
++    const rgbaAb: ArrayBuffer = frame.rgba as ArrayBuffer;
++    const rgbaLen = new Uint8Array(rgbaAb).length;
++    const expected = frame.width * frame.height * 4;
++    if (rgbaLen !== expected) {
++      throw new Error(`RGBA size mismatch: got=${rgbaLen}, expected=${expected}, w=${frame.width}, h=${frame.height}`);
++    }
++
++    // 灏介噺鐢ㄦ灇涓撅紙涓嶅瓨鍦ㄥ氨 fallback 鍒颁綘鍘熸潵鐨?3锛?+    const PF = (image as any).PixelMapFormat?.RGBA_8888 ?? 3;
++    // alphaType锛氬厛鐢?UNPREMUL锛堝鏋滈鑹插彂榛?鍙戠伆鍐嶆崲 PREMUL锛?+    const AT = (image as any).AlphaType?.UNPREMUL ?? (image as any).AlphaType?.UNKNOWN ?? 0;
++
++    const pm = await image.createPixelMap(rgbaAb, {
++      editable: true,
++      pixelFormat: PF,
++      alphaType: AT,
++      size: { width: frame.width, height: frame.height },
++    });
++
++    // 4) PixelMap -> PNG
++    const packer: image.ImagePacker = image.createImagePacker();
++    const packOpts: image.PackingOption = { format: 'image/png', quality: 100 };
++    const pngData: ArrayBuffer = await packer.packing(pm, packOpts);
++
++    // 5) 鍐欏叆骞惰鐩栨槧灏?+    await this.writeArrayBufferToFileUri(pngFileUri, pngData);
++
++    this.avifTranscodedMap.set(remoteUri, pngFileUri);
++    this.ctx.rnInstance.postMessageToCpp('UPDATE_IMAGE_SOURCE_MAP', { remoteUri, fileUri: pngFileUri });
++
++    return pngFileUri;
++  }
+ 
+   /**
+    * called from cpp
+    */
+-  protected getPrefetchResult(uri: string): string | undefined {
++  public getPrefetchResult(uri: string): string | undefined {
++    const avif = isAvifUri(uri);
++    this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult uri=${uri} isVideo=${this.isVideoUri(uri)} isAvif=${avif}`);
++
+     if (this.isVideoUri(uri)) {
+-      return this.fetchVideoThumbnail(uri);
++      const videoResult = this.fetchVideoThumbnail(uri);
++      this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult video result=${videoResult}`);
++      return videoResult;
+     }
+-    return this.imageLoader.getPrefetchResult(uri);
++
++    if (avif) {
++      const png = this.avifTranscodedMap.get(uri);
++      if (png) {
++        this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult AVIF -> PNG cached result=${png}`);
++        return png;
++      }
++    }
++
++    const result = this.imageLoader.getPrefetchResult(uri);
++    if (result !== undefined) {
++      if (avif) {
++        this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult AVIF has cache=${result}, start transcode...`);
++        this.transcodeAvifToPngAndOverrideMapping(uri).then(png => {
++          this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} AVIF transcode done uri=${uri} png=${png}`);
++        }).catch((err: Error) => {
++          this.ctx.logger.error(`${IMAGE_LOADER_LOG_PREFIX} AVIF transcode failed uri=${uri}: ${err.message}`);
++        });
++        return 'pending';
++      }
++      this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult imageLoader cache result=${result}`);
++      return result;
++    }
++
++    if (avif) {
++      this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult trigger AVIF prefetch uri=${uri}`);
++      this.imageLoader.prefetch(uri, 0).then(() => {
++        this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult AVIF prefetch done uri=${uri}, start transcode...`);
++        return this.transcodeAvifToPngAndOverrideMapping(uri);
++      }).then((png) => {
++        this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult AVIF transcode done uri=${uri} png=${png}`);
++      }).catch((err: Error) => {
++        this.ctx.logger.error(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult AVIF prefetch/transcode failed: ${err.message}`);
++      });
++      return 'pending';
++    }
++
++    this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} getPrefetchResult no mapping uri=${uri}`);
++    return undefined;
+   }
+ 
++
+   public abortRequest(requestId: number): void {
+     this.imageLoader.abortRequest(requestId)
+   }
+@@ -176,7 +330,11 @@ private isVideoUri(uri: string): boolean {
+   }
+ 
+   public async prefetchImage(uri: string, requestId: number = 0): Promise<boolean> {
+-    return this.imageLoader.prefetch(uri, requestId).catch(err => {
++    this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} prefetchImage uri=${uri} requestId=${requestId}`);
++    return this.imageLoader.prefetch(uri, requestId).then(result => {
++      this.ctx.logger.info(`${IMAGE_LOADER_LOG_PREFIX} prefetchImage done uri=${uri} result=${result}`);
++      return result;
++    }).catch(err => {
+       if (err?.code === 'E_PREFETCH_ABORT') {
+         return false;
+       }
+@@ -191,7 +349,7 @@ private isVideoUri(uri: string): boolean {
+ 
+   public queryCache(uris: Array<string>): Promise<Object> {
+     const cachedUriEntries = uris.map(uri =>
+-      [uri, this.imageLoader.queryCache(uri)]
++    [uri, this.imageLoader.queryCache(uri)]
+     ).filter(([_uri, value]) => value !== undefined);
+     const cachedUriMap = Object.fromEntries(cachedUriEntries)
+     return Promise.resolve(cachedUriMap)
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/AvifHybridDecoder.ets b/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/AvifHybridDecoder.ets
+index 50eb8fd0d..e1f1a98e8 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/AvifHybridDecoder.ets
++++ b/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/AvifHybridDecoder.ets
+@@ -6,7 +6,7 @@
+  */
+ 
+ import { AvifDecoderTS } from '@cangjie-tpc/avifhybrid';
+-import type { CJReturnValue } from '@cangjie-tpc/avifhybrid';
++import { CJReturnValue } from '@cangjie-tpc/avifhybrid/src/main/cangjie/ark_interop_api';
+ import hilog from '@ohos.hilog';
+ 
+ const AVIF_DECODER_LOG_PREFIX = '[AvifHybridDecoder]';
+@@ -65,36 +65,60 @@ export class AvifAnimatedDecoder {
+   public decodeFrame(index: number): AvifFrame {
+     this.assertNotReleased();
+     const normalizedIndex = this.frameCount <= 0 ? 0 : (index % this.frameCount);
++
+     hilog.info(
+       AVIF_HILOG_DOMAIN,
+       AVIF_HILOG_TAG,
+       '%{public}s',
+       `${AVIF_DECODER_LOG_PREFIX} decodeFrame request index=${index}, normalizedIndex=${normalizedIndex}`,
+     );
++
+     const result: CJReturnValue = this.decoder.nthFrameffi(
+       normalizedIndex,
+       this.width,
+       this.height,
+     );
+-    if (!result?.issuccess || !result.color) {
++
++    const code: number = (result?.code ?? -1) as number;
++    const colorAb: ArrayBuffer | undefined = result?.color as ArrayBuffer | undefined;
++
++    if (code !== 0 || !colorAb) {
+       hilog.error(
+         AVIF_HILOG_DOMAIN,
+         AVIF_HILOG_TAG,
+         '%{public}s',
+-        `${AVIF_DECODER_LOG_PREFIX} decodeFrame failed code=${result?.code ?? -1}`,
++        `${AVIF_DECODER_LOG_PREFIX} decodeFrame failed code=${code}`,
+       );
+-      throw new Error(`Failed to decode AVIF frame. code=${result?.code ?? -1}`);
++      throw new Error(`Failed to decode AVIF frame. code=${code}`);
+     }
++
++    // ArrayBuffer -> Uint8Array view锛屾墠鑳藉彇闀垮害/鎷疯礉
++    const colorU8 = new Uint8Array(colorAb);
++    if (colorU8.length === 0) {
++      hilog.error(
++        AVIF_HILOG_DOMAIN,
++        AVIF_HILOG_TAG,
++        '%{public}s',
++        `${AVIF_DECODER_LOG_PREFIX} decodeFrame failed: empty rgba, code=${code}`,
++      );
++      throw new Error(`Failed to decode AVIF frame: empty rgba. code=${code}`);
++    }
++
++    // 鍏抽敭锛氭嫹璐濆埌鏂扮殑杩炵画缂撳啿鍖猴紙闃叉鍚庣画 NAPI/PixelMap 璁や负鈥渃olors mismatch鈥濓級
++    const rgbaCopy = new Uint8Array(colorU8.length);
++    rgbaCopy.set(colorU8);
++
+     hilog.info(
+       AVIF_HILOG_DOMAIN,
+       AVIF_HILOG_TAG,
+       '%{public}s',
+-      `${AVIF_DECODER_LOG_PREFIX} decodeFrame success index=${normalizedIndex}`,
++      `${AVIF_DECODER_LOG_PREFIX} decodeFrame success index=${normalizedIndex}, rgbaLen=${rgbaCopy.length}`,
+     );
++
+     return {
+       width: this.width,
+       height: this.height,
+-      rgba: result.color,
++      rgba: rgbaCopy.buffer, // 瀵瑰浠嶇劧鏄?ArrayBuffer
+     };
+   }
+ 
+@@ -178,8 +202,12 @@ export async function decodeAvifToRGBA(
+   }
+ }
+ 
+-const avifDecodeBridge: AvifDecodeBridge = {
+-  decodeAvifToRGBA,
+-};
++class AvifDecodeBridgeImpl implements AvifDecodeBridge {
++  async decodeAvifToRGBA(bytes: ArrayBuffer): Promise<AvifFrame> {
++    return decodeAvifToRGBA(bytes);
++  }
++}
++
++const avifDecodeBridge: AvifDecodeBridge = new AvifDecodeBridgeImpl();
+ 
+ (globalThis as AvifBridgeGlobal).__RNOH_AVIF_DECODE_BRIDGE__ = avifDecodeBridge;
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/RemoteImageLoader.ts b/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/RemoteImageLoader.ts
+index 0dbc73c44..085dea0c2 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/RemoteImageLoader.ts
++++ b/packages/tester/harmony/react_native_openharmony/src/main/ets/RemoteImageLoader/RemoteImageLoader.ts
+@@ -7,6 +7,7 @@
+ 
+ import image from '@ohos.multimedia.image';
+ import util from '@ohos.util';
++import hilog from '@ohos.hilog';
+ import type { RemoteImageMemoryCache } from './RemoteImageCache';
+ import { RemoteImageLoaderError } from './RemoteImageLoaderError';
+ import request from '@ohos.request';
+@@ -22,6 +23,10 @@ type DiskCacheUpdate = {
+   fileUri: string;
+ }
+ 
++const AVIF_LOADER_LOG_PREFIX = '[RemoteImageLoader:AVIF]';
++const AVIF_HILOG_DOMAIN = 0xBEEF;
++const AVIF_HILOG_TAG = '#RNOH_ARK';
++
+ type HeaderValue = string | number | boolean;
+ type RequestHeaders = Record<string, HeaderValue>;
+ 
+@@ -43,17 +48,69 @@ export class RemoteImageLoader {
+   private abortRequestById: Map<number, request.DownloadTask> = new Map()
+   private base64Helper: util.Base64Helper = new util.Base64Helper();
+ 
++  private logInfo(message: string) {
++    hilog.info(
++      AVIF_HILOG_DOMAIN,
++      AVIF_HILOG_TAG,
++      '%{public}s',
++      `${AVIF_LOADER_LOG_PREFIX} ${message}`,
++    );
++  }
++
++  private logError(message: string) {
++    hilog.error(
++      AVIF_HILOG_DOMAIN,
++      AVIF_HILOG_TAG,
++      '%{public}s',
++      `${AVIF_LOADER_LOG_PREFIX} ${message}`,
++    );
++  }
++
+   private getAvifDecodeBridge(): AvifDecodeBridge {
+     const bridge = (globalThis as AvifBridgeGlobal).__RNOH_AVIF_DECODE_BRIDGE__;
+     if (
+       !bridge ||
+-      typeof bridge.decodeAvifToRGBA !== 'function'
++        typeof bridge.decodeAvifToRGBA !== 'function'
+     ) {
+       throw new RemoteImageLoaderError("AVIF decoder bridge is unavailable");
+     }
+     return bridge;
+   }
+ 
++  private isAvifBytes(data: ArrayBuffer): boolean {
++    const bytes = new Uint8Array(data);
++    if (bytes.length < 12) {
++      return false;
++    }
++    // ISO BMFF box starts with size + "ftyp"
++    const hasFtyp =
++      bytes[4] === 0x66 &&
++        bytes[5] === 0x74 &&
++        bytes[6] === 0x79 &&
++        bytes[7] === 0x70;
++    if (!hasFtyp) {
++      return false;
++    }
++    // AVIF brands usually contain "avif" or "avis" in major/compatible brands.
++    const scanLimit = Math.min(bytes.length - 4, 128);
++    for (let i = 8; i <= scanLimit; i += 4) {
++      const isAvif =
++        bytes[i] === 0x61 &&
++          bytes[i + 1] === 0x76 &&
++          bytes[i + 2] === 0x69 &&
++          bytes[i + 3] === 0x66;
++      const isAvis =
++        bytes[i] === 0x61 &&
++          bytes[i + 1] === 0x76 &&
++          bytes[i + 2] === 0x69 &&
++          bytes[i + 3] === 0x73;
++      if (isAvif || isAvis) {
++        return true;
++      }
++    }
++    return false;
++  }
++
+   public constructor(
+     private memoryCache: RemoteImageMemoryCache,
+     private diskCache: RemoteImageDiskCache,
+@@ -85,11 +142,14 @@ export class RemoteImageLoader {
+   }
+ 
+   public async getImageSource(uri: string, headers?: RequestHeaders): Promise<RemoteImageSource> {
++    this.logInfo(`getImageSource begin uri=${uri} hasHeaders=${headers !== undefined}`);
+     if (uri.startsWith("data:")) {
+       const imageSource = await this.createImageSourceFromDataUri(uri);
++      this.logInfo(`getImageSource data uri decoded in-memory`);
+       return new RemoteImageSource(imageSource, '');
+     }
+     if (this.memoryCache.has(uri)) {
++      this.logInfo(`getImageSource memory cache hit uri=${uri}`);
+       return this.memoryCache.get(uri);
+     }
+ 
+@@ -101,6 +161,7 @@ export class RemoteImageLoader {
+     }
+ 
+     if (this.diskCache.has(uri)) {
++      this.logInfo(`getImageSource disk cache hit uri=${uri}`);
+       const location = `file://${this.diskCache.getLocation(uri)}`;
+       const imageSource = image.createImageSource(location);
+       if (imageSource === null) {
+@@ -108,13 +169,16 @@ export class RemoteImageLoader {
+       }
+       const remoteImageSource = new RemoteImageSource(imageSource, location);
+       this.memoryCache.set(uri, remoteImageSource);
++      this.logInfo(`getImageSource disk cache resolved location=${location}`);
+       return remoteImageSource;
+     }
+ 
+     let response: FetchResult;
+     try {
++      this.logInfo(`getImageSource fetching remote uri=${uri}`);
+       response = await this.fetchImage(uri, headers);
+     } catch (e) {
++      this.logError(`getImageSource fetch failed uri=${uri} message=${e.message ?? 'Failed to fetch the image'}`);
+       throw new RemoteImageLoaderError(
+         e.message ?? 'Failed to fetch the image',
+       );
+@@ -128,6 +192,7 @@ export class RemoteImageLoader {
+     }
+ 
+     const { imageSource, cacheData } = await this.createImageSourceFromBytes(uri, response.result);
++    this.logInfo(`getImageSource created source from bytes uri=${uri} cacheBytes=${cacheData.byteLength}`);
+     // NOTE: workaround for `Image` component not supporting redirects or ImageSource sources.
+     // If the image is an animated GIF, we cannot convert it to a PixelMap
+     // since that would display a single frame only.
+@@ -141,6 +206,7 @@ export class RemoteImageLoader {
+     if (!this.activePrefetchByUrl.has(uri) && !this.diskCache.has(uri)) {
+       // some other component might have prefetched it
+       const promise = this.saveFile(uri, cacheData);
++      this.logInfo(`getImageSource schedule saveFile uri=${uri}`);
+       this.activePrefetchByUrl.set(uri, promise);
+       promise.finally(() => {
+         this.activePrefetchByUrl.delete(uri);
+@@ -154,6 +220,7 @@ export class RemoteImageLoader {
+       const path = this.diskCache.getLocation(uri);
+       await this.writeArrayBufferToFile(path, arrayBuffer);
+       this.diskCache.set(uri);
++      this.logInfo(`downloadFile regular branch saved uri=${uri}`);
+     } catch (error) {
+       console.error(
+         'Error occurred when storing file for disk cache ' + error.message,
+@@ -172,6 +239,41 @@ export class RemoteImageLoader {
+     fs.close(file);
+   }
+ 
++  private async loadBytesByUri(uri: string): Promise<ArrayBuffer> {
++    if (uri.startsWith('data:')) {
++      const delimiterIndex = uri.indexOf(',');
++      if (delimiterIndex === -1) {
++        throw new RemoteImageLoaderError('Invalid data URI');
++      }
++      const encodedPart = uri.slice(delimiterIndex + 1);
++      const bytes = this.base64Helper.decodeSync(encodedPart);
++      return this.toArrayBuffer(bytes);
++    }
++
++    if (uri.startsWith('http://') || uri.startsWith('https://')) {
++      const response = await this.fetchImage(uri);
++      return response.result;
++    }
++
++    if (uri.startsWith('asset://')) {
++      const relativePath = uri.slice('asset://'.length);
++      const rawFilePath = `assets/${relativePath}`;
++      const bytes = this.context.resourceManager.getRawFileContentSync(rawFilePath);
++      return this.toArrayBuffer(bytes);
++    }
++
++    const filePath = uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
++    const file = await fs.open(filePath, fs.OpenMode.READ_ONLY);
++    try {
++      const stat = await fs.stat(filePath);
++      const bytes = new ArrayBuffer(stat.size);
++      await fs.read(file.fd, bytes);
++      return bytes;
++    } finally {
++      fs.close(file);
++    }
++  }
++
+   private toArrayBuffer(uint8Array: Uint8Array): ArrayBuffer {
+     return uint8Array.buffer.slice(
+       uint8Array.byteOffset,
+@@ -216,20 +318,29 @@ export class RemoteImageLoader {
+       return { imageSource: source, cacheData: data };
+     }
+ 
+-    if (!isAvifUri(uri)) {
++    const isAvifByUri = isAvifUri(uri);
++    const isAvifByBytes = this.isAvifBytes(data);
++    this.logInfo(
++      `createImageSourceFromBytes native decode failed uri=${uri} isAvifByUri=${isAvifByUri} isAvifByBytes=${isAvifByBytes} bytes=${data.byteLength}`,
++    );
++
++    if (!isAvifByUri && !isAvifByBytes) {
+       throw new RemoteImageLoaderError("Couldn't create ImageSource");
+     }
+ 
+     try {
++      this.logInfo('trying AVIF fallback decode via bridge');
+       const frame = await this.getAvifDecodeBridge().decodeAvifToRGBA(data);
+       const pngData = await this.packRgbaToPng(frame.width, frame.height, frame.rgba);
+       const pngSource = image.createImageSource(pngData);
+       if (pngSource === null) {
+         throw new Error("Couldn't create PNG ImageSource from decoded AVIF");
+       }
++      this.logInfo(`AVIF fallback decode succeeded size=${frame.width}x${frame.height}`);
+       return { imageSource: pngSource, cacheData: pngData };
+     } catch (error) {
+       const message = error instanceof Error ? error.message : `${error}`;
++      this.logError(`AVIF fallback decode failed: ${message}`);
+       throw new RemoteImageLoaderError(`Couldn't decode AVIF image: ${message}`);
+     }
+   }
+@@ -264,11 +375,14 @@ export class RemoteImageLoader {
+   }
+ 
+   public async prefetch(uri: string, requestId: number): Promise<boolean> {
++    this.logInfo(`prefetch begin uri=${uri} requestId=${requestId}`);
+     if (this.diskCache.has(uri)) {
++      this.logInfo(`prefetch disk cache already has uri=${uri}`);
+       return true;
+     }
+ 
+     if (this.activePrefetchByUrl.has(uri)) {
++      this.logInfo(`prefetch reuse active task uri=${uri}`);
+       return await this.activePrefetchByUrl.get(uri);
+     }
+ 
+@@ -282,6 +396,7 @@ export class RemoteImageLoader {
+     promise.finally(() => {
+       this.activePrefetchByUrl.delete(uri);
+       if (this.diskCache.has(uri)) {
++        this.logInfo(`prefetch finished with disk cache uri=${uri}`);
+         const fileUri = `file://${this.diskCache.getLocation(uri)}`;
+         this.onDiskCacheUpdate({remoteUri: uri, fileUri});
+       }
+@@ -318,9 +433,11 @@ export class RemoteImageLoader {
+ 
+   private async downloadFile(uri: string, requestId: number): Promise<boolean> {
+     if (isAvifUri(uri)) {
+-      const response = await this.fetchImage(uri);
+-      const { cacheData } = await this.createImageSourceFromBytes(uri, response.result);
++      this.logInfo(`downloadFile AVIF branch uri=${uri}`);
++      const data = await this.loadBytesByUri(uri);
++      const { cacheData } = await this.createImageSourceFromBytes(uri, data);
+       await this.saveFile(uri, cacheData);
++      this.logInfo(`downloadFile AVIF saved cache uri=${uri}`);
+       return true;
+     }
+ 
+@@ -328,11 +445,12 @@ export class RemoteImageLoader {
+     const tempPath = path + '_tmp';
+ 
+     try {
+-      // Download to a temporary location to avoid risks of corrupted files from incomplete downloads, 
++      // Download to a temporary location to avoid risks of corrupted files from incomplete downloads,
+       // as request.downloadFile does not clean up failed downloads automatically.
+       if (fs.accessSync(tempPath)){
+         await fs.unlink(tempPath);
+       }
++      this.logInfo(`downloadFile regular branch performDownload uri=${uri}`);
+       await this.performDownload({ url: uri, filePath: tempPath }, requestId);
+       // Move the file to the final location and remove the temporary file
+       await fs.moveFile(tempPath, path);
+diff --git a/packages/tester/harmony/react_native_openharmony/src/main/ets/setupRNOHWorker.ets b/packages/tester/harmony/react_native_openharmony/src/main/ets/setupRNOHWorker.ets
+index 5e33d9554..ca90083b1 100644
+--- a/packages/tester/harmony/react_native_openharmony/src/main/ets/setupRNOHWorker.ets
++++ b/packages/tester/harmony/react_native_openharmony/src/main/ets/setupRNOHWorker.ets
+@@ -26,6 +26,7 @@ import { EtsWorkerTurboModuleContext } from "./RNOH/EtsRNOHContext"
+ import { UITaskRunner, UITask } from "./RNOH/UITaskRunner"
+ import { WorkerTask } from "./RNOH/WorkerTaskRunner"
+ import common from '@ohos.app.ability.common'
++import './RemoteImageLoader/AvifHybridDecoder'
+ 
+ 
+ /**
