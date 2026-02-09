@@ -3,6 +3,16 @@ import { copyMetroConfig, createFileStructure } from './fsUtils';
 import * as pathUtils from 'path';
 import fs from 'node:fs';
 
+const metroRoot = path.dirname(require.resolve('metro/package.json'));
+console.log('metro tree:', fs.readdirSync(metroRoot));
+test('inspect metro in test env', () => {
+  const metroPkg = require('metro/package.json');
+  console.log('metro version:', metroPkg.version);
+
+  const metroRoot = require.resolve('metro/package.json');
+  console.log('metro root:', metroRoot);
+});
+
 let tmpDir = '';
 let removeTmpDir = () => {};
 let originalCwd = process.cwd();

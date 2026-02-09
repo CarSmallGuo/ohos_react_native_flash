@@ -9,7 +9,6 @@
 const pathUtils = require('path');
 const fs = require('fs');
 const colors = require('colors/safe');
-require('./inspect-metro');
 const HARMONY_PLATFORM_NAME = 'harmony';
 const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
 
