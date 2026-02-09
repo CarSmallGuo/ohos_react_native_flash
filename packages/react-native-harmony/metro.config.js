@@ -20,68 +20,45 @@ function resolveMetroRoot() {
   }
 
   try {
-    const metroPkg = require.resolve('metro/package.json', {
-      paths: [process.cwd()],
-    });
-    return pathUtils.dirname(metroPkg);
+    return tryResolveMetro([process.cwd()]);
   } catch (e) {
-    if (e && e.code !== 'MODULE_NOT_FOUND') {
-      errors.push(
-        new Error(
-          '[metro] Failed to resolve metro from cwd (' +
-            process.cwd() +
-            '): ' +
-            e.message
-        )
-      );
-    } else {
-      errors.push(
-        new Error(
-          '[metro] metro not found from cwd (' + process.cwd() + ')'
-        )
-      );
-    }
+    pushResolveError(errors, `cwd (${process.cwd()})`, e);
   }
 
   try {
-    const rnohPkg = require.resolve(
-      '@react-native-oh/react-native-harmony/package.json'
+    const rnohRoot = pathUtils.dirname(
+      require.resolve('@react-native-oh/react-native-harmony/package.json')
     );
-    const rnohRoot = pathUtils.dirname(rnohPkg);
-
-    const metroPkg = require.resolve('metro/package.json', {
-      paths: [rnohRoot],
-    });
-    return pathUtils.dirname(metroPkg);
+    return tryResolveMetro([rnohRoot]);
   } catch (e) {
-    if (e && e.code !== 'MODULE_NOT_FOUND') {
-      errors.push(
-        new Error(
-          '[metro] Failed to resolve metro from react-native-harmony: ' +
-            e.message
-        )
-      );
-    } else {
-      errors.push(
-        new Error(
-          '[metro] metro not found relative to react-native-harmony'
-        )
-      );
-    }
+    pushResolveError(errors, 'react-native-harmony dependency', e);
   }
 
-  const message =
+  throw new Error(
     '[metro] Cannot resolve metro package.\n' +
-    'Tried:\n' +
-    '  1. METRO_ROOT\n' +
-    '  2. cwd (' + process.cwd() + ')\n' +
-    '  3. react-native-harmony dependency\n\n' +
-    'Errors:\n' +
-    errors.map(e => '  - ' + e.message).join('\n') +
-    '\n\n' +
-    'Please ensure metro is installed or provide METRO_ROOT explicitly.';
+      'Tried:\n' +
+      '  1. METRO_ROOT\n' +
+      '  2. cwd\n' +
+      '  3. react-native-harmony dependency\n\n' +
+      'Errors:\n' +
+      errors.map(e => '  - ' + e.message).join('\n') +
+      '\n\n' +
+      'Please ensure metro is installed or provide METRO_ROOT explicitly.'
+  );
+}
 
-  throw new Error(message);
+function pushResolveError(errors, label, e) {
+  const msg =
+    e && e.code !== 'MODULE_NOT_FOUND'
+      ? `[metro] Failed to resolve metro from ${label}: ${e.message}`
+      : `[metro] metro not found from ${label}`;
+
+  errors.push(new Error(msg));
+}
+
+function tryResolveMetro(paths) {
+  const pkg = require.resolve('metro/package.json', { paths });
+  return pathUtils.dirname(pkg);
 }
 
 function requireFromMetro(relativePath) {

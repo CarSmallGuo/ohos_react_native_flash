@@ -1,6 +1,7 @@
 import * as tmp from 'tmp';
 import { copyMetroConfig, createFileStructure } from './fsUtils';
 import * as pathUtils from 'path';
+import fs from 'node:fs';
 
 process.env.METRO_ROOT = pathUtils.dirname(
   require.resolve('metro/package.json')
