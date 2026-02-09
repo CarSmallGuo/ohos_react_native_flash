@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude mcp add:*)",
+      "Bash(claude mcp list:*)",
+      "Bash(npx:*)",
+      "Bash(claude mcp remove:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nfeat: 添加RootView支持和回退场景重复保护\n\n1. RootView加入直接绑定支持列表\n2. 新增wasInsertedInTransaction/wasRenderedInTransaction查询方法\n3. 在handleMutation中添加Create/Insert/Update重复检查\n4. 更新文档\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git reset:*)",
+      "Bash(git restore:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(git checkout:*)",
+      "Bash(npm config:*)",
+      "Bash(git stash:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge:*)",
+      "Bash(git cherry-pick:*)",
+      "Bash(git branch:*)",
+      "mcp__filesystem__read_multiple_files",
+      "mcp__filesystem__directory_tree",
+      "mcp__filesystem__list_directory",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(timeout /t 2 /nobreak)",
+      "mcp__filesystem__edit_file",
+      "Bash(powershell -command \"Get-Process | Where-Object {$_Name -match ''DevEco|deveco|hvigor|node''} | Format-Table Name, Id\")",
+      "Bash(dir:*)",
+      "Bash(git status:*)",
+      "WebFetch(domain:developer.huawei.com)",
+      "mcp__sequential-thinking__sequentialthinking"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

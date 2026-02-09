@@ -462,12 +462,7 @@ class CppComponentInstance : public ComponentInstance,
     auto isTransformManagedByAnimated =
         getIgnoredPropKeys().count("transform") > 0;
     // RNOH patch: DirectNodeManager debug log
-    LOG(INFO) << "[DirectNodeManager-Debug] CppComponentInstance::onPropsChanged "
-              << "tag=" << this->getTag()
-              << " hasNewBgColor=" << (props->backgroundColor ? "true" : "false")
-              << " hasOldBgColor=" << (old->backgroundColor ? "true" : "false");
     if (*(props->backgroundColor) != *(old->backgroundColor)) {
-      LOG(INFO) << "[DirectNodeManager-Debug] Setting backgroundColor for tag=" << this->getTag();
       localRoot.setBackgroundColor(props->backgroundColor);
     }
 

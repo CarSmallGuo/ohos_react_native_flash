@@ -37,6 +37,10 @@ FlexNode::FlexNode(const ArkUINode::Context::Shared& context)
             << ", uniqueId(Inspector)=" << uniqueId
             << ", this=" << reinterpret_cast<uintptr_t>(this);
 
+  // Apply default flex options to ArkUI node
+  // This ensures NODE_FLEX_OPTION is set even before any layout properties are applied
+  applyFlexOptions();
+
 #ifdef ALL_CONTAINERS_CLICKABLE
   registerNodeEvent(NODE_ON_CLICK);
 #endif

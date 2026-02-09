@@ -28,16 +28,8 @@
 namespace {
 
 void logScrollViewPropsInUIManager(const facebook::react::ShadowNode& shadowNode) {
-  // 打印基本信息（所有组件都打印）
-  LOG(INFO) << "[UIManager-ShadowNode] ========== ShadowNode Created/Updated ==========";
-  LOG(INFO) << "[UIManager-ShadowNode] tag=" << shadowNode.getTag();
-  LOG(INFO) << "[UIManager-ShadowNode] componentName=" << shadowNode.getComponentName();
-  LOG(INFO) << "[UIManager-ShadowNode] surfaceId=" << shadowNode.getSurfaceId();
-
-  // 使用 componentName 判断是否为 ScrollView 组件
+  // 只为 ScrollView 打印详细信息
   if (std::strcmp(shadowNode.getComponentName(), "ScrollView") != 0) {
-    LOG(INFO) << "[UIManager-ShadowNode] Not a ScrollView component, skipping detailed props";
-    LOG(INFO) << "[UIManager-ShadowNode] ================================================================";
     return;
   }
 
@@ -355,17 +347,6 @@ void UIManager::appendChild(
     const ShadowNode::Shared& parentShadowNode,
     const ShadowNode::Shared& childShadowNode) const {
   SystraceSection s("UIManager::appendChild");
-
-  // 🔥 入口打印：记录 appendChild 调用
-  LOG(INFO) << "[UIManager::appendChild] parent=" << parentShadowNode->getComponentName()
-            << "(tag=" << parentShadowNode->getTag() << ")"
-            << ", child=" << childShadowNode->getComponentName()
-            << "(tag=" << childShadowNode->getTag() << ")";
-
-  // 如果子节点是 ScrollView，打印详细信息
-  if (std::strcmp(childShadowNode->getComponentName(), "ScrollView") == 0) {
-    logShadowNodeBrief(*childShadowNode, "appendChild-child");
-  }
 
   auto& componentDescriptor = parentShadowNode->getComponentDescriptor();
   componentDescriptor.appendChild(parentShadowNode, childShadowNode);

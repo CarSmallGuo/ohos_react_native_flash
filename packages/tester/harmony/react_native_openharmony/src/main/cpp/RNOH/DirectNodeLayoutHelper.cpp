@@ -18,42 +18,40 @@ facebook::react::LayoutMetrics DirectNodeLayoutHelper::calculateLayoutMetrics(
     Size parentSize) {
   LayoutMetrics layoutMetrics;
   layoutMetrics.displayType = DisplayType::Flex;
-  layoutMetrics.pointScaleFactor = 1.0f; // TODO: 从系统获取
-
+  layoutMetrics.pointScaleFactor = 1.0f;  // TODO: 从系统获取
+  
   const auto& yogaStyle = props.yogaStyle;
-
+  
   // 1. 计算尺寸
   float width = 0.0f;
   float height = 0.0f;
-
+  
   auto widthDim = yogaStyle.dimension(Dimension::Width);
   width = getDimensionValue(widthDim, parentSize.width, 0.0f);
-
+  
   auto heightDim = yogaStyle.dimension(Dimension::Height);
   height = getDimensionValue(heightDim, parentSize.height, 0.0f);
-
+  
   // 如果有 flex: 1 且没有明确尺寸，使用父容器尺寸
   auto flexGrow = yogaStyle.flexGrow();
   if (flexGrow.isDefined() && flexGrow.unwrap() > 0) {
     auto flexDirection = yogaStyle.flexDirection();
-    if (width == 0.0f &&
-        (flexDirection == FlexDirection::Row ||
-         flexDirection == FlexDirection::RowReverse)) {
+    if (width == 0.0f && 
+        (flexDirection == FlexDirection::Row || flexDirection == FlexDirection::RowReverse)) {
       width = parentSize.width;
     }
     if (height == 0.0f &&
-        (flexDirection == FlexDirection::Column ||
-         flexDirection == FlexDirection::ColumnReverse)) {
+        (flexDirection == FlexDirection::Column || flexDirection == FlexDirection::ColumnReverse)) {
       height = parentSize.height;
     }
   }
-
+  
   layoutMetrics.frame.size = {width, height};
-
+  
   // 2. 计算位置
   float left = 0.0f;
   float top = 0.0f;
-
+  
   auto positionType = yogaStyle.positionType();
 
   if (positionType == facebook::yoga::PositionType::Absolute) {
@@ -67,41 +65,31 @@ facebook::react::LayoutMetrics DirectNodeLayoutHelper::calculateLayoutMetrics(
     } else if (rightPos.unit() == Unit::Point && rightPos.value().isDefined()) {
       left = parentSize.width - width - rightPos.value().unwrap();
     }
-
+    
     if (topPos.unit() == Unit::Point && topPos.value().isDefined()) {
       top = topPos.value().unwrap();
-    } else if (
-        bottomPos.unit() == Unit::Point && bottomPos.value().isDefined()) {
+    } else if (bottomPos.unit() == Unit::Point && bottomPos.value().isDefined()) {
       top = parentSize.height - height - bottomPos.value().unwrap();
     }
-
-    LOG(INFO) << "[DirectNodeLayoutHelper] Absolute position calculated: left="
-              << left << ", top=" << top;
   }
 
   layoutMetrics.frame.origin = {left, top};
-  LOG(INFO) << "[DirectNodeLayoutHelper] === calculateLayoutMetrics END === "
-            << "Result: origin=(" << left << "," << top << "), size=(" << width
-            << "x" << height << ")";
-
+  
   return layoutMetrics;
 }
 
-bool DirectNodeLayoutHelper::hasExplicitSize(
-    const facebook::react::ViewProps& props) {
+bool DirectNodeLayoutHelper::hasExplicitSize(const facebook::react::ViewProps& props) {
   const auto& yogaStyle = props.yogaStyle;
 
   // 检查宽度是否明确指定
   auto widthDim = yogaStyle.dimension(Dimension::Width);
-  bool hasExplicitWidth =
-      (widthDim.unit() == Unit::Point || widthDim.unit() == Unit::Percent) &&
-      widthDim.value().isDefined();
+  bool hasExplicitWidth = (widthDim.unit() == Unit::Point || widthDim.unit() == Unit::Percent)
+                          && widthDim.value().isDefined();
 
   // 检查高度是否明确指定
   auto heightDim = yogaStyle.dimension(Dimension::Height);
-  bool hasExplicitHeight =
-      (heightDim.unit() == Unit::Point || heightDim.unit() == Unit::Percent) &&
-      heightDim.value().isDefined();
+  bool hasExplicitHeight = (heightDim.unit() == Unit::Point || heightDim.unit() == Unit::Percent)
+                           && heightDim.value().isDefined();
 
   // 检查是否有 flex 相关属性（flex: 1 等会让组件填充父容器）
   auto flexGrow = yogaStyle.flexGrow();
@@ -110,13 +98,7 @@ bool DirectNodeLayoutHelper::hasExplicitSize(
   bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
 
   // 检查是否是绝对定位（绝对定位需要明确尺寸或通过 left/right/top/bottom 推断）
-  bool isAbsolute =
-      (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
-
-  LOG(INFO) << "DirectNodeLayoutHelper::hasExplicitSize:"
-            << " width=" << hasExplicitWidth << " height=" << hasExplicitHeight
-            << " flexGrow=" << hasFlexGrow << " flex=" << hasFlex
-            << " absolute=" << isAbsolute;
+  bool isAbsolute = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
 
   // 如果宽度和高度都明确指定，返回 true
   if (hasExplicitWidth && hasExplicitHeight) {
@@ -135,16 +117,13 @@ bool DirectNodeLayoutHelper::hasExplicitSize(
     auto topPos = yogaStyle.position(Edge::Top);
     auto bottomPos = yogaStyle.position(Edge::Bottom);
 
-    bool hasLeftRight =
-        (leftPos.unit() == Unit::Point && leftPos.value().isDefined()) &&
-        (rightPos.unit() == Unit::Point && rightPos.value().isDefined());
-    bool hasTopBottom =
-        (topPos.unit() == Unit::Point && topPos.value().isDefined()) &&
-        (bottomPos.unit() == Unit::Point && bottomPos.value().isDefined());
+    bool hasLeftRight = (leftPos.unit() == Unit::Point && leftPos.value().isDefined())
+                        && (rightPos.unit() == Unit::Point && rightPos.value().isDefined());
+    bool hasTopBottom = (topPos.unit() == Unit::Point && topPos.value().isDefined())
+                        && (bottomPos.unit() == Unit::Point && bottomPos.value().isDefined());
 
     // 如果可以从 left+right 或 top+bottom 推断尺寸，也认为是明确的
-    if ((hasExplicitWidth || hasLeftRight) &&
-        (hasExplicitHeight || hasTopBottom)) {
+    if ((hasExplicitWidth || hasLeftRight) && (hasExplicitHeight || hasTopBottom)) {
       return true;
     }
   }
@@ -166,7 +145,6 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   if (flexGrow.isDefined() && flexGrow.unwrap() > 0) {
     float growValue = flexGrow.unwrap();
     node.setFlexGrow(growValue);
-    LOG(INFO) << "DirectNodeLayoutHelper: flexGrow=" << growValue;
   }
 
   // 2. FlexShrink
@@ -174,13 +152,6 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   if (flexShrink.isDefined()) {
     float shrinkValue = flexShrink.unwrap();
     node.setFlexShrink(shrinkValue);
-    LOG(INFO) << "DirectNodeLayoutHelper: flexShrink=" << shrinkValue;
-  } else {
-    // 🔥 v3.15 fix: ArkUI 默认 flexShrink=1，但 Yoga/RN 默认 flexShrink=0
-    // 显式设置为 0 对齐 Yoga 行为，避免意外的子节点压缩
-    node.setFlexShrink(0.0f);
-    LOG(INFO)
-        << "DirectNodeLayoutHelper: flexShrink=0 (Yoga default, ArkUI default is 1)";
   }
 
   // 3. FlexBasis
@@ -188,7 +159,6 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   if (flexBasis.unit() == Unit::Point && flexBasis.value().isDefined()) {
     float basisValue = flexBasis.value().unwrap();
     node.setFlexBasis(basisValue);
-    LOG(INFO) << "DirectNodeLayoutHelper: flexBasis=" << basisValue;
   }
 
   // 4. AlignSelf
@@ -196,7 +166,6 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   if (alignSelf != Align::Auto) {
     int32_t arkAlignSelf = convertAlignSelf(alignSelf);
     node.setAlignSelf(arkAlignSelf);
-    LOG(INFO) << "DirectNodeLayoutHelper: alignSelf=" << arkAlignSelf;
   }
 }
 
@@ -213,10 +182,6 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
   auto justifyContent = yogaStyle.justifyContent();
   auto alignItems = yogaStyle.alignItems();
 
-  LOG(INFO) << "DirectNodeLayoutHelper: checking alignment"
-            << " justifyContent=" << static_cast<int>(justifyContent)
-            << " alignItems=" << static_cast<int>(alignItems);
-
   // 将 justifyContent 和 alignItems 转换为 ArkUI Stack 对齐
   // ARKUI_ALIGNMENT 枚举:
   // ARKUI_ALIGNMENT_TOP_START = 0
@@ -229,31 +194,29 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
   // ARKUI_ALIGNMENT_BOTTOM = 7
   // ARKUI_ALIGNMENT_BOTTOM_END = 8
 
-  int32_t stackAlign = 0; // 默认 TOP_START (与 React Native 默认行为一致)
+  int32_t stackAlign = 0;  // 默认 TOP_START (与 React Native 默认行为一致)
 
   // 根据 justifyContent (主轴) 和 alignItems (交叉轴) 计算 Stack 对齐
   // React Native 默认 flexDirection 是 Column，所以主轴是垂直的
   // justifyContent 控制垂直方向，alignItems 控制水平方向
   auto flexDirection = yogaStyle.flexDirection();
-  bool isColumn =
-      (flexDirection == FlexDirection::Column ||
-       flexDirection == FlexDirection::ColumnReverse);
+  bool isColumn = (flexDirection == FlexDirection::Column || flexDirection == FlexDirection::ColumnReverse);
 
   if (isColumn) {
     // Column 方向：justifyContent 控制垂直，alignItems 控制水平
-    int verticalAlign = 0; // top
-    int horizontalAlign = 0; // start
+    int verticalAlign = 0;  // top
+    int horizontalAlign = 0;  // start
 
     if (justifyContent == Justify::Center) {
-      verticalAlign = 1; // center
+      verticalAlign = 1;  // center
     } else if (justifyContent == Justify::FlexEnd) {
-      verticalAlign = 2; // bottom
+      verticalAlign = 2;  // bottom
     }
 
     if (alignItems == Align::Center) {
-      horizontalAlign = 1; // center
+      horizontalAlign = 1;  // center
     } else if (alignItems == Align::FlexEnd) {
-      horizontalAlign = 2; // end
+      horizontalAlign = 2;  // end
     }
 
     // 转换为 ARKUI_ALIGNMENT
@@ -262,19 +225,19 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
     stackAlign = verticalAlign * 3 + horizontalAlign;
   } else {
     // Row 方向：justifyContent 控制水平，alignItems 控制垂直
-    int verticalAlign = 0; // top
-    int horizontalAlign = 0; // start
+    int verticalAlign = 0;  // top
+    int horizontalAlign = 0;  // start
 
     if (justifyContent == Justify::Center) {
-      horizontalAlign = 1; // center
+      horizontalAlign = 1;  // center
     } else if (justifyContent == Justify::FlexEnd) {
-      horizontalAlign = 2; // end
+      horizontalAlign = 2;  // end
     }
 
     if (alignItems == Align::Center) {
-      verticalAlign = 1; // center
+      verticalAlign = 1;  // center
     } else if (alignItems == Align::FlexEnd) {
-      verticalAlign = 2; // bottom
+      verticalAlign = 2;  // bottom
     }
 
     stackAlign = verticalAlign * 3 + horizontalAlign;
@@ -282,27 +245,23 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
 
   // 使用 setStackAlignment 设置 Stack/Custom 节点的内容对齐
   node.setStackAlignment(stackAlign);
-  LOG(INFO) << "DirectNodeLayoutHelper: set stackAlign=" << stackAlign;
 
   // 2. JustifyContent (应用到 Container)
   if (justifyContent != Justify::FlexStart) {
     int32_t arkJustifyContent = convertJustifyContent(justifyContent);
     node.setJustifyContent(arkJustifyContent);
-    LOG(INFO) << "DirectNodeLayoutHelper: justifyContent=" << arkJustifyContent;
   }
 
   // 3. AlignItems (应用到 Container)
-  if (alignItems != Align::Stretch) {
+  if (alignItems != Align::Stretch && alignItems != Align::Auto) {
     int32_t arkAlignItems = convertAlignItems(alignItems);
     node.setAlignItems(arkAlignItems);
-    LOG(INFO) << "DirectNodeLayoutHelper: alignItems=" << arkAlignItems;
   }
 
   // 4. FlexDirection (应用到 Container)
   if (flexDirection != FlexDirection::Column) {
     int32_t arkFlexDirection = convertFlexDirection(flexDirection);
     node.setFlexDirection(arkFlexDirection);
-    LOG(INFO) << "DirectNodeLayoutHelper: flexDirection=" << arkFlexDirection;
   }
 
   // 5. FlexWrap (应用到 Container)
@@ -310,7 +269,6 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
   if (flexWrap != Wrap::NoWrap) {
     int32_t arkFlexWrap = convertFlexWrap(flexWrap);
     node.setFlexWrap(arkFlexWrap);
-    LOG(INFO) << "DirectNodeLayoutHelper: flexWrap=" << arkFlexWrap;
   }
 
   // 6. AlignContent (应用到多行 Flex Container)
@@ -318,7 +276,6 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
   if (alignContent != Align::FlexStart && alignContent != Align::Auto) {
     int32_t arkAlignContent = convertAlignContent(alignContent);
     node.setAlignContent(arkAlignContent);
-    LOG(INFO) << "DirectNodeLayoutHelper: alignContent=" << arkAlignContent;
   }
 }
 
@@ -332,11 +289,8 @@ void DirectNodeLayoutHelper::applyMarginToNode(
   float marginBottom = getEdgeValue(yogaStyle, Edge::Bottom, true);
   float marginLeft = getEdgeValue(yogaStyle, Edge::Left, true);
 
-  if (marginTop != 0 || marginRight != 0 || marginBottom != 0 ||
-      marginLeft != 0) {
+  if (marginTop != 0 || marginRight != 0 || marginBottom != 0 || marginLeft != 0) {
     node.setMargin(marginLeft, marginTop, marginRight, marginBottom);
-    LOG(INFO) << "DirectNodeLayoutHelper: margin=" << marginTop << ","
-              << marginRight << "," << marginBottom << "," << marginLeft;
   }
 }
 
@@ -350,11 +304,8 @@ void DirectNodeLayoutHelper::applyPaddingToNode(
   float paddingBottom = getEdgeValue(yogaStyle, Edge::Bottom, false);
   float paddingLeft = getEdgeValue(yogaStyle, Edge::Left, false);
 
-  if (paddingTop != 0 || paddingRight != 0 || paddingBottom != 0 ||
-      paddingLeft != 0) {
+  if (paddingTop != 0 || paddingRight != 0 || paddingBottom != 0 || paddingLeft != 0) {
     node.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
-    LOG(INFO) << "DirectNodeLayoutHelper: padding=" << paddingTop << ","
-              << paddingRight << "," << paddingBottom << "," << paddingLeft;
   }
 }
 
@@ -375,12 +326,12 @@ float DirectNodeLayoutHelper::getEdgeValue(
     Edge edge,
     bool isMargin) {
   float value = 0.0f;
-
+  
   StyleLength edgeValue;
   StyleLength horizontalValue;
   StyleLength verticalValue;
   StyleLength allValue;
-
+  
   if (isMargin) {
     edgeValue = yogaStyle.margin(edge);
     if (edge == Edge::Left || edge == Edge::Right) {
@@ -398,22 +349,18 @@ float DirectNodeLayoutHelper::getEdgeValue(
     }
     allValue = yogaStyle.padding(Edge::All);
   }
-
+  
   // 优先级：具体边缘 > horizontal/vertical > all
   if (edgeValue.unit() == Unit::Point && edgeValue.value().isDefined()) {
     value = edgeValue.value().unwrap();
-  } else if (
-      horizontalValue.unit() == Unit::Point &&
-      horizontalValue.value().isDefined()) {
+  } else if (horizontalValue.unit() == Unit::Point && horizontalValue.value().isDefined()) {
     value = horizontalValue.value().unwrap();
-  } else if (
-      verticalValue.unit() == Unit::Point &&
-      verticalValue.value().isDefined()) {
+  } else if (verticalValue.unit() == Unit::Point && verticalValue.value().isDefined()) {
     value = verticalValue.value().unwrap();
   } else if (allValue.unit() == Unit::Point && allValue.value().isDefined()) {
     value = allValue.value().unwrap();
   }
-
+  
   return value;
 }
 
@@ -427,19 +374,19 @@ int32_t DirectNodeLayoutHelper::convertJustifyContent(Justify justify) {
   // ARKUI_FLEX_ALIGNMENT_SPACE_EVENLY = 8
   switch (justify) {
     case Justify::FlexStart:
-      return 1; // ARKUI_FLEX_ALIGNMENT_START
+      return 1;  // ARKUI_FLEX_ALIGNMENT_START
     case Justify::Center:
-      return 2; // ARKUI_FLEX_ALIGNMENT_CENTER
+      return 2;  // ARKUI_FLEX_ALIGNMENT_CENTER
     case Justify::FlexEnd:
-      return 3; // ARKUI_FLEX_ALIGNMENT_END
+      return 3;  // ARKUI_FLEX_ALIGNMENT_END
     case Justify::SpaceBetween:
-      return 6; // ARKUI_FLEX_ALIGNMENT_SPACE_BETWEEN
+      return 6;  // ARKUI_FLEX_ALIGNMENT_SPACE_BETWEEN
     case Justify::SpaceAround:
-      return 7; // ARKUI_FLEX_ALIGNMENT_SPACE_AROUND
+      return 7;  // ARKUI_FLEX_ALIGNMENT_SPACE_AROUND
     case Justify::SpaceEvenly:
-      return 8; // ARKUI_FLEX_ALIGNMENT_SPACE_EVENLY
+      return 8;  // ARKUI_FLEX_ALIGNMENT_SPACE_EVENLY
     default:
-      return 1; // ARKUI_FLEX_ALIGNMENT_START
+      return 1;  // ARKUI_FLEX_ALIGNMENT_START
   }
 }
 
@@ -453,19 +400,19 @@ int32_t DirectNodeLayoutHelper::convertAlignItems(Align align) {
   // ARKUI_ITEM_ALIGNMENT_BASELINE = 5
   switch (align) {
     case Align::Auto:
-      return 0; // ARKUI_ITEM_ALIGNMENT_AUTO
+      return 0;  // ARKUI_ITEM_ALIGNMENT_AUTO
     case Align::FlexStart:
-      return 1; // ARKUI_ITEM_ALIGNMENT_START
+      return 1;  // ARKUI_ITEM_ALIGNMENT_START
     case Align::Center:
-      return 2; // ARKUI_ITEM_ALIGNMENT_CENTER
+      return 2;  // ARKUI_ITEM_ALIGNMENT_CENTER
     case Align::FlexEnd:
-      return 3; // ARKUI_ITEM_ALIGNMENT_END
+      return 3;  // ARKUI_ITEM_ALIGNMENT_END
     case Align::Stretch:
-      return 4; // ARKUI_ITEM_ALIGNMENT_STRETCH
+      return 4;  // ARKUI_ITEM_ALIGNMENT_STRETCH
     case Align::Baseline:
-      return 5; // ARKUI_ITEM_ALIGNMENT_BASELINE
+      return 5;  // ARKUI_ITEM_ALIGNMENT_BASELINE
     default:
-      return 4; // ARKUI_ITEM_ALIGNMENT_STRETCH (默认)
+      return 4;  // ARKUI_ITEM_ALIGNMENT_STRETCH (默认)
   }
 }
 
@@ -506,7 +453,7 @@ int32_t DirectNodeLayoutHelper::convertFlexDirection(FlexDirection direction) {
     case FlexDirection::ColumnReverse:
       return 3;
     default:
-      return 1; // Column 是 React Native 默认值
+      return 1;  // Column 是 React Native 默认值
   }
 }
 
@@ -521,19 +468,19 @@ int32_t DirectNodeLayoutHelper::convertAlignContent(Align align) {
   // ARKUI_FLEX_ALIGNMENT_SPACE_EVENLY = 8
   switch (align) {
     case Align::FlexStart:
-      return 1; // ARKUI_FLEX_ALIGNMENT_START
+      return 1;  // ARKUI_FLEX_ALIGNMENT_START
     case Align::Center:
-      return 2; // ARKUI_FLEX_ALIGNMENT_CENTER
+      return 2;  // ARKUI_FLEX_ALIGNMENT_CENTER
     case Align::FlexEnd:
-      return 3; // ARKUI_FLEX_ALIGNMENT_END
+      return 3;  // ARKUI_FLEX_ALIGNMENT_END
     case Align::Stretch:
-      return 5; // ARKUI_FLEX_ALIGNMENT_STRETCH
+      return 5;  // ARKUI_FLEX_ALIGNMENT_STRETCH
     case Align::SpaceBetween:
-      return 6; // ARKUI_FLEX_ALIGNMENT_SPACE_BETWEEN
+      return 6;  // ARKUI_FLEX_ALIGNMENT_SPACE_BETWEEN
     case Align::SpaceAround:
-      return 7; // ARKUI_FLEX_ALIGNMENT_SPACE_AROUND
+      return 7;  // ARKUI_FLEX_ALIGNMENT_SPACE_AROUND
     default:
-      return 5; // ARKUI_FLEX_ALIGNMENT_STRETCH (默认)
+      return 5;  // ARKUI_FLEX_ALIGNMENT_STRETCH (默认)
   }
 }
 
@@ -542,74 +489,56 @@ void DirectNodeLayoutHelper::applySizeConstraintsToNode(
     const ViewProps& props,
     Size parentSize) {
   const auto& yogaStyle = props.yogaStyle;
-
+  
   // NOTE: min/max width/height are not available in current OpenHarmony SDK
   // The methods are implemented as no-ops with warnings
-
+  
   // 1. minWidth
   auto minWidthDim = yogaStyle.minDimension(Dimension::Width);
   if (minWidthDim.unit() == Unit::Point && minWidthDim.value().isDefined()) {
     float minWidth = minWidthDim.value().unwrap();
     node.setMinWidth(minWidth);
-    DLOG(INFO) << "DirectNodeLayoutHelper: minWidth=" << minWidth
-               << " (not supported)";
-  } else if (
-      minWidthDim.unit() == Unit::Percent && minWidthDim.value().isDefined() &&
-      parentSize.width > 0) {
+    DLOG(INFO) << "DirectNodeLayoutHelper: minWidth=" << minWidth << " (not supported)";
+  } else if (minWidthDim.unit() == Unit::Percent && minWidthDim.value().isDefined() && parentSize.width > 0) {
     float minWidth = parentSize.width * minWidthDim.value().unwrap() / 100.0f;
     node.setMinWidth(minWidth);
-    DLOG(INFO) << "DirectNodeLayoutHelper: minWidth(percent)=" << minWidth
-               << " (not supported)";
+    DLOG(INFO) << "DirectNodeLayoutHelper: minWidth(percent)=" << minWidth << " (not supported)";
   }
-
+  
   // 2. maxWidth
   auto maxWidthDim = yogaStyle.maxDimension(Dimension::Width);
   if (maxWidthDim.unit() == Unit::Point && maxWidthDim.value().isDefined()) {
     float maxWidth = maxWidthDim.value().unwrap();
     node.setMaxWidth(maxWidth);
-    DLOG(INFO) << "DirectNodeLayoutHelper: maxWidth=" << maxWidth
-               << " (not supported)";
-  } else if (
-      maxWidthDim.unit() == Unit::Percent && maxWidthDim.value().isDefined() &&
-      parentSize.width > 0) {
+    DLOG(INFO) << "DirectNodeLayoutHelper: maxWidth=" << maxWidth << " (not supported)";
+  } else if (maxWidthDim.unit() == Unit::Percent && maxWidthDim.value().isDefined() && parentSize.width > 0) {
     float maxWidth = parentSize.width * maxWidthDim.value().unwrap() / 100.0f;
     node.setMaxWidth(maxWidth);
-    DLOG(INFO) << "DirectNodeLayoutHelper: maxWidth(percent)=" << maxWidth
-               << " (not supported)";
+    DLOG(INFO) << "DirectNodeLayoutHelper: maxWidth(percent)=" << maxWidth << " (not supported)";
   }
-
+  
   // 3. minHeight
   auto minHeightDim = yogaStyle.minDimension(Dimension::Height);
   if (minHeightDim.unit() == Unit::Point && minHeightDim.value().isDefined()) {
     float minHeight = minHeightDim.value().unwrap();
     node.setMinHeight(minHeight);
-    DLOG(INFO) << "DirectNodeLayoutHelper: minHeight=" << minHeight
-               << " (not supported)";
-  } else if (
-      minHeightDim.unit() == Unit::Percent &&
-      minHeightDim.value().isDefined() && parentSize.height > 0) {
-    float minHeight =
-        parentSize.height * minHeightDim.value().unwrap() / 100.0f;
+    DLOG(INFO) << "DirectNodeLayoutHelper: minHeight=" << minHeight << " (not supported)";
+  } else if (minHeightDim.unit() == Unit::Percent && minHeightDim.value().isDefined() && parentSize.height > 0) {
+    float minHeight = parentSize.height * minHeightDim.value().unwrap() / 100.0f;
     node.setMinHeight(minHeight);
-    DLOG(INFO) << "DirectNodeLayoutHelper: minHeight(percent)=" << minHeight
-               << " (not supported)";
+    DLOG(INFO) << "DirectNodeLayoutHelper: minHeight(percent)=" << minHeight << " (not supported)";
   }
-
+  
   // 4. maxHeight
   auto maxHeightDim = yogaStyle.maxDimension(Dimension::Height);
   if (maxHeightDim.unit() == Unit::Point && maxHeightDim.value().isDefined()) {
     float maxHeight = maxHeightDim.value().unwrap();
     node.setMaxHeight(maxHeight);
-    DLOG(INFO) << "DirectNodeLayoutHelper: maxHeight=" << maxHeight
-               << " (not supported)";
-  } else if (
-      maxHeightDim.unit() == Unit::Percent &&
-      maxHeightDim.value().isDefined() && parentSize.height > 0) {
-    float maxHeight =
-        parentSize.height * maxHeightDim.value().unwrap() / 100.0f;
+    DLOG(INFO) << "DirectNodeLayoutHelper: maxHeight=" << maxHeight << " (not supported)";
+  } else if (maxHeightDim.unit() == Unit::Percent && maxHeightDim.value().isDefined() && parentSize.height > 0) {
+    float maxHeight = parentSize.height * maxHeightDim.value().unwrap() / 100.0f;
     node.setMaxHeight(maxHeight);
-    DLOG(INFO) << "DirectNodeLayoutHelper: maxHeight(percent)=" << maxHeight
-               << " (not supported)";
+    DLOG(INFO) << "DirectNodeLayoutHelper: maxHeight(percent)=" << maxHeight << " (not supported)";
   }
 }
 

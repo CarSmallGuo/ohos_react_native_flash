@@ -134,10 +134,6 @@ bool ViewComponentInstance::childNeedsFlexNode(
   // alignSelf != Auto requires a real Flex container to work
   auto alignSelf = yogaStyle.alignSelf();
   if (alignSelf != facebook::yoga::Align::Auto) {
-    LOG(INFO) << "[ViewComponentInstance] childNeedsFlexNode: child tag="
-              << child->getTag()
-              << " has alignSelf=" << static_cast<int>(alignSelf)
-              << " -> need FlexNode";
     return true;
   }
 
