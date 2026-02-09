@@ -8,6 +8,7 @@
 #include "ArkUINode.h"
 #include <arkui/native_node.h>
 #include <arkui/native_type.h>
+#include <glog/logging.h>
 #include <algorithm>
 #include "NativeNodeApi.h"
 #include "RNOH/Assert.h"
@@ -219,7 +220,8 @@ void ArkUINode::markDirty() {
 }
 
 ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
-  LOG(INFO) << "[DirectNodeManager-Debug] setPosition called: x=" << position.x << " y=" << position.y;
+  LOG(INFO) << "[DirectNodeManager-Debug] setPosition called: x=" << position.x
+            << " y=" << position.y;
   ArkUI_NumberValue value[] = {
       static_cast<float>(position.x), static_cast<float>(position.y)};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
@@ -228,18 +230,26 @@ ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
 }
 
 ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
-  LOG(INFO) << "[DirectNodeManager-Debug] setSize called: width=" << size.width << " height=" << size.height;
   // HACK: ArkUI doesn't handle 0-sized views properly
-  ArkUI_NumberValue widthValue[] = {
-      static_cast<float>(size.width > 0 ? size.width : 0.01)};
+  float actualWidth = size.width > 0 ? size.width : 0.01;
+  float actualHeight = size.height > 0 ? size.height : 0.01;
+
+  if (size.width <= 0) {
+    LOG(WARNING) << "[ArkUINode] setSize: width is " << size.width
+                 << " (<=0), using 0.01 as workaround";
+  }
+  if (size.height <= 0) {
+    LOG(WARNING) << "[ArkUINode] setSize: height is " << size.height
+                 << " (<=0), using 0.01 as workaround";
+  }
+
+  ArkUI_NumberValue widthValue[] = {actualWidth};
   ArkUI_AttributeItem widthItem = {
       widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
 
   m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH, &widthItem);
 
-  // HACK: ArkUI doesn't handle 0-sized views properly
-  ArkUI_NumberValue heightValue[] = {
-      static_cast<float>(size.height > 0 ? size.height : 0.01)};
+  ArkUI_NumberValue heightValue[] = {actualHeight};
   ArkUI_AttributeItem heightItem = {
       heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
 
@@ -247,7 +257,8 @@ ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
 
   // 保存尺寸（用于后续查询，如 syncLayoutMetricsFromArkUI）
   // 注意：这里保存的是 vp 值，不是物理像素
-  this->saveSize(static_cast<int32_t>(size.width), static_cast<int32_t>(size.height));
+  this->saveSize(
+      static_cast<int32_t>(size.width), static_cast<int32_t>(size.height));
 
   return *this;
 }
@@ -369,8 +380,10 @@ ArkUINode& ArkUINode::setBorderColor(
 
 ArkUINode& ArkUINode::setBorderRadius(
     facebook::react::BorderRadii const& borderRadius) {
-  LOG(INFO) << "[DirectNodeManager-Debug] setBorderRadius called: topLeft=" 
-            << (borderRadius.topLeft.horizontal + borderRadius.topLeft.vertical) / 2;
+  LOG(INFO) << "[DirectNodeManager-Debug] setBorderRadius called: topLeft="
+            << (borderRadius.topLeft.horizontal +
+                borderRadius.topLeft.vertical) /
+          2;
   /* React Native introduced partial support for elliptical radii in version
    * 0.76. https://github.com/facebook/react-native/pull/46009.
    *
@@ -684,7 +697,7 @@ ArkUINode& ArkUINode::setBackgroundColor(
 }
 
 ArkUINode& ArkUINode::setBackgroundColor(uint32_t color) {
-  LOG(INFO) << "[DirectNodeManager-Debug] setBackgroundColor called: color=0x" 
+  LOG(INFO) << "[DirectNodeManager-Debug] setBackgroundColor called: color=0x"
             << std::hex << color << std::dec;
   ArkUI_NumberValue preparedColorValue[] = {{.u32 = color}};
   ArkUI_AttributeItem colorItem = {
@@ -768,7 +781,8 @@ ArkUINode& ArkUINode::setStackAlignment(int32_t alignment) {
   return *this;
 }
 
-ArkUINode& ArkUINode::setLayoutRectVp(float x, float y, float width, float height) {
+ArkUINode&
+ArkUINode::setLayoutRectVp(float x, float y, float width, float height) {
   // 使用 NODE_LAYOUT_RECT 设置位置和尺寸
   // 注意：NODE_LAYOUT_RECT 接受整数值（物理像素），但我们传入 vp 值
   // ArkUI 内部会处理转换
@@ -984,8 +998,9 @@ ArkUINode& ArkUINode::setFlexWrap(int32_t flexWrap) {
   // Note: CustomNode/StackNode may not support wrap
   ArkUI_NumberValue value[] = {{.i32 = flexWrap}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
-  // NODE_FLEX_WRAP is not a valid attribute, flexWrap is part of NODE_FLEX_OPTION
-  // For now, just log the value - full Flex support requires using ARKUI_NODE_FLEX
+  // NODE_FLEX_WRAP is not a valid attribute, flexWrap is part of
+  // NODE_FLEX_OPTION For now, just log the value - full Flex support requires
+  // using ARKUI_NODE_FLEX
   LOG(INFO) << "ArkUINode::setFlexWrap: " << flexWrap;
   return *this;
 }
@@ -1007,28 +1022,32 @@ ArkUINode& ArkUINode::setHeightPercent(float percent) {
 ArkUINode& ArkUINode::setMinWidth(float minWidth) {
   // NOTE: NODE_MIN_WIDTH is not available in current OpenHarmony SDK
   // TODO: Implement when SDK supports it
-  LOG(WARNING) << "ArkUINode::setMinWidth is not supported in current SDK version";
+  LOG(WARNING)
+      << "ArkUINode::setMinWidth is not supported in current SDK version";
   return *this;
 }
 
 ArkUINode& ArkUINode::setMaxWidth(float maxWidth) {
   // NOTE: NODE_MAX_WIDTH is not available in current OpenHarmony SDK
   // TODO: Implement when SDK supports it
-  LOG(WARNING) << "ArkUINode::setMaxWidth is not supported in current SDK version";
+  LOG(WARNING)
+      << "ArkUINode::setMaxWidth is not supported in current SDK version";
   return *this;
 }
 
 ArkUINode& ArkUINode::setMinHeight(float minHeight) {
   // NOTE: NODE_MIN_HEIGHT is not available in current OpenHarmony SDK
   // TODO: Implement when SDK supports it
-  LOG(WARNING) << "ArkUINode::setMinHeight is not supported in current SDK version";
+  LOG(WARNING)
+      << "ArkUINode::setMinHeight is not supported in current SDK version";
   return *this;
 }
 
 ArkUINode& ArkUINode::setMaxHeight(float maxHeight) {
   // NOTE: NODE_MAX_HEIGHT is not available in current OpenHarmony SDK
   // TODO: Implement when SDK supports it
-  LOG(WARNING) << "ArkUINode::setMaxHeight is not supported in current SDK version";
+  LOG(WARNING)
+      << "ArkUINode::setMaxHeight is not supported in current SDK version";
   return *this;
 }
 

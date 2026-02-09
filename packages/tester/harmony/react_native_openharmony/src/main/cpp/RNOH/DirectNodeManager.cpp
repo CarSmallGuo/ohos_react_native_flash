@@ -6,13 +6,13 @@
  */
 
 #include "DirectNodeManager.h"
-#include "DirectNodeLayoutHelper.h"
 #include <cxxreact/SystraceSection.h>
 #include <glog/logging.h>
 #include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/graphics/Color.h>
-#include <sstream>
 #include <iomanip>
+#include <sstream>
+#include "DirectNodeLayoutHelper.h"
 
 namespace rnoh {
 
@@ -48,12 +48,16 @@ void DirectNodeManager::pushCreate(
     facebook::react::Props::Shared props,
     facebook::react::State::Shared state,
     facebook::react::SharedEventEmitter eventEmitter) {
-  
   // 将操作入队
   m_opQueue->pushCreate(
-      tag, surfaceId, componentName, componentHandle,
-      std::move(props), std::move(state), std::move(eventEmitter));
-  
+      tag,
+      surfaceId,
+      componentName,
+      componentHandle,
+      std::move(props),
+      std::move(state),
+      std::move(eventEmitter));
+
   // 🔥 关键优化：启动异步处理
   // 当第一个 CREATE 操作入队时，订阅 UITicker
   // UITicker 会在主线程的帧间空闲时间消费队列中的 CREATE 操作
@@ -65,24 +69,24 @@ void DirectNodeManager::startAsyncProcessing() {
   if (m_isProcessing.exchange(true)) {
     return;
   }
-  
+
   if (!m_uiTicker) {
     m_isProcessing = false;
     return;
   }
-  
+
   std::lock_guard<std::mutex> lock(m_uiTickerMutex);
   if (m_unsubscribeUITicker != nullptr) {
     m_isProcessing = false;
     return;
   }
-  
+
   DLOG(INFO) << "DirectNodeManager: Starting async processing via UITicker";
-  
-  m_unsubscribeUITicker = m_uiTicker->subscribe(
-      [weakSelf = weak_from_this(),
-       weakTaskExecutor = std::weak_ptr<TaskExecutor>(m_taskExecutor)]
-      (auto recentVSyncTimestamp) {
+
+  m_unsubscribeUITicker =
+      m_uiTicker->subscribe([weakSelf = weak_from_this(),
+                             weakTaskExecutor = std::weak_ptr<TaskExecutor>(
+                                 m_taskExecutor)](auto recentVSyncTimestamp) {
         auto taskExecutor = weakTaskExecutor.lock();
         if (taskExecutor == nullptr) {
           return;
@@ -110,22 +114,22 @@ void DirectNodeManager::stopAsyncProcessing() {
 
 void DirectNodeManager::onUITick(UITicker::Timestamp recentVSyncTimestamp) {
   facebook::react::SystraceSection s("DirectNodeManager::onUITick");
-  
+
   // 检查队列是否还有 CREATE 操作
   if (!m_opQueue->hasCreateOperations()) {
     // 没有更多 CREATE 操作，停止异步处理
     stopAsyncProcessing();
-    
+
     int asyncCreated = m_asyncCreatedCount.exchange(0);
     if (asyncCreated > 0) {
-      DLOG(INFO) << "DirectNodeManager: Async created " << asyncCreated 
+      DLOG(INFO) << "DirectNodeManager: Async created " << asyncCreated
                  << " components before flush";
     }
     return;
   }
-  
+
   int processedThisTick = 0;
-  
+
   // 🔥 v3.14 优化：移除固定 BATCH_SIZE 限制，完全由帧时间控制
   // 持续处理直到帧时间不足或队列为空
   while (true) {
@@ -133,13 +137,13 @@ void DirectNodeManager::onUITick(UITicker::Timestamp recentVSyncTimestamp) {
     if (shouldPauseToAvoidBlockingMainThread(recentVSyncTimestamp)) {
       break;
     }
-    
+
     // 批量取出操作（每次取 BATCH_SIZE 个，减少锁竞争）
     auto batch = m_opQueue->popFrontCreateBatch(BATCH_SIZE);
     if (batch.empty()) {
-      break;  // 队列已空
+      break; // 队列已空
     }
-    
+
     // 处理本批次操作
     size_t i = 0;
     for (i = 0; i < batch.size(); ++i) {
@@ -149,30 +153,30 @@ void DirectNodeManager::onUITick(UITicker::Timestamp recentVSyncTimestamp) {
           // 将未处理的操作放回队列头部
           std::vector<DirectNodeOp> remaining(batch.begin() + i, batch.end());
           m_opQueue->pushBackCreateBatch(remaining);
-          goto exit_loop;  // 跳出外层循环
+          goto exit_loop; // 跳出外层循环
         }
       }
-      
+
       // 🔥 使用轻量创建（不做布局计算，延迟到 flush 阶段）
       if (createNodeLightweight(batch[i])) {
         // 将操作加入待布局队列
         std::lock_guard<std::mutex> lock(m_pendingLayoutMutex);
         m_pendingLayoutOps.push_back(batch[i]);
       }
-      
+
       processedThisTick++;
       m_asyncCreatedCount++;
     }
   }
-  
+
 exit_loop:
   // 记录帧使用情况并更新动态帧预算
   recordFrameUsage(recentVSyncTimestamp);
   updateAdaptiveFrameBudget();
-  
+
   if (processedThisTick > 0) {
-    DLOG(INFO) << "DirectNodeManager::onUITick: Created " 
-               << processedThisTick << " components this tick (unlimited mode)";
+    DLOG(INFO) << "DirectNodeManager::onUITick: Created " << processedThisTick
+               << " components this tick (unlimited mode)";
   }
 }
 
@@ -182,28 +186,30 @@ bool DirectNodeManager::shouldPauseToAvoidBlockingMainThread(
   // 这样在高刷新率下能更充分利用帧时间，低刷新率下更保守
   auto timeUsed = std::chrono::steady_clock::now() - recentVSyncTimestamp;
   auto targetTime = std::chrono::nanoseconds(TARGET_FRAME_TIME_NS);
-  
+
   // 如果已经使用超过 4ms，暂停处理，留出时间给其他主线程任务
   return timeUsed >= targetTime;
 }
 
-void DirectNodeManager::recordFrameUsage(UITicker::Timestamp recentVSyncTimestamp) {
+void DirectNodeManager::recordFrameUsage(
+    UITicker::Timestamp recentVSyncTimestamp) {
   // 🔥 从 UITicker 获取实际的 VSync 周期
   std::chrono::nanoseconds FRAME_DURATION;
   auto maybePeriodNs = m_uiTicker->getPeriodNs();
-  
+
   if (maybePeriodNs.has_value()) {
     FRAME_DURATION = std::chrono::nanoseconds(maybePeriodNs.value());
   } else {
     // 降级方案：假设 60 FPS
     FRAME_DURATION = std::chrono::nanoseconds(1000000000 / 60);
   }
-  
+
   auto timeUsed = std::chrono::steady_clock::now() - recentVSyncTimestamp;
-  float usageRatio = static_cast<float>(timeUsed.count()) / FRAME_DURATION.count();
-  
+  float usageRatio =
+      static_cast<float>(timeUsed.count()) / FRAME_DURATION.count();
+
   std::lock_guard<std::mutex> lock(m_frameBudgetMutex);
-  
+
   // 记录最近的帧使用率（保持固定大小的历史记录）
   m_recentFrameUsage.push_back(usageRatio);
   if (m_recentFrameUsage.size() > FRAME_USAGE_HISTORY_SIZE) {
@@ -213,27 +219,27 @@ void DirectNodeManager::recordFrameUsage(UITicker::Timestamp recentVSyncTimestam
 
 void DirectNodeManager::updateAdaptiveFrameBudget() {
   std::lock_guard<std::mutex> lock(m_frameBudgetMutex);
-  
+
   // 需要至少3帧的数据才能进行调整
   if (m_recentFrameUsage.size() < 3) {
     return;
   }
-  
+
   // 计算平均帧使用率
   float avgUsage = 0.0f;
   for (float usage : m_recentFrameUsage) {
     avgUsage += usage;
   }
   avgUsage /= m_recentFrameUsage.size();
-  
+
   // 🔥 v3.18 优化：由于使用固定 4ms 预算，此动态调整主要用于监控
   // 如果整体帧时间压力大，可以通过日志提醒
   if (avgUsage > 0.95f) {
-    DLOG(WARNING) << "DirectNodeManager: Frame pressure detected! Avg usage: " 
+    DLOG(WARNING) << "DirectNodeManager: Frame pressure detected! Avg usage: "
                   << (avgUsage * 100) << "%, consider reducing workload";
   } else if (avgUsage < 0.5f) {
-    DLOG(INFO) << "DirectNodeManager: Frame usage low (" 
-               << (avgUsage * 100) << "%), 4ms budget is sufficient";
+    DLOG(INFO) << "DirectNodeManager: Frame usage low (" << (avgUsage * 100)
+               << "%), 4ms budget is sufficient";
   }
 }
 
@@ -255,11 +261,14 @@ float DirectNodeManager::getPointScaleFactor() const {
       auto displayMetrics = m_displayMetricsManager->getDisplayMetrics();
       float scale = displayMetrics.windowPhysicalPixels.scale;
 
-      LOG(INFO) << "[DirectBinding Scale] getPointScaleFactor: raw scale=" << scale
-                << " windowPhysicalPixels: width=" << displayMetrics.windowPhysicalPixels.width
+      LOG(INFO) << "[DirectBinding Scale] getPointScaleFactor: raw scale="
+                << scale << " windowPhysicalPixels: width="
+                << displayMetrics.windowPhysicalPixels.width
                 << " height=" << displayMetrics.windowPhysicalPixels.height
-                << " fontScale=" << displayMetrics.windowPhysicalPixels.fontScale
-                << " densityDpi=" << displayMetrics.windowPhysicalPixels.densityDpi;
+                << " fontScale="
+                << displayMetrics.windowPhysicalPixels.fontScale
+                << " densityDpi="
+                << displayMetrics.windowPhysicalPixels.densityDpi;
 
       // 防护：scale 应该是合理的像素密度比（通常在 1.0 到 10.0 之间）
       // 如果 scale 值异常大（比如 > 10），可能是单位错误，需要修正
@@ -269,9 +278,10 @@ float DirectNodeManager::getPointScaleFactor() const {
       } else if (scale > 10.0f) {
         // 可能是 densityDPI (如 350, 480) 被误用，尝试转换
         // 标准基准密度是 160 DPI
-        LOG(WARNING) << "DirectNodeManager::getPointScaleFactor: scale value seems too large ("
-                     << scale << "), might be densityDPI. Using default 3.5";
-        return 3.5f;  // 使用常见的默认值
+        LOG(WARNING)
+            << "DirectNodeManager::getPointScaleFactor: scale value seems too large ("
+            << scale << "), might be densityDPI. Using default 3.5";
+        return 3.5f; // 使用常见的默认值
       }
     } catch (const std::exception& e) {
       LOG(ERROR) << "[DirectBinding Scale] exception: " << e.what();
@@ -340,7 +350,7 @@ void DirectNodeManager::flushOperations() {
 
   // 停止异步处理（如果还在运行）
   stopAsyncProcessing();
-  
+
   // 获取异步创建的统计数据
   int asyncCreated = m_asyncCreatedCount.exchange(0);
 
@@ -351,14 +361,14 @@ void DirectNodeManager::flushOperations() {
     pendingLayouts = std::move(m_pendingLayoutOps);
     m_pendingLayoutOps.clear();
   }
-  
+
   // 对预创建的节点执行布局计算
   for (const auto& op : pendingLayouts) {
     applyLayoutToNode(op);
   }
 
   auto operations = m_opQueue->flush();
-  
+
   // 统计剩余的 CREATE 操作数量
   int remainingCreates = 0;
   for (const auto& op : operations) {
@@ -366,14 +376,16 @@ void DirectNodeManager::flushOperations() {
       remainingCreates++;
     }
   }
-  
+
   if (asyncCreated > 0 || remainingCreates > 0) {
     LOG(INFO) << "DirectNodeManager::flushOperations: "
               << "asyncCreated=" << asyncCreated
               << ", pendingLayouts=" << pendingLayouts.size()
-              << ", remainingCreates=" << remainingCreates
-              << ", hitRate=" << (asyncCreated > 0 ? 
-                  (asyncCreated * 100 / (asyncCreated + remainingCreates)) : 0) << "%";
+              << ", remainingCreates=" << remainingCreates << ", hitRate="
+              << (asyncCreated > 0
+                      ? (asyncCreated * 100 / (asyncCreated + remainingCreates))
+                      : 0)
+              << "%";
   }
 
   for (const auto& op : operations) {
@@ -388,8 +400,7 @@ void DirectNodeManager::handleOperation(const DirectNodeOp& op) {
     case DirectNodeOpType::CREATE:
       opTypeName = "CREATE";
       LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", componentName=" << op.componentName
-                << ", tag=" << op.tag;
+                << ", componentName=" << op.componentName << ", tag=" << op.tag;
       createNode(op);
       break;
     case DirectNodeOpType::UPDATE_PROPS:
@@ -407,23 +418,20 @@ void DirectNodeManager::handleOperation(const DirectNodeOp& op) {
     case DirectNodeOpType::APPEND_CHILD:
       opTypeName = "APPEND_CHILD";
       LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag
-                << ", childTag=" << op.tag;
+                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
       appendChild(op);
       break;
     case DirectNodeOpType::INSERT_CHILD:
       opTypeName = "INSERT_CHILD";
       LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag
-                << ", childTag=" << op.tag
+                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag
                 << ", index=" << op.index;
       insertChild(op);
       break;
     case DirectNodeOpType::REMOVE_CHILD:
       opTypeName = "REMOVE_CHILD";
       LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag
-                << ", childTag=" << op.tag;
+                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
       removeChild(op);
       break;
     case DirectNodeOpType::DELETE:
@@ -473,18 +481,16 @@ void DirectNodeManager::logPropsInfo(
 
     // 格式化为可读字符串
     std::ostringstream oss;
-    oss << "rgba(" << static_cast<int>(red) << ","
-        << static_cast<int>(green) << ","
-        << static_cast<int>(blue) << ","
-        << static_cast<int>(alpha) << ") [0x"
-        << std::hex << std::setfill('0') << std::setw(8) << colorValue << "]";
+    oss << "rgba(" << static_cast<int>(red) << "," << static_cast<int>(green)
+        << "," << static_cast<int>(blue) << "," << static_cast<int>(alpha)
+        << ") [0x" << std::hex << std::setfill('0') << std::setw(8)
+        << colorValue << "]";
     bgColorStr = oss.str();
   }
 
   // Unit 枚举: Undefined=0, Point=1, Percent=2, Auto=3
   LOG(INFO) << "[DirectBinding Props] tag=" << tag
-            << " component=" << componentName
-            << " | bgColor=" << bgColorStr
+            << " component=" << componentName << " | bgColor=" << bgColorStr
             << " | width: unit=" << static_cast<int>(widthUnit)
             << " defined=" << (widthDefined ? "Y" : "N")
             << " value=" << widthValue
@@ -499,7 +505,8 @@ void DirectNodeManager::applyPropsAndStateToInstance(
     ComponentInstance::Shared componentInstance,
     const DirectNodeOp& op) {
   if (op.props) {
-    auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+    auto viewProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
     if (viewProps) {
       logPropsInfo(op.tag, op.componentName, *viewProps);
     }
@@ -520,12 +527,14 @@ void DirectNodeManager::calculateAndApplyLayout(
     return;
   }
 
-  auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+  auto viewProps =
+      std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
   if (!viewProps) {
     return;
   }
 
-  LOG(INFO) << "[DirectBinding Layout] === START tag=" << op.tag << " component=" << op.componentName << " ===";
+  LOG(INFO) << "[DirectBinding Layout] === START tag=" << op.tag
+            << " component=" << op.componentName << " ===";
 
   const auto& yogaStyle = viewProps->yogaStyle;
   auto& arkNode = componentInstance->getLocalRootArkUINode();
@@ -536,9 +545,9 @@ void DirectNodeManager::calculateAndApplyLayout(
   auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
 
   bool hasExplicitWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
-                          widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
+      widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
   bool hasExplicitHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
-                           heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
+      heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
   bool hasPercentWidth = widthDim.unit() == facebook::yoga::Unit::Percent;
   bool hasPercentHeight = heightDim.unit() == facebook::yoga::Unit::Percent;
 
@@ -549,12 +558,21 @@ void DirectNodeManager::calculateAndApplyLayout(
   bool hasFlex = flex.isDefined() && flex.unwrap() > 0;
 
   // 检查定位类型
-  bool isAbsolutePosition = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
+  bool isAbsolutePosition =
+      (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
 
   LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-            << " | width: explicit=" << (hasExplicitWidth ? "Y" : "N")
+            << " | width: unit=" << (int)widthDim.unit()
+            << " isDefined=" << widthDim.value().isDefined() << " value="
+            << (widthDim.value().isDefined() ? widthDim.value().unwrap()
+                                             : -999.0f)
+            << " explicit=" << (hasExplicitWidth ? "Y" : "N")
             << " percent=" << (hasPercentWidth ? "Y" : "N")
-            << " | height: explicit=" << (hasExplicitHeight ? "Y" : "N")
+            << " | height: unit=" << (int)heightDim.unit()
+            << " isDefined=" << heightDim.value().isDefined() << " value="
+            << (heightDim.value().isDefined() ? heightDim.value().unwrap()
+                                              : -999.0f)
+            << " explicit=" << (hasExplicitHeight ? "Y" : "N")
             << " percent=" << (hasPercentHeight ? "Y" : "N")
             << " | flex=" << (hasFlex ? flex.unwrap() : 0)
             << " flexGrow=" << (hasFlexGrow ? flexGrow.unwrap() : 0)
@@ -564,16 +582,26 @@ void DirectNodeManager::calculateAndApplyLayout(
 
   // 情况1：绝对定位 - 需要设置具体的尺寸和位置
   if (isAbsolutePosition) {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Absolute Position";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " -> BRANCH: Absolute Position";
 
     // 计算布局
     facebook::react::Size parentSize = {0, 0};
     auto rootInstance = m_registry->findByTag(op.surfaceId);
     if (rootInstance) {
       parentSize = rootInstance->getLayoutMetrics().frame.size;
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " | Got parentSize from rootInstance (surfaceId="
+                << op.surfaceId << "): " << parentSize.width << "x"
+                << parentSize.height;
+    } else {
+      LOG(WARNING) << "[DirectBinding Layout] tag=" << op.tag
+                   << " | rootInstance not found for surfaceId=" << op.surfaceId
+                   << ", parentSize will be 0x0";
     }
 
-    auto layoutMetrics = DirectNodeLayoutHelper::calculateLayoutMetrics(*viewProps, parentSize);
+    auto layoutMetrics =
+        DirectNodeLayoutHelper::calculateLayoutMetrics(*viewProps, parentSize);
     const float scaleFactor = getPointScaleFactor();
 
     // 设置 setLayout（触发 onLayoutChanged -> setLayoutRect）
@@ -582,15 +610,21 @@ void DirectNodeManager::calculateAndApplyLayout(
     componentInstance->setLayout(sizeMetrics);
 
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-              << " setLayout: size=" << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height
-              << " origin=" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y;
+              << " | Calling setLayout: size=" << layoutMetrics.frame.size.width
+              << "x" << layoutMetrics.frame.size.height << ", origin=("
+              << layoutMetrics.frame.origin.x << ","
+              << layoutMetrics.frame.origin.y << ")";
   }
   // 情况2：有明确的固定尺寸 - 只设置尺寸，不设置位置
   // 注意：不能用 setLayoutRect，因为它会强制设置位置为 (0,0)
   // 这会覆盖父容器的 justifyContent/alignItems 居中效果
-  // 同样，也不能调用 setLayout()，因为它内部会调用 onLayoutChanged -> setLayoutRect
+  // 同样，也不能调用 setLayout()，因为它内部会调用 onLayoutChanged ->
+  // setLayoutRect
   else if (hasExplicitWidth && hasExplicitHeight) {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Explicit Size";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " -> BRANCH: Explicit Size"
+              << " (width=" << widthDim.value().unwrap()
+              << ", height=" << heightDim.value().unwrap() << ")";
 
     float width = widthDim.value().unwrap();
     float height = heightDim.value().unwrap();
@@ -607,22 +641,26 @@ void DirectNodeManager::calculateAndApplyLayout(
   }
   // 情况3：百分比尺寸 - 只设置 NODE_WIDTH_PERCENT / NODE_HEIGHT_PERCENT
   else if (hasPercentWidth || hasPercentHeight) {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Percent Size";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " -> BRANCH: Percent Size";
 
     if (hasPercentWidth) {
       float percentValue = widthDim.value().unwrap();
       arkNode.setWidthPercent(percentValue);
-      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setWidthPercent=" << percentValue;
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setWidthPercent=" << percentValue;
     }
     if (hasPercentHeight) {
       float percentValue = heightDim.value().unwrap();
       arkNode.setHeightPercent(percentValue);
-      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " setHeightPercent=" << percentValue;
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setHeightPercent=" << percentValue;
     }
   }
   // 情况4：flex 布局（无明确尺寸）- 只设置百分比 100%
   else if (hasFlex || hasFlexGrow) {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Flex (no explicit size)";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " -> BRANCH: Flex (no explicit size)";
 
     // 只设置百分比尺寸，让 ArkUI 自动计算
     arkNode.setWidthPercent(1.0f);
@@ -632,15 +670,18 @@ void DirectNodeManager::calculateAndApplyLayout(
     arkNode.setFlexGrow(flexValue);
 
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-              << " setWidthPercent=100% setHeightPercent=100% setFlexGrow=" << flexValue;
+              << " setWidthPercent=100% setHeightPercent=100% setFlexGrow="
+              << flexValue;
   }
   // 情况5：无尺寸定义（自动尺寸）- 不设置尺寸，让 ArkUI 根据内容自动计算
   else {
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " -> BRANCH: Auto Size (content-based)";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " -> BRANCH: Auto Size (content-based)";
 
     // 不设置任何尺寸属性，让 ArkUI Flex 布局根据内容自动计算
     // 这样组件会根据其内容（如 Text）自动调整大小
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " no explicit size set, using content-based sizing";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " no explicit size set, using content-based sizing";
   }
 
   // ========== 第3步：应用通用布局属性 ==========
@@ -652,17 +693,20 @@ void DirectNodeManager::calculateAndApplyLayout(
     // 应用 flex 子项属性（flexGrow, flexShrink, flexBasis, alignSelf）
     DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
     // 应用 flex 容器属性（flexDirection, alignItems, justifyContent 等）
-    DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *viewProps);
+    DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
+        arkNode, *viewProps);
 
     // 设置 clip 属性
     if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
       arkNode.setClip(false);
     }
 
-    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag << " applied margin/padding/flexLayout";
+    LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+              << " applied margin/padding/flexLayout";
     LOG(INFO) << "[DirectBinding Layout] === END tag=" << op.tag << " ===";
   } catch (const std::exception& e) {
-    LOG(ERROR) << "[DirectBinding Layout] tag=" << op.tag << " EXCEPTION: " << e.what();
+    LOG(ERROR) << "[DirectBinding Layout] tag=" << op.tag
+               << " EXCEPTION: " << e.what();
   }
 }
 
@@ -678,7 +722,8 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
   }
 
   // 直接创建 ComponentInstance
-  auto componentInstance = m_factory->create(op.tag, op.componentHandle, op.componentName);
+  auto componentInstance =
+      m_factory->create(op.tag, op.componentHandle, op.componentName);
 
   if (componentInstance == nullptr) {
     LOG(ERROR) << "DirectNodeManager: failed to create ComponentInstance for "
@@ -703,7 +748,9 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
 
 bool DirectNodeManager::createNodeLightweight(const DirectNodeOp& op) {
   facebook::react::SystraceSection s(
-      "DirectNodeManager::createNodeLightweight", "componentName", op.componentName);
+      "DirectNodeManager::createNodeLightweight",
+      "componentName",
+      op.componentName);
 
   // 检查是否已存在
   if (m_registry->findByTag(op.tag) != nullptr) {
@@ -711,7 +758,8 @@ bool DirectNodeManager::createNodeLightweight(const DirectNodeOp& op) {
   }
 
   // 直接创建 ComponentInstance
-  auto componentInstance = m_factory->create(op.tag, op.componentHandle, op.componentName);
+  auto componentInstance =
+      m_factory->create(op.tag, op.componentHandle, op.componentName);
 
   if (componentInstance == nullptr) {
     LOG(ERROR) << "DirectNodeManager: failed to create ComponentInstance for "
@@ -735,7 +783,7 @@ bool DirectNodeManager::createNodeLightweight(const DirectNodeOp& op) {
 
   // 🔥 注意：不执行布局计算，延迟到 flush 阶段
   // 这样每个节点的预创建耗时从 ~700μs 降低到 ~250μs
-  
+
   return true;
 }
 
@@ -763,41 +811,45 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
 
   auto componentInstance = m_registry->findByTag(op.tag);
   if (componentInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::updateProps] Component not found, tag=" << op.tag;
+    LOG(WARNING) << "[DirectNodeManager::updateProps] Component not found, tag="
+                 << op.tag;
     return;
   }
 
   // 🔥 打印组件信息
-  LOG(INFO) << "[DirectNodeManager::updateProps] componentName=" << componentInstance->getComponentName()
-            << ", tag=" << op.tag;
+  LOG(INFO) << "[DirectNodeManager::updateProps] componentName="
+            << componentInstance->getComponentName() << ", tag=" << op.tag;
 
   if (op.props) {
     // 保存旧的 Props 用于比较
     auto oldProps = componentInstance->getProps();
-    
+
     // 更新 Props
     componentInstance->setProps(op.props);
-    
+
     // 🔥 重新计算和应用布局（如果是 ViewProps）
-    auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+    auto viewProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
     if (viewProps) {
       try {
         auto& arkNode = componentInstance->getLocalRootArkUINode();
-        
+
         // 1. 重新应用布局属性
         DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
         DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(arkNode, *viewProps);
-        
+        DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
+            arkNode, *viewProps);
+        DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
+            arkNode, *viewProps);
+
         // 2. 重新计算尺寸和位置
         facebook::react::Size parentSize = {0, 0};
-        
+
         // 尝试获取父容器尺寸
         auto children = componentInstance->getChildren();
         if (!children.empty()) {
           // 如果有子节点，遍历查找父节点
-          for (auto tag = 1; tag <= 1000; tag++) {  // 简化：遍历前1000个tag
+          for (auto tag = 1; tag <= 1000; tag++) { // 简化：遍历前1000个tag
             auto potentialParent = m_registry->findByTag(tag);
             if (potentialParent) {
               auto parentChildren = potentialParent->getChildren();
@@ -807,36 +859,37 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
                   break;
                 }
               }
-              if (parentSize.width > 0) break;
+              if (parentSize.width > 0)
+                break;
             }
           }
         }
-        
+
         auto layoutMetrics = DirectNodeLayoutHelper::calculateLayoutMetrics(
             *viewProps, parentSize);
-        
+
         // 3. 检查是否是绝对定位
         auto& yogaStyle = viewProps->yogaStyle;
-        bool isAbsolutePosition = (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute);
-        
+        bool isAbsolutePosition =
+            (yogaStyle.positionType() ==
+             facebook::yoga::PositionType::Absolute);
+
         if (isAbsolutePosition) {
           // 绝对定位：使用三步法
           const float realScaleFactor = getPointScaleFactor();
-          
+
           facebook::react::LayoutMetrics sizeMetrics = layoutMetrics;
           sizeMetrics.frame.origin = {0, 0};
           sizeMetrics.pointScaleFactor = realScaleFactor;
           componentInstance->setLayout(sizeMetrics);
-          
-          arkNode.setSize({
-            .width = static_cast<float>(layoutMetrics.frame.size.width),
-            .height = static_cast<float>(layoutMetrics.frame.size.height)
-          });
-          
+
+          arkNode.setSize(
+              {.width = static_cast<float>(layoutMetrics.frame.size.width),
+               .height = static_cast<float>(layoutMetrics.frame.size.height)});
+
           arkNode.setOffset(
-            static_cast<float>(layoutMetrics.frame.origin.x),
-            static_cast<float>(layoutMetrics.frame.origin.y)
-          );
+              static_cast<float>(layoutMetrics.frame.origin.x),
+              static_cast<float>(layoutMetrics.frame.origin.y));
         } else {
           // 非绝对定位：只更新尺寸
           facebook::react::LayoutMetrics sizeOnlyMetrics;
@@ -850,7 +903,7 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
         // 静默处理布局更新失败
       }
     }
-    
+
     componentInstance->finalizeUpdates();
   }
 }
@@ -861,13 +914,14 @@ void DirectNodeManager::updateState(const DirectNodeOp& op) {
 
   auto componentInstance = m_registry->findByTag(op.tag);
   if (componentInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::updateState] Component not found, tag=" << op.tag;
+    LOG(WARNING) << "[DirectNodeManager::updateState] Component not found, tag="
+                 << op.tag;
     return;
   }
 
   // 🔥 打印组件信息
-  LOG(INFO) << "[DirectNodeManager::updateState] componentName=" << componentInstance->getComponentName()
-            << ", tag=" << op.tag;
+  LOG(INFO) << "[DirectNodeManager::updateState] componentName="
+            << componentInstance->getComponentName() << ", tag=" << op.tag;
 
   if (op.state) {
     componentInstance->setState(op.state);
@@ -887,36 +941,43 @@ void DirectNodeManager::appendChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::appendChild] Parent not found, parentTag=" << op.parentTag;
+    LOG(WARNING)
+        << "[DirectNodeManager::appendChild] Parent not found, parentTag="
+        << op.parentTag;
     return;
   }
   if (childInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::appendChild] Child not found, childTag=" << op.tag;
+    LOG(WARNING)
+        << "[DirectNodeManager::appendChild] Child not found, childTag="
+        << op.tag;
     return;
   }
 
   // 🔥 打印父子组件信息
-  LOG(INFO) << "[DirectNodeManager::appendChild] parent=" << parentInstance->getComponentName()
-            << "(tag=" << op.parentTag << ")"
+  LOG(INFO) << "[DirectNodeManager::appendChild] parent="
+            << parentInstance->getComponentName() << "(tag=" << op.parentTag
+            << ")"
             << ", child=" << childInstance->getComponentName()
             << "(tag=" << op.tag << ")";
 
   // 建立 ArkUI 父子关系
-  parentInstance->insertChild(childInstance, parentInstance->getChildren().size());
+  parentInstance->insertChild(
+      childInstance, parentInstance->getChildren().size());
   parentInstance->finalizeUpdates();
 
-  // 🔥 新增：如果子节点使用了百分比尺寸，且在创建时父容器尺寸为 0，现在重新计算布局
+  // 🔥 新增：如果子节点使用了百分比尺寸，且在创建时父容器尺寸为
+  // 0，现在重新计算布局
   auto parentSize = parentInstance->getLayoutMetrics().frame.size;
   if (parentSize.width > 0 && parentSize.height > 0) {
     // 检查子节点是否需要重新计算
     auto& childArkNode = childInstance->getLocalRootArkUINode();
     auto childLayoutMetrics = childInstance->getLayoutMetrics();
-    
+
     // 如果子节点当前尺寸是默认值（1080x1920）或巨大值，说明可能需要重新计算
-    bool needsRecalculation = 
-        (childLayoutMetrics.frame.size.width >= 1080.0f && 
+    bool needsRecalculation =
+        (childLayoutMetrics.frame.size.width >= 1080.0f &&
          childLayoutMetrics.frame.size.height >= 1920.0f);
-    
+
     if (needsRecalculation) {
       // 更新子节点的 layoutMetrics，使用真实的父容器尺寸
       facebook::react::LayoutMetrics updatedMetrics = childLayoutMetrics;
@@ -941,14 +1002,16 @@ void DirectNodeManager::insertChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr || childInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::insertChild] Component not found, parentTag=" << op.parentTag
-                 << ", childTag=" << op.tag;
+    LOG(WARNING)
+        << "[DirectNodeManager::insertChild] Component not found, parentTag="
+        << op.parentTag << ", childTag=" << op.tag;
     return;
   }
 
   // 🔥 打印父子组件信息
-  LOG(INFO) << "[DirectNodeManager::insertChild] parent=" << parentInstance->getComponentName()
-            << "(tag=" << op.parentTag << ")"
+  LOG(INFO) << "[DirectNodeManager::insertChild] parent="
+            << parentInstance->getComponentName() << "(tag=" << op.parentTag
+            << ")"
             << ", child=" << childInstance->getComponentName()
             << "(tag=" << op.tag << ")"
             << ", index=" << op.index;
@@ -969,14 +1032,16 @@ void DirectNodeManager::removeChild(const DirectNodeOp& op) {
   auto childInstance = m_registry->findByTag(op.tag);
 
   if (parentInstance == nullptr || childInstance == nullptr) {
-    LOG(WARNING) << "[DirectNodeManager::removeChild] Component not found, parentTag=" << op.parentTag
-                 << ", childTag=" << op.tag;
+    LOG(WARNING)
+        << "[DirectNodeManager::removeChild] Component not found, parentTag="
+        << op.parentTag << ", childTag=" << op.tag;
     return;
   }
 
   // 🔥 打印父子组件信息
-  LOG(INFO) << "[DirectNodeManager::removeChild] parent=" << parentInstance->getComponentName()
-            << "(tag=" << op.parentTag << ")"
+  LOG(INFO) << "[DirectNodeManager::removeChild] parent="
+            << parentInstance->getComponentName() << "(tag=" << op.parentTag
+            << ")"
             << ", child=" << childInstance->getComponentName()
             << "(tag=" << op.tag << ")";
 
@@ -991,10 +1056,11 @@ void DirectNodeManager::deleteNode(const DirectNodeOp& op) {
   // 🔥 在删除前获取组件名
   auto componentInstance = m_registry->findByTag(op.tag);
   if (componentInstance) {
-    LOG(INFO) << "[DirectNodeManager::deleteNode] componentName=" << componentInstance->getComponentName()
-              << ", tag=" << op.tag;
+    LOG(INFO) << "[DirectNodeManager::deleteNode] componentName="
+              << componentInstance->getComponentName() << ", tag=" << op.tag;
   } else {
-    LOG(WARNING) << "[DirectNodeManager::deleteNode] Component not found, tag=" << op.tag;
+    LOG(WARNING) << "[DirectNodeManager::deleteNode] Component not found, tag="
+                 << op.tag;
   }
 
   m_registry->deleteByTag(op.tag);
@@ -1014,28 +1080,29 @@ void DirectNodeManager::onConstraintsChanged(
     bool isRTL) {
   facebook::react::SystraceSection s(
       "DirectNodeManager::onConstraintsChanged",
-      "surfaceId", surfaceId,
-      "maxWidth", maxWidth,
-      "maxHeight", maxHeight);
+      "surfaceId",
+      surfaceId,
+      "maxWidth",
+      maxWidth,
+      "maxHeight",
+      maxHeight);
 
   LOG(INFO) << "[DirectBinding] onConstraintsChanged called:"
-            << " surfaceId=" << surfaceId
-            << " size=" << maxWidth << "x" << maxHeight
-            << " pixelRatio=" << pixelRatio
+            << " surfaceId=" << surfaceId << " size=" << maxWidth << "x"
+            << maxHeight << " pixelRatio=" << pixelRatio
             << " isRTL=" << (isRTL ? "true" : "false");
 
   // 保存约束信息
   LayoutConstraintsInfo& constraints = m_layoutConstraints[surfaceId];
 
   // 检查约束是否真正变化
-  bool constraintsChanged =
-      constraints.maxWidth != maxWidth ||
+  bool constraintsChanged = constraints.maxWidth != maxWidth ||
       constraints.maxHeight != maxHeight ||
-      constraints.pixelRatio != pixelRatio ||
-      constraints.isRTL != isRTL;
+      constraints.pixelRatio != pixelRatio || constraints.isRTL != isRTL;
 
   if (!constraintsChanged) {
-    LOG(INFO) << "[DirectBinding] onConstraintsChanged: constraints unchanged, skipping";
+    LOG(INFO)
+        << "[DirectBinding] onConstraintsChanged: constraints unchanged, skipping";
     return;
   }
 
@@ -1055,39 +1122,45 @@ void DirectNodeManager::onConstraintsChanged(
   // 2. 在下一帧同步布局信息到 ComponentInstance
   // 使用 TaskExecutor 延迟执行，确保 ArkUI 布局完成后再同步
   auto weakSelf = weak_from_this();
-  m_taskExecutor->runTask(TaskThread::MAIN, [weakSelf, surfaceId, pixelRatio]() {
-    auto self = weakSelf.lock();
-    if (self == nullptr) {
-      return;
-    }
-    self->syncLayoutMetricsFromArkUI(surfaceId, pixelRatio);
-  });
+  m_taskExecutor->runTask(
+      TaskThread::MAIN, [weakSelf, surfaceId, pixelRatio]() {
+        auto self = weakSelf.lock();
+        if (self == nullptr) {
+          return;
+        }
+        self->syncLayoutMetricsFromArkUI(surfaceId, pixelRatio);
+      });
 }
 
 void DirectNodeManager::updateRootNodeConstraints(
     facebook::react::SurfaceId surfaceId,
     float maxWidth,
     float maxHeight) {
-  facebook::react::SystraceSection s("DirectNodeManager::updateRootNodeConstraints");
+  facebook::react::SystraceSection s(
+      "DirectNodeManager::updateRootNodeConstraints");
 
   // 查找根节点
   auto rootInstance = m_registry->findByTag(surfaceId);
   if (rootInstance == nullptr) {
-    LOG(WARNING) << "[DirectBinding] updateRootNodeConstraints: root not found, surfaceId=" << surfaceId;
+    LOG(WARNING)
+        << "[DirectBinding] updateRootNodeConstraints: root not found, surfaceId="
+        << surfaceId;
     return;
   }
 
   LOG(INFO) << "[DirectBinding] updateRootNodeConstraints:"
-            << " surfaceId=" << surfaceId
-            << " newSize=" << maxWidth << "x" << maxHeight;
+            << " surfaceId=" << surfaceId << " newSize=" << maxWidth << "x"
+            << maxHeight;
 
   // 辅助函数：获取背景色的 RGBA 字符串
-  auto getBackgroundColorString = [](const ComponentInstance::Shared& instance) -> std::string {
+  auto getBackgroundColorString =
+      [](const ComponentInstance::Shared& instance) -> std::string {
     auto props = instance->getProps();
     if (!props) {
       return "no_props";
     }
-    auto viewProps = std::dynamic_pointer_cast<const facebook::react::ViewProps>(props);
+    auto viewProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(props);
     if (!viewProps) {
       return "not_view_props";
     }
@@ -1100,7 +1173,8 @@ void DirectNodeManager::updateRootNodeConstraints(
     uint8_t b = facebook::react::blueFromColor(bgColor);
     uint8_t a = facebook::react::alphaFromColor(bgColor);
     std::ostringstream oss;
-    oss << "rgba(" << (int)r << "," << (int)g << "," << (int)b << "," << (int)a << ")";
+    oss << "rgba(" << (int)r << "," << (int)g << "," << (int)b << "," << (int)a
+        << ")";
     return oss.str();
   };
 
@@ -1117,46 +1191,59 @@ void DirectNodeManager::updateRootNodeConstraints(
     // 打印当前节点的 layoutMetrics
     auto currentMetrics = rootInstance->getLayoutMetrics();
     LOG(INFO) << "[DirectBinding] DEBUG - Root Node Layout:"
-              << " origin=(" << currentMetrics.frame.origin.x << ", " << currentMetrics.frame.origin.y << ")"
-              << " size=(" << currentMetrics.frame.size.width << "x" << currentMetrics.frame.size.height << ")"
+              << " origin=(" << currentMetrics.frame.origin.x << ", "
+              << currentMetrics.frame.origin.y << ")"
+              << " size=(" << currentMetrics.frame.size.width << "x"
+              << currentMetrics.frame.size.height << ")"
               << " pointScaleFactor=" << currentMetrics.pointScaleFactor;
 
     // 打印子节点信息
     const auto& children = rootInstance->getChildren();
-    LOG(INFO) << "[DirectBinding] DEBUG - Root has " << children.size() << " children";
-    for (size_t i = 0; i < children.size() && i < 5; ++i) {  // 最多打印5个子节点
+    LOG(INFO) << "[DirectBinding] DEBUG - Root has " << children.size()
+              << " children";
+    for (size_t i = 0; i < children.size() && i < 5; ++i) { // 最多打印5个子节点
       auto child = children[i];
       if (child) {
         auto childMetrics = child->getLayoutMetrics();
         LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "]:"
                   << " tag=" << child->getTag()
                   << " componentName=" << child->getComponentName()
-                  << " origin=(" << childMetrics.frame.origin.x << ", " << childMetrics.frame.origin.y << ")"
-                  << " size=(" << childMetrics.frame.size.width << "x" << childMetrics.frame.size.height << ")"
+                  << " origin=(" << childMetrics.frame.origin.x << ", "
+                  << childMetrics.frame.origin.y << ")"
+                  << " size=(" << childMetrics.frame.size.width << "x"
+                  << childMetrics.frame.size.height << ")"
                   << " backgroundColor=" << getBackgroundColorString(child);
 
         // 尝试获取子节点的 ArkUINode 并打印其 UniqueId
         try {
           auto& childArkNode = child->getLocalRootArkUINode();
-          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] uniqueId=" << childArkNode.getUniqueId();
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i
+                    << "] uniqueId=" << childArkNode.getUniqueId();
         } catch (...) {
-          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] has no ArkUINode";
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i
+                    << "] has no ArkUINode";
         }
 
         // 递归打印子节点的子节点（仅第一层）
         const auto& grandChildren = child->getChildren();
         if (!grandChildren.empty()) {
-          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] has " << grandChildren.size() << " grandchildren";
-          for (size_t j = 0; j < grandChildren.size() && j < 3; ++j) {  // 最多打印3个孙节点
+          LOG(INFO) << "[DirectBinding] DEBUG - Child[" << i << "] has "
+                    << grandChildren.size() << " grandchildren";
+          for (size_t j = 0; j < grandChildren.size() && j < 3;
+               ++j) { // 最多打印3个孙节点
             auto grandChild = grandChildren[j];
             if (grandChild) {
               auto grandChildMetrics = grandChild->getLayoutMetrics();
-              LOG(INFO) << "[DirectBinding] DEBUG - GrandChild[" << i << "][" << j << "]:"
+              LOG(INFO) << "[DirectBinding] DEBUG - GrandChild[" << i << "]["
+                        << j << "]:"
                         << " tag=" << grandChild->getTag()
                         << " componentName=" << grandChild->getComponentName()
-                        << " origin=(" << grandChildMetrics.frame.origin.x << ", " << grandChildMetrics.frame.origin.y << ")"
-                        << " size=(" << grandChildMetrics.frame.size.width << "x" << grandChildMetrics.frame.size.height << ")"
-                        << " backgroundColor=" << getBackgroundColorString(grandChild);
+                        << " origin=(" << grandChildMetrics.frame.origin.x
+                        << ", " << grandChildMetrics.frame.origin.y << ")"
+                        << " size=(" << grandChildMetrics.frame.size.width
+                        << "x" << grandChildMetrics.frame.size.height << ")"
+                        << " backgroundColor="
+                        << getBackgroundColorString(grandChild);
             }
           }
         }
@@ -1172,7 +1259,8 @@ void DirectNodeManager::updateRootNodeConstraints(
                 << " componentName=" << parent->getComponentName()
                 << " backgroundColor=" << getBackgroundColorString(parent);
     } else {
-      LOG(INFO) << "[DirectBinding] DEBUG - Root has no parent (as expected for root)";
+      LOG(INFO)
+          << "[DirectBinding] DEBUG - Root has no parent (as expected for root)";
     }
     // ========== 调试日志结束 ==========
 
@@ -1184,25 +1272,28 @@ void DirectNodeManager::updateRootNodeConstraints(
     arkNode.markDirty();
 
     // 更新 layoutMetrics
-    facebook::react::LayoutMetrics rootMetrics = rootInstance->getLayoutMetrics();
+    facebook::react::LayoutMetrics rootMetrics =
+        rootInstance->getLayoutMetrics();
     rootMetrics.frame.size = {maxWidth, maxHeight};
     rootMetrics.pointScaleFactor = getPointScaleFactor();
     rootInstance->setLayout(rootMetrics);
 
-    LOG(INFO) << "[DirectBinding] Root node constraints updated successfully, markDirty called";
+    LOG(INFO)
+        << "[DirectBinding] Root node constraints updated successfully, markDirty called";
   } catch (const std::exception& e) {
-    LOG(ERROR) << "[DirectBinding] updateRootNodeConstraints exception: " << e.what();
+    LOG(ERROR) << "[DirectBinding] updateRootNodeConstraints exception: "
+               << e.what();
   }
 }
 
 void DirectNodeManager::syncLayoutMetricsFromArkUI(
     facebook::react::SurfaceId surfaceId,
     float pixelRatio) {
-  facebook::react::SystraceSection s("DirectNodeManager::syncLayoutMetricsFromArkUI");
+  facebook::react::SystraceSection s(
+      "DirectNodeManager::syncLayoutMetricsFromArkUI");
 
   LOG(INFO) << "[DirectBinding] syncLayoutMetricsFromArkUI:"
-            << " surfaceId=" << surfaceId
-            << " pixelRatio=" << pixelRatio;
+            << " surfaceId=" << surfaceId << " pixelRatio=" << pixelRatio;
 
   // 遍历 Registry 中所有属于此 Surface 的组件
   // 注意：ComponentInstanceRegistry 可能没有直接的遍历接口
@@ -1210,25 +1301,27 @@ void DirectNodeManager::syncLayoutMetricsFromArkUI(
 
   auto rootInstance = m_registry->findByTag(surfaceId);
   if (rootInstance == nullptr) {
-    LOG(WARNING) << "[DirectBinding] syncLayoutMetricsFromArkUI: root not found";
+    LOG(WARNING)
+        << "[DirectBinding] syncLayoutMetricsFromArkUI: root not found";
     return;
   }
 
   // 递归同步所有子节点的布局信息
   std::function<void(ComponentInstance::Shared)> syncRecursive;
-  syncRecursive = [this, pixelRatio, &syncRecursive](ComponentInstance::Shared instance) {
-    if (instance == nullptr) {
-      return;
-    }
+  syncRecursive =
+      [this, pixelRatio, &syncRecursive](ComponentInstance::Shared instance) {
+        if (instance == nullptr) {
+          return;
+        }
 
-    // 同步当前节点
-    syncSingleNodeLayout(instance, pixelRatio);
+        // 同步当前节点
+        syncSingleNodeLayout(instance, pixelRatio);
 
-    // 递归处理子节点
-    for (const auto& child : instance->getChildren()) {
-      syncRecursive(child);
-    }
-  };
+        // 递归处理子节点
+        for (const auto& child : instance->getChildren()) {
+          syncRecursive(child);
+        }
+      };
 
   // 从根节点开始递归
   syncRecursive(rootInstance);
@@ -1261,8 +1354,10 @@ void DirectNodeManager::syncSingleNodeLayout(
       currentMetrics.pointScaleFactor = pixelRatio;
       componentInstance->setLayout(currentMetrics);
 
-      LOG(INFO) << "[DirectBinding] Updated layout for tag=" << componentInstance->getTag()
-                << " size=" << currentMetrics.frame.size.width << "x" << currentMetrics.frame.size.height
+      LOG(INFO) << "[DirectBinding] Updated layout for tag="
+                << componentInstance->getTag()
+                << " size=" << currentMetrics.frame.size.width << "x"
+                << currentMetrics.frame.size.height
                 << " pixelRatio=" << pixelRatio;
     }
 

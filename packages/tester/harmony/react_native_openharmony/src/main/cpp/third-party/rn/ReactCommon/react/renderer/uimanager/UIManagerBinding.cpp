@@ -24,6 +24,86 @@
 // RNOH patch: DirectNodeManager support
 #include "RNOH/DirectNodeManagerInterface.h"
 #include <react/renderer/components/view/ViewProps.h>
+
+// RNOH patch: Helper to check if a non-FormsView node still needs a native
+// node in DirectBinding mode. In standard Fabric, Yoga handles layout for
+// flattened views. In DirectBinding, ArkUI needs the actual container node
+// to apply flexDirection/flexWrap/padding/gap, so we must NOT flatten views
+// that carry non-default container layout properties.
+static bool hasContainerLayoutProperties(
+    const facebook::react::ShadowNode::Shared& shadowNode) {
+  auto props = shadowNode->getProps();
+  auto viewProps =
+      std::dynamic_pointer_cast<const facebook::react::ViewProps>(props);
+  if (!viewProps) {
+    return false;
+  }
+
+  const auto& yogaStyle = viewProps->yogaStyle;
+
+  // 1. Non-default flexDirection (default is Column)
+  if (yogaStyle.flexDirection() != facebook::yoga::FlexDirection::Column) {
+    return true;
+  }
+
+  // 2. Non-default flexWrap (default is NoWrap)
+  if (yogaStyle.flexWrap() != facebook::yoga::Wrap::NoWrap) {
+    return true;
+  }
+
+  // 3. Non-default justifyContent (default is FlexStart)
+  if (yogaStyle.justifyContent() != facebook::yoga::Justify::FlexStart) {
+    return true;
+  }
+
+  // 4. Non-default alignItems (default is Stretch)
+  if (yogaStyle.alignItems() != facebook::yoga::Align::Stretch) {
+    return true;
+  }
+
+  // 5. Padding on any edge
+  for (auto edge : {facebook::yoga::Edge::All,
+                     facebook::yoga::Edge::Left,
+                     facebook::yoga::Edge::Right,
+                     facebook::yoga::Edge::Top,
+                     facebook::yoga::Edge::Bottom,
+                     facebook::yoga::Edge::Start,
+                     facebook::yoga::Edge::End,
+                     facebook::yoga::Edge::Horizontal,
+                     facebook::yoga::Edge::Vertical}) {
+    if (yogaStyle.padding(edge).isDefined()) {
+      return true;
+    }
+  }
+
+  // 6. Gap (row/column/all)
+  for (auto gutter : {facebook::yoga::Gutter::Row,
+                       facebook::yoga::Gutter::Column,
+                       facebook::yoga::Gutter::All}) {
+    if (yogaStyle.gap(gutter).isDefined()) {
+      return true;
+    }
+  }
+
+  // 7. overflow: hidden (needs a container to clip children)
+  if (yogaStyle.overflow() == facebook::yoga::Overflow::Hidden) {
+    return true;
+  }
+
+  return false;
+}
+
+// Determines whether a ShadowNode needs a native ArkUI node in DirectBinding.
+// Returns true if FormsView=true OR if the node has container layout properties.
+static bool needsNativeNodeForDirectBinding(
+    const facebook::react::ShadowNode::Shared& shadowNode) {
+  if (shadowNode->getTraits().check(
+          facebook::react::ShadowNodeTraits::Trait::FormsView)) {
+    return true;
+  }
+  return hasContainerLayoutProperties(shadowNode);
+}
+
 namespace facebook::react {
 
 void UIManagerBinding::createAndInstallIfNeeded(
@@ -266,13 +346,13 @@ jsi::Value UIManagerBinding::get(
                   RawProps(runtime, arguments[3]),
                   std::move(instanceHandle));
 
-              // 🔥 v3.14: 检查 FormsView trait，只为需要创建原生 View 的节点生成 CREATE 操作
-              // 这与 MountingManager 的行为保持一致，避免创建不必要的原生节点
-              // 例如：AppContainer 包裹的 View 没有 backgroundColor 等属性时，不需要创建原生 View
-              bool formsView = shadowNode->getTraits().check(
-                  ShadowNodeTraits::Trait::FormsView);
+              // 🔥 v3.15: DirectBinding 模式下的节点创建判断
+              // 除了 FormsView trait，还检查容器布局属性 (flexDirection/flexWrap/padding/gap)
+              // 因为 DirectBinding 不经过 Yoga 布局，ArkUI 需要实际的容器节点来应用这些属性
+              // 如果被扁平化（跳过创建），容器的布局属性会丢失
+              bool needsNativeNode = needsNativeNodeForDirectBinding(shadowNode);
 
-              if (formsView) {
+              if (needsNativeNode) {
                 // 🔥 DEBUG: 打印 Props 中的 width/height 信息
                 auto props = shadowNode->getProps();
                 auto viewProps = std::dynamic_pointer_cast<const ViewProps>(props);
@@ -556,17 +636,13 @@ jsi::Value UIManagerBinding::get(
           // 如果启用了 DirectNodeManager，额外记录操作到队列
           auto directNodeManager = weakDirectNodeManager.lock();
           if (directNodeManager && directNodeManager->isEnabled()) {
-            // 🔥 v3.14: 检查 FormsView trait
-            // 只有当父节点和子节点都是 concrete view 时才记录 appendChild 操作
-            // 如果父节点不是 concrete view，需要找到最近的 concrete ancestor
-            // 如果子节点不是 concrete view，跳过（子节点的子节点会直接添加到 concrete parent）
-            bool parentFormsView = parentNode->getTraits().check(
-                ShadowNodeTraits::Trait::FormsView);
-            bool childFormsView = childNode->getTraits().check(
-                ShadowNodeTraits::Trait::FormsView);
+            // 🔥 v3.15: 使用 needsNativeNodeForDirectBinding 替代 FormsView
+            // 确保具有容器布局属性的节点也被正确处理
+            bool parentNeedsNative = needsNativeNodeForDirectBinding(parentNode);
+            bool childNeedsNative = needsNativeNodeForDirectBinding(childNode);
 
-            if (childFormsView) {
-              if (parentFormsView) {
+            if (childNeedsNative) {
+              if (parentNeedsNative) {
                 // 正常情况：父子都是 concrete view
                 directNodeManager->pushAppendChild(
                     parentNode->getTag(), childNode->getTag());
@@ -662,30 +738,30 @@ jsi::Value UIManagerBinding::get(
             // 核心切断点：不调用 completeSurface
             // 这样就不会触发 ShadowTree.commit() → Yoga 布局 → Diff
 
-            // 🔥 v3.14: 递归查找 concrete children 并添加到 RootView
-            // 跳过非 concrete view (如 AppContainer 的包裹 View)
+            // 🔥 v3.15: 递归查找需要原生节点的 children 并添加到 RootView
+            // 使用 needsNativeNodeForDirectBinding 替代 FormsView 检查
+            // 确保具有容器布局属性的节点不被跳过
             auto rootChildren = shadowNodeListFromValue(runtime, arguments[1]);
             if (rootChildren) {
               LOG(INFO) << "[StreamingCreate] completeRoot: got " << rootChildren->size() << " root children";
 
-              // 递归函数：查找并添加 concrete children
+              // 递归函数：查找并添加需要原生节点的 children
               std::function<void(const ShadowNode::Shared&, facebook::react::Tag)> addConcreteChildren;
               addConcreteChildren = [&](const ShadowNode::Shared& node, facebook::react::Tag parentTag) {
-                bool isConcreteView = node->getTraits().check(
-                    ShadowNodeTraits::Trait::FormsView);
+                bool needsNative = needsNativeNodeForDirectBinding(node);
 
                 LOG(INFO) << "[StreamingCreate] completeRoot: checking node tag="
-                          << node->getTag() << ", FormsView=" << (isConcreteView ? "true" : "false")
+                          << node->getTag() << ", needsNativeNode=" << (needsNative ? "true" : "false")
                           << ", parentTag=" << parentTag;
 
-                if (isConcreteView) {
-                  // 是 concrete view，添加到父节点
-                  LOG(INFO) << "[StreamingCreate] completeRoot: adding concrete child tag="
+                if (needsNative) {
+                  // 需要原生节点，添加到父节点
+                  LOG(INFO) << "[StreamingCreate] completeRoot: adding native child tag="
                             << node->getTag() << " to parent tag=" << parentTag;
                   directNodeManager->pushAppendChild(parentTag, node->getTag());
                 } else {
-                  // 不是 concrete view，递归处理其子节点
-                  LOG(INFO) << "[StreamingCreate] completeRoot: skipping non-concrete node tag="
+                  // 不需要原生节点，递归处理其子节点
+                  LOG(INFO) << "[StreamingCreate] completeRoot: skipping non-native node tag="
                             << node->getTag() << ", processing its children directly";
                   for (const auto& child : node->getChildren()) {
                     addConcreteChildren(child, parentTag);
