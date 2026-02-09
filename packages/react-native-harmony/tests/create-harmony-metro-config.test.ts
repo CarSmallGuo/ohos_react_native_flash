@@ -2,7 +2,7 @@ import * as tmp from 'tmp';
 import { copyMetroConfig, createFileStructure } from './fsUtils';
 import * as pathUtils from 'path';
 import fs from 'node:fs';
-
+const path = require('path');
 const metroRoot = path.dirname(require.resolve('metro/package.json'));
 console.log('metro tree:', fs.readdirSync(metroRoot));
 test('inspect metro in test env', () => {
