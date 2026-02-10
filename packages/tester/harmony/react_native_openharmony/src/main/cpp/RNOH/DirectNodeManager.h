@@ -58,8 +58,8 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   
   void setEnabled(bool enabled) {
     m_enabled = enabled;
-    DLOG(INFO) << "[DirectBinding] setEnabled called, enabled="
-               << (enabled ? "TRUE" : "FALSE");
+    LOG(INFO) << "[DirectBinding] setEnabled called, enabled="
+              << (enabled ? "TRUE" : "FALSE");
   }
 
   // 获取操作队列（内部使用）

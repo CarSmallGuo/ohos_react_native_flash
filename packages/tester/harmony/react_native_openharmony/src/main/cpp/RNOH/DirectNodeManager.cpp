@@ -1003,10 +1003,10 @@ void DirectNodeManager::appendChild(const DirectNodeOp& op) {
     auto& childArkNode = childInstance->getLocalRootArkUINode();
     auto childLayoutMetrics = childInstance->getLayoutMetrics();
 
-    // 如果子节点当前尺寸是默认值（1080x1920）或巨大值，说明可能需要重新计算
+    // 如果子节点当前尺寸超过父容器，说明可能是异常默认值，需要重新计算
     bool needsRecalculation =
-        (childLayoutMetrics.frame.size.width >= 1080.0f &&
-         childLayoutMetrics.frame.size.height >= 1920.0f);
+        (childLayoutMetrics.frame.size.width > parentSize.width ||
+         childLayoutMetrics.frame.size.height > parentSize.height);
 
     if (needsRecalculation) {
       // 更新子节点的 layoutMetrics，使用真实的父容器尺寸
