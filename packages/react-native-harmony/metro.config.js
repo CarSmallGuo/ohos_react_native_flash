@@ -9,9 +9,70 @@
 const pathUtils = require('path');
 const fs = require('fs');
 const colors = require('colors/safe');
-
 const HARMONY_PLATFORM_NAME = 'harmony';
 const RNOH_FALLBACK_PLATFORM_NAME = 'ios';
+
+function resolveMetroRoot() {
+  const errors = [];
+
+  if (process.env.METRO_ROOT) {
+    return process.env.METRO_ROOT;
+  }
+
+  try {
+    return tryResolveMetro([process.cwd()]);
+  } catch (e) {
+    pushResolveError(errors, `cwd (${process.cwd()})`, e);
+  }
+
+  try {
+    const rnohRoot = pathUtils.dirname(
+      require.resolve('@react-native-oh/react-native-harmony/package.json')
+    );
+    return tryResolveMetro([rnohRoot]);
+  } catch (e) {
+    pushResolveError(errors, 'react-native-harmony dependency', e);
+  }
+
+  throw new Error(
+    '[metro] Cannot resolve metro package.\n' +
+      'Tried:\n' +
+      '  1. METRO_ROOT\n' +
+      '  2. cwd\n' +
+      '  3. react-native-harmony dependency\n\n' +
+      'Errors:\n' +
+      errors.map(e => '  - ' + e.message).join('\n') +
+      '\n\n' +
+      'Please ensure metro is installed or provide METRO_ROOT explicitly.'
+  );
+}
+
+function pushResolveError(errors, label, e) {
+  const msg =
+    e && e.code !== 'MODULE_NOT_FOUND'
+      ? `[metro] Failed to resolve metro from ${label}: ${e.message}`
+      : `[metro] metro not found from ${label}`;
+
+  errors.push(new Error(msg));
+}
+
+function tryResolveMetro(paths) {
+  const pkg = require.resolve('metro/package.json', { paths });
+  return pathUtils.dirname(pkg);
+}
+
+function requireFromMetro(relativePath) {
+  const metroRoot = resolveMetroRoot();
+  return require(pathUtils.join(metroRoot, relativePath));
+}
+
+const baseJSBundle = requireFromMetro(
+  'src/DeltaBundler/Serializers/baseJSBundle'
+);
+
+const bundleToString = requireFromMetro(
+  'src/lib/bundleToString'
+);
 
 /**
  * @param msg {string}
@@ -25,6 +86,8 @@ function info(msg) {
  * @type {string | null}
  */
 let REQUEST_RESOLUTION_LATEST_PLATFORM = null;
+let CURRENT_BUNDLE_PLATFORM = null;
+let METRO_SERVER_PORT = null;
 
 /**
  * @param options {import("./metro.config").HarmonyMetroConfigOptions}
@@ -45,6 +108,22 @@ function createHarmonyMetroConfig(options) {
     options?.__reactNativeInteropLibraryPackagePattern;
 
   return {
+    server: {
+      enhanceMiddleware: (middleware, server) => {
+        return (req, res, next) => {
+          try {
+            const url = new URL(req.url, 'http://localhost');
+            const platform = url.searchParams.get('platform');
+            CURRENT_BUNDLE_PLATFORM = platform;
+            const metroPort = server?._config?.server?.port ?? 8081;
+            METRO_SERVER_PORT = metroPort;
+          } catch (e) {
+            return middleware(req, res, next);
+          }
+          return middleware(req, res, next);
+        };
+      },
+    },
     transformer: {
       assetRegistryPath: 'react-native/Libraries/Image/AssetRegistry',
       getTransformOptions: async () => ({
@@ -60,6 +139,21 @@ function createHarmonyMetroConfig(options) {
           return [];
         }
         return [require.resolve('./Libraries/Core/InitializeCore')];
+      },
+      customSerializer: (entryPoint, preModules, graph, options) => {
+        if (CURRENT_BUNDLE_PLATFORM !== HARMONY_PLATFORM_NAME) {
+          return bundleToString(
+            baseJSBundle(entryPoint, preModules, graph, options)
+          ).code;
+        }
+
+        const modifiedOptions = {
+          ...options,
+          sourceMapUrl: `http://localhost:${METRO_SERVER_PORT}/index.map?platform=harmony&dev=true&minify=false`,
+        };
+        return bundleToString(
+          baseJSBundle(entryPoint, preModules, graph, modifiedOptions)
+        ).code;
       },
     },
     resolver: {
