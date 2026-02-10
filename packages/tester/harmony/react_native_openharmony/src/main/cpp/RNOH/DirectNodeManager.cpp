@@ -685,20 +685,39 @@ void DirectNodeManager::calculateAndApplyLayout(
   }
 
   // ========== 第3步：应用通用布局属性 ==========
+  // ScrollView 与 View 的差异处理：
+  // - ScrollNode 不是 FlexNode，不能设置 flexDirection/alignItems 等容器属性
+  // - ScrollView 的 padding 由 JS 层 contentContainerStyle（独立 View）处理
+  // - ScrollNode 默认裁剪内容，不需要 setClip(false)
+  bool isScrollView = (op.componentName == "ScrollView");
+
   try {
-    // 应用 margin 和 padding
+    // margin — 对 ScrollView 和 View 均适用
     DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
-    DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
 
-    // 应用 flex 子项属性（flexGrow, flexShrink, flexBasis, alignSelf）
-    DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(arkNode, *viewProps);
-    // 应用 flex 容器属性（flexDirection, alignItems, justifyContent 等）
-    DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
-        arkNode, *viewProps);
+    if (isScrollView) {
+      // ScrollView 特殊处理：
+      // 1. 跳过 padding — RN ScrollView 的 padding 由 JS contentContainer View 处理
+      // 2. 跳过 flex 容器属性 — ScrollNode 不是 FlexNode
+      // 3. flex 子项属性 — 保留（ScrollView 作为父容器的子节点）
+      DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
+          arkNode, *viewProps);
+      // 4. clip — ScrollNode 默认裁剪内容，不调用 setClip(false)
 
-    // 设置 clip 属性
-    if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
-      arkNode.setClip(false);
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " ScrollView: applied margin + flexItem"
+                << " (skipped padding/flexContainer/clip)";
+    } else {
+      // View 原有逻辑
+      DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
+      DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
+          arkNode, *viewProps);
+      DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
+          arkNode, *viewProps);
+
+      if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
+        arkNode.setClip(false);
+      }
     }
 
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
@@ -723,7 +742,8 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
 
   // 直接创建 ComponentInstance
   auto componentInstance =
-      m_factory->create(op.tag, op.componentHandle, op.componentName);
+      m_factory->create(op.tag, op.componentHandle, op.componentName,
+                        /*isDirectBinding=*/true);
 
   if (componentInstance == nullptr) {
     LOG(ERROR) << "DirectNodeManager: failed to create ComponentInstance for "
@@ -759,7 +779,8 @@ bool DirectNodeManager::createNodeLightweight(const DirectNodeOp& op) {
 
   // 直接创建 ComponentInstance
   auto componentInstance =
-      m_factory->create(op.tag, op.componentHandle, op.componentName);
+      m_factory->create(op.tag, op.componentHandle, op.componentName,
+                        /*isDirectBinding=*/true);
 
   if (componentInstance == nullptr) {
     LOG(ERROR) << "DirectNodeManager: failed to create ComponentInstance for "
@@ -835,12 +856,21 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
         auto& arkNode = componentInstance->getLocalRootArkUINode();
 
         // 1. 重新应用布局属性
+        bool isScrollView =
+            (componentInstance->getComponentName() == "ScrollView");
         DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
-            arkNode, *viewProps);
-        DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
-            arkNode, *viewProps);
+
+        if (isScrollView) {
+          // ScrollView: 跳过 padding/flexContainer，保留 flexItem
+          DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
+              arkNode, *viewProps);
+        } else {
+          DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
+          DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
+              arkNode, *viewProps);
+          DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
+              arkNode, *viewProps);
+        }
 
         // 2. 重新计算尺寸和位置
         facebook::react::Size parentSize = {0, 0};

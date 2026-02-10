@@ -184,6 +184,13 @@ class ComponentInstance
      * @brief the UIContext Of ArkUI.
      */
     ArkUINode::Context::Shared arkUINodeContext;
+
+    /**
+     * @brief 标记是否由 DirectBinding 模式创建。
+     * DirectBinding 模式下依赖 ArkUI 自身的布局引擎（FlexNode）。
+     * 非 DirectBinding 模式下走 Yoga 布局 + setLayoutRect 绝对定位（CustomNode）。
+     */
+    bool isDirectBinding = false;
   };
 
   /**
@@ -266,6 +273,13 @@ class ComponentInstance
    */
   ComponentHandle getComponentHandle() const {
     return m_componentHandle;
+  }
+
+  /**
+   * @brief 是否由 DirectBinding 模式创建。
+   */
+  bool isDirectBinding() const {
+    return m_isDirectBinding;
   }
 
   /**
@@ -587,6 +601,10 @@ class ComponentInstance
    * the UIContext Of ArkUI.
    */
   ArkUINode::Context::Shared m_arkUINodeCtx;
+  /**
+   * @brief 标记此组件是否由 DirectBinding 模式创建。
+   */
+  bool m_isDirectBinding = false;
   /**
    * @internal
    * @deprecated Do not use it. It's an internal property. This property was

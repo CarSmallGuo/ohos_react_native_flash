@@ -16,7 +16,8 @@ ComponentInstance::ComponentInstance(Context ctx)
       m_componentHandle(ctx.componentHandle),
       m_componentName(std::move(ctx.componentName)),
       m_deps(std::move(ctx.dependencies)),
-      m_arkUINodeCtx(std::move(ctx.arkUINodeContext)) {
+      m_arkUINodeCtx(std::move(ctx.arkUINodeContext)),
+      m_isDirectBinding(ctx.isDirectBinding) {
   auto rnInstance = m_deps->rnInstance.lock();
   if (m_deps != nullptr && rnInstance != nullptr) {
     m_rnInstanceId = rnInstance->getId();

@@ -54,20 +54,24 @@ bool ViewComponentInstance::shouldUseFlexNode(
 
 ViewComponentInstance::ViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)) {
-  // FlexNode-First: Create FlexNode by default
-  m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
-  m_flexNode->setFlexNodeDelegate(this);
-  m_useFlexNode = true;
-  m_nodeInitialized = true;
+  if (m_isDirectBinding) {
+    // DirectBinding 模式：使用 FlexNode（已有实现，不改）
+    m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
+    m_flexNode->setFlexNodeDelegate(this);
+    m_useFlexNode = true;
+    m_nodeInitialized = true;
+  } else {
+    // 非 DirectBinding 模式：始终使用 CustomNode，永不使用 FlexNode
+    m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
+    m_customNode->setCustomNodeDelegate(this);
+    m_useFlexNode = false;
+    m_nodeInitialized = true;
+  }
   
-  /* === Original CustomNode init (preserved) ===
-  m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
-  m_customNode->setCustomNodeDelegate(this);
-  m_useFlexNode = false;
-  m_nodeInitialized = false;
-  */
-  
-  LOG(INFO) << "[ViewCI] Created with FlexNode, tag=" << getTag();
+  LOG(INFO) << "[ViewCI] Created with "
+            << (m_useFlexNode ? "FlexNode" : "CustomNode")
+            << ", tag=" << getTag()
+            << ", directBinding=" << m_isDirectBinding;
 }
 
 void ViewComponentInstance::initializeNode(
@@ -418,6 +422,12 @@ ArkUINode& ViewComponentInstance::getLocalRootArkUINode() {
 }
 
 bool ViewComponentInstance::shouldApplyLayoutRect() const {
+  if (!m_isDirectBinding) {
+    // 非 DirectBinding：始终需要 setLayoutRect（Yoga 绝对定位）
+    return true;
+  }
+
+  // 以下为 DirectBinding 已有逻辑，不改
   if (!m_useFlexNode || !m_flexNode) {
     // CustomNode has no layout engine, needs setLayoutRect for positioning
     return true;

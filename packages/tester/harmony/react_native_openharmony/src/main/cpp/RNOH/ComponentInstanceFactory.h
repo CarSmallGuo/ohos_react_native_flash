@@ -82,14 +82,16 @@ class ComponentInstanceFactory {
   ComponentInstance::Shared create(
       facebook::react::Tag tag,
       facebook::react::ComponentHandle componentHandle,
-      std::string componentName) {
+      std::string componentName,
+      bool isDirectBinding = false) {
     m_threadGuard.assertThread();
     ComponentInstance::Context ctx = {
         .tag = tag,
         .componentHandle = componentHandle,
         .componentName = componentName,
         .dependencies = m_dependencies,
-        .arkUINodeContext = m_arkUINodeContext};
+        .arkUINodeContext = m_arkUINodeContext,
+        .isDirectBinding = isDirectBinding};
     for (auto& delegate : m_delegates) {
       auto componentInstance = delegate->create(ctx);
       if (componentInstance != nullptr) {

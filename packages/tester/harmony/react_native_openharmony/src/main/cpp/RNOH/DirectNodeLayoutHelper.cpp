@@ -148,10 +148,16 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   }
 
   // 2. FlexShrink
+  // 关键修复：RN/Yoga 默认 flexShrink=0（不收缩），但 ArkUI/CSS 默认 flexShrink=1（收缩）
+  // 如果不显式设置为 0，当内容溢出父容器时，ArkUI 会自动收缩子节点高度到 0
+  // 这就是叶子节点 FlexNode 高度变为 0 的根因
   auto flexShrink = yogaStyle.flexShrink();
   if (flexShrink.isDefined()) {
     float shrinkValue = flexShrink.unwrap();
     node.setFlexShrink(shrinkValue);
+  } else {
+    // RN 默认 flexShrink=0，必须显式设置以覆盖 ArkUI 的 CSS 默认值 1
+    node.setFlexShrink(0.0f);
   }
 
   // 3. FlexBasis

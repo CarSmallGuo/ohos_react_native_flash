@@ -752,7 +752,11 @@ void ScrollViewComponentInstance::onFinalizeUpdates() {
       std::dynamic_pointer_cast<const PullToRefreshViewComponentInstance>(
           this->getParent().lock()) != nullptr;
   if (parent && !isRefresh) {
-    this->getLocalRootArkUINode().setLayoutRect(m_layoutMetrics);
+    // DirectBinding 模式下不调用 setLayoutRect：
+    // 尺寸由 calculateAndApplyLayout() 设置的 flex 属性控制
+    if (!this->isDirectBinding()) {
+      this->getLocalRootArkUINode().setLayoutRect(m_layoutMetrics);
+    }
   }
   if (m_props->maintainVisibleContentPosition.has_value()) {
     adjustVisibleContentPosition(
