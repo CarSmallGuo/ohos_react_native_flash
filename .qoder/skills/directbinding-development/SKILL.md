@@ -143,6 +143,12 @@ hdc shell hilog | grep "DirectBinding.*enabled"
 | [debug-layout-issues.md][debug-layout-issues] | MEDIUM | 布局问题排查 |
 | [debug-duplicate-operations.md][debug-duplicate-operations] | HIGH | 重复操作问题诊断 |
 
+### 动画优化 (`animation-*`)
+
+| 文件 | 影响 | 描述 |
+|------|------|------|
+| [animation-solution.md][animation-solution] | CRITICAL | DirectBinding 模式下 JS 动画对接 ArkUI 原生动画完整方案（逐帧直写 + 原生托管） |
+
 ### 性能优化 (`perf-*`)
 
 | 文件 | 影响 | 描述 |
@@ -163,6 +169,7 @@ hdc shell hilog | grep "DirectBinding.*enabled"
 | 事件无法触发 | [component-event-handling.md][component-event-handling] |
 | 子节点插入失败 | [component-children-management.md][component-children-management] |
 | 理解 Direct Binding 架构 | [arch-overview.md][arch-overview] → [arch-operation-flow.md][arch-operation-flow] |
+| 动画性能优化（逐帧直写/原生托管 方案选型） | [animation-solution.md][animation-solution] |
 | 性能优化建议 | [perf-operation-batching.md][perf-operation-batching] |
 
 [references]: references/
@@ -183,6 +190,7 @@ hdc shell hilog | grep "DirectBinding.*enabled"
 [debug-common-crashes]: references/debug-common-crashes.md
 [debug-layout-issues]: references/debug-layout-issues.md
 [debug-duplicate-operations]: references/debug-duplicate-operations.md
+[animation-solution]: references/animation-solution.md
 [perf-operation-batching]: references/perf-operation-batching.md
 [perf-preallocation]: references/perf-preallocation.md
 [perf-layout-calculation]: references/perf-layout-calculation.md
