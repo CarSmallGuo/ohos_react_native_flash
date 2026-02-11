@@ -3364,7 +3364,7 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
  // Note, cloned `yoga::Node` instance (copied using copy-constructor) inherits
  // dirty flag, measure function, and other properties being set originally in
  // the `YogaLayoutableShadowNode` constructor above.
-@@ -660,6 +662,31 @@ void YogaLayoutableShadowNode::layoutTree(
+@@ -660,6 +662,37 @@ void YogaLayoutableShadowNode::layoutTree(
      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
    }
  
@@ -3374,18 +3374,24 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
 +    YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
 +
 +    if (modalNode) {
-+      // Check if Modal height exceeds screen
++      bool wasScaled =GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
++      GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
++
++      if (wasScaled) {
++        GuideLayout::getInstance().clearModalScalingState(modalNode);
++      }
++
++      GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
++      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
++
 +      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
 +          &yogaNode_, ownerHeight);
++
 +      if (needsRescale) {
-+        // Reset state, apply scaling, recalculate
 +        GuideLayout::getInstance().resetModalSubtreeTags();
 +        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
 +        GuideLayout::getInstance().scanAndScaleModalSubtrees(&yogaNode_);
 +        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
-+        // Restore original styles after layout calculation to prevent repeated
-+        // scaling
-+        GuideLayout::getInstance().restoreOriginalStyles();
 +      }
 +    } else {
 +      // Clear all state when Modal doesn't exist
