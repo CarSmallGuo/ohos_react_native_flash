@@ -6,6 +6,7 @@
  */
 
 #include "GuideLayout.h"
+#include <react/renderer/components/view/YogaStylableProps.h>
 #include <react/renderer/core/ShadowNode.h>
 #include <yoga/Yoga.h>
 #include <yoga/node/Node.h>
@@ -55,9 +56,9 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
   }
 
   if (std::strcmp(componentName, "ModalHostView") == 0) {
-    // Found Modal node, scale all its children
-    // Use scaling function with percentage handling
-    // Modal node itself doesn't have percentage, so pass false for both
+    // Scale all children of Modal node
+    // Note: original styles are already restored by restoreModalSubtreeStyles()
+    // in YogaLayoutableShadowNode before entering this function
     size_t childCount = yogaNode->getChildCount();
     for (size_t i = 0; i < childCount; ++i) {
       YGNodeRef child = yogaNode->getChild(i);
@@ -124,29 +125,6 @@ void GuideLayout::scaleYogaNodeStyleWithPercentHandling(
   }
 
   auto* node = toYogaNode(yogaNode);
-
-  // Get ShadowNode Tag for stable identification across clones
-  void* context = node->getContext();
-  int32_t tag = -1;
-  if (context) {
-    auto* shadowNode = static_cast<ShadowNode*>(context);
-    if (shadowNode) {
-      tag = shadowNode->getTag();
-    }
-  }
-
-  // Save original style before any modification (only save once per tag)
-  // Use Tag as key because YGNodeRef changes when ShadowTree is cloned
-  if (tag >= 0 && originalStyles_.find(tag) == originalStyles_.end()) {
-    originalStyles_[tag] = std::make_pair(yogaNode, node->style());
-  } else if (tag >= 0) {
-    // Tag already exists - update YGNodeRef and restore original style first
-    // This prevents double scaling when node is cloned with already-scaled
-    // style
-    originalStyles_[tag].first = yogaNode;
-    // Restore original style before scaling
-    node->setStyle(originalStyles_[tag].second);
-  }
 
   auto& style = node->style();
   bool modified = false;
@@ -412,58 +390,62 @@ YGNodeRef GuideLayout::findModalNode(YGNodeRef rootYogaNode) {
 
 YGNodeRef GuideLayout::findL4Node(YGNodeRef modalNode) {
   // Find L4 node: Modal (L0) -> L1 -> L2 -> L3 -> L4
+  // At each level, pick the first child that itself has children,
+  // to skip leaf nodes like overlay.
   if (!modalNode) {
     return nullptr;
   }
+
+  auto pickChild = [](yoga::Node* parent) -> YGNodeRef {
+    if (!parent)
+      return nullptr;
+    size_t count = parent->getChildCount();
+    for (size_t i = 0; i < count; ++i) {
+      YGNodeRef child = parent->getChild(i);
+      if (child) {
+        auto* c = static_cast<yoga::Node*>(child);
+        if (c && c->getChildCount() > 0) {
+          return child;
+        }
+      }
+    }
+    // fallback: return first child even if it has no children
+    return (count > 0) ? parent->getChild(0) : nullptr;
+  };
 
   auto* modal = toYogaNode(modalNode);
   if (!modal) {
     return nullptr;
   }
 
-  // Get L1: Modal's first child
-  YGNodeRef L1 = modal->getChild(0);
+  // L0 -> L1
+  YGNodeRef L1 = pickChild(modal);
   if (!L1) {
     return nullptr;
   }
 
-  // Get L2: L1's first child
-  auto* nodeL1 = toYogaNode(L1);
-  if (!nodeL1) {
-    return nullptr;
-  }
-  YGNodeRef L2 = nodeL1->getChild(0);
+  // L1 -> L2
+  YGNodeRef L2 = pickChild(toYogaNode(L1));
   if (!L2) {
     return nullptr;
   }
 
-  // Get L3: L2's first child
-  auto* nodeL2 = toYogaNode(L2);
-  if (!nodeL2) {
-    return nullptr;
-  }
-  YGNodeRef L3 = nodeL2->getChild(0);
+  // L2 -> L3
+  YGNodeRef L3 = pickChild(toYogaNode(L2));
   if (!L3) {
     return nullptr;
   }
 
-  // Get L4: L3's first child
-  auto* nodeL3 = toYogaNode(L3);
-  if (!nodeL3) {
-    return nullptr;
-  }
-  YGNodeRef L4 = nodeL3->getChild(0);
-
+  // L3 -> L4
+  YGNodeRef L4 = pickChild(toYogaNode(L3));
   return L4;
 }
 
-float GuideLayout::calculateTopDistance(YGNodeRef modalNode) {
+float GuideLayout::calculateTopDistance(YGNodeRef L4) {
   // Calculate top distance: L4.top + L5.top
-  // Modal (L0) -> L1 -> L2 -> L3 -> L4 -> L5
+  // L4 -> L5
   const int DEFAULT_VALUE = 100;
 
-  // Reuse findL4Node to get L4
-  YGNodeRef L4 = findL4Node(modalNode);
   if (!L4) {
     return DEFAULT_VALUE;
   }
@@ -509,39 +491,58 @@ bool GuideLayout::checkModalNeedsScaling(
   // Find Modal node
   YGNodeRef modalNode = findModalNode(rootYogaNode);
   if (!modalNode) {
-    // No Modal, reset scale factor
     scaleFactor_ = 1.0f;
     return false;
   }
 
-  // Get Modal's Tag for cache lookup
-  auto* yogaNode = toYogaNode(modalNode);
-  void* context = yogaNode->getContext();
+  // Get Modal Tag for dedup check
+  auto* modalYogaNode = toYogaNode(modalNode);
+  void* modalContext = modalYogaNode->getContext();
   int32_t modalTag = -1;
-  if (context) {
-    auto* shadowNode = static_cast<ShadowNode*>(context);
-    if (shadowNode) {
-      modalTag = shadowNode->getTag();
+  if (modalContext) {
+    auto* modalShadowNode = static_cast<ShadowNode*>(modalContext);
+    if (modalShadowNode) {
+      modalTag = modalShadowNode->getTag();
     }
   }
 
-  // Check if we have cached scale info for this Modal
+  // Get L4 node from Modal
+  YGNodeRef L4 = findL4Node(modalNode);
+  if (!L4) {
+    // L4 not found, cannot proceed with scaling
+    scaleFactor_ = 1.0f;
+    return false;
+  }
+
+  // Recursively find maximum content height in L5 subtree
+  // At this point, if Modal was previously scaled, the caller has already
+  // restored original styles and relaid out, so layout results are original
+  auto* nodeL4 = toYogaNode(L4);
+  YGNodeRef L5 =
+      (nodeL4 && nodeL4->getChildCount() > 0) ? nodeL4->getChild(0) : nullptr;
+  float maxContentHeight = L5 ? findMaxContentHeight(L5, screenHeight) : 0;
+
+  // Check cache: if content hasn't changed, reuse cached result
   if (modalTag >= 0) {
     auto cacheIt = modalScaleCache_.find(modalTag);
     if (cacheIt != modalScaleCache_.end()) {
-      // Use cached values
-      scaleFactor_ = cacheIt->second.scaleFactor;
-      topDistance_ = cacheIt->second.topDistance;
-      return cacheIt->second.needsScale;
+      bool contentChanged =
+          std::abs(maxContentHeight - cacheIt->second.maxContentHeight) > 1.0f;
+      bool screenChanged =
+          std::abs(screenHeight - cacheIt->second.screenHeight) > 1.0f;
+      if (!contentChanged && !screenChanged) {
+        scaleFactor_ = cacheIt->second.scaleFactor;
+        topDistance_ = cacheIt->second.topDistance;
+        return cacheIt->second.needsScale;
+      }
+      // Content changed, clear cache and recalculate
+      scaledModalTags_.erase(modalTag);
+      modalScaleCache_.erase(cacheIt);
     }
   }
 
-  // Recursively find maximum content height in Modal subtree (use original
-  // screen height as reference)
-  float maxContentHeight = findMaxContentHeight(modalNode, screenHeight);
-
   // Calculate top distance: L4.top + L5.top
-  topDistance_ = calculateTopDistance(modalNode);
+  topDistance_ = calculateTopDistance(L4);
 
   bool needsScale = maxContentHeight > screenHeight + 0.5;
 
@@ -574,16 +575,126 @@ bool GuideLayout::checkModalNeedsScaling(
     scaleFactor_ = 1.0f;
   }
 
-  // Cache the calculated scale info for this Modal
+  // Cache the calculated scale info and mark as scaled
   if (modalTag >= 0) {
     ModalScaleInfo info;
     info.scaleFactor = scaleFactor_;
     info.topDistance = topDistance_;
+    info.maxContentHeight = maxContentHeight;
+    info.screenHeight = screenHeight;
     info.needsScale = needsScale;
     modalScaleCache_[modalTag] = info;
+    if (needsScale) {
+      scaledModalTags_.insert(modalTag);
+    }
   }
 
   return needsScale;
+}
+
+bool GuideLayout::isModalAlreadyScaled(YGNodeRef modalNode) {
+  if (!modalNode) {
+    return false;
+  }
+  auto* node = toYogaNode(modalNode);
+  void* context = node->getContext();
+  if (!context) {
+    return false;
+  }
+  auto* shadowNode = static_cast<ShadowNode*>(context);
+  if (!shadowNode) {
+    return false;
+  }
+  int32_t tag = shadowNode->getTag();
+  return scaledModalTags_.find(tag) != scaledModalTags_.end();
+}
+
+void GuideLayout::restoreModalSubtreeStyles(YGNodeRef modalNode) {
+  if (!modalNode) {
+    return;
+  }
+  auto* node = toYogaNode(modalNode);
+  size_t childCount = node->getChildCount();
+  for (size_t i = 0; i < childCount; ++i) {
+    YGNodeRef child = node->getChild(i);
+    if (child) {
+      restoreOriginalStyles(child);
+    }
+  }
+}
+
+void GuideLayout::restoreOriginalStyles(YGNodeRef yogaNode) {
+  if (!yogaNode) {
+    return;
+  }
+
+  auto* node = toYogaNode(yogaNode);
+
+  // Get the ShadowNode from context to access original props
+  void* context = node->getContext();
+  if (context) {
+    auto* shadowNode = static_cast<ShadowNode*>(context);
+    if (shadowNode) {
+      auto props = shadowNode->getProps();
+      if (props) {
+        auto* yogaProps = dynamic_cast<const YogaStylableProps*>(props.get());
+        if (yogaProps) {
+          // Restore the original yogaStyle from props
+          // This undoes any previous scaling that was applied to yogaNode_
+          node->setStyle(yogaProps->yogaStyle);
+        }
+      }
+    }
+  }
+
+  // Recursively restore children
+  size_t childCount = node->getChildCount();
+  for (size_t i = 0; i < childCount; ++i) {
+    YGNodeRef child = node->getChild(i);
+    if (child) {
+      restoreOriginalStyles(child);
+    }
+  }
+}
+
+void GuideLayout::clearModalScalingState(YGNodeRef modalNode) {
+  if (!modalNode) {
+    return;
+  }
+
+  // Collect all Paragraph nodes in the Modal subtree so their content
+  // caches get invalidated (needsContentRefreshTags_ is populated inside
+  // collectModalSubtreeTags). After collection we move only the refresh
+  // tags out, then clear the rest of the scaling bookkeeping.
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    modalSubtreeTags_.clear();
+    needsContentRefreshTags_.clear();
+  }
+
+  // Re-collect subtree tags – this fills both modalSubtreeTags_ and
+  // needsContentRefreshTags_ for every Paragraph under the Modal.
+  auto* node = toYogaNode(modalNode);
+  size_t childCount = node->getChildCount();
+  for (size_t i = 0; i < childCount; ++i) {
+    YGNodeRef child = node->getChild(i);
+    if (child) {
+      collectModalSubtreeTags(child);
+    }
+  }
+
+  // Now clear all scaling state but keep needsContentRefreshTags_ so that
+  // ParagraphShadowNode::getContent() will invalidate its cached content
+  // (which still holds the old scaled font sizes).
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    modalSubtreeTags_.clear();
+    modalScaleCache_.clear();
+    scaledModalTags_.clear();
+  }
+
+  scaleFactor_ = 1.0f;
+  topDistance_ = 0.0f;
 }
 
 void GuideLayout::resetYogaTreeState(YGNodeRef nodeRef) {
@@ -593,11 +704,9 @@ void GuideLayout::resetYogaTreeState(YGNodeRef nodeRef) {
 
   auto* node = toYogaNode(nodeRef);
 
-  // Reset layout flag
   node->setHasNewLayout(false);
   node->setDirty(true);
 
-  // Recursively process child nodes
   size_t childCount = node->getChildCount();
   for (size_t i = 0; i < childCount; ++i) {
     YGNodeRef child = node->getChild(i);
@@ -606,18 +715,5 @@ void GuideLayout::resetYogaTreeState(YGNodeRef nodeRef) {
     }
   }
 }
-
-void GuideLayout::restoreOriginalStyles() {
-  for (const auto& pair : originalStyles_) {
-    YGNodeRef nodeRef = pair.second.first;
-    const yoga::Style& style = pair.second.second;
-    if (nodeRef) {
-      auto* node = toYogaNode(nodeRef);
-      node->setStyle(style);
-      // No need to setDirty since layout calculation is already done
-    }
-  }
-}
-
 } // namespace react
 } // namespace facebook
