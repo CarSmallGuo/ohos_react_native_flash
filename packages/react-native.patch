@@ -2788,6 +2788,14 @@ index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..713380ddf344ab4ee01666cea25a80b4
  
  namespace facebook::react {
  using Content = ParagraphShadowNode::Content;
+@@ -167,7 +163,8 @@ void ParagraphShadowNode::updateStateIfNeeded(const Content& content) {
+ 
+   react_native_assert(textLayoutManager_);
+-  if (state.attributedString == content.attributedString) {
++  if (state.attributedString == content.attributedString &&
++      state.paragraphAttributes == content.paragraphAttributes) {
+     return;
+   }
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
 index 7911e94c465dad393736d2377dc36191c051698d..73f562c78bc2a7e3dfce887c915dbc601c90c887 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
