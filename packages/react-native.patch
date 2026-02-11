@@ -3273,7 +3273,7 @@ index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..b5d60022cc6bb2ef57c4c8b50a60cbe1
    textAttributes.layoutDirection =
        YGNodeLayoutGetDirection(&yogaNode_) == YGDirectionRTL
        ? LayoutDirection::RightToLeft
-
+       : LayoutDirection::LeftToRight;
 @@ -170,7 +196,8 @@ void ParagraphShadowNode::updateStateIfNeeded(const Content& content) {
    auto& state = getStateData();
  
