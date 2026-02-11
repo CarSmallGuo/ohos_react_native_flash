@@ -2160,7 +2160,7 @@ index 9bdf66b30184b9ecedc128da1c86a944b8121502..ca8167dfcaad4861641eb44bf1e93ba3
  import type {Spec as NativeReactDevToolsRuntimeSettingsModuleSpec} from '../../src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule';
 +import { Platform } from '../Utilities/Platform';
  
- if (__DEV__) 
+ if (__DEV__) {
    if (typeof global.queueMicrotask !== 'function') {
 @@ -140,6 +141,19 @@ if (__DEV__) {
        // or the code will throw for bundles that don't have it.
