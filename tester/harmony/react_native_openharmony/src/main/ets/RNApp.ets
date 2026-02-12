@@ -22,7 +22,7 @@ import {
   ComponentBuilderContext,
 } from './RNOH';
 import { RNSurface, SurfaceConfig2 } from './RNSurface';
-import { LogBoxDialog } from "./LogBoxDialog"
+import { LogBoxDialog } from './LogBoxDialog'
 
 
 interface CustomRNInstance {
@@ -121,82 +121,86 @@ export struct RNApp {
     this.cleanUp()
   }
 
+  private async setUpSurfaceAndContext() {
+    this.ctx = new RNComponentContext(
+      RNOHContext.fromCoreContext(
+        this.rnohCoreContext,
+        this.rnInstance
+      ),
+      wrappedCustomRNComponentBuilder,
+      wrapBuilder(buildRNComponentForTag),
+      new Map(),
+      this.wrappedCustomRNComponentBuilder// customWrappedCustomRNComponentBuilder
+    )
+    this.logBoxDialogController = new CustomDialogController({
+      cornerRadius: 0,
+      customStyle: true,
+      alignment: DialogAlignment.TopStart,
+      backgroundColor: Color.Transparent,
+      builder: LogBoxDialog({
+        ctx: this.ctx,
+        rnInstance: this.rnInstance,
+        initialProps: this.initialProps,
+        buildCustomComponent: this.buildCustomComponent,
+      })
+    })
+    this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe('SHOW',
+      () => {
+        this.logBoxDialogController.open()
+      }))
+    this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe('HIDE',
+      () => {
+        this.logBoxDialogController.close()
+      }))
+    this.cleanUpCallbacks.push(this.ctx.devToolsController.eventEmitter.subscribe('RELOAD', async () => {
+      await this.cleanUp()
+      this.init()
+    }))
+    await this.onSetUp(this.rnInstance)
+    const jsBundleExecutionStatus = this.rnInstance.getBundleExecutionStatus(this.jsBundleProvider?.getURL())
+    if (this.jsBundleProvider && jsBundleExecutionStatus === undefined) {
+      await this.rnInstance.runJSBundle(this.jsBundleProvider)
+      this.shouldShow = true
+      return;
+    }
+    if (jsBundleExecutionStatus !== 'DONE') {
+      this.cleanUpCallbacks.push(this.rnInstance.subscribeToLifecycleEvents('JS_BUNDLE_EXECUTION_FINISH',
+        (args) => {
+          if (args.appKeys.includes(this.appKey)) {
+            this.shouldShow = true
+          }
+        }))
+    } else {
+      this.shouldShow = true
+    }
+  }
+
   private async init() {
-    this.logger = this.rnohCoreContext!.logger.clone("RNApp")
-    const stopTracing = this.logger.clone("init").startTracing()
+    this.logger = this.rnohCoreContext!.logger.clone('RNApp')
+    const stopTracing = this.logger.clone('init').startTracing()
 
     try {
       await (async () => {
         this.rnInstance = await this.getOrCreateRNInstance()
-        this.ctx = new RNComponentContext(
-          RNOHContext.fromCoreContext(
-            this.rnohCoreContext,
-            this.rnInstance
-          ),
-          wrappedCustomRNComponentBuilder,
-          wrapBuilder(buildRNComponentForTag),
-          new Map(),
-          this.wrappedCustomRNComponentBuilder// customWrappedCustomRNComponentBuilder
-        )
-        this.logBoxDialogController = new CustomDialogController({
-          cornerRadius: 0,
-          customStyle: true,
-          alignment: DialogAlignment.TopStart,
-          backgroundColor: Color.Transparent,
-          builder: LogBoxDialog({
-            ctx: this.ctx,
-            rnInstance: this.rnInstance,
-            initialProps: this.initialProps,
-            buildCustomComponent: this.buildCustomComponent,
-          })
-        })
-        this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe("SHOW",
-          () => {
-            this.logBoxDialogController.open()
-          }))
-        this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe("HIDE",
-          () => {
-            this.logBoxDialogController.close()
-          }))
-        this.cleanUpCallbacks.push(this.ctx.devToolsController.eventEmitter.subscribe("RELOAD", async () => {
-          await this.cleanUp()
-          this.init()
-        }))
-        await this.onSetUp(this.rnInstance)
-        const jsBundleExecutionStatus = this.rnInstance.getBundleExecutionStatus(this.jsBundleProvider?.getURL())
-        if (this.jsBundleProvider && jsBundleExecutionStatus === undefined) {
-          await this.rnInstance.runJSBundle(this.jsBundleProvider)
-          this.shouldShow = true
-          return;
-        }
-        if (jsBundleExecutionStatus !== "DONE") {
-          this.cleanUpCallbacks.push(this.rnInstance.subscribeToLifecycleEvents("JS_BUNDLE_EXECUTION_FINISH",
-            (args) => {
-              if (args.appKeys.includes(this.appKey)) {
-                this.shouldShow = true
-              }
-            }))
-        } else {
-          this.shouldShow = true
-        }
+        this.setUpSurfaceAndContext()
       })()
       stopTracing()
     } catch (err) {
       if (err instanceof RNOHError) {
         this.rnohCoreContext!.reportRNOHError(err)
-      } else if (typeof err === "string") {
+      } else if (typeof err === 'string') {
         this.rnohCoreContext!.logger.error(err)
       } else if (err instanceof Error) {
         this.rnohCoreContext!.logger.error(err.message)
       } else {
-        this.rnohCoreContext!.logger.error("Fatal exception")
+        this.rnohCoreContext!.logger.error('Fatal exception')
       }
       stopTracing()
     }
   }
 
   private async cleanUp() {
-    const stopTracing = this.logger.clone("cleanUp").startTracing()
+    const stopTracing = this.logger.clone('cleanUp').startTracing()
     this.shouldShow = false
     if (this.shouldDestroyRNInstance) {
       await this.rnohCoreContext!.destroyAndUnregisterRNInstance(this.rnInstance)
@@ -206,7 +210,7 @@ export struct RNApp {
   }
 
   private getOrCreateRNInstance(): Promise<RNInstance> {
-    if (Object.keys(this.rnInstanceConfig).includes("rnInstance")) {
+    if (Object.keys(this.rnInstanceConfig).includes('rnInstance')) {
       return Promise.resolve((this.rnInstanceConfig as CustomRNInstance).rnInstance)
     } else {
       const options = this.rnInstanceConfig
@@ -231,7 +235,7 @@ export struct RNApp {
       }
     }
     .expandSafeArea([SafeAreaType.KEYBOARD])
-    .width("100%")
-    .height("100%")
+    .width('100%')
+    .height('100%')
   }
 }
