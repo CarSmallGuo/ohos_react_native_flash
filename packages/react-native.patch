@@ -3268,6 +3268,16 @@ index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..b5d60022cc6bb2ef57c4c8b50a60cbe1
    textAttributes.layoutDirection =
        YGNodeLayoutGetDirection(&yogaNode_) == YGDirectionRTL
        ? LayoutDirection::RightToLeft
+@@ -170,7 +196,8 @@ void ParagraphShadowNode::updateStateIfNeeded(const Content& content) {
+   auto& state = getStateData();
+ 
+   react_native_assert(textLayoutManager_);
+-  if (state.attributedString == content.attributedString) {
++  if (state.attributedString == content.attributedString &&
++      state.paragraphAttributes == content.paragraphAttributes) {
+     return;
+   }
+
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
 index 7911e94c465dad393736d2377dc36191c051698d..73f562c78bc2a7e3dfce887c915dbc601c90c887 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
