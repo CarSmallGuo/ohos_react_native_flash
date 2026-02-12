@@ -26,6 +26,7 @@ class ViewComponentInstance
       facebook::react::Point currentOffset,
       facebook::react::Rect parentBoundingBox);
   void setIsJSResponder(bool isJSResponder) override;
+  bool isAncestor(int32_t nodeId);
 
  public:
   ViewComponentInstance(Context context);
@@ -48,5 +49,7 @@ class ViewComponentInstance
   void onHoverOut() override;
   bool isJSResponder() const override;
   CustomNode& getLocalRootArkUINode() override;
+  void onScroll (int32_t nodeId, float offset) override;
+ 	float getPointScaleFactor() const;
 };
 } // namespace rnoh

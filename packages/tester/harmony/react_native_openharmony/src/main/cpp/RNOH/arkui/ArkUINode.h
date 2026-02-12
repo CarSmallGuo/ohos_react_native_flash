@@ -123,6 +123,10 @@ class ArkUINode {
    */
   ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType);
 
+  ArkUINodeDelegate* getArkUINodeDelegate() const {
+    return m_arkUINodeDelegate;
+  }
+
   /**
    * @brief Sets the delegate for handling node events and actions
    * @param arkUiNodeDelegate Pointer to the delegate implementation
