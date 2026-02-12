@@ -14,10 +14,9 @@ import Want from '@ohos.app.ability.Want';
 import { RNInstancesCoordinator } from "./RNInstancesCoordinator"
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import AbilityConfiguration from '@ohos.app.ability.Configuration';
-import { HttpClient, DefaultHttpClient } from "../HttpClient"
-import { EnvironmentCallback } from '@kit.AbilityKit';
-import { BusinessError } from '@kit.BasicServicesKit';
-import { EventEmitter } from './EventEmitter';
+import { HttpClient, DefaultHttpClient } from "../HttpClient";
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { OH_API_LEVEL_15 } from '.';
 
 /**
  Application developers are expected to extend this class. RNAbility aims to move much of the code to the RNOH side in order to improve stability.
@@ -90,7 +89,7 @@ export abstract class RNAbility extends UIAbility {
   private windowStage: window.WindowStage | undefined = undefined
   private rnInstancesCoordinator!: RNInstancesCoordinator
   private logger!: RNOHLogger
-
+  private config: AbilityConfiguration.Configuration | undefined = undefined
   private onWindowSizeChange = (windowSize: window.Size) => {
     this.rnInstancesCoordinator?.onWindowSizeChange(windowSize)
   }
@@ -100,11 +99,44 @@ export abstract class RNAbility extends UIAbility {
   private onWindowStageChange = (windowStageEvent: window.WindowStageEventType) => {
     this.rnInstancesCoordinator?.onWindowStageChange(windowStageEvent)
   }
+  private onSystemDensityChange = (density: number) => {
+    this.logger?.error("sqk onSystemDensityChange", density)
+    if (this.config && this.isOnlyChangeDensity(this.config, this.context.config)) {
+      this.config = this.context.config;
+      this.logger?.error("sqk 111111-----------", JSON.stringify(this.config))
+      this.rnInstancesCoordinator?.onConfigurationUpdate(this.config)
+    }
+  }
+
+  private isOnlyChangeDensity(oldConfig: AbilityConfiguration.Configuration,
+    newConfig: AbilityConfiguration.Configuration): boolean {
+    const allKeys = Object.keys(newConfig)
+    let isOnlyChangeChanged = false
+    for (const key of allKeys) {
+      if (key == 'screenDensity' || key == 'locale') {
+        // 跳过dpi的变化，不做判断
+        continue
+      }
+      if (oldConfig[key] == newConfig[key]) {
+        // 其他字段都是相同的，说明只是dpi的变化
+        isOnlyChangeChanged = true;
+      } else {
+        // 其他字段出现不同，说明onConfigurationUpdate必然被触发
+        this.logger?.error("sqk 1isOnlyChangeDensity-----------", key)
+        isOnlyChangeChanged = false
+        break
+      }
+    }
+    return isOnlyChangeChanged
+  }
 
   private subscribeWindowListeners() {
     this.mainWindow?.on('windowSizeChange', this.onWindowSizeChange)
     this.mainWindow?.on('windowRectChange', this.onWindowRectChange)
     this.windowStage?.on('windowStageEvent', this.onWindowStageChange)
+    if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
+      this.mainWindow?.on('systemDensityChange', this.onSystemDensityChange)
+    }
   }
 
   private unsubscribeWindowListeners() {
@@ -112,6 +144,9 @@ export abstract class RNAbility extends UIAbility {
       this.mainWindow?.off('windowSizeChange', this.onWindowSizeChange)
       this.mainWindow?.off('windowRectChange', this.onWindowRectChange)
       this.windowStage?.off('windowStageEvent', this.onWindowStageChange)
+      if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
+        this.mainWindow?.off('systemDensityChange', this.onSystemDensityChange)
+      }
     } catch {
       this.logger?.error("Error when trying to unsubscribe from window changes")
     }
@@ -119,6 +154,7 @@ export abstract class RNAbility extends UIAbility {
 
   onCreate(want: Want, launchParam?: AbilityConstant.LaunchParam) {
     this.logger = this.createLogger().clone("RNAbility")
+    this.config = this.context.config;
     this.rnInstancesCoordinator = RNInstancesCoordinator.create({
       logger: this.createLogger(),
       uiAbilityContext: this.context,
@@ -173,7 +209,7 @@ export abstract class RNAbility extends UIAbility {
       this.rnInstancesCoordinator?.postMessageToCpp("WINDOW_ID", windowID);
       this.rnInstancesCoordinator?.postMessageToCpp("BUNDLE_CODE_DIR", this.context.bundleCodeDir);
       this.rnInstancesCoordinator?.setMainWindow(mainWindow);
-      
+
       this.subscribeWindowListeners()
 
       await this.onWindowSetup(mainWindow)
@@ -194,7 +230,13 @@ export abstract class RNAbility extends UIAbility {
   }
 
   onConfigurationUpdate(config: AbilityConfiguration.Configuration) {
-    this.rnInstancesCoordinator?.onConfigurationUpdate(config)
+    this.logger?.error("sqk onConfigurationUpdate", JSON.stringify(config))
+    this.logger?.error("sqk onConfigurationUpdate 111", JSON.stringify(this.config))
+    if (!this.config || !this.isOnlyChangeDensity(this.config, config)) {
+      this.logger?.error("sqk 22222-------------")
+      this.rnInstancesCoordinator?.onConfigurationUpdate(config)
+    }
+    this.config = config
   }
 
   onForeground() {
