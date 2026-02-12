@@ -8,6 +8,10 @@
 #pragma once
 
 #include "ArkUINode.h"
+#include <thread>
+#include <atomic>
+#include <mutex>
+#include <condition_variable>
 
 namespace rnoh {
 /**
@@ -35,6 +39,8 @@ class CustomNodeDelegate {
    * @brief Triggered when the mouse or gesture leaves the node area
    */
   virtual void onHoverOut(){};
+
+  virtual void onScroll(facebook::react::Tag nodeId, float offset) {};
 };
 
 /**
@@ -48,6 +54,7 @@ class CustomNodeDelegate {
 class CustomNode : public ArkUINode {
  protected:
   CustomNodeDelegate* m_customNodeDelegate;
+  int32_t m_activeScrollChildId = -1;
 
   /**
    * @brief Called when ArkUI_NodeCustomEventType is
@@ -184,6 +191,17 @@ class CustomNode : public ArkUINode {
 
   int32_t m_measuredWidth = 0;
   int32_t m_measuredHeight = 0;
+  
+  // Debounce timer for insertChild
+  std::thread m_debounceThread;
+  std::atomic<bool> m_timerRunning{false};
+  std::atomic<bool> m_timerCancelled{false};
+  std::mutex m_timerMutex;
+  std::condition_variable m_timerCV;
+  
+  void startDebounceTimer();
+  void stopDebounceTimer();
+  void debounceTimerFunc();
 };
 
 } // namespace rnoh

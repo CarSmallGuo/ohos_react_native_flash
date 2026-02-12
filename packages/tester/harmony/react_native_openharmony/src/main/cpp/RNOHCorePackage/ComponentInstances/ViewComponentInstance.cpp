@@ -7,6 +7,7 @@
 
 #include "ViewComponentInstance.h"
 #include "conversions.h"
+#include "RNOH/arkui/TouchEventDispatcher.h"
 
 namespace rnoh {
 ViewComponentInstance::ViewComponentInstance(Context context)
@@ -155,5 +156,13 @@ void ViewComponentInstance::onClick() {
 
 CustomNode& ViewComponentInstance::getLocalRootArkUINode() {
   return m_customNode;
+}
+
+void ViewComponentInstance::onScroll(int32_t nodeId, float offset) {
+  dispatcher.updateOffset(nodeId, offset / getPointScaleFactor());
+}
+
+float ViewComponentInstance::getPointScaleFactor() const {
+  return m_layoutMetrics.pointScaleFactor;
 }
 } // namespace rnoh
