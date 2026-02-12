@@ -529,6 +529,7 @@ export struct RNSurface {
   private isSurfaceContentAdaptive: boolean | undefined = undefined
 
   aboutToAppear() {
+    (this.ctx.rnInstance as RNInstanceImpl).setUIContext(this.getUIContext());
     if (Object.keys(this.surfaceConfig).includes("surfaceHandle")) {
       this.isSurfaceContentAdaptive = (this.surfaceConfig as SurfaceConfig1).isSurfaceContentAdaptive;
     } else {
