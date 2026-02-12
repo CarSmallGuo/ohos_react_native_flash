@@ -2788,7 +2788,7 @@ index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..713380ddf344ab4ee01666cea25a80b4
  
  namespace facebook::react {
  using Content = ParagraphShadowNode::Content;
-@@ -167,7 +163,8 @@ void ParagraphShadowNode::updateStateIfNeeded(const Content& content) {
+@@ -167,5 +163,6 @@ void ParagraphShadowNode::updateStateIfNeeded(const Content& content) {
  
    react_native_assert(textLayoutManager_);
 -  if (state.attributedString == content.attributedString) {
