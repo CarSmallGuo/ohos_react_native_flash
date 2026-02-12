@@ -166,8 +166,9 @@ ArkUINode::ArkUINode(ArkUI_NodeHandle nodeHandle) : m_nodeHandle(nodeHandle) {
   DLOG(WARNING) << "ArkUINode constructor with nodeHandle is not recommended."
                 << "Use ArkUINode(Context::Shared, ArkUI_NodeType) instead to"
                 << "avoid issues with subwindows in custom components.";
-  maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
-      m_nodeHandle, receiveEvent));
+  maybeThrow(
+      NativeNodeApi::getInstance()->addNodeEventReceiver(
+          m_nodeHandle, receiveEvent));
   {
     std::lock_guard<std::mutex> lock(NODE_BY_HANDLE_MUTEX);
     NODE_BY_HANDLE.emplace(m_nodeHandle, this);
@@ -183,8 +184,9 @@ ArkUINode::ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType) {
   }
   m_nodeHandle = m_nodeApi->createNode(nodeType);
   RNOH_ASSERT(m_nodeHandle != nullptr);
-  maybeThrow(NativeNodeApi::getInstance()->addNodeEventReceiver(
-      m_nodeHandle, receiveEvent));
+  maybeThrow(
+      NativeNodeApi::getInstance()->addNodeEventReceiver(
+          m_nodeHandle, receiveEvent));
   {
     std::lock_guard<std::mutex> lock(NODE_BY_HANDLE_MUTEX);
     NODE_BY_HANDLE.emplace(m_nodeHandle, this);
@@ -898,8 +900,9 @@ ArkUI_IntOffset ArkUINode::getLayoutPosition() {
 }
 
 void ArkUINode::registerNodeEvent(ArkUI_NodeEventType eventType) {
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
-      m_nodeHandle, eventType, eventType, this));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeEvent(
+          m_nodeHandle, eventType, eventType, this));
 }
 
 void ArkUINode::unregisterNodeEvent(ArkUI_NodeEventType eventType) {
