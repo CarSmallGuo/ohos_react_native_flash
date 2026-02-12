@@ -8,8 +8,13 @@
 #include "CustomNode.h"
 
 #include <glog/logging.h>
+#include <chrono>
 #include <memory>
+#include "ArkUINodeRegistry.h"
 #include "NativeNodeApi.h"
+#include "RNOH/ComponentInstance.h"
+#include "RNOH/CppComponentInstance.h"
+#include "TouchEventDispatcher.h"
 
 namespace rnoh {
 static const int32_t ON_MEASURE_TARGET_ID = 89;
@@ -39,18 +44,21 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
   registerNodeEvent(NODE_ON_CLICK);
 #endif
   registerNodeEvent(NODE_ON_HOVER);
-  maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
-      m_nodeHandle, receiveCustomEvent));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
-      ON_MEASURE_TARGET_ID,
-      this));
-  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
-      m_nodeHandle,
-      ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
-      ON_LAYOUT_TARGET_ID,
-      this));
+  maybeThrow(
+      NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
+          m_nodeHandle, receiveCustomEvent));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeCustomEvent(
+          m_nodeHandle,
+          ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
+          ON_MEASURE_TARGET_ID,
+          this));
+  maybeThrow(
+      NativeNodeApi::getInstance()->registerNodeCustomEvent(
+          m_nodeHandle,
+          ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
+          ON_LAYOUT_TARGET_ID,
+          this));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -66,6 +74,7 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
 void CustomNode::insertChild(ArkUINode& child, std::size_t index) {
   m_nodeApi->insertChildAt(
       m_nodeHandle, child.getArkUINodeHandle(), static_cast<int32_t>(index));
+  startDebounceTimer();
 }
 
 void CustomNode::addChild(ArkUINode& child) {
@@ -76,8 +85,9 @@ void CustomNode::removeChild(ArkUINode& child) {
   if (child.isFocused()) {
     child.setFocusStatus(0);
   }
-  maybeThrow(NativeNodeApi::getInstance()->removeChild(
-      m_nodeHandle, child.getArkUINodeHandle()));
+  maybeThrow(
+      NativeNodeApi::getInstance()->removeChild(
+          m_nodeHandle, child.getArkUINodeHandle()));
 }
 
 void CustomNode::setCustomNodeDelegate(CustomNodeDelegate* customNodeDelegate) {
@@ -102,6 +112,33 @@ void CustomNode::onNodeEvent(
       }
     }
   }
+
+  // Handle custom overflow scroll event
+  if (eventType ==
+      static_cast<ArkUI_NodeEventType>(CUSTOM_OVERFLOW_SCROLL_EVENT)) {
+    int32_t currentSourceId = eventArgs[0].i32;
+    float offset = eventArgs[1].f32;
+
+    if (m_activeScrollChildId == -1) {
+      m_activeScrollChildId = currentSourceId;
+    }
+
+    if (currentSourceId != m_activeScrollChildId) {
+      return;
+    }
+
+    auto* delegate = this->getArkUINodeDelegate();
+    if (delegate != nullptr) {
+      auto* componentInstance =
+          dynamic_cast<rnoh::ComponentInstance*>(delegate);
+      if (componentInstance != nullptr) {
+        facebook::react::Tag rnTag = componentInstance->getTag();
+        LOG(ERROR) << "CustomNode Scroll Tag: " << rnTag
+                   << " SourceId: " << currentSourceId << " Offset: " << offset;
+        m_customNodeDelegate->onScroll(rnTag, offset);
+      }
+    }
+  }
 }
 
 void CustomNode::onClick() {
@@ -120,6 +157,7 @@ void CustomNode::onMeasure(ArkUI_NodeCustomEventType eventType) {}
 void CustomNode::onLayout() {}
 
 CustomNode::~CustomNode() {
+  stopDebounceTimer();
   unregisterNodeEvent(NODE_ON_CLICK);
   unregisterNodeEvent(NODE_ON_HOVER);
   NativeNodeApi::getInstance()->unregisterNodeCustomEvent(
@@ -178,5 +216,51 @@ int32_t CustomNode::getMeasuredWidth() {
 
 int32_t CustomNode::getMeasuredHeight() {
   return m_measuredHeight;
+}
+
+void CustomNode::startDebounceTimer() {
+  // Cancel any existing timer
+  m_timerCancelled = true;
+  m_timerCV.notify_all();
+
+  // Wait for previous thread to finish
+  if (m_debounceThread.joinable()) {
+    m_debounceThread.join();
+  }
+
+  // Start new timer
+  m_timerCancelled = false;
+  m_timerRunning = true;
+  m_debounceThread = std::thread(&CustomNode::debounceTimerFunc, this);
+}
+
+void CustomNode::stopDebounceTimer() {
+  m_timerCancelled = true;
+  m_timerRunning = false;
+  m_timerCV.notify_all();
+
+  if (m_debounceThread.joinable()) {
+    m_debounceThread.join();
+  }
+}
+
+void CustomNode::debounceTimerFunc() {
+  std::unique_lock<std::mutex> lock(m_timerMutex);
+
+  // Wait for 100ms or until cancelled
+  if (m_timerCV.wait_for(lock, std::chrono::milliseconds(100), [this]() {
+        return m_timerCancelled.load();
+      })) {
+    // Timer was cancelled (new insertChild called or object being destroyed)
+    return;
+  }
+
+  // Timer completed without being cancelled - this is the last insertChild
+  if (m_timerRunning && !m_timerCancelled) {
+    NativeNodeApi::getInstance()->markDirty(
+        getArkUINodeHandle(), ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+  }
+
+  m_timerRunning = false;
 }
 } // namespace rnoh

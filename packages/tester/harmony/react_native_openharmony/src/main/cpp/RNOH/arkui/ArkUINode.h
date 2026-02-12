@@ -45,7 +45,7 @@ class ArkUINodeDelegate {
    * Called when an ArkUI node is about to be destroyed.
    * @param node The node being destroyed
    */
-  virtual void onArkUINodeDestroy(ArkUINode* /*node*/){};
+  virtual void onArkUINodeDestroy(ArkUINode* /*node*/) {};
 
   /**
    * Called when an accessibility action is triggered on the node.
@@ -54,13 +54,13 @@ class ArkUINodeDelegate {
    */
   virtual void onArkUINodeAccessibilityAction(
       ArkUINode* /*node*/,
-      const std::string& /*actionName*/){};
+      const std::string& /*actionName*/) {};
 
   /**
    * Called to handle intercepted touch events on the node.
    * @param event The touch event data
    */
-  virtual void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event){};
+  virtual void onArkUINodeTouchIntercept(const ArkUI_UIInputEvent* event) {};
 };
 
 /**
@@ -122,6 +122,10 @@ class ArkUINode {
    * @param nodeType Type of ArkUI node to create
    */
   ArkUINode(const Context::Shared context, ArkUI_NodeType nodeType);
+
+  ArkUINodeDelegate* getArkUINodeDelegate() const {
+    return m_arkUINodeDelegate;
+  }
 
   /**
    * @brief Sets the delegate for handling node events and actions
