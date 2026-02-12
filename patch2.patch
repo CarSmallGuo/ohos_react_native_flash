@@ -1,0 +1,179 @@
+diff -ruN /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/AvifToPixelMapHandler.ets /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/AvifToPixelMapHandler.ets
+--- /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/AvifToPixelMapHandler.ets	1970-01-01 00:00:00.000000000 +0000
++++ /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/AvifToPixelMapHandler.ets	2026-02-11 14:01:23.998652608 +0000
+@@ -0,0 +1,136 @@
++/**
++ * Copyright (c) 2026
++ *
++ * AVIF -> PixelMap decode handler (ArkTS side).
++ *
++ * This file is .ets so it can import ArkTS-only modules.
++ * It registers a global handler called by RNInstance.ts without requiring
++ * RNInstance.ts to import ArkTS modules.
++ */
++
++import util from '@ohos.util'
++import fs from '@ohos.file.fs'
++import { image } from '@kit.ImageKit'
++import { AvifDecoderTS } from '@cangjie-tpc/avifhybrid'
++import { fetchDataFromUrl } from './HttpRequestHelper'
++
++type DecodeRequest = {
++  tag: number
++  uri: string
++}
++
++type CJReturnValue = {
++  code: number
++  issuccess: boolean
++  color?: Uint8Array | ArrayBuffer
++}
++
++function toUint8Array(v: Uint8Array | ArrayBuffer): Uint8Array {
++  return v instanceof Uint8Array ? v : new Uint8Array(v)
++}
++
++async function readBytes(resourceManager: any, uri: string): Promise<Uint8Array> {
++  if (uri.startsWith('data:')) {
++    const pos = uri.indexOf(';base64,')
++    if (pos >= 0) {
++      const b64 = uri.slice(pos + ';base64,'.length)
++      const base64 = new util.Base64Helper()
++      return new Uint8Array(base64.decodeSync(b64))
++    }
++    return new Uint8Array()
++  }
++
++  if (uri.startsWith('http://') || uri.startsWith('https://')) {
++    const res = await fetchDataFromUrl(uri, { usingCache: true })
++    return new Uint8Array(res.result)
++  }
++
++  if (uri.startsWith('file://')) {
++    const path = uri.replace('file://', '')
++    const file = fs.openSync(path, fs.OpenMode.READ_ONLY)
++    const stat = await fs.stat(path)
++    const buf = new ArrayBuffer(stat.size)
++    await fs.read(file.fd, buf)
++    fs.closeSync(file)
++    return new Uint8Array(buf)
++  }
++
++  if (uri.startsWith('resource://RAWFILE/')) {
++    const path = uri.replace('resource://RAWFILE/', '')
++    return resourceManager.getRawFileContentSync(path) as Uint8Array
++  }
++
++  if (uri.startsWith('asset://')) {
++    const path = uri.replace('asset://', '')
++    return resourceManager.getRawFileContentSync(`assets/${path}`) as Uint8Array
++  }
++
++  // Fallback: treat as filesystem path
++  try {
++    const file = fs.openSync(uri, fs.OpenMode.READ_ONLY)
++    const stat = await fs.stat(uri)
++    const buf = new ArrayBuffer(stat.size)
++    await fs.read(file.fd, buf)
++    fs.closeSync(file)
++    return new Uint8Array(buf)
++  } catch (_) {
++    return new Uint8Array()
++  }
++}
++
++async function handleAvifDecodeToPixelMap(rnInstance: any, req: DecodeRequest): Promise<void> {
++  const resourceManager = (rnInstance as any).uiAbilityContext?.resourceManager ?? (rnInstance as any).resourceManager
++  const napiBridge = (rnInstance as any).napiBridge
++  if (!resourceManager || !napiBridge) {
++    return
++  }
++
++  const encoded = await readBytes(resourceManager, req.uri)
++  if (encoded.byteLength === 0) {
++    return
++  }
++
++  const decoder = new AvifDecoderTS()
++  try {
++    const created = decoder.createWithThread(encoded, 0)
++    if (!created) {
++      return
++    }
++
++    const width = decoder.getWidth()
++    const height = decoder.getHeight()
++
++    // Decode first frame (static AVIF => frame 0)
++    const frame = decoder.nthFrameffi(0, width, height) as unknown as CJReturnValue
++    if (!frame?.issuccess || frame.code !== 0 || !frame.color) {
++      return
++    }
++
++    const color = toUint8Array(frame.color)
++
++    const initOpts: any = {
++      size: { width, height },
++      pixelFormat: (image as any).PixelMapFormat?.RGBA_8888 ?? 2,
++      alphaType: (image as any).AlphaType?.UNPREMUL ?? 0,
++      editable: false,
++    }
++
++    const pixelMap: image.PixelMap = await (image as any).createPixelMap(
++      color.buffer,
++      initOpts,
++    )
++
++    napiBridge.setImagePixelMap((rnInstance as any).getId?.() ?? (rnInstance as any).id, req.tag, pixelMap)
++  } finally {
++    decoder.release()
++  }
++}
++
++;(globalThis as any).__rnohAvifDecodeToPixelMapHandler = (rnInstance: any, payload: any) => {
++  // fire-and-forget
++  try {
++    handleAvifDecodeToPixelMap(rnInstance, payload as DecodeRequest)
++  } catch (_) {
++    // ignore
++  }
++}
+diff -ruN /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/EtsRNOHContext.ets /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/EtsRNOHContext.ets
+--- /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/EtsRNOHContext.ets	2026-02-11 08:42:16.000000000 +0000
++++ /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/EtsRNOHContext.ets	2026-02-11 14:01:53.566126829 +0000
+@@ -15,6 +15,7 @@
+ import { RNComponentDataSource } from './RNComponentDataSource'
+ import { RNOHPackage } from './RNOHPackage'
+ import { RNInstanceImpl } from "./RNInstance"
++import "./AvifToPixelMapHandler"
+ import { Content } from '@ohos.arkui.node';
+ import lang from '@arkts.lang'
+ 
+diff -ruN /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/RNInstance.ts /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/RNInstance.ts
+--- /mnt/data/rnoh_latest/ohos_react_native-0.77.1-rc.1-ohos-packages-tester-harmony-react_native_openharmony-src/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/RNInstance.ts	2026-02-11 08:42:16.000000000 +0000
++++ /mnt/data/rnoh_mod/packages/tester/harmony/react_native_openharmony/src/main/ets/RNOH/RNInstance.ts	2026-02-11 14:05:43.056945531 +0000
+@@ -641,6 +641,7 @@
+     );
+     this.subscribeToDevTools();
+     this.registerRNOHMarker();
++    this.registerAvifDecodeToPixelMap();
+   }
+ 
+   public async onDestroy(shouldTryDisconnectingDebugger: boolean = true) {
+@@ -1339,6 +1340,16 @@
+     });
+   }
+ 
++
++  private registerAvifDecodeToPixelMap() {
++    this.cppEventEmitter.subscribe("RNOH_DECODE_AVIF_TO_PIXELMAP", (payload: any) => {
++      const handler = (globalThis as any).__rnohAvifDecodeToPixelMapHandler;
++      if (typeof handler === "function") {
++        handler(this, payload);
++      }
++    });
++  }
++
+   private registerRNOHMarker() {
+     this.cppEventEmitter.subscribe("logRNOHMarker",
+       (payload: RNOHMarkerEventPayload): void =>
