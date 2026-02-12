@@ -44,21 +44,18 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
   registerNodeEvent(NODE_ON_CLICK);
 #endif
   registerNodeEvent(NODE_ON_HOVER);
-  maybeThrow(
-      NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
-          m_nodeHandle, receiveCustomEvent));
-  maybeThrow(
-      NativeNodeApi::getInstance()->registerNodeCustomEvent(
-          m_nodeHandle,
-          ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
-          ON_MEASURE_TARGET_ID,
-          this));
-  maybeThrow(
-      NativeNodeApi::getInstance()->registerNodeCustomEvent(
-          m_nodeHandle,
-          ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
-          ON_LAYOUT_TARGET_ID,
-          this));
+  maybeThrow(NativeNodeApi::getInstance()->addNodeCustomEventReceiver(
+      m_nodeHandle, receiveCustomEvent));
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
+      m_nodeHandle,
+      ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE,
+      ON_MEASURE_TARGET_ID,
+      this));
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
+      m_nodeHandle,
+      ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
+      ON_LAYOUT_TARGET_ID,
+      this));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -85,9 +82,8 @@ void CustomNode::removeChild(ArkUINode& child) {
   if (child.isFocused()) {
     child.setFocusStatus(0);
   }
-  maybeThrow(
-      NativeNodeApi::getInstance()->removeChild(
-          m_nodeHandle, child.getArkUINodeHandle()));
+  maybeThrow(NativeNodeApi::getInstance()->removeChild(
+      m_nodeHandle, child.getArkUINodeHandle()));
 }
 
 void CustomNode::setCustomNodeDelegate(CustomNodeDelegate* customNodeDelegate) {

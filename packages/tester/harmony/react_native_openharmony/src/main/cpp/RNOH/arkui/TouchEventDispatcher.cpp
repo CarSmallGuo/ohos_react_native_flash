@@ -165,9 +165,9 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
         continue;
       }
       registerTargetForTouch(activeTouch, touchTarget);
-    } else if (
-        auto touchTargetEntry = m_touchTargetByTouchId.find(activeTouch.id);
-        touchTargetEntry != m_touchTargetByTouchId.end()) {
+    } else if (auto touchTargetEntry =
+                   m_touchTargetByTouchId.find(activeTouch.id);
+               touchTargetEntry != m_touchTargetByTouchId.end()) {
       const auto& touchTarget = touchTargetEntry->second;
       if (touchTarget == nullptr) {
         continue;
