@@ -626,18 +626,30 @@ void YogaLayoutableShadowNode::layoutTree(
     YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
 
     if (modalNode) {
-      // Check if Modal height exceeds screen
+      bool wasScaled =
+          GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
+
+      // If Modal was previously scaled, restore original styles AND clear
+      // scaling state (scaleFactor, modalSubtreeTags, Paragraph caches)
+      // BEFORE relayout, so that the relayout produces a fully consistent
+      // result: original Yoga styles + original (unscaled) font sizes.
+      // This ensures checkModalNeedsScaling reads accurate original
+      // maxContentHeight instead of a mix of original styles with stale
+      // scaled-font Paragraph measurements.
+      if (wasScaled) {
+        GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
+        GuideLayout::getInstance().clearModalScalingState(modalNode);
+        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
+        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
+      }
+
       bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
           &yogaNode_, ownerHeight);
       if (needsRescale) {
-        // Reset state, apply scaling, recalculate
         GuideLayout::getInstance().resetModalSubtreeTags();
         GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
         GuideLayout::getInstance().scanAndScaleModalSubtrees(&yogaNode_);
         YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
-        // Restore original styles after layout calculation to prevent repeated
-        // scaling
-        GuideLayout::getInstance().restoreOriginalStyles();
       }
     } else {
       // Clear all state when Modal doesn't exist
