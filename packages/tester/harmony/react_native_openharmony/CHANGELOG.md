@@ -1,5 +1,11 @@
 # Changelog
 
+## Internal: v0.77.50
+
+- [chore]: updated to version 6.1.0.265(0.77.50),([dc8062500](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dc8062500d3ef0475c25e00775507a4bc1e433c4))
+- fix:rebuild hermes without DEBUGGER,([7a708d8e9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7a708d8e902f834c179638e9f79dad4f6148c5b8))
+- fix: Textinput cursor jumps randomly,([47d14e166](https://gitcode.com/openharmony-sig/ohos_react_native/commit/47d14e166e1d246f82faea5c0cf94076f07d93e1))
+
 ## Internal: v0.77.44
 
 - [chore]: updated to version 6.0.2.221(0.77.44),([539627a6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/539627a689080d40eb8e114ea33721104f687c8a))
