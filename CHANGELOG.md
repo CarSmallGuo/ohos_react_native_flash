@@ -1,4 +1,8 @@
 # Changelog
+
+## v0.82.9
+- fix: Textinput cursor jumps randomly,([86647afa2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/86647afa29dac60e493131776c316a7d78bf84d8))
+
 ## v0.82.3
 
 - [chore]: updated to version 6.1.0.250(0.82.2),([3b12a9c87](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3b12a9c878b1fd8824d1f3b425559cb22e1a893d))
