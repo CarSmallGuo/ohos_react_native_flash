@@ -8,23 +8,30 @@
 #include "ViewComponentInstance.h"
 #include "conversions.h"
 #include "RNOH/DirectNodeLayoutHelper.h"
+#include "RNOH/arkui/NativeNodeApi.h"
+#include <arkui/native_node.h>
 #include <glog/logging.h>
 
 namespace rnoh {
 
 // ============================================================================
-// FlexNode-First Strategy:
-// View components now default to FlexNode instead of CustomNode.
-// CustomNode code is preserved for potential future optimizations.
+// CustomNode Strategy:
+// All View components use CustomNode + self-implemented Flex layout.
+// FlexNode code is preserved as comments for potential rollback.
 // ============================================================================
 
 bool ViewComponentInstance::shouldUseFlexNode(
     const facebook::react::ViewProps& props) {
-  // FlexNode-First: Always return true
+  // [方案变更] CustomNode 方案：始终返回 false，不使用 FlexNode
   (void)props;
+  return false;
+
+  /* === 原 FlexNode-First 逻辑（保留，不删除）===
+  // FlexNode-First: Always return true
   return true;
-  
-  /* === Original logic (preserved) ===
+  */
+
+  /* === 原始条件判断逻辑（保留，不删除）===
   const auto& yogaStyle = props.yogaStyle;
   auto flexWrap = yogaStyle.flexWrap();
   auto flexDirection = yogaStyle.flexDirection();
@@ -55,13 +62,22 @@ bool ViewComponentInstance::shouldUseFlexNode(
 ViewComponentInstance::ViewComponentInstance(Context context)
     : CppComponentInstance(std::move(context)) {
   if (m_isDirectBinding) {
-    // DirectBinding 模式：使用 FlexNode（已有实现，不改）
+    // [方案变更] DirectBinding 模式：使用 CustomNode + 自实现 Flex 布局
+    // CustomNode 无内置 Flex 引擎，避免 setSize 触发 measure 级联
+    m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
+    m_customNode->setCustomNodeDelegate(this);
+    m_customNode->setCustomMeasureEnabled(true);  // 启用自定义 measure/layout
+    m_useFlexNode = false;
+    m_nodeInitialized = true;
+
+    /* === 原 FlexNode 逻辑（保留，不删除）===
     m_flexNode = std::make_unique<FlexNode>(m_arkUINodeCtx);
     m_flexNode->setFlexNodeDelegate(this);
     m_useFlexNode = true;
     m_nodeInitialized = true;
+    */
   } else {
-    // 非 DirectBinding 模式：始终使用 CustomNode，永不使用 FlexNode
+    // 非 DirectBinding 模式：始终使用 CustomNode
     m_customNode = std::make_unique<CustomNode>(m_arkUINodeCtx);
     m_customNode->setCustomNodeDelegate(this);
     m_useFlexNode = false;
@@ -230,10 +246,15 @@ void ViewComponentInstance::reapplyLayoutToCurrentNode() {
       arkNode.setHeightPercent(heightDim.value().unwrap());
     }
   } else if (hasFlex || hasFlexGrow) {
-    arkNode.setWidthPercent(1.0f);
-    arkNode.setHeightPercent(1.0f);
     float flexValue = hasFlex ? flex.unwrap() : flexGrow.unwrap();
     arkNode.setFlexGrow(flexValue);
+    // flex/flexGrow 只影响主轴，显式尺寸应保留
+    if (hasExplicitWidth) {
+      arkNode.setWidth(widthDim.value().unwrap());
+    }
+    if (hasExplicitHeight) {
+      arkNode.setHeight(heightDim.value().unwrap());
+    }
   }
 
   // Re-apply common layout properties
@@ -423,16 +444,17 @@ ArkUINode& ViewComponentInstance::getLocalRootArkUINode() {
 
 bool ViewComponentInstance::shouldApplyLayoutRect() const {
   if (!m_isDirectBinding) {
-    // 非 DirectBinding：始终需要 setLayoutRect（Yoga 绝对定位）
+    // 非 DirectBinding：始终需要 setLayoutRect
     return true;
   }
 
-  // 以下为 DirectBinding 已有逻辑，不改
-  if (!m_useFlexNode || !m_flexNode) {
-    // CustomNode has no layout engine, needs setLayoutRect for positioning
+  // [方案变更] CustomNode 方案：DirectBinding 也走 setLayoutRect
+  // 布局由自实现 Flex 算法计算，通过 setLayoutRect 应用
+  if (!m_useFlexNode) {
     return true;
   }
 
+  /* === 原 FlexNode 逻辑（保留，不删除）===
   // FlexNode (ARKUI_NODE_FLEX) has a built-in Flex layout engine.
   // For relatively-positioned children, the Flex engine handles positioning.
   // Calling setLayoutRect (NODE_LAYOUT_RECT) conflicts with the Flex engine.
@@ -443,8 +465,10 @@ bool ViewComponentInstance::shouldApplyLayoutRect() const {
       return true;
     }
   }
-
   return false;
+  */
+
+  return false;  // 不会执行到这里（m_useFlexNode=false）
 }
 
 void ViewComponentInstance::onLayoutChanged(
@@ -455,13 +479,58 @@ void ViewComponentInstance::onLayoutChanged(
   }
   auto& localRoot = *maybeLocalRoot;
 
-  // Apply layout rect only when needed (absolute positioning or CustomNode)
+  // [方案变更] CustomNode 方案：
+  // 对 DirectBinding 相对定位子节点，不使用 setLayoutRect（NODE_LAYOUT_RECT），
+  // 因为 NODE_LAYOUT_RECT 会覆盖父容器 FlexLayout 的 layoutNode(child, x, y) 定位，
+  // 导致所有子节点都在 (0,0) 位置重叠。
+  // 改为只更新 measuredSize 缓存 + markDirty，让父容器的 FlexMeasure/FlexLayout
+  // 通过 measureNode/layoutNode 管理子节点的尺寸和位置。
   if (shouldApplyLayoutRect()) {
-    localRoot.setLayoutRect(
-        layoutMetrics.frame.origin,
-        layoutMetrics.frame.size,
-        layoutMetrics.pointScaleFactor);
-  } else {
+    if (m_isDirectBinding && m_customNode) {
+      auto parent = getParent().lock();
+      if (parent) {
+        // Relative child of a CustomNode parent:
+        // Only update measured size cache, let parent position us via layoutNode
+        auto sf = layoutMetrics.pointScaleFactor;
+        int32_t w = static_cast<int32_t>(layoutMetrics.frame.size.width * sf + 0.5);
+        int32_t h = static_cast<int32_t>(layoutMetrics.frame.size.height * sf + 0.5);
+        m_customNode->updateMeasuredSize(w, h);
+        // Mark dirty to trigger parent re-measure/re-layout
+        localRoot.markDirty();
+        LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+                  << " updateMeasuredSize(" << w << "," << h << ")+markDirty"
+                  << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
+                  << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
+                  << " sf=" << sf;
+      } else {
+        // No parent (standalone/root-level): use setLayoutRect
+        LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+                  << " setLayoutRect (no parent)"
+                  << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
+                  << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
+                  << " sf=" << layoutMetrics.pointScaleFactor;
+        localRoot.setLayoutRect(
+            layoutMetrics.frame.origin,
+            layoutMetrics.frame.size,
+            layoutMetrics.pointScaleFactor);
+      }
+    } else {
+      // Non-DirectBinding or no CustomNode: use setLayoutRect as before
+      LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+                << " setLayoutRect (non-DB)"
+                << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
+                << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
+                << " sf=" << layoutMetrics.pointScaleFactor;
+      localRoot.setLayoutRect(
+          layoutMetrics.frame.origin,
+          layoutMetrics.frame.size,
+          layoutMetrics.pointScaleFactor);
+    }
+  }
+  /* === 原 FlexNode 分支逻辑（保留，不删除）===
+  else {
+    LOG(INFO) << "[MeasureDiag] ViewCI::onLayoutChanged tag=" << getTag()
+              << " shouldApplyLayoutRect=false -> setSize";
     // For FlexNode with relative positioning:
     // Only apply size, let FlexNode's layout engine handle position
     localRoot.setSize({
@@ -469,6 +538,7 @@ void ViewComponentInstance::onLayoutChanged(
         static_cast<float>(layoutMetrics.frame.size.height)
     });
   }
+  */
 
   // Apply transform
   auto transform = m_props->resolveTransform(layoutMetrics);
@@ -492,6 +562,367 @@ void ViewComponentInstance::onLayoutChanged(
   }
 
   markBoundingBoxAsDirty();
+}
+
+// ============================================================================
+// onCustomMeasure / onCustomLayout — Self-implemented Flex layout
+// Collects Flex properties from RN props and children, then delegates
+// to FlexMeasure/FlexLayout in CustomFlexLayout.cpp.
+// ============================================================================
+
+void ViewComponentInstance::onCustomMeasure(
+    ArkUI_NodeCustomEvent* event) {
+  if (!m_isDirectBinding || !m_customNode) return;
+
+  auto* constraint =
+      OH_ArkUI_NodeCustomEvent_GetLayoutConstraintInMeasure(event);
+  if (!constraint) {
+    LOG(WARNING) << "[ViewCI] onCustomMeasure: null constraint, tag="
+                 << getTag();
+    return;
+  }
+
+  auto* nodeApi = NativeNodeApi::getInstance();
+  auto containerHandle = m_customNode->getArkUINodeHandle();
+
+  // Mark dirty so FlexMeasure won't use stale cache.
+  // Children are rebuilt below, but props may have changed.
+  m_flexCtx.childrenDirty = true;
+
+  // dp → px scale factor (used by both container and children props).
+  // NOTE: m_layoutMetrics.pointScaleFactor defaults to 1.0 and may not yet
+  // reflect the real device density if onCustomMeasure fires before
+  // onLayoutChanged. Walk up the parent chain to find the correct value
+  // (RootView always has it set first by the native side).
+  float sf = m_layoutMetrics.pointScaleFactor;
+  if (sf <= 1.0f) {
+    auto p = getParent().lock();
+    while (p) {
+      float parentSf = p->getLayoutMetrics().pointScaleFactor;
+      if (parentSf > 1.0f) {
+        sf = parentSf;
+        break;
+      }
+      p = p->getParent().lock();
+    }
+  }
+  if (sf <= 0) sf = 1.0f;  // ultimate fallback
+  m_flexCtx.scaleFactor = sf;
+
+  // === Collect container flex properties from m_props ===
+  if (m_props) {
+    const auto& yogaStyle = m_props->yogaStyle;
+
+    // flexDirection
+    auto fd = yogaStyle.flexDirection();
+    switch (fd) {
+      case facebook::yoga::FlexDirection::Row:
+        m_flexCtx.flexDirection = CustomFlexDirection::Row;
+        break;
+      case facebook::yoga::FlexDirection::RowReverse:
+        m_flexCtx.flexDirection = CustomFlexDirection::RowReverse;
+        break;
+      case facebook::yoga::FlexDirection::Column:
+        m_flexCtx.flexDirection = CustomFlexDirection::Column;
+        break;
+      case facebook::yoga::FlexDirection::ColumnReverse:
+        m_flexCtx.flexDirection = CustomFlexDirection::ColumnReverse;
+        break;
+    }
+
+    // flexWrap
+    auto fw = yogaStyle.flexWrap();
+    switch (fw) {
+      case facebook::yoga::Wrap::NoWrap:
+        m_flexCtx.flexWrap = CustomFlexWrap::NoWrap;
+        break;
+      case facebook::yoga::Wrap::Wrap:
+        m_flexCtx.flexWrap = CustomFlexWrap::Wrap;
+        break;
+      case facebook::yoga::Wrap::WrapReverse:
+        m_flexCtx.flexWrap = CustomFlexWrap::WrapReverse;
+        break;
+    }
+
+    // justifyContent
+    auto jc = yogaStyle.justifyContent();
+    switch (jc) {
+      case facebook::yoga::Justify::FlexStart:
+        m_flexCtx.justifyContent = CustomJustifyContent::FlexStart;
+        break;
+      case facebook::yoga::Justify::Center:
+        m_flexCtx.justifyContent = CustomJustifyContent::Center;
+        break;
+      case facebook::yoga::Justify::FlexEnd:
+        m_flexCtx.justifyContent = CustomJustifyContent::FlexEnd;
+        break;
+      case facebook::yoga::Justify::SpaceBetween:
+        m_flexCtx.justifyContent = CustomJustifyContent::SpaceBetween;
+        break;
+      case facebook::yoga::Justify::SpaceAround:
+        m_flexCtx.justifyContent = CustomJustifyContent::SpaceAround;
+        break;
+      case facebook::yoga::Justify::SpaceEvenly:
+        m_flexCtx.justifyContent = CustomJustifyContent::SpaceEvenly;
+        break;
+    }
+
+    // alignItems
+    auto ai = yogaStyle.alignItems();
+    switch (ai) {
+      case facebook::yoga::Align::Auto:
+      case facebook::yoga::Align::Stretch:
+        m_flexCtx.alignItems = CustomAlignItems::Stretch;
+        break;
+      case facebook::yoga::Align::FlexStart:
+        m_flexCtx.alignItems = CustomAlignItems::FlexStart;
+        break;
+      case facebook::yoga::Align::Center:
+        m_flexCtx.alignItems = CustomAlignItems::Center;
+        break;
+      case facebook::yoga::Align::FlexEnd:
+        m_flexCtx.alignItems = CustomAlignItems::FlexEnd;
+        break;
+      case facebook::yoga::Align::Baseline:
+        m_flexCtx.alignItems = CustomAlignItems::Baseline;
+        break;
+      default:
+        m_flexCtx.alignItems = CustomAlignItems::Stretch;
+        break;
+    }
+
+    // Padding (dp → px: ArkUI constraint/measureNode work in px)
+    m_flexCtx.paddingLeft = DirectNodeLayoutHelper::getEdgeValue(
+        yogaStyle, facebook::yoga::Edge::Left, false) * sf;
+    m_flexCtx.paddingTop = DirectNodeLayoutHelper::getEdgeValue(
+        yogaStyle, facebook::yoga::Edge::Top, false) * sf;
+    m_flexCtx.paddingRight = DirectNodeLayoutHelper::getEdgeValue(
+        yogaStyle, facebook::yoga::Edge::Right, false) * sf;
+    m_flexCtx.paddingBottom = DirectNodeLayoutHelper::getEdgeValue(
+        yogaStyle, facebook::yoga::Edge::Bottom, false) * sf;
+
+    // Gap (dp → px)
+    auto rowGap = yogaStyle.gap(facebook::yoga::Gutter::Row);
+    auto colGap = yogaStyle.gap(facebook::yoga::Gutter::Column);
+    auto allGap = yogaStyle.gap(facebook::yoga::Gutter::All);
+    m_flexCtx.rowGap = 0.0f;
+    m_flexCtx.columnGap = 0.0f;
+    if (rowGap.unit() == facebook::yoga::Unit::Point &&
+        rowGap.value().isDefined()) {
+      m_flexCtx.rowGap = rowGap.value().unwrap() * sf;
+    } else if (allGap.unit() == facebook::yoga::Unit::Point &&
+               allGap.value().isDefined()) {
+      m_flexCtx.rowGap = allGap.value().unwrap() * sf;
+    }
+    if (colGap.unit() == facebook::yoga::Unit::Point &&
+        colGap.value().isDefined()) {
+      m_flexCtx.columnGap = colGap.value().unwrap() * sf;
+    } else if (allGap.unit() == facebook::yoga::Unit::Point &&
+               allGap.value().isDefined()) {
+      m_flexCtx.columnGap = allGap.value().unwrap() * sf;
+    }
+  }
+
+  // === Collect children flex properties ===
+  m_flexCtx.children.clear();
+  m_flexCtx.children.reserve(m_children.size());
+
+  LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure tag=" << getTag()
+            << " sf=" << m_flexCtx.scaleFactor
+            << " dir=" << static_cast<int>(m_flexCtx.flexDirection)
+            << " pad=[" << m_flexCtx.paddingLeft << "," << m_flexCtx.paddingTop
+            << "," << m_flexCtx.paddingRight << "," << m_flexCtx.paddingBottom << "]"
+            << " gap=[row=" << m_flexCtx.rowGap << ",col=" << m_flexCtx.columnGap << "]"
+            << " align=" << static_cast<int>(m_flexCtx.alignItems)
+            << " justify=" << static_cast<int>(m_flexCtx.justifyContent)
+            << " childCount=" << m_children.size();
+
+  // Helper: extract dp value from yoga style length, return -1 if not a point value
+  auto getPointDp = [](const auto& styleLength) -> float {
+    if (styleLength.unit() == facebook::yoga::Unit::Point &&
+        styleLength.value().isDefined()) {
+      return styleLength.value().unwrap();
+    }
+    return -1.0f;
+  };
+
+  // Helper: check if a yoga style length has an explicit positive value (Point or Percent)
+  auto hasExplicitValue = [](const auto& styleLength) -> bool {
+    return (styleLength.unit() == facebook::yoga::Unit::Point ||
+            styleLength.unit() == facebook::yoga::Unit::Percent) &&
+           styleLength.value().isDefined() &&
+           styleLength.value().unwrap() > 0;
+  };
+
+  bool isHoriz = IsHorizontal(m_flexCtx.flexDirection);
+
+  for (int32_t i = 0; i < static_cast<int32_t>(m_children.size()); i++) {
+    auto& child = m_children[i];
+    FlexChildInfo info;
+    info.index = i;
+    info.nodeHandle =
+        static_cast<void*>(child->getLocalRootArkUINode().getArkUINodeHandle());
+
+    auto childProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(
+            child->getProps());
+    if (childProps) {
+      const auto& s = childProps->yogaStyle;
+
+      // Position type
+      if (s.positionType() == facebook::yoga::PositionType::Absolute) {
+        info.isAbsolute = true;
+      }
+
+      // Flex factors — must mirror Yoga's Node::resolveFlexGrow/resolveFlexShrink.
+      // In RN, `flex: 1` sets yogaStyle.flex()=1 but NOT yogaStyle.flexGrow(),
+      // so we must fallback to flex() shorthand (same as Yoga does internally).
+      auto fg = s.flexGrow();
+      auto fs = s.flexShrink();
+      auto flex = s.flex();
+      if (fg.isDefined()) {
+        info.flexGrow = fg.unwrap();
+      } else if (flex.isDefined() && flex.unwrap() > 0.0f) {
+        info.flexGrow = flex.unwrap();
+      } else {
+        info.flexGrow = 0.0f;
+      }
+      if (fs.isDefined()) {
+        info.flexShrink = fs.unwrap();
+      } else if (flex.isDefined() && flex.unwrap() < 0.0f) {
+        info.flexShrink = -flex.unwrap();
+      } else {
+        info.flexShrink = 0.0f;
+      }
+
+      // Dimensions (lookup once, reuse below)
+      auto widthDim = s.dimension(facebook::yoga::Dimension::Width);
+      auto heightDim = s.dimension(facebook::yoga::Dimension::Height);
+      auto mainDim = isHoriz ? widthDim : heightDim;
+      auto crossDim = isHoriz ? heightDim : widthDim;
+
+      // flexBasis (dp → px); auto → use child's explicit main dimension
+      float basisDp = getPointDp(s.flexBasis());
+      if (basisDp >= 0) {
+        info.flexBasis = basisDp * sf;
+      } else {
+        float mainDimDp = getPointDp(mainDim);
+        info.flexBasis = (mainDimDp > 0) ? mainDimDp * sf : -1.0f;
+      }
+
+      // alignSelf
+      switch (s.alignSelf()) {
+        case facebook::yoga::Align::FlexStart:
+          info.alignSelf = CustomAlignItems::FlexStart; break;
+        case facebook::yoga::Align::Center:
+          info.alignSelf = CustomAlignItems::Center; break;
+        case facebook::yoga::Align::FlexEnd:
+          info.alignSelf = CustomAlignItems::FlexEnd; break;
+        case facebook::yoga::Align::Stretch:
+          info.alignSelf = CustomAlignItems::Stretch; break;
+        case facebook::yoga::Align::Baseline:
+          info.alignSelf = CustomAlignItems::Baseline; break;
+        default:
+          info.alignSelf = CustomAlignItems::Auto; break;
+      }
+
+      // Min/max constraints (dp → px)
+      float minW = std::max(0.0f, getPointDp(s.minDimension(facebook::yoga::Dimension::Width)) * sf);
+      float maxW = getPointDp(s.maxDimension(facebook::yoga::Dimension::Width));
+      maxW = (maxW >= 0) ? maxW * sf : std::numeric_limits<float>::max();
+      float minH = std::max(0.0f, getPointDp(s.minDimension(facebook::yoga::Dimension::Height)) * sf);
+      float maxH = getPointDp(s.maxDimension(facebook::yoga::Dimension::Height));
+      maxH = (maxH >= 0) ? maxH * sf : std::numeric_limits<float>::max();
+
+      if (isHoriz) {
+        info.minMainSize = minW;  info.maxMainSize = maxW;
+        info.minCrossSize = minH; info.maxCrossSize = maxH;
+      } else {
+        info.minMainSize = minH;  info.maxMainSize = maxH;
+        info.minCrossSize = minW; info.maxCrossSize = maxW;
+      }
+
+      // Explicit cross dimension (for Stretch detection + tight constraint)
+      info.hasExplicitCrossSize = hasExplicitValue(crossDim);
+      float crossDimDp = getPointDp(crossDim);
+      if (crossDimDp > 0) {
+        info.explicitCrossSizePx = crossDimDp * sf;
+      }
+
+      // Margin (dp → px) — collected to compensate for ArkUI's automatic
+      // margin subtraction from constraint in measureNode.
+      float mL = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Left, true) * sf;
+      float mR = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Right, true) * sf;
+      float mT = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Top, true) * sf;
+      float mB = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Bottom, true) * sf;
+      if (isHoriz) {
+        info.marginMainStartPx = mL;  info.marginMainEndPx = mR;
+        info.marginCrossStartPx = mT; info.marginCrossEndPx = mB;
+      } else {
+        info.marginMainStartPx = mT;  info.marginMainEndPx = mB;
+        info.marginCrossStartPx = mL; info.marginCrossEndPx = mR;
+      }
+    }
+
+    m_flexCtx.children.push_back(std::move(info));
+  }
+
+  // Log collected children summary
+  for (size_t ci = 0; ci < m_flexCtx.children.size(); ci++) {
+    auto& c = m_flexCtx.children[ci];
+    LOG(INFO) << "[FlexDbg]   ViewCI tag=" << getTag() << " child[" << ci << "]"
+              << " handle=" << reinterpret_cast<uintptr_t>(static_cast<ArkUI_NodeHandle>(c.nodeHandle))
+              << " basis=" << c.flexBasis
+              << " grow=" << c.flexGrow << " shrink=" << c.flexShrink
+              << " abs=" << c.isAbsolute
+              << " hasExplCross=" << c.hasExplicitCrossSize
+              << " explCrossPx=" << c.explicitCrossSizePx
+              << " margin=[" << c.marginMainStartPx << "," << c.marginMainEndPx
+              << "," << c.marginCrossStartPx << "," << c.marginCrossEndPx << "]"
+              << " minMain=" << c.minMainSize << " maxMain=" << c.maxMainSize;
+  }
+
+  // === Call FlexMeasure ===
+  FlexMeasure(m_flexCtx, nodeApi, containerHandle, constraint);
+}
+
+void ViewComponentInstance::onCustomLayout(
+    ArkUI_NodeCustomEvent* event) {
+  if (!m_isDirectBinding || !m_customNode) return;
+
+  auto* nodeApi = NativeNodeApi::getInstance();
+  auto containerHandle = m_customNode->getArkUINodeHandle();
+
+  LOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout tag=" << getTag()
+            << " children=" << m_flexCtx.children.size();
+
+  // FlexLayout uses the measurement results already stored in m_flexCtx
+  FlexLayout(m_flexCtx, nodeApi, containerHandle);
+
+  // After FlexLayout, update each child's m_layoutMetrics so that
+  // borderRadius/transform resolve correctly (they depend on non-zero size).
+  // FlexChildInfo stores sizes in px; convert to dp for m_layoutMetrics.
+  float sf = m_flexCtx.scaleFactor;
+  if (sf <= 0) sf = 1.0f;
+  bool isHoriz = IsHorizontal(m_flexCtx.flexDirection);
+
+  for (size_t i = 0; i < m_flexCtx.children.size() && i < m_children.size(); i++) {
+    auto& childInfo = m_flexCtx.children[i];
+    if (childInfo.isAbsolute) continue; // absolute children get metrics from setLayout
+
+    float widthPx, heightPx;
+    if (isHoriz) {
+      widthPx = childInfo.finalMainSize;
+      heightPx = childInfo.finalCrossSize;
+    } else {
+      widthPx = childInfo.finalCrossSize;
+      heightPx = childInfo.finalMainSize;
+    }
+
+    // Convert from px to dp
+    facebook::react::Size childSizeDp = {widthPx / sf, heightPx / sf};
+    m_children[i]->updateLayoutMetricsSizeOnly(childSizeDp, sf);
+  }
 }
 
 } // namespace rnoh

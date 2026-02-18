@@ -134,7 +134,16 @@ bool DirectNodeLayoutHelper::hasExplicitSize(const facebook::react::ViewProps& p
 
 void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
     ArkUINode& node,
-    const ViewProps& props) {
+    const ViewProps& props,
+    bool isCustomNode) {
+  // [方案变更] CustomNode 方案：Flex 子项属性（flexGrow/flexShrink/flexBasis/alignSelf）
+  // 由自实现算法直接从 yogaStyle 读取，不需要设置到 ArkUI 节点上。
+  // 这些属性是 ARKUI_NODE_FLEX 子节点特有的，对 CustomNode 子节点无效。
+  if (isCustomNode) {
+    return;
+  }
+
+  // === 原 FlexNode 子项属性设置逻辑（保留，不删除）===
   const auto& yogaStyle = props.yogaStyle;
 
   // ========== 子项属性 (Item Properties) ==========
@@ -172,12 +181,30 @@ void DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
   if (alignSelf != Align::Auto) {
     int32_t arkAlignSelf = convertAlignSelf(alignSelf);
     node.setAlignSelf(arkAlignSelf);
+  } else {
+    // Fix: ArkUI STRETCH 与 Yoga/CSS Flexbox 行为差异
+    // Yoga: alignItems:stretch 只拉伸没有明确交叉轴尺寸的子节点
+    //       如果子节点有 width:60，stretch 不会覆盖它
+    // ArkUI: STRETCH 无条件拉伸，覆盖子节点的显式尺寸
+    // 修复策略：当子节点有显式尺寸且 alignSelf=Auto 时，
+    //          设置 alignSelf=START 防止父容器 STRETCH 覆盖显式尺寸
+    auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
+    auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
+    bool hasExplicitWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
+        widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
+    bool hasExplicitHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
+        heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
+
+    if (hasExplicitWidth || hasExplicitHeight) {
+      node.setAlignSelf(1);  // ARKUI_ITEM_ALIGNMENT_START
+    }
   }
 }
 
 void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
     ArkUINode& node,
-    const ViewProps& props) {
+    const ViewProps& props,
+    bool isCustomNode) {
   const auto& yogaStyle = props.yogaStyle;
 
   // ========== 容器属性 (Container Properties) ==========
@@ -252,6 +279,15 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
   // 使用 setStackAlignment 设置 Stack/Custom 节点的内容对齐
   node.setStackAlignment(stackAlign);
 
+  // [方案变更] CustomNode 方案：以下属性（justifyContent/alignItems/flexDirection/
+  // flexWrap/alignContent）由自实现 Flex 算法处理，设置到 ArkUI 节点上无效
+  // （Column/Flex 特有属性）。仅保留上方 setStackAlignment（对 CustomNode 有效）。
+  if (isCustomNode) {
+    return;
+  }
+
+  // === 原 FlexNode 容器属性设置逻辑（保留，不删除）===
+
   // 2. JustifyContent (应用到 Container)
   if (justifyContent != Justify::FlexStart) {
     int32_t arkJustifyContent = convertJustifyContent(justifyContent);
@@ -296,6 +332,9 @@ void DirectNodeLayoutHelper::applyMarginToNode(
   float marginLeft = getEdgeValue(yogaStyle, Edge::Left, true);
 
   if (marginTop != 0 || marginRight != 0 || marginBottom != 0 || marginLeft != 0) {
+    LOG(INFO) << "[MeasureDiag] applyMargin non-zero l=" << marginLeft
+              << " t=" << marginTop << " r=" << marginRight
+              << " b=" << marginBottom;
     node.setMargin(marginLeft, marginTop, marginRight, marginBottom);
   }
 }
@@ -311,6 +350,9 @@ void DirectNodeLayoutHelper::applyPaddingToNode(
   float paddingLeft = getEdgeValue(yogaStyle, Edge::Left, false);
 
   if (paddingTop != 0 || paddingRight != 0 || paddingBottom != 0 || paddingLeft != 0) {
+    LOG(INFO) << "[MeasureDiag] applyPadding non-zero l=" << paddingLeft
+              << " t=" << paddingTop << " r=" << paddingRight
+              << " b=" << paddingBottom;
     node.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
   }
 }

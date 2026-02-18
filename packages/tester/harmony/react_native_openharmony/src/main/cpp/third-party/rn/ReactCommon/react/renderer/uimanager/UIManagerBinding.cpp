@@ -874,19 +874,43 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "setNativeProps") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: setNativeProps (NO DirectNodeManager support)";
     auto paramCount = 2;
+    // RNOH patch: capture this for DirectNodeManager access
+    auto weakDirectNodeManager = m_directNodeManager;
     return jsi::Function::createFromHostFunction(
         runtime,
         name,
         paramCount,
-        [uiManager, methodName, paramCount](
+        [uiManager, methodName, paramCount, weakDirectNodeManager](
             jsi::Runtime& runtime,
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
           validateArgumentCount(runtime, methodName, paramCount, count);
 
+          // RNOH patch: DirectBinding mode — bypass shadowTree.commit
+          auto directNodeManager = weakDirectNodeManager.lock();
+          if (directNodeManager && directNodeManager->isEnabled()) {
+            auto shadowNode = shadowNodeFromValue(runtime, arguments[0]);
+            if (shadowNode) {
+              // 使用 cloneNode 合并 Props（与 cloneNodeWithNewProps 相同模式）
+              // 这会将新的 RawProps 合并到已有 Props 上，生成完整的 Props 对象
+              auto clonedNode = uiManager->cloneNode(
+                  *shadowNode,
+                  nullptr,
+                  RawProps(runtime, arguments[1]));
+
+              // 推入更新队列，由主线程应用到原生节点
+              directNodeManager->pushUpdateProps(
+                  clonedNode->getTag(), clonedNode->getProps());
+
+              // 立即调度 flush，确保动画帧及时更新
+              directNodeManager->scheduleFlush(clonedNode->getSurfaceId());
+            }
+            return jsi::Value::undefined();
+          }
+
+          // 原有逻辑：走 shadowTree.commit 流程
           uiManager->setNativeProps_DEPRECATED(
               shadowNodeFromValue(runtime, arguments[0]),
               RawProps(runtime, arguments[1]));

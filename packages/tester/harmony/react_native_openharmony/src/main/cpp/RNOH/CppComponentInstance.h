@@ -208,8 +208,70 @@ class CppComponentInstance : public ComponentInstance,
     if (layoutMetrics == m_layoutMetrics) {
       return;
     }
+    LOG(INFO) << "[MeasureDiag] setLayout CHANGED tag=" << m_tag
+              << " old=[" << m_layoutMetrics.frame.origin.x << ","
+              << m_layoutMetrics.frame.origin.y << ","
+              << m_layoutMetrics.frame.size.width << ","
+              << m_layoutMetrics.frame.size.height << "]"
+              << " new=[" << layoutMetrics.frame.origin.x << ","
+              << layoutMetrics.frame.origin.y << ","
+              << layoutMetrics.frame.size.width << ","
+              << layoutMetrics.frame.size.height << "]";
     this->onLayoutChanged(layoutMetrics);
     m_layoutMetrics = layoutMetrics;
+  }
+
+  /**
+   * @brief Override: updates m_layoutMetrics size + pointScaleFactor only,
+   * then re-applies borderRadius and transform if size was previously {0,0}.
+   * Does NOT trigger onLayoutChanged (no setLayoutRect, no markDirty).
+   */
+  void updateLayoutMetricsSizeOnly(
+      const facebook::react::Size& size,
+      float pointScaleFactor) override {
+    bool wasZero = (m_layoutMetrics.frame.size.width <= 0 ||
+                    m_layoutMetrics.frame.size.height <= 0);
+    m_layoutMetrics.frame.size = size;
+    m_layoutMetrics.pointScaleFactor = pointScaleFactor;
+
+    // When size becomes valid for the first time, re-apply borderRadius
+    // and transform (they return zero/identity when size is {0,0}).
+    if (wasZero && size.width > 0 && size.height > 0) {
+      auto maybeLocalRoot = maybeGetLocalRoot();
+      if (maybeLocalRoot && m_props) {
+        auto& localRoot = *maybeLocalRoot;
+
+        // Re-apply borderRadius
+        facebook::react::BorderMetrics borderMetrics =
+            m_props->resolveBorderMetrics(m_layoutMetrics);
+        if (borderMetrics.borderRadii != m_oldBorderMetrics.borderRadii ||
+            !m_isRadiusSetValid) {
+          m_isRadiusSetValid = true;
+          localRoot.setBorderRadius(borderMetrics.borderRadii);
+          m_oldBorderMetrics.borderRadii = borderMetrics.borderRadii;
+        }
+
+        // Re-apply transform (non-animated only)
+        auto isTransformManagedByAnimated =
+            getIgnoredPropKeys().count("transform") > 0;
+        if (!isTransformManagedByAnimated) {
+          auto transform = m_props->resolveTransform(m_layoutMetrics);
+          if (transform != m_transform) {
+            m_transform = transform;
+            localRoot.setTransform(transform, pointScaleFactor);
+          }
+        }
+
+        // Set selfIdealSize to block markDirty upward propagation
+        // (matches 方案A in CppComponentInstance::onLayoutChanged)
+        localRoot.setSize(size);
+
+        LOG(INFO) << "[MeasureDiag] updateLayoutMetricsSizeOnly tag=" << m_tag
+                  << " size=" << size.width << "x" << size.height
+                  << " sf=" << pointScaleFactor
+                  << " -> re-applied borderRadius+transform+selfIdealSize";
+      }
+    }
   }
 
  public:
@@ -436,6 +498,29 @@ class CppComponentInstance : public ComponentInstance,
           convertLayoutDirection(layoutMetrics.layoutDirection);
       localRoot.setDirection(direction);
     }
+    
+    // ========== 方案 A：动态设置 selfIdealSize ==========
+    // 当节点获得有效尺寸时，立即设置 selfIdealSize 以阻断标脏传播
+    // 这比批量设置更及时，能确保在子节点动画前完成设置
+    auto size = layoutMetrics.frame.size;
+    if (size.width > 0 && size.height > 0) {
+      // 检查是否已经有子节点（容器节点才需要设置）
+      // 注意：这里使用 getChildrenCount() 而不是 getChildren().size()
+      // 因为 getChildren() 可能返回的是 ComponentInstance 的子节点，
+      // 而不是 ArkUINode 的子节点
+      try {
+        // 为所有获得尺寸的节点设置 selfIdealSize
+        // 这会阻断 IsNeedRequestParentMeasure() 的标脏传播
+        localRoot.setSize(size);
+        LOG(INFO) << "[MeasureBoundary] onLayoutChanged: SET selfIdealSize for tag=" 
+                  << m_tag << " name=" << getComponentName()
+                  << " size=" << size.width << "x" << size.height;
+      } catch (const std::exception& e) {
+        LOG(WARNING) << "[MeasureBoundary] onLayoutChanged: FAILED to set selfIdealSize for tag=" 
+                     << m_tag << " error=" << e.what();
+      }
+    }
+    
     markBoundingBoxAsDirty();
   }
 

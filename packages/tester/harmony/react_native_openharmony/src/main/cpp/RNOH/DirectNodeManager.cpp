@@ -12,6 +12,8 @@
 #include <react/renderer/graphics/Color.h>
 #include <iomanip>
 #include <sstream>
+// #include <thread>  // 不再使用延迟重试
+// #include <chrono>
 #include "DirectNodeLayoutHelper.h"
 
 namespace rnoh {
@@ -244,10 +246,20 @@ void DirectNodeManager::updateAdaptiveFrameBudget() {
 }
 
 void DirectNodeManager::scheduleFlush(facebook::react::SurfaceId surfaceId) {
+  // 🔥 合并优化：如果已有 flush 在排队，跳过重复调度
+  // 动画期间 JS 每帧都调 scheduleFlush，但只需一次 flush 处理所有积累的操作
+  bool expected = false;
+  if (!m_flushScheduled.compare_exchange_strong(
+          expected, true, std::memory_order_acq_rel)) {
+    return; // 已有 flush 在排队，本次操作会被那次 flush 一并处理
+  }
+
   auto weakSelf = weak_from_this();
 
   m_taskExecutor->runTask(TaskThread::MAIN, [weakSelf, surfaceId]() {
     if (auto self = weakSelf.lock()) {
+      // 先重置标记，允许 flush 期间新产生的操作触发下一次调度
+      self->m_flushScheduled.store(false, std::memory_order_release);
       facebook::react::SystraceSection s(
           "DirectNodeManager::scheduledFlush", "surfaceId", surfaceId);
       self->flushOperations();
@@ -256,32 +268,28 @@ void DirectNodeManager::scheduleFlush(facebook::react::SurfaceId surfaceId) {
 }
 
 float DirectNodeManager::getPointScaleFactor() const {
+  // 🔥 缓存优化：scale 在设备运行期间不会变化，只需查询一次
+  if (m_cachedScaleFactor > 0.0f) {
+    return m_cachedScaleFactor;
+  }
+
   if (m_displayMetricsManager) {
     try {
       auto displayMetrics = m_displayMetricsManager->getDisplayMetrics();
       float scale = displayMetrics.windowPhysicalPixels.scale;
 
       LOG(INFO) << "[DirectBinding Scale] getPointScaleFactor: raw scale="
-                << scale << " windowPhysicalPixels: width="
-                << displayMetrics.windowPhysicalPixels.width
-                << " height=" << displayMetrics.windowPhysicalPixels.height
-                << " fontScale="
-                << displayMetrics.windowPhysicalPixels.fontScale
-                << " densityDpi="
-                << displayMetrics.windowPhysicalPixels.densityDpi;
+                << scale << " (first query, will be cached)";
 
-      // 防护：scale 应该是合理的像素密度比（通常在 1.0 到 10.0 之间）
-      // 如果 scale 值异常大（比如 > 10），可能是单位错误，需要修正
       if (scale > 0 && scale <= 10.0f) {
-        LOG(INFO) << "[DirectBinding Scale] using scale=" << scale;
+        m_cachedScaleFactor = scale;
         return scale;
       } else if (scale > 10.0f) {
-        // 可能是 densityDPI (如 350, 480) 被误用，尝试转换
-        // 标准基准密度是 160 DPI
         LOG(WARNING)
             << "DirectNodeManager::getPointScaleFactor: scale value seems too large ("
             << scale << "), might be densityDPI. Using default 3.5";
-        return 3.5f; // 使用常见的默认值
+        m_cachedScaleFactor = 3.5f;
+        return 3.5f;
       }
     } catch (const std::exception& e) {
       LOG(ERROR) << "[DirectBinding Scale] exception: " << e.what();
@@ -290,7 +298,7 @@ float DirectNodeManager::getPointScaleFactor() const {
     LOG(WARNING) << "[DirectBinding Scale] m_displayMetricsManager is null";
   }
 
-  // 降级方案：使用默认估算值
+  // 降级方案：使用默认估算值（不缓存，以便下次重试）
   const float defaultScale = 1.0f;
   LOG(INFO) << "[DirectBinding Scale] using default scale=" << defaultScale;
   return defaultScale;
@@ -341,6 +349,9 @@ float DirectNodeManager::getScreenHeight() const {
 void DirectNodeManager::flushOperations() {
   facebook::react::SystraceSection s("DirectNodeManager::flushOperations");
 
+  LOG(INFO) << "[MeasureBoundary] flushOperations ENTER, thread="
+            << (m_taskExecutor->isOnTaskThread(TaskThread::MAIN) ? "MAIN" : "NOT_MAIN");
+
   // 确保在主线程执行
   if (!m_taskExecutor->isOnTaskThread(TaskThread::MAIN)) {
     LOG(ERROR)
@@ -369,6 +380,18 @@ void DirectNodeManager::flushOperations() {
 
   auto operations = m_opQueue->flush();
 
+  // 🔥 去重优化：对同一 tag 的多个 UPDATE_PROPS，只保留最后一个
+  // 动画期间 JS 层以 60fps 产生 prop 更新，但 UI 层以 ~30fps 消费，
+  // 导致队列中积累同一 tag 的多个 UPDATE_PROPS，只有最后一个有效。
+  // 前面的更新会被后面的覆盖，是纯粹的浪费。
+  std::unordered_map<facebook::react::Tag, size_t> lastUpdatePropsIndex;
+  int dedupSkipped = 0;
+  for (size_t i = 0; i < operations.size(); i++) {
+    if (operations[i].type == DirectNodeOpType::UPDATE_PROPS) {
+      lastUpdatePropsIndex[operations[i].tag] = i;
+    }
+  }
+
   // 统计剩余的 CREATE 操作数量
   int remainingCreates = 0;
   for (const auto& op : operations) {
@@ -388,9 +411,43 @@ void DirectNodeManager::flushOperations() {
               << "%";
   }
 
-  for (const auto& op : operations) {
+  for (size_t i = 0; i < operations.size(); i++) {
+    const auto& op = operations[i];
+    // 跳过非最后一个的 UPDATE_PROPS（会被后续同 tag 的更新覆盖）
+    if (op.type == DirectNodeOpType::UPDATE_PROPS) {
+      auto it = lastUpdatePropsIndex.find(op.tag);
+      if (it != lastUpdatePropsIndex.end() && it->second != i) {
+        dedupSkipped++;
+        continue;
+      }
+    }
     handleOperation(op);
   }
+
+  if (dedupSkipped > 0) {
+    DLOG(INFO) << "[DirectNodeManager::flushOperations] dedup: skipped "
+               << dedupSkipped << " redundant UPDATE_PROPS operations";
+  }
+
+  // 方案 A：初始布局完成后，为容器节点注入 selfIdealSize
+  // 使 ArkUI 的 IsNeedRequestParentMeasure() 在收到 BY_CHILD_REQUEST 时返回 false，
+  // 阻止子节点动画引起的脏标记向上传播到根节点
+  //
+  // 【已优化】改为在 CppComponentInstance::onLayoutChanged 中动态设置
+  // 当节点实际获得尺寸时立即设置 selfIdealSize，更及时有效
+  // 保留原有代码但不执行，以备后续需要
+  /*
+  LOG(INFO) << "[MeasureBoundary] flushOperations: m_selfIdealSizeInitialized="
+            << m_selfIdealSizeInitialized;
+  if (!m_selfIdealSizeInitialized) {
+    LOG(INFO) << "[MeasureBoundary] flushOperations: calling checkAndRunSelfIdealSizeInjection";
+    checkAndRunSelfIdealSizeInjection();
+  } else {
+    LOG(INFO) << "[MeasureBoundary] flushOperations: already initialized, skipping";
+  }
+  */
+
+  LOG(INFO) << "[MeasureBoundary] flushOperations EXIT";
 }
 
 void DirectNodeManager::handleOperation(const DirectNodeOp& op) {
@@ -399,45 +456,45 @@ void DirectNodeManager::handleOperation(const DirectNodeOp& op) {
   switch (op.type) {
     case DirectNodeOpType::CREATE:
       opTypeName = "CREATE";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", componentName=" << op.componentName << ", tag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", componentName=" << op.componentName << ", tag=" << op.tag;
       createNode(op);
       break;
     case DirectNodeOpType::UPDATE_PROPS:
       opTypeName = "UPDATE_PROPS";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", tag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", tag=" << op.tag;
       updateProps(op);
       break;
     case DirectNodeOpType::UPDATE_STATE:
       opTypeName = "UPDATE_STATE";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", tag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", tag=" << op.tag;
       updateState(op);
       break;
     case DirectNodeOpType::APPEND_CHILD:
       opTypeName = "APPEND_CHILD";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
       appendChild(op);
       break;
     case DirectNodeOpType::INSERT_CHILD:
       opTypeName = "INSERT_CHILD";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag
-                << ", index=" << op.index;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", parentTag=" << op.parentTag << ", childTag=" << op.tag
+                 << ", index=" << op.index;
       insertChild(op);
       break;
     case DirectNodeOpType::REMOVE_CHILD:
       opTypeName = "REMOVE_CHILD";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", parentTag=" << op.parentTag << ", childTag=" << op.tag;
       removeChild(op);
       break;
     case DirectNodeOpType::DELETE:
       opTypeName = "DELETE";
-      LOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
-                << ", tag=" << op.tag;
+      DLOG(INFO) << "[DirectNodeManager::handleOperation] op=" << opTypeName
+                 << ", tag=" << op.tag;
       deleteNode(op);
       break;
   }
@@ -631,13 +688,14 @@ void DirectNodeManager::calculateAndApplyLayout(
 
     // 只设置尺寸，让父容器的布局属性决定位置
     arkNode.setSize({width, height});
-
-    // 注意：这里不能调用 componentInstance->setLayout()
-    // 因为 setLayout 会触发 onLayoutChanged -> setLayoutRect，将位置设为 (0,0)
-    // 只更新内部的 layoutMetrics 缓存（如果需要的话）
+    // Update internal m_layoutMetrics so borderRadius/transform resolve
+    // correctly (they depend on non-zero size). Cannot call setLayout()
+    // because it triggers onLayoutChanged -> setLayoutRect -> position (0,0).
+    componentInstance->updateLayoutMetricsSizeOnly(
+        {width, height}, getPointScaleFactor());
 
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-              << " setSize: " << width << "x" << height;
+              << " setSize+updateMetrics: " << width << "x" << height;
   }
   // 情况3：百分比尺寸 - 只设置 NODE_WIDTH_PERCENT / NODE_HEIGHT_PERCENT
   else if (hasPercentWidth || hasPercentHeight) {
@@ -657,21 +715,34 @@ void DirectNodeManager::calculateAndApplyLayout(
                 << " setHeightPercent=" << percentValue;
     }
   }
-  // 情况4：flex 布局（无明确尺寸）- 只设置百分比 100%
+  // 情况4：flex 布局 - 按维度分别处理
+  // flex/flexGrow 只影响主轴，如果交叉轴有显式尺寸应保留
   else if (hasFlex || hasFlexGrow) {
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-              << " -> BRANCH: Flex (no explicit size)";
-
-    // 只设置百分比尺寸，让 ArkUI 自动计算
-    arkNode.setWidthPercent(1.0f);
-    arkNode.setHeightPercent(1.0f);
+              << " -> BRANCH: Flex layout";
 
     float flexValue = hasFlex ? flex.unwrap() : flexGrow.unwrap();
     arkNode.setFlexGrow(flexValue);
 
+    // 宽度：有显式值用显式值，否则不设置（让 flexGrow 自动分配）
+    if (hasExplicitWidth) {
+      float width = widthDim.value().unwrap();
+      arkNode.setWidth(width);
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setWidth=" << width << " (explicit)";
+    }
+    // 高度：有显式值用显式值，否则不设置（让父容器 alignItems 决定）
+    if (hasExplicitHeight) {
+      float height = heightDim.value().unwrap();
+      arkNode.setHeight(height);
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setHeight=" << height << " (explicit)";
+    }
+
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-              << " setWidthPercent=100% setHeightPercent=100% setFlexGrow="
-              << flexValue;
+              << " setFlexGrow=" << flexValue
+              << " explicitW=" << (hasExplicitWidth ? "Y" : "N")
+              << " explicitH=" << (hasExplicitHeight ? "Y" : "N");
   }
   // 情况5：无尺寸定义（自动尺寸）- 不设置尺寸，让 ArkUI 根据内容自动计算
   else {
@@ -710,10 +781,11 @@ void DirectNodeManager::calculateAndApplyLayout(
     } else {
       // View 原有逻辑
       DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
+      // [方案变更] 传入 isCustomNode=true，跳过对 CustomNode 无效的 ArkUI Flex 属性
       DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
-          arkNode, *viewProps);
+          arkNode, *viewProps, /*isCustomNode=*/true);
       DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
-          arkNode, *viewProps);
+          arkNode, *viewProps, /*isCustomNode=*/true);
 
       if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
         arkNode.setClip(false);
@@ -837,62 +909,69 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
     return;
   }
 
-  // 🔥 打印组件信息
-  LOG(INFO) << "[DirectNodeManager::updateProps] componentName="
-            << componentInstance->getComponentName() << ", tag=" << op.tag;
+  DLOG(INFO) << "[DirectNodeManager::updateProps] componentName="
+             << componentInstance->getComponentName() << ", tag=" << op.tag;
 
   if (op.props) {
     // 保存旧的 Props 用于比较
     auto oldProps = componentInstance->getProps();
 
     // 更新 Props
+    LOG(INFO) << "[MeasureDiag] updateProps tag=" << op.tag
+              << " name=" << componentInstance->getComponentName()
+              << " BEGIN";
     componentInstance->setProps(op.props);
+    LOG(INFO) << "[MeasureDiag] updateProps tag=" << op.tag
+              << " setProps DONE, starting layout apply";
 
     // 🔥 重新计算和应用布局（如果是 ViewProps）
     auto viewProps =
         std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
     if (viewProps) {
+      // [Animation fast path] 动画场景子树隔离优化：
+      // 如果只有非布局属性变化（opacity、transform、backgroundColor 等），
+      // yogaStyle 不变 → 跳过昂贵的布局重计算。
+      // 视觉属性已在 setProps() 中应用到 ArkUI 节点。
+      auto oldViewProps =
+          std::dynamic_pointer_cast<const facebook::react::ViewProps>(oldProps);
+      if (oldViewProps && oldViewProps->yogaStyle == viewProps->yogaStyle) {
+        LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+                  << " non-layout props only, skipping layout recalculation";
+        componentInstance->finalizeUpdates();
+        return;
+      }
       try {
         auto& arkNode = componentInstance->getLocalRootArkUINode();
 
         // 1. 重新应用布局属性
         bool isScrollView =
             (componentInstance->getComponentName() == "ScrollView");
+        LOG(INFO) << "[MeasureDiag] tag=" << op.tag << " applyMargin";
         DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
 
         if (isScrollView) {
-          // ScrollView: 跳过 padding/flexContainer，保留 flexItem
+          LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+                    << " applyFlexItem(ScrollView)";
           DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
               arkNode, *viewProps);
         } else {
+          LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+                    << " applyPadding+FlexItem+FlexContainer";
           DirectNodeLayoutHelper::applyPaddingToNode(arkNode, *viewProps);
+          // [方案变更] 传入 isCustomNode=true，跳过对 CustomNode 无效的 ArkUI Flex 属性
           DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
-              arkNode, *viewProps);
+              arkNode, *viewProps, /*isCustomNode=*/true);
           DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
-              arkNode, *viewProps);
+              arkNode, *viewProps, /*isCustomNode=*/true);
         }
 
         // 2. 重新计算尺寸和位置
         facebook::react::Size parentSize = {0, 0};
 
-        // 尝试获取父容器尺寸
-        auto children = componentInstance->getChildren();
-        if (!children.empty()) {
-          // 如果有子节点，遍历查找父节点
-          for (auto tag = 1; tag <= 1000; tag++) { // 简化：遍历前1000个tag
-            auto potentialParent = m_registry->findByTag(tag);
-            if (potentialParent) {
-              auto parentChildren = potentialParent->getChildren();
-              for (const auto& child : parentChildren) {
-                if (child->getTag() == op.tag) {
-                  parentSize = potentialParent->getLayoutMetrics().frame.size;
-                  break;
-                }
-              }
-              if (parentSize.width > 0)
-                break;
-            }
-          }
+        // 🔥 通过 parent 指针直接获取父容器尺寸（O(1)）
+        auto parent = componentInstance->getParent().lock();
+        if (parent) {
+          parentSize = parent->getLayoutMetrics().frame.size;
         }
 
         auto layoutMetrics = DirectNodeLayoutHelper::calculateLayoutMetrics(
@@ -905,7 +984,8 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
              facebook::yoga::PositionType::Absolute);
 
         if (isAbsolutePosition) {
-          // 绝对定位：使用三步法
+          LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+                    << " ABSOLUTE: setLayout+setSize+setOffset";
           const float realScaleFactor = getPointScaleFactor();
 
           facebook::react::LayoutMetrics sizeMetrics = layoutMetrics;
@@ -921,7 +1001,15 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
               static_cast<float>(layoutMetrics.frame.origin.x),
               static_cast<float>(layoutMetrics.frame.origin.y));
         } else {
-          // 非绝对定位：只更新尺寸
+          // RELATIVE: 使用 setLayout → onLayoutChanged → setSize
+          // 注意：setLayoutRect(NODE_LAYOUT_RECT) 与 FlexNode 的 Flex 引擎冲突：
+          //   - Flex 引擎会在下一个 vsync 覆盖 LAYOUT_RECT 的尺寸
+          //   - LAYOUT_RECT 的节点从 Flex 空间计算中退出，导致兄弟位置错误
+          // 因此对 FlexNode 相对定位子节点，必须使用 setSize 路径
+          LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+                    << " RELATIVE: setLayout size=[" 
+                    << layoutMetrics.frame.size.width << ","
+                    << layoutMetrics.frame.size.height << "]";
           facebook::react::LayoutMetrics sizeOnlyMetrics;
           sizeOnlyMetrics.frame.origin = {0, 0};
           sizeOnlyMetrics.frame.size = layoutMetrics.frame.size;
@@ -933,6 +1021,24 @@ void DirectNodeManager::updateProps(const DirectNodeOp& op) {
         // 静默处理布局更新失败
       }
     }
+
+    // [Animation fix] 子节点布局属性变更后，通知父容器重新测量+布局。
+    // 父 CustomNode 的 selfIdealSize 会阻断脏传播，因此必须显式 markDirty。
+    // 这确保当绿色 box 的 width 通过 JS 动画变化时，
+    // 父容器会重新计算 flex 布局，橙色 box（flex:1）能正确调整尺寸。
+    // auto parent = componentInstance->getParent().lock();
+    // if (parent) {
+    //   try {
+    //     auto& parentArkNode = parent->getLocalRootArkUINode();
+    //     parentArkNode.markDirty();
+    //     LOG(INFO) << "[MeasureDiag] tag=" << op.tag
+    //               << " marked parent (tag=" << parent->getTag()
+    //               << ") as dirty for re-measure";
+    //   } catch (const std::exception& e) {
+    //     LOG(WARNING) << "[MeasureDiag] tag=" << op.tag
+    //                  << " failed to markDirty parent: " << e.what();
+    //   }
+    // }
 
     componentInstance->finalizeUpdates();
   }
@@ -949,9 +1055,8 @@ void DirectNodeManager::updateState(const DirectNodeOp& op) {
     return;
   }
 
-  // 🔥 打印组件信息
-  LOG(INFO) << "[DirectNodeManager::updateState] componentName="
-            << componentInstance->getComponentName() << ", tag=" << op.tag;
+  DLOG(INFO) << "[DirectNodeManager::updateState] componentName="
+             << componentInstance->getComponentName() << ", tag=" << op.tag;
 
   if (op.state) {
     componentInstance->setState(op.state);
@@ -1159,6 +1264,10 @@ void DirectNodeManager::onConstraintsChanged(
           return;
         }
         self->syncLayoutMetricsFromArkUI(surfaceId, pixelRatio);
+
+        // 方案 A：约束变化后重新注入 selfIdealSize
+        // 横竖屏切换等场景下容器尺寸改变，需要重新设置
+        self->setSelfIdealSizeForContainers(surfaceId);
       });
 }
 
@@ -1401,6 +1510,231 @@ void DirectNodeManager::syncSingleNodeLayout(
     LOG(ERROR) << "[DirectBinding] syncSingleNodeLayout exception for tag="
                << componentInstance->getTag() << ": " << e.what();
   }
+}
+
+// ========== 方案 A：selfIdealSize 注入 ==========
+
+void DirectNodeManager::setSelfIdealSizeForContainers(
+    facebook::react::SurfaceId surfaceId) {
+  auto rootInstance = m_registry->findByTag(surfaceId);
+  if (!rootInstance) {
+    LOG(WARNING) << "[MeasureBoundary] root instance not found for surfaceId="
+                 << surfaceId;
+    return;
+  }
+
+  int setCount = 0;
+  int skipCount = 0;
+  int totalVisited = 0;
+  int pendingCount = 0;  // 尺寸为0，加入待重试列表
+  int alreadySetCount = 0;  // 已设置过的节点
+
+  // 获取已设置集合和待设置集合的引用
+  auto& setNodes = m_selfIdealSizeSetNodes[surfaceId];
+  auto& pendingNodes = m_pendingSelfIdealSizeNodes[surfaceId];
+
+  // 获取根节点的详细信息
+  auto rootMetrics = rootInstance->getLayoutMetrics();
+  auto rootChildren = rootInstance->getChildren().size();
+
+  LOG(INFO) << "[MeasureBoundary] setSelfIdealSizeForContainers START, surfaceId="
+            << surfaceId << " rootTag=" << rootInstance->getTag()
+            << " rootName=" << rootInstance->getComponentName()
+            << " rootSize=" << rootMetrics.frame.size.width << "x" << rootMetrics.frame.size.height
+            << " rootChildren=" << rootChildren
+            << " retryCount=" << m_selfIdealSizeRetryCount
+            << "/" << MAX_SELFIDEALSIZE_RETRY
+            << " pendingNodes=" << pendingNodes.size()
+            << " setNodes=" << setNodes.size();
+
+  // 递归设置所有容器节点的 selfIdealSize
+  std::function<void(ComponentInstance::Shared, int)> setIdealSize;
+  setIdealSize = [&](ComponentInstance::Shared instance, int depth) {
+    if (!instance) return;
+
+    totalVisited++;
+    auto tag = instance->getTag();
+    auto metrics = instance->getLayoutMetrics();
+    auto size = metrics.frame.size;
+    auto childrenCount = instance->getChildren().size();
+    const std::string indent(depth * 2, ' ');
+
+    // 检查是否已经设置过
+    if (setNodes.count(tag) > 0) {
+      alreadySetCount++;
+      // 已设置过，只递归处理子节点
+      for (const auto& child : instance->getChildren()) {
+        setIdealSize(child, depth + 1);
+      }
+      return;
+    }
+
+    // 只对有子节点的容器且尺寸已确定的节点设置
+    if (childrenCount > 0 && size.width > 0 && size.height > 0) {
+      try {
+        auto& arkNode = instance->getLocalRootArkUINode();
+        // 显式设置 NODE_WIDTH/NODE_HEIGHT → ArkUI 内部设置 selfIdealSize
+        // 尺寸值与当前一致，不改变视觉效果
+        // 但让 IsNeedRequestParentMeasure() 在收到 BY_CHILD_REQUEST 时返回 false
+        arkNode.setSize(size);
+        setCount++;
+        setNodes.insert(tag);  // 记录已设置
+        pendingNodes.erase(tag);  // 从待设置中移除
+        LOG(INFO) << "[MeasureBoundary]" << indent << " SET tag=" << tag
+                  << " name=" << instance->getComponentName()
+                  << " size=" << size.width << "x" << size.height
+                  << " children=" << childrenCount << " depth=" << depth;
+      } catch (const std::exception& e) {
+        LOG(WARNING) << "[MeasureBoundary]" << indent << " FAILED tag=" << tag
+                     << " name=" << instance->getComponentName()
+                     << " error=" << e.what();
+      }
+    } else if (childrenCount > 0 && (size.width <= 0 || size.height <= 0)) {
+      // 有子节点但尺寸为0，加入待重试列表
+      pendingCount++;
+      pendingNodes.insert(tag);
+      skipCount++;
+      LOG(INFO) << "[MeasureBoundary]" << indent << " PENDING tag=" << tag
+                << " name=" << instance->getComponentName()
+                << " size=" << size.width << "x" << size.height
+                << " children=" << childrenCount << " depth=" << depth
+                << " (will retry later)";
+    } else {
+      skipCount++;
+      LOG(INFO) << "[MeasureBoundary]" << indent << " SKIP tag=" << tag
+                << " name=" << instance->getComponentName()
+                << " reason=no_children depth=" << depth;
+    }
+
+    for (const auto& child : instance->getChildren()) {
+      setIdealSize(child, depth + 1);
+    }
+  };
+
+  setIdealSize(rootInstance, 0);
+
+  LOG(INFO) << "[MeasureBoundary] setSelfIdealSizeForContainers DONE, surfaceId="
+            << surfaceId << " setCount=" << setCount
+            << " alreadySet=" << alreadySetCount
+            << " pending=" << pendingCount
+            << " skipCount=" << skipCount
+            << " totalVisited=" << totalVisited
+            << " totalSetNodes=" << setNodes.size()
+            << " totalPendingNodes=" << pendingNodes.size();
+
+  // 检查是否需要重试
+  if (pendingNodes.size() > 0 && m_selfIdealSizeRetryCount < MAX_SELFIDEALSIZE_RETRY) {
+    m_selfIdealSizeRetryCount++;
+    LOG(INFO) << "[MeasureBoundary] Scheduling retry " << m_selfIdealSizeRetryCount
+              << "/" << MAX_SELFIDEALSIZE_RETRY
+              << " for " << pendingNodes.size() << " pending nodes";
+
+    // 延迟 2000ms 后重试 - 使用异步线程 sleep 然后调度到主线程
+    auto weakSelf = weak_from_this();
+    std::thread([weakSelf, surfaceId]() {
+      std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+      auto self = weakSelf.lock();
+      if (!self) return;
+      self->m_taskExecutor->runTask(TaskThread::MAIN, [self, surfaceId]() {
+        LOG(INFO) << "[MeasureBoundary] Retry task running after 2000ms";
+        self->setSelfIdealSizeForContainers(surfaceId);
+      });
+    }).detach();
+  } else if (pendingNodes.size() > 0) {
+    LOG(WARNING) << "[MeasureBoundary] Max retry reached, " << pendingNodes.size()
+                 << " nodes still pending";
+  } else {
+    LOG(INFO) << "[MeasureBoundary] All container nodes processed successfully!";
+  }
+}
+
+void DirectNodeManager::checkAndRunSelfIdealSizeInjection() {
+  LOG(INFO) << "[MeasureBoundary] checkAndRunSelfIdealSizeInjection ENTER, m_layoutConstraints.size="
+            << m_layoutConstraints.size();
+
+  // 获取当前所有 surface 的节点数量
+  for (auto& [surfaceId, _] : m_layoutConstraints) {
+    auto rootInstance = m_registry->findByTag(surfaceId);
+    LOG(INFO) << "[MeasureBoundary] Checking surfaceId=" << surfaceId
+              << " rootInstance=" << (rootInstance ? "valid" : "null");
+    if (!rootInstance) {
+      LOG(WARNING) << "[MeasureBoundary] Root instance not found for surfaceId=" << surfaceId;
+      continue;
+    }
+
+    // 计算当前节点总数（递归遍历）
+    size_t currentNodeCount = 0;
+    std::function<void(ComponentInstance::Shared, int)> countNodes;
+    countNodes = [&countNodes, &currentNodeCount](ComponentInstance::Shared instance, int depth) {
+      if (!instance) return;
+      currentNodeCount++;
+      for (const auto& child : instance->getChildren()) {
+        countNodes(child, depth + 1);
+      }
+    };
+    countNodes(rootInstance, 0);
+
+    // 获取上一次的节点数量
+    size_t lastCount = 0;
+    auto it = m_lastNodeCount.find(surfaceId);
+    if (it != m_lastNodeCount.end()) {
+      lastCount = it->second;
+    }
+
+    // 获取当前的稳定计数
+    int currentStableCount = 0;
+    auto stableIt = m_stableFlushCount.find(surfaceId);
+    if (stableIt != m_stableFlushCount.end()) {
+      currentStableCount = stableIt->second;
+    }
+
+    // 计算节点数量变化
+    size_t change = (currentNodeCount > lastCount) ? (currentNodeCount - lastCount) : (lastCount - currentNodeCount);
+
+    LOG(INFO) << "[MeasureBoundary] Stability check: surfaceId=" << surfaceId
+              << " currentCount=" << currentNodeCount << " lastCount=" << lastCount
+              << " change=" << change << " threshold=" << NODE_COUNT_CHANGE_THRESHOLD
+              << " stableCount=" << currentStableCount << "/" << STABLE_FLUSH_THRESHOLD;
+
+    // 更新节点数量记录
+    m_lastNodeCount[surfaceId] = currentNodeCount;
+
+    // 检查是否稳定
+    if (change <= NODE_COUNT_CHANGE_THRESHOLD) {
+      // 节点变化小于阈值，增加稳定计数
+      m_stableFlushCount[surfaceId]++;
+      LOG(INFO) << "[MeasureBoundary] Stable flush count incremented: " << m_stableFlushCount[surfaceId]
+                << "/" << STABLE_FLUSH_THRESHOLD;
+
+      // 达到稳定阈值，执行 selfIdealSize 注入
+      if (m_stableFlushCount[surfaceId] >= STABLE_FLUSH_THRESHOLD) {
+        LOG(INFO) << "[MeasureBoundary] Component tree stable, running selfIdealSize injection NOW!";
+        m_selfIdealSizeInitialized = true;
+
+        // 延迟到下一帧执行：确保当前帧所有布局计算完毕
+        auto weakSelf = weak_from_this();
+        m_taskExecutor->runTask(TaskThread::MAIN, [weakSelf]() {
+          auto self = weakSelf.lock();
+          if (!self) {
+            LOG(ERROR) << "[MeasureBoundary] Self is null in delayed task!";
+            return;
+          }
+          LOG(INFO) << "[MeasureBoundary] Delayed task running, constraints count="
+                    << self->m_layoutConstraints.size();
+          for (auto& [sid, _] : self->m_layoutConstraints) {
+            self->setSelfIdealSizeForContainers(sid);
+          }
+        });
+      }
+    } else {
+      // 节点变化较大，重置稳定计数
+      m_stableFlushCount[surfaceId] = 0;
+      LOG(INFO) << "[MeasureBoundary] Node count changed significantly (change=" << change
+                << ">threshold=" << NODE_COUNT_CHANGE_THRESHOLD << "), reset stable count";
+    }
+  }
+
+  LOG(INFO) << "[MeasureBoundary] checkAndRunSelfIdealSizeInjection EXIT";
 }
 
 } // namespace rnoh

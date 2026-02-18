@@ -35,6 +35,32 @@ class CustomNodeDelegate {
    * @brief Triggered when the mouse or gesture leaves the node area
    */
   virtual void onHoverOut(){};
+
+  /**
+   * @brief Called when ArkUI triggers ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE
+   *        and custom measure is enabled.
+   *
+   * Override this to implement custom Flex layout measurement.
+   * The event provides layout constraints via
+   * OH_ArkUI_NodeCustomEvent_GetLayoutConstraintInMeasure.
+   *
+   * @param event The ArkUI custom node event.
+   */
+  virtual void onCustomMeasure(ArkUI_NodeCustomEvent* event) {
+    (void)event;
+  }
+
+  /**
+   * @brief Called when ArkUI triggers ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT
+   *        and custom measure is enabled.
+   *
+   * Override this to implement custom child placement.
+   *
+   * @param event The ArkUI custom node event.
+   */
+  virtual void onCustomLayout(ArkUI_NodeCustomEvent* event) {
+    (void)event;
+  }
 };
 
 /**
@@ -50,13 +76,16 @@ class CustomNode : public ArkUINode {
   CustomNodeDelegate* m_customNodeDelegate;
 
   /**
-   * @brief Called when ArkUI_NodeCustomEventType is
-   * ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE.
+   * @brief Default onMeasure: uses cached measured size.
+   * When m_customMeasureEnabled is true, delegate->onCustomMeasure is called
+   * instead of this method.
    */
   void onMeasure();
 
   /**
-   * @brief Trigger component layout logic
+   * @brief Default onLayout: no-op.
+   * When m_customMeasureEnabled is true, delegate->onCustomLayout is called
+   * instead of this method.
    */
   void onLayout();
 

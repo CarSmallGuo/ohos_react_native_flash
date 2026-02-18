@@ -20,8 +20,10 @@
 #include <react/renderer/graphics/Rect.h>
 #include <react/renderer/graphics/Transform.h>
 #include <initializer_list>
+#include <limits>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include "NodeApi.h"
 #include "glog/logging.h"
 #include "react/renderer/components/view/primitives.h"
@@ -767,5 +769,30 @@ class ArkUINode {
  private:
   int32_t m_measuredWidth = 0;
   int32_t m_measuredHeight = 0;
+
+  // 🔥 布局属性缓存：避免重复 setAttribute 触发 ArkUI 标脏和全树 measure
+  // 使用 NaN/INT_MIN 作为"未设置"哨兵值，首次调用必定通过
+  float m_cachedFlexShrink = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedFlexGrow = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedFlexBasis = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedOpacity = std::numeric_limits<float>::quiet_NaN();
+  int32_t m_cachedAlignSelf = INT_MIN;
+  int32_t m_cachedStackAlignment = INT_MIN;
+  std::string m_cachedId;
+  bool m_cachedIdValid = false;
+  
+  // Margin/Padding 缓存：避免同值重复 setAttribute 触发脏标记
+  float m_cachedMarginLeft = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedMarginTop = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedMarginRight = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedMarginBottom = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedPaddingLeft = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedPaddingTop = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedPaddingRight = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedPaddingBottom = std::numeric_limits<float>::quiet_NaN();
+
+  // 方案 B：setSize 尺寸缓存 — 避免相同尺寸重复 setAttribute 触发全树 measure
+  float m_cachedSetSizeWidth = std::numeric_limits<float>::quiet_NaN();
+  float m_cachedSetSizeHeight = std::numeric_limits<float>::quiet_NaN();
 };
 } // namespace rnoh

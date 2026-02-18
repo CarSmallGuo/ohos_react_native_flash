@@ -227,21 +227,40 @@ ArkUINode& ArkUINode::setPosition(facebook::react::Point const& position) {
 }
 
 ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
-  // HACK: ArkUI doesn't handle 0-sized views properly
-  ArkUI_NumberValue widthValue[] = {
-      static_cast<float>(size.width > 0 ? size.width : 0.01)};
-  ArkUI_AttributeItem widthItem = {
-      widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
+  // 分维度缓存：只对变化的维度调用 setAttribute，
+  // 避免不必要的 ArkUI PROPERTY_UPDATE_MEASURE 脏标记
+  float newW = static_cast<float>(size.width);
+  float newH = static_cast<float>(size.height);
 
-  m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH, &widthItem);
+  bool widthChanged = (m_cachedSetSizeWidth != newW);
+  bool heightChanged = (m_cachedSetSizeHeight != newH);
 
-  // HACK: ArkUI doesn't handle 0-sized views properly
-  ArkUI_NumberValue heightValue[] = {
-      static_cast<float>(size.height > 0 ? size.height : 0.01)};
-  ArkUI_AttributeItem heightItem = {
-      heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
+  if (!widthChanged && !heightChanged) {
+    return *this;
+  }
 
-  m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
+  LOG(INFO) << "[MeasureDiag] setSize w=" << size.width << " h=" << size.height
+            << " widthChanged=" << widthChanged << " heightChanged=" << heightChanged;
+
+  if (widthChanged) {
+    m_cachedSetSizeWidth = newW;
+    // HACK: ArkUI doesn't handle 0-sized views properly
+    ArkUI_NumberValue widthValue[] = {
+        static_cast<float>(size.width > 0 ? size.width : 0.01)};
+    ArkUI_AttributeItem widthItem = {
+        widthValue, sizeof(widthValue) / sizeof(ArkUI_NumberValue)};
+    m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH, &widthItem);
+  }
+
+  if (heightChanged) {
+    m_cachedSetSizeHeight = newH;
+    // HACK: ArkUI doesn't handle 0-sized views properly
+    ArkUI_NumberValue heightValue[] = {
+        static_cast<float>(size.height > 0 ? size.height : 0.01)};
+    ArkUI_AttributeItem heightItem = {
+        heightValue, sizeof(heightValue) / sizeof(ArkUI_NumberValue)};
+    m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT, &heightItem);
+  }
 
   // 保存尺寸（用于后续查询，如 syncLayoutMetricsFromArkUI）
   // 注意：这里保存的是 vp 值，不是物理像素
@@ -292,6 +311,9 @@ ArkUINode& ArkUINode::setLayoutRect(
       {.i32 = roundToInt(size.height * pointScaleFactor)}};
   this->saveSize(value[2].i32, value[3].i32);
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  LOG(INFO) << "[MeasureDiag] setLayoutRect x=" << value[0].i32
+            << " y=" << value[1].i32 << " w=" << value[2].i32
+            << " h=" << value[3].i32;
   m_nodeApi->setAttribute(m_nodeHandle, NODE_LAYOUT_RECT, &item);
   return *this;
 }
@@ -642,6 +664,11 @@ ArkUINode& ArkUINode::setAccessibilityGroup(bool enableGroup) {
 }
 
 ArkUINode& ArkUINode::setId(std::string const& id) {
+  if (m_cachedIdValid && m_cachedId == id) {
+    return *this;
+  }
+  m_cachedId = id;
+  m_cachedIdValid = true;
   ArkUI_AttributeItem idItem = {.string = id.c_str()};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_ID, &idItem);
   return *this;
@@ -728,7 +755,12 @@ ArkUINode& ArkUINode::setTranslate(float x, float y, float z) {
 }
 
 ArkUINode& ArkUINode::setOpacity(facebook::react::Float opacity) {
-  ArkUI_NumberValue opacityValue[] = {{.f32 = (float)opacity}};
+  float fOpacity = (float)opacity;
+  if (m_cachedOpacity == fOpacity) {
+    return *this;
+  }
+  m_cachedOpacity = fOpacity;
+  ArkUI_NumberValue opacityValue[] = {{.f32 = fOpacity}};
   ArkUI_AttributeItem opacityItem = {
       opacityValue, sizeof(opacityValue) / sizeof(ArkUI_NumberValue)};
 
@@ -756,6 +788,12 @@ ArkUINode& ArkUINode::setAlignment(Alignment alignment) {
 }
 
 ArkUINode& ArkUINode::setStackAlignment(int32_t alignment) {
+  if (m_cachedStackAlignment == alignment) {
+    return *this;
+  }
+  LOG(INFO) << "[MeasureDiag] setStackAlignment CACHE_MISS old="
+            << m_cachedStackAlignment << " new=" << alignment;
+  m_cachedStackAlignment = alignment;
   ArkUI_NumberValue value[] = {{.i32 = alignment}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_STACK_ALIGN_CONTENT, &item);
@@ -815,6 +853,7 @@ ArkUINode& ArkUINode::resetOpacityTransition() {
 }
 
 ArkUINode& ArkUINode::setOffset(float x, float y) {
+  LOG(INFO) << "[MeasureDiag] setOffset x=" << x << " y=" << y;
   ArkUI_NumberValue offsetValue[] = {{.f32 = x}, {.f32 = y}};
   ArkUI_AttributeItem offsetItem = {
       offsetValue, sizeof(offsetValue) / sizeof(ArkUI_NumberValue)};
@@ -883,6 +922,16 @@ ArkUINode& ArkUINode::setFocusStatus(int32_t focus) {
 
 ArkUINode&
 ArkUINode::setMargin(float left, float top, float right, float bottom) {
+  if (m_cachedMarginLeft == left && m_cachedMarginTop == top &&
+      m_cachedMarginRight == right && m_cachedMarginBottom == bottom) {
+    return *this;
+  }
+  m_cachedMarginLeft = left;
+  m_cachedMarginTop = top;
+  m_cachedMarginRight = right;
+  m_cachedMarginBottom = bottom;
+  LOG(INFO) << "[MeasureDiag] setMargin CACHE_MISS l=" << left << " t=" << top
+            << " r=" << right << " b=" << bottom;
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
@@ -892,6 +941,16 @@ ArkUINode::setMargin(float left, float top, float right, float bottom) {
 
 ArkUINode&
 ArkUINode::setPadding(float left, float top, float right, float bottom) {
+  if (m_cachedPaddingLeft == left && m_cachedPaddingTop == top &&
+      m_cachedPaddingRight == right && m_cachedPaddingBottom == bottom) {
+    return *this;
+  }
+  m_cachedPaddingLeft = left;
+  m_cachedPaddingTop = top;
+  m_cachedPaddingRight = right;
+  m_cachedPaddingBottom = bottom;
+  LOG(INFO) << "[MeasureDiag] setPadding CACHE_MISS l=" << left << " t=" << top
+            << " r=" << right << " b=" << bottom;
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
   ArkUI_AttributeItem item = {.value = value, .size = 4};
@@ -914,6 +973,12 @@ ArkUINode& ArkUINode::setZIndex(float index) {
 }
 
 ArkUINode& ArkUINode::setFlexGrow(float flexGrow) {
+  if (m_cachedFlexGrow == flexGrow) {
+    return *this;
+  }
+  LOG(INFO) << "[MeasureDiag] setFlexGrow CACHE_MISS old="
+            << m_cachedFlexGrow << " new=" << flexGrow;
+  m_cachedFlexGrow = flexGrow;
   ArkUI_NumberValue value[] = {{.f32 = flexGrow}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_GROW, &item);
@@ -921,6 +986,12 @@ ArkUINode& ArkUINode::setFlexGrow(float flexGrow) {
 }
 
 ArkUINode& ArkUINode::setFlexShrink(float flexShrink) {
+  if (m_cachedFlexShrink == flexShrink) {
+    return *this;
+  }
+  LOG(INFO) << "[MeasureDiag] setFlexShrink CACHE_MISS old="
+            << m_cachedFlexShrink << " new=" << flexShrink;
+  m_cachedFlexShrink = flexShrink;
   ArkUI_NumberValue value[] = {{.f32 = flexShrink}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_SHRINK, &item);
@@ -928,6 +999,10 @@ ArkUINode& ArkUINode::setFlexShrink(float flexShrink) {
 }
 
 ArkUINode& ArkUINode::setFlexBasis(float flexBasis) {
+  if (m_cachedFlexBasis == flexBasis) {
+    return *this;
+  }
+  m_cachedFlexBasis = flexBasis;
   ArkUI_NumberValue value[] = {{.f32 = flexBasis}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_FLEX_BASIS, &item);
@@ -935,6 +1010,12 @@ ArkUINode& ArkUINode::setFlexBasis(float flexBasis) {
 }
 
 ArkUINode& ArkUINode::setAlignSelf(int32_t alignSelf) {
+  if (m_cachedAlignSelf == alignSelf) {
+    return *this;
+  }
+  LOG(INFO) << "[MeasureDiag] setAlignSelf CACHE_MISS old="
+            << m_cachedAlignSelf << " new=" << alignSelf;
+  m_cachedAlignSelf = alignSelf;
   ArkUI_NumberValue value[] = {{.i32 = alignSelf}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_ALIGN_SELF, &item);

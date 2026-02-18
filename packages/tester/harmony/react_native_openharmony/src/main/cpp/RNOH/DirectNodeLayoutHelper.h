@@ -55,7 +55,8 @@ class DirectNodeLayoutHelper {
    */
   static void applyFlexItemPropertiesToNode(
       ArkUINode& node,
-      const facebook::react::ViewProps& props);
+      const facebook::react::ViewProps& props,
+      bool isCustomNode = false);
 
   /**
    * @brief 将 Flex 容器属性应用到 ArkUI 节点
@@ -68,7 +69,8 @@ class DirectNodeLayoutHelper {
    */
   static void applyFlexContainerPropertiesToNode(
       ArkUINode& node,
-      const facebook::react::ViewProps& props);
+      const facebook::react::ViewProps& props,
+      bool isCustomNode = false);
 
   /**
    * @brief 将 margin 应用到 ArkUI 节点

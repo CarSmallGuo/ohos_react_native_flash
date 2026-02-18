@@ -23,11 +23,22 @@ void CustomNode::receiveCustomEvent(ArkUI_NodeCustomEvent* event) {
   auto type = OH_ArkUI_NodeCustomEvent_GetEventType(event);
   switch (type) {
     case ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE:
-      node->onMeasure();
-      node->onMeasure(type);
+      // When custom measure is enabled, delegate to onCustomMeasure
+      // for self-implemented Flex layout. Otherwise use default behavior.
+      if (node->m_customMeasureEnabled && node->m_customNodeDelegate) {
+        node->m_customNodeDelegate->onCustomMeasure(event);
+      } else {
+        node->onMeasure();  // Default: setMeasuredSize with cached values
+      }
+      node->onMeasure(type);  // Deprecated overload, kept for compatibility
       break;
     case ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT:
-      node->onLayout();
+      if (node->m_customMeasureEnabled && node->m_customNodeDelegate) {
+        node->m_customNodeDelegate->onCustomLayout(event);
+      } else {
+        node->onLayout();  // Default: no-op
+      }
+      break;
     default:
       break;
   }

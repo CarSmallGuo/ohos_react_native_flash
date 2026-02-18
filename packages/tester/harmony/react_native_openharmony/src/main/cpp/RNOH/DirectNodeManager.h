@@ -178,7 +178,32 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   void removeChild(const DirectNodeOp& op);
   void deleteNode(const DirectNodeOp& op);
 
-  // 获取真实的 pointScaleFactor
+  // ========== 方案 A：selfIdealSize 注入 ==========
+
+  /**
+   * @brief 为容器节点设置 selfIdealSize 以阻止脏标记向上传播
+   *
+   * ArkUI 的 IsNeedRequestParentMeasure() 会在节点收到
+   * PROPERTY_UPDATE_BY_CHILD_REQUEST 时检查 selfIdealSize：
+   * 如果 selfIdealSize 有效（width+height 都已设置），脏标记不向上传播。
+   *
+   * 此方法在初始布局完成后调用，对所有有子节点且尺寸已确定的容器
+   * 显式设置 NODE_WIDTH/NODE_HEIGHT，使 ArkUI 内部的 selfIdealSize 有效，
+   * 形成 measure boundary，阻止子节点动画引起的 measure 级联传播到根节点。
+   *
+   * @param surfaceId Surface ID
+   */
+  void setSelfIdealSizeForContainers(facebook::react::SurfaceId surfaceId);
+
+  /**
+   * @brief 检查组件树稳定性并执行 selfIdealSize 注入
+   *
+   * 策略：跟踪连续多次 flush 后的节点数量，当节点数变化小于阈值时认为稳定
+   * 避免在组件树尚未完全创建时过早执行 selfIdealSize 注入
+   */
+  void checkAndRunSelfIdealSizeInjection();
+
+  // 获取真实的 pointScaleFactor（带缓存）
   float getPointScaleFactor() const;
 
   // 获取屏幕尺寸（逻辑像素 vp）
@@ -265,11 +290,13 @@ class DirectNodeManager : public DirectNodeManagerInterface,
  private:
   // 依赖
   bool m_enabled = true;
+  // bool m_enabled = false;
   DirectNodeOpQueue::Shared m_opQueue;
   ComponentInstanceFactory::Shared m_factory;
   ComponentInstanceRegistry::Shared m_registry;
   TaskExecutor::Shared m_taskExecutor;
   DisplayMetricsManager::Shared m_displayMetricsManager;
+  mutable float m_cachedScaleFactor{0.0f};  // 缓存 pointScaleFactor，0 表示未初始化
   
   // 异步预创建相关
   UITicker::Shared m_uiTicker;
@@ -277,6 +304,7 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   std::mutex m_uiTickerMutex;
   std::atomic<bool> m_isProcessing{false};  // 防止重复订阅
   std::atomic<int> m_asyncCreatedCount{0};  // 统计异步创建的数量
+  std::atomic<bool> m_flushScheduled{false}; // 合并 scheduleFlush 调度
   
   // 🔥 待布局队列（预创建节点的布局延迟到 flush 阶段执行）
   std::vector<DirectNodeOp> m_pendingLayoutOps;
@@ -305,6 +333,24 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   // 配置参数
   static constexpr size_t BATCH_SIZE = 50;  // 批量处理大小（优化：从30增加到50）
   static constexpr size_t FRAME_USAGE_HISTORY_SIZE = 5;  // 帧使用历史记录数量
+
+  // 方案 A：selfIdealSize 注入状态
+  bool m_selfIdealSizeInitialized = false;
+  
+  // 方案 A 优化：跟踪组件树稳定性
+  // 使用多次 flush 后的节点数量变化来判断组件树是否基本稳定
+  std::unordered_map<facebook::react::SurfaceId, size_t> m_lastNodeCount;
+  std::unordered_map<facebook::react::SurfaceId, int> m_stableFlushCount;
+  static constexpr int STABLE_FLUSH_THRESHOLD = 3;  // 连续 3 次 flush 节点数变化小于阈值则认为稳定
+  static constexpr size_t NODE_COUNT_CHANGE_THRESHOLD = 5;  // 节点数变化阈值
+  
+  // 方案 A 优化：记录已设置和待设置的节点，支持多次重试
+  // key: surfaceId, value: set<tag> 已设置 selfIdealSize 的节点
+  std::unordered_map<facebook::react::SurfaceId, std::unordered_set<facebook::react::Tag>> m_selfIdealSizeSetNodes;
+  // key: surfaceId, value: set<tag> 尺寸为0待重试的节点
+  std::unordered_map<facebook::react::SurfaceId, std::unordered_set<facebook::react::Tag>> m_pendingSelfIdealSizeNodes;
+  static constexpr int MAX_SELFIDEALSIZE_RETRY = 10;  // 最大重试次数
+  int m_selfIdealSizeRetryCount = 0;
 };
 
 } // namespace rnoh

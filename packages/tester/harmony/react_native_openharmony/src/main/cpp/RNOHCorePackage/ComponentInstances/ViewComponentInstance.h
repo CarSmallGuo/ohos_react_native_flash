@@ -10,6 +10,7 @@
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/arkui/CustomNode.h"
 #include "RNOH/arkui/FlexNode.h"
+#include "RNOH/arkui/CustomFlexLayout.h"
 
 namespace rnoh {
 
@@ -36,6 +37,9 @@ class ViewComponentInstance
   facebook::react::Point m_previousOffset;
   bool m_isJSResponder = false;
   bool m_nodeInitialized = false;
+
+  // Self-implemented Flex layout context (used when m_customMeasureEnabled)
+  FlexContainerContext m_flexCtx;
 
   bool isViewClipped(
       const ComponentInstance::Shared& child,
@@ -143,5 +147,9 @@ class ViewComponentInstance
    * need setLayoutRect for explicit positioning.
    */
   bool shouldApplyLayoutRect() const;
+
+  // CustomNodeDelegate overrides for self-implemented Flex layout
+  void onCustomMeasure(ArkUI_NodeCustomEvent* event) override;
+  void onCustomLayout(ArkUI_NodeCustomEvent* event) override;
 };
 } // namespace rnoh

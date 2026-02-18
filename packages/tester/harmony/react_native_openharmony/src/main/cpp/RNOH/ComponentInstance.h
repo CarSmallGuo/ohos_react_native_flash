@@ -338,6 +338,19 @@ class ComponentInstance
    */
   virtual void setLayout(facebook::react::LayoutMetrics layoutMetrics){};
   /**
+   * @brief Updates only the size and pointScaleFactor in m_layoutMetrics,
+   * without triggering onLayoutChanged (no setLayoutRect, no markDirty).
+   * Used by DirectBinding when the actual ArkUI node size is set via
+   * arkNode.setSize() but m_layoutMetrics needs to stay in sync for
+   * borderRadius/transform resolution.
+   */
+  virtual void updateLayoutMetricsSizeOnly(
+      const facebook::react::Size& size,
+      float pointScaleFactor) {
+    m_layoutMetrics.frame.size = size;
+    m_layoutMetrics.pointScaleFactor = pointScaleFactor;
+  }
+  /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)
    */
