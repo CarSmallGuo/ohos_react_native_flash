@@ -9,6 +9,7 @@
 
 #include <cxxreact/SystraceSection.h>
 #include <folly/dynamic.h>
+#include <glog/logging.h>
 #include <jsi/JSIDynamic.h>
 #include <jsi/jsi.h>
 
@@ -93,7 +94,16 @@ void EventEmitter::dispatchEvent(
 
   auto eventDispatcher = eventDispatcher_.lock();
   if (!eventDispatcher) {
+    LOG(INFO) << "[TouchDiag] EventEmitter::dispatchEvent type=" << type
+              << " DROPPED: eventDispatcher is null";
     return;
+  }
+
+  // Only log touch-related events to avoid spam
+  if (type.find("ouch") != std::string::npos) {
+    LOG(INFO) << "[TouchDiag] EventEmitter::dispatchEvent type=" << type
+              << " eventTarget=" << (eventTarget_ ? "valid" : "null")
+              << " isEnabled=" << isEnabled_;
   }
 
   eventDispatcher->dispatchEvent(RawEvent(
@@ -146,6 +156,8 @@ void EventEmitter::setEnabled(bool enabled) const {
   bool shouldBeRetained = enableCounter_ > 0;
   if (shouldBeRetained != (eventTarget_ != nullptr)) {
     if (!shouldBeRetained) {
+      LOG(INFO) << "[TouchDiag] EventEmitter::setEnabled DESTROYING eventTarget"
+                << " enableCounter=" << enableCounter_;
       eventTarget_.reset();
     }
   }

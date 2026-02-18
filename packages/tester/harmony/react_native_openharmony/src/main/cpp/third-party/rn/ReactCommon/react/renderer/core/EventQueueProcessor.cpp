@@ -6,6 +6,7 @@
  */
 
 #include <cxxreact/JSExecutor.h>
+#include <glog/logging.h>
 #include <logger/react_native_log.h>
 #include <react/featureflags/ReactNativeFeatureFlags.h>
 #include "EventEmitter.h"
@@ -33,6 +34,11 @@ void EventQueueProcessor::flushEvents(
 
     for (const auto& event : events) {
       if (event.eventTarget) {
+        // Only log touch-related events
+        if (event.type.find("ouch") != std::string::npos) {
+          LOG(INFO) << "[TouchDiag] EventQueueProcessor::flushEvents retain"
+                    << " type=" << event.type;
+        }
         event.eventTarget->retain(runtime);
       }
     }
@@ -95,6 +101,12 @@ void EventQueueProcessor::flushEvents(
         event.type,
         reactPriority,
         *event.eventPayload);
+
+    // Log touch event dispatch
+    if (event.type.find("ouch") != std::string::npos) {
+      LOG(INFO) << "[TouchDiag] EventQueueProcessor eventPipe_ dispatched"
+                << " type=" << event.type;
+    }
 
     if (eventLogger != nullptr) {
       eventLogger->onEventProcessingEnd(event.loggingTag);

@@ -153,6 +153,16 @@ struct FlexChildInfo {
   // Their position is set by setLayoutRect from onLayoutChanged.
   bool isAbsolute = false;
 
+  // Aspect ratio (from yogaStyle.aspectRatio()).
+  // When defined and positive, cross = main / aspectRatio (for Row),
+  // or cross = main * aspectRatio (for Column).
+  float aspectRatio = 0.0f;  // 0 means undefined
+
+  // Whether width is percent-based (unit == Percent).
+  // Used during FlexMeasure to resolve percent into px before measurement.
+  bool hasPercentMainSize = false;
+  float percentMainValue = 0.0f;  // raw Yoga value, e.g. 30 for 30%
+
   // Cache
   bool hasCachedSize = false;
   bool sizeChanged = true;    // true = needs re-measure
@@ -161,6 +171,11 @@ struct FlexChildInfo {
   // Position (computed in onLayout)
   float mainPos = 0.0f;
   float crossPos = 0.0f;
+
+  // Final pixel position set by FlexLayout (used to update
+  // m_layoutMetrics.frame.origin for touch hit-testing).
+  float layoutXPx = 0.0f;
+  float layoutYPx = 0.0f;
 };
 
 /**
@@ -220,6 +235,16 @@ struct FlexContainerContext {
     float finalCross = 0.0f;
   };
   std::vector<CachedChildSize> cachedFinalSizes;
+
+  // Wrap lines (computed during FlexMeasure when flexWrap != NoWrap)
+  struct WrapLine {
+    int startIndex = 0;
+    int endIndex = 0;      // exclusive
+    float totalMainSize = 0.0f;
+    float maxCrossSize = 0.0f;
+    float crossOffset = 0.0f; // cumulative cross offset for this line
+  };
+  std::vector<WrapLine> wrapLines;
 };
 
 // ============================================================================

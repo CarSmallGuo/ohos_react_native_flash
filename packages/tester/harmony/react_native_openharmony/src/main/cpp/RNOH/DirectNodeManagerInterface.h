@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <string>
+#include <unordered_set>
 #include <react/renderer/core/EventEmitter.h>
 #include <react/renderer/core/Props.h>
 #include <react/renderer/core/State.h>
@@ -48,6 +49,13 @@ class DirectNodeManagerInterface {
   virtual void pushAppendChild(
       facebook::react::Tag parentTag,
       facebook::react::Tag childTag) = 0;
+
+  /**
+   * @brief 移除根节点中不在新子节点集合中的旧子节点（页面转场支持）
+   */
+  virtual void removeStaleRootChildren(
+      facebook::react::SurfaceId surfaceId,
+      const std::unordered_set<facebook::react::Tag>& newChildTags) = 0;
 
   // ========== 预创建优化 API（v3.6）==========
 

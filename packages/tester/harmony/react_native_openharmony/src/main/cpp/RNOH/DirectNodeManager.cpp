@@ -704,15 +704,17 @@ void DirectNodeManager::calculateAndApplyLayout(
 
     if (hasPercentWidth) {
       float percentValue = widthDim.value().unwrap();
-      arkNode.setWidthPercent(percentValue);
+      // ArkUI NODE_WIDTH_PERCENT expects 0-1 range (0.3 = 30%),
+      // but Yoga stores percent as 30 for 30%. Divide by 100.
+      arkNode.setWidthPercent(percentValue / 100.0f);
       LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-                << " setWidthPercent=" << percentValue;
+                << " setWidthPercent=" << percentValue << "% -> " << (percentValue / 100.0f);
     }
     if (hasPercentHeight) {
       float percentValue = heightDim.value().unwrap();
-      arkNode.setHeightPercent(percentValue);
+      arkNode.setHeightPercent(percentValue / 100.0f);
       LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
-                << " setHeightPercent=" << percentValue;
+                << " setHeightPercent=" << percentValue << "% -> " << (percentValue / 100.0f);
     }
   }
   // 情况4：flex 布局 - 按维度分别处理
@@ -1095,6 +1097,20 @@ void DirectNodeManager::appendChild(const DirectNodeOp& op) {
             << ", child=" << childInstance->getComponentName()
             << "(tag=" << op.tag << ")";
 
+  // Skip if the child is already a child of this parent.
+  // During re-renders, React clones ShadowNodes and rebuilds children via
+  // appendChild calls. But the native ComponentInstance tree already has
+  // these children from the initial render. Without this guard, children
+  // get duplicated, corrupting layout and causing white-screen.
+  auto& existingChildren = parentInstance->getChildren();
+  for (const auto& existing : existingChildren) {
+    if (existing.get() == childInstance.get()) {
+      LOG(INFO) << "[DirectNodeManager::appendChild] SKIPPED duplicate: child tag="
+                << op.tag << " already in parent tag=" << op.parentTag;
+      return;
+    }
+  }
+
   // 建立 ArkUI 父子关系
   parentInstance->insertChild(
       childInstance, parentInstance->getChildren().size());
@@ -1199,6 +1215,66 @@ void DirectNodeManager::deleteNode(const DirectNodeOp& op) {
   }
 
   m_registry->deleteByTag(op.tag);
+}
+
+void DirectNodeManager::removeStaleRootChildren(
+    facebook::react::SurfaceId surfaceId,
+    const std::unordered_set<facebook::react::Tag>& newChildTags) {
+  // 读取当前原生树的直接子节点
+  auto rootInstance = m_registry->findByTag(surfaceId);
+  if (!rootInstance) {
+    return;
+  }
+
+  const auto& existingChildren = rootInstance->getChildren();
+
+  // 找出不在新集合中的旧子节点
+  std::vector<ComponentInstance::Shared> staleChildren;
+  for (const auto& child : existingChildren) {
+    if (newChildTags.count(child->getTag()) == 0) {
+      staleChildren.push_back(child);
+    }
+  }
+
+  if (staleChildren.empty()) {
+    return;
+  }
+
+  LOG(INFO) << "[DirectNodeManager] removeStaleRootChildren: surfaceId="
+            << surfaceId << ", existing=" << existingChildren.size()
+            << ", newConcrete=" << newChildTags.size()
+            << ", stale=" << staleChildren.size();
+
+  for (const auto& staleChild : staleChildren) {
+    LOG(INFO) << "[DirectNodeManager] Stale child: tag="
+              << staleChild->getTag()
+              << " name=" << staleChild->getComponentName();
+
+    // 1. 从根节点移除（分离 ArkUI 节点树）
+    m_opQueue->pushRemoveChild(surfaceId, staleChild->getTag());
+
+    // 2. 递归收集所有后代节点的 tag（后序遍历：孩子先于父亲）
+    std::vector<facebook::react::Tag> tagsToDelete;
+    std::function<void(ComponentInstance::Shared)> collectAll;
+    collectAll = [&](ComponentInstance::Shared inst) {
+      if (!inst) {
+        return;
+      }
+      for (const auto& c : inst->getChildren()) {
+        collectAll(c);
+      }
+      tagsToDelete.push_back(inst->getTag());
+    };
+    collectAll(staleChild);
+
+    // 3. 队列化删除（后序 = 先删叶子再删父亲）
+    for (auto tag : tagsToDelete) {
+      m_opQueue->pushDelete(tag);
+    }
+
+    LOG(INFO) << "[DirectNodeManager] Queued delete for "
+              << tagsToDelete.size() << " nodes in stale subtree";
+  }
 }
 
 // ========== 横竖屏变化处理实现 ==========

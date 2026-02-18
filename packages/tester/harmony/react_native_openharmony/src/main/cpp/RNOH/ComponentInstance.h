@@ -350,6 +350,17 @@ class ComponentInstance
     m_layoutMetrics.frame.size = size;
     m_layoutMetrics.pointScaleFactor = pointScaleFactor;
   }
+
+  /**
+   * @brief Updates only the origin (position relative to parent) in
+   * m_layoutMetrics.  Used by DirectBinding after FlexLayout computes
+   * child positions so that touch hit-testing (computeChildPoint /
+   * containsPoint) works correctly.
+   */
+  virtual void updateLayoutMetricsOrigin(
+      const facebook::react::Point& origin) {
+    m_layoutMetrics.frame.origin = origin;
+  }
   /**
    * @deprecated This is internal method. Do not use it, it will be private in
    * the future (latestRNOHVersion: 0.72.27)

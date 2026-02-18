@@ -20,6 +20,7 @@ static void receiveEvent(ArkUI_NodeEvent* event) {
         OH_ArkUI_NodeEvent_GetUserData(event));
 
     if (eventType == ArkUI_NodeEventType::NODE_TOUCH_EVENT) {
+      LOG(INFO) << "[TouchDiag] receiveEvent: NODE_TOUCH_EVENT callback fired";
       auto inputEvent = OH_ArkUI_NodeEvent_GetInputEvent(event);
       if (inputEvent == nullptr ||
           OH_ArkUI_UIInputEvent_GetType(inputEvent) !=

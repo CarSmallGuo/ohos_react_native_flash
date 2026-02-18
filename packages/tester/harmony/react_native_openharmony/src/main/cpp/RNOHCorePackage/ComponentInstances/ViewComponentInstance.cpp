@@ -849,6 +849,19 @@ void ViewComponentInstance::onCustomMeasure(
         info.explicitCrossSizePx = crossDimDp * sf;
       }
 
+      // Aspect ratio
+      auto ar = s.aspectRatio();
+      if (ar.isDefined() && ar.unwrap() > 0) {
+        info.aspectRatio = ar.unwrap();
+      }
+
+      // Percent main-axis size (for resolving in FlexMeasure)
+      if (mainDim.unit() == facebook::yoga::Unit::Percent &&
+          mainDim.value().isDefined() && mainDim.value().unwrap() > 0) {
+        info.hasPercentMainSize = true;
+        info.percentMainValue = mainDim.value().unwrap();
+      }
+
       // Margin (dp → px) — collected to compensate for ArkUI's automatic
       // margin subtraction from constraint in measureNode.
       float mL = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Left, true) * sf;
@@ -922,6 +935,13 @@ void ViewComponentInstance::onCustomLayout(
     // Convert from px to dp
     facebook::react::Size childSizeDp = {widthPx / sf, heightPx / sf};
     m_children[i]->updateLayoutMetricsSizeOnly(childSizeDp, sf);
+
+    // Update origin (position relative to parent) for touch hit-testing.
+    // Without this, computeChildPoint uses origin=(0,0) and containsPoint
+    // fails for children not at the top-left corner.
+    facebook::react::Point originDp = {
+        childInfo.layoutXPx / sf, childInfo.layoutYPx / sf};
+    m_children[i]->updateLayoutMetricsOrigin(originDp);
   }
 }
 

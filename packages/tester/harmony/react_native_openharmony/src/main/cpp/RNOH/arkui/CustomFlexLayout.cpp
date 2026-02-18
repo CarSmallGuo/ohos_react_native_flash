@@ -261,6 +261,29 @@ void FlexMeasure(
     float childMarginMain = child.marginMainStartPx + child.marginMainEndPx;
     float childMarginCross = child.marginCrossStartPx + child.marginCrossEndPx;
 
+    // Resolve percent main-axis size to pixels.
+    // Even though setWidthPercent was called on the ArkUI node, the custom
+    // measurement needs explicit tight constraints for correctness.
+    float resolvedPercentMainPx = -1.0f;
+    if (child.hasPercentMainSize && child.percentMainValue > 0) {
+      resolvedPercentMainPx = child.percentMainValue / 100.0f * availableMainSize;
+      resolvedPercentMainPx = std::max(resolvedPercentMainPx, child.minMainSize);
+      resolvedPercentMainPx = std::min(resolvedPercentMainPx, child.maxMainSize);
+      // Set tight main-axis constraint (override the loose constraint above)
+      float mainWithMargin = resolvedPercentMainPx + childMarginMain;
+      if (isHoriz) {
+        OH_ArkUI_LayoutConstraint_SetMaxWidth(constraint,
+            static_cast<int32_t>(mainWithMargin));
+        OH_ArkUI_LayoutConstraint_SetMinWidth(constraint,
+            static_cast<int32_t>(mainWithMargin));
+      } else {
+        OH_ArkUI_LayoutConstraint_SetMaxHeight(constraint,
+            static_cast<int32_t>(mainWithMargin));
+        OH_ArkUI_LayoutConstraint_SetMinHeight(constraint,
+            static_cast<int32_t>(mainWithMargin));
+      }
+    }
+
     // If child has explicit cross dimension, use tight constraint
     // so leaf children report correct cross size (Bug4 fix).
     // Add margin to compensate for ArkUI's automatic subtraction.
@@ -320,6 +343,21 @@ void FlexMeasure(
       basis = std::max(basis, child.minMainSize);
       basis = std::min(basis, child.maxMainSize);
       child.measuredMainSize = basis;
+    }
+    // Override main size with resolved percent if applicable
+    if (resolvedPercentMainPx > 0) {
+      child.measuredMainSize = resolvedPercentMainPx;
+    }
+
+    // Apply aspectRatio: derive cross size from resolved main size.
+    // Yoga convention: aspectRatio = width / height.
+    // For Row: main=width, cross=height → cross = main / ar
+    // For Column: main=height, cross=width → cross = main * ar
+    if (child.aspectRatio > 0 && child.measuredMainSize > 0) {
+      float arCross = isHoriz
+          ? child.measuredMainSize / child.aspectRatio
+          : child.measuredMainSize * child.aspectRatio;
+      child.measuredCrossSize = arCross;
     }
 
     child.finalMainSize = child.measuredMainSize;
@@ -782,6 +820,10 @@ void FlexLayout(
 
     // Place the child
     nodeApi->layoutNode(childHandle, x, y);
+
+    // Save final position for touch hit-testing (origin update)
+    child.layoutXPx = static_cast<float>(x);
+    child.layoutYPx = static_cast<float>(y);
 
     // Advance main axis position (size + margin + gap + justifyContent spacing)
     float childOuterMain = child.finalMainSize

@@ -24,6 +24,7 @@
 // RNOH patch: DirectNodeManager support
 #include "RNOH/DirectNodeManagerInterface.h"
 #include <react/renderer/components/view/ViewProps.h>
+#include <unordered_set>
 
 // RNOH patch: Helper to check if a non-FormsView node still needs a native
 // node in DirectBinding mode. In standard Fabric, Yoga handles layout for
@@ -243,9 +244,9 @@ void UIManagerBinding::dispatchEventToJS(
                                                : jsi::Value::null();
 
   if (instanceHandle.isNull()) {
-    // Do not log all missing instanceHandles to avoid log spam
-    LOG_EVERY_N(INFO, 10) << "instanceHandle is null, event of type " << type
-                          << " will be dropped";
+    // [TouchDiag] Always log during diagnostics
+    LOG(INFO) << "[TouchDiag] instanceHandle is null, event of type " << type
+              << " will be dropped, tag=" << (eventTarget ? eventTarget->getTag() : -1);
   }
 
   currentEventPriority_ = priority;
@@ -769,6 +770,28 @@ jsi::Value UIManagerBinding::get(
                 }
               };
 
+              // RNOH patch: 页面转场支持
+              // 收集新树中 surfaceId 的直接 concrete 子节点 tag 集合，
+              // 与当前原生树 diff，移除不再需要的旧子节点及其子树。
+              std::unordered_set<facebook::react::Tag> newConcreteTags;
+              std::function<void(const ShadowNode::Shared&)> collectConcrete;
+              collectConcrete = [&](const ShadowNode::Shared& node) {
+                if (needsNativeNodeForDirectBinding(node)) {
+                  newConcreteTags.insert(node->getTag());
+                } else {
+                  for (const auto& child : node->getChildren()) {
+                    collectConcrete(child);
+                  }
+                }
+              };
+              for (const auto& child : *rootChildren) {
+                collectConcrete(child);
+              }
+
+              // 移除旧子节点（队列化 REMOVE_CHILD + DELETE）
+              directNodeManager->removeStaleRootChildren(surfaceId, newConcreteTags);
+
+              // 添加新子节点（已有去重检查跳过重复）
               for (const auto& child : *rootChildren) {
                 addConcreteChildren(child, surfaceId);
               }

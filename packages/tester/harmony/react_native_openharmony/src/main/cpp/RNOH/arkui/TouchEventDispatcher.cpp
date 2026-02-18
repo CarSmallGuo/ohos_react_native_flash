@@ -16,11 +16,19 @@ using Point = facebook::react::Point;
 static std::pair<TouchTarget::Shared, Point> findTargetForTouchPoint(
     Point const& point,
     TouchTarget::Shared const& target) {
-  bool canHandleTouch = target->canHandleTouch() &&
-      target->containsPoint(point) &&
-      (target->getTouchEventEmitter() != nullptr);
+  bool canHandle = target->canHandleTouch();
+  bool containsPt = target->containsPoint(point);
+  auto emitter = target->getTouchEventEmitter();
+  bool canHandleTouch = canHandle && containsPt && (emitter != nullptr);
   bool canChildrenHandleTouch = target->canChildrenHandleTouch() &&
       target->containsPointInBoundingBox(point);
+
+  LOG(INFO) << "[TouchDiag] findTarget tag=" << target->getTouchTargetTag()
+            << " pt=(" << point.x << "," << point.y << ")"
+            << " canHandle=" << canHandle
+            << " containsPt=" << containsPt
+            << " hasEmitter=" << (emitter != nullptr)
+            << " canChildHandle=" << canChildrenHandleTouch;
 
   if (canChildrenHandleTouch) {
     auto children = target->getTouchTargetChildren();
@@ -156,6 +164,9 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
               .x = static_cast<facebook::react::Float>(activeTouch.nodeX),
               .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
           rootTarget);
+      LOG(INFO) << "[TouchDiag] findTarget for DOWN touchId=" << activeTouch.id
+                << " at (" << activeTouch.nodeX << "," << activeTouch.nodeY << ")"
+                << " target=" << (touchTarget ? touchTarget->getTouchTargetTag() : -1);
       if (touchTarget == nullptr) {
         continue;
       }
@@ -223,6 +234,9 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
   }
 
   if (changedTouches.empty()) {
+    LOG(INFO) << "[TouchDiag] findTargetAndSendTouchEvent: changedTouches EMPTY,"
+              << " action=" << touchEvent.action
+              << " no event will be sent";
     return;
   }
 
@@ -359,14 +373,14 @@ void TouchEventDispatcher::sendEvent(
     m_previousEvent = touchEvent;
     switch (action) {
       case UI_TOUCH_EVENT_ACTION_DOWN:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent DOWN";
+        LOG(INFO) << "[TouchDiag] sendEvent DOWN to tag=" << eventTarget->getTouchTargetTag();
         eventTarget->getTouchEventEmitter()->onTouchStart(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_MOVE:
         eventTarget->getTouchEventEmitter()->onTouchMove(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_UP:
-        DLOG(INFO) << "TouchEventDispatcher::sendEvent UP";
+        LOG(INFO) << "[TouchDiag] sendEvent UP to tag=" << eventTarget->getTouchTargetTag();
         eventTarget->getTouchEventEmitter()->onTouchEnd(touchEvent);
         break;
       case UI_TOUCH_EVENT_ACTION_CANCEL:

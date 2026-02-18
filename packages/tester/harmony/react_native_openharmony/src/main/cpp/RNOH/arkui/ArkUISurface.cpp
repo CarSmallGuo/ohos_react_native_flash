@@ -64,6 +64,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
         actionName = "DOWN";
         break;
     }
+    LOG(INFO) << "[TouchDiag] onTouchEvent received, action=" << actionName;
     facebook::react::SystraceSection s(
         (std::string("#RNOH::ArkUISurface::onTouchEvent::") + actionName)
             .c_str());

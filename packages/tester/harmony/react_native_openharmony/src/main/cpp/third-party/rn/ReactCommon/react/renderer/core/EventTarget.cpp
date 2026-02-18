@@ -60,7 +60,17 @@ void EventTarget::release(jsi::Runtime& /*runtime*/) const {
 
 jsi::Value EventTarget::getInstanceHandle(jsi::Runtime& runtime) const {
   if (strongInstanceHandle_.isNull()) {
-    // The `instanceHandle` is not retained.
+    // RNOH patch: DirectBinding mode bypasses completeSurface, so the
+    // standard mount lifecycle never calls setEnabled(true). EventTargets
+    // remain enabled_=false permanently, causing retain() to skip and
+    // strongInstanceHandle_ to stay null.  Fall back to resolving the
+    // weak reference directly so that events can still be dispatched.
+    if (instanceHandle_) {
+      auto fallback = instanceHandle_->getInstanceHandle(runtime);
+      if (!fallback.isNull() && !fallback.isUndefined()) {
+        return fallback;
+      }
+    }
     return jsi::Value::null();
   }
 

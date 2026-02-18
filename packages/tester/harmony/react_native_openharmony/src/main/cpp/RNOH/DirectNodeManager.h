@@ -11,6 +11,7 @@
 #include <atomic>
 #include <deque>
 #include <unordered_map>
+#include <unordered_set>
 #include <glog/logging.h>
 #include "DirectNodeManagerInterface.h"
 #include "DirectNodeOpQueue.h"
@@ -88,6 +89,27 @@ class DirectNodeManager : public DirectNodeManagerInterface,
       facebook::react::Tag childTag) override {
     m_opQueue->pushAppendChild(parentTag, childTag);
   }
+
+  void pushRemoveChild(
+      facebook::react::Tag parentTag,
+      facebook::react::Tag childTag) {
+    m_opQueue->pushRemoveChild(parentTag, childTag);
+  }
+
+  void pushDelete(facebook::react::Tag tag) {
+    m_opQueue->pushDelete(tag);
+  }
+
+  /**
+   * @brief 移除根节点中不在新子节点集合中的旧子节点
+   *
+   * 页面转场（如 useState 路由）时，React 替换整个组件树，
+   * 但 DirectBinding 的 completeRoot 只做 appendChild，不会移除旧子节点。
+   * 此方法对比新旧子节点集合，队列化 REMOVE_CHILD + DELETE 操作以清理旧树。
+   */
+  void removeStaleRootChildren(
+      facebook::react::SurfaceId surfaceId,
+      const std::unordered_set<facebook::react::Tag>& newChildTags);
 
   // ========== 核心 API（在主线程执行）==========
 
