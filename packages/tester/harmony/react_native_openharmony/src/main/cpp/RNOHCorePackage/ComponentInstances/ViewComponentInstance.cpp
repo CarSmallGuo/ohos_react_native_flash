@@ -241,9 +241,13 @@ void ViewComponentInstance::reapplyLayoutToCurrentNode() {
   } else if (hasPercentWidth || hasPercentHeight) {
     if (hasPercentWidth) {
       arkNode.setWidthPercent(widthDim.value().unwrap());
+    } else if (hasExplicitWidth) {
+      arkNode.setWidth(widthDim.value().unwrap());
     }
     if (hasPercentHeight) {
       arkNode.setHeightPercent(heightDim.value().unwrap());
+    } else if (hasExplicitHeight) {
+      arkNode.setHeight(heightDim.value().unwrap());
     }
   } else if (hasFlex || hasFlexGrow) {
     float flexValue = hasFlex ? flex.unwrap() : flexGrow.unwrap();
@@ -730,6 +734,7 @@ void ViewComponentInstance::onCustomMeasure(
   LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure tag=" << getTag()
             << " sf=" << m_flexCtx.scaleFactor
             << " dir=" << static_cast<int>(m_flexCtx.flexDirection)
+            << " wrap=" << static_cast<int>(m_flexCtx.flexWrap)
             << " pad=[" << m_flexCtx.paddingLeft << "," << m_flexCtx.paddingTop
             << "," << m_flexCtx.paddingRight << "," << m_flexCtx.paddingBottom << "]"
             << " gap=[row=" << m_flexCtx.rowGap << ",col=" << m_flexCtx.columnGap << "]"
@@ -864,10 +869,15 @@ void ViewComponentInstance::onCustomMeasure(
 
       // Margin (dp → px) — collected to compensate for ArkUI's automatic
       // margin subtraction from constraint in measureNode.
-      float mL = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Left, true) * sf;
-      float mR = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Right, true) * sf;
-      float mT = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Top, true) * sf;
-      float mB = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Bottom, true) * sf;
+      // For percent margins (e.g., margin: '1.5%'), resolve against container
+      // width in dp. CSS spec: percent margins always resolve against the
+      // inline size (width) of the containing block, regardless of direction.
+      int32_t constraintMaxW = OH_ArkUI_LayoutConstraint_GetMaxWidth(constraint);
+      float containerWidthDp = static_cast<float>(constraintMaxW) / sf;
+      float mL = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Left, true, containerWidthDp) * sf;
+      float mR = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Right, true, containerWidthDp) * sf;
+      float mT = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Top, true, containerWidthDp) * sf;
+      float mB = DirectNodeLayoutHelper::getEdgeValue(s, facebook::yoga::Edge::Bottom, true, containerWidthDp) * sf;
       if (isHoriz) {
         info.marginMainStartPx = mL;  info.marginMainEndPx = mR;
         info.marginCrossStartPx = mT; info.marginCrossEndPx = mB;
@@ -875,6 +885,29 @@ void ViewComponentInstance::onCustomMeasure(
         info.marginMainStartPx = mT;  info.marginMainEndPx = mB;
         info.marginCrossStartPx = mL; info.marginCrossEndPx = mR;
       }
+    }
+
+    // Check for pre-measure cache (Phase 3 optimization).
+    // ComponentInstance base class provides virtual hasPreMeasureCache();
+    // TextComponentInstance overrides it to expose intrinsic size cache.
+    // No need to know the concrete type — polymorphism handles it.
+    if (child->hasPreMeasureCache()) {
+      float intrinsicW = child->getCachedIntrinsicWidth() * sf;
+      float intrinsicH = child->getCachedIntrinsicHeight() * sf;
+      info.hasPreMeasureCache = true;
+      if (isHoriz) {
+        info.preMeasuredMainPx = intrinsicW;
+        info.preMeasuredCrossPx = intrinsicH;
+      } else {
+        info.preMeasuredMainPx = intrinsicH;
+        info.preMeasuredCrossPx = intrinsicW;
+      }
+      LOG(INFO) << "[TextDbg] ViewCI tag=" << getTag()
+                << " child[" << i << "] PRE-MEASURE CACHE FOUND"
+                << " intrinsicW=" << child->getCachedIntrinsicWidth()
+                << " intrinsicH=" << child->getCachedIntrinsicHeight()
+                << " mainPx=" << info.preMeasuredMainPx
+                << " crossPx=" << info.preMeasuredCrossPx;
     }
 
     m_flexCtx.children.push_back(std::move(info));
@@ -890,6 +923,9 @@ void ViewComponentInstance::onCustomMeasure(
               << " abs=" << c.isAbsolute
               << " hasExplCross=" << c.hasExplicitCrossSize
               << " explCrossPx=" << c.explicitCrossSizePx
+              << " hasPctMain=" << c.hasPercentMainSize
+              << " pctMainVal=" << c.percentMainValue
+              << " ar=" << c.aspectRatio
               << " margin=[" << c.marginMainStartPx << "," << c.marginMainEndPx
               << "," << c.marginCrossStartPx << "," << c.marginCrossEndPx << "]"
               << " minMain=" << c.minMainSize << " maxMain=" << c.maxMainSize;
@@ -907,7 +943,9 @@ void ViewComponentInstance::onCustomLayout(
   auto containerHandle = m_customNode->getArkUINodeHandle();
 
   LOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout tag=" << getTag()
-            << " children=" << m_flexCtx.children.size();
+            << " wrap=" << static_cast<int>(m_flexCtx.flexWrap)
+            << " children=" << m_flexCtx.children.size()
+            << " cachedSize=" << m_flexCtx.cachedWidth << "x" << m_flexCtx.cachedHeight;
 
   // FlexLayout uses the measurement results already stored in m_flexCtx
   FlexLayout(m_flexCtx, nodeApi, containerHandle);
@@ -942,6 +980,11 @@ void ViewComponentInstance::onCustomLayout(
     facebook::react::Point originDp = {
         childInfo.layoutXPx / sf, childInfo.layoutYPx / sf};
     m_children[i]->updateLayoutMetricsOrigin(originDp);
+
+    LOG(INFO) << "[FlexDbg]   Layout tag=" << getTag() << " child[" << i << "]"
+              << " pos=(" << childInfo.layoutXPx << "," << childInfo.layoutYPx << ")"
+              << " size=" << widthPx << "x" << heightPx
+              << " dp=(" << childSizeDp.width << "x" << childSizeDp.height << ")";
   }
 }
 

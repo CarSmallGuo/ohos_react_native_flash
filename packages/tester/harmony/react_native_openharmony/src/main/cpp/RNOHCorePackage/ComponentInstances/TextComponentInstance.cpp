@@ -23,6 +23,8 @@ TextComponentInstance::TextComponentInstance(Context context)
     : CppComponentInstance(std::move(context)), m_textNode(m_arkUINodeCtx) {
   m_textNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
   m_textNode.setTextOverflow(ARKUI_TEXT_OVERFLOW_ELLIPSIS);
+  LOG(INFO) << "[TextDbg] TextCI CREATED tag=" << getTag()
+            << " directBinding=" << this->isDirectBinding();
 }
 
 TextComponentInstance::~TextComponentInstance() {
@@ -162,11 +164,24 @@ void TextComponentInstance::onStateChanged(
   m_touchTargetChildrenNeedUpdate = true;
   auto const& stateData = textState->getData();
   auto const& fragments = stateData.attributedString.getFragments();
+  LOG(INFO) << "[TextDbg] onStateChanged ENTER tag=" << getTag()
+            << " directBinding=" << this->isDirectBinding()
+            << " fragmentCount=" << fragments.size();
   if (fragments.empty()) {
+    LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+              << " fragments EMPTY -> dispose & return";
     this->disposeTextStorage();
     return;
   }
   auto const& paragraphLayoutManager = stateData.layoutManager.lock();
+  // RNOH safety guard: layoutManager may be empty if the State was built
+  // with a default-constructed ParagraphState (e.g. before completeRoot
+  // rebuilds it with a valid TextLayoutManager from the ShadowNode).
+  if (!paragraphLayoutManager) {
+    LOG(WARNING) << "[TextDbg] onStateChanged tag=" << getTag()
+                 << " layoutManager is NULL -> skip (state may be stale)";
+    return;
+  }
 
   auto textMeasurer = static_cast<TextMeasurer*>(
       paragraphLayoutManager->getNativeTextLayoutManager());
@@ -175,34 +190,80 @@ void TextComponentInstance::onStateChanged(
   this->disposeTextStorage();
 
   auto contentSize = m_layoutMetrics.getContentFrame().size;
+  float scaleFactor = m_layoutMetrics.pointScaleFactor;
+  bool isPreMeasureFallback = false;
+
+  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+            << " contentSize=" << contentSize.width << "x" << contentSize.height
+            << " scaleFactor=" << scaleFactor;
+
+  // DirectBinding 模式下 layoutMetrics 尚未初始化（onStateChanged 先于 setLayout 调用）
+  // 不再 early return，而是使用大宽度执行完整的 styled string 创建流程
+  // 后续 ArkUI FlexMeasure 的 measureNode 会基于实际约束对 styled string 重新排版
   if (std::isnan(contentSize.width) || contentSize.width <= 0) {
-    return;
+    if (this->isDirectBinding()) {
+      LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+                << " contentSize invalid -> DirectBinding FALLBACK 10000x10000";
+      contentSize = {10000.0f, 10000.0f};
+      isPreMeasureFallback = true;
+    } else {
+      LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+                << " contentSize invalid, NOT directBinding -> EARLY RETURN (no styled string!)";
+      return;
+    }
+  }
+  if (std::isnan(scaleFactor) || scaleFactor <= 0) {
+    scaleFactor = 1.0f;
   }
 
   m_textStorage = textMeasurer->getTextStorage(
       {stateData.attributedString,
        stateData.paragraphAttributes,
-       {m_layoutMetrics.pointScaleFactor},
+       {scaleFactor},
        static_cast<int>(
-           ceil(contentSize.width * m_layoutMetrics.pointScaleFactor))});
+           ceil(contentSize.width * scaleFactor))});
   if (m_textStorage == nullptr) {
+    // For DirectBinding fallback path, minimumSize must be {0,0} so that
+    // getMeasurement().clamp() returns the actual intrinsic text size,
+    // not the fallback 10000x10000. Otherwise the Paragraph StackNode
+    // auto-sizes to 10000 height which is visibly wrong.
+    auto layoutConstraints = isPreMeasureFallback
+        ? facebook::react::LayoutConstraints{{0, 0}, contentSize}
+        : facebook::react::LayoutConstraints{contentSize, contentSize};
     m_textStorage = textMeasurer->createTextStorage(
         stateData.attributedString,
         stateData.paragraphAttributes,
-        {m_layoutMetrics.pointScaleFactor},
-        {contentSize, contentSize});
+        {scaleFactor},
+        layoutConstraints);
   }
 
   RNOH_ASSERT(m_textStorage);
+  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+            << " textStorage created OK, calling setTextContentWithStyledString";
   m_textNode.setTextContentWithStyledString(m_textStorage->styledString.get());
   std::stringstream ss;
   for (auto const& fragment : fragments) {
     ss << fragment.string;
   }
   m_textContent = ss.str();
+  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+            << " textContent=\"" << m_textContent.substr(0, 50) << "\"";
   m_textNode.setTextContent(m_textContent);
 
   this->setTextAttributes(fragments[0].textAttributes);
+
+  // 缓存固有尺寸（仅 DirectBinding fallback 路径）
+  if (isPreMeasureFallback) {
+    auto measurement = m_textStorage->arkUITypography.getMeasurement();
+    m_cachedIntrinsicWidth = measurement.size.width;
+    m_cachedIntrinsicHeight = measurement.size.height;
+    m_hasPreMeasureCache = true;
+    LOG(INFO) << "[TextPreMeasure] tag=" << getTag()
+              << " intrinsic=" << m_cachedIntrinsicWidth
+              << "x" << m_cachedIntrinsicHeight << "dp";
+  } else {
+    m_hasPreMeasureCache = false;
+  }
 }
 
 void TextComponentInstance::setTextAttributes(

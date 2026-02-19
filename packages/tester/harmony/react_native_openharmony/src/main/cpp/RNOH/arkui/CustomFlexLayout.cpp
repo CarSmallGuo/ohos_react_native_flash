@@ -149,6 +149,7 @@ void FlexMeasure(
   LOG(INFO) << "[FlexDbg] FlexMeasure START handle=" << reinterpret_cast<uintptr_t>(containerHandle)
             << " constraint=[" << minW << "~" << maxW << " x " << minH << "~" << maxH << "]"
             << " dir=" << (IsHorizontal(ctx.flexDirection) ? "Row" : "Column")
+            << " wrap=" << static_cast<int>(ctx.flexWrap)
             << " children=" << ctx.children.size()
             << " sf=" << ctx.scaleFactor
             << " pad=[" << ctx.paddingLeft << "," << ctx.paddingTop << "," << ctx.paddingRight << "," << ctx.paddingBottom << "]"
@@ -239,6 +240,61 @@ void FlexMeasure(
       continue;  // Skip flex accumulation
     }
 
+    // Child margin totals (for compensating ArkUI's automatic subtraction)
+    // NOTE: declared before pre-measure check since needed for accumulation.
+    float childMarginMain = child.marginMainStartPx + child.marginMainEndPx;
+    float childMarginCross = child.marginCrossStartPx + child.marginCrossEndPx;
+
+    // ★ Text pre-measure cache optimization (Phase 3).
+    // If the child has a pre-measured intrinsic size from TextComponentInstance
+    // and the available constraint on the main axis >= intrinsic main size,
+    // the text won't wrap, so we can directly use the cached size and skip
+    // the expensive measureNode() call.
+    bool usedPreMeasureCache = false;
+    if (child.hasPreMeasureCache && child.preMeasuredMainPx > 0 &&
+        !child.hasPercentMainSize && child.flexBasis <= 0) {
+      // Check if constraint allows text to fit without wrapping
+      float constraintMainPx = availableMainSize;
+      if (constraintMainPx >= child.preMeasuredMainPx) {
+        // Constraint >= intrinsic width: text doesn't wrap, use cached size.
+        // Also set ArkUI measured size so layout phase works correctly.
+        int32_t cachedW, cachedH;
+        if (isHoriz) {
+          cachedW = static_cast<int32_t>(child.preMeasuredMainPx + 0.5f);
+          cachedH = static_cast<int32_t>(child.preMeasuredCrossPx + 0.5f);
+        } else {
+          cachedW = static_cast<int32_t>(child.preMeasuredCrossPx + 0.5f);
+          cachedH = static_cast<int32_t>(child.preMeasuredMainPx + 0.5f);
+        }
+        nodeApi->setMeasuredSize(childHandle, cachedW, cachedH);
+
+        child.measuredMainSize = child.preMeasuredMainPx;
+        child.measuredCrossSize = child.preMeasuredCrossPx;
+        child.finalMainSize = child.measuredMainSize;
+        child.finalCrossSize = child.measuredCrossSize;
+
+        LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+                  << "] TEXT PRE-MEASURE CACHE HIT"
+                  << " main=" << child.measuredMainSize
+                  << " cross=" << child.measuredCrossSize
+                  << " cachedW=" << cachedW << " cachedH=" << cachedH;
+
+        usedPreMeasureCache = true;
+      } else {
+        LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+                  << "] PRE-MEASURE CACHE MISS: constraint(" << constraintMainPx
+                  << ") < intrinsicMain(" << child.preMeasuredMainPx << ")";
+      }
+    } else if (child.hasPreMeasureCache) {
+      LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+                << "] PRE-MEASURE CACHE SKIP:"
+                << " mainPx=" << child.preMeasuredMainPx
+                << " hasPercentMain=" << child.hasPercentMainSize
+                << " flexBasis=" << child.flexBasis;
+    }
+
+    if (!usedPreMeasureCache) {
+
     // Reuse parent constraint object for child measurement
     // (ArkUI_LayoutConstraint is opaque, cannot be stack-allocated)
     if (isHoriz) {
@@ -256,10 +312,6 @@ void FlexMeasure(
           static_cast<int32_t>(availableMainSize));
       OH_ArkUI_LayoutConstraint_SetMinHeight(constraint, 0);
     }
-
-    // Child margin totals (for compensating ArkUI's automatic subtraction)
-    float childMarginMain = child.marginMainStartPx + child.marginMainEndPx;
-    float childMarginCross = child.marginCrossStartPx + child.marginCrossEndPx;
 
     // Resolve percent main-axis size to pixels.
     // Even though setWidthPercent was called on the ArkUI node, the custom
@@ -322,6 +374,13 @@ void FlexMeasure(
       }
     }
 
+    // Reset percent properties on child to prevent ArkUI from applying
+    // widthPercent/heightPercent during measureNode (double-percentage).
+    // The parent FlexMeasure handles percent resolution via FlexChildInfo.
+    if (child.hasPercentMainSize) {
+      nodeApi->resetAttribute(childHandle, isHoriz ? NODE_WIDTH_PERCENT : NODE_HEIGHT_PERCENT);
+    }
+
     // Measure child
     nodeApi->measureNode(childHandle, constraint);
     ArkUI_IntSize measuredSize = nodeApi->getMeasuredSize(childHandle);
@@ -365,12 +424,15 @@ void FlexMeasure(
 
     LOG(INFO) << "[FlexDbg]   FirstPass child[" << child.index << "] handle=" << reinterpret_cast<uintptr_t>(childHandle)
               << " measured=" << child.measuredMainSize << "x" << child.measuredCrossSize
-              << " (raw w=" << childWidth << " h=" << childHeight << ")"
               << " basis=" << child.flexBasis
               << " grow=" << child.flexGrow << " shrink=" << child.flexShrink
               << " explCross=" << child.explicitCrossSizePx
               << " hasExplCross=" << child.hasExplicitCrossSize
+              << " hasPctMain=" << child.hasPercentMainSize
+              << " resolvedPct=" << resolvedPercentMainPx
+              << " ar=" << child.aspectRatio
               << " abs=" << child.isAbsolute;
+    } // end if (!usedPreMeasureCache)
 
     ctx.allocatedMainSize += child.measuredMainSize + childMarginMain;
     float childCrossWithMargin = child.measuredCrossSize + childMarginCross;
@@ -381,6 +443,248 @@ void FlexMeasure(
     ctx.totalFlexGrow += child.flexGrow;
     ctx.totalFlexShrink += child.flexShrink;
   }
+
+  // =====================================================================
+  // WRAP MODE: Break children into lines, per-line grow/shrink/stretch
+  // =====================================================================
+  if (ctx.flexWrap != CustomFlexWrap::NoWrap) {
+    // --- 1. Line Breaking ---
+    ctx.wrapLines.clear();
+    float lineMainAccum = 0.0f;
+    int lineStart = 0;
+    int lineFlexCount = 0;
+    float lineMaxCross = 0.0f;
+
+    for (int i = 0; i < childCount; i++) {
+      auto& child = ctx.children[i];
+      if (child.isAbsolute) continue;
+
+      float cmMain = child.marginMainStartPx + child.marginMainEndPx;
+      float cmCross = child.marginCrossStartPx + child.marginCrossEndPx;
+      float childOuterMain = child.measuredMainSize + cmMain;
+      float gapNeeded = (lineFlexCount > 0) ? mainGap : 0;
+
+      // Check if adding this child exceeds available main size
+      if (lineFlexCount > 0 &&
+          lineMainAccum + gapNeeded + childOuterMain > availableMainSize + 0.5f) {
+        // Finish current line
+        FlexContainerContext::WrapLine wline;
+        wline.startIndex = lineStart;
+        wline.endIndex = i;
+        wline.totalMainSize = lineMainAccum;
+        wline.maxCrossSize = lineMaxCross;
+        ctx.wrapLines.push_back(wline);
+
+        // Start new line
+        lineStart = i;
+        lineMainAccum = childOuterMain;
+        lineMaxCross = child.measuredCrossSize + cmCross;
+        lineFlexCount = 1;
+      } else {
+        lineMainAccum += gapNeeded + childOuterMain;
+        float crossWithMargin = child.measuredCrossSize + cmCross;
+        if (crossWithMargin > lineMaxCross) lineMaxCross = crossWithMargin;
+        lineFlexCount++;
+      }
+    }
+    // Push last line
+    if (lineFlexCount > 0) {
+      FlexContainerContext::WrapLine wline;
+      wline.startIndex = lineStart;
+      wline.endIndex = childCount;
+      wline.totalMainSize = lineMainAccum;
+      wline.maxCrossSize = lineMaxCross;
+      ctx.wrapLines.push_back(wline);
+    }
+
+    LOG(INFO) << "[FlexDbg] WRAP lineBreaking: " << ctx.wrapLines.size() << " lines"
+              << " availMain=" << availableMainSize;
+    for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
+      auto& wl = ctx.wrapLines[li];
+      LOG(INFO) << "[FlexDbg]   line[" << li << "] start=" << wl.startIndex
+                << " end=" << wl.endIndex << " totalMain=" << wl.totalMainSize
+                << " maxCross=" << wl.maxCrossSize;
+    }
+
+    // --- 2. Per-line Grow/Shrink ---
+    for (auto& wline : ctx.wrapLines) {
+      int lineItems = 0;
+      float lineGrow = 0, lineShrink = 0;
+      for (int i = wline.startIndex; i < wline.endIndex; i++) {
+        auto& ch = ctx.children[i];
+        if (ch.isAbsolute) continue;
+        lineItems++;
+        lineGrow += ch.flexGrow;
+        lineShrink += ch.flexShrink;
+      }
+      float lineGapSpace = (lineItems > 1)
+          ? mainGap * static_cast<float>(lineItems - 1) : 0;
+      float lineRemain = availableMainSize - wline.totalMainSize - lineGapSpace;
+
+      if (GreatNotEqual(lineRemain, 0.0f) && !NearZero(lineGrow)) {
+        float perFlex = lineRemain / lineGrow;
+        for (int i = wline.startIndex; i < wline.endIndex; i++) {
+          auto& ch = ctx.children[i];
+          if (ch.isAbsolute || NearZero(ch.flexGrow)) continue;
+          ch.finalMainSize = ch.measuredMainSize + ch.flexGrow * perFlex;
+          ch.finalMainSize = std::min(ch.finalMainSize, ch.maxMainSize);
+        }
+      } else if (LessNotEqual(lineRemain, 0.0f) && !NearZero(lineShrink)) {
+        float totalWeight = 0;
+        for (int i = wline.startIndex; i < wline.endIndex; i++) {
+          auto& ch = ctx.children[i];
+          if (!ch.isAbsolute && !NearZero(ch.flexShrink))
+            totalWeight += ch.measuredMainSize * ch.flexShrink;
+        }
+        if (!NearZero(totalWeight)) {
+          float overflow = -lineRemain;
+          for (int i = wline.startIndex; i < wline.endIndex; i++) {
+            auto& ch = ctx.children[i];
+            if (ch.isAbsolute || NearZero(ch.flexShrink)) continue;
+            float w = ch.measuredMainSize * ch.flexShrink;
+            float shrinkAmt = (w / totalWeight) * overflow;
+            ch.finalMainSize = std::max(
+                ch.measuredMainSize - shrinkAmt, ch.minMainSize);
+          }
+        }
+      }
+    }
+
+    // --- 3. Per-line Stretch + recalculate maxCross ---
+    for (auto& wline : ctx.wrapLines) {
+      // Recalculate maxCross after grow/shrink (finalCrossSize may differ)
+      wline.maxCrossSize = 0;
+      for (int i = wline.startIndex; i < wline.endIndex; i++) {
+        auto& child = ctx.children[i];
+        if (child.isAbsolute) continue;
+        float cmCross = child.marginCrossStartPx + child.marginCrossEndPx;
+        float crossWithMargin = child.finalCrossSize + cmCross;
+        if (crossWithMargin > wline.maxCrossSize)
+          wline.maxCrossSize = crossWithMargin;
+      }
+
+      // Apply stretch for children without explicit cross size and
+      // without aspectRatio (CSS: aspectRatio takes precedence over stretch)
+      for (int i = wline.startIndex; i < wline.endIndex; i++) {
+        auto& child = ctx.children[i];
+        if (child.isAbsolute) continue;
+
+        CustomAlignItems effectiveAlign =
+            (child.alignSelf != CustomAlignItems::Auto)
+                ? child.alignSelf : ctx.alignItems;
+
+        if (effectiveAlign == CustomAlignItems::Stretch &&
+            !child.hasExplicitCrossSize && child.aspectRatio <= 0) {
+          child.finalCrossSize = wline.maxCrossSize
+              - child.marginCrossStartPx - child.marginCrossEndPx;
+        }
+      }
+    }
+
+    // --- 4. Compute cross offsets and container size ---
+    float crossGap = GetCrossAxisGap(ctx);
+    float crossPadStartVal = isHoriz ? ctx.paddingTop : ctx.paddingLeft;
+    float crossPadEndVal = isHoriz ? ctx.paddingBottom : ctx.paddingRight;
+    float crossCursor = crossPadStartVal;
+
+    if (ctx.flexWrap == CustomFlexWrap::Wrap) {
+      for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
+        if (li > 0) crossCursor += crossGap;
+        ctx.wrapLines[li].crossOffset = crossCursor;
+        crossCursor += ctx.wrapLines[li].maxCrossSize;
+      }
+    } else {
+      // WrapReverse: lines laid out in reverse cross direction
+      // Compute total cross first, then assign offsets bottom-to-top
+      float totalLinesCross = 0;
+      for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
+        if (li > 0) totalLinesCross += crossGap;
+        totalLinesCross += ctx.wrapLines[li].maxCrossSize;
+      }
+      crossCursor = crossPadStartVal + totalLinesCross;
+      for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
+        crossCursor -= ctx.wrapLines[li].maxCrossSize;
+        ctx.wrapLines[li].crossOffset = crossCursor;
+        if (li + 1 < ctx.wrapLines.size()) crossCursor -= crossGap;
+      }
+      crossCursor = crossPadStartVal + totalLinesCross;
+    }
+
+    float totalCross = crossCursor + crossPadEndVal;
+
+    float containerWidth, containerHeight;
+    if (isHoriz) {
+      containerWidth = std::max(availableMainSize + totalMainPad,
+                                ctx.constraint.minWidth);
+      containerWidth = std::min(containerWidth, ctx.constraint.maxWidth);
+      containerHeight = std::max(totalCross, ctx.constraint.minHeight);
+      containerHeight = std::min(containerHeight, ctx.constraint.maxHeight);
+    } else {
+      containerHeight = std::max(availableMainSize + totalMainPad,
+                                 ctx.constraint.minHeight);
+      containerHeight = std::min(containerHeight, ctx.constraint.maxHeight);
+      containerWidth = std::max(totalCross, ctx.constraint.minWidth);
+      containerWidth = std::min(containerWidth, ctx.constraint.maxWidth);
+    }
+
+    // --- 5. Set measured size and cache ---
+    nodeApi->setMeasuredSize(
+        containerHandle,
+        static_cast<int32_t>(containerWidth),
+        static_cast<int32_t>(containerHeight));
+
+    ctx.cachedWidth = containerWidth;
+    ctx.cachedHeight = containerHeight;
+    ctx.lastConstraintHash = newHash;
+    ctx.childrenDirty = false;
+
+    ctx.cachedFinalSizes.resize(ctx.children.size());
+    for (size_t i = 0; i < ctx.children.size(); i++) {
+      ctx.cachedFinalSizes[i] = {
+          ctx.children[i].finalMainSize,
+          ctx.children[i].finalCrossSize};
+    }
+    for (auto& child : ctx.children) {
+      child.isClamped = false;
+    }
+
+    // --- 5.5. Update children's ArkUI measured sizes ---
+    // FlexMeasure First Pass called measureNode → child's onMeasure reported
+    // its content-based size. After that, parent overrode child.measuredMainSize
+    // (from percent resolution) and child.measuredCrossSize (from aspectRatio).
+    // Per-line Grow/Shrink/Stretch may have further adjusted finalMainSize/
+    // finalCrossSize. The child's ArkUI measured size is still the First Pass
+    // value. We must update it so that layoutNode() renders at the correct size.
+    for (auto& child : ctx.children) {
+      if (child.isAbsolute) continue;
+      auto childHandle = static_cast<ArkUI_NodeHandle>(child.nodeHandle);
+      int32_t childW, childH;
+      if (isHoriz) {
+        childW = static_cast<int32_t>(child.finalMainSize);
+        childH = static_cast<int32_t>(child.finalCrossSize);
+      } else {
+        childW = static_cast<int32_t>(child.finalCrossSize);
+        childH = static_cast<int32_t>(child.finalMainSize);
+      }
+      nodeApi->setMeasuredSize(childHandle, childW, childH);
+    }
+
+    LOG(INFO) << "[FlexDbg] FlexMeasure WRAP DONE handle="
+              << reinterpret_cast<uintptr_t>(containerHandle)
+              << " -> " << containerWidth << "x" << containerHeight
+              << " lines=" << ctx.wrapLines.size()
+              << " dir=" << (isHoriz ? "Row" : "Column");
+    for (size_t di = 0; di < ctx.children.size(); di++) {
+      auto& dc = ctx.children[di];
+      if (dc.isAbsolute) continue;
+      LOG(INFO) << "[FlexDbg]   final child[" << di << "] main=" << dc.finalMainSize
+                << " cross=" << dc.finalCrossSize;
+    }
+    return;  // Early return — skip NoWrap Second/Third Pass
+  }
+  // =====================================================================
+  // END WRAP MODE
+  // =====================================================================
 
   // === 2.5 Incremental measure optimization ===
   // After First Pass, all children have been measured via measureNode()
@@ -424,6 +728,22 @@ void FlexMeasure(
           containerHandle,
           static_cast<int32_t>(ctx.cachedWidth),
           static_cast<int32_t>(ctx.cachedHeight));
+      // Update children's ArkUI measured sizes.
+      // First Pass (above) called measureNode on all children, resetting
+      // their ArkUI sizes to content-based values. Restore to final sizes.
+      for (auto& child : ctx.children) {
+        if (child.isAbsolute) continue;
+        auto childHandle = static_cast<ArkUI_NodeHandle>(child.nodeHandle);
+        int32_t childW, childH;
+        if (isHoriz) {
+          childW = static_cast<int32_t>(child.finalMainSize);
+          childH = static_cast<int32_t>(child.finalCrossSize);
+        } else {
+          childW = static_cast<int32_t>(child.finalCrossSize);
+          childH = static_cast<int32_t>(child.finalMainSize);
+        }
+        nodeApi->setMeasuredSize(childHandle, childW, childH);
+      }
       // Reset clamped flags
       for (auto& child : ctx.children) {
         child.isClamped = false;
@@ -565,13 +885,14 @@ void FlexMeasure(
 
     // Handle alignItems: Stretch on cross axis
     // In CSS Flex, stretch only applies when the child has no explicit
-    // cross dimension set (e.g., no explicit height in Row direction).
+    // cross dimension set (e.g., no explicit height in Row direction)
+    // AND no aspectRatio (CSS: aspectRatio takes precedence over stretch).
     CustomAlignItems effectiveAlign =
         (child.alignSelf != CustomAlignItems::Auto)
             ? child.alignSelf
             : ctx.alignItems;
     if (effectiveAlign == CustomAlignItems::Stretch &&
-        !child.hasExplicitCrossSize) {
+        !child.hasExplicitCrossSize && child.aspectRatio <= 0) {
       // Stretch fills available cross minus child margin
       child.finalCrossSize = availableCrossSize
           - child.marginCrossStartPx - child.marginCrossEndPx;
@@ -636,6 +957,27 @@ void FlexMeasure(
     if (childCrossPlusMargin > ctx.maxCrossSize) {
       ctx.maxCrossSize = childCrossPlusMargin;
     }
+  }
+
+  // === 4.5. Update children's ArkUI measured sizes (NoWrap) ===
+  // Same reason as Wrap Mode: if parent overrode child.measuredMainSize
+  // (percent resolution) or child.measuredCrossSize (aspectRatio) in
+  // First Pass, the child's ArkUI measured size is stale. Third Pass
+  // only re-measures children where finalMainSize != measuredMainSize
+  // OR stretch changed cross, but after the override both are equal.
+  // Directly set ArkUI measured size to ensure layoutNode renders correctly.
+  for (auto& child : ctx.children) {
+    if (child.isAbsolute) continue;
+    auto childHandle = static_cast<ArkUI_NodeHandle>(child.nodeHandle);
+    int32_t childW, childH;
+    if (isHoriz) {
+      childW = static_cast<int32_t>(child.finalMainSize);
+      childH = static_cast<int32_t>(child.finalCrossSize);
+    } else {
+      childW = static_cast<int32_t>(child.finalCrossSize);
+      childH = static_cast<int32_t>(child.finalMainSize);
+    }
+    nodeApi->setMeasuredSize(childHandle, childW, childH);
   }
 
   // === 5. Compute container size ===
@@ -731,6 +1073,108 @@ void FlexLayout(
     containerMainSize = static_cast<float>(containerSize.height);
     containerCrossSize = static_cast<float>(containerSize.width);
   }
+
+  // =====================================================================
+  // WRAP MODE LAYOUT: position children per-line
+  // =====================================================================
+  if (ctx.flexWrap != CustomFlexWrap::NoWrap && !ctx.wrapLines.empty()) {
+    float innerMainSize = containerMainSize - mainPadStart - mainPadEnd;
+
+    LOG(INFO) << "[FlexDbg] FlexLayout WRAP START handle="
+              << reinterpret_cast<uintptr_t>(containerHandle)
+              << " container=" << containerMainSize << "x" << containerCrossSize
+              << " lines=" << ctx.wrapLines.size();
+
+    for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
+      auto& wline = ctx.wrapLines[li];
+
+      // Count flex items and compute total main in this line
+      int lineItems = 0;
+      float lineTotalMain = 0;
+      for (int i = wline.startIndex; i < wline.endIndex; i++) {
+        auto& ch = ctx.children[i];
+        if (ch.isAbsolute) continue;
+        lineTotalMain += ch.finalMainSize
+            + ch.marginMainStartPx + ch.marginMainEndPx;
+        lineItems++;
+      }
+      float lineGapSpace = (lineItems > 1)
+          ? mainGap * static_cast<float>(lineItems - 1) : 0;
+      float lineRemain = innerMainSize - lineTotalMain - lineGapSpace;
+
+      // JustifyContent spacing for this line
+      float lineFront = 0, lineBetween = 0;
+      CalculateSpace(ctx.justifyContent, lineRemain, lineItems,
+                     lineFront, lineBetween);
+
+      // Start position on main axis
+      float childMainPos;
+      if (isStartDir) {
+        childMainPos = mainPadStart + lineFront;
+      } else {
+        childMainPos = containerMainSize - mainPadEnd - lineFront;
+      }
+
+      for (int i = wline.startIndex; i < wline.endIndex; i++) {
+        auto& child = ctx.children[i];
+        auto childHandle = static_cast<ArkUI_NodeHandle>(child.nodeHandle);
+
+        if (child.isAbsolute) {
+          nodeApi->layoutNode(childHandle, 0, 0);
+          continue;
+        }
+
+        // Cross position: align within line's cross space
+        float childMarginCross =
+            child.marginCrossStartPx + child.marginCrossEndPx;
+        float lineCrossSpace = wline.maxCrossSize - childMarginCross;
+        float childCrossPos = wline.crossOffset +
+            CalculateCrossPos(child, lineCrossSpace, ctx.alignItems);
+
+        int32_t x, y;
+        if (isHoriz) {
+          if (isStartDir) {
+            x = static_cast<int32_t>(childMainPos);
+          } else {
+            x = static_cast<int32_t>(childMainPos - child.finalMainSize);
+          }
+          y = static_cast<int32_t>(childCrossPos);
+        } else {
+          x = static_cast<int32_t>(childCrossPos);
+          if (isStartDir) {
+            y = static_cast<int32_t>(childMainPos);
+          } else {
+            y = static_cast<int32_t>(childMainPos - child.finalMainSize);
+          }
+        }
+
+        LOG(INFO) << "[FlexDbg]   wrap layout line[" << li << "] child["
+                  << i << "] pos=(" << x << "," << y << ") size="
+                  << child.finalMainSize << "x" << child.finalCrossSize;
+
+        nodeApi->layoutNode(childHandle, x, y);
+        child.layoutXPx = static_cast<float>(x);
+        child.layoutYPx = static_cast<float>(y);
+
+        // Advance main axis position
+        float childOuterMain = child.finalMainSize
+            + child.marginMainStartPx + child.marginMainEndPx;
+        if (isStartDir) {
+          childMainPos += childOuterMain + mainGap + lineBetween;
+        } else {
+          childMainPos -= childOuterMain + mainGap + lineBetween;
+        }
+      }
+    }
+
+    LOG(INFO) << "[FlexDbg] FlexLayout WRAP DONE lines="
+              << ctx.wrapLines.size()
+              << " containerSize=" << containerMainSize << "x" << containerCrossSize;
+    return;  // Early return - skip NoWrap layout
+  }
+  // =====================================================================
+  // END WRAP MODE LAYOUT
+  // =====================================================================
 
   // Total children main size (non-absolute only, including margin)
   float totalChildrenMain = 0.0f;

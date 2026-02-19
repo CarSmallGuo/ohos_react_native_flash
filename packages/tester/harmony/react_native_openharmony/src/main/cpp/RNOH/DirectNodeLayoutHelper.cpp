@@ -372,7 +372,8 @@ float DirectNodeLayoutHelper::getDimensionValue(
 float DirectNodeLayoutHelper::getEdgeValue(
     const Style& yogaStyle,
     Edge edge,
-    bool isMargin) {
+    bool isMargin,
+    float percentRefSize) {
   float value = 0.0f;
   
   StyleLength edgeValue;
@@ -398,16 +399,27 @@ float DirectNodeLayoutHelper::getEdgeValue(
     allValue = yogaStyle.padding(Edge::All);
   }
   
-  // 优先级：具体边缘 > horizontal/vertical > all
-  if (edgeValue.unit() == Unit::Point && edgeValue.value().isDefined()) {
-    value = edgeValue.value().unwrap();
-  } else if (horizontalValue.unit() == Unit::Point && horizontalValue.value().isDefined()) {
-    value = horizontalValue.value().unwrap();
-  } else if (verticalValue.unit() == Unit::Point && verticalValue.value().isDefined()) {
-    value = verticalValue.value().unwrap();
-  } else if (allValue.unit() == Unit::Point && allValue.value().isDefined()) {
-    value = allValue.value().unwrap();
-  }
+  // Helper: try to resolve a StyleLength to a dp value.
+  // Supports Unit::Point (direct value) and Unit::Percent (when percentRefSize > 0).
+  auto tryResolve = [percentRefSize](const StyleLength& sl, float& out) -> bool {
+    if (sl.unit() == Unit::Point && sl.value().isDefined()) {
+      out = sl.value().unwrap();
+      return true;
+    }
+    if (sl.unit() == Unit::Percent && sl.value().isDefined() &&
+        percentRefSize > 0) {
+      out = sl.value().unwrap() / 100.0f * percentRefSize;
+      return true;
+    }
+    return false;
+  };
+  
+  // Priority: specific edge > horizontal/vertical > all
+  float resolved;
+  if (tryResolve(edgeValue, resolved)) return resolved;
+  if (tryResolve(horizontalValue, resolved)) return resolved;
+  if (tryResolve(verticalValue, resolved)) return resolved;
+  if (tryResolve(allValue, resolved)) return resolved;
   
   return value;
 }

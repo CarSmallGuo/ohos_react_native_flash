@@ -84,6 +84,12 @@ class DirectNodeManager : public DirectNodeManagerInterface,
     m_opQueue->pushUpdateProps(tag, std::move(props));
   }
 
+  void pushUpdateState(
+      facebook::react::Tag tag,
+      facebook::react::State::Shared state) override {
+    m_opQueue->pushUpdateState(tag, std::move(state));
+  }
+
   void pushAppendChild(
       facebook::react::Tag parentTag,
       facebook::react::Tag childTag) override {
@@ -110,6 +116,14 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   void removeStaleRootChildren(
       facebook::react::SurfaceId surfaceId,
       const std::unordered_set<facebook::react::Tag>& newChildTags);
+
+  /**
+   * @brief 对每个 concrete 父节点 diff 移除旧子节点
+   * 遍历 map 中的每个父节点，与原生树的子节点对比，移除不在期望集合中的旧子节点及其子树。
+   */
+  void removeStaleChildrenAtAllLevels(
+      const std::unordered_map<facebook::react::Tag,
+          std::unordered_set<facebook::react::Tag>>& expectedChildrenByParent) override;
 
   // ========== 核心 API（在主线程执行）==========
 

@@ -113,12 +113,15 @@ class DirectNodeLayoutHelper {
    * @param yogaStyle yoga::Style
    * @param edge 边缘（Left/Right/Top/Bottom）
    * @param isMargin true 为 margin，false 为 padding
-   * @return float
+   * @param percentRefSize 百分比参考尺寸(dp)。>0 时支持 Unit::Percent 解析。
+   *        CSS 规范：百分比 margin/padding 始终基于包含块的 inline size（宽度）。
+   * @return float dp 值
    */
   static float getEdgeValue(
       const facebook::yoga::Style& yogaStyle,
       facebook::yoga::Edge edge,
-      bool isMargin);
+      bool isMargin,
+      float percentRefSize = 0.0f);
 
   /**
    * @brief 转换 JustifyContent 到 ArkUI FlexAlign

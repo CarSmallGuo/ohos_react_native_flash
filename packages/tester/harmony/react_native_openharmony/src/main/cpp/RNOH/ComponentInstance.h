@@ -283,6 +283,18 @@ class ComponentInstance
   }
 
   /**
+   * @brief Pre-measure cache interface for DirectBinding text optimization.
+   *
+   * Subclasses (e.g. TextComponentInstance) override these to expose
+   * intrinsic (max-content) size cached during onStateChanged, so that
+   * FlexMeasure can skip measureNode() when the constraint is large enough.
+   * Default implementations return "no cache".
+   */
+  virtual bool hasPreMeasureCache() const { return false; }
+  virtual float getCachedIntrinsicWidth() const { return -1.0f; }
+  virtual float getCachedIntrinsicHeight() const { return -1.0f; }
+
+  /**
    * @internal
    */
   void insertChild(

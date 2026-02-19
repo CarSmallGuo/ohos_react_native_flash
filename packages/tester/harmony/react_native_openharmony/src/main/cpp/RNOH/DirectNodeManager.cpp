@@ -697,7 +697,8 @@ void DirectNodeManager::calculateAndApplyLayout(
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
               << " setSize+updateMetrics: " << width << "x" << height;
   }
-  // 情况3：百分比尺寸 - 只设置 NODE_WIDTH_PERCENT / NODE_HEIGHT_PERCENT
+  // 情况3：百分比尺寸 - 设置 NODE_WIDTH_PERCENT / NODE_HEIGHT_PERCENT
+  // 同时处理混合场景：百分比宽+显式高 或 百分比高+显式宽
   else if (hasPercentWidth || hasPercentHeight) {
     LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
               << " -> BRANCH: Percent Size";
@@ -709,12 +710,24 @@ void DirectNodeManager::calculateAndApplyLayout(
       arkNode.setWidthPercent(percentValue / 100.0f);
       LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
                 << " setWidthPercent=" << percentValue << "% -> " << (percentValue / 100.0f);
+    } else if (hasExplicitWidth) {
+      // 混合场景：高度是百分比，宽度是显式固定值
+      float width = widthDim.value().unwrap();
+      arkNode.setWidth(width);
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setWidth=" << width << " (explicit, mixed with percent height)";
     }
     if (hasPercentHeight) {
       float percentValue = heightDim.value().unwrap();
       arkNode.setHeightPercent(percentValue / 100.0f);
       LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
                 << " setHeightPercent=" << percentValue << "% -> " << (percentValue / 100.0f);
+    } else if (hasExplicitHeight) {
+      // 混合场景：宽度是百分比，高度是显式固定值
+      float height = heightDim.value().unwrap();
+      arkNode.setHeight(height);
+      LOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
+                << " setHeight=" << height << " (explicit, mixed with percent width)";
     }
   }
   // 情况4：flex 布局 - 按维度分别处理
@@ -1274,6 +1287,67 @@ void DirectNodeManager::removeStaleRootChildren(
 
     LOG(INFO) << "[DirectNodeManager] Queued delete for "
               << tagsToDelete.size() << " nodes in stale subtree";
+  }
+}
+
+void DirectNodeManager::removeStaleChildrenAtAllLevels(
+    const std::unordered_map<facebook::react::Tag,
+        std::unordered_set<facebook::react::Tag>>& expectedChildrenByParent) {
+  for (const auto& [parentTag, expectedChildren] : expectedChildrenByParent) {
+    auto parentInstance = m_registry->findByTag(parentTag);
+    if (!parentInstance) {
+      continue;
+    }
+
+    const auto& existingChildren = parentInstance->getChildren();
+    std::vector<ComponentInstance::Shared> staleChildren;
+    for (const auto& child : existingChildren) {
+      if (expectedChildren.count(child->getTag()) == 0) {
+        staleChildren.push_back(child);
+      }
+    }
+
+    if (staleChildren.empty()) {
+      continue;
+    }
+
+    LOG(INFO) << "[DirectNodeManager] removeStaleChildren: parentTag="
+              << parentTag
+              << ", existing=" << existingChildren.size()
+              << ", expected=" << expectedChildren.size()
+              << ", stale=" << staleChildren.size();
+
+    for (const auto& staleChild : staleChildren) {
+      LOG(INFO) << "[DirectNodeManager] Stale child: tag="
+                << staleChild->getTag()
+                << " name=" << staleChild->getComponentName()
+                << " in parent=" << parentTag;
+
+      // 1. 从父节点移除（分离 ArkUI 节点树）
+      m_opQueue->pushRemoveChild(parentTag, staleChild->getTag());
+
+      // 2. 递归收集所有后代节点的 tag（后序遍历：孩子先于父亲）
+      std::vector<facebook::react::Tag> tagsToDelete;
+      std::function<void(ComponentInstance::Shared)> collectAll;
+      collectAll = [&](ComponentInstance::Shared inst) {
+        if (!inst) {
+          return;
+        }
+        for (const auto& c : inst->getChildren()) {
+          collectAll(c);
+        }
+        tagsToDelete.push_back(inst->getTag());
+      };
+      collectAll(staleChild);
+
+      // 3. 队列化删除（后序 = 先删叶子再删父亲）
+      for (auto tag : tagsToDelete) {
+        m_opQueue->pushDelete(tag);
+      }
+
+      LOG(INFO) << "[DirectNodeManager] Queued delete for "
+                << tagsToDelete.size() << " nodes in stale subtree";
+    }
   }
 }
 

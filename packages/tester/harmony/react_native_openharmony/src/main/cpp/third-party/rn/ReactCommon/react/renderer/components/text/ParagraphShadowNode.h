@@ -62,6 +62,15 @@ class ParagraphShadowNode final : public ConcreteViewShadowNode<
   void setTextLayoutManager(
       std::shared_ptr<const TextLayoutManager> textLayoutManager);
 
+  // RNOH patch: public getter for DirectBinding completeRoot state rebuild.
+  // The initial ParagraphState (from createInitialState) has an empty
+  // layoutManager weak_ptr because adopt() sets it on the ShadowNode
+  // object, not in the State. completeRoot needs this getter to build
+  // a correct ParagraphState with a valid layoutManager.
+  std::shared_ptr<const TextLayoutManager> getTextLayoutManager() const {
+    return textLayoutManager_;
+  }
+
 #pragma mark - LayoutableShadowNode
 
   void layout(LayoutContext layoutContext) override;

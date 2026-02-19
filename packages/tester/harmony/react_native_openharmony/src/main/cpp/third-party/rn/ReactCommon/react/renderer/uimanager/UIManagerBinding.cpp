@@ -24,7 +24,15 @@
 // RNOH patch: DirectNodeManager support
 #include "RNOH/DirectNodeManagerInterface.h"
 #include <react/renderer/components/view/ViewProps.h>
+#include <unordered_map>
 #include <unordered_set>
+
+// RNOH patch: Paragraph state rebuild for DirectBinding
+// At createNode time, Paragraph's state has empty attributedString (children not yet appended).
+// We rebuild it in completeRoot after all appendChild calls.
+#include <react/renderer/components/text/ParagraphShadowNode.h>
+#include <react/renderer/components/text/BaseTextShadowNode.h>
+#include <react/renderer/core/ConcreteState.h>
 
 // RNOH patch: Helper to check if a non-FormsView node still needs a native
 // node in DirectBinding mode. In standard Fabric, Yoga handles layout for
@@ -95,14 +103,82 @@ static bool hasContainerLayoutProperties(
 }
 
 // Determines whether a ShadowNode needs a native ArkUI node in DirectBinding.
-// Returns true if FormsView=true OR if the node has container layout properties.
+//
+// Yoga's view flattening skips "layout-only" views but still computes their
+// layout. In DirectBinding we rely on ArkUI's layout engine, so a flattened
+// node truly disappears. We must therefore also check **self-affecting layout
+// properties** (flex, margin, alignSelf, position, explicit dimensions) that
+// would be lost on flattening. Truly transparent wrappers (no visual props,
+// no container props, no self-layout props) can still be safely flattened.
 static bool needsNativeNodeForDirectBinding(
     const facebook::react::ShadowNode::Shared& shadowNode) {
+  // 1. FormsView (visual properties: backgroundColor, border, shadow, etc.)
   if (shadowNode->getTraits().check(
           facebook::react::ShadowNodeTraits::Trait::FormsView)) {
     return true;
   }
-  return hasContainerLayoutProperties(shadowNode);
+
+  // 2. Container layout properties (affect children's layout)
+  if (hasContainerLayoutProperties(shadowNode)) {
+    return true;
+  }
+
+  // 3. Self-affecting layout properties (lost if flattened)
+  auto props = shadowNode->getProps();
+  auto viewProps =
+      std::dynamic_pointer_cast<const facebook::react::ViewProps>(props);
+  if (!viewProps) {
+    return false; // Non-View (RawText, etc.)
+  }
+
+  const auto& yogaStyle = viewProps->yogaStyle;
+
+  // 3a. flex / flexGrow / flexShrink / flexBasis
+  auto flexGrow = yogaStyle.flexGrow();
+  if (flexGrow.isDefined() && flexGrow.unwrap() != 0.0f) {
+    return true;
+  }
+  auto flexShrink = yogaStyle.flexShrink();
+  if (flexShrink.isDefined() && flexShrink.unwrap() != 0.0f) {
+    return true;
+  }
+  if (yogaStyle.flexBasis().isDefined()) {
+    return true;
+  }
+
+  // 3b. margin on any edge
+  for (auto edge : {facebook::yoga::Edge::All,
+                     facebook::yoga::Edge::Left,
+                     facebook::yoga::Edge::Right,
+                     facebook::yoga::Edge::Top,
+                     facebook::yoga::Edge::Bottom,
+                     facebook::yoga::Edge::Start,
+                     facebook::yoga::Edge::End,
+                     facebook::yoga::Edge::Horizontal,
+                     facebook::yoga::Edge::Vertical}) {
+    if (yogaStyle.margin(edge).isDefined()) {
+      return true;
+    }
+  }
+
+  // 3c. alignSelf (non-Auto)
+  if (yogaStyle.alignSelf() != facebook::yoga::Align::Auto) {
+    return true;
+  }
+
+  // 3d. position: absolute
+  if (yogaStyle.positionType() == facebook::yoga::PositionType::Absolute) {
+    return true;
+  }
+
+  // 3e. explicit dimensions (point or percent width/height)
+  if (yogaStyle.dimension(facebook::yoga::Dimension::Width).isDefined() ||
+      yogaStyle.dimension(facebook::yoga::Dimension::Height).isDefined()) {
+    return true;
+  }
+
+  // Truly transparent wrapper — safe to flatten
+  return false;
 }
 
 namespace facebook::react {
@@ -346,6 +422,16 @@ jsi::Value UIManagerBinding::get(
                   surfaceIdFromValue(runtime, arguments[2]),
                   RawProps(runtime, arguments[3]),
                   std::move(instanceHandle));
+
+              // RNOH patch: Enable EventEmitter for DirectBinding mode.
+              // In standard Fabric, completeSurface → updateMountedFlag →
+              // ShadowNode::setMounted(true) → EventEmitter::setEnabled(true)
+              // enables the EventTarget for retain/release during event dispatch.
+              // DirectBinding skips completeSurface entirely, so setMounted is
+              // never called. Without this, EventTarget::enabled_ stays false,
+              // retain() is a NO-OP, and the retain/release cycle breaks —
+              // causing touch events to not be processed by JS.
+              shadowNode->setMounted(true);
 
               // 🔥 v3.15: DirectBinding 模式下的节点创建判断
               // 除了 FormsView trait，还检查容器布局属性 (flexDirection/flexWrap/padding/gap)
@@ -648,13 +734,14 @@ jsi::Value UIManagerBinding::get(
                 directNodeManager->pushAppendChild(
                     parentNode->getTag(), childNode->getTag());
               } else {
-                // 父节点不是 concrete view，需要找到 concrete ancestor
-                // 在 completeRoot 时会处理这种情况，这里先记录到虚拟父节点
+                // 父节点不是 concrete view (View Flattening).
+                // Skip pushAppendChild here — the parent has no ArkUI node.
+                // completeRoot will walk the full shadow tree and attach
+                // this child to the nearest concrete ancestor.
                 LOG(INFO) << "[UIManagerBinding::appendChild] Parent is not concrete view, "
                           << "parent tag=" << parentNode->getTag()
-                          << ", child tag=" << childNode->getTag();
-                directNodeManager->pushAppendChild(
-                    parentNode->getTag(), childNode->getTag());
+                          << ", child tag=" << childNode->getTag()
+                          << " (deferred to completeRoot)";
               }
             } else {
               LOG(INFO) << "[UIManagerBinding::appendChild] Skipping non-concrete child: tag="
@@ -747,53 +834,124 @@ jsi::Value UIManagerBinding::get(
               LOG(INFO) << "[StreamingCreate] completeRoot: got " << rootChildren->size() << " root children";
 
               // 递归函数：查找并添加需要原生节点的 children
+              // 同时收集每个 concrete 父节点的期望子节点集合，用于后续 diff 移除旧子节点
+              std::unordered_map<facebook::react::Tag,
+                  std::unordered_set<facebook::react::Tag>> expectedChildrenByParent;
               std::function<void(const ShadowNode::Shared&, facebook::react::Tag)> addConcreteChildren;
-              addConcreteChildren = [&](const ShadowNode::Shared& node, facebook::react::Tag parentTag) {
+              addConcreteChildren = [&](const ShadowNode::Shared& node, facebook::react::Tag concreteParentTag) {
                 bool needsNative = needsNativeNodeForDirectBinding(node);
 
-                LOG(INFO) << "[StreamingCreate] completeRoot: checking node tag="
-                          << node->getTag() << ", needsNativeNode=" << (needsNative ? "true" : "false")
-                          << ", parentTag=" << parentTag;
-
                 if (needsNative) {
-                  // 需要原生节点，添加到父节点
-                  LOG(INFO) << "[StreamingCreate] completeRoot: adding native child tag="
-                            << node->getTag() << " to parent tag=" << parentTag;
-                  directNodeManager->pushAppendChild(parentTag, node->getTag());
-                } else {
-                  // 不需要原生节点，递归处理其子节点
-                  LOG(INFO) << "[StreamingCreate] completeRoot: skipping non-native node tag="
-                            << node->getTag() << ", processing its children directly";
+                  // Concrete node: attach to nearest concrete ancestor
+                  expectedChildrenByParent[concreteParentTag].insert(node->getTag());
+                  directNodeManager->pushAppendChild(concreteParentTag, node->getTag());
+                  LOG(INFO) << "[StreamingCreate] completeRoot: adding tag="
+                            << node->getTag() << " to concrete parent tag=" << concreteParentTag;
+                  // Ensure this concrete node has an entry (even if leaf with no children)
+                  expectedChildrenByParent[node->getTag()];
+                  // 🔥 View Flattening: continue recursing into this concrete node's children
+                  // to handle nested non-concrete intermediaries (e.g., cardBody, cardHeaderText)
                   for (const auto& child : node->getChildren()) {
-                    addConcreteChildren(child, parentTag);
+                    addConcreteChildren(child, node->getTag());
+                  }
+                } else {
+                  // Non-concrete node (View Flattening): skip this node,
+                  // attach its children directly to the same concrete parent
+                  LOG(INFO) << "[StreamingCreate] completeRoot: flattening non-concrete tag="
+                            << node->getTag() << ", reparenting children to tag=" << concreteParentTag;
+                  for (const auto& child : node->getChildren()) {
+                    addConcreteChildren(child, concreteParentTag);
                   }
                 }
               };
 
-              // RNOH patch: 页面转场支持
-              // 收集新树中 surfaceId 的直接 concrete 子节点 tag 集合，
-              // 与当前原生树 diff，移除不再需要的旧子节点及其子树。
-              std::unordered_set<facebook::react::Tag> newConcreteTags;
-              std::function<void(const ShadowNode::Shared&)> collectConcrete;
-              collectConcrete = [&](const ShadowNode::Shared& node) {
-                if (needsNativeNodeForDirectBinding(node)) {
-                  newConcreteTags.insert(node->getTag());
-                } else {
-                  for (const auto& child : node->getChildren()) {
-                    collectConcrete(child);
-                  }
-                }
-              };
-              for (const auto& child : *rootChildren) {
-                collectConcrete(child);
-              }
-
-              // 移除旧子节点（队列化 REMOVE_CHILD + DELETE）
-              directNodeManager->removeStaleRootChildren(surfaceId, newConcreteTags);
+              // RNOH patch: 全层级页面转场支持
+              // 确保 root 也有 entry（处理 rootChildren 为空的情况）
+              expectedChildrenByParent[surfaceId];
 
               // 添加新子节点（已有去重检查跳过重复）
               for (const auto& child : *rootChildren) {
                 addConcreteChildren(child, surfaceId);
+              }
+
+              // 对所有 concrete 父节点 diff 移除旧子节点（包括 root 和内部节点）
+              // 这解决了旧版 removeStaleRootChildren 只处理 root 层级的问题，
+              // 现在内部节点（如 tag=26）的子节点变更也能被正确检测和清理。
+              directNodeManager->removeStaleChildrenAtAllLevels(expectedChildrenByParent);
+
+              // RNOH patch: Rebuild Paragraph state for DirectBinding
+              // At createNode time, Paragraph's initial state has an empty
+              // attributedString because children (RawText) haven't been
+              // appended yet. Now that the shadow tree is fully built,
+              // traverse to find Paragraph nodes, build their AttributedString
+              // from children, and push UPDATE_STATE so TextComponentInstance
+              // receives the actual text content.
+              std::function<void(const ShadowNode::Shared&)> rebuildParagraphStates;
+              rebuildParagraphStates = [&](const ShadowNode::Shared& node) {
+                auto paragraphNode = std::dynamic_pointer_cast<
+                    const ParagraphShadowNode>(node);
+                if (paragraphNode && !paragraphNode->getChildren().empty()) {
+                  // Build AttributedString from children (RawText, Text, etc.)
+                  auto textAttributes = TextAttributes::defaultTextAttributes();
+                  textAttributes.fontSizeMultiplier = 1.0f;
+                  auto paragraphProps = std::dynamic_pointer_cast<
+                      const ParagraphProps>(paragraphNode->getProps());
+                  if (paragraphProps) {
+                    textAttributes.apply(paragraphProps->textAttributes);
+                  }
+
+                  auto attributedString = AttributedString{};
+                  auto attachments = BaseTextShadowNode::Attachments{};
+                  BaseTextShadowNode::buildAttributedString(
+                      textAttributes, *paragraphNode,
+                      attributedString, attachments);
+                  attributedString.setBaseTextAttributes(textAttributes);
+
+                  if (!attributedString.getFragments().empty()) {
+                    // Get layoutManager from the ShadowNode object (set by
+                    // ParagraphComponentDescriptor::adopt), NOT from the initial
+                    // State. The initial State's layoutManager is an empty
+                    // weak_ptr because createInitialState() returns a
+                    // default-constructed ParagraphState.
+                    using ParagraphConcreteState =
+                        ConcreteState<ParagraphState, true>;
+                    auto initialState = std::dynamic_pointer_cast<
+                        const ParagraphConcreteState>(
+                        paragraphNode->getState());
+                    auto textLayoutManager =
+                        paragraphNode->getTextLayoutManager();
+                    if (initialState && textLayoutManager) {
+                      auto newStateData =
+                          std::make_shared<const ParagraphState>(
+                              ParagraphState{
+                                  attributedString,
+                                  paragraphProps
+                                      ? paragraphProps->paragraphAttributes
+                                      : ParagraphAttributes{},
+                                  textLayoutManager});
+                      auto newState =
+                          std::make_shared<const ParagraphConcreteState>(
+                              newStateData, *initialState);
+
+                      LOG(INFO)
+                          << "[TextDbg] completeRoot: rebuilt Paragraph state"
+                          << " tag=" << node->getTag()
+                          << " fragments="
+                          << attributedString.getFragments().size();
+
+                      directNodeManager->pushUpdateState(
+                          node->getTag(),
+                          std::static_pointer_cast<const State>(newState));
+                    }
+                  }
+                }
+                // Recurse into all children
+                for (const auto& child : node->getChildren()) {
+                  rebuildParagraphStates(child);
+                }
+              };
+              for (const auto& child : *rootChildren) {
+                rebuildParagraphStates(child);
               }
             } else {
               LOG(WARNING) << "[StreamingCreate] completeRoot: rootChildren is null!";

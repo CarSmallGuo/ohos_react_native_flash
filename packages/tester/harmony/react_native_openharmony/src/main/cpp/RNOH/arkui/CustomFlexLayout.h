@@ -164,6 +164,14 @@ struct FlexChildInfo {
   float percentMainValue = 0.0f;  // raw Yoga value, e.g. 30 for 30%
 
   // Cache
+  // Text pre-measure cache (filled by ViewComponentInstance::onCustomMeasure
+  // from TextComponentInstance's intrinsic size cache).
+  // When available and constraint >= intrinsic width, FlexMeasure can skip
+  // measureNode() and use cached sizes directly.
+  bool hasPreMeasureCache = false;
+  float preMeasuredMainPx = 0.0f;   // intrinsic main-axis size in px
+  float preMeasuredCrossPx = 0.0f;  // intrinsic cross-axis size in px
+
   bool hasCachedSize = false;
   bool sizeChanged = true;    // true = needs re-measure
   bool isClamped = false;     // hit min/max limit during Grow/Shrink

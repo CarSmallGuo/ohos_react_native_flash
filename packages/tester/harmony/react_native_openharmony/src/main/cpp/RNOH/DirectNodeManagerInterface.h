@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <react/renderer/core/EventEmitter.h>
 #include <react/renderer/core/Props.h>
@@ -46,6 +47,10 @@ class DirectNodeManagerInterface {
       facebook::react::Tag tag,
       facebook::react::Props::Shared props) = 0;
 
+  virtual void pushUpdateState(
+      facebook::react::Tag tag,
+      facebook::react::State::Shared state) = 0;
+
   virtual void pushAppendChild(
       facebook::react::Tag parentTag,
       facebook::react::Tag childTag) = 0;
@@ -56,6 +61,18 @@ class DirectNodeManagerInterface {
   virtual void removeStaleRootChildren(
       facebook::react::SurfaceId surfaceId,
       const std::unordered_set<facebook::react::Tag>& newChildTags) = 0;
+
+  /**
+   * @brief 对每个 concrete 父节点 diff 移除旧子节点（全层级页面转场支持）
+   *
+   * completeRoot 的 addConcreteChildren 只做 pushAppendChild（有去重），
+   * 但不会移除不再出现在新 ShadowNode 树中的旧子节点。
+   * 此方法接受每个 concrete 父节点的期望子节点集合，与原生树 diff 后
+   * 队列化 REMOVE_CHILD + DELETE 清理旧子树。
+   */
+  virtual void removeStaleChildrenAtAllLevels(
+      const std::unordered_map<facebook::react::Tag,
+          std::unordered_set<facebook::react::Tag>>& expectedChildrenByParent) = 0;
 
   // ========== 预创建优化 API（v3.6）==========
 

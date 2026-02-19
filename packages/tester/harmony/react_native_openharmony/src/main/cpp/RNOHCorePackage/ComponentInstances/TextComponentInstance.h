@@ -26,11 +26,21 @@ class TextComponentInstance
   TextMeasurer::TextStorage::Shared m_textStorage = nullptr;
   std::string m_textContent = "";
 
+  // DirectBinding 预测量缓存（方案 C）
+  float m_cachedIntrinsicWidth = -1.0f;   // max-content 宽度（dp，未乘 scale）
+  float m_cachedIntrinsicHeight = -1.0f;  // max-content 高度（dp，未乘 scale）
+  bool m_hasPreMeasureCache = false;       // 是否持有有效缓存
+
  public:
   TextComponentInstance(Context context);
   ~TextComponentInstance();
   TextNode& getLocalRootArkUINode() override;
   std::vector<TouchTarget::Shared> getTouchTargetChildren() override;
+
+  // 预测量缓存查询 — override 基类 ComponentInstance 虚方法
+  bool hasPreMeasureCache() const override { return m_hasPreMeasureCache; }
+  float getCachedIntrinsicWidth() const override { return m_cachedIntrinsicWidth; }
+  float getCachedIntrinsicHeight() const override { return m_cachedIntrinsicHeight; }
 
  protected:
   void onChildInserted(
