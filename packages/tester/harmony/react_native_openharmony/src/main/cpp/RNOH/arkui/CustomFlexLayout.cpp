@@ -190,6 +190,13 @@ void FlexMeasure(
   if (availableMainSize < 0) availableMainSize = 0;
   if (availableCrossSize < 0) availableCrossSize = 0;
 
+  // CSS Flexbox §9.7: flexGrow only distributes remaining space when
+  // the container's main axis has a definite size. When the constraint
+  // is unbounded (e.g., ArkUI passes maxWidth/maxHeight = 16777216),
+  // the container should shrink-wrap to content and grow must not fire.
+  constexpr float UNBOUNDED_THRESHOLD = 10000000.0f;
+  bool isMainAxisBounded = availableMainSize < UNBOUNDED_THRESHOLD;
+
   float mainGap = GetMainAxisGap(ctx);
   int childCount = static_cast<int>(ctx.children.size());
 
@@ -521,7 +528,7 @@ void FlexMeasure(
           ? mainGap * static_cast<float>(lineItems - 1) : 0;
       float lineRemain = availableMainSize - wline.totalMainSize - lineGapSpace;
 
-      if (GreatNotEqual(lineRemain, 0.0f) && !NearZero(lineGrow)) {
+      if (GreatNotEqual(lineRemain, 0.0f) && !NearZero(lineGrow) && isMainAxisBounded) {
         float perFlex = lineRemain / lineGrow;
         for (int i = wline.startIndex; i < wline.endIndex; i++) {
           auto& ch = ctx.children[i];
@@ -767,7 +774,7 @@ void FlexMeasure(
             << " totalShrink=" << ctx.totalFlexShrink;
 
   if (GreatNotEqual(remainSpace, 0.0f) &&
-      !NearZero(ctx.totalFlexGrow)) {
+      !NearZero(ctx.totalFlexGrow) && isMainAxisBounded) {
     // --- Grow mode ---
     // Iterative clamping: distribute remaining space by flexGrow,
     // re-distribute if any child hits maxMainSize

@@ -184,12 +184,25 @@ exit_loop:
 
 bool DirectNodeManager::shouldPauseToAvoidBlockingMainThread(
     UITicker::Timestamp recentVSyncTimestamp) {
-  // 🔥 v3.18 优化：固定 4ms 预算（120Hz 下约半帧，60Hz 下约 1/4 帧）
-  // 这样在高刷新率下能更充分利用帧时间，低刷新率下更保守
-  auto timeUsed = std::chrono::steady_clock::now() - recentVSyncTimestamp;
-  auto targetTime = std::chrono::nanoseconds(TARGET_FRAME_TIME_NS);
+  // 动态 VSync × 80% 预算：占用 VSync 周期的 80%，留 20% 给渲染/合成
+  auto now = std::chrono::steady_clock::now();
+  auto timeUsed = now - recentVSyncTimestamp;
 
-  // 如果已经使用超过 4ms，暂停处理，留出时间给其他主线程任务
+  // 从 UITicker 获取实际 VSync 周期
+  std::chrono::nanoseconds frameDuration;
+  auto maybePeriodNs = m_uiTicker->getPeriodNs();
+  if (maybePeriodNs.has_value()) {
+    frameDuration = std::chrono::nanoseconds(maybePeriodNs.value());
+  } else {
+    // 降级：假设 60 FPS
+    frameDuration = std::chrono::nanoseconds(1000000000 / 60);
+  }
+
+  // 预创建预算 = VSync 周期 × 80%
+  auto budgetNs = static_cast<int64_t>(
+      frameDuration.count() * PRECREATE_BUDGET_RATIO);
+  auto targetTime = std::chrono::nanoseconds(budgetNs);
+
   return timeUsed >= targetTime;
 }
 

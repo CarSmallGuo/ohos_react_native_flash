@@ -362,7 +362,7 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   // 动态帧预算优化（v3.12）
   std::deque<float> m_recentFrameUsage;  // 记录最近5帧的使用率
   // 🔥 v3.18 优化：固定 4ms 目标时间（120Hz 下约半帧）
-  static constexpr int64_t TARGET_FRAME_TIME_NS = 4000000;  // 4ms in nanoseconds
+  static constexpr float PRECREATE_BUDGET_RATIO = 0.80f;  // 占 VSync 周期的 80%，留 20% 给渲染/合成
   float m_adaptiveFrameBudget = 0.25f;   // 动态调整的帧预算（初始25%，作为降级值）
   std::mutex m_frameBudgetMutex;         // 保护帧预算数据
   

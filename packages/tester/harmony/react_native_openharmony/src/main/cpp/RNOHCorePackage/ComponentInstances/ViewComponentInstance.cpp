@@ -613,6 +613,27 @@ void ViewComponentInstance::onCustomMeasure(
   if (sf <= 0) sf = 1.0f;  // ultimate fallback
   m_flexCtx.scaleFactor = sf;
 
+  // === FAST PATH: leaf node with fixed width + height ===
+  // If this component has no children and both dimensions are explicit
+  // Point values, skip FlexMeasure entirely — just report the fixed size.
+  if (m_children.empty() && m_props) {
+    const auto& yogaStyle = m_props->yogaStyle;
+    auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
+    auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
+    bool hasFixedWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
+        widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
+    bool hasFixedHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
+        heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
+    if (hasFixedWidth && hasFixedHeight) {
+      int32_t w = static_cast<int32_t>(widthDim.value().unwrap() * sf);
+      int32_t h = static_cast<int32_t>(heightDim.value().unwrap() * sf);
+      nodeApi->setMeasuredSize(containerHandle, w, h);
+      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH tag="
+                << getTag() << " leaf+fixed " << w << "x" << h;
+      return;
+    }
+  }
+
   // === Collect container flex properties from m_props ===
   if (m_props) {
     const auto& yogaStyle = m_props->yogaStyle;
