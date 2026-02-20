@@ -578,6 +578,47 @@ void ViewComponentInstance::onCustomMeasure(
     ArkUI_NodeCustomEvent* event) {
   if (!m_isDirectBinding || !m_customNode) return;
 
+  // === FAST PATH: leaf node with fixed width + height ===
+  // No children + both dimensions are explicit Point values
+  // → skip constraint extraction, flex context setup, and FlexMeasure entirely.
+  if (m_children.empty() && m_props) {
+    const auto& yogaStyle = m_props->yogaStyle;
+    auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
+    auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
+    bool hasFixedWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
+        widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
+    bool hasFixedHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
+        heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
+    if (hasFixedWidth && hasFixedHeight) {
+      float sf = resolveScaleFactor();
+      int32_t w = static_cast<int32_t>(widthDim.value().unwrap() * sf);
+      int32_t h = static_cast<int32_t>(heightDim.value().unwrap() * sf);
+      auto* nodeApi = NativeNodeApi::getInstance();
+      nodeApi->setMeasuredSize(
+          m_customNode->getArkUINodeHandle(), w, h);
+      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH tag="
+                << getTag() << " leaf+fixed " << w << "x" << h;
+      return;
+    }
+
+    // === FAST PATH B: leaf node with non-fixed size (flex:1, percent, auto) ===
+    // No children → no FlexMeasure needed. Use constraint max as measured size.
+    // This covers flex:1, percentage width/height, and auto-sized leaf Views.
+    auto* constraint =
+        OH_ArkUI_NodeCustomEvent_GetLayoutConstraintInMeasure(event);
+    if (constraint) {
+      int32_t w = OH_ArkUI_LayoutConstraint_GetMaxWidth(constraint);
+      int32_t h = OH_ArkUI_LayoutConstraint_GetMaxHeight(constraint);
+      auto* nodeApi = NativeNodeApi::getInstance();
+      nodeApi->setMeasuredSize(
+          m_customNode->getArkUINodeHandle(), w, h);
+      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH B tag="
+                << getTag() << " leaf+constraint " << w << "x" << h;
+      return;
+    }
+  }
+
+  // === Normal path: need FlexMeasure ===
   auto* constraint =
       OH_ArkUI_NodeCustomEvent_GetLayoutConstraintInMeasure(event);
   if (!constraint) {
@@ -590,49 +631,10 @@ void ViewComponentInstance::onCustomMeasure(
   auto containerHandle = m_customNode->getArkUINodeHandle();
 
   // Mark dirty so FlexMeasure won't use stale cache.
-  // Children are rebuilt below, but props may have changed.
   m_flexCtx.childrenDirty = true;
 
-  // dp → px scale factor (used by both container and children props).
-  // NOTE: m_layoutMetrics.pointScaleFactor defaults to 1.0 and may not yet
-  // reflect the real device density if onCustomMeasure fires before
-  // onLayoutChanged. Walk up the parent chain to find the correct value
-  // (RootView always has it set first by the native side).
-  float sf = m_layoutMetrics.pointScaleFactor;
-  if (sf <= 1.0f) {
-    auto p = getParent().lock();
-    while (p) {
-      float parentSf = p->getLayoutMetrics().pointScaleFactor;
-      if (parentSf > 1.0f) {
-        sf = parentSf;
-        break;
-      }
-      p = p->getParent().lock();
-    }
-  }
-  if (sf <= 0) sf = 1.0f;  // ultimate fallback
+  float sf = resolveScaleFactor();
   m_flexCtx.scaleFactor = sf;
-
-  // === FAST PATH: leaf node with fixed width + height ===
-  // If this component has no children and both dimensions are explicit
-  // Point values, skip FlexMeasure entirely — just report the fixed size.
-  if (m_children.empty() && m_props) {
-    const auto& yogaStyle = m_props->yogaStyle;
-    auto widthDim = yogaStyle.dimension(facebook::yoga::Dimension::Width);
-    auto heightDim = yogaStyle.dimension(facebook::yoga::Dimension::Height);
-    bool hasFixedWidth = widthDim.unit() == facebook::yoga::Unit::Point &&
-        widthDim.value().isDefined() && widthDim.value().unwrap() > 0;
-    bool hasFixedHeight = heightDim.unit() == facebook::yoga::Unit::Point &&
-        heightDim.value().isDefined() && heightDim.value().unwrap() > 0;
-    if (hasFixedWidth && hasFixedHeight) {
-      int32_t w = static_cast<int32_t>(widthDim.value().unwrap() * sf);
-      int32_t h = static_cast<int32_t>(heightDim.value().unwrap() * sf);
-      nodeApi->setMeasuredSize(containerHandle, w, h);
-      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH tag="
-                << getTag() << " leaf+fixed " << w << "x" << h;
-      return;
-    }
-  }
 
   // === Collect container flex properties from m_props ===
   if (m_props) {
@@ -960,6 +962,15 @@ void ViewComponentInstance::onCustomLayout(
     ArkUI_NodeCustomEvent* event) {
   if (!m_isDirectBinding || !m_customNode) return;
 
+  // === Early-return guard: no children and no cached size ===
+  // Skip meaningless FlexLayout call and metrics write-back loop.
+  if (m_flexCtx.children.empty() &&
+      m_flexCtx.cachedWidth <= 0 && m_flexCtx.cachedHeight <= 0) {
+    LOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout SKIP tag=" << getTag()
+              << " children=0, cachedSize=0x0";
+    return;
+  }
+
   auto* nodeApi = NativeNodeApi::getInstance();
   auto containerHandle = m_customNode->getArkUINodeHandle();
 
@@ -1007,6 +1018,26 @@ void ViewComponentInstance::onCustomLayout(
               << " size=" << widthPx << "x" << heightPx
               << " dp=(" << childSizeDp.width << "x" << childSizeDp.height << ")";
   }
+}
+
+float ViewComponentInstance::resolveScaleFactor() const {
+  // m_layoutMetrics.pointScaleFactor defaults to 1.0 and may not yet
+  // reflect the real device density if called before onLayoutChanged.
+  // Walk up the parent chain to find a valid value (>1.0).
+  float sf = m_layoutMetrics.pointScaleFactor;
+  if (sf <= 1.0f) {
+    auto p = getParent().lock();
+    while (p) {
+      float parentSf = p->getLayoutMetrics().pointScaleFactor;
+      if (parentSf > 1.0f) {
+        sf = parentSf;
+        break;
+      }
+      p = p->getParent().lock();
+    }
+  }
+  if (sf <= 0) sf = 1.0f;  // ultimate fallback
+  return sf;
 }
 
 } // namespace rnoh

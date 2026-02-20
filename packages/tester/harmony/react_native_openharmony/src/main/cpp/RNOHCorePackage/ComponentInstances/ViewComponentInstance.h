@@ -151,5 +151,15 @@ class ViewComponentInstance
   // CustomNodeDelegate overrides for self-implemented Flex layout
   void onCustomMeasure(ArkUI_NodeCustomEvent* event) override;
   void onCustomLayout(ArkUI_NodeCustomEvent* event) override;
+
+ private:
+  /**
+   * @brief Resolve the dp→px scale factor.
+   *
+   * Walks the parent chain to find a valid pointScaleFactor (>1.0)
+   * since m_layoutMetrics.pointScaleFactor may still be the default 1.0
+   * if onCustomMeasure fires before onLayoutChanged.
+   */
+  float resolveScaleFactor() const;
 };
 } // namespace rnoh

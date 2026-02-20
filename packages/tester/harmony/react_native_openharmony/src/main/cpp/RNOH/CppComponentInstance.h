@@ -543,6 +543,46 @@ class CppComponentInstance : public ComponentInstance,
         concreteProps);
     auto old =
         std::static_pointer_cast<const facebook::react::ViewProps>(m_props);
+
+    // 🔥 P3 快速路径：首次调用时 m_props 为空，old == nullptr。
+    // 跳过所有属性比较，无条件应用全部属性，节省 ~20μs/node
+    // 同时避免 old->XXX 解引用空指针的未定义行为。
+    if (old == nullptr) {
+      localRoot.setBackgroundColor(props->backgroundColor);
+      localRoot.setAccessibilityState(props->accessibilityState);
+      localRoot.setShadow(
+          props->shadowColor,
+          props->shadowOffset,
+          props->shadowOpacity,
+          props->shadowRadius,
+          m_layoutMetrics.pointScaleFactor);
+      localRoot.setAccessibilityActions(props->accessibilityActions);
+
+      auto transform = props->resolveTransform(m_layoutMetrics);
+      m_transform = transform;
+      this->getLocalRootArkUINode().setTransform(
+          transform, m_layoutMetrics.pointScaleFactor);
+
+      if (props->role != facebook::react::Role::None) {
+        localRoot.setAccessibilityRole(props->role);
+      } else {
+        localRoot.setAccessibilityRole(props->accessibilityRole);
+      }
+      localRoot.setAccessibilityDescription(props->accessibilityHint);
+      localRoot.setAccessibilityText(props->accessibilityLabel);
+      localRoot.setAccessibilityGroup(props->accessible);
+      m_accessibilityGroup = props->accessible;
+      localRoot.setAccessibilityMode(props->importantForAccessibility);
+
+      this->setOpacity(props);
+
+      m_isClipping = props->getClipsContentToBounds();
+      localRoot.setClip(m_isClipping);
+      localRoot.setRenderGroup(props->needsOffscreenAlphaCompositing);
+      localRoot.setId(getIdFromProps(props));
+      return;
+    }
+
     RNOH_ASSERT(old != nullptr);
     auto isTransformManagedByAnimated =
         getIgnoredPropKeys().count("transform") > 0;
