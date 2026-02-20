@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -239,7 +239,7 @@ ArkUINode& ArkUINode::setSize(facebook::react::Size const& size) {
     return *this;
   }
 
-  LOG(INFO) << "[MeasureDiag] setSize w=" << size.width << " h=" << size.height
+  DLOG(INFO) << "[MeasureDiag] setSize w=" << size.width << " h=" << size.height
             << " widthChanged=" << widthChanged << " heightChanged=" << heightChanged;
 
   if (widthChanged) {
@@ -311,7 +311,7 @@ ArkUINode& ArkUINode::setLayoutRect(
       {.i32 = roundToInt(size.height * pointScaleFactor)}};
   this->saveSize(value[2].i32, value[3].i32);
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
-  LOG(INFO) << "[MeasureDiag] setLayoutRect x=" << value[0].i32
+  DLOG(INFO) << "[MeasureDiag] setLayoutRect x=" << value[0].i32
             << " y=" << value[1].i32 << " w=" << value[2].i32
             << " h=" << value[3].i32;
   m_nodeApi->setAttribute(m_nodeHandle, NODE_LAYOUT_RECT, &item);
@@ -791,7 +791,7 @@ ArkUINode& ArkUINode::setStackAlignment(int32_t alignment) {
   if (m_cachedStackAlignment == alignment) {
     return *this;
   }
-  LOG(INFO) << "[MeasureDiag] setStackAlignment CACHE_MISS old="
+  DLOG(INFO) << "[MeasureDiag] setStackAlignment CACHE_MISS old="
             << m_cachedStackAlignment << " new=" << alignment;
   m_cachedStackAlignment = alignment;
   ArkUI_NumberValue value[] = {{.i32 = alignment}};
@@ -853,7 +853,7 @@ ArkUINode& ArkUINode::resetOpacityTransition() {
 }
 
 ArkUINode& ArkUINode::setOffset(float x, float y) {
-  LOG(INFO) << "[MeasureDiag] setOffset x=" << x << " y=" << y;
+  DLOG(INFO) << "[MeasureDiag] setOffset x=" << x << " y=" << y;
   ArkUI_NumberValue offsetValue[] = {{.f32 = x}, {.f32 = y}};
   ArkUI_AttributeItem offsetItem = {
       offsetValue, sizeof(offsetValue) / sizeof(ArkUI_NumberValue)};
@@ -930,7 +930,7 @@ ArkUINode::setMargin(float left, float top, float right, float bottom) {
   m_cachedMarginTop = top;
   m_cachedMarginRight = right;
   m_cachedMarginBottom = bottom;
-  LOG(INFO) << "[MeasureDiag] setMargin CACHE_MISS l=" << left << " t=" << top
+  DLOG(INFO) << "[MeasureDiag] setMargin CACHE_MISS l=" << left << " t=" << top
             << " r=" << right << " b=" << bottom;
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
@@ -949,7 +949,7 @@ ArkUINode::setPadding(float left, float top, float right, float bottom) {
   m_cachedPaddingTop = top;
   m_cachedPaddingRight = right;
   m_cachedPaddingBottom = bottom;
-  LOG(INFO) << "[MeasureDiag] setPadding CACHE_MISS l=" << left << " t=" << top
+  DLOG(INFO) << "[MeasureDiag] setPadding CACHE_MISS l=" << left << " t=" << top
             << " r=" << right << " b=" << bottom;
   ArkUI_NumberValue value[] = {
       {.f32 = top}, {.f32 = right}, {.f32 = bottom}, {.f32 = left}};
@@ -976,7 +976,7 @@ ArkUINode& ArkUINode::setFlexGrow(float flexGrow) {
   if (m_cachedFlexGrow == flexGrow) {
     return *this;
   }
-  LOG(INFO) << "[MeasureDiag] setFlexGrow CACHE_MISS old="
+  DLOG(INFO) << "[MeasureDiag] setFlexGrow CACHE_MISS old="
             << m_cachedFlexGrow << " new=" << flexGrow;
   m_cachedFlexGrow = flexGrow;
   ArkUI_NumberValue value[] = {{.f32 = flexGrow}};
@@ -989,7 +989,7 @@ ArkUINode& ArkUINode::setFlexShrink(float flexShrink) {
   if (m_cachedFlexShrink == flexShrink) {
     return *this;
   }
-  LOG(INFO) << "[MeasureDiag] setFlexShrink CACHE_MISS old="
+  DLOG(INFO) << "[MeasureDiag] setFlexShrink CACHE_MISS old="
             << m_cachedFlexShrink << " new=" << flexShrink;
   m_cachedFlexShrink = flexShrink;
   ArkUI_NumberValue value[] = {{.f32 = flexShrink}};
@@ -1013,7 +1013,7 @@ ArkUINode& ArkUINode::setAlignSelf(int32_t alignSelf) {
   if (m_cachedAlignSelf == alignSelf) {
     return *this;
   }
-  LOG(INFO) << "[MeasureDiag] setAlignSelf CACHE_MISS old="
+  DLOG(INFO) << "[MeasureDiag] setAlignSelf CACHE_MISS old="
             << m_cachedAlignSelf << " new=" << alignSelf;
   m_cachedAlignSelf = alignSelf;
   ArkUI_NumberValue value[] = {{.i32 = alignSelf}};
@@ -1050,7 +1050,7 @@ ArkUINode& ArkUINode::setFlexDirection(int32_t flexDirection) {
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   // Try to set direction - this works for Row/Column containers
   m_nodeApi->setAttribute(m_nodeHandle, NODE_DIRECTION, &item);
-  LOG(INFO) << "ArkUINode::setFlexDirection: " << flexDirection;
+  DLOG(INFO) << "ArkUINode::setFlexDirection: " << flexDirection;
   return *this;
 }
 
@@ -1061,12 +1061,12 @@ ArkUINode& ArkUINode::setFlexWrap(int32_t flexWrap) {
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   // NODE_FLEX_WRAP is not a valid attribute, flexWrap is part of NODE_FLEX_OPTION
   // For now, just log the value - full Flex support requires using ARKUI_NODE_FLEX
-  LOG(INFO) << "ArkUINode::setFlexWrap: " << flexWrap;
+  DLOG(INFO) << "ArkUINode::setFlexWrap: " << flexWrap;
   return *this;
 }
 
 ArkUINode& ArkUINode::setWidthPercent(float percent) {
-  LOG(INFO) << "[ArkUINode] setWidthPercent=" << percent;
+  DLOG(INFO) << "[ArkUINode] setWidthPercent=" << percent;
   ArkUI_NumberValue value[] = {{.f32 = percent}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_WIDTH_PERCENT, &item);
@@ -1074,7 +1074,7 @@ ArkUINode& ArkUINode::setWidthPercent(float percent) {
 }
 
 ArkUINode& ArkUINode::setHeightPercent(float percent) {
-  LOG(INFO) << "[ArkUINode] setHeightPercent=" << percent;
+  DLOG(INFO) << "[ArkUINode] setHeightPercent=" << percent;
   ArkUI_NumberValue value[] = {{.f32 = percent}};
   ArkUI_AttributeItem item = {.value = value, .size = 1};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_HEIGHT_PERCENT, &item);

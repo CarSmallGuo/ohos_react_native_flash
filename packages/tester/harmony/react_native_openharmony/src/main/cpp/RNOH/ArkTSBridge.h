@@ -51,6 +51,8 @@ class ArkTSBridge final : public DisplayMetricsManager,
 
   void setScaleRatioDpi(float scaleRatioDpiX, float scaleRatioDpiY);
 
+  void invalidateDisplayMetricsCache();
+
   std::string getMetadata(std::string const& name);
 
  protected:
@@ -60,5 +62,7 @@ class ArkTSBridge final : public DisplayMetricsManager,
 
  private:
   bool m_isDebugModeEnabled;
+  bool m_displayMetricsCached{false};
+  DisplayMetrics m_cachedDisplayMetrics{};
 };
 } // namespace rnoh

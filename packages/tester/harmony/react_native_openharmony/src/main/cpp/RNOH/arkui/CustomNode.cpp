@@ -60,10 +60,10 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
   int32_t uniqueId = -1;
   int32_t result = OH_ArkUI_NodeUtils_GetNodeUniqueId(m_nodeHandle, &uniqueId);
   if (result != 0) {
-    LOG(WARNING) << "[CustomNode] Failed to get UniqueId, error=" << result;
+    DLOG(WARNING) << "[CustomNode] Failed to get UniqueId, error=" << result;
   }
 
-  LOG(INFO) << "[CustomNode] Constructor called, index=" << nodeIndex
+  DLOG(INFO) << "[CustomNode] Constructor called, index=" << nodeIndex
             << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
             << ", uniqueId(Inspector)=" << uniqueId
             << ", this=" << reinterpret_cast<uintptr_t>(this);
@@ -217,7 +217,7 @@ void CustomNode::setCustomMeasureEnabled(bool enable) {
   }
 
   m_customMeasureEnabled = enable;
-  LOG(INFO) << "[CustomNode] setCustomMeasureEnabled: " << (enable ? "true" : "false")
+  DLOG(INFO) << "[CustomNode] setCustomMeasureEnabled: " << (enable ? "true" : "false")
             << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle);
 
   if (enable) {
@@ -250,7 +250,7 @@ void CustomNode::registerMeasureEvents() {
       this));
 
   m_measureEventsRegistered = true;
-  LOG(INFO) << "[CustomNode] Measure events registered";
+  DLOG(INFO) << "[CustomNode] Measure events registered";
 }
 
 void CustomNode::unregisterMeasureEvents() {
@@ -264,7 +264,7 @@ void CustomNode::unregisterMeasureEvents() {
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT);
 
   m_measureEventsRegistered = false;
-  LOG(INFO) << "[CustomNode] Measure events unregistered, ArkUI will calculate size";
+  DLOG(INFO) << "[CustomNode] Measure events unregistered, ArkUI will calculate size";
 }
 
 } // namespace rnoh

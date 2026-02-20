@@ -137,9 +137,9 @@ void RootViewComponentInstance::onCustomMeasure(
   m_flexCtx.children.clear();
   m_flexCtx.children.reserve(m_children.size());
 
-  LOG(INFO) << "[FlexDbg] RootViewCI::onCustomMeasure tag=" << getTag()
-            << " sf=" << sf
-            << " childCount=" << m_children.size();
+  DLOG(INFO) << "[FlexDbg] RootViewCI::onCustomMeasure tag=" << getTag()
+             << " sf=" << sf
+             << " childCount=" << m_children.size();
 
   for (int32_t i = 0; i < static_cast<int32_t>(m_children.size()); i++) {
     auto& child = m_children[i];
@@ -256,7 +256,7 @@ void RootViewComponentInstance::onCustomMeasure(
   // Log collected children summary
   for (size_t ci = 0; ci < m_flexCtx.children.size(); ci++) {
     auto& c = m_flexCtx.children[ci];
-    LOG(INFO) << "[FlexDbg]   RootViewCI child[" << ci << "]"
+    DLOG(INFO) << "[FlexDbg]   RootViewCI child[" << ci << "]"
               << " handle=" << reinterpret_cast<uintptr_t>(static_cast<ArkUI_NodeHandle>(c.nodeHandle))
               << " basis=" << c.flexBasis
               << " grow=" << c.flexGrow << " shrink=" << c.flexShrink
@@ -272,8 +272,8 @@ void RootViewComponentInstance::onCustomLayout(
     ArkUI_NodeCustomEvent* event) {
   auto* nodeApi = NativeNodeApi::getInstance();
   auto containerHandle = m_customNode.getArkUINodeHandle();
-  LOG(INFO) << "[FlexDbg] RootViewCI::onCustomLayout tag=" << getTag()
-            << " children=" << m_flexCtx.children.size();
+  DLOG(INFO) << "[FlexDbg] RootViewCI::onCustomLayout tag=" << getTag()
+             << " children=" << m_flexCtx.children.size();
   FlexLayout(m_flexCtx, nodeApi, containerHandle);
 
   // After FlexLayout, update each child's m_layoutMetrics so that

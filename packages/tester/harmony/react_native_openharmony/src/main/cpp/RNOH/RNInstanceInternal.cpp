@@ -468,6 +468,7 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   auto scaleRatioDpiY = windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
 
   m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
+  m_arkTSBridge->invalidateDisplayMetricsCache();
 }
 
 void RNInstanceInternal::addArkTSMessageHandler(

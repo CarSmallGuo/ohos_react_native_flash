@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -22,70 +22,70 @@ static void logScrollViewProps(const facebook::react::ShadowView& shadowView) {
     return;
   }
 
-  LOG(INFO) << "[CAPI-ScrollView-Props] ========== ScrollView Props Details ==========";
-  LOG(INFO) << "[CAPI-ScrollView-Props] tag=" << shadowView.tag;
-  LOG(INFO) << "[CAPI-ScrollView-Props] componentName=" << shadowView.componentName;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] ========== ScrollView Props Details ==========";
+  DLOG(INFO) << "[CAPI-ScrollView-Props] tag=" << shadowView.tag;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] componentName=" << shadowView.componentName;
 
   // 滚动配置
-  LOG(INFO) << "[CAPI-ScrollView-Props] scrollEnabled=" << props->scrollEnabled;
-  LOG(INFO) << "[CAPI-ScrollView-Props] horizontal=" << props->horizontal;
-  LOG(INFO) << "[CAPI-ScrollView-Props] pagingEnabled=" << props->pagingEnabled;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] scrollEnabled=" << props->scrollEnabled;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] horizontal=" << props->horizontal;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] pagingEnabled=" << props->pagingEnabled;
 
   // 弹性和减速
-  LOG(INFO) << "[CAPI-ScrollView-Props] bounces=" << props->bounces;
-  LOG(INFO) << "[CAPI-ScrollView-Props] alwaysBounceHorizontal=" << props->alwaysBounceHorizontal;
-  LOG(INFO) << "[CAPI-ScrollView-Props] alwaysBounceVertical=" << props->alwaysBounceVertical;
-  LOG(INFO) << "[CAPI-ScrollView-Props] decelerationRate=" << props->decelerationRate;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] bounces=" << props->bounces;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] alwaysBounceHorizontal=" << props->alwaysBounceHorizontal;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] alwaysBounceVertical=" << props->alwaysBounceVertical;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] decelerationRate=" << props->decelerationRate;
 
   // 内容偏移和插入
-  LOG(INFO) << "[CAPI-ScrollView-Props] contentOffset=[x=" << props->contentOffset.x
+  DLOG(INFO) << "[CAPI-ScrollView-Props] contentOffset=[x=" << props->contentOffset.x
             << ", y=" << props->contentOffset.y << "]";
-  LOG(INFO) << "[CAPI-ScrollView-Props] contentInset=[top=" << props->contentInset.top
+  DLOG(INFO) << "[CAPI-ScrollView-Props] contentInset=[top=" << props->contentInset.top
             << ", left=" << props->contentInset.left
             << ", bottom=" << props->contentInset.bottom
             << ", right=" << props->contentInset.right << "]";
 
   // 滚动指示器
-  LOG(INFO) << "[CAPI-ScrollView-Props] showsHorizontalScrollIndicator=" << props->showsHorizontalScrollIndicator;
-  LOG(INFO) << "[CAPI-ScrollView-Props] showsVerticalScrollIndicator=" << props->showsVerticalScrollIndicator;
-  LOG(INFO) << "[CAPI-ScrollView-Props] persistentScrollbar=" << props->persistentScrollbar;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] showsHorizontalScrollIndicator=" << props->showsHorizontalScrollIndicator;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] showsVerticalScrollIndicator=" << props->showsVerticalScrollIndicator;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] persistentScrollbar=" << props->persistentScrollbar;
 
   // 滚动事件和节流
-  LOG(INFO) << "[CAPI-ScrollView-Props] scrollEventThrottle=" << props->scrollEventThrottle;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] scrollEventThrottle=" << props->scrollEventThrottle;
 
   // Snap 相关
-  LOG(INFO) << "[CAPI-ScrollView-Props] snapToInterval=" << props->snapToInterval;
-  LOG(INFO) << "[CAPI-ScrollView-Props] snapToStart=" << props->snapToStart;
-  LOG(INFO) << "[CAPI-ScrollView-Props] snapToEnd=" << props->snapToEnd;
-  LOG(INFO) << "[CAPI-ScrollView-Props] disableIntervalMomentum=" << props->disableIntervalMomentum;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] snapToInterval=" << props->snapToInterval;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] snapToStart=" << props->snapToStart;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] snapToEnd=" << props->snapToEnd;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] disableIntervalMomentum=" << props->disableIntervalMomentum;
   if (!props->snapToOffsets.empty()) {
     std::string offsetsStr;
     for (size_t i = 0; i < props->snapToOffsets.size(); i++) {
       offsetsStr += std::to_string(props->snapToOffsets[i]);
       if (i < props->snapToOffsets.size() - 1) offsetsStr += ", ";
     }
-    LOG(INFO) << "[CAPI-ScrollView-Props] snapToOffsets=[" << offsetsStr << "]";
+    DLOG(INFO) << "[CAPI-ScrollView-Props] snapToOffsets=[" << offsetsStr << "]";
   }
 
   // 缩放
-  LOG(INFO) << "[CAPI-ScrollView-Props] zoomScale=" << props->zoomScale;
-  LOG(INFO) << "[CAPI-ScrollView-Props] minimumZoomScale=" << props->minimumZoomScale;
-  LOG(INFO) << "[CAPI-ScrollView-Props] maximumZoomScale=" << props->maximumZoomScale;
-  LOG(INFO) << "[CAPI-ScrollView-Props] pinchGestureEnabled=" << props->pinchGestureEnabled;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] zoomScale=" << props->zoomScale;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] minimumZoomScale=" << props->minimumZoomScale;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] maximumZoomScale=" << props->maximumZoomScale;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] pinchGestureEnabled=" << props->pinchGestureEnabled;
 
   // 其他配置
-  LOG(INFO) << "[CAPI-ScrollView-Props] scrollsToTop=" << props->scrollsToTop;
-  LOG(INFO) << "[CAPI-ScrollView-Props] directionalLockEnabled=" << props->directionalLockEnabled;
-  LOG(INFO) << "[CAPI-ScrollView-Props] scrollToOverflowEnabled=" << props->scrollToOverflowEnabled;
-  LOG(INFO) << "[CAPI-ScrollView-Props] isInvertedVirtualizedList=" << props->isInvertedVirtualizedList;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] scrollsToTop=" << props->scrollsToTop;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] directionalLockEnabled=" << props->directionalLockEnabled;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] scrollToOverflowEnabled=" << props->scrollToOverflowEnabled;
+  DLOG(INFO) << "[CAPI-ScrollView-Props] isInvertedVirtualizedList=" << props->isInvertedVirtualizedList;
 
   // 布局信息
   auto& layoutMetrics = shadowView.layoutMetrics;
-  LOG(INFO) << "[CAPI-ScrollView-Props] layoutMetrics.frame=[x=" << layoutMetrics.frame.origin.x
+  DLOG(INFO) << "[CAPI-ScrollView-Props] layoutMetrics.frame=[x=" << layoutMetrics.frame.origin.x
             << ", y=" << layoutMetrics.frame.origin.y
             << ", width=" << layoutMetrics.frame.size.width
             << ", height=" << layoutMetrics.frame.size.height << "]";
-  LOG(INFO) << "[CAPI-ScrollView-Props] ==========================================";
+  DLOG(INFO) << "[CAPI-ScrollView-Props] ==========================================";
 }
 
 std::string_view getMutationNameFromType(
@@ -241,7 +241,7 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] MountingManagerCAPI::handleMutation called! "
+  DLOG(INFO) << "[DirectNodeManager-Check] MountingManagerCAPI::handleMutation called! "
             << "type=" << getMutationNameFromType(mutation.type)
             << " component=" << (mutation.newChildShadowView.componentName != nullptr
                    ? mutation.newChildShadowView.componentName : "null")

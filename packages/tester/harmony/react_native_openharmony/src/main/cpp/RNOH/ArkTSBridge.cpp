@@ -66,11 +66,11 @@ ArkTSBridge::ArkTSBridge(
     : m_arkJS(ArkJS(env)),
       m_arkTSBridgeRef(std::move(napiBridgeRef)),
       m_isDebugModeEnabled(isDebugModeEnabled) {
-  LOG(INFO) << "ArkTSBridge::ArkTSBridge";
+  DLOG(INFO) << "ArkTSBridge::ArkTSBridge";
 }
 
 ArkTSBridge::~ArkTSBridge() noexcept {
-  LOG(INFO) << "ArkTSBridge::~ArkTSBridge";
+  DLOG(INFO) << "ArkTSBridge::~ArkTSBridge";
   m_threadGuard.assertThread();
 }
 
@@ -103,6 +103,9 @@ void ArkTSBridge::handleError(
 
 auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   m_threadGuard.assertThread();
+  if (m_displayMetricsCached) {
+    return m_cachedDisplayMetrics;
+  }
   facebook::react::SystraceSection s("#RNOH::ArkTSBridge::getDisplayMetrics");
   auto napiBridgeObject = m_arkJS.getReferenceValue(m_arkTSBridgeRef);
   auto methodImpl =
@@ -115,7 +118,14 @@ auto ArkTSBridge::getDisplayMetrics() -> DisplayMetrics {
   auto scaleRatioDpiY = displayMetrics.windowPhysicalPixels.scale /
       displayMetrics.windowPhysicalPixels.xDpi;
   setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
+  m_cachedDisplayMetrics = displayMetrics;
+  m_displayMetricsCached = true;
   return displayMetrics;
+}
+
+void ArkTSBridge::invalidateDisplayMetricsCache() {
+  m_threadGuard.assertThread();
+  m_displayMetricsCached = false;
 }
 
 auto ArkTSBridge::getScaleRatioDpiX() const -> float {

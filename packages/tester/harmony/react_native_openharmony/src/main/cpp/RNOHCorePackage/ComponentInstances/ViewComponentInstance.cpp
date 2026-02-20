@@ -84,7 +84,7 @@ ViewComponentInstance::ViewComponentInstance(Context context)
     m_nodeInitialized = true;
   }
   
-  LOG(INFO) << "[ViewCI] Created with "
+  DLOG(INFO) << "[ViewCI] Created with "
             << (m_useFlexNode ? "FlexNode" : "CustomNode")
             << ", tag=" << getTag()
             << ", directBinding=" << m_isDirectBinding;
@@ -170,11 +170,11 @@ void ViewComponentInstance::upgradeToFlexNode() {
   }
 
   if (!m_customNode) {
-    LOG(ERROR) << "[ViewCI] upgradeToFlexNode: m_customNode is null, tag=" << getTag();
+    DLOG(ERROR) << "[ViewCI] upgradeToFlexNode: m_customNode is null, tag=" << getTag();
     return;
   }
 
-  LOG(INFO) << "[ViewCI] tag=" << getTag() << " upgradeToFlexNode, children=" << m_children.size();
+  DLOG(INFO) << "[ViewCI] tag=" << getTag() << " upgradeToFlexNode, children=" << m_children.size();
 
   std::vector<ArkUINode*> childNodes;
   childNodes.reserve(m_children.size());
@@ -278,7 +278,7 @@ void ViewComponentInstance::reapplyLayoutToCurrentNode() {
 
   arkNode.setId(getIdFromProps(m_props));
 
-  LOG(INFO) << "[ViewCI] tag=" << getTag() << " reapplyLayoutToCurrentNode done";
+  DLOG(INFO) << "[ViewCI] tag=" << getTag() << " reapplyLayoutToCurrentNode done";
 }
 
 void ViewComponentInstance::onChildInserted(
@@ -501,14 +501,14 @@ void ViewComponentInstance::onLayoutChanged(
         m_customNode->updateMeasuredSize(w, h);
         // Mark dirty to trigger parent re-measure/re-layout
         localRoot.markDirty();
-        LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+        DLOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
                   << " updateMeasuredSize(" << w << "," << h << ")+markDirty"
                   << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
                   << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
                   << " sf=" << sf;
       } else {
         // No parent (standalone/root-level): use setLayoutRect
-        LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+        DLOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
                   << " setLayoutRect (no parent)"
                   << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
                   << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
@@ -520,7 +520,7 @@ void ViewComponentInstance::onLayoutChanged(
       }
     } else {
       // Non-DirectBinding or no CustomNode: use setLayoutRect as before
-      LOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
+      DLOG(INFO) << "[FlexDbg] ViewCI::onLayoutChanged tag=" << getTag()
                 << " setLayoutRect (non-DB)"
                 << " frame=(" << layoutMetrics.frame.origin.x << "," << layoutMetrics.frame.origin.y
                 << " " << layoutMetrics.frame.size.width << "x" << layoutMetrics.frame.size.height << ")"
@@ -533,7 +533,7 @@ void ViewComponentInstance::onLayoutChanged(
   }
   /* === 原 FlexNode 分支逻辑（保留，不删除）===
   else {
-    LOG(INFO) << "[MeasureDiag] ViewCI::onLayoutChanged tag=" << getTag()
+    DLOG(INFO) << "[MeasureDiag] ViewCI::onLayoutChanged tag=" << getTag()
               << " shouldApplyLayoutRect=false -> setSize";
     // For FlexNode with relative positioning:
     // Only apply size, let FlexNode's layout engine handle position
@@ -596,7 +596,7 @@ void ViewComponentInstance::onCustomMeasure(
       auto* nodeApi = NativeNodeApi::getInstance();
       nodeApi->setMeasuredSize(
           m_customNode->getArkUINodeHandle(), w, h);
-      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH tag="
+      DLOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH tag="
                 << getTag() << " leaf+fixed " << w << "x" << h;
       return;
     }
@@ -612,7 +612,7 @@ void ViewComponentInstance::onCustomMeasure(
       auto* nodeApi = NativeNodeApi::getInstance();
       nodeApi->setMeasuredSize(
           m_customNode->getArkUINodeHandle(), w, h);
-      LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH B tag="
+      DLOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure FAST PATH B tag="
                 << getTag() << " leaf+constraint " << w << "x" << h;
       return;
     }
@@ -622,7 +622,7 @@ void ViewComponentInstance::onCustomMeasure(
   auto* constraint =
       OH_ArkUI_NodeCustomEvent_GetLayoutConstraintInMeasure(event);
   if (!constraint) {
-    LOG(WARNING) << "[ViewCI] onCustomMeasure: null constraint, tag="
+    DLOG(WARNING) << "[ViewCI] onCustomMeasure: null constraint, tag="
                  << getTag();
     return;
   }
@@ -754,7 +754,7 @@ void ViewComponentInstance::onCustomMeasure(
   m_flexCtx.children.clear();
   m_flexCtx.children.reserve(m_children.size());
 
-  LOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure tag=" << getTag()
+  DLOG(INFO) << "[FlexDbg] ViewCI::onCustomMeasure tag=" << getTag()
             << " sf=" << m_flexCtx.scaleFactor
             << " dir=" << static_cast<int>(m_flexCtx.flexDirection)
             << " wrap=" << static_cast<int>(m_flexCtx.flexWrap)
@@ -925,7 +925,7 @@ void ViewComponentInstance::onCustomMeasure(
         info.preMeasuredMainPx = intrinsicH;
         info.preMeasuredCrossPx = intrinsicW;
       }
-      LOG(INFO) << "[TextDbg] ViewCI tag=" << getTag()
+      DLOG(INFO) << "[TextDbg] ViewCI tag=" << getTag()
                 << " child[" << i << "] PRE-MEASURE CACHE FOUND"
                 << " intrinsicW=" << child->getCachedIntrinsicWidth()
                 << " intrinsicH=" << child->getCachedIntrinsicHeight()
@@ -939,7 +939,7 @@ void ViewComponentInstance::onCustomMeasure(
   // Log collected children summary
   for (size_t ci = 0; ci < m_flexCtx.children.size(); ci++) {
     auto& c = m_flexCtx.children[ci];
-    LOG(INFO) << "[FlexDbg]   ViewCI tag=" << getTag() << " child[" << ci << "]"
+    DLOG(INFO) << "[FlexDbg]   ViewCI tag=" << getTag() << " child[" << ci << "]"
               << " handle=" << reinterpret_cast<uintptr_t>(static_cast<ArkUI_NodeHandle>(c.nodeHandle))
               << " basis=" << c.flexBasis
               << " grow=" << c.flexGrow << " shrink=" << c.flexShrink
@@ -966,7 +966,7 @@ void ViewComponentInstance::onCustomLayout(
   // Skip meaningless FlexLayout call and metrics write-back loop.
   if (m_flexCtx.children.empty() &&
       m_flexCtx.cachedWidth <= 0 && m_flexCtx.cachedHeight <= 0) {
-    LOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout SKIP tag=" << getTag()
+    DLOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout SKIP tag=" << getTag()
               << " children=0, cachedSize=0x0";
     return;
   }
@@ -974,7 +974,7 @@ void ViewComponentInstance::onCustomLayout(
   auto* nodeApi = NativeNodeApi::getInstance();
   auto containerHandle = m_customNode->getArkUINodeHandle();
 
-  LOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout tag=" << getTag()
+  DLOG(INFO) << "[FlexDbg] ViewCI::onCustomLayout tag=" << getTag()
             << " wrap=" << static_cast<int>(m_flexCtx.flexWrap)
             << " children=" << m_flexCtx.children.size()
             << " cachedSize=" << m_flexCtx.cachedWidth << "x" << m_flexCtx.cachedHeight;
@@ -1013,7 +1013,7 @@ void ViewComponentInstance::onCustomLayout(
         childInfo.layoutXPx / sf, childInfo.layoutYPx / sf};
     m_children[i]->updateLayoutMetricsOrigin(originDp);
 
-    LOG(INFO) << "[FlexDbg]   Layout tag=" << getTag() << " child[" << i << "]"
+    DLOG(INFO) << "[FlexDbg]   Layout tag=" << getTag() << " child[" << i << "]"
               << " pos=(" << childInfo.layoutXPx << "," << childInfo.layoutYPx << ")"
               << " size=" << widthPx << "x" << heightPx
               << " dp=(" << childSizeDp.width << "x" << childSizeDp.height << ")";

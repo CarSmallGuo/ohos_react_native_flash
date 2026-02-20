@@ -64,7 +64,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
         actionName = "DOWN";
         break;
     }
-    LOG(INFO) << "[TouchDiag] onTouchEvent received, action=" << actionName;
+    DLOG(INFO) << "[TouchDiag] onTouchEvent received, action=" << actionName;
     facebook::react::SystraceSection s(
         (std::string("#RNOH::ArkUISurface::onTouchEvent::") + actionName)
             .c_str());
@@ -72,7 +72,7 @@ class SurfaceTouchEventHandler : public UIInputEventHandler,
   }
 
   void onMessageReceived(ArkTSMessage const& message) override {
-    LOG(INFO) << "onMessageReceived: " << message.name;
+    DLOG(INFO) << "onMessageReceived: " << message.name;
     if (message.name == "CANCEL_TOUCHES" &&
         message.payload["rnInstanceId"].asInt() == m_rnInstanceId) {
       m_touchEventDispatcher.cancelActiveTouches();
@@ -194,7 +194,7 @@ void ArkUISurface::updateConstraints(
 
   // Direct Binding 模式：跳过 ShadowTree commit，让 ArkUI 自己计算布局
   if (m_directNodeManager && m_directNodeManager->isEnabled()) {
-    LOG(INFO) << "[DirectBinding] ArkUISurface::updateConstraints - using Direct Binding mode"
+    DLOG(INFO) << "[DirectBinding] ArkUISurface::updateConstraints - using Direct Binding mode"
               << " surfaceId=" << m_surfaceId
               << " size=" << maxWidth << "x" << maxHeight;
 
@@ -216,7 +216,7 @@ void ArkUISurface::updateConstraints(
           "width", maxWidth)("height", maxHeight);
       m_arkTSChannel->postMessage(
           "RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED", payload);
-      LOG(INFO) << "[DirectBinding] Posted ROOT_COMPONENT_DIMENSIONS_CHANGED"
+      DLOG(INFO) << "[DirectBinding] Posted ROOT_COMPONENT_DIMENSIONS_CHANGED"
                 << " surfaceId=" << m_surfaceId
                 << " width=" << maxWidth << " height=" << maxHeight;
     }
@@ -254,7 +254,7 @@ facebook::react::Size ArkUISurface::measure(
   // 所以 m_surfaceHandler.measure() 返回的是旧的/过时的尺寸。
   // 我们应该直接返回传入的约束尺寸，让 ArkUI 负责实际的布局计算。
   if (m_directNodeManager && m_directNodeManager->isEnabled()) {
-    LOG(INFO) << "[DirectBinding] ArkUISurface::measure - returning constraint size directly"
+    DLOG(INFO) << "[DirectBinding] ArkUISurface::measure - returning constraint size directly"
               << " size=" << maxWidth << "x" << maxHeight;
     return {maxWidth, maxHeight};
   }

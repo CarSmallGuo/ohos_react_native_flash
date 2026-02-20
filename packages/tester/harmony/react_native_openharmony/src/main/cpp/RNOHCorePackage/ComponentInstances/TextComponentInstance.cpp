@@ -23,8 +23,8 @@ TextComponentInstance::TextComponentInstance(Context context)
     : CppComponentInstance(std::move(context)), m_textNode(m_arkUINodeCtx) {
   m_textNode.setAlignment(ARKUI_ALIGNMENT_TOP_START);
   m_textNode.setTextOverflow(ARKUI_TEXT_OVERFLOW_ELLIPSIS);
-  LOG(INFO) << "[TextDbg] TextCI CREATED tag=" << getTag()
-            << " directBinding=" << this->isDirectBinding();
+  DLOG(INFO) << "[TextDbg] TextCI CREATED tag=" << getTag()
+             << " directBinding=" << this->isDirectBinding();
 }
 
 TextComponentInstance::~TextComponentInstance() {
@@ -164,12 +164,12 @@ void TextComponentInstance::onStateChanged(
   m_touchTargetChildrenNeedUpdate = true;
   auto const& stateData = textState->getData();
   auto const& fragments = stateData.attributedString.getFragments();
-  LOG(INFO) << "[TextDbg] onStateChanged ENTER tag=" << getTag()
-            << " directBinding=" << this->isDirectBinding()
-            << " fragmentCount=" << fragments.size();
+  DLOG(INFO) << "[TextDbg] onStateChanged ENTER tag=" << getTag()
+             << " directBinding=" << this->isDirectBinding()
+             << " fragmentCount=" << fragments.size();
   if (fragments.empty()) {
-    LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-              << " fragments EMPTY -> dispose & return";
+    DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+               << " fragments EMPTY -> dispose & return";
     this->disposeTextStorage();
     return;
   }
@@ -193,22 +193,22 @@ void TextComponentInstance::onStateChanged(
   float scaleFactor = m_layoutMetrics.pointScaleFactor;
   bool isPreMeasureFallback = false;
 
-  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-            << " contentSize=" << contentSize.width << "x" << contentSize.height
-            << " scaleFactor=" << scaleFactor;
+  DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+             << " contentSize=" << contentSize.width << "x" << contentSize.height
+             << " scaleFactor=" << scaleFactor;
 
   // DirectBinding 模式下 layoutMetrics 尚未初始化（onStateChanged 先于 setLayout 调用）
   // 不再 early return，而是使用大宽度执行完整的 styled string 创建流程
   // 后续 ArkUI FlexMeasure 的 measureNode 会基于实际约束对 styled string 重新排版
   if (std::isnan(contentSize.width) || contentSize.width <= 0) {
     if (this->isDirectBinding()) {
-      LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-                << " contentSize invalid -> DirectBinding FALLBACK 10000x10000";
+      DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+                 << " contentSize invalid -> DirectBinding FALLBACK 10000x10000";
       contentSize = {10000.0f, 10000.0f};
       isPreMeasureFallback = true;
     } else {
-      LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-                << " contentSize invalid, NOT directBinding -> EARLY RETURN (no styled string!)";
+      DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+                 << " contentSize invalid, NOT directBinding -> EARLY RETURN (no styled string!)";
       return;
     }
   }
@@ -238,16 +238,16 @@ void TextComponentInstance::onStateChanged(
   }
 
   RNOH_ASSERT(m_textStorage);
-  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-            << " textStorage created OK, calling setTextContentWithStyledString";
+  DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+             << " textStorage created OK, calling setTextContentWithStyledString";
   m_textNode.setTextContentWithStyledString(m_textStorage->styledString.get());
   std::stringstream ss;
   for (auto const& fragment : fragments) {
     ss << fragment.string;
   }
   m_textContent = ss.str();
-  LOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
-            << " textContent=\"" << m_textContent.substr(0, 50) << "\"";
+  DLOG(INFO) << "[TextDbg] onStateChanged tag=" << getTag()
+             << " textContent=\"" << m_textContent.substr(0, 50) << "\"";
   m_textNode.setTextContent(m_textContent);
 
   this->setTextAttributes(fragments[0].textAttributes);
@@ -258,9 +258,9 @@ void TextComponentInstance::onStateChanged(
     m_cachedIntrinsicWidth = measurement.size.width;
     m_cachedIntrinsicHeight = measurement.size.height;
     m_hasPreMeasureCache = true;
-    LOG(INFO) << "[TextPreMeasure] tag=" << getTag()
-              << " intrinsic=" << m_cachedIntrinsicWidth
-              << "x" << m_cachedIntrinsicHeight << "dp";
+    DLOG(INFO) << "[TextPreMeasure] tag=" << getTag()
+               << " intrinsic=" << m_cachedIntrinsicWidth
+               << "x" << m_cachedIntrinsicHeight << "dp";
   } else {
     m_hasPreMeasureCache = false;
   }

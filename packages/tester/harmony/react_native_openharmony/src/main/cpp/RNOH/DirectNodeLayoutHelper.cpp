@@ -332,7 +332,7 @@ void DirectNodeLayoutHelper::applyMarginToNode(
   float marginLeft = getEdgeValue(yogaStyle, Edge::Left, true);
 
   if (marginTop != 0 || marginRight != 0 || marginBottom != 0 || marginLeft != 0) {
-    LOG(INFO) << "[MeasureDiag] applyMargin non-zero l=" << marginLeft
+    DLOG(INFO) << "[MeasureDiag] applyMargin non-zero l=" << marginLeft
               << " t=" << marginTop << " r=" << marginRight
               << " b=" << marginBottom;
     node.setMargin(marginLeft, marginTop, marginRight, marginBottom);
@@ -350,7 +350,7 @@ void DirectNodeLayoutHelper::applyPaddingToNode(
   float paddingLeft = getEdgeValue(yogaStyle, Edge::Left, false);
 
   if (paddingTop != 0 || paddingRight != 0 || paddingBottom != 0 || paddingLeft != 0) {
-    LOG(INFO) << "[MeasureDiag] applyPadding non-zero l=" << paddingLeft
+    DLOG(INFO) << "[MeasureDiag] applyPadding non-zero l=" << paddingLeft
               << " t=" << paddingTop << " r=" << paddingRight
               << " b=" << paddingBottom;
     node.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);

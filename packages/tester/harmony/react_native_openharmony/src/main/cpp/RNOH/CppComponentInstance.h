@@ -208,15 +208,15 @@ class CppComponentInstance : public ComponentInstance,
     if (layoutMetrics == m_layoutMetrics) {
       return;
     }
-    LOG(INFO) << "[MeasureDiag] setLayout CHANGED tag=" << m_tag
-              << " old=[" << m_layoutMetrics.frame.origin.x << ","
-              << m_layoutMetrics.frame.origin.y << ","
-              << m_layoutMetrics.frame.size.width << ","
-              << m_layoutMetrics.frame.size.height << "]"
-              << " new=[" << layoutMetrics.frame.origin.x << ","
-              << layoutMetrics.frame.origin.y << ","
-              << layoutMetrics.frame.size.width << ","
-              << layoutMetrics.frame.size.height << "]";
+    DLOG(INFO) << "[MeasureDiag] setLayout CHANGED tag=" << m_tag
+               << " old=[" << m_layoutMetrics.frame.origin.x << ","
+               << m_layoutMetrics.frame.origin.y << ","
+               << m_layoutMetrics.frame.size.width << ","
+               << m_layoutMetrics.frame.size.height << "]"
+               << " new=[" << layoutMetrics.frame.origin.x << ","
+               << layoutMetrics.frame.origin.y << ","
+               << layoutMetrics.frame.size.width << ","
+               << layoutMetrics.frame.size.height << "]";
     this->onLayoutChanged(layoutMetrics);
     m_layoutMetrics = layoutMetrics;
   }
@@ -266,10 +266,10 @@ class CppComponentInstance : public ComponentInstance,
         // (matches 方案A in CppComponentInstance::onLayoutChanged)
         localRoot.setSize(size);
 
-        LOG(INFO) << "[MeasureDiag] updateLayoutMetricsSizeOnly tag=" << m_tag
-                  << " size=" << size.width << "x" << size.height
-                  << " sf=" << pointScaleFactor
-                  << " -> re-applied borderRadius+transform+selfIdealSize";
+        DLOG(INFO) << "[MeasureDiag] updateLayoutMetricsSizeOnly tag=" << m_tag
+                   << " size=" << size.width << "x" << size.height
+                   << " sf=" << pointScaleFactor
+                   << " -> re-applied borderRadius+transform+selfIdealSize";
       }
     }
   }
@@ -512,12 +512,12 @@ class CppComponentInstance : public ComponentInstance,
         // 为所有获得尺寸的节点设置 selfIdealSize
         // 这会阻断 IsNeedRequestParentMeasure() 的标脏传播
         localRoot.setSize(size);
-        LOG(INFO) << "[MeasureBoundary] onLayoutChanged: SET selfIdealSize for tag=" 
-                  << m_tag << " name=" << getComponentName()
-                  << " size=" << size.width << "x" << size.height;
+        DLOG(INFO) << "[MeasureBoundary] onLayoutChanged: SET selfIdealSize for tag=" 
+                   << m_tag << " name=" << getComponentName()
+                   << " size=" << size.width << "x" << size.height;
       } catch (const std::exception& e) {
-        LOG(WARNING) << "[MeasureBoundary] onLayoutChanged: FAILED to set selfIdealSize for tag=" 
-                     << m_tag << " error=" << e.what();
+        DLOG(WARNING) << "[MeasureBoundary] onLayoutChanged: FAILED to set selfIdealSize for tag=" 
+                      << m_tag << " error=" << e.what();
       }
     }
     

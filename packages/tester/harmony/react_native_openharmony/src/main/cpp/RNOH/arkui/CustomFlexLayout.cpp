@@ -146,7 +146,7 @@ void FlexMeasure(
   ctx.constraint.maxHeight = static_cast<float>(maxH);
   ctx.constraint.minHeight = static_cast<float>(minH);
 
-  LOG(INFO) << "[FlexDbg] FlexMeasure START handle=" << reinterpret_cast<uintptr_t>(containerHandle)
+  DLOG(INFO) << "[FlexDbg] FlexMeasure START handle=" << reinterpret_cast<uintptr_t>(containerHandle)
             << " constraint=[" << minW << "~" << maxW << " x " << minH << "~" << maxH << "]"
             << " dir=" << (IsHorizontal(ctx.flexDirection) ? "Row" : "Column")
             << " wrap=" << static_cast<int>(ctx.flexWrap)
@@ -166,7 +166,7 @@ void FlexMeasure(
         containerHandle,
         static_cast<int32_t>(ctx.cachedWidth),
         static_cast<int32_t>(ctx.cachedHeight));
-    LOG(INFO) << "[FlexDbg] FlexMeasure CACHE HIT -> " << ctx.cachedWidth << "x" << ctx.cachedHeight;
+    DLOG(INFO) << "[FlexDbg] FlexMeasure CACHE HIT -> " << ctx.cachedWidth << "x" << ctx.cachedHeight;
     return;
   }
 
@@ -280,7 +280,7 @@ void FlexMeasure(
         child.finalMainSize = child.measuredMainSize;
         child.finalCrossSize = child.measuredCrossSize;
 
-        LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+        DLOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
                   << "] TEXT PRE-MEASURE CACHE HIT"
                   << " main=" << child.measuredMainSize
                   << " cross=" << child.measuredCrossSize
@@ -288,12 +288,12 @@ void FlexMeasure(
 
         usedPreMeasureCache = true;
       } else {
-        LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+        DLOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
                   << "] PRE-MEASURE CACHE MISS: constraint(" << constraintMainPx
                   << ") < intrinsicMain(" << child.preMeasuredMainPx << ")";
       }
     } else if (child.hasPreMeasureCache) {
-      LOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
+      DLOG(INFO) << "[TextDbg]   FirstPass child[" << child.index
                 << "] PRE-MEASURE CACHE SKIP:"
                 << " mainPx=" << child.preMeasuredMainPx
                 << " hasPercentMain=" << child.hasPercentMainSize
@@ -429,7 +429,7 @@ void FlexMeasure(
     child.finalMainSize = child.measuredMainSize;
     child.finalCrossSize = child.measuredCrossSize;
 
-    LOG(INFO) << "[FlexDbg]   FirstPass child[" << child.index << "] handle=" << reinterpret_cast<uintptr_t>(childHandle)
+    DLOG(INFO) << "[FlexDbg]   FirstPass child[" << child.index << "] handle=" << reinterpret_cast<uintptr_t>(childHandle)
               << " measured=" << child.measuredMainSize << "x" << child.measuredCrossSize
               << " basis=" << child.flexBasis
               << " grow=" << child.flexGrow << " shrink=" << child.flexShrink
@@ -504,11 +504,11 @@ void FlexMeasure(
       ctx.wrapLines.push_back(wline);
     }
 
-    LOG(INFO) << "[FlexDbg] WRAP lineBreaking: " << ctx.wrapLines.size() << " lines"
+    DLOG(INFO) << "[FlexDbg] WRAP lineBreaking: " << ctx.wrapLines.size() << " lines"
               << " availMain=" << availableMainSize;
     for (size_t li = 0; li < ctx.wrapLines.size(); li++) {
       auto& wl = ctx.wrapLines[li];
-      LOG(INFO) << "[FlexDbg]   line[" << li << "] start=" << wl.startIndex
+      DLOG(INFO) << "[FlexDbg]   line[" << li << "] start=" << wl.startIndex
                 << " end=" << wl.endIndex << " totalMain=" << wl.totalMainSize
                 << " maxCross=" << wl.maxCrossSize;
     }
@@ -676,7 +676,7 @@ void FlexMeasure(
       nodeApi->setMeasuredSize(childHandle, childW, childH);
     }
 
-    LOG(INFO) << "[FlexDbg] FlexMeasure WRAP DONE handle="
+    DLOG(INFO) << "[FlexDbg] FlexMeasure WRAP DONE handle="
               << reinterpret_cast<uintptr_t>(containerHandle)
               << " -> " << containerWidth << "x" << containerHeight
               << " lines=" << ctx.wrapLines.size()
@@ -684,7 +684,7 @@ void FlexMeasure(
     for (size_t di = 0; di < ctx.children.size(); di++) {
       auto& dc = ctx.children[di];
       if (dc.isAbsolute) continue;
-      LOG(INFO) << "[FlexDbg]   final child[" << di << "] main=" << dc.finalMainSize
+      DLOG(INFO) << "[FlexDbg]   final child[" << di << "] main=" << dc.finalMainSize
                 << " cross=" << dc.finalCrossSize;
     }
     return;  // Early return — skip NoWrap Second/Third Pass
@@ -755,7 +755,7 @@ void FlexMeasure(
       for (auto& child : ctx.children) {
         child.isClamped = false;
       }
-      LOG(INFO) << "[CustomFlexLayout] FlexMeasure incremental cache hit: "
+      DLOG(INFO) << "[CustomFlexLayout] FlexMeasure incremental cache hit: "
                 << ctx.cachedWidth << "x" << ctx.cachedHeight;
       return;
     }
@@ -766,7 +766,7 @@ void FlexMeasure(
   // === 3. Second Pass: Grow/Shrink distribution ===
   float remainSpace = availableMainSize - ctx.allocatedMainSize - totalGapSpace;
 
-  LOG(INFO) << "[FlexDbg] SecondPass: availMain=" << availableMainSize
+  DLOG(INFO) << "[FlexDbg] SecondPass: availMain=" << availableMainSize
             << " allocMain=" << ctx.allocatedMainSize
             << " totalGap=" << totalGapSpace
             << " remain=" << remainSpace
@@ -910,7 +910,7 @@ void FlexMeasure(
         !NearEqual(child.finalCrossSize, child.measuredCrossSize));
 
     if (mainChanged || crossChanged) {
-      LOG(INFO) << "[FlexDbg]   ThirdPass child[" << child.index << "] RE-MEASURE"
+      DLOG(INFO) << "[FlexDbg]   ThirdPass child[" << child.index << "] RE-MEASURE"
                 << " mainChanged=" << mainChanged << " crossChanged=" << crossChanged
                 << " finalMain=" << child.finalMainSize << " measMain=" << child.measuredMainSize
                 << " finalCross=" << child.finalCrossSize << " measCross=" << child.measuredCrossSize
@@ -1035,7 +1035,7 @@ void FlexMeasure(
     child.isClamped = false;
   }
 
-  LOG(INFO) << "[FlexDbg] FlexMeasure DONE handle=" << reinterpret_cast<uintptr_t>(containerHandle)
+  DLOG(INFO) << "[FlexDbg] FlexMeasure DONE handle=" << reinterpret_cast<uintptr_t>(containerHandle)
             << " -> " << containerWidth << "x" << containerHeight
             << " children=" << childCount
             << " dir=" << (isHoriz ? "Row" : "Column")
@@ -1044,7 +1044,7 @@ void FlexMeasure(
   for (size_t di = 0; di < ctx.children.size(); di++) {
     auto& dc = ctx.children[di];
     if (dc.isAbsolute) continue;
-    LOG(INFO) << "[FlexDbg]   final child[" << di << "] main=" << dc.finalMainSize
+    DLOG(INFO) << "[FlexDbg]   final child[" << di << "] main=" << dc.finalMainSize
               << " cross=" << dc.finalCrossSize;
   }
 }
@@ -1087,7 +1087,7 @@ void FlexLayout(
   if (ctx.flexWrap != CustomFlexWrap::NoWrap && !ctx.wrapLines.empty()) {
     float innerMainSize = containerMainSize - mainPadStart - mainPadEnd;
 
-    LOG(INFO) << "[FlexDbg] FlexLayout WRAP START handle="
+    DLOG(INFO) << "[FlexDbg] FlexLayout WRAP START handle="
               << reinterpret_cast<uintptr_t>(containerHandle)
               << " container=" << containerMainSize << "x" << containerCrossSize
               << " lines=" << ctx.wrapLines.size();
@@ -1155,7 +1155,7 @@ void FlexLayout(
           }
         }
 
-        LOG(INFO) << "[FlexDbg]   wrap layout line[" << li << "] child["
+        DLOG(INFO) << "[FlexDbg]   wrap layout line[" << li << "] child["
                   << i << "] pos=(" << x << "," << y << ") size="
                   << child.finalMainSize << "x" << child.finalCrossSize;
 
@@ -1174,7 +1174,7 @@ void FlexLayout(
       }
     }
 
-    LOG(INFO) << "[FlexDbg] FlexLayout WRAP DONE lines="
+    DLOG(INFO) << "[FlexDbg] FlexLayout WRAP DONE lines="
               << ctx.wrapLines.size()
               << " containerSize=" << containerMainSize << "x" << containerCrossSize;
     return;  // Early return - skip NoWrap layout
@@ -1220,7 +1220,7 @@ void FlexLayout(
     childMainPos = containerMainSize - mainPadEnd - frontSpace;
   }
 
-  LOG(INFO) << "[FlexDbg] FlexLayout START handle=" << reinterpret_cast<uintptr_t>(containerHandle)
+  DLOG(INFO) << "[FlexDbg] FlexLayout START handle=" << reinterpret_cast<uintptr_t>(containerHandle)
             << " container=" << containerMainSize << "x" << containerCrossSize
             << " inner=" << innerMainSize << "x" << innerCrossSize
             << " front=" << frontSpace << " between=" << betweenSpace
@@ -1234,7 +1234,7 @@ void FlexLayout(
     // Call layoutNode(0,0) as placeholder; setLayoutRect will override.
     if (child.isAbsolute) {
       nodeApi->layoutNode(childHandle, 0, 0);
-      LOG(INFO) << "[FlexDbg]   layout child[" << i << "] ABSOLUTE -> (0,0)";
+      DLOG(INFO) << "[FlexDbg]   layout child[" << i << "] ABSOLUTE -> (0,0)";
       continue;
     }
 
@@ -1265,7 +1265,7 @@ void FlexLayout(
       }
     }
 
-    LOG(INFO) << "[FlexDbg]   layout child[" << i << "] pos=(" << x << "," << y << ")"
+    DLOG(INFO) << "[FlexDbg]   layout child[" << i << "] pos=(" << x << "," << y << ")"
               << " size=" << child.finalMainSize << "x" << child.finalCrossSize
               << " mainPos=" << childMainPos << " crossPos=" << childCrossPos;
 
@@ -1286,7 +1286,7 @@ void FlexLayout(
     }
   }
 
-  LOG(INFO) << "[FlexDbg] FlexLayout DONE children=" << childCount
+  DLOG(INFO) << "[FlexDbg] FlexLayout DONE children=" << childCount
             << " containerSize=" << containerMainSize << "x" << containerCrossSize;
 }
 

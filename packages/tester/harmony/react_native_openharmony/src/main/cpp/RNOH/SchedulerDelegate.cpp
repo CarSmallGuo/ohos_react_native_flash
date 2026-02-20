@@ -158,7 +158,7 @@ void SchedulerDelegate::performTransaction(
   facebook::react::SystraceSection s(
       "#RNOH::SchedulerDelegate::performTransaction");
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] SchedulerDelegate::performTransaction called! "
+  DLOG(INFO) << "[DirectNodeManager-Check] SchedulerDelegate::performTransaction called! "
             << "This should NOT happen in DirectNodeManager mode";
   RNOHMarker::logMarker(
       RNOHMarker::RNOHMarkerId::FABRIC_FINISH_TRANSACTION_START);
@@ -167,11 +167,11 @@ void SchedulerDelegate::performTransaction(
       [this](const MountingTransaction& transaction, const facebook::react::SurfaceTelemetry& /*surfaceTelemetry*/) {
         // 🔥 修复：按值捕获 mutations，避免悬空引用
         auto mutations = transaction.getMutations();  // ⭐ 复制 mutations
-        LOG(INFO) << "[SchedulerDelegate] doMount phase: captured " << mutations.size() << " mutations";
+        DLOG(INFO) << "[SchedulerDelegate] doMount phase: captured " << mutations.size() << " mutations";
 
         performOnMainThread(
             [mutations = std::move(mutations)](MountingManager::Shared const& mountingManager) {  // ⭐ 移动捕获
-              LOG(INFO) << "[SchedulerDelegate] doMount executing: " << mutations.size() << " mutations";
+              DLOG(INFO) << "[SchedulerDelegate] doMount executing: " << mutations.size() << " mutations";
               mountingManager->doMount(mutations);
             });
       },
@@ -182,12 +182,12 @@ void SchedulerDelegate::performTransaction(
         if (IsParallelizationEnabled()) {
           // 🔥 修复：按值捕获 mutations，避免悬空引用
           auto mutations = transaction.getMutations();  // ⭐ 复制 mutations
-          LOG(INFO) << "[SchedulerDelegate] didMount phase: captured " << mutations.size() << " mutations";
+          DLOG(INFO) << "[SchedulerDelegate] didMount phase: captured " << mutations.size() << " mutations";
 
           performOnMainThread(
               [mutations = std::move(mutations),  // ⭐ 移动捕获
                this](MountingManager::Shared const& mountingManager) {
-                LOG(INFO) << "[SchedulerDelegate] didMount executing: " << mutations.size() << " mutations";
+                DLOG(INFO) << "[SchedulerDelegate] didMount executing: " << mutations.size() << " mutations";
                 mountingManager->didMount(mutations);
                 this->reportMount(mutations);
               });

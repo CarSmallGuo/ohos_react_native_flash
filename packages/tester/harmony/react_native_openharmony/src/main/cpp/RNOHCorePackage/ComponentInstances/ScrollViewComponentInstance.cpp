@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -308,7 +308,7 @@ void ScrollViewComponentInstance::onChildInserted(
     std::size_t index) {
   CppComponentInstance::onChildInserted(childComponentInstance, index);
 
-  LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+  DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
             << ", onChildInserted - child tag=" << childComponentInstance->getTag()
             << ", index=" << index
             << ", total children=" << (this->getChildren().size());
@@ -328,7 +328,7 @@ void ScrollViewComponentInstance::onChildRemoved(
 void ScrollViewComponentInstance::onLayoutChanged(
     facebook::react::LayoutMetrics const& layoutMetrics) {
   // 🔥 打印 ScrollView 的布局信息
-  LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+  DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
             << ", onLayoutChanged"
             << ", frame=[" << layoutMetrics.frame.origin.x << ", "
             << layoutMetrics.frame.origin.y << ", "
@@ -363,7 +363,7 @@ void ScrollViewComponentInstance::onLayoutChanged(
   markBoundingBoxAsDirty();
 
   if (m_containerSize != layoutMetrics.frame.size) {
-    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+    DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
               << ", containerSize changed"
               << ", old=[" << m_containerSize.width << ", " << m_containerSize.height << "]"
               << ", new=[" << layoutMetrics.frame.size.width << ", " << layoutMetrics.frame.size.height << "]";
@@ -413,7 +413,7 @@ void rnoh::ScrollViewComponentInstance::onStateChanged(
   const auto& stateData = state->getData();
   if (m_contentSize != stateData.getContentSize()) {
     auto newContentSize = stateData.getContentSize();
-    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+    DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
               << ", onStateChanged - contentSize changed"
               << ", old=[" << m_contentSize.width << ", " << m_contentSize.height << "]"
               << ", new=[" << newContentSize.width << ", " << newContentSize.height << "]";
@@ -461,7 +461,7 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   auto newHorizontal = isHorizontal(props);
 
   if (wasHorizontal != newHorizontal) {
-    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+    DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
               << ", onPropsChanged - scroll direction changed"
               << ", horizontal: " << wasHorizontal << " -> " << newHorizontal;
   }
@@ -525,7 +525,7 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   if (!m_props || props->contentOffset != m_props->contentOffset ||
       props->scrollToOverflowEnabled != m_props->scrollToOverflowEnabled) {
     auto adjustedX = adjustOffsetIfRTL(props->contentOffset.x);
-    LOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
+    DLOG(INFO) << "[ScrollView-Native] tag=" << this->getTag()
               << ", onPropsChanged - scrollTo called"
               << ", offset=[" << adjustedX << ", " << props->contentOffset.y << "]"
               << ", scrollToOverflowEnabled=" << m_scrollToOverflowEnabled;
@@ -783,7 +783,7 @@ void ScrollViewComponentInstance::onFinalizeUpdates() {
           }
         } else {
           if (newScrollOffset > m_scrollNode.getScrollOffset().y) {
-            LOG(INFO)
+            DLOG(INFO)
                 << "Adjusting scroll position to prevent keyboard avoider being hidden by the keyboard";
             m_scrollNode.scrollTo(
                 m_scrollNode.getScrollOffset().x, newScrollOffset, true);

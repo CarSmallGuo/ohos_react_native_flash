@@ -50,7 +50,7 @@ TurboModuleFactory::SharedTurboModule TurboModuleFactory::create(
     std::shared_ptr<MessageQueueThread> jsQueue,
     std::shared_ptr<facebook::react::Scheduler> scheduler,
     RNInstance::SafeWeak instance) const {
-  LOG(INFO) << "Creating Turbo Module: " << name;
+  DLOG(INFO) << "Creating Turbo Module: " << name;
   auto arkTSTurboModuleThread =
       this->findArkTSTurboModuleThread(name).value_or(TaskThread::JS);
   if (arkTSTurboModuleThread == TaskThread::MAIN) {

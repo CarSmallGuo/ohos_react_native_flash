@@ -36,7 +36,7 @@ void EventQueueProcessor::flushEvents(
       if (event.eventTarget) {
         // Only log touch-related events
         if (event.type.find("ouch") != std::string::npos) {
-          LOG(INFO) << "[TouchDiag] EventQueueProcessor::flushEvents retain"
+          DLOG(INFO) << "[TouchDiag] EventQueueProcessor::flushEvents retain"
                     << " type=" << event.type;
         }
         event.eventTarget->retain(runtime);
@@ -104,7 +104,7 @@ void EventQueueProcessor::flushEvents(
 
     // Log touch event dispatch
     if (event.type.find("ouch") != std::string::npos) {
-      LOG(INFO) << "[TouchDiag] EventQueueProcessor eventPipe_ dispatched"
+      DLOG(INFO) << "[TouchDiag] EventQueueProcessor eventPipe_ dispatched"
                 << " type=" << event.type;
     }
 

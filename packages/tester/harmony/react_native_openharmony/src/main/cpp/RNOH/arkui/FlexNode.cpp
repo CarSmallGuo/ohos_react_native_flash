@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -32,7 +32,7 @@ FlexNode::FlexNode(const ArkUINode::Context::Shared& context)
     LOG(WARNING) << "[FlexNode] Failed to get UniqueId, error=" << result;
   }
 
-  LOG(INFO) << "[FlexNode] Constructor called, index=" << nodeIndex
+  DLOG(INFO) << "[FlexNode] Constructor called, index=" << nodeIndex
             << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
             << ", uniqueId(Inspector)=" << uniqueId
             << ", this=" << reinterpret_cast<uintptr_t>(this);
@@ -130,7 +130,7 @@ FlexNode& FlexNode::setFocusable(bool focusable) {
 }
 
 void FlexNode::applyFlexOptions() {
-  LOG(INFO) << "[FlexNode] applyFlexOptions: direction=" << m_flexDirection
+  DLOG(INFO) << "[FlexNode] applyFlexOptions: direction=" << m_flexDirection
             << ", wrap=" << m_flexWrap
             << ", justify=" << m_justifyContent
             << ", align=" << m_alignItems;
@@ -152,7 +152,7 @@ void FlexNode::applyFlexOptions() {
 ArkUINode& FlexNode::setJustifyContent(int32_t justifyContent) {
   // Input is already an ArkUI ARKUI_FLEX_ALIGNMENT_* value
   // (converted by DirectNodeLayoutHelper::convertJustifyContent)
-  LOG(INFO) << "[FlexNode] setJustifyContent: " << justifyContent;
+  DLOG(INFO) << "[FlexNode] setJustifyContent: " << justifyContent;
   m_justifyContent = justifyContent;
   applyFlexOptions();
   return *this;
@@ -161,7 +161,7 @@ ArkUINode& FlexNode::setJustifyContent(int32_t justifyContent) {
 ArkUINode& FlexNode::setAlignItems(int32_t alignItems) {
   // Input is already an ArkUI ARKUI_ITEM_ALIGNMENT_* value
   // (converted by DirectNodeLayoutHelper::convertAlignItems)
-  LOG(INFO) << "[FlexNode] setAlignItems: " << alignItems;
+  DLOG(INFO) << "[FlexNode] setAlignItems: " << alignItems;
   m_alignItems = alignItems;
   applyFlexOptions();
   return *this;
@@ -170,7 +170,7 @@ ArkUINode& FlexNode::setAlignItems(int32_t alignItems) {
 ArkUINode& FlexNode::setFlexDirection(int32_t flexDirection) {
   // Input is already an ArkUI ARKUI_FLEX_DIRECTION_* value
   // (converted by DirectNodeLayoutHelper::convertFlexDirection)
-  LOG(INFO) << "[FlexNode] setFlexDirection: " << flexDirection;
+  DLOG(INFO) << "[FlexNode] setFlexDirection: " << flexDirection;
   m_flexDirection = flexDirection;
   applyFlexOptions();
   return *this;
@@ -179,7 +179,7 @@ ArkUINode& FlexNode::setFlexDirection(int32_t flexDirection) {
 ArkUINode& FlexNode::setFlexWrap(int32_t flexWrap) {
   // Input is already an ArkUI ARKUI_FLEX_WRAP_* value
   // (converted by DirectNodeLayoutHelper::convertFlexWrap)
-  LOG(INFO) << "[FlexNode] setFlexWrap: " << flexWrap;
+  DLOG(INFO) << "[FlexNode] setFlexWrap: " << flexWrap;
   m_flexWrap = flexWrap;
   applyFlexOptions();
   return *this;

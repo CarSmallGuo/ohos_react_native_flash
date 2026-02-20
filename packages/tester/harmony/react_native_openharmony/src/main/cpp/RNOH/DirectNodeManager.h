@@ -59,8 +59,8 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   
   void setEnabled(bool enabled) {
     m_enabled = enabled;
-    LOG(INFO) << "[DirectBinding] setEnabled called, enabled="
-              << (enabled ? "TRUE" : "FALSE");
+    DLOG(INFO) << "[DirectBinding] setEnabled called, enabled="
+               << (enabled ? "TRUE" : "FALSE");
   }
 
   // 获取操作队列（内部使用）
@@ -183,8 +183,6 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   void createNode(const DirectNodeOp& op);
 
   // createNode 辅助函数
-  void logPropsInfo(facebook::react::Tag tag, const std::string& componentName,
-                    const facebook::react::ViewProps& viewProps);
   void applyPropsAndStateToInstance(ComponentInstance::Shared componentInstance,
                                     const DirectNodeOp& op);
   void calculateAndApplyLayout(ComponentInstance::Shared componentInstance,
@@ -319,6 +317,9 @@ class DirectNodeManager : public DirectNodeManagerInterface,
    * @param componentInstance 组件实例
    * @param pixelRatio 像素密度比
    */
+  void syncLayoutRecursive(
+      ComponentInstance::Shared instance,
+      float pixelRatio);
   void syncSingleNodeLayout(
       ComponentInstance::Shared componentInstance,
       float pixelRatio);

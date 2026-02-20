@@ -31,7 +31,7 @@ StackNode::StackNode(const ArkUINode::Context::Shared& context)
     LOG(WARNING) << "[StackNode] Failed to get UniqueId, error=" << result;
   }
 
-  LOG(INFO) << "[StackNode] Constructor called, index=" << nodeIndex
+  DLOG(INFO) << "[StackNode] Constructor called, index=" << nodeIndex
             << ", handle=" << reinterpret_cast<uintptr_t>(m_nodeHandle)
             << ", uniqueId(Inspector)=" << uniqueId
             << ", this=" << reinterpret_cast<uintptr_t>(this);

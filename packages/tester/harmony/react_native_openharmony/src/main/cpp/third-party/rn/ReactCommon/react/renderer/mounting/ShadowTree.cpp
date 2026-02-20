@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
  * This source code is licensed under the MIT license found in the
@@ -261,7 +261,7 @@ CommitStatus ShadowTree::tryCommit(
     const CommitOptions& commitOptions) const {
   SystraceSection s("ShadowTree::commit");
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] ShadowTree::tryCommit called! "
+  DLOG(INFO) << "[DirectNodeManager-Check] ShadowTree::tryCommit called! "
             << "surfaceId=" << surfaceId_;
 
   auto telemetry = TransactionTelemetry{};
@@ -309,7 +309,7 @@ CommitStatus ShadowTree::tryCommit(
   affectedLayoutableNodes.reserve(1024);
 
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] ShadowTree: Yoga layoutIfNeeded starting...";
+  DLOG(INFO) << "[DirectNodeManager-Check] ShadowTree: Yoga layoutIfNeeded starting...";
 
   telemetry.willLayout();
   telemetry.setAsThreadLocal();
@@ -318,7 +318,7 @@ CommitStatus ShadowTree::tryCommit(
   telemetry.didLayout(static_cast<int>(affectedLayoutableNodes.size()));
 
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] ShadowTree: Yoga layout done, "
+  DLOG(INFO) << "[DirectNodeManager-Check] ShadowTree: Yoga layout done, "
             << "affectedNodes=" << affectedLayoutableNodes.size();
 
   {
@@ -382,7 +382,7 @@ ShadowTreeRevision ShadowTree::getCurrentRevision() const {
 void ShadowTree::mount(ShadowTreeRevision revision, bool mountSynchronously)
     const {
   // RNOH patch: DirectNodeManager 验证日志
-  LOG(INFO) << "[DirectNodeManager-Check] ShadowTree::mount called! "
+  DLOG(INFO) << "[DirectNodeManager-Check] ShadowTree::mount called! "
             << "This triggers Diff algorithm (calculateShadowViewMutations)";
 
   mountingCoordinator_->push(std::move(revision));

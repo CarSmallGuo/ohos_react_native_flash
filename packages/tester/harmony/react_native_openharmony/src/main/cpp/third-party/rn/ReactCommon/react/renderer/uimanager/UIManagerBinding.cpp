@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
  * This source code is licensed under the MIT license found in the
@@ -321,7 +321,7 @@ void UIManagerBinding::dispatchEventToJS(
 
   if (instanceHandle.isNull()) {
     // [TouchDiag] Always log during diagnostics
-    LOG(INFO) << "[TouchDiag] instanceHandle is null, event of type " << type
+    DLOG(INFO) << "[TouchDiag] instanceHandle is null, event of type " << type
               << " will be dropped, tag=" << (eventTarget ? eventTarget->getTag() : -1);
   }
 
@@ -389,7 +389,7 @@ jsi::Value UIManagerBinding::get(
 
   // Semantic: Creates a new node with given pieces.
   if (methodName == "createNode") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: createNode (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: createNode (has DirectNodeManager support)";
     auto paramCount = 5;
     // RNOH patch: capture this for DirectNodeManager access
     auto weakDirectNodeManager = m_directNodeManager;
@@ -447,7 +447,7 @@ jsi::Value UIManagerBinding::get(
                   const auto& yogaStyle = viewProps->yogaStyle;
                   auto widthDim = yogaStyle.dimension(yoga::Dimension::Width);
                   auto heightDim = yogaStyle.dimension(yoga::Dimension::Height);
-                  LOG(INFO) << "[UIManagerBinding::pushCreate] tag=" << shadowNode->getTag()
+                  DLOG(INFO) << "[UIManagerBinding::pushCreate] tag=" << shadowNode->getTag()
                             << " componentName=" << shadowNode->getComponentName()
                             << " | width: unit=" << static_cast<int>(widthDim.unit())
                             << " defined=" << (widthDim.value().isDefined() ? "Y" : "N")
@@ -467,7 +467,7 @@ jsi::Value UIManagerBinding::get(
                     shadowNode->getState(),
                     shadowNode->getEventEmitter());
               } else {
-                LOG(INFO) << "[UIManagerBinding::createNode] Skipping non-concrete view: tag="
+                DLOG(INFO) << "[UIManagerBinding::createNode] Skipping non-concrete view: tag="
                           << shadowNode->getTag()
                           << ", componentName=" << shadowNode->getComponentName();
               }
@@ -492,7 +492,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "setIsJSResponder") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: setIsJSResponder (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: setIsJSResponder (NO DirectNodeManager support)";
     auto paramCount = 3;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -515,7 +515,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "findNodeAtPoint") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: findNodeAtPoint (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: findNodeAtPoint (NO DirectNodeManager support)";
     auto paramCount = 4;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -556,7 +556,7 @@ jsi::Value UIManagerBinding::get(
 
   // Semantic: Clones the node with *same* props and *given* children.
   if (methodName == "cloneNodeWithNewChildren") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewChildren (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewChildren (has DirectNodeManager support)";
     auto paramCount = 2;
     // RNOH patch: capture this for DirectNodeManager access
     auto weakDirectNodeManager = m_directNodeManager;
@@ -588,7 +588,7 @@ jsi::Value UIManagerBinding::get(
             // 注意：cloneNode 已经在 UIManager 中触发了 uiManagerDidCloneNodeWithNewChildren
             // 这里不需要额外处理，因为子节点的添加已经通过 appendChild 处理
             // 只需要返回克隆的节点即可
-            LOG(INFO) << "[UIManagerBinding] cloneNodeWithNewChildren: tag="
+            DLOG(INFO) << "[UIManagerBinding] cloneNodeWithNewChildren: tag="
                       << clonedNode->getTag() << ", newChildren.size="
                       << (newChildren ? newChildren->size() : 0);
           }
@@ -599,7 +599,7 @@ jsi::Value UIManagerBinding::get(
 
   // Semantic: Clones the node with *given* props and *same* children.
   if (methodName == "cloneNodeWithNewProps") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewProps (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewProps (has DirectNodeManager support)";
     auto paramCount = 2;
     // RNOH patch: capture this for DirectNodeManager access
     auto weakDirectNodeManager = m_directNodeManager;
@@ -645,7 +645,7 @@ jsi::Value UIManagerBinding::get(
 
   // Semantic: Clones the node with *given* props and *given* children.
   if (methodName == "cloneNodeWithNewChildrenAndProps") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewChildrenAndProps (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: cloneNodeWithNewChildrenAndProps (has DirectNodeManager support)";
     auto paramCount = 3;
     // RNOH patch: capture this for DirectNodeManager access
     auto weakDirectNodeManager = m_directNodeManager;
@@ -687,7 +687,7 @@ jsi::Value UIManagerBinding::get(
 
             // 注意：cloneNode 已经在 UIManager 中触发了 uiManagerDidCloneNodeWithNewChildren
             // 子节点的添加已经通过 appendChild 处理
-            LOG(INFO) << "[UIManagerBinding] cloneNodeWithNewChildrenAndProps: tag="
+            DLOG(INFO) << "[UIManagerBinding] cloneNodeWithNewChildrenAndProps: tag="
                       << clonedNode->getTag() << ", hasProps=" << hasPropsUpdate
                       << ", newChildren.size=" << (newChildren ? newChildren->size() : 0);
           }
@@ -697,15 +697,13 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "appendChild") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: appendChild (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: appendChild (ShadowTree only)";
     auto paramCount = 2;
-    // RNOH patch: capture this for DirectNodeManager access
-    auto weakDirectNodeManager = m_directNodeManager;
     return jsi::Function::createFromHostFunction(
         runtime,
         name,
         paramCount,
-        [uiManager, methodName, paramCount, weakDirectNodeManager](
+        [uiManager, methodName, paramCount](
             jsi::Runtime& runtime,
             const jsi::Value& /*thisValue*/,
             const jsi::Value* arguments,
@@ -715,46 +713,21 @@ jsi::Value UIManagerBinding::get(
           auto parentNode = shadowNodeFromValue(runtime, arguments[0]);
           auto childNode = shadowNodeFromValue(runtime, arguments[1]);
 
-          // 🔥 始终调用 uiManager->appendChild() 建立 ShadowNode 层面的父子关系
-          // 这对于 Layout 计算、Differentiator 等功能至关重要
+          // 建立 ShadowNode 层面的父子关系
+          // completeRoot 中 node->getChildren() 递归遍历依赖此关系
           uiManager->appendChild(parentNode, childNode);
 
-          // RNOH patch: DirectNodeManager mode
-          // 如果启用了 DirectNodeManager，额外记录操作到队列
-          auto directNodeManager = weakDirectNodeManager.lock();
-          if (directNodeManager && directNodeManager->isEnabled()) {
-            // 🔥 v3.15: 使用 needsNativeNodeForDirectBinding 替代 FormsView
-            // 确保具有容器布局属性的节点也被正确处理
-            bool parentNeedsNative = needsNativeNodeForDirectBinding(parentNode);
-            bool childNeedsNative = needsNativeNodeForDirectBinding(childNode);
-
-            if (childNeedsNative) {
-              if (parentNeedsNative) {
-                // 正常情况：父子都是 concrete view
-                directNodeManager->pushAppendChild(
-                    parentNode->getTag(), childNode->getTag());
-              } else {
-                // 父节点不是 concrete view (View Flattening).
-                // Skip pushAppendChild here — the parent has no ArkUI node.
-                // completeRoot will walk the full shadow tree and attach
-                // this child to the nearest concrete ancestor.
-                LOG(INFO) << "[UIManagerBinding::appendChild] Parent is not concrete view, "
-                          << "parent tag=" << parentNode->getTag()
-                          << ", child tag=" << childNode->getTag()
-                          << " (deferred to completeRoot)";
-              }
-            } else {
-              LOG(INFO) << "[UIManagerBinding::appendChild] Skipping non-concrete child: tag="
-                        << childNode->getTag();
-            }
-          }
+          // RNOH patch: DirectBinding 模式下不在此处 pushAppendChild。
+          // 所有 ArkUI 层的父子关系建立统一由 completeRoot 中的
+          // addConcreteChildren 递归处理，该路径同时覆盖 View Flattening 场景。
+          // 避免同一父子对被入队两次（appendChild + completeRoot）导致重复开销。
 
           return jsi::Value::undefined();
         });
   }
   // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
   if (methodName == "createChildSet") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: createChildSet (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: createChildSet (NO DirectNodeManager support)";
     return jsi::Function::createFromHostFunction(
         runtime,
         name,
@@ -771,7 +744,7 @@ jsi::Value UIManagerBinding::get(
 
   // TODO: remove when passChildrenWhenCloningPersistedNodes is rolled out
   if (methodName == "appendChildToSet") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: appendChildToSet (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: appendChildToSet (NO DirectNodeManager support)";
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -792,7 +765,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "completeRoot") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: completeRoot (has DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: completeRoot (has DirectNodeManager support)";
     auto paramCount = 2;
     // RNOH patch: capture this for DirectNodeManager access
     auto weakDirectNodeManager = m_directNodeManager;
@@ -805,23 +778,23 @@ jsi::Value UIManagerBinding::get(
             const jsi::Value& /*thisValue*/,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
-          LOG(INFO) << "[StreamingCreate] completeRoot CALLED!";
+          DLOG(INFO) << "[StreamingCreate] completeRoot CALLED!";
 
           validateArgumentCount(runtime, methodName, paramCount, count);
 
           auto surfaceId = surfaceIdFromValue(runtime, arguments[0]);
 
-          LOG(INFO) << "[StreamingCreate] completeRoot surfaceId=" << surfaceId;
+          DLOG(INFO) << "[StreamingCreate] completeRoot surfaceId=" << surfaceId;
 
           // RNOH patch: DirectNodeManager mode
           auto directNodeManager = weakDirectNodeManager.lock();
 
-          LOG(INFO) << "[StreamingCreate] completeRoot: directNodeManager="
+          DLOG(INFO) << "[StreamingCreate] completeRoot: directNodeManager="
                     << (directNodeManager ? "exists" : "null")
                     << ", enabled=" << (directNodeManager ? directNodeManager->isEnabled() : false);
 
           if (directNodeManager && directNodeManager->isEnabled()) {
-            LOG(INFO) << "[StreamingCreate] completeRoot called, surfaceId=" << surfaceId;
+            DLOG(INFO) << "[StreamingCreate] completeRoot called, surfaceId=" << surfaceId;
 
             // 核心切断点：不调用 completeSurface
             // 这样就不会触发 ShadowTree.commit() → Yoga 布局 → Diff
@@ -831,7 +804,7 @@ jsi::Value UIManagerBinding::get(
             // 确保具有容器布局属性的节点不被跳过
             auto rootChildren = shadowNodeListFromValue(runtime, arguments[1]);
             if (rootChildren) {
-              LOG(INFO) << "[StreamingCreate] completeRoot: got " << rootChildren->size() << " root children";
+              DLOG(INFO) << "[StreamingCreate] completeRoot: got " << rootChildren->size() << " root children";
 
               // 递归函数：查找并添加需要原生节点的 children
               // 同时收集每个 concrete 父节点的期望子节点集合，用于后续 diff 移除旧子节点
@@ -845,7 +818,7 @@ jsi::Value UIManagerBinding::get(
                   // Concrete node: attach to nearest concrete ancestor
                   expectedChildrenByParent[concreteParentTag].insert(node->getTag());
                   directNodeManager->pushAppendChild(concreteParentTag, node->getTag());
-                  LOG(INFO) << "[StreamingCreate] completeRoot: adding tag="
+                  DLOG(INFO) << "[StreamingCreate] completeRoot: adding tag="
                             << node->getTag() << " to concrete parent tag=" << concreteParentTag;
                   // Ensure this concrete node has an entry (even if leaf with no children)
                   expectedChildrenByParent[node->getTag()];
@@ -857,7 +830,7 @@ jsi::Value UIManagerBinding::get(
                 } else {
                   // Non-concrete node (View Flattening): skip this node,
                   // attach its children directly to the same concrete parent
-                  LOG(INFO) << "[StreamingCreate] completeRoot: flattening non-concrete tag="
+                  DLOG(INFO) << "[StreamingCreate] completeRoot: flattening non-concrete tag="
                             << node->getTag() << ", reparenting children to tag=" << concreteParentTag;
                   for (const auto& child : node->getChildren()) {
                     addConcreteChildren(child, concreteParentTag);
@@ -933,7 +906,7 @@ jsi::Value UIManagerBinding::get(
                           std::make_shared<const ParagraphConcreteState>(
                               newStateData, *initialState);
 
-                      LOG(INFO)
+                      DLOG(INFO)
                           << "[TextDbg] completeRoot: rebuilt Paragraph state"
                           << " tag=" << node->getTag()
                           << " fragments="
@@ -958,7 +931,7 @@ jsi::Value UIManagerBinding::get(
             }
 
             // 调度 flush 到主线程
-            LOG(INFO) << "[StreamingCreate] completeRoot: calling scheduleFlush";
+            DLOG(INFO) << "[StreamingCreate] completeRoot: calling scheduleFlush";
             directNodeManager->scheduleFlush(surfaceId);
 
             return jsi::Value::undefined();
@@ -980,7 +953,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "registerEventHandler") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: registerEventHandler (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: registerEventHandler (NO DirectNodeManager support)";
     auto paramCount = 1;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1002,7 +975,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "getRelativeLayoutMetrics") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: getRelativeLayoutMetrics (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: getRelativeLayoutMetrics (NO DirectNodeManager support)";
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1030,7 +1003,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "dispatchCommand") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: dispatchCommand (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: dispatchCommand (NO DirectNodeManager support)";
     auto paramCount = 3;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1102,7 +1075,7 @@ jsi::Value UIManagerBinding::get(
 
   // Legacy API
   if (methodName == "measureLayout") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: measureLayout (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: measureLayout (NO DirectNodeManager support)";
     auto paramCount = 4;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1152,7 +1125,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "measure") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: measure (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: measure (NO DirectNodeManager support)";
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1192,7 +1165,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "measureInWindow") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: measureInWindow (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: measureInWindow (NO DirectNodeManager support)";
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1230,7 +1203,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "sendAccessibilityEvent") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: sendAccessibilityEvent (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: sendAccessibilityEvent (NO DirectNodeManager support)";
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1252,7 +1225,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "configureNextLayoutAnimation") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: configureNextLayoutAnimation (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: configureNextLayoutAnimation (NO DirectNodeManager support)";
     auto paramCount = 3;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1276,7 +1249,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "unstable_getCurrentEventPriority") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: unstable_getCurrentEventPriority (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: unstable_getCurrentEventPriority (NO DirectNodeManager support)";
     return jsi::Function::createFromHostFunction(
         runtime,
         name,
@@ -1291,17 +1264,17 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "unstable_DefaultEventPriority") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: unstable_DefaultEventPriority (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: unstable_DefaultEventPriority (NO DirectNodeManager support)";
     return {serialize(ReactEventPriority::Default)};
   }
 
   if (methodName == "unstable_DiscreteEventPriority") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: unstable_DiscreteEventPriority (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: unstable_DiscreteEventPriority (NO DirectNodeManager support)";
     return {serialize(ReactEventPriority::Discrete)};
   }
 
   if (methodName == "findShadowNodeByTag_DEPRECATED") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: findShadowNodeByTag_DEPRECATED (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: findShadowNodeByTag_DEPRECATED (NO DirectNodeManager support)";
     auto paramCount = 1;
     return jsi::Function::createFromHostFunction(
         runtime,
@@ -1326,7 +1299,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "getBoundingClientRect") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: getBoundingClientRect (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: getBoundingClientRect (NO DirectNodeManager support)";
     // This has been moved to `NativeDOM` but we need to keep it here because
     // there are still some callsites using this method in apps that don't have
     // the DOM APIs enabled yet.
@@ -1366,7 +1339,7 @@ jsi::Value UIManagerBinding::get(
   }
 
   if (methodName == "compareDocumentPosition") {
-    LOG(INFO) << "[UIManagerBinding::get] Branch: compareDocumentPosition (NO DirectNodeManager support)";
+    DLOG(INFO) << "[UIManagerBinding::get] Branch: compareDocumentPosition (NO DirectNodeManager support)";
     // This has been moved to `NativeDOM` but we need to keep it here because
     // there are still some callsites using this method in apps that don't have
     // the DOM APIs enabled yet.
