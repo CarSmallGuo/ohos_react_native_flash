@@ -185,8 +185,11 @@ class DirectNodeManager : public DirectNodeManagerInterface,
   // createNode 辅助函数
   void applyPropsAndStateToInstance(ComponentInstance::Shared componentInstance,
                                     const DirectNodeOp& op);
-  void calculateAndApplyLayout(ComponentInstance::Shared componentInstance,
-                               const DirectNodeOp& op);
+  void calculateAndApplyLayout(
+      ComponentInstance::Shared componentInstance,
+      const DirectNodeOp& op,
+      const facebook::react::ViewProps& viewProps,
+      bool isScrollView);
   
   /**
    * @brief 轻量创建节点（仅创建 + 注册 + 设置属性，不做布局计算）

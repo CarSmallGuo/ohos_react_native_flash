@@ -75,39 +75,13 @@ void SchedulerDelegate::reportMount(
 
 void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
     const ShadowNode& shadowNode) {
-  facebook::react::SystraceSection s(
-      "#RNOH::SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation");
-
-  // 🔥 优先使用 DirectNodeManager（如果启用）
-  auto directNodeManager = m_weakDirectNodeManager.lock();
-
-  // 🔥 Direct Binding 状态检查日志（仅在首次调用时输出）
-  static bool loggedOnce = false;
-  if (!loggedOnce) {
-    loggedOnce = true;
-    if (directNodeManager) {
-      LOG(INFO) << "[DirectBinding] SchedulerDelegate has DirectNodeManager, isEnabled="
-                << (directNodeManager->isEnabled() ? "TRUE" : "FALSE");
-    } else {
-      LOG(INFO) << "[DirectBinding] SchedulerDelegate has NO DirectNodeManager (weak_ptr is null)";
-    }
-  }
-
-  if (directNodeManager && directNodeManager->isEnabled()) {
-    // DirectNodeManager 模式：直接推送预创建请求
-    directNodeManager->pushPreallocationRequest(
-        shadowNode.getTag(),
-        shadowNode.getSurfaceId(),
-        std::string(shadowNode.getComponentName()),
-        shadowNode.getComponentHandle());
-    
-    DLOG(INFO) << "SchedulerDelegate: pushed preallocation to DirectNodeManager"
-               << " tag=" << shadowNode.getTag()
-               << " component=" << shadowNode.getComponentName();
+  // DirectBinding mode: pushPreallocationRequest is no-op,
+  // skip weak_ptr::lock + string allocation entirely.
+  if (m_isDirectBindingEnabled) {
     return;
   }
-  
-  // 原架构模式：使用 PreallocationRequestQueue
+
+  // Legacy architecture: use PreallocationRequestQueue
   auto preallocationRequestQueue = m_weakPreallocationRequestQueue.lock();
   if (preallocationRequestQueue == nullptr) {
     return;

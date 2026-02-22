@@ -40,7 +40,13 @@ class SchedulerDelegate : public facebook::react::SchedulerDelegate {
         m_taskExecutor(taskExecutor),
         m_weakPreallocationRequestQueue(
             std::move(weakPreallocationRequestQueue)),
-        m_weakDirectNodeManager(std::move(weakDirectNodeManager)){};
+        m_weakDirectNodeManager(std::move(weakDirectNodeManager)) {
+    // Cache DirectBinding enabled state at construction time to avoid
+    // per-node weak_ptr::lock() + isEnabled() in the hot path.
+    if (auto dm = m_weakDirectNodeManager.lock()) {
+      m_isDirectBindingEnabled = dm->isEnabled();
+    }
+  };
 
   ~SchedulerDelegate() override;
 
@@ -105,7 +111,8 @@ class SchedulerDelegate : public facebook::react::SchedulerDelegate {
   TaskExecutor::Shared m_taskExecutor;
   ComponentInstancePreallocationRequestQueue::Weak
       m_weakPreallocationRequestQueue;
-  DirectNodeManagerInterface::Weak m_weakDirectNodeManager;  // 🔥 新增
+  DirectNodeManagerInterface::Weak m_weakDirectNodeManager;
+  bool m_isDirectBindingEnabled = false;
   std::shared_ptr<TransactionState> m_transactionState =
       std::make_shared<TransactionState>();
   std::weak_ptr<facebook::react::Scheduler> m_scheduler{};

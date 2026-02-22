@@ -495,21 +495,13 @@ void DirectNodeManager::applyPropsAndStateToInstance(
 
 void DirectNodeManager::calculateAndApplyLayout(
     ComponentInstance::Shared componentInstance,
-    const DirectNodeOp& op) {
-  if (!op.props) {
-    return;
-  }
-
-  auto viewProps =
-      std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
-  if (!viewProps) {
-    return;
-  }
-
+    const DirectNodeOp& op,
+    const facebook::react::ViewProps& viewProps,
+    bool isScrollView) {
   DLOG(INFO) << "[DirectBinding Layout] === START tag=" << op.tag
             << " component=" << op.componentName << " ===";
 
-  const auto& yogaStyle = viewProps->yogaStyle;
+  const auto& yogaStyle = viewProps.yogaStyle;
   auto& arkNode = componentInstance->getLocalRootArkUINode();
 
   // ========== 第1步：分析尺寸来源 ==========
@@ -550,7 +542,7 @@ void DirectNodeManager::calculateAndApplyLayout(
     }
 
     auto layoutMetrics =
-        DirectNodeLayoutHelper::calculateLayoutMetrics(*viewProps, parentSize);
+        DirectNodeLayoutHelper::calculateLayoutMetrics(viewProps, parentSize);
     const float scaleFactor = getPointScaleFactor();
 
     // 设置 setLayout（触发 onLayoutChanged -> setLayoutRect）
@@ -596,11 +588,9 @@ void DirectNodeManager::calculateAndApplyLayout(
   // - ScrollNode 不是 FlexNode，不能设置 flexDirection/alignItems 等容器属性
   // - ScrollView 的 padding 由 JS 层 contentContainerStyle（独立 View）处理
   // - ScrollNode 默认裁剪内容，不需要 setClip(false)
-  bool isScrollView = (op.componentName == "ScrollView");
-
   try {
     // margin — 对 ScrollView 和 View 均适用
-    DirectNodeLayoutHelper::applyMarginToNode(arkNode, *viewProps);
+    DirectNodeLayoutHelper::applyMarginToNode(arkNode, viewProps);
 
     if (isScrollView) {
       // ScrollView 特殊处理：
@@ -608,8 +598,7 @@ void DirectNodeManager::calculateAndApplyLayout(
       // 2. 跳过 flex 容器属性 — ScrollNode 不是 FlexNode
       // 3. flex 子项属性 — 保留（ScrollView 作为父容器的子节点）
       DirectNodeLayoutHelper::applyFlexItemPropertiesToNode(
-          arkNode, *viewProps);
-      // 4. clip — ScrollNode 默认裁剪内容，不调用 setClip(false)
+          arkNode, viewProps);
 
       DLOG(INFO) << "[DirectBinding Layout] tag=" << op.tag
                 << " ScrollView: applied margin + flexItem"
@@ -618,9 +607,9 @@ void DirectNodeManager::calculateAndApplyLayout(
       // 🔥 跳过 applyPaddingToNode — CustomNode padding 由 Flex 算法处理
       // 🔥 跳过 applyFlexItemPropertiesToNode — isCustomNode=true 直接 early return
       DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
-          arkNode, *viewProps, /*isCustomNode=*/true);
+          arkNode, viewProps, /*isCustomNode=*/true);
 
-      if (viewProps->yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
+      if (viewProps.yogaStyle.overflow() != facebook::yoga::Overflow::Scroll) {
         arkNode.setClip(false);
       }
     }
@@ -658,8 +647,15 @@ void DirectNodeManager::createNode(const DirectNodeOp& op) {
   // 设置属性和状态
   applyPropsAndStateToInstance(componentInstance, op);
 
-  // 使用 DirectNodeLayoutHelper 计算和应用布局
-  calculateAndApplyLayout(componentInstance, op);
+  // O1+O2: 仅做一次 ViewProps cast，同时预计算 isScrollView
+  if (op.props) {
+    auto viewProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+    if (viewProps) {
+      bool isScrollView = (op.componentName == "ScrollView");
+      calculateAndApplyLayout(componentInstance, op, *viewProps, isScrollView);
+    }
+  }
 
   // 完成创建
   componentInstance->finalizeUpdates();
@@ -713,8 +709,15 @@ void DirectNodeManager::applyLayoutToNode(const DirectNodeOp& op) {
   // 此时已在 flush 阶段，父子关系即将或已经建立，避免孤儿节点竞态。
   applyPropsAndStateToInstance(componentInstance, op);
 
-  // 🔥 v3.19 修复：复用 calculateAndApplyLayout 的逻辑
-  calculateAndApplyLayout(componentInstance, op);
+  // O1+O2: 仅做一次 ViewProps cast，同时预计算 isScrollView
+  if (op.props) {
+    auto viewProps =
+        std::dynamic_pointer_cast<const facebook::react::ViewProps>(op.props);
+    if (viewProps) {
+      bool isScrollView = (op.componentName == "ScrollView");
+      calculateAndApplyLayout(componentInstance, op, *viewProps, isScrollView);
+    }
+  }
 
   componentInstance->finalizeUpdates();
 }

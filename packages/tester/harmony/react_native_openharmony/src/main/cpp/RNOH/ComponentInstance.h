@@ -603,6 +603,12 @@ class ComponentInstance
    */
   bool m_isRadiusSetValid = 0;
   /**
+   * @internal Dirty flag for border metrics resolution.
+   * Set true when props or layout change; checked in onFinalizeUpdates
+   * to skip expensive resolveBorderMetrics when nothing changed.
+   */
+  bool m_borderDirty = true;
+  /**
    * @actor RNOH_LIBRARY
    * Identifier of the component instance in the React side.
    */

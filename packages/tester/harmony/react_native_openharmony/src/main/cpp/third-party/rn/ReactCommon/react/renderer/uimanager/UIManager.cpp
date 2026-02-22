@@ -18,162 +18,10 @@
 #include <react/renderer/uimanager/UIManagerBinding.h>
 #include <react/renderer/uimanager/UIManagerCommitHook.h>
 #include <react/renderer/uimanager/UIManagerMountHook.h>
-#include <react/renderer/components/scrollview/ScrollViewShadowNode.h>
-#include <react/renderer/components/scrollview/ScrollViewProps.h>
-
 #include <glog/logging.h>
 
 #include <utility>
-#include <cstring>
 namespace {
-
-void logScrollViewPropsInUIManager(const facebook::react::ShadowNode& shadowNode) {
-  // 只为 ScrollView 打印详细信息
-  if (std::strcmp(shadowNode.getComponentName(), "ScrollView") != 0) {
-    return;
-  }
-
-  // 尝试获取 ScrollViewProps
-  auto props = std::dynamic_pointer_cast<const facebook::react::ScrollViewProps>(shadowNode.getProps());
-  if (!props) {
-    LOG(WARNING) << "[UIManager-ShadowNode] Component name is 'ScrollView' but failed to cast to ScrollViewProps!";
-    DLOG(INFO) << "[UIManager-ShadowNode] ================================================================";
-    return;
-  }
-
-  DLOG(INFO) << "[UIManager-ScrollView] >>> This is a ScrollView, printing detailed props:";
-
-  // 滚动配置
-  DLOG(INFO) << "[UIManager-ScrollView] scrollEnabled=" << props->scrollEnabled;
-  DLOG(INFO) << "[UIManager-ScrollView] horizontal=" << props->horizontal;
-  DLOG(INFO) << "[UIManager-ScrollView] pagingEnabled=" << props->pagingEnabled;
-
-  // 弹性和减速
-  DLOG(INFO) << "[UIManager-ScrollView] bounces=" << props->bounces;
-  DLOG(INFO) << "[UIManager-ScrollView] alwaysBounceHorizontal=" << props->alwaysBounceHorizontal;
-  DLOG(INFO) << "[UIManager-ScrollView] alwaysBounceVertical=" << props->alwaysBounceVertical;
-  DLOG(INFO) << "[UIManager-ScrollView] decelerationRate=" << props->decelerationRate;
-
-  // 内容偏移和插入
-  DLOG(INFO) << "[UIManager-ScrollView] contentOffset=[x=" << props->contentOffset.x
-            << ", y=" << props->contentOffset.y << "]";
-  DLOG(INFO) << "[UIManager-ScrollView] contentInset=[top=" << props->contentInset.top
-            << ", left=" << props->contentInset.left
-            << ", bottom=" << props->contentInset.bottom
-            << ", right=" << props->contentInset.right << "]";
-
-  // 滚动指示器
-  DLOG(INFO) << "[UIManager-ScrollView] showsHorizontalScrollIndicator=" << props->showsHorizontalScrollIndicator;
-  DLOG(INFO) << "[UIManager-ScrollView] showsVerticalScrollIndicator=" << props->showsVerticalScrollIndicator;
-  DLOG(INFO) << "[UIManager-ScrollView] persistentScrollbar=" << props->persistentScrollbar;
-
-  // 滚动事件和节流
-  DLOG(INFO) << "[UIManager-ScrollView] scrollEventThrottle=" << props->scrollEventThrottle;
-
-  // Snap 相关
-  DLOG(INFO) << "[UIManager-ScrollView] snapToInterval=" << props->snapToInterval;
-  DLOG(INFO) << "[UIManager-ScrollView] snapToStart=" << props->snapToStart;
-  DLOG(INFO) << "[UIManager-ScrollView] snapToEnd=" << props->snapToEnd;
-  DLOG(INFO) << "[UIManager-ScrollView] disableIntervalMomentum=" << props->disableIntervalMomentum;
-  if (!props->snapToOffsets.empty()) {
-    std::string offsetsStr;
-    for (size_t i = 0; i < props->snapToOffsets.size(); i++) {
-      offsetsStr += std::to_string(props->snapToOffsets[i]);
-      if (i < props->snapToOffsets.size() - 1) offsetsStr += ", ";
-    }
-    DLOG(INFO) << "[UIManager-ScrollView] snapToOffsets=[" << offsetsStr << "]";
-  }
-
-  // 缩放
-  DLOG(INFO) << "[UIManager-ScrollView] zoomScale=" << props->zoomScale;
-  DLOG(INFO) << "[UIManager-ScrollView] minimumZoomScale=" << props->minimumZoomScale;
-  DLOG(INFO) << "[UIManager-ScrollView] maximumZoomScale=" << props->maximumZoomScale;
-  DLOG(INFO) << "[UIManager-ScrollView] pinchGestureEnabled=" << props->pinchGestureEnabled;
-
-  // 其他配置
-  DLOG(INFO) << "[UIManager-ScrollView] scrollsToTop=" << props->scrollsToTop;
-  DLOG(INFO) << "[UIManager-ScrollView] directionalLockEnabled=" << props->directionalLockEnabled;
-  DLOG(INFO) << "[UIManager-ScrollView] scrollToOverflowEnabled=" << props->scrollToOverflowEnabled;
-  DLOG(INFO) << "[UIManager-ScrollView] isInvertedVirtualizedList=" << props->isInvertedVirtualizedList;
-
-  DLOG(INFO) << "[UIManager-ScrollView] ================================================================";
-}
-
-// 🔥 辅助函数：简化版打印（用于 appendChild 等场景）
-void logShadowNodeBrief(const facebook::react::ShadowNode& shadowNode, const std::string& operation) {
-  DLOG(INFO) << "[UIManager-" << operation << "] componentName=" << shadowNode.getComponentName()
-            << ", tag=" << shadowNode.getTag();
-
-  // 使用 componentName 判断是否为 ScrollView 组件
-  if (std::strcmp(shadowNode.getComponentName(), "ScrollView") != 0) {
-    return;
-  }
-
-  // 如果是 ScrollView，打印详细参数
-  auto props = std::dynamic_pointer_cast<const facebook::react::ScrollViewProps>(shadowNode.getProps());
-  if (!props) {
-    LOG(WARNING) << "[UIManager-" << operation << "] Component name is 'ScrollView' but failed to cast to ScrollViewProps!";
-    return;
-  }
-
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] >>> Detailed ScrollView props:";
-
-  // 滚动配置
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] scrollEnabled=" << props->scrollEnabled
-            << ", horizontal=" << props->horizontal
-            << ", pagingEnabled=" << props->pagingEnabled;
-
-  // 内容偏移和插入
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] contentOffset=[x=" << props->contentOffset.x
-            << ", y=" << props->contentOffset.y << "]";
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] contentInset=[top=" << props->contentInset.top
-            << ", left=" << props->contentInset.left
-            << ", bottom=" << props->contentInset.bottom
-            << ", right=" << props->contentInset.right << "]";
-
-  // 弹性和减速
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] bounces=" << props->bounces
-            << ", alwaysBounceHorizontal=" << props->alwaysBounceHorizontal
-            << ", alwaysBounceVertical=" << props->alwaysBounceVertical;
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] decelerationRate=" << props->decelerationRate;
-
-  // 滚动指示器
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] showsHorizontalScrollIndicator=" << props->showsHorizontalScrollIndicator
-            << ", showsVerticalScrollIndicator=" << props->showsVerticalScrollIndicator
-            << ", persistentScrollbar=" << props->persistentScrollbar;
-
-  // 滚动事件
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] scrollEventThrottle=" << props->scrollEventThrottle;
-
-  // Snap 相关
-  if (props->snapToInterval > 0 || !props->snapToOffsets.empty()) {
-    DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] snapToInterval=" << props->snapToInterval
-              << ", snapToStart=" << props->snapToStart
-              << ", snapToEnd=" << props->snapToEnd;
-    if (!props->snapToOffsets.empty()) {
-      std::string offsetsStr;
-      for (size_t i = 0; i < props->snapToOffsets.size(); i++) {
-        offsetsStr += std::to_string(props->snapToOffsets[i]);
-        if (i < props->snapToOffsets.size() - 1) offsetsStr += ", ";
-      }
-      DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] snapToOffsets=[" << offsetsStr << "]";
-    }
-  }
-
-  // 缩放
-  if (props->minimumZoomScale != 1.0f || props->maximumZoomScale != 1.0f || props->zoomScale != 1.0f) {
-    DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] zoomScale=" << props->zoomScale
-              << ", minimumZoomScale=" << props->minimumZoomScale
-              << ", maximumZoomScale=" << props->maximumZoomScale
-              << ", pinchGestureEnabled=" << props->pinchGestureEnabled;
-  }
-
-  // 其他重要配置
-  DLOG(INFO) << "[UIManager-" << operation << "-ScrollView] scrollsToTop=" << props->scrollsToTop
-            << ", directionalLockEnabled=" << props->directionalLockEnabled
-            << ", scrollToOverflowEnabled=" << props->scrollToOverflowEnabled
-            << ", isInvertedVirtualizedList=" << props->isInvertedVirtualizedList;
-}
 
 std::unique_ptr<facebook::react::LeakChecker> constructLeakCheckerIfNeeded(
     const facebook::react::RuntimeExecutor& runtimeExecutor) {
@@ -250,9 +98,6 @@ std::shared_ptr<ShadowNode> UIManager::createNode(
           .state = state,
       },
       family);
-
-  // 🔥 ScrollView 特殊打印：在 JSI -> C++ 创建 ShadowNode 时打印详细参数
-  logScrollViewPropsInUIManager(*shadowNode);
 
   if (delegate_ != nullptr) {
     delegate_->uiManagerDidCreateShadowNode(*shadowNode);
@@ -333,12 +178,6 @@ std::shared_ptr<ShadowNode> UIManager::cloneNode(
           .children = children,
           .runtimeShadowNodeReference = false,
       });
-
-  // 🔥 ScrollView 特殊打印：在 JSI -> C++ 更新 ShadowNode 时打印
-  // 所有组件都打印名字，ScrollView 打印详细参数
-  if (!rawProps.isEmpty()) {
-    logShadowNodeBrief(*clonedShadowNode, "cloneNode");
-  }
 
   return clonedShadowNode;
 }

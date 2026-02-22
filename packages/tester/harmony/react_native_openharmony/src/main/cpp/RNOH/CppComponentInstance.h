@@ -163,6 +163,7 @@ class CppComponentInstance : public ComponentInstance,
     }
     this->onPropsChanged(newProps);
     m_props = newProps;
+    m_borderDirty = true;
   }
 
   /**
@@ -219,6 +220,7 @@ class CppComponentInstance : public ComponentInstance,
                << layoutMetrics.frame.size.height << "]";
     this->onLayoutChanged(layoutMetrics);
     m_layoutMetrics = layoutMetrics;
+    m_borderDirty = true;
   }
 
   /**
@@ -782,25 +784,30 @@ class CppComponentInstance : public ComponentInstance,
     }
     m_accessibilityLabelledBy = m_props->accessibilityLabelledBy.value;
 
-    facebook::react::BorderMetrics borderMetrics =
-        m_props->resolveBorderMetrics(this->m_layoutMetrics);
-    if (borderMetrics.borderWidths != m_oldBorderMetrics.borderWidths) {
-      localRoot.setBorderWidth(borderMetrics.borderWidths);
-    }
-    if (borderMetrics.borderColors != m_oldBorderMetrics.borderColors) {
-      localRoot.setBorderColor(borderMetrics.borderColors);
-    }
-    if (borderMetrics.borderRadii != m_oldBorderMetrics.borderRadii ||
-        !m_isRadiusSetValid) {
-      if (this->m_layoutMetrics.frame.size != facebook::react::Size{0, 0}) {
-        m_isRadiusSetValid = true;
+    // O5 optimization: skip expensive resolveBorderMetrics when neither
+    // props nor layout changed since last resolution.
+    if (m_borderDirty || !m_isRadiusSetValid) {
+      m_borderDirty = false;
+      facebook::react::BorderMetrics borderMetrics =
+          m_props->resolveBorderMetrics(this->m_layoutMetrics);
+      if (borderMetrics.borderWidths != m_oldBorderMetrics.borderWidths) {
+        localRoot.setBorderWidth(borderMetrics.borderWidths);
       }
-      localRoot.setBorderRadius(borderMetrics.borderRadii);
+      if (borderMetrics.borderColors != m_oldBorderMetrics.borderColors) {
+        localRoot.setBorderColor(borderMetrics.borderColors);
+      }
+      if (borderMetrics.borderRadii != m_oldBorderMetrics.borderRadii ||
+          !m_isRadiusSetValid) {
+        if (this->m_layoutMetrics.frame.size != facebook::react::Size{0, 0}) {
+          m_isRadiusSetValid = true;
+        }
+        localRoot.setBorderRadius(borderMetrics.borderRadii);
+      }
+      if (borderMetrics.borderStyles != m_oldBorderMetrics.borderStyles) {
+        localRoot.setBorderStyle(borderMetrics.borderStyles);
+      }
+      m_oldBorderMetrics = borderMetrics;
     }
-    if (borderMetrics.borderStyles != m_oldBorderMetrics.borderStyles) {
-      localRoot.setBorderStyle(borderMetrics.borderStyles);
-    }
-    m_oldBorderMetrics = borderMetrics;
   }
 
   /**

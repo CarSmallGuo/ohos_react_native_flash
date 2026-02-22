@@ -207,86 +207,56 @@ void DirectNodeLayoutHelper::applyFlexContainerPropertiesToNode(
     bool isCustomNode) {
   const auto& yogaStyle = props.yogaStyle;
 
-  // ========== 容器属性 (Container Properties) ==========
-  // 这些属性控制子节点的布局方式，只应在节点作为容器时调用
-
-  // 1. JustifyContent + AlignItems -> Stack Alignment
-  // 对于 CustomNode/StackNode，使用 NODE_STACK_ALIGN_CONTENT 设置对齐
   auto justifyContent = yogaStyle.justifyContent();
   auto alignItems = yogaStyle.alignItems();
 
-  // 将 justifyContent 和 alignItems 转换为 ArkUI Stack 对齐
-  // ARKUI_ALIGNMENT 枚举:
-  // ARKUI_ALIGNMENT_TOP_START = 0
-  // ARKUI_ALIGNMENT_TOP = 1
-  // ARKUI_ALIGNMENT_TOP_END = 2
-  // ARKUI_ALIGNMENT_START = 3
-  // ARKUI_ALIGNMENT_CENTER = 4
-  // ARKUI_ALIGNMENT_END = 5
-  // ARKUI_ALIGNMENT_BOTTOM_START = 6
-  // ARKUI_ALIGNMENT_BOTTOM = 7
-  // ARKUI_ALIGNMENT_BOTTOM_END = 8
+  // O4 fast path: default alignment (justifyContent=FlexStart +
+  // alignItems=Stretch/Auto/FlexStart). stackAlign = 0 (TOP_START).
+  // Skip flexDirection read + isColumn computation + full if/else block.
+  bool isDefaultAlign = (justifyContent == Justify::FlexStart &&
+                          alignItems != Align::Center &&
+                          alignItems != Align::FlexEnd);
 
-  int32_t stackAlign = 0;  // 默认 TOP_START (与 React Native 默认行为一致)
-
-  // 根据 justifyContent (主轴) 和 alignItems (交叉轴) 计算 Stack 对齐
-  // React Native 默认 flexDirection 是 Column，所以主轴是垂直的
-  // justifyContent 控制垂直方向，alignItems 控制水平方向
-  auto flexDirection = yogaStyle.flexDirection();
-  bool isColumn = (flexDirection == FlexDirection::Column || flexDirection == FlexDirection::ColumnReverse);
-
-  if (isColumn) {
-    // Column 方向：justifyContent 控制垂直，alignItems 控制水平
-    int verticalAlign = 0;  // top
-    int horizontalAlign = 0;  // start
-
-    if (justifyContent == Justify::Center) {
-      verticalAlign = 1;  // center
-    } else if (justifyContent == Justify::FlexEnd) {
-      verticalAlign = 2;  // bottom
+  if (isDefaultAlign) {
+    node.setStackAlignment(0);  // cached, no-op if already 0
+    if (isCustomNode) {
+      return;
     }
-
-    if (alignItems == Align::Center) {
-      horizontalAlign = 1;  // center
-    } else if (alignItems == Align::FlexEnd) {
-      horizontalAlign = 2;  // end
-    }
-
-    // 转换为 ARKUI_ALIGNMENT
-    // verticalAlign: 0=top, 1=center, 2=bottom
-    // horizontalAlign: 0=start, 1=center, 2=end
-    stackAlign = verticalAlign * 3 + horizontalAlign;
+    // Non-CustomNode: fall through to set container props below
   } else {
-    // Row 方向：justifyContent 控制水平，alignItems 控制垂直
-    int verticalAlign = 0;  // top
-    int horizontalAlign = 0;  // start
+    // Compute non-default stackAlign
+    int32_t stackAlign = 0;
+    auto flexDirection = yogaStyle.flexDirection();
+    bool isColumn = (flexDirection == FlexDirection::Column ||
+                     flexDirection == FlexDirection::ColumnReverse);
 
-    if (justifyContent == Justify::Center) {
-      horizontalAlign = 1;  // center
-    } else if (justifyContent == Justify::FlexEnd) {
-      horizontalAlign = 2;  // end
+    if (isColumn) {
+      int verticalAlign = 0;
+      int horizontalAlign = 0;
+      if (justifyContent == Justify::Center) verticalAlign = 1;
+      else if (justifyContent == Justify::FlexEnd) verticalAlign = 2;
+      if (alignItems == Align::Center) horizontalAlign = 1;
+      else if (alignItems == Align::FlexEnd) horizontalAlign = 2;
+      stackAlign = verticalAlign * 3 + horizontalAlign;
+    } else {
+      int verticalAlign = 0;
+      int horizontalAlign = 0;
+      if (justifyContent == Justify::Center) horizontalAlign = 1;
+      else if (justifyContent == Justify::FlexEnd) horizontalAlign = 2;
+      if (alignItems == Align::Center) verticalAlign = 1;
+      else if (alignItems == Align::FlexEnd) verticalAlign = 2;
+      stackAlign = verticalAlign * 3 + horizontalAlign;
     }
 
-    if (alignItems == Align::Center) {
-      verticalAlign = 1;  // center
-    } else if (alignItems == Align::FlexEnd) {
-      verticalAlign = 2;  // bottom
+    node.setStackAlignment(stackAlign);
+
+    if (isCustomNode) {
+      return;
     }
-
-    stackAlign = verticalAlign * 3 + horizontalAlign;
-  }
-
-  // 使用 setStackAlignment 设置 Stack/Custom 节点的内容对齐
-  node.setStackAlignment(stackAlign);
-
-  // [方案变更] CustomNode 方案：以下属性（justifyContent/alignItems/flexDirection/
-  // flexWrap/alignContent）由自实现 Flex 算法处理，设置到 ArkUI 节点上无效
-  // （Column/Flex 特有属性）。仅保留上方 setStackAlignment（对 CustomNode 有效）。
-  if (isCustomNode) {
-    return;
   }
 
   // === 原 FlexNode 容器属性设置逻辑（保留，不删除）===
+  auto flexDirection = yogaStyle.flexDirection();
 
   // 2. JustifyContent (应用到 Container)
   if (justifyContent != Justify::FlexStart) {
@@ -326,6 +296,28 @@ void DirectNodeLayoutHelper::applyMarginToNode(
     const ViewProps& props) {
   const auto& yogaStyle = props.yogaStyle;
 
+  // O3 fast path: check if any margin is defined at all.
+  // Most nodes have no margin. Quick unit checks (~7 int comparisons)
+  // avoid 4x getEdgeValue calls (~12 yogaStyle reads + 4 lambda evals).
+  {
+    auto allM = yogaStyle.margin(Edge::All);
+    if (allM.unit() == Unit::Undefined) {
+      auto hM = yogaStyle.margin(Edge::Horizontal);
+      auto vM = yogaStyle.margin(Edge::Vertical);
+      if (hM.unit() == Unit::Undefined && vM.unit() == Unit::Undefined) {
+        auto tM = yogaStyle.margin(Edge::Top);
+        auto rM = yogaStyle.margin(Edge::Right);
+        auto bM = yogaStyle.margin(Edge::Bottom);
+        auto lM = yogaStyle.margin(Edge::Left);
+        if (tM.unit() == Unit::Undefined && rM.unit() == Unit::Undefined &&
+            bM.unit() == Unit::Undefined && lM.unit() == Unit::Undefined) {
+          return;  // No margin defined at all
+        }
+      }
+    }
+  }
+
+  // Slow path: resolve each edge value
   float marginTop = getEdgeValue(yogaStyle, Edge::Top, true);
   float marginRight = getEdgeValue(yogaStyle, Edge::Right, true);
   float marginBottom = getEdgeValue(yogaStyle, Edge::Bottom, true);

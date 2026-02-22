@@ -43,12 +43,16 @@ struct NodeChildData {
 };
 
 // OH_ArkUI_RunTaskInScope is only supported in API Level 20 and above versions
+// Cache the result since API version never changes at runtime.
 bool IsNewAPIVersion() {
-  auto result = OH_GetSdkApiVersion() >= 20;
-  if (result) {
-    DynamicArkUILoader::init();
-  }
-  return result && DynamicArkUILoader::isAvailable();
+  static const bool cachedResult = [] {
+    auto apiOk = OH_GetSdkApiVersion() >= OH_SDK_API_LEVEL_20;
+    if (apiOk) {
+      DynamicArkUILoader::init();
+    }
+    return apiOk && DynamicArkUILoader::isAvailable();
+  }();
+  return cachedResult;
 }
 
 } // namespace
