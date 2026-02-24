@@ -12,6 +12,15 @@ import { Logger } from '../io';
 import { DescriptiveError } from '../core';
 import { randomUUID } from 'node:crypto';
 
+const ENABLE_DEBUG_LOG = process.env.RNOH_BUNDLE_DEBUG === 'true';
+
+function debugLog(message: string) {
+  if (ENABLE_DEBUG_LOG) {
+    const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 23);
+    console.log(`[${timestamp}] ${message}`);
+  }
+}
+
 type MetroConfig = Awaited<ReturnType<typeof Metro.loadConfig>>;
 
 const HERMESC_BIN_PATH = {
@@ -144,6 +153,7 @@ export const commandBundleHarmony: Command = {
       const assets = await retrieveAssetsData(metroConfig, buildOptions);
 
       if (shouldGenerateHbcBundle) {
+        debugLog('Starting Hermes bytecode compilation...');
         await saveHbcBundle(
           logger,
           bundle.code,
@@ -151,11 +161,14 @@ export const commandBundleHarmony: Command = {
           args.hermescDir,
           args.hermescOptions
         );
+        debugLog('Hermes bytecode compilation finished');
       } else {
         await saveJSBundle(logger, bundle, bundleOutput);
       }
       maybeSaveSourceMap(logger, bundle, args.sourcemapOutput);
       await copyAssets(logger, assets, assetsDest);
+      debugLog('Assets copy completed, cleaning up...');
+      debugLog('Bundle process finished, exiting');
     } catch (err) {
       if (err instanceof DescriptiveError) {
         logger.descriptiveError(err);
@@ -215,19 +228,23 @@ async function saveHbcBundle(
   }
 
   const tmpBundlePath = `${os.tmpdir()}${pathUtils.sep}b-${randomUUID()}.harmony.js`;
+  debugLog('Writing temporary JS bundle...');
   await fse.writeFile(tmpBundlePath, bundleCode);
   const hbcFilePath = bundleOutput.endsWith('.hbc')
     ? bundleOutput
     : pathUtils.join(pathUtils.dirname(bundleOutput), 'hermes_bundle.hbc');
   const hermescOptionsString =
     hermescOptions?.map((e) => `-${e}`).join(' ') || '';
+  debugLog(`Executing hermesc compiler: ${resolvedHermescPath}`);
   execSync(
     `${resolvedHermescPath} ${hermescOptionsString} --emit-binary -out ${hbcFilePath} ${tmpBundlePath}`,
     {
       stdio: 'inherit',
     }
   );
+  debugLog('Hermesc execution completed, cleaning up temp file...');
   fs.unlinkSync(tmpBundlePath);
+  debugLog('Temp file deleted');
   logger.info((s) => `Created ${hbcFilePath}`);
 }
 
