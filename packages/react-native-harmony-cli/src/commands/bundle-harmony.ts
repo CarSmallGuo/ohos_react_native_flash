@@ -2,7 +2,7 @@ import { Command } from './types';
 import fs from 'node:fs';
 import os from 'os';
 import fse from 'fs-extra';
-import Metro from 'metro';
+import Metro, { loadConfig } from 'metro';
 import { RunBuildOptions as BuildOptions } from 'metro';
 import MetroServer from 'metro/src/Server';
 import pathUtils from 'path';
@@ -151,16 +151,34 @@ export const commandBundleHarmony: Command = {
           args.hermescDir,
           args.hermescOptions
         );
+        console.log(`[INFO] HBC bundle saved.`);
       } else {
+        console.log(`[INFO] Saving JS bundle to ${bundleOutput}...`);
         await saveJSBundle(logger, bundle, bundleOutput);
+        console.log(`[INFO] JS bundle saved.`);
       }
+      console.log(`[INFO] Saving source map (if any)...`);
       maybeSaveSourceMap(logger, bundle, args.sourcemapOutput);
-      await copyAssets(logger, assets, assetsDest);
+      console.log(`[INFO] Source map step done.`);
+
+      console.log(
+        `[INFO] Copying ${assets?.length ?? 0} asset(s) to ${assetsDest}...`
+      );
+      if (assets) {
+        await copyAssets(logger, assets, assetsDest);
+      }
+      console.log(`[INFO] Assets copy done. All steps completed!`);
     } catch (err) {
       if (err instanceof DescriptiveError) {
         logger.descriptiveError(err);
         return;
       } else {
+        console.log(
+          `[ERROR] Unexpected error: ${(err as any)?.message || err}`
+        );
+        if ((err as any)?.stack) {
+          console.log(`[ERROR] Stack trace: ${(err as any).stack}`);
+        }
         throw err;
       }
     }
@@ -174,7 +192,14 @@ async function loadMetroConfig(options: {
   if (!options.config) {
     delete options.config;
   }
-  return await Metro.loadConfig(options);
+  try {
+    return await loadConfig(options);
+  } catch (error) {
+    console.log(
+      `[ERROR] Failed to load Metro config: ${(error as any)?.message || error}`
+    );
+    throw error;
+  }
 }
 
 async function createBundle(
@@ -221,13 +246,21 @@ async function saveHbcBundle(
     : pathUtils.join(pathUtils.dirname(bundleOutput), 'hermes_bundle.hbc');
   const hermescOptionsString =
     hermescOptions?.map((e) => `-${e}`).join(' ') || '';
-  execSync(
-    `${resolvedHermescPath} ${hermescOptionsString} --emit-binary -out ${hbcFilePath} ${tmpBundlePath}`,
-    {
-      stdio: 'inherit',
-    }
-  );
-  fs.unlinkSync(tmpBundlePath);
+  try {
+    execSync(
+      `${resolvedHermescPath} ${hermescOptionsString} --emit-binary -out ${hbcFilePath} ${tmpBundlePath}`,
+      {
+        stdio: 'inherit',
+      }
+    );
+  } catch (error) {
+    console.log(
+      `[ERROR] hermesc compilation failed: ${(error as any)?.message || error}`
+    );
+    throw error;
+  } finally {
+    fs.unlinkSync(tmpBundlePath);
+  }
   logger.info((s) => `Created ${hbcFilePath}`);
 }
 
