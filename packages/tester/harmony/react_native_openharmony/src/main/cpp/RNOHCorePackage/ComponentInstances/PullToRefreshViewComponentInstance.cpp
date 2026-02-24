@@ -141,6 +141,7 @@ void PullToRefreshViewComponentInstance::onPropsChanged(
 
 void PullToRefreshViewComponentInstance::onRefresh() {
   m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_VISIBLE);
+  getLocalRootArkUINode().setNativeRefreshing(true);
   if (m_enableOnRefreshNativeEvent) {
     m_refreshNode.setNativeRefreshing(m_props->refreshing);
     m_eventEmitter->onRefresh({});
@@ -178,6 +179,7 @@ void PullToRefreshViewComponentInstance::onRefreshStateChanged(
   m_willIgnoreNextOffsetChange__hack__ = false;
   switch (state) {
     case RefreshStatus::REFRESH_STATUS_DRAG: {
+      m_enableOnRefreshNativeEvent = true;
       m_refreshIndicatorContainerNode.setVisibility(ARKUI_VISIBILITY_VISIBLE);
       break;
     }
