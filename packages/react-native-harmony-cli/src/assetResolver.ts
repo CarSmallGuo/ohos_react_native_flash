@@ -127,8 +127,43 @@ function copyFile(
       onFinished(err);
       return;
     }
-    fs.createReadStream(src)
-      .pipe(fs.createWriteStream(dest))
-      .on('finish', onFinished);
+    
+    const readStream = fs.createReadStream(src);
+    const writeStream = fs.createWriteStream(dest);
+    
+    let finished = false;
+    const handleFinish = (error?: Error) => {
+      if (finished) return;
+      finished = true;
+      
+      // Clean up listeners to prevent memory leaks
+      readStream.removeAllListeners();
+      writeStream.removeAllListeners();
+      
+      if (error) {
+        // Clean up incomplete file on error
+        writeStream.close();
+        fs.unlink(dest, () => {
+          onFinished(error);
+        });
+      } else {
+        onFinished();
+      }
+    };
+    
+    // Handle errors from both streams
+    readStream.on('error', (err) => {
+      handleFinish(new Error(`Failed to read source file ${src}: ${err.message}`));
+    });
+    
+    writeStream.on('error', (err) => {
+      handleFinish(new Error(`Failed to write destination file ${dest}: ${err.message}`));
+    });
+    
+    // Pipe and handle completion
+    readStream
+      .pipe(writeStream)
+      .on('finish', () => handleFinish())
+      .on('error', handleFinish);
   });
 }
