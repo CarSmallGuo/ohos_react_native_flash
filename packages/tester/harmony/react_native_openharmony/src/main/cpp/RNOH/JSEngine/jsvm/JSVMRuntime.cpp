@@ -25,7 +25,7 @@ std::unordered_map<std::string, std::vector<uint8_t>> JSVMRuntime::codeCacheL2 =
 thread_local bool JSVMPointerValue::isJsThread = false;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
-    : hostObjectClass(nullptr) {
+    : hostObjectClass(nullptr), instrumentation_(*this) {
   DLOG(INFO) << __func__;
   static std::mutex lockInit;
   {
@@ -1177,6 +1177,27 @@ inline void JSVMRuntime::ClearException(JSVM_Status status) const {
 
 JSVM_Status JSVMRuntime::getHeapStatistics(JSVM_HeapStatistics* result) {
   return OH_JSVM_GetHeapStatistics(vm, result);
+}
+
+void JSVMRuntime::notifyMemoryPressure(JSVM_MemoryPressureLevel level) {
+  if (unlikely(env == nullptr)) {
+    LOG(WARNING) << "JSVMRuntime::notifyMemoryPressure called with null env";
+    return;
+  }
+  auto status = OH_JSVM_MemoryPressureNotification(env, level);
+  ClearException(status);
+}
+
+Instrumentation& JSVMRuntime::instrumentation() {
+  return instrumentation_;
+}
+
+void JSVMRuntime::JSVMInstrumentation::collectGarbage(std::string cause) {
+  if (cause.find("TRIM_MEMORY_BACKGROUND") != std::string::npos) {
+    DLOG(INFO) << "JSVMInstrumentation::collectGarbage cause=" << cause
+               << ", mappedLevel=CRITICAL";
+    runtime_.notifyMemoryPressure(JSVM_MEMORY_PRESSURE_LEVEL_CRITICAL);
+  }
 }
 
 } // namespace jsvm
