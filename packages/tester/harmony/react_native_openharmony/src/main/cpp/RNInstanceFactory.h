@@ -290,6 +290,10 @@ std::shared_ptr<RNInstanceInternal> createRNInstance(
       featureFlagRegistry->isFeatureFlagOn("ENABLE_MODAL_CONTENT_SHRINK");
   facebook::react::GuideLayout::getInstance().setModalContentShrinkEnabled(
       enableModalContentShrink);
+  // Configure background GC feature
+  auto enableBackgroundGC =
+      featureFlagRegistry->isFeatureFlagOn("ENABLE_BACKGROUND_GC");
+  rnInstance->setEnableBackgroundGC(enableBackgroundGC);
   componentInstanceDependencies->rnInstance = rnInstance;
   auto imageSourceResolver = std::make_shared<ImageSourceResolver>(
       arkTSMessageHub, rnInstance, std::move(imageSourceByName));
