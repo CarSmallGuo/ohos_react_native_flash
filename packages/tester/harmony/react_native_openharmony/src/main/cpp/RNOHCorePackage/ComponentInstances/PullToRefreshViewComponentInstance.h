@@ -53,6 +53,7 @@ class PullToRefreshViewComponentInstance
 
  protected:
   void onNativeResponderBlockChange(bool isBlocked) override;
+  void onFinalizeUpdates() override;
 
  public:
   PullToRefreshViewComponentInstance(Context context);
