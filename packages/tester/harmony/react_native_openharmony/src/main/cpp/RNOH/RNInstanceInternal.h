@@ -172,6 +172,10 @@ class RNInstanceInternal
       std::string eventName,
       napi_value payload);
   void onMemoryLevel(size_t memoryLevel);
+  void onBackground();
+  void setEnableBackgroundGC(bool enable) {
+    m_shouldEnableBackgroundGC = enable;
+  }
   void updateState(
       napi_env env,
       std::string const& componentName,
@@ -271,5 +275,6 @@ class RNInstanceInternal
   std::shared_ptr<facebook::react::JSRuntimeFactory> m_jsEngineProvider;
   std::shared_ptr<JSFpsMonitor> m_jsFpsMonitor;
   std::atomic<int64_t> m_cachedJSRuntimeHeapUsage{0};
+  bool m_shouldEnableBackgroundGC{false};
 };
 } // namespace rnoh
