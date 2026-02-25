@@ -249,3 +249,12 @@ void PullToRefreshViewComponentInstance::onNativeResponderBlockChange(
     bool isBlocked) {
   getLocalRootArkUINode().setRefreshPullDownRatio(isBlocked ? 0.0 : 1.0);
 }
+
+void PullToRefreshViewComponentInstance::onFinalizeUpdates() {
+  CppComponentInstance::onFinalizeUpdates();
+  if (!this->getChildren().empty() && this->getChildren()[0] != nullptr) {
+    auto& child = this->getChildren()[0];
+    auto childLayoutMetrics = child->getLayoutMetrics();
+    child->getLocalRootArkUINode().setLayoutRect(childLayoutMetrics);
+  }
+}
