@@ -8,7 +8,10 @@
 #ifndef JSVMRUNTIME_H
 #define JSVMRUNTIME_H
 #include <cxxreact/MessageQueueThread.h>
+#include <jsi/instrumentation.h>
+#include <chrono>
 #include <deque>
+#include <iosfwd>
 #include <unordered_map>
 #include "JSVMUtil.h"
 #include "ark_runtime/jsvm.h"
@@ -50,6 +53,9 @@ class JSVMRuntime : public Runtime {
   bool isInspectable();
 
   JSVM_Status getHeapStatistics(JSVM_HeapStatistics* result);
+
+  void notifyMemoryPressure(JSVM_MemoryPressureLevel level);
+  Instrumentation& instrumentation() override;
 
  protected:
   Runtime::PointerValue* cloneSymbol(const Runtime::PointerValue* pv);
@@ -180,6 +186,46 @@ class JSVMRuntime : public Runtime {
   std::shared_ptr<facebook::react::MessageQueueThread> jsQueue;
   JSVM_Ref hostObjectClass;
   std::deque<Function> microtaskQueue_;
+
+  class JSVMInstrumentation : public Instrumentation {
+   public:
+    explicit JSVMInstrumentation(JSVMRuntime& runtime) : runtime_(runtime) {}
+
+    std::string getRecordedGCStats() override {
+      return "";
+    }
+
+    std::unordered_map<std::string, int64_t> getHeapInfo(bool) override {
+      return std::unordered_map<std::string, int64_t>{};
+    }
+
+    void collectGarbage(std::string cause) override;
+
+    void startTrackingHeapObjectStackTraces(
+        std::function<void(
+            uint64_t,
+            std::chrono::microseconds,
+            std::vector<HeapStatsUpdate>)>) override {}
+    void stopTrackingHeapObjectStackTraces() override {}
+
+    void startHeapSampling(size_t) override {}
+    void stopHeapSampling(std::ostream&) override {}
+
+    void createSnapshotToFile(const std::string&, const HeapSnapshotOptions&) override {}
+    void createSnapshotToStream(std::ostream&, const HeapSnapshotOptions&) override {}
+
+    std::string flushAndDisableBridgeTrafficTrace() override {
+      return "";
+    }
+
+    void writeBasicBlockProfileTraceToFile(const std::string&) const override {}
+    void dumpProfilerSymbolsToFile(const std::string&) const override {}
+
+   private:
+    JSVMRuntime& runtime_;
+  };
+
+  JSVMInstrumentation instrumentation_;
 
  private:
   enum { RADIX_MIN = 2, RADIX_MAX = 36 };
