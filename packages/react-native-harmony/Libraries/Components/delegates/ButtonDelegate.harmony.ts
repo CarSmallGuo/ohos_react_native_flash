@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { TextStyle, ViewStyle } from 'react-native';
+import { TextStyle, ViewStyle } from '../../StyleSheet/StyleSheetTypes';
 import { BaseButtonDelegate } from './BaseButtonDelegate';
 
 export default class ButtonDelegate extends BaseButtonDelegate {

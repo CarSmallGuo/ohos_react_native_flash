@@ -147,53 +147,17 @@ index 0000000000000000000000000000000000000000..da064b989c8c8baf1b8245fca87641df
 +  return ref;
 +}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
-index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761f44a369d 100644
+index b6cf4e854e9..5bc774167b4 100644
 --- a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
-@@ -8,12 +8,13 @@
-  * @format
-  */
- 
--import type {HostInstance} from '../../../src/private/types/HostInstance';
--import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
-+import type { HostInstance } from '../../../src/private/types/HostInstance';
-+import type { EventSubscription } from '../../vendor/emitter/EventEmitter';
- 
+@@ -14,6 +14,7 @@ import type {EventSubscription} from '../../vendor/emitter/EventEmitter';
  import RCTDeviceEventEmitter from '../../EventEmitter/RCTDeviceEventEmitter';
--import {sendAccessibilityEvent} from '../../ReactNative/RendererProxy';
-+import { sendAccessibilityEvent } from '../../ReactNative/RendererProxy';
+ import {sendAccessibilityEvent} from '../../ReactNative/RendererProxy';
  import Platform from '../../Utilities/Platform';
 +import AccessibilityInfoDelegate from './delegates/AccessibilityInfoDelegate'; // RNC_patch
  import legacySendAccessibilityEvent from './legacySendAccessibilityEvent';
  import NativeAccessibilityInfoAndroid from './NativeAccessibilityInfo';
  import NativeAccessibilityManagerIOS from './NativeAccessibilityManager';
-@@ -26,7 +27,7 @@ type AccessibilityEventDefinitionsAndroid = {
- 
- // Events that are only supported on iOS.
- type AccessibilityEventDefinitionsIOS = {
--  announcementFinished: [{announcement: string, success: boolean}],
-+  announcementFinished: [{ announcement: string, success: boolean }],
-   boldTextChanged: [boolean],
-   grayscaleChanged: [boolean],
-   invertColorsChanged: [boolean],
-@@ -49,7 +50,7 @@ const EventNames: Map<
-   $Keys<AccessibilityEventDefinitions>,
-   string,
- > = Platform.OS === 'android'
--  ? new Map([
-+    ? new Map([
-       ['change', 'touchExplorationDidChange'],
-       ['reduceMotionChanged', 'reduceMotionDidChange'],
-       ['highTextContrastChanged', 'highTextContrastDidChange'],
-@@ -58,7 +59,7 @@ const EventNames: Map<
-       ['invertColorsChanged', 'invertColorDidChange'],
-       ['grayscaleChanged', 'grayscaleModeDidChange'],
-     ])
--  : new Map([
-+    : new Map([
-       ['announcementFinished', 'announcementFinished'],
-       ['boldTextChanged', 'boldTextChanged'],
-       ['change', 'screenReaderChanged'],
 @@ -70,6 +71,8 @@ const EventNames: Map<
        ['darkerSystemColorsChanged', 'darkerSystemColorsChanged'],
      ]);
@@ -203,55 +167,34 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
  /**
   * Sometimes it's useful to know whether or not the device has a screen reader
   * that is currently active. The `AccessibilityInfo` API is designed for this
-@@ -89,7 +92,9 @@ const AccessibilityInfo = {
-    * See https://reactnative.dev/docs/accessibilityinfo#isBoldTextEnabled
-    */
+@@ -91,6 +94,8 @@ const AccessibilityInfo = {
    isBoldTextEnabled(): Promise<boolean> {
--    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.isBoldTextEnabled();
-+    } else if (Platform.OS === 'android') {
+     if (Platform.OS === 'android') {
        return Promise.resolve(false);
++    } else if (Platform.OS === 'harmony') {
++      return DELEGATE.isBoldTextEnabled();
      } else {
        return new Promise((resolve, reject) => {
-@@ -114,9 +119,13 @@ const AccessibilityInfo = {
-    * See https://reactnative.dev/docs/accessibilityinfo#isGrayscaleEnabled
-    */
-   isGrayscaleEnabled(): Promise<boolean> {
--    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.isGrayscaleEnabled();
-+    } else if (Platform.OS === 'android') {
-       return new Promise((resolve, reject) => {
--        if (NativeAccessibilityInfoAndroid?.isGrayscaleEnabled != null) {
-+        if (
-+          NativeAccessibilityInfoAndroid?.isGrayscaleEnabled != null
-+        ) {
-           NativeAccessibilityInfoAndroid.isGrayscaleEnabled(resolve);
-         } else {
-           reject(null);
-@@ -145,10 +154,17 @@ const AccessibilityInfo = {
-    * See https://reactnative.dev/docs/accessibilityinfo#isInvertColorsEnabled
-    */
-   isInvertColorsEnabled(): Promise<boolean> {
--    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.isInvertColorsEnabled();
-+    } else if (Platform.OS === 'android') {
-       return new Promise((resolve, reject) => {
--        if (NativeAccessibilityInfoAndroid?.isInvertColorsEnabled != null) {
--          NativeAccessibilityInfoAndroid.isInvertColorsEnabled(resolve);
-+        if (
-+          NativeAccessibilityInfoAndroid?.isInvertColorsEnabled !=
-+          null
-+        ) {
-+          NativeAccessibilityInfoAndroid.isInvertColorsEnabled(
-+            resolve,
-+          );
-         } else {
+         if (NativeAccessibilityManagerIOS != null) {
+@@ -122,6 +127,8 @@ const AccessibilityInfo = {
            reject(null);
          }
-@@ -176,10 +192,15 @@ const AccessibilityInfo = {
+       });
++    } else if (Platform.OS === 'harmony') {
++      return DELEGATE.isGrayscaleEnabled();
+     } else {
+       return new Promise((resolve, reject) => {
+         if (NativeAccessibilityManagerIOS != null) {
+@@ -153,6 +160,8 @@ const AccessibilityInfo = {
+           reject(null);
+         }
+       });
++    } else if (Platform.OS === 'harmony') {
++      return DELEGATE.isInvertColorsEnabled();
+     } else {
+       return new Promise((resolve, reject) => {
+         if (NativeAccessibilityManagerIOS != null) {
+@@ -176,6 +185,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isReduceMotionEnabled
     */
    isReduceMotionEnabled(): Promise<boolean> {
@@ -261,30 +204,7 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
          if (NativeAccessibilityInfoAndroid != null) {
--          NativeAccessibilityInfoAndroid.isReduceMotionEnabled(resolve);
-+          NativeAccessibilityInfoAndroid.isReduceMotionEnabled(
-+            resolve,
-+          );
-         } else {
-           reject(null);
-         }
-@@ -205,8 +226,13 @@ const AccessibilityInfo = {
-   isHighTextContrastEnabled(): Promise<boolean> {
-     return new Promise((resolve, reject) => {
-       if (Platform.OS === 'android') {
--        if (NativeAccessibilityInfoAndroid?.isHighTextContrastEnabled != null) {
--          NativeAccessibilityInfoAndroid.isHighTextContrastEnabled(resolve);
-+        if (
-+          NativeAccessibilityInfoAndroid?.isHighTextContrastEnabled !=
-+          null
-+        ) {
-+          NativeAccessibilityInfoAndroid.isHighTextContrastEnabled(
-+            resolve,
-+          );
-         } else {
-           reject(null);
-         }
-@@ -251,6 +277,9 @@ const AccessibilityInfo = {
+@@ -251,6 +263,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#prefersCrossFadeTransitions
     */
    prefersCrossFadeTransitions(): Promise<boolean> {
@@ -294,17 +214,16 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
          return Promise.resolve(false);
-@@ -279,6 +308,9 @@ const AccessibilityInfo = {
-    * See https://reactnative.dev/docs/accessibilityinfo#isReduceTransparencyEnabled
-    */
+@@ -281,6 +296,8 @@ const AccessibilityInfo = {
    isReduceTransparencyEnabled(): Promise<boolean> {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.isReduceTransparencyEnabled();
-+    }
      if (Platform.OS === 'android') {
        return Promise.resolve(false);
++    } else if (Platform.OS === 'harmony') {
++      return DELEGATE.isReduceTransparencyEnabled();
      } else {
-@@ -304,10 +336,15 @@ const AccessibilityInfo = {
+       return new Promise((resolve, reject) => {
+         if (NativeAccessibilityManagerIOS != null) {
+@@ -304,6 +321,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isScreenReaderEnabled
     */
    isScreenReaderEnabled(): Promise<boolean> {
@@ -314,14 +233,7 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
          if (NativeAccessibilityInfoAndroid != null) {
--          NativeAccessibilityInfoAndroid.isTouchExplorationEnabled(resolve);
-+          NativeAccessibilityInfoAndroid.isTouchExplorationEnabled(
-+            resolve,
-+          );
-         } else {
-           reject(null);
-         }
-@@ -335,13 +372,19 @@ const AccessibilityInfo = {
+@@ -335,6 +355,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo/#isaccessibilityserviceenabled-android
     */
    isAccessibilityServiceEnabled(): Promise<boolean> {
@@ -331,230 +243,56 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
          if (
-           NativeAccessibilityInfoAndroid != null &&
--          NativeAccessibilityInfoAndroid.isAccessibilityServiceEnabled != null
-+          NativeAccessibilityInfoAndroid.isAccessibilityServiceEnabled !=
-+          null
-         ) {
--          NativeAccessibilityInfoAndroid.isAccessibilityServiceEnabled(resolve);
-+          NativeAccessibilityInfoAndroid.isAccessibilityServiceEnabled(
-+            resolve,
-+          );
-         } else {
-           reject(null);
-         }
-@@ -394,100 +437,128 @@ const AccessibilityInfo = {
-    *
-    * See https://reactnative.dev/docs/accessibilityinfo#addeventlistener
+@@ -400,6 +423,9 @@ const AccessibilityInfo = {
+     handler: (...AccessibilityEventDefinitions[K]) => void,
+   ): EventSubscription {
+     const deviceEventName = EventNames.get(eventName);
++    if (Platform.OS === 'harmony') {
++      return RCTDeviceEventEmitter.addListener(deviceEventName ?? eventName, handler);
++    }
+     return deviceEventName == null
+       ? {remove(): void {}}
+       : // $FlowFixMe[incompatible-type]
+@@ -412,7 +438,11 @@ const AccessibilityInfo = {
+    * See https://reactnative.dev/docs/accessibilityinfo#setaccessibilityfocus
     */
--  addEventListener<K: $Keys<AccessibilityEventDefinitions>>(
-+  addEventListener<K: $Keys< AccessibilityEventDefinitions >> (
-     eventName: K,
--    // $FlowFixMe[incompatible-type] - Flow bug with unions and generics (T128099423)
--    handler: (...AccessibilityEventDefinitions[K]) => void,
--  ): EventSubscription {
--    const deviceEventName = EventNames.get(eventName);
--    return deviceEventName == null
--      ? {remove(): void {}}
--      : // $FlowFixMe[incompatible-type]
--        RCTDeviceEventEmitter.addListener(deviceEventName, handler);
--  },
-+  // $FlowFixMe[incompatible-type] - Flow bug with unions and generics (T128099423)
-+  handler: (...AccessibilityEventDefinitions[K]) => void,
-+    ): EventSubscription {
-+  const deviceEventName = EventNames.get(eventName);
-+  if (Platform.OS === 'harmony') {
-+    return RCTDeviceEventEmitter.addListener(
-+      deviceEventName ?? eventName,
-+      handler,
-+    );
-+  }
-+  return deviceEventName == null
-+    ? { remove(): void { } }
-+    : // $FlowFixMe[incompatible-type]
-+    RCTDeviceEventEmitter.addListener(deviceEventName, handler);
-+},
+   setAccessibilityFocus(reactTag: number): void {
+-    legacySendAccessibilityEvent(reactTag, 'focus');
++    if (Platform.OS === 'harmony') {
++      DELEGATE.setAccessibilityFocus(reactTag);
++    } else {
++      legacySendAccessibilityEvent(reactTag, 'focus');
++    }
+   },
  
--  /**
--   * Set accessibility focus to a React component.
--   *
--   * See https://reactnative.dev/docs/accessibilityinfo#setaccessibilityfocus
--   */
--  setAccessibilityFocus(reactTag: number): void {
-+/**
-+ * Set accessibility focus to a React component.
-+ *
-+ * See https://reactnative.dev/docs/accessibilityinfo#setaccessibilityfocus
-+ */
-+setAccessibilityFocus(reactTag: number): void {
-+  if (Platform.OS === 'harmony') {
-+    DELEGATE.setAccessibilityFocus(reactTag);
-+  } else {
-     legacySendAccessibilityEvent(reactTag, 'focus');
--  },
-+  }
-+},
- 
--  /**
--   * Send a named accessibility event to a HostComponent.
--   */
--  sendAccessibilityEvent(
--    handle: HostInstance,
--    eventType: AccessibilityEventTypes,
--  ) {
--    // iOS only supports 'focus' event types
--    if (Platform.OS === 'ios' && eventType === 'click') {
--      return;
--    }
--    // route through React renderer to distinguish between Fabric and non-Fabric handles
--    sendAccessibilityEvent(handle, eventType);
--  },
-+/**
-+ * Send a named accessibility event to a HostComponent.
-+ */
-+sendAccessibilityEvent(
-+  handle: HostInstance,
-+  eventType: AccessibilityEventTypes,
-+) {
-+  // iOS only supports 'focus' event types
-+  if (Platform.OS === 'ios' && eventType === 'click') {
-+    return;
-+  }
-+  // route through React renderer to distinguish between Fabric and non-Fabric handles
-+  sendAccessibilityEvent(handle, eventType);
-+},
- 
--  /**
--   * Post a string to be announced by the screen reader.
--   *
--   * See https://reactnative.dev/docs/accessibilityinfo#announceforaccessibility
--   */
--  announceForAccessibility(announcement: string): void {
--    if (Platform.OS === 'android') {
--      NativeAccessibilityInfoAndroid?.announceForAccessibility(announcement);
-+/**
-+ * Post a string to be announced by the screen reader.
-+ *
-+ * See https://reactnative.dev/docs/accessibilityinfo#announceforaccessibility
-+ */
-+announceForAccessibility(announcement: string): void {
-+  if (Platform.OS === 'harmony') {
-+    DELEGATE.announceForAccessibility(announcement);
-+  } else if (Platform.OS === 'android') {
-+    NativeAccessibilityInfoAndroid?.announceForAccessibility(
-+      announcement,
-+    );
-+  } else {
-+    NativeAccessibilityManagerIOS?.announceForAccessibility(
-+      announcement,
-+    );
-+  }
-+},
-+
-+/**
-+ * Post a string to be announced by the screen reader.
-+ * - `announcement`: The string announced by the screen reader.
-+ * - `options`: An object that configures the reading options.
-+ *   - `queue`: The announcement will be queued behind existing announcements. iOS only.
-+ */
-+announceForAccessibilityWithOptions(
-+  announcement: string,
-+  options: { queue?: boolean },
-+): void {
-+  if (Platform.OS === 'harmony') {
-+    DELEGATE.announceForAccessibilityWithOptions(announcement, options);
-+  } else if (Platform.OS === 'android') {
-+    NativeAccessibilityInfoAndroid?.announceForAccessibility(
-+      announcement,
-+    );
-+  } else {
-+    if (
-+      NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions
-+    ) {
-+      NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions(
-+        announcement,
-+        options,
-+      );
+   /**
+@@ -438,6 +468,8 @@ const AccessibilityInfo = {
+   announceForAccessibility(announcement: string): void {
+     if (Platform.OS === 'android') {
+       NativeAccessibilityInfoAndroid?.announceForAccessibility(announcement);
++    } else if (Platform.OS === 'harmony') {
++      DELEGATE.announceForAccessibility(announcement);
      } else {
--      NativeAccessibilityManagerIOS?.announceForAccessibility(announcement);
-+      NativeAccessibilityManagerIOS?.announceForAccessibility(
-+        announcement,
-+      );
+       NativeAccessibilityManagerIOS?.announceForAccessibility(announcement);
      }
--  },
-+  }
-+},
- 
--  /**
--   * Post a string to be announced by the screen reader.
--   * - `announcement`: The string announced by the screen reader.
--   * - `options`: An object that configures the reading options.
--   *   - `queue`: The announcement will be queued behind existing announcements. iOS only.
--   */
--  announceForAccessibilityWithOptions(
--    announcement: string,
--    options: {queue?: boolean},
--  ): void {
--    if (Platform.OS === 'android') {
--      NativeAccessibilityInfoAndroid?.announceForAccessibility(announcement);
--    } else {
--      if (NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions) {
--        NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions(
--          announcement,
--          options,
-+/**
-+ * Get the recommended timeout for changes to the UI needed by this user.
-+ *
-+ * See https://reactnative.dev/docs/accessibilityinfo#getrecommendedtimeoutmillis
-+ */
-+getRecommendedTimeoutMillis(originalTimeout: number): Promise < number > {
-+  if (Platform.OS === 'harmony') {
-+    return DELEGATE.getRecommendedTimeoutMillis(originalTimeout);
-+  } else if (Platform.OS === 'android') {
-+    return new Promise((resolve, reject) => {
-+      if (
-+        NativeAccessibilityInfoAndroid?.getRecommendedTimeoutMillis
-+      ) {
-+        NativeAccessibilityInfoAndroid.getRecommendedTimeoutMillis(
-+          originalTimeout,
-+          resolve,
-         );
-       } else {
--        NativeAccessibilityManagerIOS?.announceForAccessibility(announcement);
-+        resolve(originalTimeout);
-       }
--    }
--  },
--
--  /**
--   * Get the recommended timeout for changes to the UI needed by this user.
--   *
--   * See https://reactnative.dev/docs/accessibilityinfo#getrecommendedtimeoutmillis
--   */
--  getRecommendedTimeoutMillis(originalTimeout: number): Promise<number> {
--    if (Platform.OS === 'android') {
--      return new Promise((resolve, reject) => {
--        if (NativeAccessibilityInfoAndroid?.getRecommendedTimeoutMillis) {
--          NativeAccessibilityInfoAndroid.getRecommendedTimeoutMillis(
--            originalTimeout,
--            resolve,
--          );
--        } else {
--          resolve(originalTimeout);
--        }
--      });
--    } else {
-+    });
-+  } else {
+@@ -455,6 +487,8 @@ const AccessibilityInfo = {
+   ): void {
+     if (Platform.OS === 'android') {
+       NativeAccessibilityInfoAndroid?.announceForAccessibility(announcement);
++    } else if (Platform.OS === 'harmony') {
++      DELEGATE.announceForAccessibilityWithOptions(announcement, options);
+     } else {
+       if (NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions) {
+         NativeAccessibilityManagerIOS?.announceForAccessibilityWithOptions(
+@@ -484,6 +518,8 @@ const AccessibilityInfo = {
+           resolve(originalTimeout);
+         }
+       });
++    } else if (Platform.OS === 'harmony') {
++      return DELEGATE.getRecommendedTimeoutMillis(originalTimeout);
+     } else {
        return Promise.resolve(originalTimeout);
      }
--  },
-+},
- };
- 
--export default AccessibilityInfo;
-+export default AccessibilityInfo;
-\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..4d5b42fd7917d6fdd06e385ec57d76ff7cea47ce
@@ -909,15 +647,16 @@ index 6eca1569f3024881ffd645aa026dc5ee4090d93b..30c58fc7d3382ef5833e7f3e9e799aa7
      }
 diff --git a/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ce4b6755d41a8f4897ab7bb6cac42619dad69c8e
+index 00000000000..a24efdf8a31
 --- /dev/null
 +++ b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +/**
 + * @format
 + */
 +import {ReactNode} from 'react';
-+import type {KeyboardAvoidingViewProps, KeyboardMetrics} from 'react-native';
++import type { KeyboardAvoidingViewProps } from '../KeyboardAvoidingView';
++import type { KeyboardMetrics } from '../Keyboard';
 +
 +export type BaseKeyboardAvoidingViewDelegateContext = {
 +  getProps(): KeyboardAvoidingViewProps;
@@ -954,7 +693,7 @@ index 0000000000000000000000000000000000000000..c1cde588e266ccb21f63d1acb3b54304
 +
 +export default class KeyboardAvoidingViewDelegate extends BaseKeyboardAvoidingViewDelegate {}
 diff --git a/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js b/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
-index 4c6947a1fbc0d127b865f80b9760a136dddebb95..6673c05fd69563d1675c7e4182a42b1861804cc9 100644
+index 4c6947a1fbc..c65bc70cd9a 100644
 --- a/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
 +++ b/packages/react-native/Libraries/Components/RefreshControl/RefreshControl.js
 @@ -18,6 +18,7 @@ import PullToRefreshViewNativeComponent, {
@@ -965,45 +704,42 @@ index 4c6947a1fbc0d127b865f80b9760a136dddebb95..6673c05fd69563d1675c7e4182a42b18
  
  const Platform = require('../../Utilities/Platform').default;
  
-@@ -131,6 +132,14 @@ class RefreshControl extends React.Component<RefreshControlProps> {
+@@ -131,6 +132,15 @@ class RefreshControl extends React.Component<RefreshControlProps> {
    >;
    _lastNativeRefreshing: boolean = false;
  
 +  // RNC_patch
 +  _delegate: RefreshControlDelegate;
 +  constructor(props: RefreshControlProps) {
-+    super(props);
-+    this._delegate = Platform.OS === 'harmony' ? new RefreshControlDelegate({ getProps: () => this.props }) : null;
++    if (Platform.OS === 'harmony') {
++      super(props);
++      this._delegate = new RefreshControlDelegate({ getProps: () => this.props });
++    }
 +  }
-+
 +
    componentDidMount() {
      this._lastNativeRefreshing = this.props.refreshing;
    }
-@@ -145,7 +154,9 @@ class RefreshControl extends React.Component<RefreshControlProps> {
-       this.props.refreshing !== this._lastNativeRefreshing &&
-       this._nativeRef
-     ) {
--      if (Platform.OS === 'android') {
-+      if (Platform.OS === 'harmony') {
-+        this._delegate.onSetNativeRefreshing(this._nativeRef, this.props.refreshing);
-+      } else if (Platform.OS === 'android') {
-         AndroidSwipeRefreshLayoutCommands.setNativeRefreshing(
+@@ -150,6 +160,8 @@ class RefreshControl extends React.Component<RefreshControlProps> {
            this._nativeRef,
            this.props.refreshing,
-@@ -161,7 +172,12 @@ class RefreshControl extends React.Component<RefreshControlProps> {
-   }
- 
-   render(): React.Node {
--    if (Platform.OS === 'ios') {
-+    if (Platform.OS === 'harmony') {
+         );
++      } else if (Platform.OS === 'harmony') {
++        this._delegate.onSetNativeRefreshing(this._nativeRef, this.props.refreshing);
+       } else {
+         PullToRefreshCommands.setNativeRefreshing(
+           this._nativeRef,
+@@ -171,6 +183,11 @@ class RefreshControl extends React.Component<RefreshControlProps> {
+           onRefresh={this._onRefresh}
+         />
+       );
++    } else if (Platform.OS === 'harmony') {
 +      return this._delegate.renderNativeComponent({
 +        setNativeRef: this._setNativeRef,
 +        onRefresh: this._onRefresh,
 +      });
-+    } else if (Platform.OS === 'ios') {
-       const {enabled, colors, progressBackgroundColor, size, ...props} =
-         this.props;
+     } else {
+       const {tintColor, titleColor, title, ...props} = this.props;
        return (
 diff --git a/packages/react-native/Libraries/Components/RefreshControl/delegates/BaseRefreshControlDelegate.ts b/packages/react-native/Libraries/Components/RefreshControl/delegates/BaseRefreshControlDelegate.ts
 new file mode 100644
@@ -1070,7 +806,7 @@ index 0000000000000000000000000000000000000000..2e833015402fdaa05c06fdbf18894b2a
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893442172c6 100644
+index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..04caf635d24 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 @@ -48,6 +48,7 @@ import View from '../View/View';
@@ -1114,45 +850,30 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
    };
  
    componentDidMount() {
-@@ -930,11 +936,18 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
-    */
-   flashScrollIndicators: ScrollViewImperativeMethods['flashScrollIndicators'] =
-     () => {
--      const component = this.getNativeScrollRef();
--      if (component == null) {
--        return;
-+      if (Platform.OS === 'harmony') {
-+        this.setState(prev => ({ ...prev, showScrollIndicator: true }));
-+        setTimeout(() => {
-+          this.setState(prev => ({ ...prev, showScrollIndicator: false }));
-+        }, 500);
-+      } else {
-+        const component = this.getNativeScrollRef();
-+        if (component == null) {
-+          return;
-+        }
-+        Commands.flashScrollIndicators(component);
+@@ -935,6 +941,11 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+         return;
        }
--      Commands.flashScrollIndicators(component);
+       Commands.flashScrollIndicators(component);
++      // RNC_patch
++      this.setState(prev => ({...prev, showScrollIndicator: true}));
++      setTimeout(() => {
++        this.setState(prev => ({...prev, showScrollIndicator: false}));
++      }, 500);
      };
  
    /**
-@@ -1275,11 +1288,9 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
-    */
-   _handleScrollBeginDrag: (e: ScrollEvent) => void = (e: ScrollEvent) => {
-     FrameRateLogger.beginScroll(); // TODO: track all scrolls after implementing onScrollEndAnimation
--
--    if (
--      Platform.OS === 'android' &&
--      this.props.keyboardDismissMode === 'on-drag'
--    ) {
-+    if ((Platform.OS === 'harmony' &&
-+      this._delegate.shouldDismissKeyboardOnScrollBeginDrag(this.props)) || (Platform.OS === 'android' &&
-+      this.props.keyboardDismissMode === 'on-drag')) {
+@@ -1282,6 +1293,10 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+     ) {
        dismissKeyboard();
      }
++    if (Platform.OS === 'harmony' &&
++      this._delegate.shouldDismissKeyboardOnScrollBeginDrag(this.props)) {
++      dismissKeyboard();
++    }
  
-@@ -1731,7 +1742,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+     this.props.onScrollBeginDrag && this.props.onScrollBeginDrag(e);
+   };
+@@ -1731,7 +1746,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
          removeClippedSubviews={
            // Subview clipping causes issues with sticky headers on Android and
            // would be hard to fix properly in a performant way.
@@ -1161,7 +882,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
              ? false
              : this.props.removeClippedSubviews
          }
-@@ -1809,7 +1820,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1809,7 +1824,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
            this.props.pagingEnabled === true ||
            this.props.snapToInterval != null ||
            this.props.snapToOffsets != null,
@@ -1183,12 +904,11 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
        maintainVisibleContentPosition:
          ReactNativeFeatureFlags.disableMaintainVisibleContentPosition()
            ? undefined
-@@ -1827,7 +1852,16 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
-     );
- 
-     if (refreshControl != null) {
--      if (Platform.OS === 'ios') {
-+      if (Platform.OS === 'harmony') {
+@@ -1855,6 +1884,15 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+             {contentContainer}
+           </NativeScrollView>,
+         );
++      } else if (Platform.OS === 'harmony') {
 +        return this._delegate.renderScrollViewWithRefreshControl({
 +          NativeScrollView,
 +          props,
@@ -1197,10 +917,9 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
 +          contentContainer,
 +          baseStyle,
 +        });
-+      } else if (Platform.OS === 'ios') {
-         // On iOS the RefreshControl is a child of the ScrollView.
-         return (
-           // $FlowFixMe[incompatible-type] - Flow only knows element refs.
+       }
+     }
+     return (
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js b/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js
 index 82f9c93baf348c355de0ccbfe676ec75d1c53289..e3e853cc52e0937c45f622c1f33d3f63260487e1 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollViewNativeComponent.js
@@ -2402,63 +2121,6 @@ index 119e2a9815cc713d45b8dd98252a24fca3509a3e..3130af898602b7f7f2884c6596e93381
    android: {
      getConstantsForViewManager: (viewManagerName: string): ?Object => {
        if (getConstantsForViewManager) {
-diff --git a/packages/react-native/Libraries/ReactNative/I18nManager.js b/packages/react-native/Libraries/ReactNative/I18nManager.js
-index 48e0e03c646926ce29b54d35f57062f171f9cbdb..1a69cb9aae0343915c7837449aa29a51c7b5b7b2 100644
---- a/packages/react-native/Libraries/ReactNative/I18nManager.js
-+++ b/packages/react-native/Libraries/ReactNative/I18nManager.js
-@@ -8,17 +8,19 @@
-  * @format
-  */
- 
--import type {I18nManagerConstants} from './NativeI18nManager';
-+import type { I18nManagerConstants } from './NativeI18nManager';
- 
-+import Delegate from './delegates/I18nManagerDelegate';
-+import Platform from '../Utilities/Platform';
- import NativeI18nManager from './NativeI18nManager';
- 
- const i18nConstants: I18nManagerConstants = getI18nManagerConstants();
- 
- function getI18nManagerConstants(): I18nManagerConstants {
-   if (NativeI18nManager) {
--    const {isRTL, doLeftAndRightSwapInRTL, localeIdentifier} =
-+    const { isRTL, doLeftAndRightSwapInRTL, localeIdentifier } =
-       NativeI18nManager.getConstants();
--    return {isRTL, doLeftAndRightSwapInRTL, localeIdentifier};
-+    return { isRTL, doLeftAndRightSwapInRTL, localeIdentifier };
-   }
- 
-   return {
-@@ -27,8 +29,13 @@ function getI18nManagerConstants(): I18nManagerConstants {
-   };
- }
- 
-+const DELEGATE = new Delegate({ constantsCallback: getI18nManagerConstants });
-+
- export default {
-   getConstants: (): I18nManagerConstants => {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.getConstants();
-+    }
-     return i18nConstants;
-   },
- 
-@@ -56,7 +63,13 @@ export default {
-     NativeI18nManager.swapLeftAndRightInRTL(flipStyles);
-   },
- 
--  isRTL: i18nConstants.isRTL as I18nManagerConstants['isRTL'],
-+  isRTL: (Platform.OS === 'harmony' ? DELEGATE.isRTL : i18nConstants.isRTL) as I18nManagerConstants['isRTL'],
-   doLeftAndRightSwapInRTL:
--    i18nConstants.doLeftAndRightSwapInRTL as I18nManagerConstants['doLeftAndRightSwapInRTL'],
-+    (Platform.OS === 'harmony' ? DELEGATE.doLeftAndRightSwapInRTL : i18nConstants.doLeftAndRightSwapInRTL) as I18nManagerConstants['doLeftAndRightSwapInRTL'],
-+  get isRTL() {
-+    return (Platform.OS === 'harmony' ? DELEGATE.isRTL : i18nConstants.isRTL) as I18nManagerConstants['isRTL'];
-+  },
-+  get doLeftAndRightSwapInRTL() {
-+    return (Platform.OS === 'harmony' ? DELEGATE.doLeftAndRightSwapInRTL : i18nConstants.doLeftAndRightSwapInRTL) as I18nManagerConstants['doLeftAndRightSwapInRTL'];
-+  }
- };
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..378105fcd5f557d99522a333a79e8b4923f86f6d
@@ -2479,30 +2141,6 @@ index 0000000000000000000000000000000000000000..378105fcd5f557d99522a333a79e8b49
 +   */
 +  abstract selectAndroidOrIOSImplementation(): 'android' | 'ios';
 +}
-diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..91d68b59b51039bb5c60902ccb4793c0168066e1
---- /dev/null
-+++ b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
-@@ -0,0 +1,18 @@
-+/**
-+ * @format
-+ */
-+import type {I18nManagerConstants} from '../NativeI18nManager';
-+
-+export type I18nManagerContext = {
-+  constantsCallback: () => I18nManagerConstants;
-+};
-+
-+export abstract class BaseI18nManagerDelegate {
-+  constructor(protected ctx: I18nManagerContext) {}
-+
-+  abstract getConstants: () => I18nManagerConstants;
-+
-+  abstract isRTL: boolean;
-+
-+  abstract doLeftAndRightSwapInRTL: boolean;
-+}
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..73a752f4241fa30bec228b8d6ed9ba3e28f592b1
@@ -2519,36 +2157,6 @@ index 0000000000000000000000000000000000000000..73a752f4241fa30bec228b8d6ed9ba3e
 +  override selectAndroidOrIOSImplementation(): 'android' | 'ios' {
 +    throw new UnsupportedByPlatformError();
 +  }
-+}
-diff --git a/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4ce2188f84
---- /dev/null
-+++ b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
-@@ -0,0 +1,24 @@
-+/**
-+ * @format
-+ */
-+
-+import type {I18nManagerConstants} from '../NativeI18nManager';
-+import type {I18nManagerContext} from './BaseI18nManagerDelegate';
-+import {BaseI18nManagerDelegate} from './BaseI18nManagerDelegate';
-+
-+export default class I18nManagerDelegate extends BaseI18nManagerDelegate {
-+  i18nConstants: I18nManagerConstants;
-+  constructor(protected ctx: I18nManagerContext) {
-+    super(ctx);
-+    this.i18nConstants = ctx.constantsCallback();
-+    this.isRTL = this.i18nConstants.isRTL;
-+    this.doLeftAndRightSwapInRTL = this.i18nConstants.doLeftAndRightSwapInRTL;
-+  }
-+
-+  getConstants: () => I18nManagerConstants = () => {
-+    return this.i18nConstants;
-+  };
-+
-+  isRTL: boolean;
-+  doLeftAndRightSwapInRTL: boolean;
 +}
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
 index adfc6efc75087df36ac332c0955740085f706a10..4264999748347cc4519292af73cdb52ab753b4f0 100644
@@ -2755,39 +2363,18 @@ index 410610e8ef64ad270b1111b0ff2a94e52b3edde5..60063626e1fa805cb8a412a7f5bb681a
  class PerformanceLogger implements IPerformanceLogger {
    _timespans: {[key: string]: ?Timespan} = {};
 diff --git a/packages/react-native/Libraries/Vibration/Vibration.js b/packages/react-native/Libraries/Vibration/Vibration.js
-index 86b00c898a1331279b51bcfcbdfceeb881a6a7cb..0e55e7e2114a5e3f4e7f34b54e475ed31f09881d 100644
+index 86b00c898a1..30de984a2e4 100644
 --- a/packages/react-native/Libraries/Vibration/Vibration.js
 +++ b/packages/react-native/Libraries/Vibration/Vibration.js
-@@ -8,9 +8,11 @@
-  * @format
-  */
- 
-+import Delegate from './delegates/VibrationDelegate';
- import NativeVibration from './NativeVibration';
- 
- const Platform = require('../Utilities/Platform').default;
-+const DELEGATE = new Delegate({});
- 
- /**
-  * Vibration API
-@@ -74,7 +76,7 @@ const Vibration = {
+@@ -74,7 +74,7 @@ const Vibration = {
      pattern?: number | Array<number> = _default_vibration_length,
      repeat?: boolean = false,
    ) {
 -    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'android' || DELEGATE.shouldUseAndroidImplementation()) {
++    if (Platform.OS === 'android' || Platform.OS === 'harmony') {
        if (typeof pattern === 'number') {
          NativeVibration.vibrate(pattern);
        } else if (Array.isArray(pattern)) {
-@@ -101,7 +103,7 @@ const Vibration = {
-    * See https://reactnative.dev/docs/vibration#cancel
-    */
-   cancel: function () {
--    if (Platform.OS === 'ios') {
-+    if (Platform.OS === 'ios' || !DELEGATE.shouldUseAndroidImplementation()) {
-       _vibrating = false;
-     } else {
-       NativeVibration.cancel();
 diff --git a/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..4840a463418a14a6617e1a77c5507bd9d454e7df
