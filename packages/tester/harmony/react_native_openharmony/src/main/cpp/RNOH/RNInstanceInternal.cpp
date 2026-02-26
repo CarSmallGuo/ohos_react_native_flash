@@ -394,9 +394,27 @@ void RNInstanceInternal::emitComponentEvent(
 void RNInstanceInternal::onMemoryLevel(size_t memoryLevel) {
   // Android memory levels are 5, 10, 15, while Ark's are 0, 1, 2
   static const int memoryLevels[] = {5, 10, 15};
+  constexpr size_t memoryLevelsCount = std::size(memoryLevels);
+  if (memoryLevel >= memoryLevelsCount) {
+    LOG(WARNING) << "RNInstanceInternal::onMemoryLevel: invalid memoryLevel="
+                 << memoryLevel;
+    return;
+  }
   facebook::react::TraceSection s("#RNOH::RNInstanceInternal::onMemoryLevel");
   if (m_reactInstance) {
     m_reactInstance->handleMemoryPressureJs(memoryLevels[memoryLevel]);
+  }
+}
+
+void RNInstanceInternal::onBackground() {
+  DLOG(INFO) << "RNInstanceInternal::onBackground";
+  // Match TRIM_MEMORY_BACKGROUND (40). ReactInstance will translate
+  // that to a "TRIM_MEMORY_BACKGROUND" cause and trigger runtime GC.
+  if (m_shouldEnableBackgroundGC) {
+    constexpr int TRIM_MEMORY_BACKGROUND = 40;
+    if (m_reactInstance) {
+      m_reactInstance->handleMemoryPressureJs(TRIM_MEMORY_BACKGROUND);
+    }
   }
 }
 
@@ -478,6 +496,8 @@ void RNInstanceInternal::handleArkTSMessage(
   facebook::react::TraceSection s("RNInstanceInternal::handleArkTSMessage");
   if (name == "CONFIGURATION_UPDATE") {
     onConfigurationChange(payload);
+  } else if (name == "BACKGROUND") {
+    onBackground();
   }
 
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {

@@ -134,6 +134,7 @@ export class RNInstanceRegistry {
       options.jsvmInitOptions,
       options.hspModuleName,
       options.enableModalContentShrink ?? true,
+      options.enableBackgroundGC ?? false,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
     const packages = options.createRNPackages({})
