@@ -29,7 +29,10 @@ type Event = NativeSyntheticEvent<ImageLoadEventData>;
 
 type Event61 = Omit<Event, "nativeEvent"> & {
   nativeEvent: Omit<ImageLoadEventData, "source"> & {
-    source: Omit<ImageLoadEventData["source"], "uri"> & { url: string };
+    source: Omit<ImageLoadEventData["source"], "uri"> & {
+      url: string;
+      uri?: string;
+    };
   };
 };
 
@@ -50,6 +53,7 @@ const Image = React.forwardRef<Props61>((props: Props61, ref) => {
             source: {
               ...sourceWithoutUri,
               url: event.nativeEvent.source.uri,
+              uri: event.nativeEvent.source.uri,
             },
           },
         };
