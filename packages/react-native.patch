@@ -907,17 +907,18 @@ index 6eca1569f3024881ffd645aa026dc5ee4090d93b..30c58fc7d3382ef5833e7f3e9e799aa7
            </View>
          );
      }
-diff --git a/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
+diff --git a/packages/react-native/Libraries/Components/Keyboard/delegate/BaseKeyboardAvoidingViewDelegate.ts b/packages/react-native/Libraries/Components/Keyboard/delegate/BaseKeyboardAvoidingViewDelegate.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ce4b6755d41a8f4897ab7bb6cac42619dad69c8e
+index 00000000000..a24efdf8a31
 --- /dev/null
-+++ b/packages/react-native/Libraries/Components/Keyboard/delegates/BaseKeyboardAvoidingViewDelegate.ts
-@@ -0,0 +1,28 @@
++++ b/packages/react-native/Libraries/Components/Keyboard/delegate/BaseKeyboardAvoidingViewDelegate.ts
+@@ -0,0 +1,29 @@
 +/**
 + * @format
 + */
 +import {ReactNode} from 'react';
-+import type {KeyboardAvoidingViewProps, KeyboardMetrics} from 'react-native';
++import type { KeyboardAvoidingViewProps } from '../KeyboardAvoidingView';
++import type { KeyboardMetrics } from '../Keyboard';
 +
 +export type BaseKeyboardAvoidingViewDelegateContext = {
 +  getProps(): KeyboardAvoidingViewProps;
@@ -2100,7 +2101,7 @@ index 0000000000000000000000000000000000000000..afe75c002996f93cd8818cd10fcb9463
 +/**
 + * @format
 + */
-+import type {TextStyle, ViewStyle} from 'react-native';
++import type {TextStyle, ViewStyle} from '../../StyleSheet/StyleSheetTypes';
 +
 +export type ButtonDelegateContext = {};
 +
@@ -2121,7 +2122,7 @@ index 0000000000000000000000000000000000000000..085623b3ccd535134749db03014e50f3
 +/**
 + * @format
 + */
-+import {TextStyle, ViewStyle} from 'react-native';
++import {TextStyle, ViewStyle} from '../../StyleSheet/StyleSheetTypes';
 +import {BaseButtonDelegate} from './BaseButtonDelegate';
 +
 +export default class ButtonDelegate extends BaseButtonDelegate {
@@ -2402,63 +2403,6 @@ index 119e2a9815cc713d45b8dd98252a24fca3509a3e..3130af898602b7f7f2884c6596e93381
    android: {
      getConstantsForViewManager: (viewManagerName: string): ?Object => {
        if (getConstantsForViewManager) {
-diff --git a/packages/react-native/Libraries/ReactNative/I18nManager.js b/packages/react-native/Libraries/ReactNative/I18nManager.js
-index 48e0e03c646926ce29b54d35f57062f171f9cbdb..1a69cb9aae0343915c7837449aa29a51c7b5b7b2 100644
---- a/packages/react-native/Libraries/ReactNative/I18nManager.js
-+++ b/packages/react-native/Libraries/ReactNative/I18nManager.js
-@@ -8,17 +8,19 @@
-  * @format
-  */
- 
--import type {I18nManagerConstants} from './NativeI18nManager';
-+import type { I18nManagerConstants } from './NativeI18nManager';
- 
-+import Delegate from './delegates/I18nManagerDelegate';
-+import Platform from '../Utilities/Platform';
- import NativeI18nManager from './NativeI18nManager';
- 
- const i18nConstants: I18nManagerConstants = getI18nManagerConstants();
- 
- function getI18nManagerConstants(): I18nManagerConstants {
-   if (NativeI18nManager) {
--    const {isRTL, doLeftAndRightSwapInRTL, localeIdentifier} =
-+    const { isRTL, doLeftAndRightSwapInRTL, localeIdentifier } =
-       NativeI18nManager.getConstants();
--    return {isRTL, doLeftAndRightSwapInRTL, localeIdentifier};
-+    return { isRTL, doLeftAndRightSwapInRTL, localeIdentifier };
-   }
- 
-   return {
-@@ -27,8 +29,13 @@ function getI18nManagerConstants(): I18nManagerConstants {
-   };
- }
- 
-+const DELEGATE = new Delegate({ constantsCallback: getI18nManagerConstants });
-+
- export default {
-   getConstants: (): I18nManagerConstants => {
-+    if (Platform.OS === 'harmony') {
-+      return DELEGATE.getConstants();
-+    }
-     return i18nConstants;
-   },
- 
-@@ -56,7 +63,13 @@ export default {
-     NativeI18nManager.swapLeftAndRightInRTL(flipStyles);
-   },
- 
--  isRTL: i18nConstants.isRTL as I18nManagerConstants['isRTL'],
-+  isRTL: (Platform.OS === 'harmony' ? DELEGATE.isRTL : i18nConstants.isRTL) as I18nManagerConstants['isRTL'],
-   doLeftAndRightSwapInRTL:
--    i18nConstants.doLeftAndRightSwapInRTL as I18nManagerConstants['doLeftAndRightSwapInRTL'],
-+    (Platform.OS === 'harmony' ? DELEGATE.doLeftAndRightSwapInRTL : i18nConstants.doLeftAndRightSwapInRTL) as I18nManagerConstants['doLeftAndRightSwapInRTL'],
-+  get isRTL() {
-+    return (Platform.OS === 'harmony' ? DELEGATE.isRTL : i18nConstants.isRTL) as I18nManagerConstants['isRTL'];
-+  },
-+  get doLeftAndRightSwapInRTL() {
-+    return (Platform.OS === 'harmony' ? DELEGATE.doLeftAndRightSwapInRTL : i18nConstants.doLeftAndRightSwapInRTL) as I18nManagerConstants['doLeftAndRightSwapInRTL'];
-+  }
- };
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseBridgelessUIManagerDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..378105fcd5f557d99522a333a79e8b4923f86f6d
@@ -2479,30 +2423,6 @@ index 0000000000000000000000000000000000000000..378105fcd5f557d99522a333a79e8b49
 +   */
 +  abstract selectAndroidOrIOSImplementation(): 'android' | 'ios';
 +}
-diff --git a/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..91d68b59b51039bb5c60902ccb4793c0168066e1
---- /dev/null
-+++ b/packages/react-native/Libraries/ReactNative/delegates/BaseI18nManagerDelegate.ts
-@@ -0,0 +1,18 @@
-+/**
-+ * @format
-+ */
-+import type {I18nManagerConstants} from '../NativeI18nManager';
-+
-+export type I18nManagerContext = {
-+  constantsCallback: () => I18nManagerConstants;
-+};
-+
-+export abstract class BaseI18nManagerDelegate {
-+  constructor(protected ctx: I18nManagerContext) {}
-+
-+  abstract getConstants: () => I18nManagerConstants;
-+
-+  abstract isRTL: boolean;
-+
-+  abstract doLeftAndRightSwapInRTL: boolean;
-+}
 diff --git a/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/BridgelessUIManagerDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..73a752f4241fa30bec228b8d6ed9ba3e28f592b1
@@ -2519,36 +2439,6 @@ index 0000000000000000000000000000000000000000..73a752f4241fa30bec228b8d6ed9ba3e
 +  override selectAndroidOrIOSImplementation(): 'android' | 'ios' {
 +    throw new UnsupportedByPlatformError();
 +  }
-+}
-diff --git a/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4ce2188f84
---- /dev/null
-+++ b/packages/react-native/Libraries/ReactNative/delegates/I18nManagerDelegate.ts
-@@ -0,0 +1,24 @@
-+/**
-+ * @format
-+ */
-+
-+import type {I18nManagerConstants} from '../NativeI18nManager';
-+import type {I18nManagerContext} from './BaseI18nManagerDelegate';
-+import {BaseI18nManagerDelegate} from './BaseI18nManagerDelegate';
-+
-+export default class I18nManagerDelegate extends BaseI18nManagerDelegate {
-+  i18nConstants: I18nManagerConstants;
-+  constructor(protected ctx: I18nManagerContext) {
-+    super(ctx);
-+    this.i18nConstants = ctx.constantsCallback();
-+    this.isRTL = this.i18nConstants.isRTL;
-+    this.doLeftAndRightSwapInRTL = this.i18nConstants.doLeftAndRightSwapInRTL;
-+  }
-+
-+  getConstants: () => I18nManagerConstants = () => {
-+    return this.i18nConstants;
-+  };
-+
-+  isRTL: boolean;
-+  doLeftAndRightSwapInRTL: boolean;
 +}
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
 index adfc6efc75087df36ac332c0955740085f706a10..4264999748347cc4519292af73cdb52ab753b4f0 100644
@@ -2755,39 +2645,18 @@ index 410610e8ef64ad270b1111b0ff2a94e52b3edde5..60063626e1fa805cb8a412a7f5bb681a
  class PerformanceLogger implements IPerformanceLogger {
    _timespans: {[key: string]: ?Timespan} = {};
 diff --git a/packages/react-native/Libraries/Vibration/Vibration.js b/packages/react-native/Libraries/Vibration/Vibration.js
-index 86b00c898a1331279b51bcfcbdfceeb881a6a7cb..0e55e7e2114a5e3f4e7f34b54e475ed31f09881d 100644
+index 86b00c898a1..30de984a2e4 100644
 --- a/packages/react-native/Libraries/Vibration/Vibration.js
 +++ b/packages/react-native/Libraries/Vibration/Vibration.js
-@@ -8,9 +8,11 @@
-  * @format
-  */
- 
-+import Delegate from './delegates/VibrationDelegate';
- import NativeVibration from './NativeVibration';
- 
- const Platform = require('../Utilities/Platform').default;
-+const DELEGATE = new Delegate({});
- 
- /**
-  * Vibration API
-@@ -74,7 +76,7 @@ const Vibration = {
+@@ -74,7 +74,7 @@ const Vibration = {
      pattern?: number | Array<number> = _default_vibration_length,
      repeat?: boolean = false,
    ) {
 -    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'android' || DELEGATE.shouldUseAndroidImplementation()) {
++    if (Platform.OS === 'android' || Platform.OS === 'harmony') {
        if (typeof pattern === 'number') {
          NativeVibration.vibrate(pattern);
        } else if (Array.isArray(pattern)) {
-@@ -101,7 +103,7 @@ const Vibration = {
-    * See https://reactnative.dev/docs/vibration#cancel
-    */
-   cancel: function () {
--    if (Platform.OS === 'ios') {
-+    if (Platform.OS === 'ios' || !DELEGATE.shouldUseAndroidImplementation()) {
-       _vibrating = false;
-     } else {
-       NativeVibration.cancel();
 diff --git a/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..4840a463418a14a6617e1a77c5507bd9d454e7df
