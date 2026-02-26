@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.72.121
+
+- Fix: 调整事件监听释放时机,([fc6f8b503](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fc6f8b5039199ad6fe479364919b7586fe69a2a8))
+- fix:Accessibility mode cannot focus on the text,([67a71413f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67a71413fc900cc0cd912957cbb4137e8571f605))
+- optimization: collectGarbage on background,([e01647791](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e01647791d6cb37a5d5d90e91c7d8e6bf1a303ee))
+- fix:原有的 unregisterWindowListenerCallback 定义方式存在以下不足：,([12b497ef4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/12b497ef414a24b7fa363c882ca958ef78c8f695))
+
 ## 0.72.118
 
 - [chore]: updated to version 6.1.0.300(0.72.118),([9479901e6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9479901e6629a9882b4c804ec21cbb3d8949b71b))
