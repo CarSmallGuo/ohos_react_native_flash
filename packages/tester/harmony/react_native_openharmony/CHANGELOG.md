@@ -1,5 +1,14 @@
 # Changelog
 
+## Internal: v0.77.52
+
+- fix：调整窗口事件监听释放时机,([4db6ac5ef](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4db6ac5ef9199cd7f474711fad8bfad7cc14b95e))
+- Accessibility mode cannot focus on the text(0.77),([06608d1b8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/06608d1b859d29aeca90762d8a60ad2a9bc0d0e5))
+- optimization: collectGarbage on background,([163e9f582](https://gitcode.com/openharmony-sig/ohos_react_native/commit/163e9f582fc4f845a6a718efb524269ca61a3101))
+- fix: fix background color not displaying for empty ScrollView with RefreshControl,([7e60806a4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7e60806a4fc05665cecbcbecb783f397a2bcdab2))
+- fix:原有的 unregisterWindowListenerCallback 定义方式存在以下不足：,([9d946ef52](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9d946ef529cac19951dbcd9363e5c6cbe0e0b57c))
+- fix:Fails to refresh the list when the second drop-down,([7f799aa03](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7f799aa037b455866af654a8a79473633095f9e4))
+
 ## Internal: v0.77.49
 
 - [chore]: updated to version 6.1.0.300(0.77.49),([25e8a61ad](https://gitcode.com/openharmony-sig/ohos_react_native/commit/25e8a61ad2860c4d4783f20eea422de976449714))
