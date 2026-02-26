@@ -1,23 +1,12 @@
 # HERMES
 add_library(hermes-engine::libhermes SHARED IMPORTED)
 target_compile_definitions(hermes-engine::libhermes INTERFACE
-                    $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:HERMES_ENABLE_DEBUGGER>)
+ # TODO: check if building in debug mode
+                    HERMES_ENABLE_DEBUGGER)
 set_property(
   TARGET hermes-engine::libhermes
-  PROPERTY IMPORTED_LOCATION_RELEASE
-           "${third_party_dir}/prebuilt-release/${OHOS_ARCH}/libhermes.so")
-set_property(
-  TARGET hermes-engine::libhermes
-  PROPERTY IMPORTED_LOCATION_MINSIZEREL
-           "${third_party_dir}/prebuilt-release/${OHOS_ARCH}/libhermes.so")
-set_property(
-  TARGET hermes-engine::libhermes
-  PROPERTY IMPORTED_LOCATION_RELWITHDEBINFO
-           "${third_party_dir}/prebuilt-debug/${OHOS_ARCH}/libhermes.so")
-set_property(
-  TARGET hermes-engine::libhermes
-  PROPERTY IMPORTED_LOCATION_DEBUG
-           "${third_party_dir}/prebuilt-debug/${OHOS_ARCH}/libhermes.so")
+  PROPERTY IMPORTED_LOCATION
+           "${third_party_dir}/prebuilt/${OHOS_ARCH}/libhermes.so")
 set(hermes_include_dirs "${third_party_dir}/hermes/API"
                         "${third_party_dir}/hermes/public")
 
