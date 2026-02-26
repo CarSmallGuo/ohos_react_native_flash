@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { DisplayMetrics, OH_API_LEVEL_13 } from './types';
+import { DisplayMetrics, OH_API_LEVEL_13, OH_API_LEVEL_15 } from './types';
 import window from '@ohos.window';
 import { RNOHLogger } from './RNOHLogger';
 import display from '@ohos.display';
@@ -121,6 +121,25 @@ export class DisplayMetricsManager {
     if (!currentDisplay) {
       return;
     }
+    let customDensity: number;
+    let customDensityDpi: number;
+    try {
+      if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_15) {
+        customDensity = this.mainWindow.getWindowDensityInfo().customDensity;
+        customDensityDpi = customDensity * (currentDisplay.densityDPI /
+        currentDisplay.densityPixels);
+      } else {
+        customDensity = currentDisplay.densityPixels;
+        customDensityDpi = currentDisplay.densityDPI;
+        this.logger.warn(`Current device API version
+          (${deviceInfo.sdkApiVersion}) is too low to use getWindowDensityInfo
+          interface`);
+      }
+    } catch (err) {
+      customDensity = currentDisplay.densityPixels;
+      customDensityDpi = currentDisplay.densityDPI;
+      this.logger.error(`Failed to get customDensity: ${JSON.stringify(err)}`);
+    }
     if (deviceInfo.sdkApiVersion >= OH_API_LEVEL_13 && this.mainWindow) {
       try {
         const maxFontScale = Number(this.mainWindow.getUIContext().getMaxFontScale().toFixed(2));
@@ -148,9 +167,9 @@ export class DisplayMetricsManager {
         width: this.displayMetrics.windowPhysicalPixels.width,
         height: this.displayMetrics.windowPhysicalPixels.height,
         decorHeight: this.displayMetrics.windowPhysicalPixels.decorHeight,
-        scale: currentDisplay.densityPixels,
+        scale: customDensity,
         fontScale: this.displayMetrics.windowPhysicalPixels.fontScale,
-        densityDpi: currentDisplay.densityDPI,
+        densityDpi: customDensityDpi,
         xDpi: currentDisplay.xDPI,
         yDpi: currentDisplay.yDPI
       }

@@ -120,7 +120,7 @@ void RNInstanceInternal::start() {
 
   RNOH_ASSERT(textMeasurer != nullptr);
 
-  auto displayMetrics = m_arkTSBridge->getDisplayMetrics().screenPhysicalPixels;
+  auto displayMetrics = m_arkTSBridge->getDisplayMetrics().windowPhysicalPixels;
   float fontScale = displayMetrics.fontScale;
   float scale = displayMetrics.scale;
 
@@ -433,7 +433,7 @@ PhysicalPixels parsePhysicalPixels(const folly::dynamic& payload) {
 /**
  * @brief It is called when the screen size changes, and it is mainly used to
  * handle fonts.
- * @param payload screenPhysicalPixels
+ * @param payload windowPhysicalPixels
  */
 void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   if (payload.isNull()) {
@@ -444,9 +444,9 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
       !payload.count("screenPhysicalPixels")) {
     return;
   }
-  const auto& screenPhysicalPixels = payload["screenPhysicalPixels"];
-  const auto& scale = screenPhysicalPixels["scale"];
-  const auto& fontScale = screenPhysicalPixels["fontScale"];
+  const auto& windowPhysicalPixels = payload["windowPhysicalPixels"];
+  const auto& scale = windowPhysicalPixels["scale"];
+  const auto& fontScale = windowPhysicalPixels["fontScale"];
   if (!scale.isDouble() || !fontScale.isDouble()) {
     return;
   }
@@ -461,10 +461,12 @@ void RNInstanceInternal::onConfigurationChange(folly::dynamic const& payload) {
   }
   textMeasurer->setTextMeasureParams(fontScale.asDouble(), scale.asDouble());
 
-  auto windowPhysicalPixels =
-      parsePhysicalPixels(payload["windowPhysicalPixels"]);
-  auto scaleRatioDpiX = windowPhysicalPixels.scale / windowPhysicalPixels.xDpi;
-  auto scaleRatioDpiY = windowPhysicalPixels.scale / windowPhysicalPixels.yDpi;
+  auto windowPhysicalPixelsWithParse =
+      parsePhysicalPixels(windowPhysicalPixels);
+  auto scaleRatioDpiX =
+      windowPhysicalPixelsWithParse.scale / windowPhysicalPixelsWithParse.xDpi;
+  auto scaleRatioDpiY =
+      windowPhysicalPixelsWithParse.scale / windowPhysicalPixelsWithParse.yDpi;
 
   m_arkTSBridge->setScaleRatioDpi(scaleRatioDpiX, scaleRatioDpiY);
 }
