@@ -41,7 +41,7 @@ export interface  RNInstancePerformanceMetricsSnapshot {
   TURBO_MODULE_MAIN_THREAD_COUNT: number;
 }
 
-export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED" | "ENABLE_MODAL_CONTENT_SHRINK"
+export type CppFeatureFlag = "PARTIAL_SYNC_OF_DESCRIPTOR_REGISTRY" | "WORKER_THREAD_ENABLED" | "ENABLE_MODAL_CONTENT_SHRINK" | "ENABLE_BACKGROUND_GC"
 
 type RawRNOHError = {
   message: string,

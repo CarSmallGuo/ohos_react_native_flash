@@ -175,6 +175,8 @@ class RNInstanceInternal
       std::string eventName,
       napi_value payload);
   void onMemoryLevel(size_t memoryLevel);
+  void onBackground();
+  void setEnableBackgroundGC(bool enable);
   void updateState(
       napi_env env,
       std::string const& componentName,
@@ -265,6 +267,7 @@ class RNInstanceInternal
   std::shared_ptr<MessageQueueThread> m_jsQueue = nullptr;
   SharedNativeResourceManager m_nativeResourceManager;
   bool m_shouldEnableDebugger;
+  bool m_shouldEnableBackgroundGC = false;
   std::vector<ArkTSMessageHandler::Shared> m_arkTSMessageHandlers;
   ArkTSChannel::Shared m_arkTSChannel;
   ComponentInstancePreallocationRequestQueue::Shared
