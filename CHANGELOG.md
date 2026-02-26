@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.1.0.310
+## 6.1.0.311
 
 - Fix: 调整事件监听释放时机,([fc6f8b503](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fc6f8b5039199ad6fe479364919b7586fe69a2a8))
 - fix:Accessibility mode cannot focus on the text,([67a71413f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/67a71413fc900cc0cd912957cbb4137e8571f605))
