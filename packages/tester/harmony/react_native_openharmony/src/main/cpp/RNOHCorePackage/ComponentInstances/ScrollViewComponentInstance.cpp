@@ -465,10 +465,6 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   auto wasHorizontal = m_scrollNode.isHorizontal();
   m_scrollNode.setHorizontal(isHorizontal(props))
       .setFriction(getFrictionFromDecelerationRate(props->decelerationRate))
-      .setEdgeEffect(
-          props->bounces,
-          isHorizontal(props) ? props->alwaysBounceHorizontal
-                              : props->alwaysBounceVertical)
       .setScrollBarDisplayMode(getScrollBarDisplayMode(
           isHorizontal(props),
           m_persistentScrollbar,
@@ -480,34 +476,6 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
               ? 0x66FFFFFF
               : 0x66000000)
       .setEnablePaging(props->pagingEnabled);
-
-  // Prioritize overScrollMode over bounces and alwaysBounce* props
-  if (rawProps.overScrollMode.has_value()) {
-    if (m_rawProps.overScrollMode != rawProps.overScrollMode ||
-        wasHorizontal != isHorizontal(props)) {
-      m_rawProps.overScrollMode = rawProps.overScrollMode;
-      bool alwaysBounce = false;
-      bool bounces = false;
-      if (m_rawProps.overScrollMode.value() == "auto") {
-        bounces = true;
-      } else if (m_rawProps.overScrollMode.value() == "always") {
-        bounces = true;
-        alwaysBounce = true;
-      }
-      m_scrollNode.setEdgeEffect(bounces, alwaysBounce);
-    }
-  } else {
-    if (!m_props || props->bounces != m_props->bounces ||
-        (isHorizontal(props) &&
-         props->alwaysBounceHorizontal != m_props->alwaysBounceHorizontal) ||
-        (!isHorizontal(props) &&
-         props->alwaysBounceVertical != m_props->alwaysBounceVertical)) {
-      m_scrollNode.setEdgeEffect(
-          props->bounces,
-          isHorizontal(props) ? props->alwaysBounceHorizontal
-                              : props->alwaysBounceVertical);
-    }
-  }
   if (m_rawProps.nestedScrollEnabled != rawProps.nestedScrollEnabled) {
     m_rawProps.nestedScrollEnabled = rawProps.nestedScrollEnabled;
   }
@@ -525,6 +493,8 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
       m_scrollNode.setFadingEdge(m_rawProps.fadingEdgeLength.value());
     }
   }
+
+  applyEdgeEffect();
 
   if (!m_props || props->contentOffset != m_props->contentOffset ||
       props->scrollToOverflowEnabled != m_props->scrollToOverflowEnabled) {
@@ -888,6 +858,28 @@ bool ScrollViewComponentInstance::isHorizontal(
   return props->horizontal;
 }
 
+void ScrollViewComponentInstance::applyEdgeEffect() {
+  if (!m_props) {
+    return;
+  }
+  auto rawProps = ScrollViewRawProps::getFromDynamic(m_props->rawProps);
+  bool alwaysBounce = false;
+  bool bounces = false;
+
+  if (rawProps.overScrollMode.has_value()) {
+    if (rawProps.overScrollMode.value() == "auto") {
+      bounces = true;
+    } else if (rawProps.overScrollMode.value() == "always") {
+      bounces = true;
+      alwaysBounce = true;
+    }
+  } else {
+    bounces = m_props->bounces;
+    alwaysBounce = isHorizontal(m_props) ? m_props->alwaysBounceHorizontal : m_props->alwaysBounceVertical;
+  }
+  m_scrollNode.setEdgeEffect(bounces, alwaysBounce);
+}
+
 void ScrollViewComponentInstance::disableIntervalMomentum() {
   if (m_props->pagingEnabled) {
     return;
@@ -1091,6 +1083,7 @@ void ScrollViewComponentInstance::onAppear() {
     m_scrollNode.scrollTo(
         stateData.contentOffset.x, stateData.contentOffset.y, false);
   }
+  applyEdgeEffect();
 }
 
 bool ScrollViewComponentInstance::setKeyboardAvoider(
