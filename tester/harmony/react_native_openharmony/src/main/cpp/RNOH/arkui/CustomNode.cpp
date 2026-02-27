@@ -225,4 +225,7 @@ void CustomNode::debounceTimerFunc() {
   
   m_timerRunning = false;
 }
+void CustomNode::requestLayoutUpdate() {
+  startDebounceTimer();
+}
 } // namespace rnoh

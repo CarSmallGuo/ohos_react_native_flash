@@ -56,6 +56,7 @@ class CustomNode : public ArkUINode {
   CustomNode& setFocusable(bool focusable);
   void onMeasure(ArkUI_NodeCustomEventType eventType);
   void onLayout();
+  void requestLayoutUpdate();
  private:
   UserCallback *userCallback_ = nullptr;
   void (*eventReceiver)(ArkUI_NodeCustomEvent* event);

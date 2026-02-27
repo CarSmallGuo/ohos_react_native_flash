@@ -24,6 +24,7 @@
 #include <map>
 #include "RNOH/ApiVersionCheck.h"
 #include "RNOH/ComponentInstance.h"
+#include "RNOH/ArkTSMessageHub.h"
 
 namespace rnoh {
   using BorderCurve = facebook::react::BorderCurve;
@@ -61,7 +62,8 @@ inline facebook::react::Rect transformRectAroundPoint(
  */
 template <typename ShadowNodeT>
 class CppComponentInstance : public ComponentInstance,
-                             public ArkUINodeDelegate {
+                             public ArkUINodeDelegate,
+                             public ArkTSMessageHub::Observer {
   static_assert(
       std::is_base_of_v<facebook::react::ShadowNode, ShadowNodeT>,
       "ShadowNodeT must be a subclass of facebook::react::ShadowNode");
@@ -80,7 +82,8 @@ class CppComponentInstance : public ComponentInstance,
   const std::unordered_set<std::string> SVG_TYPE_ARR = {"RNSVGCircle", "RNSVGClipPath", "RNSVGDefs", "RNSVGEllipse", "RNSVGForeignObject", "RNSVGGroup", "RNSVGSvgView", "RNSVGImage", "RNSVGLine", "RNSVGLinearGradient", "RNSVGRadialGradient", "RNSVGMarker", "RNSVGMask", "RNSVGPath", "RNSVGPattern", "RNSVGRadialGradient", "RNSVGRect", "RNSVGSymbol", "RNSVGTSpan", "RNSVGText", "RNSVGTextPath", "RNSVGUse"};
 
   CppComponentInstance(Context context)
-      : ComponentInstance(std::move(context)) {}
+      : ComponentInstance(std::move(context)),
+        ArkTSMessageHub::Observer(context.dependencies->arkTSMessageHub) {}
 
   void onCreate() override {
     std::string componentName = this->getComponentName();
@@ -88,6 +91,15 @@ class CppComponentInstance : public ComponentInstance,
         return;
     }
     this->getLocalRootArkUINode().setArkUINodeDelegate(this);
+  }
+
+  void onMessageReceived(ArkTSMessage const& message) override {
+    if (message.name == "WINDOW_SIZE_CHANGE") {
+      // Handle window size change (e.g., orientation change)
+      // Request layout update for all CustomNodes
+      auto& localRootNode = this->getLocalRootArkUINode();
+      localRootNode.requestLayoutUpdate();
+    }
   }
 
   facebook::react::Tag getTag() const {

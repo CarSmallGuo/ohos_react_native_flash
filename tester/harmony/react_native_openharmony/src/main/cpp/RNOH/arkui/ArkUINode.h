@@ -93,6 +93,10 @@ class ArkUINode {
   int32_t getSavedWidth();
   int32_t getSavedHeight();
 
+  // Request layout update (e.g., on orientation change)
+  // Default implementation does nothing. Subclasses like CustomNode can override.
+  virtual void requestLayoutUpdate() {}
+
   virtual ArkUINode& setAccessibilityRole(std::string const& role);
   virtual ArkUINode& setPosition(facebook::react::Point const& position);
   virtual ArkUINode& setSize(facebook::react::Size const& size);
