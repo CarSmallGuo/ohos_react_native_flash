@@ -349,5 +349,6 @@ class ScrollViewComponentInstance
   std::optional<facebook::react::Point> m_targetOffsetOfScrollToCommand =
       std::nullopt;
   rnoh::VelocityTracker m_velocityTracker;
+  void applyEdgeEffect();
 };
 } // namespace rnoh
