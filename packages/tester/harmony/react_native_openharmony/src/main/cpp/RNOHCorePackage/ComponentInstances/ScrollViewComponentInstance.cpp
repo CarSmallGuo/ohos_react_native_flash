@@ -465,10 +465,6 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
   auto wasHorizontal = m_scrollNode.isHorizontal();
   m_scrollNode.setHorizontal(isHorizontal(props))
       .setFriction(getFrictionFromDecelerationRate(props->decelerationRate))
-      .setEdgeEffect(
-          props->bounces,
-          isHorizontal(props) ? props->alwaysBounceHorizontal
-                              : props->alwaysBounceVertical)
       .setScrollBarDisplayMode(getScrollBarDisplayMode(
           isHorizontal(props),
           m_persistentScrollbar,
@@ -483,14 +479,13 @@ void rnoh::ScrollViewComponentInstance::onPropsChanged(
 
   // Prioritize overScrollMode over bounces and alwaysBounce* props
   if (rawProps.overScrollMode.has_value()) {
-    if (m_rawProps.overScrollMode != rawProps.overScrollMode ||
-        wasHorizontal != isHorizontal(props)) {
+    if (m_rawProps.overScrollMode != rawProps.overScrollMode) {
       m_rawProps.overScrollMode = rawProps.overScrollMode;
       bool alwaysBounce = false;
       bool bounces = false;
-      if (m_rawProps.overScrollMode.value() == "auto") {
+      if (rawProps.overScrollMode.value() == "auto") {
         bounces = true;
-      } else if (m_rawProps.overScrollMode.value() == "always") {
+      } else if (rawProps.overScrollMode.value() == "always") {
         bounces = true;
         alwaysBounce = true;
       }
