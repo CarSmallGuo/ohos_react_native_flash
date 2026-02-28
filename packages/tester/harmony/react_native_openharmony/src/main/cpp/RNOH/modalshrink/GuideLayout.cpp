@@ -137,6 +137,19 @@ void GuideLayout::scaleYogaNodeStyleWithPercentHandling(
       (height.unit() == yoga::Unit::Percent && height.value().isDefined() &&
        height.value().unwrap() > 0);
 
+  // Check if current node has explicit dimensions (points or percentage).
+  // Nodes without explicit dimensions (e.g., flex layout) derive their size
+  // from the parent container. Scaling their padding would alter the content
+  // area and cause percentage-based children to be scaled incorrectly.
+  bool hasExplicitWidth =
+      (width.unit() == yoga::Unit::Point && width.value().isDefined() &&
+       width.value().unwrap() > 0) ||
+      currentHasPercentWidth;
+  bool hasExplicitHeight =
+      (height.unit() == yoga::Unit::Point && height.value().isDefined() &&
+       height.value().unwrap() > 0) ||
+      currentHasPercentHeight;
+
   // Scale width - supports percentage
   if (width.unit() == yoga::Unit::Point && width.value().isDefined() &&
       width.value().unwrap() > 0) {
@@ -224,14 +237,66 @@ void GuideLayout::scaleYogaNodeStyleWithPercentHandling(
   }
 
   // Scale padding (only process absolute values)
+  // Skip padding on axes where the node has no explicit dimension (flex
+  // layout), because scaling such padding would change the content area and
+  // interfere with the scaling of percentage-based children.
   for (int edge = static_cast<int>(yoga::Edge::Left);
        edge <= static_cast<int>(yoga::Edge::All);
        ++edge) {
-    auto padding = style.padding(static_cast<yoga::Edge>(edge));
+    auto padEdge = static_cast<yoga::Edge>(edge);
+
+    // Skip horizontal padding when node has no explicit width
+    if (!hasExplicitWidth &&
+        (padEdge == yoga::Edge::Left || padEdge == yoga::Edge::Right ||
+         padEdge == yoga::Edge::Start || padEdge == yoga::Edge::End ||
+         padEdge == yoga::Edge::Horizontal)) {
+      continue;
+    }
+    // Skip vertical padding when node has no explicit height
+    if (!hasExplicitHeight &&
+        (padEdge == yoga::Edge::Top || padEdge == yoga::Edge::Bottom ||
+         padEdge == yoga::Edge::Vertical)) {
+      continue;
+    }
+    // Edge::All applies to all axes. When one axis has an explicit dimension
+    // but the other does not, we cannot simply scale or skip Edge::All.
+    // Instead, decompose it: scale only the axes that have explicit dimensions.
+    if (padEdge == yoga::Edge::All) {
+      auto padding = style.padding(yoga::Edge::All);
+      if (padding.unit() == yoga::Unit::Point && padding.value().isDefined() &&
+          padding.value().unwrap() > 0) {
+        if (hasExplicitWidth && hasExplicitHeight) {
+          // Both axes explicit: scale Edge::All as before
+          style.setPadding(
+              yoga::Edge::All,
+              yoga::Style::Length::points(
+                  padding.value().unwrap() * scaleFactor_));
+          modified = true;
+        } else if (hasExplicitWidth && !hasExplicitHeight) {
+          // Only width explicit: scale horizontal padding, keep vertical
+          style.setPadding(
+              yoga::Edge::Horizontal,
+              yoga::Style::Length::points(
+                  padding.value().unwrap() * scaleFactor_));
+          modified = true;
+        } else if (!hasExplicitWidth && hasExplicitHeight) {
+          // Only height explicit: scale vertical padding, keep horizontal
+          style.setPadding(
+              yoga::Edge::Vertical,
+              yoga::Style::Length::points(
+                  padding.value().unwrap() * scaleFactor_));
+          modified = true;
+        }
+        // Neither axis explicit: skip entirely
+      }
+      continue;
+    }
+
+    auto padding = style.padding(padEdge);
     if (padding.unit() == yoga::Unit::Point && padding.value().isDefined() &&
         padding.value().unwrap() > 0) {
       style.setPadding(
-          static_cast<yoga::Edge>(edge),
+          padEdge,
           yoga::Style::Length::points(padding.value().unwrap() * scaleFactor_));
       modified = true;
     }
