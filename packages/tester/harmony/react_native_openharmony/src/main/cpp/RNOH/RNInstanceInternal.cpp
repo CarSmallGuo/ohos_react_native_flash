@@ -7,6 +7,7 @@
 
 #include "RNInstanceInternal.h"
 
+#include <RNOH/modalshrink/GuideLayout.h>
 #include <cxxreact/JSBundleType.h>
 #include <jsinspector-modern/HostTarget.h>
 #include <jsinspector-modern/InspectorFlags.h>
@@ -458,6 +459,13 @@ void RNInstanceInternal::handleArkTSMessage(
     onConfigurationChange(payload);
   } else if (name == "BACKGROUND") {
     onBackground();
+  } else if (name == "KEYBOARD_VISIBLE") {
+    float h = payload.count("keyboardHeight")
+        ? static_cast<float>(payload["keyboardHeight"].asDouble())
+        : 0.0f;
+    facebook::react::GuideLayout::getInstance().setKeyboardHeight(h);
+  } else if (name == "KEYBOARD_HIDDEN") {
+    facebook::react::GuideLayout::getInstance().setKeyboardHeight(0.0f);
   }
 
   for (auto const& arkTSMessageHandler : m_arkTSMessageHandlers) {

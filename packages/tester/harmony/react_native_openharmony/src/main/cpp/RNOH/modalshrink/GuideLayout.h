@@ -13,6 +13,7 @@
 #include <yoga/Yoga.h>
 #include <yoga/node/Node.h>
 #include <yoga/style/Style.h>
+#include <chrono>
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
@@ -62,6 +63,9 @@ class GuideLayout {
   // Check if a Modal has already been scaled (by its YGNodeRef)
   bool isModalAlreadyScaled(YGNodeRef modalNode);
 
+  // Detect stale scaled styles carried over by ShadowNode cloning.
+  bool isModalSubtreeStyleDirty(YGNodeRef modalNode);
+
   // Restore original styles for Modal's subtree (used before relayout
   // to get accurate original maxContentHeight)
   void restoreModalSubtreeStyles(YGNodeRef modalNode);
@@ -70,6 +74,21 @@ class GuideLayout {
   // Forces Paragraph nodes to refresh their cached content (which contains
   // scaled font sizes) and resets all scaling-related tracking.
   void clearModalScalingState(YGNodeRef modalNode);
+
+  // Keyboard height (set from ArkTS via postMessageToCpp)
+  void setKeyboardHeight(float height) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    keyboardHeight_ = height;
+    lastKeyboardChangeTime_ = std::chrono::steady_clock::now();
+  }
+  bool isKeyboardVisible() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return keyboardHeight_ > 0;
+  }
+  float getKeyboardHeight() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return keyboardHeight_;
+  }
 
   // Set Modal content scaling feature toggle
   void setModalContentShrinkEnabled(bool enabled) {
@@ -154,6 +173,12 @@ class GuideLayout {
   float topDistance_ = 0.0f;
 
   bool enableModalContentShrink_ = true;
+
+  // Keyboard height from ArkTS layer (0 = hidden)
+  float keyboardHeight_ = 0.0f;
+
+  // Guards against cross-thread races during keyboard transitions
+  std::chrono::steady_clock::time_point lastKeyboardChangeTime_{};
 
   // Track all node Tags in Modal subtree (used for font scaling judgment)
   std::unordered_set<int32_t> modalSubtreeTags_;
