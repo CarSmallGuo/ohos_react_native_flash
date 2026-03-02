@@ -255,6 +255,6 @@ void PullToRefreshViewComponentInstance::onFinalizeUpdates() {
   if (!this->getChildren().empty() && this->getChildren()[0] != nullptr) {
     auto& child = this->getChildren()[0];
     auto childLayoutMetrics = child->getLayoutMetrics();
-    child->getLocalRootArkUINode().setLayoutRect(childLayoutMetrics);
+    child->getLocalRootArkUINode().setSize(childLayoutMetrics.frame.size);
   }
 }
