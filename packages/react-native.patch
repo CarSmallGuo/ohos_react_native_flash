@@ -3374,7 +3374,7 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
  // Note, cloned `yoga::Node` instance (copied using copy-constructor) inherits
  // dirty flag, measure function, and other properties being set originally in
  // the `YogaLayoutableShadowNode` constructor above.
-@@ -660,6 +662,37 @@ void YogaLayoutableShadowNode::layoutTree(
+@@ -660,6 +662,39 @@ void YogaLayoutableShadowNode::layoutTree(
      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
    }
  
@@ -3384,18 +3384,21 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
 +    YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
 +
 +    if (modalNode) {
-+      bool wasScaled =GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
-+      GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
++      bool wasScaled =
++          GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
++      bool styleDirty = !wasScaled &&
++          GuideLayout::getInstance().isModalSubtreeStyleDirty(modalNode);
 +
-+      if (wasScaled) {
-+        GuideLayout::getInstance().clearModalScalingState(modalNode);
++      if (wasScaled || styleDirty) {
++        GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
++        if (wasScaled) {
++          GuideLayout::getInstance().clearModalScalingState(modalNode);
++        }
++        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
++        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
 +      }
 +
-+      GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
-+      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
-+
-+      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
-+          &yogaNode_, ownerHeight);
++      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(&yogaNode_, ownerHeight);
 +
 +      if (needsRescale) {
 +        GuideLayout::getInstance().resetModalSubtreeTags();
@@ -3404,7 +3407,6 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
 +        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
 +      }
 +    } else {
-+      // Clear all state when Modal doesn't exist
 +      GuideLayout::getInstance().clearAllModalState();
 +    }
 +  }
