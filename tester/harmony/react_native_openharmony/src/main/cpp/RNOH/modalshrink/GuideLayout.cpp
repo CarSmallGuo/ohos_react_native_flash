@@ -85,6 +85,11 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
     }
 
     foundModal = true;
+    // Mark that yoga styles have been modified in-place
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      yogaStylesModified_ = true;
+    }
     // No need to continue recursion, Modal's subtree has been processed
     return true;
   }
@@ -556,7 +561,7 @@ bool GuideLayout::checkModalNeedsScaling(
         (maxContentHeight > 0) ? availableHeight / maxContentHeight : 1.0f;
     // Scale factor cannot be less than MIN_SCALE_FACTOR (0.85)
     newScaleFactor = (calculatedScale < MIN_SCALE_FACTOR) ? MIN_SCALE_FACTOR
-                                                         : calculatedScale;
+                                                          : calculatedScale;
   } else if (needsScaleForSmallTop) {
     // Scale when top offset is too small (< 30)
     // Scale factor = (screenHeight - 30) / (screenHeight - topDistance_)
@@ -569,7 +574,7 @@ bool GuideLayout::checkModalNeedsScaling(
         (calculatedScale < newScaleFactor) ? calculatedScale : newScaleFactor;
     // Scale factor cannot be less than MIN_SCALE_FACTOR (0.85)
     newScaleFactor = (calculatedScale < MIN_SCALE_FACTOR) ? MIN_SCALE_FACTOR
-                                                         : calculatedScale;
+                                                          : calculatedScale;
     needsScale = true;
   } else {
     // No scaling needed, reset to 1.0

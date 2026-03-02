@@ -109,6 +109,18 @@ class GuideLayout {
     needsContentRefreshTags_.erase(tag);
   }
 
+  // Check if yoga styles were modified by scaling (persist across layout passes)
+  bool wereYogaStylesModified() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return yogaStylesModified_;
+  }
+
+  // Mark that yoga styles have been restored to original
+  void markStylesRestored() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    yogaStylesModified_ = false;
+  }
+
   // Clear all records when Modal no longer exists
   void clearAllModalState() {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -116,6 +128,7 @@ class GuideLayout {
     needsContentRefreshTags_.clear();
     modalScaleCache_.clear();
     scaledModalTags_.clear();
+    yogaStylesModified_ = true;
     topDistance_ = 0.0f;
   }
 
@@ -173,6 +186,14 @@ class GuideLayout {
   // Track which Modals have already been scaled (by Modal Tag)
   // Prevents repeated scaling on subsequent layoutTree calls
   std::unordered_set<int32_t> scaledModalTags_;
+
+  // Flag indicating the next layout pass needs a forced restore + relayout.
+  // Set to true when:
+  //   1. scanAndScaleModalSubtrees modifies yoga styles in-place (these
+  //      may pollute shared nodes due to yogaTreeHasBeenConfigured_ opt)
+  //   2. clearAllModalState is called (next Modal needs clean first layout)
+  // Initialized to true so the very first Modal gets a clean relayout.
+  bool yogaStylesModified_ = true;
 
   // Restore original yoga styles from ShadowNode props
   // Used before re-scaling to ensure consistent state

@@ -628,14 +628,18 @@ void YogaLayoutableShadowNode::layoutTree(
     if (modalNode) {
       bool wasScaled =
           GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
-      GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
+      bool stylesModified =
+          GuideLayout::getInstance().wereYogaStylesModified();
 
-      if (wasScaled) {
-        GuideLayout::getInstance().clearModalScalingState(modalNode);
+      if (wasScaled || stylesModified) {
+        GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
+        GuideLayout::getInstance().markStylesRestored();
+        if (wasScaled) {
+          GuideLayout::getInstance().clearModalScalingState(modalNode);
+        }
+        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
+        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
       }
-
-      GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
-      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
 
       bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
           &yogaNode_, ownerHeight);
