@@ -6141,7 +6141,7 @@ index 20b92e97ac5..83eb658bc64 100644
  
  namespace facebook::react {
  
-@@ -650,6 +651,37 @@
+@@ -650,6 +651,38 @@
      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
    }
  
@@ -6151,18 +6151,20 @@ index 20b92e97ac5..83eb658bc64 100644
 +    YGNodeRef modalNode = GuideLayout::getInstance().findModalNode(&yogaNode_);
 +
 +    if (modalNode) {
-+      bool wasScaled =GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
-+      GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
 +
-+      if (wasScaled) {
-+        GuideLayout::getInstance().clearModalScalingState(modalNode);
++      bool wasScaled = GuideLayout::getInstance().isModalAlreadyScaled(modalNode);
++      bool styleDirty = !wasScaled && GuideLayout::getInstance().isModalSubtreeStyleDirty(modalNode);
++
++      if (wasScaled || styleDirty) {
++        GuideLayout::getInstance().restoreModalSubtreeStyles(modalNode);
++        if (wasScaled) {
++          GuideLayout::getInstance().clearModalScalingState(modalNode);
++        }
++        GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
++        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
 +      }
 +
-+      GuideLayout::getInstance().resetYogaTreeState(&yogaNode_);
-+      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
-+
-+      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(
-+          &yogaNode_, ownerHeight);
++      bool needsRescale = GuideLayout::getInstance().checkModalNeedsScaling(&yogaNode_, ownerHeight);
 +
 +      if (needsRescale) {
 +        GuideLayout::getInstance().resetModalSubtreeTags();
@@ -6171,7 +6173,6 @@ index 20b92e97ac5..83eb658bc64 100644
 +        YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
 +      }
 +    } else {
-+      // Clear all state when Modal doesn't exist
 +      GuideLayout::getInstance().clearAllModalState();
 +    }
 +  }

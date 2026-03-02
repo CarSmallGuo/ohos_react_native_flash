@@ -83,6 +83,7 @@ export class KeyboardObserverTurboModule extends TurboModule {
       } else {
         const windowRect = windowInstance.getWindowProperties().windowRect;
         const keyboardAvoidArea = windowInstance.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect;
+        // Emit JS event before clearing C++ state to avoid stale layout
         this.ctx.rnInstance.emitDeviceEvent('keyboardDidHide',
           this.createKeyboardEvent({
             screenX: keyboardAvoidArea.left,
@@ -92,6 +93,7 @@ export class KeyboardObserverTurboModule extends TurboModule {
             endHeight: 0,
             width: windowRect.width,
           }));
+        this.ctx.rnInstance.postMessageToCpp("KEYBOARD_HIDDEN", {});
       }
     }
 
