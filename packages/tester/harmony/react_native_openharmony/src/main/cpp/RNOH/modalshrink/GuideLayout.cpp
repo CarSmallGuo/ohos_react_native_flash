@@ -99,6 +99,11 @@ bool GuideLayout::scanAndScaleModalSubtrees(YGNodeRef rootYogaNode) {
 
     foundModal = true;
     // No need to continue recursion, Modal's subtree has been processed
+    // Mark that yoga styles have been modified in-place
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      yogaStylesModified_ = true;
+    }
     return true;
   }
 
