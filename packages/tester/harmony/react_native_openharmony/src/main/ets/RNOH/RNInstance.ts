@@ -620,6 +620,10 @@ export class RNInstanceImpl implements RNInstance {
     return 'C_API';
   }
 
+  public set httpClient(value: HttpClient) {
+    this._httpClient = value;
+  }
+
   public get httpClient() {
     return this._httpClient;
   }
