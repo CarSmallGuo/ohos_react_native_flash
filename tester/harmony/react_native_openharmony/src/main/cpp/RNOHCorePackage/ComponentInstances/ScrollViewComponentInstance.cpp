@@ -371,7 +371,17 @@ ScrollViewComponentInstance::getScrollViewMetrics() {
 }
 
 bool ScrollViewComponentInstance::isHandlingTouches() const {
+  LOG(ERROR) << "sqk isHandlingTouches" << scrollStateToString(m_scrollState) << std::endl;
   return m_scrollState == SCROLL || m_scrollState == FLING;
+}
+
+const char* scrollStateToString(ScrollState state) {
+    switch (state) {
+        case ScrollState::IDLE:     return "IDLE";
+        case ScrollState::DRAGGING: return "DRAGGING";
+        case ScrollState::FLINGING: return "FLINGING";
+        default:                    return "UNKNOWN";
+    }
 }
 
 void ScrollViewComponentInstance::setNestedScrollMode(
