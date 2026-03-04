@@ -1,7 +1,13 @@
 # Changelog
 
+## v0.82.13
 
-
+- [chore]: updated to version 6.1.0.313(0.82.13),([6ce4db37f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6ce4db37f481289e04b7dde7a9826b77f2194a24))
+- fix:Fixes stuttering caused by join suspension waiting.,([d73c7ad99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d73c7ad99e82f290d909c0b0c73901d94d83be2e))
+- fix: avoid re-entrant ShadowTreeRegistry lock during reportMount,([ab0d11db7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ab0d11db7249f65647d89775feb448a240afa64e))
+- fix: httpClient cannot use custom protocol,([32db52367](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32db52367c9f6ab4bf5831d2b3549d054bbb798d))
+- fix:Modify modal pop-up properties to restore logic,([32850c50e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32850c50e3240a681125b9bc859ca764c8af8786))
+- fix: The system modification does not trigger the change event of the JS side Dimensions for display size,([80e4c5e8f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/80e4c5e8f72dbb1734c8fd7fdaa033f9ca4034c7))
 
 ## v0.82.8
 
