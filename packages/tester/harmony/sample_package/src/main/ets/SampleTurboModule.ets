@@ -34,8 +34,8 @@ export class SampleTurboModule extends EtsUITurboModule implements TM.GeneratedS
     return { const1: true, const2: 1228, const3: "something" } as Constants
   }
 
-  getUnionValue(arg: null | Object): Object {
-    return arg ?? {} as Empty
+  getUnionValue(arg: string | number | null): string | number {
+    return arg ?? 0;
   }
 
   getRootTag(arg: Tag): Tag {

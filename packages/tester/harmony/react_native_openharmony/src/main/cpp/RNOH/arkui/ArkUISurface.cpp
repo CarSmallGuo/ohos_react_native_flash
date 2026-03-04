@@ -92,10 +92,10 @@ ArkUISurface::ArkUISurface(
     : m_surfaceId(surfaceId),
       m_scheduler(std::move(scheduler)),
       m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
-      m_surfaceHandler(SurfaceHandler(appKey, surfaceId)),
+      m_surfaceHandler(std::make_unique<SurfaceHandler>(appKey, surfaceId)),
       m_displayMetricsManager(std::move(displayMetricsManager)),
       m_rnInstanceId(rnInstanceId) {
-  m_scheduler->registerSurface(m_surfaceHandler);
+  m_scheduler->registerSurface(*m_surfaceHandler);
   m_taskExecutor = taskExecutor;
   m_rootView = componentInstanceFactory->create(
       surfaceId, facebook::react::RootShadowNode::Handle(), "RootView");
@@ -176,17 +176,17 @@ void ArkUISurface::updateConstraints(
     float pixelRatio,
     bool isRTL) {
   m_threadGuard.assertThread();
-  auto layoutConstraints = m_surfaceHandler.getLayoutConstraints();
+  auto layoutConstraints = m_surfaceHandler->getLayoutConstraints();
   layoutConstraints.layoutDirection = isRTL
       ? facebook::react::LayoutDirection::RightToLeft
       : facebook::react::LayoutDirection::LeftToRight;
 
   layoutConstraints.maximumSize = {.width = maxWidth, .height = maxHeight};
   layoutConstraints.minimumSize = {.width = minWidth, .height = minHeight};
-  auto layoutContext = m_surfaceHandler.getLayoutContext();
+  auto layoutContext = m_surfaceHandler->getLayoutContext();
   layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
   layoutContext.pointScaleFactor = pixelRatio;
-  m_surfaceHandler.constraintLayout(layoutConstraints, layoutContext);
+  m_surfaceHandler->constraintLayout(layoutConstraints, layoutContext);
 }
 
 facebook::react::Size ArkUISurface::measure(
@@ -199,17 +199,17 @@ facebook::react::Size ArkUISurface::measure(
     float pixelRatio,
     bool isRTL) {
   m_threadGuard.assertThread();
-  auto layoutConstraints = m_surfaceHandler.getLayoutConstraints();
+  auto layoutConstraints = m_surfaceHandler->getLayoutConstraints();
   layoutConstraints.layoutDirection = isRTL
       ? facebook::react::LayoutDirection::RightToLeft
       : facebook::react::LayoutDirection::LeftToRight;
 
   layoutConstraints.maximumSize = {.width = maxWidth, .height = maxHeight};
   layoutConstraints.minimumSize = {.width = minWidth, .height = minHeight};
-  auto layoutContext = m_surfaceHandler.getLayoutContext();
+  auto layoutContext = m_surfaceHandler->getLayoutContext();
   layoutContext.viewportOffset = {viewportOffsetX, viewportOffsetY};
   layoutContext.pointScaleFactor = pixelRatio;
-  return m_surfaceHandler.measure(layoutConstraints, layoutContext);
+  return m_surfaceHandler->measure(layoutConstraints, layoutContext);
 }
 
 void ArkUISurface::start(
@@ -235,14 +235,14 @@ void ArkUISurface::start(
       viewportOffsetY,
       pixelRatio,
       isRTL);
-  m_surfaceHandler.start();
-  auto mountingCoordinator = m_surfaceHandler.getMountingCoordinator();
+  m_surfaceHandler->start();
+  auto mountingCoordinator = m_surfaceHandler->getMountingCoordinator();
   mountingCoordinator->setMountingOverrideDelegate(animationDriver);
 }
 
 void ArkUISurface::setProps(folly::dynamic const& props) {
   m_threadGuard.assertThread();
-  m_surfaceHandler.setProps(props);
+  m_surfaceHandler->setProps(props);
 }
 
 void ArkUISurface::stop(std::function<void()> onStop) {
@@ -256,9 +256,9 @@ void ArkUISurface::stop(std::function<void()> onStop) {
         // subsequent std::move(onStop) will call copy ctor
         auto self = weakSelf.lock();
         if (self != nullptr &&
-            self->m_surfaceHandler.getStatus() ==
+            self->m_surfaceHandler->getStatus() ==
                 SurfaceHandler::Status::Running) {
-          self->m_surfaceHandler.stop();
+          self->m_surfaceHandler->stop();
         }
         taskExecutor->runTask(
             TaskThread::MAIN,
@@ -272,30 +272,30 @@ void ArkUISurface::stop(std::function<void()> onStop) {
 
 void ArkUISurface::stopSynchronously() {
   m_threadGuard.assertThread();
-  if (m_surfaceHandler.getStatus() == SurfaceHandler::Status::Running) {
-    m_surfaceHandler.stop();
+  if (m_surfaceHandler->getStatus() == SurfaceHandler::Status::Running) {
+    m_surfaceHandler->stop();
   }
 }
 
 void ArkUISurface::setDisplayMode(facebook::react::DisplayMode displayMode) {
   m_threadGuard.assertThread();
-  m_surfaceHandler.setDisplayMode(displayMode);
+  m_surfaceHandler->setDisplayMode(displayMode);
 }
 
 void ArkUISurface::setDisplayMetrics(
     float pixelRatio,
     float fontSizeMultiplier) {
   m_threadGuard.assertThread();
-  auto layoutContext = m_surfaceHandler.getLayoutContext();
+  auto layoutContext = m_surfaceHandler->getLayoutContext();
   layoutContext.pointScaleFactor = pixelRatio;
   layoutContext.fontSizeMultiplier = fontSizeMultiplier;
-  m_surfaceHandler.constraintLayout(
-      m_surfaceHandler.getLayoutConstraints(), layoutContext);
+  m_surfaceHandler->constraintLayout(
+      m_surfaceHandler->getLayoutConstraints(), layoutContext);
 }
 
 Surface::LayoutContext ArkUISurface::getLayoutContext() {
   m_threadGuard.assertThread();
-  return Surface::LayoutContext::from(m_surfaceHandler.getLayoutContext());
+  return Surface::LayoutContext::from(m_surfaceHandler->getLayoutContext());
 }
 
 DisplayMetrics ArkUISurface::getDisplayMetrics() {

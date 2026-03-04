@@ -92,7 +92,7 @@ class ArkUISurface : public Surface,
   DisplayMetrics getDisplayMetrics() override;
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override;
   const facebook::react::SurfaceHandler& getSurfaceHandler() const {
-    return m_surfaceHandler;
+    return *m_surfaceHandler;
   }
 
  private:
@@ -102,7 +102,7 @@ class ArkUISurface : public Surface,
   std::optional<NodeContentHandle> m_nodeContentHandle;
   ComponentInstance::Shared m_rootView = nullptr;
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
-  facebook::react::SurfaceHandler m_surfaceHandler;
+  std::unique_ptr<facebook::react::SurfaceHandler> m_surfaceHandler;
   ThreadGuard m_threadGuard{};
   std::shared_ptr<UIInputEventHandler> m_touchEventHandler;
   TaskExecutor::Shared m_taskExecutor;

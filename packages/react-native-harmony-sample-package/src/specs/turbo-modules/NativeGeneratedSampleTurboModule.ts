@@ -38,7 +38,8 @@ export interface Spec extends TurboModule {
   registerFunction(onComplete: (value: string) => void): void;
   doAsyncJob(shouldResolve: boolean): Promise<string>;
   getPromisedArray(): Promise<number[]>;
-  getUnionValue(arg: string | number | null): string | number | Object; // codegen issue: unions are recognized as Object
+  // codegen: union members may only be string/number/boolean/literal/Object type alias; Object as member becomes GenericObjectTypeAnnotation and is unsupported
+  getUnionValue(arg: string | number | null): string | number;
   getEnum(
     enum1: SomeEnum1,
     enum2: SomeEnum2,

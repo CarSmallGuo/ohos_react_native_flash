@@ -9,10 +9,10 @@
     org: '',
   },
   type: 'module',
-  version: '0.82.8',
+  version: '0.84.1',
   dependencies: {
     "@ppd/ffrt": "1.1.5"
   },
   main: 'index.ets',
-  repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/0.82',
+  repository: 'https://gitcode.com/openharmony-sig/ohos_react_native/tree/0.84',
 }

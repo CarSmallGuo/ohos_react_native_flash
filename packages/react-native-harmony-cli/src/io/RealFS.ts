@@ -3,7 +3,10 @@ import { Dirent, FS } from '../core/FileSystem';
 import fs, { Dirent as NodeFSDirent } from 'node:fs';
 
 class RealFSDirent extends Dirent {
-  constructor(private nodeFSDirent: NodeFSDirent) {
+  constructor(
+    private nodeFSDirent: NodeFSDirent,
+    private parentPath: AbsolutePath
+  ) {
     super();
   }
 
@@ -20,9 +23,15 @@ class RealFSDirent extends Dirent {
   }
 
   get path(): AbsolutePath {
-    return new AbsolutePath(this.nodeFSDirent.path).copyWithNewSegment(
-      this.nodeFSDirent.name
-    );
+    // Node.js 20+ Dirent 在 recursive 时有 path，但类型定义可能未包含
+    const nodePath = (this.nodeFSDirent as NodeFSDirent & { path?: string })
+      .path;
+    if (nodePath !== undefined) {
+      return new AbsolutePath(nodePath).copyWithNewSegment(
+        this.nodeFSDirent.name
+      );
+    }
+    return this.parentPath.copyWithNewSegment(this.nodeFSDirent.name);
   }
 }
 
@@ -60,7 +69,7 @@ export class RealFS extends FS {
         withFileTypes: true,
         recursive: options?.recursive,
       })
-      .map((rawDirent) => new RealFSDirent(rawDirent));
+      .map((rawDirent) => new RealFSDirent(rawDirent, path));
   }
 
   renameSync(oldPath: AbsolutePath, newPath: AbsolutePath) {
