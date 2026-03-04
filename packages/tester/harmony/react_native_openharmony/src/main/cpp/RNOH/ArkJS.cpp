@@ -633,17 +633,25 @@ napi_value RNOHNapiObjectBuilder::build() {
     std::vector<napi_property_descriptor> properties;
 
     for (auto const& [key, value] : m_properties) {
-      properties.push_back(napi_property_descriptor{
-          key.c_str(), // UTF-8 encoded property name
-          nullptr, // name string as napi_value
-          nullptr, // method implementation
-          nullptr, // getter
-          nullptr, // setter
-          value, // property value as napi_value
-
-          napi_default_jsproperty, // attributes
-          nullptr // data
-      });
+      // Parameter order：
+      // 1、UTF-8 encoded property name
+      // 2、name string as napi_value
+      // 3、method implementation
+      // 5、getter
+      // 6、setter
+      // 7、property value as napi_value
+      // 8、attributes
+      // 9、data
+      properties.push_back(
+          napi_property_descriptor{
+              key.c_str(),
+              nullptr,
+              nullptr,
+              nullptr,
+              nullptr,
+              value,
+              napi_default_jsproperty,
+              nullptr});
     }
     auto status = napi_define_properties(
         m_env, m_object, properties.size(), properties.data());
@@ -671,6 +679,12 @@ RNOHNapiObject::getKeyValuePairs() {
 bool ArkJS::isPromise(napi_value value) {
   bool result;
   napi_is_promise(m_env, value, &result);
+  return result;
+}
+
+bool ArkJS::isUndefined(napi_value value) {
+  bool result;
+  napi_strict_equals(m_env, value, getUndefined(), &result);
   return result;
 }
 

@@ -135,6 +135,11 @@ export interface RNComponentDataSourceFactoryContext {
 export type RNComponentDataSourceFactory = (ctx: RNComponentDataSourceFactoryContext) => RNComponentDataSource
 
 /**
+ * @api
+ */
+export type RNArkTSComponentDelegate = Record<string, Function>;
+
+/**
  * @actor RNOH_LIBRARY
  *
  * @brief RNComponentContext Provides utilities, and dependencies useful for
@@ -165,6 +170,8 @@ export class RNComponentContext extends RNOHContext {
 
   private dataSourceFactoriesByType: Map<string, RNComponentDataSourceFactory>
 
+  private arkTSComponentDelegateByTag: Map<Tag, RNArkTSComponentDelegate> = new Map()
+
   /**
    * Creates a data source for a component based on its tag.
    * Falls back to default RNComponentDataSource if no factory is found.
@@ -176,6 +183,31 @@ export class RNComponentContext extends RNOHContext {
     const descriptorWrapper = this.descriptorRegistry.findDescriptorWrapperByTag(ctx.tag);
     const createComponentDataSource = descriptorWrapper && this.dataSourceFactoriesByType.get(descriptorWrapper.type_);
     return createComponentDataSource ? createComponentDataSource(ctx) : new RNComponentDataSource(this, ctx.tag);
+  }
+
+  /**
+   * @brief Sets the delegate for a specified ArkTS component identified by tag.
+   *
+   * @param tag - Component instance identifier
+   * @param delegate - Delegate is a collection of external interfaces provided by ArkTS components,
+   *                   through which internal methods of the component can be invoked
+   */
+  public setArkTSComponentDelegateForTag(tag: Tag, delegate: RNArkTSComponentDelegate) {
+    this.arkTSComponentDelegateByTag.set(tag, delegate);
+  }
+
+  /**
+   * @internal
+   */
+  public __getArkTSComponentDelegateForTag(tag: Tag): RNArkTSComponentDelegate | undefined {
+    return this.arkTSComponentDelegateByTag.get(tag)
+  }
+
+  /**
+   * @internal
+   */
+  public __deleteArkTSComponentDelegateForTag(tag: Tag) {
+    this.arkTSComponentDelegateByTag.delete(tag);
   }
 
   private contentByTag: Map<Tag, Content> = new Map()
