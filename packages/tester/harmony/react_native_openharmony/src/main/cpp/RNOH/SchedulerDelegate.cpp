@@ -60,19 +60,22 @@ void logTransactionTelemetryMarkers(MountingTransaction const& transaction) {
 
 void SchedulerDelegate::reportMount(
     const facebook::react::ShadowViewMutationList& mutations) {
-  const auto& scheduler = m_scheduler.lock();
-  if (!scheduler) {
-    return;
-  }
-  std::unordered_set<SurfaceId> mountedSurfaceIds;
-  for (const auto& mutation : mutations) {
-    mountedSurfaceIds.insert(mutation.newChildShadowView.surfaceId);
-  }
-  if (!mountedSurfaceIds.empty()) {
-    for (SurfaceId surfaceId : mountedSurfaceIds) {
-      scheduler->reportMount(surfaceId);
-    }
-  }
+  m_taskExecutor->runTask(
+      TaskThread::MAIN, [scheduler = m_scheduler, mutations] {
+        const auto& schedulerShared = scheduler.lock();
+        if (!schedulerShared) {
+          return;
+        }
+        std::unordered_set<SurfaceId> mountedSurfaceIds;
+        for (const auto& mutation : mutations) {
+          mountedSurfaceIds.insert(mutation.newChildShadowView.surfaceId);
+        }
+        if (!mountedSurfaceIds.empty()) {
+          for (SurfaceId surfaceId : mountedSurfaceIds) {
+            schedulerShared->reportMount(surfaceId);
+          }
+        }
+      });
 }
 
 void SchedulerDelegate::schedulerDidRequestPreliminaryViewAllocation(
