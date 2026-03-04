@@ -63,7 +63,6 @@ class JSVMRuntime : public Runtime {
   Runtime::PointerValue* cloneString(const Runtime::PointerValue* pv);
   Runtime::PointerValue* cloneObject(const Runtime::PointerValue* pv);
   Runtime::PointerValue* clonePropNameID(const Runtime::PointerValue* pv);
-  inline Runtime::PointerValue* clone(const Runtime::PointerValue* pv);
 
   virtual PropNameID createPropNameIDFromAscii(const char* str, size_t length);
   virtual PropNameID createPropNameIDFromUtf8(
@@ -238,32 +237,43 @@ class JSVMRuntime : public Runtime {
 
 class JSVMPointerValue : public JSVMRuntime::PointerValue {
  public:
-  // Factory method: isWeak=false creates a strong ref (refcount=1),
-  // isWeak=true creates a weak ref (JSVM refcount=0) for WeakObject.
-  template <bool isWeak>
-  static JSVMPointerValue* New(JSVM_Env env, const JSVM_Value value) {
-    JSVMPointerValue* ptr = new JSVMPointerValue(env);
+  JSVMPointerValue(JSVM_Env env, const JSVM_Value value, bool isWeak = false)
+      : reference(nullptr), env(env), isWeak(isWeak) {
+    uint32_t initialRef = 1;
     if (isWeak) {
-      OH_JSVM_CreateReference(env, value, 0, &(ptr->reference));
-    } else {
-      OH_JSVM_CreateReference(env, value, 1, &(ptr->reference));
+      initialRef = 0;
     }
-    return ptr;
+    OH_JSVM_CreateReference(env, value, initialRef, &reference);
   }
 
-  explicit JSVMPointerValue(JSVM_Env env)
-      : env(env), refcount(1), reference(nullptr) {}
-
-  ~JSVMPointerValue() {
-    env = nullptr;
-    reference = nullptr;
+  JSVMPointerValue(const JSVMPointerValue* pointer)
+      : reference(pointer->reference), env(pointer->env), isWeak(false) {
+    if (unlikely(pointer->isWeak)) {
+      JSVMUtil::HandleScopeWrapper scope(env);
+      JSVM_Value value = nullptr;
+      auto status = OH_JSVM_GetReferenceValue(env, reference, &value);
+      if (status != JSVM_OK || value == nullptr) {
+        // The weakly-referenced object has been GC'd; create a reference to
+        // undefined so this object is still safe to destroy later.
+        LOG(ERROR) << "JSVM GetReferenceValue Failed or value is null (GC'd)";
+        OH_JSVM_GetUndefined(env, &value);
+      }
+      OH_JSVM_CreateReference(env, value, 1, &reference);
+    } else {
+      OH_JSVM_ReferenceRef(env, reference, nullptr);
+    }
   }
 
-  // Increment refcount and return self; used by clone() to avoid allocating
-  // a new object on every jsi::Value copy.
-  JSVMPointerValue* Ref() {
-    ++refcount;
-    return this;
+  static JSVMPointerValue* CreateWeakRef(JSVM_Env env, const JSVM_Value value) {
+    auto* ref = new JSVMPointerValue(env, value, true);
+    return ref;
+  }
+
+  ~JSVMPointerValue() {}
+
+  void SetWeak() {
+    OH_JSVM_ReferenceUnref(env, reference, nullptr);
+    isWeak = true;
   }
 
   JSVM_Value GetValue() const {
@@ -276,30 +286,58 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
  private:
+  enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
+  void UnRef() {
+    uint32_t refcount = 0;
+    if (isWeak) {
+      OH_JSVM_DeleteReference(env, reference);
+      return;
+    }
+    OH_JSVM_ReferenceRef(env, reference, &refcount);
+    if (refcount == DUPLICATE_REF_COUNT || refcount == WEAK_REF_COUNT) {
+      OH_JSVM_DeleteReference(env, reference);
+    } else {
+      OH_JSVM_ReferenceUnref(env, reference, &refcount);
+      OH_JSVM_ReferenceUnref(env, reference, &refcount);
+    }
+  }
+
   void invalidate() noexcept override {
-    if (--refcount == 0) {
-      if (!unlikely(!isJsThread)) {
-        // JS thread: delete the JSVM reference immediately.
-        OH_JSVM_DeleteReference(env, reference);
-      } else {
-        // Non-JS thread: capture env/reference by value and post to JS thread.
-        // delete this is safe here because it does not touch JSVM state.
-        void* data = nullptr;
-        OH_JSVM_GetInstanceData(env, &data);
-        facebook::react::MessageQueueThread* jsQueue =
-            static_cast<facebook::react::MessageQueueThread*>(data);
-        jsQueue->runOnQueue(
-            [env = this->env, reference = this->reference]() {
+    if (unlikely(!isJsThread)) {
+      void* data = nullptr;
+      OH_JSVM_GetInstanceData(env, &data);
+      facebook::react::MessageQueueThread* jsQueue =
+          static_cast<facebook::react::MessageQueueThread*>(data);
+      // Capture env/reference/isWeak by value so this is not accessed after
+      // delete. delete this happens here in the calling thread while this is
+      // still valid; only the JSVM operations are posted to the JS thread.
+      jsQueue->runOnQueue(
+          [env = this->env,
+           reference = this->reference,
+           isWeak = this->isWeak]() {
+            if (isWeak) {
               OH_JSVM_DeleteReference(env, reference);
-            });
-      }
+              return;
+            }
+            uint32_t refcount = 0;
+            OH_JSVM_ReferenceRef(env, reference, &refcount);
+            if (refcount == DUPLICATE_REF_COUNT || refcount == WEAK_REF_COUNT) {
+              OH_JSVM_DeleteReference(env, reference);
+            } else {
+              OH_JSVM_ReferenceUnref(env, reference, &refcount);
+              OH_JSVM_ReferenceUnref(env, reference, &refcount);
+            }
+          });
+      delete this;
+    } else {
+      UnRef();
       delete this;
     }
   }
 
   JSVM_Ref reference;
   JSVM_Env env;
-  uint64_t refcount;
+  bool isWeak;
 
  private:
   friend class JSVMRuntime;

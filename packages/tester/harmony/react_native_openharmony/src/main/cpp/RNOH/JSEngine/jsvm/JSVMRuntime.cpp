@@ -223,42 +223,34 @@ bool JSVMRuntime::isInspectable() {
   return false;
 }
 
-// Unified clone: increment refcount instead of allocating a new object.
-inline Runtime::PointerValue* JSVMRuntime::clone(
-    const Runtime::PointerValue* pv) {
-  return reinterpret_cast<JSVMPointerValue*>(
-             const_cast<Runtime::PointerValue*>(pv))
-      ->Ref();
-}
-
 Runtime::PointerValue* JSVMRuntime::cloneSymbol(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
-  return clone(pv);
+  return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneBigInt(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
-  return clone(pv);
+  return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneString(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
-  return clone(pv);
+  return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::cloneObject(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
-  return clone(pv);
+  return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 Runtime::PointerValue* JSVMRuntime::clonePropNameID(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
-  return clone(pv);
+  return new JSVMPointerValue(static_cast<const JSVMPointerValue*>(pv));
 }
 
 PropNameID JSVMRuntime::createPropNameIDFromAscii(
@@ -789,7 +781,7 @@ WeakObject JSVMRuntime::createWeakObject(const Object& obj) {
   JSVMUtil::HandleScopeWrapper scope(env);
 
   JSVM_Value value = JSVMConverter::PointerValueToJSVM(env, obj);
-  return make<WeakObject>(JSVMPointerValue::New<true>(env, value));
+  return make<WeakObject>(JSVMPointerValue::CreateWeakRef(env, value));
 }
 
 Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
@@ -802,7 +794,10 @@ Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
   if (isNull) {
     return Value::undefined();
   }
-  return make<Object>(JSVMPointerValue::New<false>(env, val));
+  // Use the already-retrieved val directly to create a new strong reference,
+  // instead of going through cloneObject which would call GetReferenceValue
+  // again on the weak reference and potentially get a different (or null) value.
+  return make<Object>(new JSVMPointerValue(env, val));
 }
 
 Array JSVMRuntime::createArray(size_t length) {
