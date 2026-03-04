@@ -1,6 +1,10 @@
 # Changelog
 
+## 0.72.123
 
+- [chore]: updated to version 6.1.0.313(0.72.123),([21cab87f4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/21cab87f4b1838f36fc2453d81a06c8dd56899a6))
+- fix:Fixes stuttering caused by join suspension waiting.,([3a08682b8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3a08682b870666b68ae474a776c1b24d902b83ef))
+- fix:Modify modal pop-up properties to restore logic,([f4dae41cc](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f4dae41cc706a078e250addef709374674b5eb63))
 
 ## 0.72.118
 
