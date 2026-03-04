@@ -26,8 +26,9 @@ class TextInputNodeDelegate {
    * @brief Callback that is called when the text input's text changes.
    * @param node The text input's node.
    * @param text The text input's text.
+   * @param extendStr The preview/preedit text (empty when not in IME preview).
    */
-  virtual void onChange(ArkUINode* node, const std::string& text) {}
+  virtual void onChange(ArkUINode* node, const std::string& text, const std::string& extendStr = "") {}
 
   /**
    * @brief Callback that is called when the text input is blurred.
@@ -145,6 +146,8 @@ class TextInputNode : public TextInputNodeBase {
   bool m_hasRNSetTextContext{false};
   std::string m_textContent;
   bool m_autoFocus{false};
+
+  void onChange(const std::string& text, const std::string& extendStr = "");
 
  protected:
   TextInputNodeDelegate* m_textInputNodeDelegate;

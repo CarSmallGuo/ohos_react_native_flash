@@ -37,9 +37,12 @@ class TextInputComponentInstance
   bool m_clearTextOnFocus{false};
 
   std::string m_content;
+  std::string m_lastContent;
+  std::string m_extendStr;
+  std::string m_lastExtendStr;
 
   int32_t m_selectionLocation = 0;
-
+  int32_t m_lastSelectionLocation = 0;
   int32_t m_selectionLength = 0;
 
   float m_contentSizeWidth = 0;
@@ -50,6 +53,9 @@ class TextInputComponentInstance
 
   bool m_focused{false};
   bool m_shouldIgnoreNextChangeEvent = false;
+  bool m_isTriggerChange = false;
+
+  std::optional<int32_t> m_targetSelectionFromEnd = std::nullopt;
 
   std::optional<size_t> m_selectionStart = std::nullopt;
   std::optional<size_t> m_selectionEnd = std::nullopt;
@@ -58,7 +64,7 @@ class TextInputComponentInstance
   void focus();
   void blur();
 
-  void setTextContent(std::string const& content);
+  void setTextContent(std::string const& content, bool noNeedSet = false);
   int32_t countUtf16Characters(std::string const& content);
 
   void setSelection(int32_t location, int32_t length);
@@ -81,7 +87,7 @@ class TextInputComponentInstance
       std::string const& commandName,
       folly::dynamic const& args) override;
 
-  void onChange(ArkUINode* node, const std::string& text) override;
+  void onChange(ArkUINode* node, const std::string& text, const std::string& extendStr = "") override;
 
   void onBlur(ArkUINode* node) override;
 

@@ -51,24 +51,39 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
 
 void TextInputComponentInstance::onChange(
     ArkUINode* node,
-    const std::string& text) {
-  m_content = text;
-  m_nativeEventCount++;
+    const std::string& text,
+    const std::string& extendStr) {
+  m_extendStr = extendStr;
+  // When preview text is active, skip writing back to ArkUI to avoid
+  // interfering with the IME preedit display.
+  bool noNeedSet = !extendStr.empty();
+  setTextContent(text, noNeedSet);
   int32_t contentLength = countUtf16Characters(m_content);
-  // Cleaning content, endOffset need update 0.
   if (contentLength == 0) {
     m_endOffset = 0;
   }
   int32_t location = std::max<int32_t>(contentLength - m_endOffset, 0);
-  // Called before updating the cursor cache
-  onKeyPressChange(location, m_content);
-  // Update cursor cache and content
-  setSelection(location, 0);
-  if (m_eventEmitter) {
-    m_eventEmitter->onChange(getTextInputMetrics());
-    m_eventEmitter->onSelectionChange(getTextInputMetrics());
+  // Record the expected cursor position (offset from end) for validation in
+  // onTextSelectionChange.
+  if (m_selectionLength == 0 && m_focused) {
+    m_targetSelectionFromEnd = contentLength - location;
   }
-  m_valueChanged = true;
+  onKeyPressChange(location, m_content);
+  setSelection(location, 0);
+  m_isTriggerChange = true;
+  // Fast path: if cursor position already matches, emit immediately.
+  if (m_lastSelectionLocation == m_selectionLocation) {
+    m_lastContent = m_content;
+    m_lastExtendStr = m_extendStr;
+    m_lastSelectionLocation = m_selectionLocation;
+    m_targetSelectionFromEnd = std::nullopt;
+    if (m_eventEmitter) {
+      m_eventEmitter->onChange(getTextInputMetrics());
+      m_eventEmitter->onSelectionChange(getTextInputMetrics());
+    }
+    m_valueChanged = true;
+    m_isTriggerChange = false;
+  }
 }
 
 void TextInputComponentInstance::onSubmit(ArkUINode* node) {
@@ -159,12 +174,43 @@ void TextInputComponentInstance::onTextSelectionChange(
   if (m_textWasPastedOrCut) {
     m_textWasPastedOrCut = false;
   }
-  // If the cursor controlled by onChange is not updated here,
+  // If the cursor was already handled by onChange fast path, skip.
   if (m_valueChanged) {
     m_valueChanged = false;
     return;
   }
+  // Cursor-jump detection: compare actual cursor offset from end with expected.
+  // Rollback if there is a mismatch (e.g. JS-side setTimeout formatting).
   int32_t contentLength = countUtf16Characters(m_content);
+  int32_t selectionFromEnd = contentLength - location - length;
+  if (length == 0 &&
+      m_lastContent != m_content &&
+      (!m_extendStr.empty() || m_lastExtendStr.empty()) &&
+      m_targetSelectionFromEnd.has_value() &&
+      selectionFromEnd != m_targetSelectionFromEnd.value()) {
+    // Cursor jumped — roll back content and cursor to last known-good state.
+    setTextContent(m_lastContent);
+    m_textInputNode.setTextSelection(m_lastSelectionLocation, m_lastSelectionLocation);
+    m_textAreaNode.setTextSelection(m_lastSelectionLocation, m_lastSelectionLocation);
+    setSelection(m_lastSelectionLocation, 0);
+    m_targetSelectionFromEnd = std::nullopt;
+    m_isTriggerChange = false;
+    return;
+  }
+  m_lastContent = m_content;
+  m_lastExtendStr = m_extendStr;
+  m_lastSelectionLocation = location;
+  m_targetSelectionFromEnd = std::nullopt;
+  // Emit deferred onChange if not yet emitted in the fast path.
+  if (m_isTriggerChange) {
+    m_isTriggerChange = false;
+    m_nativeEventCount++;
+    if (m_eventEmitter) {
+      m_eventEmitter->onChange(getTextInputMetrics());
+    }
+    m_valueChanged = true;
+    return;
+  }
   m_endOffset = std::max<int32_t>(contentLength - location - length, 0);
   setSelection(location, length);
   if (m_eventEmitter) {
@@ -536,10 +582,12 @@ int32_t TextInputComponentInstance::countUtf16Characters(
   }
   return len;
 }
-void TextInputComponentInstance::setTextContent(std::string const& content) {
+void TextInputComponentInstance::setTextContent(std::string const& content, bool noNeedSet) {
   m_content = content;
-  m_textInputNode.setTextContent(content);
-  m_textAreaNode.setTextContent(content);
+  if (!noNeedSet) {
+    m_textInputNode.setTextContent(content);
+    m_textAreaNode.setTextContent(content);
+  }
 }
 
 void TextInputComponentInstance::setTextSelection(

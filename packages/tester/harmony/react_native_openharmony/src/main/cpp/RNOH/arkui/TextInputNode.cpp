@@ -14,6 +14,7 @@ static constexpr std::array TEXT_INPUT_NODE_EVENT_TYPES = {
     NODE_TEXT_INPUT_ON_PASTE,
     NODE_TEXT_INPUT_ON_CUT,
     NODE_TEXT_INPUT_ON_CHANGE,
+    NODE_TEXT_INPUT_ON_CHANGE_WITH_PREVIEW_TEXT,
     NODE_TEXT_INPUT_ON_SUBMIT,
     NODE_ON_FOCUS,
     NODE_ON_BLUR,
@@ -39,6 +40,18 @@ TextInputNode::TextInputNode(const ArkUINode::Context::Shared& context)
   ArkUI_AttributeItem item = {&value, 1};
   m_nodeApi->setAttribute(
       m_nodeHandle, NODE_TEXT_INPUT_ENABLE_KEYBOARD_ON_FOCUS, &item);
+}
+
+void TextInputNode::onChange(const std::string& text, const std::string& extendStr) {
+  if (m_textInputNodeDelegate != nullptr) {
+    if (m_hasRNSetTextContext && text == m_textContent) {
+      m_hasRNSetTextContext = false;
+    } else {
+      m_hasRNSetTextContext = false;
+      m_textInputNodeDelegate->onChange(this, text, extendStr);
+      m_textInputNodeDelegate->onChange(text); // @Deprecated overload
+    }
+  }
 }
 
 TextInputNode::~TextInputNode() {
@@ -103,16 +116,10 @@ void TextInputNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     std::string_view eventString) {
   if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_CHANGE) {
-    if (m_textInputNodeDelegate != nullptr) {
-      std::string text(eventString);
-      if (m_hasRNSetTextContext && text == m_textContent) {
-        m_hasRNSetTextContext = false;
-      } else {
-        m_hasRNSetTextContext = false;
-        m_textInputNodeDelegate->onChange(this, text);
-        m_textInputNodeDelegate->onChange(std::move(text));
-      }
-    }
+    // If app targets API 15+, this event is superseded by
+    // NODE_TEXT_INPUT_ON_CHANGE_WITH_PREVIEW_TEXT.
+    std::string text(eventString);
+    onChange(text);
   } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_PASTE) {
     if (m_textInputNodeDelegate != nullptr) {
       m_textInputNodeDelegate->onPasteOrCut();
@@ -129,7 +136,17 @@ void TextInputNode::onNodeEvent(
 void TextInputNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     ArkUI_NodeEvent* event) {
-  if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_WILL_DELETE) {
+  if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_CHANGE_WITH_PREVIEW_TEXT) {
+    auto changeEvent = OH_ArkUI_NodeEvent_GetTextChangeEvent(event);
+    auto position = changeEvent->number;
+    std::string content(changeEvent->pStr);
+    std::string extendStr(changeEvent->pExtendStr ? changeEvent->pExtendStr : "");
+    if (position >= 0) {
+      auto bytePos = charToByteIndex(content, static_cast<std::size_t>(position));
+      content.insert(bytePos, extendStr);
+    }
+    onChange(content, extendStr);
+  } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_INPUT_ON_WILL_DELETE) {
     ArkUI_NumberValue arkUiValues[2];
     maybeThrow(OH_ArkUI_NodeEvent_GetNumberValue(event, 0, arkUiValues));
     maybeThrow(OH_ArkUI_NodeEvent_GetNumberValue(event, 1, arkUiValues));

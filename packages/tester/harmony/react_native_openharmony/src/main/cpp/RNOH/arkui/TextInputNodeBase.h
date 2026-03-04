@@ -60,6 +60,14 @@ typedef enum {
 namespace rnoh {
 
 /**
+ * @brief Convert a Unicode character index to a UTF-8 byte offset.
+ * @param content The UTF-8 encoded string.
+ * @param position The Unicode character index.
+ * @return The byte offset corresponding to the given character index.
+ */
+std::size_t charToByteIndex(const std::string& content, std::size_t position);
+
+/**
  * @actor RNOH_LIBRARY
  */
 class TextInputNodeBase : public ArkUINode {
