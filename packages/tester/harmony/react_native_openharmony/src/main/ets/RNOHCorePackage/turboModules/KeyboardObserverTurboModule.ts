@@ -92,6 +92,7 @@ export class KeyboardObserverTurboModule extends TurboModule {
             endHeight: 0,
             width: windowRect.width,
           }));
+        this.ctx.rnInstance.postMessageToCpp("KEYBOARD_HIDDEN", {});
       }
     }
 

@@ -573,6 +573,27 @@ bool GuideLayout::checkModalNeedsScaling(
   }
 
   // Get L4 node from Modal
+  // During keyboard transitions, reuse cached result to avoid
+  // reading KAV-distorted layout measurements.
+  if (modalTag >= 0) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto cacheIt = modalScaleCache_.find(modalTag);
+    if (cacheIt != modalScaleCache_.end()) {
+      auto timeSinceKbChange =
+          std::chrono::steady_clock::now() - lastKeyboardChangeTime_;
+      bool recentKeyboardChange =
+          timeSinceKbChange < std::chrono::milliseconds(500);
+      bool keyboardUp = keyboardHeight_ > 0 ||
+          screenHeight < cacheIt->second.screenHeight - 1.0f ||
+          recentKeyboardChange;
+      if (keyboardUp) {
+        scaleFactor_ = cacheIt->second.scaleFactor;
+        topDistance_ = cacheIt->second.topDistance;
+        return cacheIt->second.needsScale;
+      }
+    }
+  }
+
   YGNodeRef L4 = findL4Node(modalNode);
   if (!L4) {
     // L4 not found, cannot proceed with scaling
@@ -580,13 +601,32 @@ bool GuideLayout::checkModalNeedsScaling(
     return false;
   }
 
-  // Recursively find maximum content height in L5 subtree
+  // Recursively find maximum content height in L4 subtree
   // At this point, if Modal was previously scaled, the caller has already
   // restored original styles and relaid out, so layout results are original
   auto* nodeL4 = toYogaNode(L4);
-  YGNodeRef L5 =
-      (nodeL4 && nodeL4->getChildCount() > 0) ? nodeL4->getChild(0) : nullptr;
-  float maxContentHeight = L5 ? findMaxContentHeight(L5, screenHeight) : 0;
+  float maxContentHeight = 0;
+  if (nodeL4) {
+    size_t l4ChildCount = nodeL4->getChildCount();
+    for (size_t i = 0; i < l4ChildCount; ++i) {
+      YGNodeRef child = nodeL4->getChild(i);
+      if (!child) {
+        continue;
+      }
+      // Skip absolute positioned nodes - out of normal document flow
+      auto* childNode = toYogaNode(child);
+      auto& childStyle = childNode->style();
+      if (childStyle.positionType() == yoga::PositionType::Absolute) {
+        continue;
+      }
+      float childTop = YGNodeLayoutGetTop(child);
+      float childHeight = findMaxContentHeight(child, screenHeight);
+      float childBottom = childTop + childHeight;
+      if (childBottom > maxContentHeight) {
+        maxContentHeight = childBottom;
+      }
+    }
+  }
 
   // Check cache: if content hasn't changed, reuse cached result
   if (modalTag >= 0) {
@@ -790,5 +830,41 @@ void GuideLayout::resetYogaTreeState(YGNodeRef nodeRef) {
     }
   }
 }
+
+bool GuideLayout::isModalSubtreeStyleDirty(YGNodeRef modalNode) {
+  if (!modalNode) {
+    return false;
+  }
+
+  YGNodeRef L4 = findL4Node(modalNode);
+  if (!L4) {
+    return false;
+  }
+
+  auto* node = toYogaNode(L4);
+  auto* ctx = node->getContext();
+  auto* shadowNode = ctx ? static_cast<ShadowNode*>(ctx) : nullptr;
+  if (!shadowNode) {
+    return false;
+  }
+
+  auto props = shadowNode->getProps();
+  auto* yogaProps =
+      props ? dynamic_cast<const YogaStylableProps*>(props.get()) : nullptr;
+  if (!yogaProps) {
+    return false;
+  }
+
+  // Compare L4's live yoga style dimensions against the authored values
+  // from props. A mismatch means stale scaled styles were carried over
+  // by ShadowNode cloning.
+  const auto& cur = node->style();
+  const auto& orig = yogaProps->yogaStyle;
+  return cur.dimension(yoga::Dimension::Height) !=
+      orig.dimension(yoga::Dimension::Height) ||
+      cur.dimension(yoga::Dimension::Width) !=
+      orig.dimension(yoga::Dimension::Width);
+}
+
 } // namespace react
 } // namespace facebook
