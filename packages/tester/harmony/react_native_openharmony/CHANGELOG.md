@@ -1,5 +1,13 @@
 # Changelog
 
+## Internal: v0.77.54
+
+- [chore]: updated to version 6.1.0.313(0.77.54),([e6545ce6b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6545ce6bcbcf84abafcd928cab427c01b356aea))
+- fix:Fixes stuttering caused by join suspension waiting.,([408e5eaa0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/408e5eaa0806af0bf5aef15a437b2cc8fdab9727))
+- fix: httpClient cannot use custom protocol,([ea2af9eec](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ea2af9eec21f44ef2316c3ee7753ab5e0499fef9))
+- fix:Modify modal pop-up properties to restore logic,([c8d8e679a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c8d8e679a677dcffc02161e82d0fcfc1d486bcc0))
+- fix:The issue of NativeNodeApi::getInstance() being overridden by a symbol of the same name in a third-party library,([6a8d3d8f8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6a8d3d8f8bd49d1b275d9a8cb90e3e443808d862))
+- fix: The system modification does not trigger the change event of the JS side Dimensions for display size,([134897888](https://gitcode.com/openharmony-sig/ohos_react_native/commit/13489788837221c9b6ab23cdfd4bfaf977fde3ff))
 
 
 ## Internal: v0.77.49
