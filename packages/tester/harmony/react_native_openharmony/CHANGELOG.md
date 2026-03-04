@@ -1,10 +1,6 @@
 # Changelog
 
-## Internal: v0.77.53
 
-- fix: use setSize instead of setLayoutRect for RefreshControl child,([13c2a68c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/13c2a68c16f0dbed0cdd5fbde057c6ce8af3f9b5))
-- fix：ScrollView overScrollMode 属性失效,([0ed990158](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ed99015834ae3d038a96e9b6941186141ab1ffc))
-- fix:Fixed the logic for handling padding property scaling.,([262dcc8b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/262dcc8b69fd216b4a6f9e3a95c1a5fdf6f56e6b))
 
 ## Internal: v0.77.49
 
