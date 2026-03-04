@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "ArkJS.h"
 #include <js_native_api.h>
 #include <stdexcept>
 #include <string>
+#include "ArkJS.h"
 
 static void
 maybeThrowFromStatus(napi_env env, napi_status status, const char* message) {
@@ -633,17 +633,18 @@ napi_value RNOHNapiObjectBuilder::build() {
     std::vector<napi_property_descriptor> properties;
 
     for (auto const& [key, value] : m_properties) {
-      properties.push_back(napi_property_descriptor{
-          key.c_str(), // UTF-8 encoded property name
-          nullptr, // name string as napi_value
-          nullptr, // method implementation
-          nullptr, // getter
-          nullptr, // setter
-          value, // property value as napi_value
+      properties.push_back(
+          napi_property_descriptor{
+              key.c_str(), // UTF-8 encoded property name
+              nullptr, // name string as napi_value
+              nullptr, // method implementation
+              nullptr, // getter
+              nullptr, // setter
+              value, // property value as napi_value
 
-          napi_default_jsproperty, // attributes
-          nullptr // data
-      });
+              napi_default_jsproperty, // attributes
+              nullptr // data
+          });
     }
     auto status = napi_define_properties(
         m_env, m_object, properties.size(), properties.data());
@@ -671,6 +672,12 @@ RNOHNapiObject::getKeyValuePairs() {
 bool ArkJS::isPromise(napi_value value) {
   bool result;
   napi_is_promise(m_env, value, &result);
+  return result;
+}
+
+bool ArkJS::isUndefined(napi_value value) {
+  bool result;
+  napi_strict_equals(m_env, value, getUndefined(), &result);
   return result;
 }
 
