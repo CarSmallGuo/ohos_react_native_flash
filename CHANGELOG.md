@@ -1,10 +1,6 @@
 # Changelog
 
-## 6.1.0.312
 
-- [chore]: updated to version 6.1.0.312(0.72.122),([e8b5e3d3f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e8b5e3d3f0d9c09ad91a21fb483d60199b825ae6))
-- add TextInput testcase,([216ef6bf2](https://gitcode.com/openharmony-sig/ohos_react_native/commit/216ef6bf256a422474a5dd66823913cf8191281e))
-- fix:Fixed the logic for handling padding property scaling.,([684146be7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/684146be787d66eb1b2d1592bcddd22b4b97298c))
 
 ## 6.1.0.300
 

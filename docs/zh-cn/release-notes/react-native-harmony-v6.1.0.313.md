@@ -4,10 +4,10 @@
 
 | 名称                                           | 版本号    | 是否发布npm仓 |
 | ---------------------------------------------- | --------- |------------- |
-| react-native-harmony.tgz                       | 0.72.122  |   暂未发布   |
+| react-native-harmony.tgz                       | 0.72.123  |   暂未发布   |
 | react-native-harmony-cli.tgz                   | 0.0.41    |   暂未发布   |
-| react_native_openharmony-6.1.0.312.har         | 0.72.122  |   暂未发布   |
-| react_native_openharmony_release-6.1.0.312.har | 6.1.0.312 |   暂未发布   |
+| react_native_openharmony-6.1.0.313.har         | 0.72.123  |   暂未发布   |
+| react_native_openharmony_release-6.1.0.313.har | 6.1.0.313 |   暂未发布   |
 
 配套IDE、SDK版本和手机ROM:
 
