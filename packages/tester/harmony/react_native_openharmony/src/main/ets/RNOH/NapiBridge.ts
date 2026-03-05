@@ -27,6 +27,8 @@ import { NodeContent } from '@ohos.arkui.node';
 import { JsBundle } from './JSBundleProvider';
 import { RNOHErrorStack } from './RNOHError';
 import { UIContext } from '@kit.ArkUI';
+import display from '@ohos.display';
+import {deviceInfo} from '@kit.BasicServicesKit';
 
 // Keep in sync with PerformanceMetric in PerformanceMetricsRegistry.h
 export interface  RNInstancePerformanceMetricsSnapshot {
@@ -110,6 +112,8 @@ export class NapiBridge {
       this.logger.fatal(err)
       throw err
     }
+    const isSpecialEquipment = this.getDeviceInfo();
+    this.libRNOHApp?.setDeviceInfo(isSpecialEquipment);
     return this.unwrapResult<{
       isDebugModeEnabled: boolean,
       jsEngineName: JSEngineName,
@@ -457,5 +461,16 @@ export class NapiBridge {
   getPerformanceMetricsSnapshot(rnInstanceId: number): RNInstancePerformanceMetricsSnapshot | undefined {
     const result = this.libRNOHApp?.getPerformanceMetricsSnapshot(rnInstanceId)
     return this.unwrapResult(result)
+  }
+
+  getDeviceInfo(): boolean {
+    const deviceType: string = deviceInfo.deviceType; // 'phone' | 'tablet' | 'pc'
+    let isSpecialEquipment = false;
+    if (deviceType === 'tablet' || deviceType === 'pc') {
+      isSpecialEquipment = true;
+    } else if (deviceType === 'phone') {
+      isSpecialEquipment = display.isFoldable();
+    }
+    return isSpecialEquipment;
   }
 }
