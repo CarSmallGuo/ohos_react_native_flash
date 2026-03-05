@@ -184,6 +184,13 @@ class ImageNode : public ArkUINode {
   ImageNode& setFadeDuration(int32_t duration);
 
   /**
+   * @brief Sets image rotate orientation to AUTO when the platform supports it.
+   * @return Reference to this ImageNode.
+   */
+  ImageNode& setOrientationAuto();
+
+
+  /**
    * @brief Specifies the level of importance used by assistive technologies
    * when interpreting this image.
    * @param importance A value that indicates the importance level used by
