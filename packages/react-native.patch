@@ -116,7 +116,7 @@ index 0000000000000000000000000000000000000000..07f3fc1313ea7920ee76e64b52a77d8a
 +  ): void;
 +}
 diff --git a/packages/react-native/Libraries/Animated/createAnimatedComponent.js b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
-index 345c1ac29ab3ea3036371170db98500b7e35f680..b77d5101a050e50510c4d1ea5ecd1937bf5e6a09 100644
+index 11b2ce8d79241186c3a21958036409cd4d018bf5..4aae7f2dc1145d069d8bbda8b52bf85f5fb485e6 100644
 --- a/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 +++ b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 @@ -25,6 +25,8 @@ import {type ViewProps} from '../Components/View/ViewPropTypes';
@@ -128,7 +128,7 @@ index 345c1ac29ab3ea3036371170db98500b7e35f680..b77d5101a050e50510c4d1ea5ecd1937
  
  type Nullable = void | null;
  type Primitive = string | number | boolean | symbol | void;
-@@ -138,7 +140,7 @@ export function unstable_createAnimatedComponentWithAllowlist<
+@@ -150,7 +152,7 @@ export function unstable_createAnimatedComponentWithAllowlist<
          {...reducedProps}
          {...passthroughAnimatedPropExplicitValues}
          style={mergedStyle}
@@ -147,7 +147,7 @@ index 0000000000000000000000000000000000000000..da064b989c8c8baf1b8245fca87641df
 +  return ref;
 +}
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
-index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761f44a369d 100644
+index 02d3a07fcee853e8e56bc76bc04bca227dbc4a51..ba6ce1857c469ba13d62c00320162ca0328f8cf0 100644
 --- a/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 +++ b/packages/react-native/Libraries/Components/AccessibilityInfo/AccessibilityInfo.js
 @@ -8,12 +8,13 @@
@@ -229,8 +229,8 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +        ) {
            NativeAccessibilityInfoAndroid.isGrayscaleEnabled(resolve);
          } else {
-           reject(null);
-@@ -145,10 +154,17 @@ const AccessibilityInfo = {
+           reject(
+@@ -149,10 +158,17 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isInvertColorsEnabled
     */
    isInvertColorsEnabled(): Promise<boolean> {
@@ -249,9 +249,9 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +            resolve,
 +          );
          } else {
-           reject(null);
-         }
-@@ -176,10 +192,15 @@ const AccessibilityInfo = {
+           reject(
+             new Error(
+@@ -184,10 +200,15 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isReduceMotionEnabled
     */
    isReduceMotionEnabled(): Promise<boolean> {
@@ -266,9 +266,9 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +            resolve,
 +          );
          } else {
-           reject(null);
+           reject(new Error('AccessibilityInfo native module is not available'));
          }
-@@ -205,8 +226,13 @@ const AccessibilityInfo = {
+@@ -213,8 +234,13 @@ const AccessibilityInfo = {
    isHighTextContrastEnabled(): Promise<boolean> {
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
@@ -282,9 +282,9 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +            resolve,
 +          );
          } else {
-           reject(null);
-         }
-@@ -251,6 +277,9 @@ const AccessibilityInfo = {
+           reject(
+             new Error(
+@@ -267,6 +293,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#prefersCrossFadeTransitions
     */
    prefersCrossFadeTransitions(): Promise<boolean> {
@@ -294,7 +294,7 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      return new Promise((resolve, reject) => {
        if (Platform.OS === 'android') {
          return Promise.resolve(false);
-@@ -279,6 +308,9 @@ const AccessibilityInfo = {
+@@ -299,6 +328,9 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isReduceTransparencyEnabled
     */
    isReduceTransparencyEnabled(): Promise<boolean> {
@@ -304,7 +304,7 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
      if (Platform.OS === 'android') {
        return Promise.resolve(false);
      } else {
-@@ -304,10 +336,15 @@ const AccessibilityInfo = {
+@@ -324,10 +356,15 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo#isScreenReaderEnabled
     */
    isScreenReaderEnabled(): Promise<boolean> {
@@ -319,9 +319,9 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +            resolve,
 +          );
          } else {
-           reject(null);
+           reject(new Error('NativeAccessibilityInfoAndroid is not available'));
          }
-@@ -335,13 +372,19 @@ const AccessibilityInfo = {
+@@ -355,13 +392,19 @@ const AccessibilityInfo = {
     * See https://reactnative.dev/docs/accessibilityinfo/#isaccessibilityserviceenabled-android
     */
    isAccessibilityServiceEnabled(): Promise<boolean> {
@@ -341,9 +341,9 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +            resolve,
 +          );
          } else {
-           reject(null);
-         }
-@@ -394,100 +437,128 @@ const AccessibilityInfo = {
+           reject(
+             new Error(
+@@ -422,100 +465,128 @@ const AccessibilityInfo = {
     *
     * See https://reactnative.dev/docs/accessibilityinfo#addeventlistener
     */
@@ -552,9 +552,7 @@ index b6cf4e854e994eb725db07822964aad8466b08e8..09a4843fe08655c95f9bf8d88d916761
 +},
  };
  
--export default AccessibilityInfo;
-+export default AccessibilityInfo;
-\ No newline at end of file
+ export default AccessibilityInfo;
 diff --git a/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts b/packages/react-native/Libraries/Components/AccessibilityInfo/delegates/AccessibilityInfoDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..4d5b42fd7917d6fdd06e385ec57d76ff7cea47ce
@@ -1070,7 +1068,7 @@ index 0000000000000000000000000000000000000000..2e833015402fdaa05c06fdbf18894b2a
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
-index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893442172c6 100644
+index fdb830dc6e6244ceeb42688c7ba2a2823d10814f..fe7cd7dafd54534564238b03d372bbb9c0778e0f 100644
 --- a/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 +++ b/packages/react-native/Libraries/Components/ScrollView/ScrollView.js
 @@ -48,6 +48,7 @@ import View from '../View/View';
@@ -1152,7 +1150,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
        dismissKeyboard();
      }
  
-@@ -1731,7 +1742,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1732,7 +1743,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
          removeClippedSubviews={
            // Subview clipping causes issues with sticky headers on Android and
            // would be hard to fix properly in a performant way.
@@ -1161,7 +1159,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
              ? false
              : this.props.removeClippedSubviews
          }
-@@ -1809,7 +1820,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1810,7 +1821,21 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
            this.props.pagingEnabled === true ||
            this.props.snapToInterval != null ||
            this.props.snapToOffsets != null,
@@ -1183,7 +1181,7 @@ index 179cd3320b192894e25e93e1b8b0c894b4aeb7ab..8bbe1b33b7e78bf96251ef0d08290893
        maintainVisibleContentPosition:
          ReactNativeFeatureFlags.disableMaintainVisibleContentPosition()
            ? undefined
-@@ -1827,7 +1852,16 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
+@@ -1828,7 +1853,16 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
      );
  
      if (refreshControl != null) {
@@ -1345,7 +1343,7 @@ index 0000000000000000000000000000000000000000..411b69a92c9ca6b5abbb7d6c67e393e5
 @@ -0,0 +1 @@
 +export type DecelerationRateType = 'fast' | 'normal' | number;
 diff --git a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
-index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..7db33d73861af0b8883d689087ff15107dc8848f 100644
+index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..341e4779a451e6ff41fbf14a61499ae5ea4ab84b 100644
 --- a/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 +++ b/packages/react-native/Libraries/Components/StatusBar/StatusBar.js
 @@ -14,6 +14,7 @@ import processColor from '../../StyleSheet/processColor';
@@ -1409,7 +1407,7 @@ index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..7db33d73861af0b8883d689087ff1510
        NativeStatusBarManagerIOS.setHidden(hidden, animation);
      } else if (Platform.OS === 'android') {
        NativeStatusBarManagerAndroid.setHidden(hidden);
-@@ -289,11 +300,13 @@ class StatusBar extends React.Component<StatusBarProps> {
+@@ -289,7 +300,9 @@ class StatusBar extends React.Component<StatusBarProps> {
    static setBarStyle(style: StatusBarStyle, animated?: boolean) {
      animated = animated || false;
      StatusBar._defaultProps.barStyle.value = style;
@@ -1420,11 +1418,6 @@ index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..7db33d73861af0b8883d689087ff1510
        NativeStatusBarManagerIOS.setStyle(style, animated);
      } else if (Platform.OS === 'android') {
        NativeStatusBarManagerAndroid.setStyle(style);
--    }
-+    } 
-   }
- 
-   /**
 @@ -303,15 +316,19 @@ class StatusBar extends React.Component<StatusBarProps> {
     * @deprecated
     */
@@ -1470,7 +1463,7 @@ index 5cbc674ecf34ed4729e5f225d5c941f898c72da8..7db33d73861af0b8883d689087ff1510
 +      DELEGATE.setColor(processedColor, animated);
 +    } else {
 +      NativeStatusBarManagerAndroid.setColor(processedColor, animated);
-+    }  
++    }
    }
  
    /**
@@ -1600,7 +1593,7 @@ index 1047396d6b58fa8505e43cb957e4a4778a933d0d..ccb02f118e66719afa3931ebe9215eac
          StyleSheet.compose(
            style,
 diff --git a/packages/react-native/Libraries/Components/TextInput/TextInput.js b/packages/react-native/Libraries/Components/TextInput/TextInput.js
-index 164c09dc764e7cca86ac55eb254db6e77335b42c..895ef2a0ea0bb30b4baa301dfe049f220da6ee00 100644
+index 5cebe10a3ec5f5cfa4ab4e45521eb963ec491063..c2923354aad2476873a00899c37761fdfe6b5839 100644
 --- a/packages/react-native/Libraries/Components/TextInput/TextInput.js
 +++ b/packages/react-native/Libraries/Components/TextInput/TextInput.js
 @@ -58,6 +58,7 @@ import Text from '../../Text/Text';
@@ -1630,7 +1623,7 @@ index 164c09dc764e7cca86ac55eb254db6e77335b42c..895ef2a0ea0bb30b4baa301dfe049f22
      AndroidTextInputCommands ||
      (props.multiline === true
        ? RCTMultilineTextInputNativeCommands
-@@ -546,6 +550,8 @@ function InternalTextInput(props: TextInputProps): React.Node {
+@@ -552,6 +556,8 @@ function InternalTextInput(props: TextInputProps): React.Node {
  
    const multiline = props.multiline ?? false;
  
@@ -1639,7 +1632,7 @@ index 164c09dc764e7cca86ac55eb254db6e77335b42c..895ef2a0ea0bb30b4baa301dfe049f22
    let submitBehavior: SubmitBehavior;
    if (props.submitBehavior != null) {
      // `submitBehavior` is set explicitly
-@@ -564,6 +570,7 @@ function InternalTextInput(props: TextInputProps): React.Node {
+@@ -570,6 +576,7 @@ function InternalTextInput(props: TextInputProps): React.Node {
    } else {
      // Single line
      if (props.blurOnSubmit !== false) {
@@ -1647,19 +1640,19 @@ index 164c09dc764e7cca86ac55eb254db6e77335b42c..895ef2a0ea0bb30b4baa301dfe049f22
        submitBehavior = 'blurAndSubmit';
      } else {
        submitBehavior = 'submit';
-@@ -595,7 +602,10 @@ function InternalTextInput(props: TextInputProps): React.Node {
+@@ -601,7 +608,10 @@ function InternalTextInput(props: TextInputProps): React.Node {
        },
        onPressIn: onPressIn,
        onPressOut: onPressOut,
 -      cancelable: Platform.OS === 'ios' ? !rejectResponderTermination : null,
 +      cancelable: Platform.OS === 'harmony' ?
-+        DELEGATE.shouldBeCancellable(rejectResponderTermination) : 
++        DELEGATE.shouldBeCancellable(rejectResponderTermination) :
 +        Platform.OS === 'ios' ? !rejectResponderTermination :
 +          null,
      }),
      [
        editable,
-@@ -664,7 +674,46 @@ function InternalTextInput(props: TextInputProps): React.Node {
+@@ -670,7 +680,46 @@ function InternalTextInput(props: TextInputProps): React.Node {
      }
    }
  
@@ -2151,14 +2144,14 @@ index 0000000000000000000000000000000000000000..085623b3ccd535134749db03014e50f3
 +  }
 +}
 diff --git a/packages/react-native/Libraries/Core/setUpReactDevTools.js b/packages/react-native/Libraries/Core/setUpReactDevTools.js
-index 9bdf66b30184b9ecedc128da1c86a944b8121502..ca8167dfcaad4861641eb44bf1e93ba3b25f2e2f 100644
+index 9bdf66b30184b9ecedc128da1c86a944b8121502..1695a977c1587e23bfb800908275a5081486571c 100644
 --- a/packages/react-native/Libraries/Core/setUpReactDevTools.js
 +++ b/packages/react-native/Libraries/Core/setUpReactDevTools.js
 @@ -12,6 +12,7 @@
  
  import type {Domain} from '../../src/private/devsupport/rndevtools/setUpFuseboxReactDevToolsDispatcher';
  import type {Spec as NativeReactDevToolsRuntimeSettingsModuleSpec} from '../../src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule';
-+import { Platform } from '../Utilities/Platform';
++import Platform from '../Utilities/Platform';
  
  if (__DEV__) {
    if (typeof global.queueMicrotask !== 'function') {
@@ -2555,8 +2548,29 @@ index 0000000000000000000000000000000000000000..72015afc70392d951b98516e3a1b2d4c
 +  isRTL: boolean;
 +  doLeftAndRightSwapInRTL: boolean;
 +}
+diff --git a/packages/react-native/Libraries/RegisterPageName/RegisterPageName.ts b/packages/react-native/Libraries/RegisterPageName/RegisterPageName.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c466cc706ea0b892dbc6e2fa97d9634394b367d
+--- /dev/null
++++ b/packages/react-native/Libraries/RegisterPageName/RegisterPageName.ts
+@@ -0,0 +1,15 @@
++/**
++ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++import { TurboModuleRegistry } from "react-native";
++import type { TurboModule } from "react-native/Libraries/TurboModule/RCTExport";
++
++export interface Spec extends TurboModule {
++  sendPageName(data: string): Promise<string>;
++}
++
++export default TurboModuleRegistry.get<Spec>("RegisterPageName") as Spec | null;
 diff --git a/packages/react-native/Libraries/Share/Share.js b/packages/react-native/Libraries/Share/Share.js
-index adfc6efc75087df36ac332c0955740085f706a10..4264999748347cc4519292af73cdb52ab753b4f0 100644
+index adfc6efc75087df36ac332c0955740085f706a10..c10628848cf9224ecd9e4734ad2b45e9e1c6a083 100644
 --- a/packages/react-native/Libraries/Share/Share.js
 +++ b/packages/react-native/Libraries/Share/Share.js
 @@ -8,26 +8,28 @@
@@ -2632,13 +2646,6 @@ index adfc6efc75087df36ac332c0955740085f706a10..4264999748347cc4519292af73cdb52a
      if (Platform.OS === 'android') {
        invariant(
          NativeShareModule,
-@@ -179,4 +186,4 @@ class Share {
-   static dismissedAction: 'dismissedAction' = 'dismissedAction';
- }
- 
--export default Share;
-+export default Share;
-\ No newline at end of file
 diff --git a/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts b/packages/react-native/Libraries/Share/delegates/BaseShareDelegate.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..f349349d6e738aa65b0e72816c75cf98af016687
@@ -2828,7 +2835,7 @@ index 0000000000000000000000000000000000000000..9eb1887d930e9eb993c95ab3fba39934
 +  }
 +}
 diff --git a/packages/react-native/ReactCommon/cxxreact/TraceSection.h b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
-index 8b5cf045dd12e9b82aefe658561fc26d6e29eaea..809510ee4103bcaee655b7a73e310241f79a1f0e 100644
+index 7dce45d8bde0f699811dcfbabc10834c27522ba8..d91853f9aa66b254929785ce25a6653513f5b739 100644
 --- a/packages/react-native/ReactCommon/cxxreact/TraceSection.h
 +++ b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
 @@ -32,6 +32,16 @@
@@ -2869,7 +2876,7 @@ index d569e15d5c7c672169b09b13ffb7644c0331a8d3..376a76104aa515ff8cf04fa5e31dd1c1
  )
  target_compile_reactnative_options(jserrorhandler PRIVATE)
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
-index e06c951fd91fb1f3d2fa4d91dcbca32a452e1d06..1aaa9b7696c4dd4c68981c6d1ab63c5e9cfd1a03 100644
+index e9f529f4665cef755ff4026e48fa473a68f1bc4b..356001fe022c9526b1d176d4f14ce66d4d34e424 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/CMakeLists.txt
 @@ -6,7 +6,11 @@
@@ -2929,7 +2936,7 @@ index 0931f76246fb30a949aa753c2f419516c8440ddc..41f94029b26f63e7c2186bd81beb89d5
  target_include_directories(jsinspector_cdp PUBLIC ${REACT_COMMON_DIR})
  
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/network/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/network/CMakeLists.txt
-index 9c9aef21efac0471707aacab542194b76a52bc78..9664c2d7c4c7f1d8f35f407d573a547064770cff 100644
+index c5d2af857bf8040d3438dd9e7a0fa2b1fb40aabe..00d79b0b41e832a2c4f479e6ad9f915a27b5ed10 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/network/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/network/CMakeLists.txt
 @@ -6,7 +6,11 @@
@@ -2959,7 +2966,7 @@ index 9c9aef21efac0471707aacab542194b76a52bc78..9664c2d7c4c7f1d8f35f407d573a5470
  target_include_directories(jsinspector_network PUBLIC ${REACT_COMMON_DIR})
  
 diff --git a/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt b/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
-index 36ea342318c5d611cbbe8a4668e8bb3b0332dfb0..a686cdc932694834a63b02051fad85354e7105d7 100644
+index cfd3ba84b284764653d9447681904b92691d1e46..f0f64945e6a5e584844d43852d264c42d2eb70a9 100644
 --- a/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
 +++ b/packages/react-native/ReactCommon/jsinspector-modern/tracing/CMakeLists.txt
 @@ -6,13 +6,21 @@
@@ -3038,7 +3045,7 @@ index 87029ef120cf6f1c4aaae6fde76ff5187e5d9eed..5c5a6c21c48600c992d093cb82eead4d
  
  bool ParagraphAttributes::operator!=(const ParagraphAttributes& rhs) const {
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
-index b2d3d0581f29e1e7f42e1800da42f416cf401c2e..00a15c6e10e9140601bbeeed5a6873a816f07ddf 100644
+index c233c4d8f17aa341d01b1c2c4c404f578fab8abd..f947cec5ced99d7cb7ba65af3f11e3b69fda9260 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/ParagraphAttributes.h
 @@ -82,6 +82,12 @@ class ParagraphAttributes : public DebugStringConvertible {
@@ -3051,14 +3058,14 @@ index b2d3d0581f29e1e7f42e1800da42f416cf401c2e..00a15c6e10e9140601bbeeed5a6873a8
 +  Float maxFontSizeMultiplier{std::numeric_limits<Float>::quiet_NaN()};
 +  // RNC_patch: END
 +
-   bool operator==(const ParagraphAttributes&) const;
-   bool operator!=(const ParagraphAttributes&) const;
+   bool operator==(const ParagraphAttributes &rhs) const;
+   bool operator!=(const ParagraphAttributes &rhs) const;
  
 diff --git a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-index e1a79cc0ea7179b7a1c2448016df80aed21da494..307fd57d9617124ff4a83bb821533fdcb31990b6 100644
+index f771236e7871a9e888cc9df4f3432fc2c2aa808b..07f56bc225bae1a485f9c1f916f530dd8a787522 100644
 --- a/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
 +++ b/packages/react-native/ReactCommon/react/renderer/attributedstring/conversions.h
-@@ -964,6 +964,26 @@ inline ParagraphAttributes convertRawProp(
+@@ -939,6 +939,26 @@ inline ParagraphAttributes convertRawProp(
        "maximumFontSize",
        sourceParagraphAttributes.maximumFontSize,
        defaultParagraphAttributes.maximumFontSize);
@@ -3182,7 +3189,7 @@ index 7adacc575272d6d8329b933d4709185e3f6ff2a1..dd67b4800dc37b41a473d29b773486bb
            "zoomScale", zoomScale)("timestamp", timestamp * 1000);
  
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
-index a9fccb459a6be5cd8644848ca0e83fd46e01f233..4d073db8504197ef54e88cb63d5f387c67f9c58e 100644
+index fb2cd8b44fd5ce3903642e9093c585047d41d22d..9ff5e714f2a8bc68c0c68fea97b807dbde401fa4 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/scrollview/ScrollEvent.h
 @@ -15,12 +15,19 @@
@@ -3206,7 +3213,7 @@ index a9fccb459a6be5cd8644848ca0e83fd46e01f233..4d073db8504197ef54e88cb63d5f387c
    /*
     * The time in seconds when the touch occurred or when it was last mutated.
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
-index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..b5d60022cc6bb2ef57c4c8b50a60cbe1b043bef5 100644
+index 059cd5ec866eb976ed61b7cfb810a7aa68c3be87..38436b1122701f26831fc3ae0636962cbec8b26c 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
 @@ -18,6 +18,7 @@
@@ -3274,10 +3281,10 @@ index 6ea8359a0350a0e2f5475fc94934e8ba2fa6b901..b5d60022cc6bb2ef57c4c8b50a60cbe1
        YGNodeLayoutGetDirection(&yogaNode_) == YGDirectionRTL
        ? LayoutDirection::RightToLeft
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
-index 7911e94c465dad393736d2377dc36191c051698d..73f562c78bc2a7e3dfce887c915dbc601c90c887 100644
+index 91709d035d057a1c2bee21cf54e5f8e1df6d91c0..b9cabfab2bd909bb88a73047293a98c5f0a9a0d2 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/text/ParagraphShadowNode.h
-@@ -50,7 +50,7 @@ class ParagraphShadowNode final : public ConcreteViewShadowNode<
+@@ -46,7 +46,7 @@ class ParagraphShadowNode final
      traits.set(ShadowNodeTraits::Trait::MeasurableYogaNode);
      traits.set(ShadowNodeTraits::Trait::BaselineYogaNode);
  
@@ -3287,10 +3294,10 @@ index 7911e94c465dad393736d2377dc36191c051698d..73f562c78bc2a7e3dfce887c915dbc60
      // can't mount views inside `TextView`.
      // T221699219: This should be removed when PreparedLayoutTextView is rolled
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/textinput/TextInputState.h b/packages/react-native/ReactCommon/react/renderer/components/textinput/TextInputState.h
-index d278f6818b75f1d5d6e5ec1abae003db265e75f5..b3d7554759fcca7e976640d1979d1e284c1ec456 100644
+index 9f728d9335f5f8d4b99099497f530477e5c1954b..5bd0a3f22402fd276f5dc5cfefeb05bbdb0fb215 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/textinput/TextInputState.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/textinput/TextInputState.h
-@@ -50,6 +50,13 @@ class TextInputState final {
+@@ -52,6 +52,13 @@ class TextInputState final {
     */
    ParagraphAttributes paragraphAttributes;
  
@@ -3326,10 +3333,10 @@ index 48d46166995e0a9d86e9d63b0db7ab4c610c0982..bae9fd0ea5432b95664967012a0dc43d
  target_link_libraries(rrc_view
          folly_runtime
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
-index c9ad50ca5b8b5a843492e98527c900b62d748534..8201c6f4fd6c5304d1ce03d26c05d1ea601c8a67 100644
+index 55bf085c7d25eb39476018cc54dfe05ea3257b6b..52839bbd60913285f5e090dfcc61d0df6b07a406 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/ViewPropsInterpolation.h
-@@ -49,12 +49,14 @@ static inline void interpolateViewProps(
+@@ -44,11 +44,13 @@ static inline void interpolateViewProps(
    // that use RawProps/folly::dynamic instead of concrete props on the
    // mounting layer. Once we can remove this, we should change `rawProps` to
    // be const again.
@@ -3339,14 +3346,13 @@ index c9ad50ca5b8b5a843492e98527c900b62d748534..8201c6f4fd6c5304d1ce03d26c05d1ea
      interpolatedProps->rawProps["opacity"] = interpolatedProps->opacity;
  
 +#ifdef ANDROID
-     interpolatedProps->rawProps["transform"] =
-         (folly::dynamic)interpolatedProps->transform;
+     interpolatedProps->rawProps["transform"] = (folly::dynamic)interpolatedProps->transform;
 +#endif
    }
  #endif
  }
 diff --git a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
-index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c789bc709d 100644
+index bd327efc351234daee2ca569f2bd52fc0079c6ad..4e59b1b6142e4d2eb4a35c73304c219f03c8df4b 100644
 --- a/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
 +++ b/packages/react-native/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
 @@ -24,6 +24,7 @@
@@ -3357,19 +3363,7 @@ index 961a8bb25b9b6e0b7c3e156c0fd495c992a5a31f..e9f51e273b26bf8c79f4e19b59d928c7
  
  namespace facebook::react {
  
-@@ -97,8 +98,9 @@ YogaLayoutableShadowNode::YogaLayoutableShadowNode(
-     const ShadowNodeFragment& fragment)
-     : LayoutableShadowNode(sourceShadowNode, fragment),
-       yogaConfig_(FabricDefaultYogaLog),
--      yogaNode_(static_cast<const YogaLayoutableShadowNode&>(sourceShadowNode)
--                    .yogaNode_) {
-+      yogaNode_(
-+          static_cast<const YogaLayoutableShadowNode&>(sourceShadowNode)
-+              .yogaNode_) {
- // Note, cloned `yoga::Node` instance (copied using copy-constructor) inherits
- // dirty flag, measure function, and other properties being set originally in
- // the `YogaLayoutableShadowNode` constructor above.
-@@ -660,6 +662,31 @@ void YogaLayoutableShadowNode::layoutTree(
+@@ -661,6 +662,31 @@ void YogaLayoutableShadowNode::layoutTree(
      YGNodeCalculateLayout(&yogaNode_, ownerWidth, ownerHeight, direction);
    }
  
@@ -3486,10 +3480,10 @@ index 63c7c1dd1df318feba8771abb709ad3f2abc1e9a..a234707cb623d84fd797bab105f27175
  
  void Props::setProp(
 diff --git a/packages/react-native/ReactCommon/react/renderer/core/Props.h b/packages/react-native/ReactCommon/react/renderer/core/Props.h
-index 3ddb6041833266ab143a83f7a399c6e98ef9cdd2..5844dd2f3f84d728394830aa716cc7b352db4e88 100644
+index eda64a4e176379f8673a992201e04e42d52d3d0b..8090d8065dc6346b50f2bd17113960227693888a 100644
 --- a/packages/react-native/ReactCommon/react/renderer/core/Props.h
 +++ b/packages/react-native/ReactCommon/react/renderer/core/Props.h
-@@ -63,7 +63,8 @@ class Props : public virtual Sealable, public virtual DebugStringConvertible {
+@@ -59,7 +59,8 @@ class Props : public virtual Sealable, public virtual DebugStringConvertible {
  
    std::string nativeId;
  
@@ -3498,7 +3492,7 @@ index 3ddb6041833266ab143a83f7a399c6e98ef9cdd2..5844dd2f3f84d728394830aa716cc7b3
 +#ifdef RAW_PROPS_ENABLED
    folly::dynamic rawProps = folly::dynamic::object();
  
-   virtual ComponentName getDiffPropsImplementationTarget() const {
+   virtual ComponentName getDiffPropsImplementationTarget() const
 diff --git a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h b/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
 index ee0ee3e6a37681271ac3a34b5fe70d44f56fe9b6..0abacea1a320e524b72108e2068d0ab257135ff4 100644
 --- a/packages/react-native/ReactCommon/react/renderer/graphics/platform/cxx/react/renderer/graphics/Float.h
@@ -3544,7 +3538,7 @@ index 0000000000000000000000000000000000000000..15ef685ee68123083bcdae3ac3700556
 +  }
 +}
 diff --git a/packages/react-native/src/private/setup/setUpDefaultReactNativeEnvironment.js b/packages/react-native/src/private/setup/setUpDefaultReactNativeEnvironment.js
-index d35bf8057661714b4650a5da18f47f5b7eda3488..4f7b93f4f57e7c52865df43fea0d9152680a9183 100644
+index 9df7e8b8fc668e2efaa6069c3da284a008fa09f5..a40d5573359a7cd794a2a0f76779216c41275dfb 100644
 --- a/packages/react-native/src/private/setup/setUpDefaultReactNativeEnvironment.js
 +++ b/packages/react-native/src/private/setup/setUpDefaultReactNativeEnvironment.js
 @@ -34,6 +34,7 @@ export default function setUpDefaltReactNativeEnvironment(
