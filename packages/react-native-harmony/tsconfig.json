@@ -1,6 +1,6 @@
 {
   "extends": [
-    "@react-native/typescript-config/tsconfig.json",
+    "@react-native/typescript-config", // @react-native/typescript-config impot
   ],
   "include": [
     "metro.config.js",
