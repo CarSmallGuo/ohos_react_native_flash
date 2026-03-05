@@ -1,20 +1,24 @@
 import {
+  ArrayTypeAnnotation,
+  BooleanLiteralTypeAnnotation,
   BooleanTypeAnnotation,
   DoubleTypeAnnotation,
   FloatTypeAnnotation,
   Int32TypeAnnotation,
   MixedTypeAnnotation,
+  NativeModuleTypeAnnotation,
+  Nullable,
+  NumberLiteralTypeAnnotation,
   ObjectTypeAnnotation,
   PropTypeAnnotation,
   ReservedPropTypeAnnotation,
   ReservedTypeAnnotation,
+  StringLiteralTypeAnnotation,
   StringTypeAnnotation,
-  Nullable,
-  NativeModuleTypeAnnotation,
-  UnionTypeAnnotationMemberType,
   UnsafeAnyTypeAnnotation,
 } from '@react-native/codegen/lib/CodegenSchema';
 
+/** Component Prop 中的枚举类型（CodegenSchema 中未单独导出） */
 type StringEnumTypeAnnotation = {
   readonly type: 'StringEnumTypeAnnotation';
   readonly options: readonly string[];
@@ -25,23 +29,21 @@ type Int32EnumTypeAnnotation = {
   readonly options: readonly number[];
 };
 
-type ArrayTypeAnnotation = {
-  readonly type: 'ArrayTypeAnnotation';
-  readonly elementType: TypeAnnotation;
-};
-
 export type TypeAnnotation =
   | BooleanTypeAnnotation
+  | BooleanLiteralTypeAnnotation
   | StringTypeAnnotation
+  | StringLiteralTypeAnnotation
   | DoubleTypeAnnotation
   | FloatTypeAnnotation
   | Int32TypeAnnotation
+  | NumberLiteralTypeAnnotation
   | ReservedPropTypeAnnotation
   | ReservedTypeAnnotation
   | StringEnumTypeAnnotation
   | Int32EnumTypeAnnotation
   | MixedTypeAnnotation
-  | ArrayTypeAnnotation
+  | ArrayTypeAnnotation<TypeAnnotation>
   | NativeModuleTypeAnnotation
   | Nullable<NativeModuleTypeAnnotation>
   | ObjectTypeAnnotation<TypeAnnotation>
@@ -106,10 +108,11 @@ export class TypeAnnotationToTS {
         const { params, returnTypeAnnotation } = typeAnnotation;
         const stringifiedArgs = params
           .map(
-            (param) => `${param.name}: ${this.convert(param.typeAnnotation)}`
+            (param) =>
+              `${param.name}: ${this.convert(param.typeAnnotation as TypeAnnotation)}`
           )
           .join(', ');
-        return `(${stringifiedArgs}) => ${this.convert(returnTypeAnnotation)}`;
+        return `(${stringifiedArgs}) => ${this.convert(returnTypeAnnotation as TypeAnnotation)}`;
 
       case 'EnumDeclaration':
         return typeAnnotation.name;
@@ -118,47 +121,42 @@ export class TypeAnnotationToTS {
       case 'TypeAliasTypeAnnotation':
         return this.aliasPrefix + typeAnnotation.name;
       case 'UnionTypeAnnotation':
-        return this.convertUnionMemberAnnotation(typeAnnotation.memberType);
+        return typeAnnotation.types
+          .map((t) => this.convert(t as TypeAnnotation))
+          .join(' | ');
       case 'NumberTypeAnnotation':
         return 'number';
       case 'NullableTypeAnnotation':
-        return `null | ${this.convert(typeAnnotation.typeAnnotation)}`;
+        return `null | ${this.convert(typeAnnotation.typeAnnotation as TypeAnnotation)}`;
       case 'ObjectTypeAnnotation':
         return this.convertObjectTypeAnnotation(typeAnnotation);
       case 'PromiseTypeAnnotation':
-        return `Promise<${this.convert(typeAnnotation.elementType)}>`;
+        return `Promise<${this.convert(typeAnnotation.elementType as TypeAnnotation)}>`;
       case 'VoidTypeAnnotation':
         return 'void';
       case 'ArrayTypeAnnotation':
-        return `${this.convert(typeAnnotation.elementType)}[]`;
+        return `${this.convert(typeAnnotation.elementType as TypeAnnotation)}[]`;
+      case 'AnyTypeAnnotation':
+        return 'unknown';
+      case 'StringLiteralTypeAnnotation':
+        return wrapWithQuotes(typeAnnotation.value);
+      case 'NumberLiteralTypeAnnotation':
+        return String(typeAnnotation.value);
+      case 'BooleanLiteralTypeAnnotation':
+        return typeAnnotation.value ? 'true' : 'false';
       default:
         return 'unknown';
     }
   }
 
-  private convertUnionMemberAnnotation(
-    memberAnnotation: UnionTypeAnnotationMemberType
-  ) {
-    switch (memberAnnotation) {
-      case 'NumberTypeAnnotation':
-        return 'number';
-      case 'ObjectTypeAnnotation':
-        return 'Object';
-      case 'StringTypeAnnotation':
-        return 'string';
-    }
-  }
-
   private convertObjectTypeAnnotation(
-    objectTypeAnnotation: ObjectTypeAnnotation<
-      TypeAnnotation | Nullable<NativeModuleTypeAnnotation>
-    >
+    objectTypeAnnotation: ObjectTypeAnnotation<TypeAnnotation>
   ): string {
     const props = objectTypeAnnotation.properties
       .map((prop) => {
         const maybeOptionalSymbol = prop.optional ? '?' : '';
         return `${prop.name}${maybeOptionalSymbol}: ${this.convert(
-          prop.typeAnnotation
+          prop.typeAnnotation as TypeAnnotation
         )}`;
       })
       .join(', ');
