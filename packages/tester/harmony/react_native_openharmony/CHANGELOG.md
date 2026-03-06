@@ -1,5 +1,9 @@
 # Changelog
 
+## Internal: v0.82.14
+
+
+
 ## Internal: v0.82.8
 
 - [chore]: updated to version 6.1.0.300(0.82.8),([0d7a845e8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0d7a845e86286c2d0765ca31be70ddbc304f5e17))
