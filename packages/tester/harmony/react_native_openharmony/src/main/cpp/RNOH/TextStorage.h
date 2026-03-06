@@ -165,18 +165,49 @@ class TextStorage {
 
   static px getLeftPadding(
       const ArkUITypography& arkUITypography,
-      OH_Drawing_TextAlign textAlign) {
+      OH_Drawing_TextAlign textAlign,
+      OH_Drawing_TextDirection textDirection) {
+    enum FinalAlign { LEFT, CENTER, RIGHT };
+    FinalAlign finalAlign;
+
     switch (textAlign) {
+      case OH_Drawing_TextAlign::TEXT_ALIGN_LEFT:
+        finalAlign = LEFT;
+        break;
       case OH_Drawing_TextAlign::TEXT_ALIGN_CENTER:
-        return (OH_Drawing_TypographyGetMaxWidth(arkUITypography.get()) -
-                OH_Drawing_TypographyGetLongestLine(arkUITypography.get())) /
-            2.0;
+        finalAlign = CENTER;
+        break;
       case OH_Drawing_TextAlign::TEXT_ALIGN_RIGHT:
-        return (
-            OH_Drawing_TypographyGetMaxWidth(arkUITypography.get()) -
-            OH_Drawing_TypographyGetLongestLine(arkUITypography.get()));
+        finalAlign = RIGHT;
+        break;
+      case OH_Drawing_TextAlign::TEXT_ALIGN_START:
+        finalAlign =
+            (textDirection == OH_Drawing_TextDirection::TEXT_DIRECTION_LTR)
+            ? LEFT
+            : RIGHT;
+        break;
+      case OH_Drawing_TextAlign::TEXT_ALIGN_END:
+        finalAlign =
+            (textDirection == OH_Drawing_TextDirection::TEXT_DIRECTION_LTR)
+            ? RIGHT
+            : LEFT;
+        break;
       default:
-        return 0;
+        finalAlign = LEFT;
+        break;
+    }
+
+    switch (finalAlign) {
+      case LEFT:
+        return 0.0;
+      case CENTER:
+        return OH_Drawing_TypographyGetMaxWidth(arkUITypography.get()) -
+            OH_Drawing_TypographyGetLongestLine(arkUITypography.get()) / 2.0;
+      case RIGHT:
+        return OH_Drawing_TypographyGetMaxWidth(arkUITypography.get()) -
+            OH_Drawing_TypographyGetLongestLine(arkUITypography.get());
+      default:
+        return 0.0;
     }
   }
 
@@ -187,8 +218,10 @@ class TextStorage {
         arkUITypography(arkUITypography),
         pointScaleFactor(styledString.m_scale),
         measurement(arkUITypography.getMeasurement()),
-        leftPadding(getLeftPadding(arkUITypography, styledString.m_textAlign)) {
-  }
+        leftPadding(getLeftPadding(
+            arkUITypography,
+            styledString.m_textAlign,
+            styledString.m_textDirection)) {}
 
  private:
   static TextStorage::Shared findFitFontSize(

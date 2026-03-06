@@ -48,7 +48,9 @@ class StyledStringWrapper final : public facebook::react::Sealable {
         m_scale(scale),
         m_fontCollection(std::move(fontCollection)),
         m_themeFontFamilyName(themeFontFamily),
-        m_textAlign(OH_Drawing_TypographyGetTextAlign(typographyStyle)) {}
+        m_textAlign(OH_Drawing_TypographyGetTextAlign(typographyStyle)),
+        m_textDirection(
+            OH_Drawing_TypographyGetTextDirection(typographyStyle)) {}
 
   ArkUI_StyledString* get() const {
     seal();
@@ -83,6 +85,7 @@ class StyledStringWrapper final : public facebook::react::Sealable {
   std::string m_themeFontFamilyName;
   ThreadGuard m_threadGuard;
   OH_Drawing_TextAlign m_textAlign;
+  OH_Drawing_TextDirection m_textDirection;
 
   friend class TextStorage;
   friend class TextStorageBuilder;
