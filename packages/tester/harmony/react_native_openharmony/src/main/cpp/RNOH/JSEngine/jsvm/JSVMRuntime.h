@@ -290,13 +290,13 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  	           OH_JSVM_DeleteReference(env, reference);
  	         });
  	       }
-      uint64_t refcount;
+      delete this;
     }
   }
 
   JSVM_Ref reference;
   JSVM_Env env;
-  bool isWeak;
+  uint64_t refcount;
 
  private:
   friend class JSVMRuntime;
