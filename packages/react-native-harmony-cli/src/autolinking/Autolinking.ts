@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE-MIT file in the root directory of this source tree.
+ */
+
 import JSON5 from 'json5';
 import {
   AbsolutePath,
@@ -9,6 +16,7 @@ import Mustache from 'mustache';
 import Case from 'case';
 import { Logger } from '../io';
 import pathUtils from 'node:path';
+import { JSON5Writer } from './JSON5Writer';
 
 type Version = string;
 type DependencySpecifier = `file:${string}` | Version;
@@ -299,16 +307,13 @@ export class Autolinking {
       ],
       ohPackagePathAndContent: [
         input.ohPackagePathAndContent[0],
-        JSON5.stringify(
+        JSON5Writer.updateDependenciesWithFallback(
+          input.ohPackagePathAndContent[1],
           {
-            ...ohPackage,
-            dependencies: {
-              ...unmanagedNativeDependencySpecifierByName,
-              ...managedNativeDependencySpecifierByName,
-            },
-          },
-          { space: 2, quote: '"' }
-        ) + '\n',
+            ...unmanagedNativeDependencySpecifierByName,
+            ...managedNativeDependencySpecifierByName,
+          }
+        ),
       ],
     };
   }
