@@ -97,7 +97,17 @@ class ParagraphShadowNode final : public ConcreteViewShadowNode<
   void updateStateIfNeeded(Content const &content);
 
   /*
-   * Cached content of the subtree started from the node.
+   * Initializes baseline function for Yoga layout engine.
+   */
+  void initYogaBaselineFunc();
+
+  /*
+   * Baseline function callback for Yoga layout engine.
+   */
+  static float paragraphBaselineFunc(YGNodeRef node, float width, float height);
+
+  /*
+   * Cached content of subtree started from node.
    */
   mutable std::optional<Content> content_{};
 };

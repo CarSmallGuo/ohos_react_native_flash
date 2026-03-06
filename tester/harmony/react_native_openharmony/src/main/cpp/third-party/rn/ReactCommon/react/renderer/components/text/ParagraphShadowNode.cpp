@@ -18,6 +18,8 @@
 #include <react/renderer/telemetry/TransactionTelemetry.h>
 
 #include "ParagraphState.h"
+#include <yoga/Yoga.h>
+#include "RNOH/TextMeasurer.h"
 
 namespace facebook::react {
 
@@ -97,6 +99,7 @@ void ParagraphShadowNode::setTextLayoutManager(
   ensureUnsealed();
   getStateData().paragraphLayoutManager.setTextLayoutManager(
       std::move(textLayoutManager));
+  initYogaBaselineFunc();
 }
 
 void ParagraphShadowNode::updateStateIfNeeded(Content const &content) {
@@ -114,6 +117,38 @@ void ParagraphShadowNode::updateStateIfNeeded(Content const &content) {
       content.attributedString,
       content.paragraphAttributes,
       state.paragraphLayoutManager});
+}
+
+void ParagraphShadowNode::initYogaBaselineFunc() {
+  YGNodeSetContext(&yogaNode_, this);
+  YGNodeSetBaselineFunc(&yogaNode_, paragraphBaselineFunc);
+}
+    
+float ParagraphShadowNode::paragraphBaselineFunc(YGNodeRef node, float width, float height) {
+  auto shadowNode = reinterpret_cast<ParagraphShadowNode const *>(YGNodeGetContext(node));
+  if (!shadowNode) {
+    return 0.0f;
+  }
+
+  auto const &props = shadowNode->getConcreteProps();
+  auto const &state = shadowNode->getStateData();
+
+  auto textLayoutManager = state.paragraphLayoutManager.getTextLayoutManager();
+  if (!textLayoutManager) {
+    return 0.0f;
+  }
+
+  auto nativeTextLayoutManager = textLayoutManager->getNativeTextLayoutManager();
+  auto textMeasurer = static_cast<rnoh::TextMeasurer *>(nativeTextLayoutManager);
+  auto lineMetrics = textMeasurer->getLineMetrics(
+      state.attributedString,
+      props.paragraphAttributes,
+      {{width, height}, {width, height}});
+
+  if (lineMetrics.empty()) {
+    return 0.0f;
+  }
+  return lineMetrics[0].ascender;
 }
 
 #pragma mark - LayoutableShadowNode
