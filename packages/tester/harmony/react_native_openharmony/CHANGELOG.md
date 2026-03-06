@@ -2,7 +2,16 @@
 
 ## Internal: v0.82.14
 
-
+- [chore]: updated to version 6.1.0.314(0.82.14),([65c70453c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/65c70453cda4c02e8e16e8d9b7d2f60f2acc5ea8))
+- update,([10150ef3b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/10150ef3b6ead18b118ea0038c367139eba70d7e))
+- update: 更新文件 ImageNode.h,([79d587362](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79d587362cdab47befe87c1baf513b798cf538a1))
+- update: 更新文件 ImageNode.cpp,([47fb8cfed](https://gitcode.com/openharmony-sig/ohos_react_native/commit/47fb8cfed8034a7df2bbc26bb94084d8b2ae8170))
+- update: 更新文件 ImageNode.h,([c53694d77](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c53694d77504f1758750fc93118084ec6d9c64a3))
+- update,([f52939c94](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f52939c946f1497eb54419777e63627e1e525242))
+- Fix: Inconsistent Slide Animation Due to Incorrect Modal Height,([6c6732ec1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6c6732ec1eb38126c313d9b8da3bbfb0f17b4a75))
+- update: 更新文件 ImageNode.cpp,([f3bdda4cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3bdda4cd98a116b80b86f67dc5090fc5dcb3ccf))
+- RNOH Image enables Orientation.AUTO by default(82).,([133cde9d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/133cde9d349bf9490115f923601468bc02ae6260))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([50e7c2502](https://gitcode.com/openharmony-sig/ohos_react_native/commit/50e7c25028c131f6fb1471c8e271b15792355464))
 
 ## Internal: v0.82.8
 

@@ -2,7 +2,22 @@
 
 ## v0.82.14
 
-
+- [chore]: updated to version 6.1.0.314(0.82.14),([65c70453c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/65c70453cda4c02e8e16e8d9b7d2f60f2acc5ea8))
+- update,([10150ef3b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/10150ef3b6ead18b118ea0038c367139eba70d7e))
+- update: 更新文件 ImageComponentInstance.cpp,([a387455b7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a387455b780e7a096c99d63fcd408e246210c7c8))
+- update: 更新文件 ImageNode.h,([79d587362](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79d587362cdab47befe87c1baf513b798cf538a1))
+- update: 更新文件 ImageNode.cpp,([9cda0eb20](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9cda0eb2096a788e6fd1a9615522582e5494a70e))
+- update: 更新文件 ImageComponentInstance.cpp,([ebea0f272](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ebea0f2728096e917d4eddfbe9e4c68ee89b40f2))
+- update: 更新文件 ImageNode.h,([e5a6e2119](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e5a6e21195e0e10e4c4459307d1be8ae809bd40a))
+- update: 更新文件 ImageNode.cpp,([47fb8cfed](https://gitcode.com/openharmony-sig/ohos_react_native/commit/47fb8cfed8034a7df2bbc26bb94084d8b2ae8170))
+- update: 更新文件 ImageNode.h,([c53694d77](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c53694d77504f1758750fc93118084ec6d9c64a3))
+- feat: preserve comments in oh-package.json5 during autolinking,([a8bdd40e1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a8bdd40e1cc2ce5f03cc8700f12682f5c42e90d3))
+- update,([f52939c94](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f52939c946f1497eb54419777e63627e1e525242))
+- Fix: Inconsistent Slide Animation Due to Incorrect Modal Height,([6c6732ec1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6c6732ec1eb38126c313d9b8da3bbfb0f17b4a75))
+- update: 更新文件 规格类FAQ.md,([aeea0defd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aeea0defd8cc56cf6ab441c1d77b3ed2477c7f2c))
+- update: 更新文件 ImageNode.cpp,([f3bdda4cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3bdda4cd98a116b80b86f67dc5090fc5dcb3ccf))
+- RNOH Image enables Orientation.AUTO by default(82).,([133cde9d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/133cde9d349bf9490115f923601468bc02ae6260))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([50e7c2502](https://gitcode.com/openharmony-sig/ohos_react_native/commit/50e7c25028c131f6fb1471c8e271b15792355464))
 
 ## v0.82.8
 
