@@ -10,6 +10,7 @@
 #include <native_drawing/drawing_color_filter.h>
 #include <string_view>
 #include "NativeNodeApi.h"
+#include "RNOH/ApiVersionCheck.h"
 
 static constexpr ArkUI_NodeEventType IMAGE_NODE_EVENT_TYPES[] = {
     NODE_IMAGE_ON_COMPLETE,
@@ -189,6 +190,22 @@ ImageNode& ImageNode::setFadeDuration(int32_t duration) {
       {.f32 = 0.0}, {.i32 = duration}, {.i32 = ARKUI_CURVE_LINEAR}};
   ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
   m_nodeApi->setAttribute(m_nodeHandle, NODE_OPACITY_TRANSITION, &item);
+  return *this;
+}
+
+ImageNode& ImageNode::setOrientationAuto() {
+  if (!IsAtLeastApi21()) {
+    return *this;
+  }
+
+  // NODE_IMAGE_ORIENTATION is an enum item (not a preprocessor macro).
+  // Use the documented attribute id to keep compatibility with older headers.
+  constexpr ArkUI_NodeAttributeType imageOrientationAttr =
+      static_cast<ArkUI_NodeAttributeType>(4020);
+  constexpr int32_t autoOrientation = 0; // ImageRotateOrientation.AUTO
+  ArkUI_NumberValue value[] = {{.i32 = autoOrientation}};
+  ArkUI_AttributeItem item = {value, sizeof(value) / sizeof(ArkUI_NumberValue)};
+  m_nodeApi->setAttribute(m_nodeHandle, imageOrientationAttr, &item);
   return *this;
 }
 
