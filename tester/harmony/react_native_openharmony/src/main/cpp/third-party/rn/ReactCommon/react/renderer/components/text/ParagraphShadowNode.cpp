@@ -155,7 +155,7 @@ void ParagraphShadowNode::updateStateIfNeeded(Content const &content) {
  * This function sets up the baseline callback for Text components, enabling
  * correct baseline offset calculation when parent containers use
  * alignItems: 'baseline'.
- * 
+ *
  * Call timing: Called in setTextLayoutManager to ensure TextLayoutManager is set
  */
 void ParagraphShadowNode::initYogaBaselineFunc() {
@@ -206,7 +206,6 @@ float ParagraphShadowNode::paragraphBaselineFunc(YGNodeRef node, float width, fl
       state.attributedString,
       props.paragraphAttributes,
       {{width, height}, {width, height}});
-
   if (lineMetrics.empty()) {
     return 0.0f;
   }
