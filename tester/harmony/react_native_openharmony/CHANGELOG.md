@@ -2,7 +2,13 @@
 
 ## 0.72.124
 
-
+- [chore]: updated to version 6.1.0.314(0.72.124),([8bcb86a79](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8bcb86a792151e79e153f5dc9604bdd6d25094f1))
+- Fix: adaptation alignItems: baseline, adding baseline calculation logic,([bd4b44551](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bd4b4455157ffb2330d2f851b3db75331decef19))
+- update,([5b6541718](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5b65417180946304f7587776bc9bab6c86ea2d3c))
+- update: 更新文件 ImageNode.cpp,([cf52d5323](https://gitcode.com/openharmony-sig/ohos_react_native/commit/cf52d5323f0cf67ded6cff10ebf02ba181810647))
+- RNOH Image enables Orientation.AUTO by default(72).,([c91b133ed](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c91b133edb6a30e3505b6981cd3fb82be6bdb6ff))
+- fix:Disable parallelization of special equipment,([666784da7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/666784da7a6b5d140bde15017f19535436fad12b))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([584c5aba9](https://gitcode.com/openharmony-sig/ohos_react_native/commit/584c5aba940fed43a40e6e559cb7993d4c639298))
 
 ## 0.72.118
 
