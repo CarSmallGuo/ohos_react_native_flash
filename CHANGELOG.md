@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.1.0.314
+
+
+
 ## 6.1.0.300
 
 - [chore]: updated to version 6.1.0.300(0.72.118),([9479901e6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9479901e6629a9882b4c804ec21cbb3d8949b71b))
