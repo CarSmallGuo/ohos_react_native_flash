@@ -2,7 +2,19 @@
 
 ## v.0.77.55
 
-
+- [chore]: updated to version 6.1.0.314(0.77.55),([20bea0d72](https://gitcode.com/openharmony-sig/ohos_react_native/commit/20bea0d723ef17134923810201e1672ddc0c1c7f))
+- fix:Fix the issue where RTL is not displayed when setting text.,([d644fec1e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d644fec1eac8e6219aca84439a92836b73d84076))
+- update: 更新文件 ImageComponentInstance.cpp,([d0ccdc681](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d0ccdc68100b66a7e597b2c16df04207a4a64239))
+- update: 更新文件 ImageNode.cpp,([1ea7c59be](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1ea7c59beea79096efb88dd9ced17b371ebccd04))
+- Fix: add ReactFabric-prod-batch.js,([70259df2f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/70259df2f27c409d5c22313a04e15beee7909120))
+- feat: preserve comments in oh-package.json5 during autolinking,([a484b2602](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a484b260250c2f83f89e8e41f3de67bd9847b065))
+- update: 更新文件 ImageNode.cpp,([e3a7b97ac](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e3a7b97acf27687fc41ff0de4efeb5896b919a0a))
+- Fix: Inconsistent Slide Animation Due to Incorrect Modal Height,([0c649301b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0c649301b01a5318fd32c860d80489a01ee4898a))
+- update: 更新文件 规格类FAQ.md,([9faa9fa72](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9faa9fa72c56824ce5bdd130a9f97abf1200b9f8))
+- update: 更新文件 ImageNode.cpp,([1f5cfac47](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1f5cfac47479b44351a27fd17ea44a6d57a5d1ae))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([a0d608cb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a0d608cb1d77de2873489b8d39e9b369b772f059))
+- add:RNOH Image enables Orientation.AUTO by default(77).,([3cc1076af](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3cc1076afe974420894699198bb9aa38db73fbd1))
+- fix:Disable parallelization of special equipment.,([e3e06a730](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e3e06a730521e8dc71c606618f95dcf248ad5b63))
 
 ## v.0.77.49
 
