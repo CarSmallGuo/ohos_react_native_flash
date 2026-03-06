@@ -14,16 +14,24 @@ namespace rnoh {
 class RNInstanceCAPI;
 
 extern bool PARALLEL_RUNTIME_SWITCH;
+extern bool IS_SPECIAL_EQUIPMENT;
 
 inline bool GetParallelizationEnabled() {
   return PARALLEL_RUNTIME_SWITCH;
 }
 
+inline bool IsSpecialEquipment() {
+  return IS_SPECIAL_EQUIPMENT;
+}
+
 void SetParallelizationEnabled(bool enabled);
+
+void setDeviceInfo(bool isSpecialEquipment);
 
 inline bool IsParallelizationEnabled() {
 #ifdef PARALLELIZATION_ON
-  return IsAtLeastApi22() && GetParallelizationEnabled();
+  return IsAtLeastApi22() && GetParallelizationEnabled() &&
+      !IsSpecialEquipment();
 #else
   return false;
 #endif
