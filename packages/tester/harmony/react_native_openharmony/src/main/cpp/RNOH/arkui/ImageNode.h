@@ -188,7 +188,6 @@ class ImageNode : public ArkUINode {
    * @return Reference to this ImageNode.
    */
   ImageNode& setOrientationAuto();
-
   /**
    * @brief Specifies the level of importance used by assistive technologies
    * when interpreting this image.
