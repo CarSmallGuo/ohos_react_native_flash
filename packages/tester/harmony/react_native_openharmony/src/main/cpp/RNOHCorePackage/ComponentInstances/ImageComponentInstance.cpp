@@ -48,6 +48,7 @@ ImageComponentInstance::ImageComponentInstance(Context context)
       facebook::react::ImportantForAccessibility::Auto);
   this->getLocalRootArkUINode().setResizeMode(
       facebook::react::ImageResizeMode::Stretch);
+  this->getLocalRootArkUINode().setOrientationAuto();
 }
 
 bool isValidMimeType(const std::string& mimeType) {
