@@ -148,10 +148,43 @@ JSVM_Value HostObjectProxy::Enumerator(
     JSVM_Env env,
     JSVM_Value thisArg,
     JSVM_Value namedPropertyData) {
-  // TODO: check
-  HostObjectProxy* hostObjectProxy;
-  OH_JSVM_Unwrap(env, thisArg, reinterpret_cast<void**>(&hostObjectProxy));
-  // TODO: check
+  void* data;
+
+  JSVM_Value currentThis = thisArg;
+
+  while (true) {
+    JSVM_Status status = OH_JSVM_Unwrap(env, currentThis, &data);
+
+    if (status == JSVM_OK && data) {
+      break;
+    }
+
+    JSVM_Value prototype;
+    if (OH_JSVM_GetPrototype(env, currentThis, &prototype) != JSVM_OK) {
+      OH_JSVM_ThrowError(
+          env, nullptr, "HostObjectProxy.Getter: Failed to get prototype");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
+
+    bool isSameObject;
+    if (OH_JSVM_StrictEquals(env, currentThis, prototype, &isSameObject) !=
+        JSVM_OK) {
+      OH_JSVM_ThrowError(
+          env, nullptr, "HostObjectProxy.Getter: StrictEquals check failed");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
+    if (isSameObject) {
+      OH_JSVM_ThrowError(
+          env,
+          nullptr,
+          "HostObjectProxy.Getter: Property not found in prototype chain");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
+
+    currentThis = prototype;
+  }
+    
+  HostObjectProxy* hostObjectProxy = static_cast<HostObjectProxy*>(data);
 
   const auto& names =
       hostObjectProxy->hostObject->getPropertyNames(hostObjectProxy->rt);
