@@ -275,19 +275,19 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  private:
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
 
-  void invalidate() {
+  void invalidate() noexcept override {
  	     if (--refcount == 0) {
  	       if (!unlikely(!isJsThread)) {
  	         OH_JSVM_DeleteReference(env, reference);
  	       } else {
- 	       void *data = nullptr;
- 	       OH_JSVM_GetInstanceData(env, &data);
- 	       facebook::react::MessageQueueThread *jsQueue = static_cast<facebook::react::MessageQueueThread *>(data);
- 	       jsQueue->runOnQueue(
- 	         [env = this->env, reference = this->reference]() {
- 	           OH_JSVM_DeleteReference(env, reference);
- 	         });
- 	       }
+ 	       void* data = nullptr;	 
+       OH_JSVM_GetInstanceData(env, &data);	 
+       facebook::react::MessageQueueThread* jsQueue =	 
+           static_cast<facebook::react::MessageQueueThread*>(data);	 
+       jsQueue->runOnQueue([env = this->env, reference = this->reference]() {
+ 	  	           OH_JSVM_DeleteReference(env, reference);
+ 	  	         });
+ 	  	       }
       delete this;
     }
   }
