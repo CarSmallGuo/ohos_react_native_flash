@@ -203,7 +203,6 @@ export default React.forwardRef<View, ViewProps>(
         ]}
         onLayout={(event) => {
           setLayout(event.nativeEvent.layout);
-          measureView();
           otherProps?.onLayout && otherProps.onLayout(event);
         }}
         {...otherProps}
