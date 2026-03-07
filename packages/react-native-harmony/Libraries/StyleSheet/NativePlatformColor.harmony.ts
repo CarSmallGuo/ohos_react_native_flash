@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { TurboModule, TurboModuleRegistry } from 'react-native';
+import { TurboModule } from '../TurboModule/RCTExport';
+import * as TurboModuleRegistry from '../TurboModule/TurboModuleRegistry';
 
 interface Spec extends TurboModule {
   getSystemColor: (colorKeys: string[]) => string | null;
