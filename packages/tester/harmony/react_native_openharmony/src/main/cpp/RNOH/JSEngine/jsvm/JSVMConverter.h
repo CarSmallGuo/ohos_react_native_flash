@@ -14,7 +14,7 @@
 
 namespace jsvm {
 class JSVMConverter {
- public:
+public:
   static Value JSVMToJsi(JSVM_Env env, const JSVM_Value value);
 
   static Value JsiValueFromBool(JSVM_Env env, const JSVM_Value value) {
@@ -35,21 +35,20 @@ class JSVMConverter {
   }
 
   template <typename T>
-  static JSVM_Value PointerValueToJSVM(JSVM_Env env, const T& pointer) {
-    return static_cast<const JSVMPointerValue*>(
+  static JSVM_Value PointerValueToJSVM(JSVM_Env env, const T &pointer) {
+    return static_cast<const JSVMPointerValue *>(
                JSVMRuntime::getPointerValue(pointer))
         ->GetValue();
   }
 
-  template <typename T>
-  static T make(JSVM_Env env, JSVM_Value value) {
+  template <typename T> static T make(JSVM_Env env, JSVM_Value value) {
     if (!value) {
       OH_JSVM_GetUndefined(env, &value);
     }
     return JSVMRuntime::make<T>(JSVMPointerValue::New<false>(env, value));
   }
 
-  static JSVM_Value JsiToJSVM(JSVM_Env env, const Value& value);
+  static JSVM_Value JsiToJSVM(JSVM_Env env, const Value &value);
 };
 
 } // namespace jsvm
