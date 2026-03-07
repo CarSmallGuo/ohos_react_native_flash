@@ -10,7 +10,7 @@ import * as TurboModuleRegistry from '../../TurboModule/TurboModuleRegistry';
 import { ViewProps } from '../View/ViewPropTypes';
 import Dimensions from '../../Utilities/Dimensions';
 import View from '../View/View';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, useCallback } from 'react';
 import React from 'react';
 
 import RCTDeviceEventEmitter from '../../EventEmitter/RCTDeviceEventEmitter.js';
@@ -109,6 +109,18 @@ export default React.forwardRef<View, ViewProps>(
   ({ children, style, ...otherProps }, ref) => {
     const safeAreaViewRef = React.useRef<View>(null);
 
+    const mergedRef = useCallback(
+      (node: View | null) => {
+        safeAreaViewRef.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+
     const [initialInsets] = useState(() => getCachedInitialInsets());
 
     const [topInset, setTopInset] = useState(initialInsets.top);
@@ -175,11 +187,11 @@ export default React.forwardRef<View, ViewProps>(
 
     return (
       <View
-        ref={safeAreaViewRef}
+        ref={mergedRef}
         style={[
           style,
           {
-            paddingTop: isPaddingTopExplicit ? style.paddingBottom : paddingTop,
+            paddingTop: isPaddingTopExplicit ? style.paddingTop : paddingTop,
             paddingLeft: isPaddingLeftExplicit ? style.paddingLeft : leftInset,
             paddingRight: isPaddingRightExplicit
               ? style.paddingRight
