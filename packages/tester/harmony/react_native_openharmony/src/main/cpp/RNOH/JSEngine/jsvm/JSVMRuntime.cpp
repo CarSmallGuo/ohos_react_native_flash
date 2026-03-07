@@ -223,9 +223,12 @@ bool JSVMRuntime::isInspectable() {
   return false;
 }
 
-inline Runtime::PointerValue *JSVMRuntime::clone(const Runtime::PointerValue *pv) {
- 	     return reinterpret_cast<JSVMPointerValue *>(const_cast<Runtime::PointerValue *>(pv))->Ref();
- 	 }
+inline Runtime::PointerValue* JSVMRuntime::clone(const Runtime::PointerValue* pv) {
+  return reinterpret_cast<JSVMPointerValue*>(
+             const_cast<Runtime::PointerValue*>(pv))
+      ->Ref();
+}
+
 Runtime::PointerValue* JSVMRuntime::cloneSymbol(
     const Runtime::PointerValue* pv) {
   DLOG(INFO) << __func__;
@@ -790,14 +793,17 @@ WeakObject JSVMRuntime::createWeakObject(const Object& obj) {
 Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
   DLOG(INFO) << __func__;
   JSVMUtil::HandleScopeWrapper scope(env);
- 	     JSVM_Value val = static_cast<const JSVMPointerValue *>(JSVMRuntime::getPointerValue(weakObj))->GetValue();
- 	     bool isNull = true;
- 	     OH_JSVM_IsNull(env, val, &isNull);
- 	     if (isNull) {
- 	         return Value::undefined();
- 	     }
- 	 
- 	     return make<Object>(JSVMPointerValue::New<false>(env, val));
+  JSVM_Value val =
+      static_cast<const JSVMPointerValue*>(
+          JSVMRuntime::getPointerValue(weakObj))
+          ->GetValue();
+  bool isNull = true;
+  OH_JSVM_IsNull(env, val, &isNull);
+  if (isNull) {
+    return Value::undefined();
+  }
+
+  return make<Object>(JSVMPointerValue::New<false>(env, val));
 }
 
 Array JSVMRuntime::createArray(size_t length) {

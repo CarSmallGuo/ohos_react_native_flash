@@ -239,8 +239,8 @@ class JSVMRuntime : public Runtime {
 class JSVMPointerValue : public JSVMRuntime::PointerValue {
  public:
   template <bool isWeak>
- 	   static JSVMPointerValue *New(JSVM_Env env, const JSVM_Value value) {
- 	     JSVMPointerValue *ptr = new JSVMPointerValue(env);
+  static JSVMPointerValue* New(JSVM_Env env, const JSVM_Value value) {
+    JSVMPointerValue* ptr = new JSVMPointerValue(env);
     if (isWeak) {
       OH_JSVM_CreateReference(env, value, 0, &(ptr->reference));
     } else {
@@ -248,14 +248,13 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     }
     return ptr;
   }
-  
-  JSVMPointerValue(JSVM_Env env) : reference(nullptr),
-                                     env(env),
-                                     refcount(1) {}
- 	 
- 	   ~JSVMPointerValue() {
- 	      env = nullptr;
- 	      reference = nullptr;
+
+  JSVMPointerValue(JSVM_Env env)
+      : reference(nullptr), env(env), refcount(1) {}
+
+  ~JSVMPointerValue() {
+    env = nullptr;
+    reference = nullptr;
   }
 
   JSVM_Value GetValue() const {
@@ -267,27 +266,27 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     return value;
   }
 
-    JSVMPointerValue *Ref() {
- 	         ++refcount;
- 	         return this;
- 	     }
+  JSVMPointerValue* Ref() {
+    ++refcount;
+    return this;
+  }
 
  private:
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
 
   void invalidate() noexcept override {
- 	  if (--refcount == 0) {
- 	    if (!unlikely(!isJsThread)) {
- 	      OH_JSVM_DeleteReference(env, reference);
- 	    } else {
- 	    void* data = nullptr;	 
-      OH_JSVM_GetInstanceData(env, &data);	 
-      facebook::react::MessageQueueThread* jsQueue =	 
-          static_cast<facebook::react::MessageQueueThread*>(data);	 
-      jsQueue->runOnQueue([env = this->env, reference = this->reference]() {
- 	  	           OH_JSVM_DeleteReference(env, reference);
-                });
- 	    }
+    if (--refcount == 0) {
+      if (!unlikely(!isJsThread)) {
+        OH_JSVM_DeleteReference(env, reference);
+      } else {
+        void* data = nullptr;
+        OH_JSVM_GetInstanceData(env, &data);
+        facebook::react::MessageQueueThread* jsQueue =
+            static_cast<facebook::react::MessageQueueThread*>(data);
+        jsQueue->runOnQueue([env = this->env, reference = this->reference]() {
+          OH_JSVM_DeleteReference(env, reference);
+        });
+      }
       delete this;
     }
   }
