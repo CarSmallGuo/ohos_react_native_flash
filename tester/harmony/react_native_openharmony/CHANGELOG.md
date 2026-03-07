@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.72.125
+
+- fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(72).,([2bdea79bb](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2bdea79bba269008519b944dafb66495915902bd))
+
 ## 0.72.118
 
 - [chore]: updated to version 6.1.0.300(0.72.118),([9479901e6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9479901e6629a9882b4c804ec21cbb3d8949b71b))
