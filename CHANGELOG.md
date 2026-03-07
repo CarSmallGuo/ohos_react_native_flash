@@ -1,5 +1,10 @@
 # Changelog
 
+## v.0.77.56
+
+- fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(77).,([629073ab8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/629073ab8e7e27080345e1695e4dc86530838b4f))
+- fix: JSVMPointerValue crash,([3683e2ab3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3683e2ab3ea78ff77612a35ecf75753119a7dde2))
+
 ## v.0.77.49
 
 - [chore]: updated to version 6.1.0.300(0.77.49),([25e8a61ad](https://gitcode.com/openharmony-sig/ohos_react_native/commit/25e8a61ad2860c4d4783f20eea422de976449714))
