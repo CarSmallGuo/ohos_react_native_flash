@@ -155,6 +155,7 @@ export default React.forwardRef<View, ViewProps>(
             setBottomInset(insets.bottom);
             setLeftInset(insets.left);
             setRightInset(insets.right);
+            measureView();
           }
         );
         return () => {
@@ -191,7 +192,7 @@ export default React.forwardRef<View, ViewProps>(
         style={[
           style,
           {
-            paddingTop: isPaddingTopExplicit ? style.paddingTop : paddingTop,
+            paddingTop: isPaddingTopExplicit ? style.paddingBottom : paddingTop,
             paddingLeft: isPaddingLeftExplicit ? style.paddingLeft : leftInset,
             paddingRight: isPaddingRightExplicit
               ? style.paddingRight
