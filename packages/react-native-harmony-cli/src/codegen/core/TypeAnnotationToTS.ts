@@ -121,9 +121,7 @@ export class TypeAnnotationToTS {
       case 'TypeAliasTypeAnnotation':
         return this.aliasPrefix + typeAnnotation.name;
       case 'UnionTypeAnnotation':
-        return typeAnnotation.types
-          .map((t) => this.convert(t as TypeAnnotation))
-          .join(' | ');
+        return this.convertUnionMemberAnnotation(typeAnnotation.types as TypeAnnotation[]);
       case 'NumberTypeAnnotation':
         return 'number';
       case 'NullableTypeAnnotation':
@@ -147,6 +145,18 @@ export class TypeAnnotationToTS {
       default:
         return 'unknown';
     }
+  }
+
+  private convertUnionMemberAnnotation(typeAnnotations: TypeAnnotation[]) : string {
+    switch (typeAnnotations[0].type) {
+      case 'NumberLiteralTypeAnnotation':
+        return 'number';
+      case 'ObjectTypeAnnotation':
+        return 'Object';
+      case 'StringLiteralTypeAnnotation':
+        return 'string';
+    }
+    return 'unknown';
   }
 
   private convertObjectTypeAnnotation(
