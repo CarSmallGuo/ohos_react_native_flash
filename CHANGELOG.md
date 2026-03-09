@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.82.16
+
+- fefactor: Remove redundant code from shouldUseAndroidImplementation,([21ba085ec](https://gitcode.com/openharmony-sig/ohos_react_native/commit/21ba085ecb857f07fd8da675ce37ae9838639fd7))
+- fixed: Fix the issue of page jitter caused by loop calls,([e36e110e1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e36e110e128ab7ca989e46acf99b49aa91b9bf7a))
+- fix:HostObjectProxy Enumerator crash,([b5e91d3ee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b5e91d3eec946fc77e7be61141593e4ea239457e))
+- fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(82).,([267143411](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2671434116bd5b60adf5719a3304012341a789a4))
+- fix: JSVMPointerValue crash,([7029f4747](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7029f47479d2a476a29c28e90a8dc18cb29ae1f0))
+- update,([10150ef3b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/10150ef3b6ead18b118ea0038c367139eba70d7e))
+- update: 更新文件 ImageComponentInstance.cpp,([a387455b7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a387455b780e7a096c99d63fcd408e246210c7c8))
+- update: 更新文件 ImageNode.h,([79d587362](https://gitcode.com/openharmony-sig/ohos_react_native/commit/79d587362cdab47befe87c1baf513b798cf538a1))
+- update: 更新文件 ImageNode.cpp,([9cda0eb20](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9cda0eb2096a788e6fd1a9615522582e5494a70e))
+- update: 更新文件 ImageComponentInstance.cpp,([ebea0f272](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ebea0f2728096e917d4eddfbe9e4c68ee89b40f2))
+- update: 更新文件 ImageNode.h,([e5a6e2119](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e5a6e21195e0e10e4c4459307d1be8ae809bd40a))
+- update: 更新文件 ImageNode.cpp,([47fb8cfed](https://gitcode.com/openharmony-sig/ohos_react_native/commit/47fb8cfed8034a7df2bbc26bb94084d8b2ae8170))
+- update: 更新文件 ImageNode.h,([c53694d77](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c53694d77504f1758750fc93118084ec6d9c64a3))
+- feat: preserve comments in oh-package.json5 during autolinking,([a8bdd40e1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a8bdd40e1cc2ce5f03cc8700f12682f5c42e90d3))
+ 	 - update,([f52939c94](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f52939c946f1497eb54419777e63627e1e525242))
+- Fix: Inconsistent Slide Animation Due to Incorrect Modal Height,([6c6732ec1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6c6732ec1eb38126c313d9b8da3bbfb0f17b4a75))
+- update: 更新文件 规格类FAQ.md,([aeea0defd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/aeea0defd8cc56cf6ab441c1d77b3ed2477c7f2c))
+- update: 更新文件 ImageNode.cpp,([f3bdda4cd](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f3bdda4cd98a116b80b86f67dc5090fc5dcb3ccf))
+- RNOH Image enables Orientation.AUTO by default(82).,([133cde9d3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/133cde9d349bf9490115f923601468bc02ae6260))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([50e7c2502](https://gitcode.com/openharmony-sig/ohos_react_native/commit/50e7c25028c131f6fb1471c8e271b15792355464))
+- fix:Fixes stuttering caused by join suspension waiting.,([d73c7ad99](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d73c7ad99e82f290d909c0b0c73901d94d83be2e))
+- fix: avoid re-entrant ShadowTreeRegistry lock during reportMount,([ab0d11db7](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ab0d11db7249f65647d89775feb448a240afa64e))
+- fix: httpClient cannot use custom protocol,([32db52367](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32db52367c9f6ab4bf5831d2b3549d054bbb798d))
+- fix:Modify modal pop-up properties to restore logic,([32850c50e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/32850c50e3240a681125b9bc859ca764c8af8786))
+- fix: The system modification does not trigger the change event of the JS side Dimensions for display size,([80e4c5e8f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/80e4c5e8f72dbb1734c8fd7fdaa033f9ca4034c7))
+
 ## v0.82.8
 
 - [chore]: updated to version 6.1.0.300(0.82.8),([0d7a845e8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0d7a845e86286c2d0765ca31be70ddbc304f5e17))
