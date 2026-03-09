@@ -316,6 +316,14 @@ struct ContentAdaptiveSurface {
         }
         this.areaChangeTimerId = undefined;
       }, this.delayTime);
+
+      const areaWidth = newArea.width as number;
+      const areaHeight = newArea.height as number;
+      if (areaWidth > 0 && areaHeight > 0) {
+        const pixelRatio = vp2px(1);
+        (this.ctx.rnInstance as RNInstanceImpl).updateSurfaceDimensions(
+          areaWidth * pixelRatio, areaHeight * pixelRatio);
+      }
     })
     .onTouch((e) => this.handleTouch(e))
   }
@@ -440,6 +448,12 @@ struct ParentBoundSurface {
     this.surfaceOffsetX = newValue.globalPosition.x as number
     this.surfaceOffsetY = newValue.globalPosition.y as number
     this.updateSurfaceConstraints()
+
+    if (this.surfaceWidth > 0 && this.surfaceHeight > 0) {
+      const pixelRatio = vp2px(1);
+      (this.ctx.rnInstance as RNInstanceImpl).updateSurfaceDimensions(
+        this.surfaceWidth * pixelRatio, this.surfaceHeight * pixelRatio);
+    }
     stopTracing()
   }
 

@@ -82,6 +82,7 @@ export type LifecycleEventArgsByEventName = {
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
   WINDOW_REACT_DRAG: [isWindowRectDrag: boolean];
+  SURFACE_SIZE_CHANGE: [];
 }
 
 export type StageChangeEventArgsByEventName = {
@@ -383,6 +384,15 @@ export interface RNInstance {
    * using setAttachedLabel(...). If no string has been bound yet, an empty string or undefined is returned.
    */
   getAttachedLabel(): string;
+
+  /**
+   * Pre-sets the surface dimensions so that Dimensions.get('window') returns
+   * the actual RN surface size from the very first getConstants() call.
+   * Must be called before runJSBundle().
+   * @param widthPx - surface width in physical pixels
+   * @param heightPx - surface height in physical pixels
+   */
+  presetSurfaceSize(widthPx: number, heightPx: number): void;
 }
 
 /**
@@ -1058,6 +1068,15 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowSizeChange(windowSize: window.Size) {
     this.lifecycleEventEmitter.emit("WINDOW_SIZE_CHANGE", windowSize);
     this.postMessageToCpp("WINDOW_SIZE_CHANGE", windowSize);
+  }
+
+  public updateSurfaceDimensions(widthPx: number, heightPx: number) {
+    this.displayMetricsManager.updateSurfaceSize(widthPx, heightPx);
+    this.lifecycleEventEmitter.emit("SURFACE_SIZE_CHANGE");
+  }
+
+  public presetSurfaceSize(widthPx: number, heightPx: number) {
+    this.displayMetricsManager.updateSurfaceSize(widthPx, heightPx);
   }
 
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {

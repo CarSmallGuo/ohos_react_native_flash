@@ -13,6 +13,7 @@
 #include <react/renderer/componentregistry/ComponentDescriptorRegistry.h>
 #include <react/renderer/debug/SystraceSection.h>
 #include <react/renderer/scheduler/Scheduler.h>
+#include <jsi/JSIDynamic.h>
 #include "ArkTSBridge.h"
 #include "NativeLogger.h"
 #include "RNInstanceArkTS.h"
@@ -554,6 +555,72 @@ void RNInstanceCAPI::startSurface(
   if (it == m_surfaceById.end()) {
     return;
   }
+
+  auto displayMetrics = ArkTSBridge::getInstance()->getDisplayMetrics();
+  float surfaceWidthPx = maxWidth * pixelRatio;
+  float surfaceHeightPx = maxHeight * pixelRatio;
+  auto winPx = displayMetrics.windowPhysicalPixels;
+  auto scrPx = displayMetrics.screenPhysicalPixels;
+
+  this->instance->getRuntimeExecutor()(
+      [surfaceWidthPx, surfaceHeightPx, winPx, scrPx](
+          facebook::jsi::Runtime& runtime) {
+        try {
+          if (!runtime.global().hasProperty(runtime, "__fbBatchedBridge")) {
+            LOG(WARNING)
+                << "RNInstanceCAPI::startSurface: __fbBatchedBridge not "
+                   "available, skipping Dimensions pre-update";
+            return;
+          }
+          auto batchedBridge = runtime.global().getPropertyAsObject(
+              runtime, "__fbBatchedBridge");
+          auto getCallableModule = batchedBridge.getPropertyAsFunction(
+              runtime, "getCallableModule");
+          auto emitterVal = getCallableModule.callWithThis(
+              runtime,
+              batchedBridge,
+              {facebook::jsi::String::createFromUtf8(
+                  runtime, "RCTDeviceEventEmitter")});
+          if (!emitterVal.isObject()) {
+            LOG(WARNING)
+                << "RNInstanceCAPI::startSurface: RCTDeviceEventEmitter not "
+                   "available, skipping Dimensions pre-update";
+            return;
+          }
+          auto emitterObj = emitterVal.asObject(runtime);
+          auto emitFn =
+              emitterObj.getPropertyAsFunction(runtime, "emit");
+
+          folly::dynamic windowDims = folly::dynamic::object(
+              "width", surfaceWidthPx)("height", surfaceHeightPx)(
+              "scale", winPx.scale)("fontScale", winPx.fontScale)(
+              "densityDpi", winPx.densityDpi)("xDpi", winPx.xDpi)(
+              "yDpi", winPx.yDpi);
+
+          folly::dynamic screenDims = folly::dynamic::object(
+              "width", scrPx.width)("height", scrPx.height)(
+              "scale", scrPx.scale)("fontScale", scrPx.fontScale)(
+              "densityDpi", scrPx.densityDpi)("xDpi", scrPx.xDpi)(
+              "yDpi", scrPx.yDpi);
+
+          folly::dynamic payload = folly::dynamic::object(
+              "windowPhysicalPixels", windowDims)(
+              "screenPhysicalPixels", screenDims);
+
+          emitFn.callWithThis(
+              runtime,
+              emitterObj,
+              {facebook::jsi::String::createFromUtf8(
+                   runtime, "didUpdateDimensions"),
+               facebook::jsi::valueFromDynamic(runtime, payload)});
+        } catch (const std::exception& e) {
+          LOG(ERROR)
+              << "RNInstanceCAPI::startSurface: failed to update dimensions "
+                 "before surface start: "
+              << e.what();
+        }
+      });
+
   it->second->start(
       minWidth,
       minHeight,
