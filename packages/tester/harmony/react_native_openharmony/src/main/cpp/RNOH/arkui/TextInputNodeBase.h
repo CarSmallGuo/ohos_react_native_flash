@@ -59,6 +59,8 @@ typedef enum {
 
 namespace rnoh {
 
+std::size_t charToByteIndex(const std::string& content, std::size_t position);
+
 /**
  * @actor RNOH_LIBRARY
  */

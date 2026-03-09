@@ -44,6 +44,7 @@ struct NodeChildData {
 
 // OH_ArkUI_RunTaskInScope is only supported in API Level 20 and above versions
 bool IsNewAPIVersion() {
+  DynamicArkUILoader::initAPI15();
   auto result = OH_GetSdkApiVersion() >= 20;
   if (result) {
     DynamicArkUILoader::init();
