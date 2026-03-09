@@ -27,7 +27,10 @@ class TextInputNodeDelegate {
    * @param node The text input's node.
    * @param text The text input's text.
    */
-  virtual void onChange(ArkUINode* node, const std::string& text) {}
+  virtual void onChange(
+      ArkUINode* node,
+      const std::string& text,
+      std::string extendStr = "") {}
 
   /**
    * @brief Callback that is called when the text input is blurred.
@@ -91,7 +94,7 @@ class TextInputNodeDelegate {
    * @Deprecated: use onChange(ArkUINode*, const std::string&).
    * Deprecated when preparing 0.77 for release.
    */
-  virtual void onChange(std::string text) {}
+  virtual void onChange(std::string text, std::string extendStr = "") {}
 
   /**
    * @Deprecated: use onBlur(ArkUINode*).
@@ -145,6 +148,7 @@ class TextInputNode : public TextInputNodeBase {
   bool m_hasRNSetTextContext{false};
   std::string m_textContent;
   bool m_autoFocus{false};
+  void onChange(const std::string& text, const std::string& extendStr = "");
 
  protected:
   TextInputNodeDelegate* m_textInputNodeDelegate;
