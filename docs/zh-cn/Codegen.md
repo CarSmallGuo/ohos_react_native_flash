@@ -6,7 +6,7 @@
 
 ## 环境准备
 
-**RNOH** 的 `Codegen` 功能是从 `rnoh-react-native-harmony-0.72.13` 开始支持，因此要使用 `Codegen` 必须要安装 `react-native-harmony` 0.72.13 及之后的版本。
+**RNOH** 的 `Codegen` 功能在当前 `0.82.x` 版本中受支持，请安装对应版本的 `react-native-harmony`。
 
 `Codegen` 的使用 demo 可参考下面两个工程：
 
@@ -41,7 +41,7 @@
 #### 1. codegenConfig
 
 同 Android 和 IOS，Codegen 是基于三方库或者前端工程的 package.json 中的 codegenConfig 配置来生成代码的，不过需要注意的是，在 **RNOH** 中，`codegenConfig` 字段需要嵌套在 `harmony` 中，如：
-指导文档：https://reactnative.cn/docs/0.77/the-new-architecture/using-codegen
+指导文档：https://reactnative.cn/docs/0.82/the-new-architecture/using-codegen
 
 ```json
 ...

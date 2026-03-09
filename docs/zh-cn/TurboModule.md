@@ -1,4 +1,4 @@
-This documentation is based on React Native documentation licensed under the [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) license at https://reactnative.cn/docs/0.72/the-new-architecture/pillars-turbomodules. © Meta Platforms Inc. Changed to How to create a TurboModule on OpenHarmony.
+This documentation is based on React Native documentation licensed under the [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) license at https://reactnative.cn/docs/0.82/the-new-architecture/pillars-turbomodules. © Meta Platforms Inc. Changed to How to create a TurboModule on OpenHarmony.
 
 # 自定义TurboModule的实现
 
@@ -89,8 +89,8 @@ export default TurboModuleRegistry.get<Spec>(
   },
   "devDependencies": {
     "@types/react": "^18.2.47",
-    "react": "18.2.0",
-    "react-native": "0.72.5"
+    "react": "18.3.1",
+    "react-native": "0.82.0"
   },
   "dependencies": {}
 }
@@ -217,7 +217,7 @@ Codegen 的详细使用方法，可以参考[Codegen](Codegen.md)文档。
       ```
 3. 如果是 CxxTurboModule，需要一些额外步骤：
 
-   什么是：CxxTurboModule，请参考[React Native 中文网](https://reactnative.cn/docs/0.72/the-new-architecture/cxx-cxxturbomodules)。
+   什么是：CxxTurboModule，请参考[React Native 中文网](https://reactnative.cn/docs/0.82/the-new-architecture/cxx-cxxturbomodules)。
 
    以 CalculatorModule 为例，展开胶水代码文件 `RTNCalculator.cpp` 中的宏 ARK_ASYNC_METHOD_METADATA：
 

@@ -227,7 +227,7 @@
 
     ![v0.72.0-重命名](./figures/RN-alter-js-polyfills.png)
 
-    ![v0.72.0-重命名](./figures/RN-alter-js-polyfills1.png.png)
+    ![v0.72.0-重命名](./figures/RN-alter-js-polyfills1.png)
 
 4. `Libraries/Lists/FlatList.d.ts` 中 `scrollToItem` 添加 `viewOffset` 参数。
 
@@ -247,4 +247,4 @@
 
 从模板中删除弃用的存根类型 `@types/metro-config`。
 
-![v0.72.2](./figures/RN-alter-metro-config-v.png.png)
+![v0.72.2](./figures/RN-alter-metro-config-v.png)
