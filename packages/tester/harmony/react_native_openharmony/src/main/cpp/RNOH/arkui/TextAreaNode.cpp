@@ -6,8 +6,9 @@
  */
 
 #include "TextAreaNode.h"
-#include <bits/alltypes.h>
 #include "NativeNodeApi.h"
+#include "RNOH/ApiVersionCheck.h"
+#include "RNOH/arkui/DynamicArkUILoader.h"
 #include "RNOH/arkui/conversions.h"
 
 static constexpr std::array TEXT_AREA_NODE_EVENT_TYPES = {
@@ -31,6 +32,9 @@ const int32_t TEXT_AREA_TYPE_ONE_TIME_CODE = 14;
 TextAreaNode::TextAreaNode(const ArkUINode::Context::Shared& context)
     : TextInputNodeBase(context, ArkUI_NodeType::ARKUI_NODE_TEXT_AREA),
       m_textAreaNodeDelegate(nullptr) {
+  if (IsAtLeastApi15()) {
+    registerNodeEvent(NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT);
+  }
   for (auto eventType : TEXT_AREA_NODE_EVENT_TYPES) {
     registerNodeEvent(eventType);
     // NODE_TEXT_AREA_ENABLE_KEYBOARD_ON_FOCUS missing in C-API
@@ -38,6 +42,9 @@ TextAreaNode::TextAreaNode(const ArkUINode::Context::Shared& context)
 }
 
 TextAreaNode::~TextAreaNode() {
+  if (IsAtLeastApi15()) {
+    registerNodeEvent(NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT);
+  }
   for (auto eventType : TEXT_AREA_NODE_EVENT_TYPES) {
     unregisterNodeEvent(eventType);
   }
@@ -149,16 +156,11 @@ void TextAreaNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     std::string_view eventString) {
   if (eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_CHANGE) {
-    if (m_textAreaNodeDelegate != nullptr) {
-      std::string text(eventString);
-      if (m_hasRNSetTextContext && text == m_textContent) {
-        m_hasRNSetTextContext = false;
-      } else {
-        m_hasRNSetTextContext = false;
-        m_textAreaNodeDelegate->onChange(this, text);
-        m_textAreaNodeDelegate->onChange(std::move(text));
-      }
-    }
+    // If your app requires a minimum API version of 15, you can delete this
+    // code, as changes to the input field will be handled via
+    // NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT.
+    std::string text(eventString);
+    onChange(text);
   } else if (eventType == ArkUI_NodeEventType::NODE_TEXT_AREA_ON_PASTE) {
     if (m_textAreaNodeDelegate != nullptr) {
       m_textAreaNodeDelegate->onPasteOrCut(this);
@@ -203,6 +205,33 @@ void TextAreaNode::onNodeEvent(
     // OH_ArkUI_NodeEvent_GetNumberValue.
     m_textAreaNodeDelegate->onWillDelete(
         this, static_cast<int>(round(arkUiValues[0].f32)), arkUiValues[1].i32);
+  }
+  if (DynamicArkUILoader::getTextChangeEventFun() &&
+      eventType ==
+          ArkUI_NodeEventType::NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT) {
+    auto changeEvent = DynamicArkUILoader::getTextChangeEventFun()(event);
+    auto position = changeEvent->number;
+    std::string content(changeEvent->pStr);
+    std::string extendStr(changeEvent->pExtendStr);
+    if (position >= 0) {
+      auto bytePos = charToByteIndex(content, position);
+      content.insert(bytePos, extendStr);
+    }
+    onChange(content, extendStr);
+  }
+}
+
+void TextAreaNode::onChange(
+    const std::string& text,
+    const std::string& extendStr) {
+  if (m_textAreaNodeDelegate != nullptr) {
+    if (m_hasRNSetTextContext && text == m_textContent) {
+      m_hasRNSetTextContext = false;
+    } else {
+      m_hasRNSetTextContext = false;
+      m_textAreaNodeDelegate->onChange(this, text, std::move(extendStr));
+      m_textAreaNodeDelegate->onChange(std::move(text), std::move(extendStr));
+    }
   }
 }
 

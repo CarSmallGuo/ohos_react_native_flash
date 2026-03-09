@@ -51,8 +51,10 @@ TextInputComponentInstance::TextInputComponentInstance(Context context)
 
 void TextInputComponentInstance::onChange(
     ArkUINode* node,
-    const std::string& text) {
+    const std::string& text,
+    std::string extendStr) {
   m_content = text;
+  m_extendStr = extendStr;
   m_nativeEventCount++;
   int32_t contentLength = countUtf16Characters(m_content);
   // Cleaning content, endOffset need update 0.
@@ -614,7 +616,13 @@ void TextInputComponentInstance::onCommandReceived(
     auto textContent = args[1].asString();
     auto selectionStart = args[2].asInt();
     auto selectionEnd = args[3].asInt();
-    setTextContent(textContent);
+    // When adding a timer refresh parameter on the JavaScript side, returning
+    // the last parameter causes an exception, and the current pre-screening
+    // needs to be skipped.
+    if (m_extendStr.empty()) {
+      setTextContent(textContent);
+    }
+    m_extendStr = "";
     setTextSelection(selectionStart, selectionEnd);
   }
 }
@@ -627,8 +635,8 @@ void TextInputComponentInstance::onStateChanged(
     return;
   }
 
+  m_extendStr = "";
   auto content = getTextContentFromState(state);
-
   setTextContent(content);
   int32_t contentLength = countUtf16Characters(content);
   int32_t location = contentLength - m_endOffset;
