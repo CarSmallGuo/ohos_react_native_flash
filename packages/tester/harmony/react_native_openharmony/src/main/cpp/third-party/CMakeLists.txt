@@ -61,6 +61,7 @@ target_sources(
             "${folly_src_dir}/json/dynamic.cpp"
             "${folly_src_dir}/json/json_pointer.cpp"
             "${folly_src_dir}/json/json.cpp"
+            "${folly_src_dir}/lang/Exception.cpp"
             "${folly_src_dir}/lang/CString.cpp"
             "${folly_src_dir}/lang/SafeAssert.cpp"
             "${folly_src_dir}/lang/ToAscii.cpp"
