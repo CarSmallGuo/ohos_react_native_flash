@@ -148,23 +148,68 @@ JSVM_Value HostObjectProxy::Enumerator(
     JSVM_Env env,
     JSVM_Value thisArg,
     JSVM_Value namedPropertyData) {
-  // TODO: check
-  HostObjectProxy* hostObjectProxy;
-  OH_JSVM_Unwrap(env, thisArg, reinterpret_cast<void**>(&hostObjectProxy));
-  // TODO: check
+  void* data = nullptr;
+  JSVM_Value currentThis = thisArg;
 
-  const auto& names =
-      hostObjectProxy->hostObject->getPropertyNames(hostObjectProxy->rt);
-  size_t size = names.size();
+  while (true) {
+    JSVM_Status status = OH_JSVM_Unwrap(env, currentThis, &data);
+    if (status == JSVM_OK && data) {
+      break;
+    }
+    JSVM_Value prototype;
+    if (OH_JSVM_GetPrototype(env, currentThis, &prototype) != JSVM_OK) {
+      OH_JSVM_ThrowError(
+          env, nullptr, "HostObjectProxy.Enumerator: Failed to get prototype");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
 
-  JSVM_Value nameArr;
+    bool isSameObject;
+    if (OH_JSVM_StrictEquals(env, currentThis, prototype, &isSameObject) !=
+        JSVM_OK) {
+      OH_JSVM_ThrowError(
+          env,
+          nullptr,
+          "HostObjectProxy.Enumerator: StrictEquals check failed");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
+    if (isSameObject) {
+      OH_JSVM_ThrowError(
+          env,
+          nullptr,
+          "HostObjectProxy.Enumerator: Property not found in prototype chain");
+      return JSVMConverter::JsiToJSVM(env, Value::undefined());
+    }
+    currentThis = prototype;
+  }
 
-  OH_JSVM_CreateArrayWithLength(env, size, &nameArr);
+  HostObjectProxy* hostObjectProxy = static_cast<HostObjectProxy*>(data);
 
-  for (uint32_t idx = 0; idx < size; ++idx) {
-    JSVM_Value name =
-        JSVMConverter::PointerValueToJSVM<PropNameID>(env, names[idx]);
-    OH_JSVM_SetElement(env, nameArr, idx, name);
+  JSVM_Value nameArr = nullptr;
+  try {
+    const auto& names =
+        hostObjectProxy->hostObject->getPropertyNames(hostObjectProxy->rt);
+    size_t size = names.size();
+
+    OH_JSVM_CreateArrayWithLength(env, size, &nameArr);
+
+    for (uint32_t idx = 0; idx < size; ++idx) {
+      JSVM_Value name =
+          JSVMConverter::PointerValueToJSVM<PropNameID>(env, names[idx]);
+      OH_JSVM_SetElement(env, nameArr, idx, name);
+    }
+  } catch (const JSError& error) {
+    JSVM_Value errorValue = JSVMConverter::JsiToJSVM(env, error.value());
+    OH_JSVM_Throw(env, errorValue);
+    return JSVMConverter::JsiToJSVM(env, Value::undefined());
+  } catch (const std::exception& ex) {
+    std::string exceptionString("Exception in HostObjectProxy.Enumerator: ");
+    exceptionString += ex.what();
+    OH_JSVM_ThrowError(env, nullptr, exceptionString.c_str());
+    return JSVMConverter::JsiToJSVM(env, Value::undefined());
+  } catch (...) {
+    OH_JSVM_ThrowError(
+        env, nullptr, "Exception in HostObjectProxy.Enumerator: <unknown>");
+    return JSVMConverter::JsiToJSVM(env, Value::undefined());
   }
 
   return nameArr;
