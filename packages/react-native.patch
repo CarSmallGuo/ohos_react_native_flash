@@ -15589,3 +15589,27 @@ index 15eeeb36b..b64274ab0 100644
    ReactFabric = require('../implementations/ReactFabric-prod');
  }
 
+diff --git a/packages/virtualized-lists/Lists/VirtualizedList.js b/packages/virtualized-lists/Lists/VirtualizedList.js
+index 37b70ad74fb..a4d6e4806ed 100644
+--- a/packages/virtualized-lists/Lists/VirtualizedList.js
++++ b/packages/virtualized-lists/Lists/VirtualizedList.js
+@@ -1546,16 +1546,18 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
+     const isWithinStartThreshold = distanceFromStart <= startThreshold;
+     const isWithinEndThreshold = distanceFromEnd <= endThreshold;
+ 
+     // First check if the user just scrolled within the end threshold
+     // and call onEndReached only once for a given content length,
+     // and only if onStartReached is not being executed
+     if (
+       onEndReached &&
++      getItemCount(data) > 0 &&
++      this.state.cellsAroundViewport.last >= 0 &&
+       this.state.cellsAroundViewport.last === getItemCount(data) - 1 &&
+       isWithinEndThreshold &&
+       this._listMetrics.getContentLength() !== this._sentEndForContentLength
+     ) {
+       this._sentEndForContentLength = this._listMetrics.getContentLength();
+       onEndReached({distanceFromEnd});
+     }
+ 
+ 
