@@ -26,20 +26,37 @@ export class DeviceInfoTurboModule extends TurboModule {
     this.displayMetrics = initialDisplayMetrics;
     const updateDisplayMetrics = () => {
       this.displayMetrics = this.ctx.getDisplayMetrics();
-      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.displayMetrics);
+      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.getDimensionsPayload());
       this.ctx.rnInstance.postMessageToCpp("CONFIGURATION_UPDATE",this.displayMetrics);
     }
+
+    const updateSurfaceMetrics = () => {
+      this.displayMetrics = this.ctx.getDisplayMetrics();
+      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.getDimensionsPayload());
+    }
+
     this.cleanUpCallbacks.push(
       this.ctx.rnInstance.subscribeToLifecycleEvents("CONFIGURATION_UPDATE", updateDisplayMetrics)
     )
     this.cleanUpCallbacks.push(
       this.ctx.rnInstance.subscribeToLifecycleEvents("WINDOW_SIZE_CHANGE", updateDisplayMetrics)
     )
+    this.cleanUpCallbacks.push(
+      this.ctx.rnInstance.subscribeToLifecycleEvents("SURFACE_SIZE_CHANGE", updateSurfaceMetrics)
+    )
   }
 
   __onDestroy__() {
     super.__onDestroy__()
     this.cleanUpCallbacks.forEach(cb => cb())
+  }
+
+  private getDimensionsPayload() {
+    return {
+      windowPhysicalPixels: this.displayMetrics?.surfacePhysicalPixels
+        ?? this.displayMetrics?.windowPhysicalPixels,
+      screenPhysicalPixels: this.displayMetrics?.screenPhysicalPixels,
+    }
   }
 
   getHalfLeading(){
@@ -62,10 +79,7 @@ export class DeviceInfoTurboModule extends TurboModule {
       this.ctx.logger.error("DeviceInfoTurboModule::getConstants: JS Display Metrics not set");
     }
     return {
-      Dimensions: {
-        windowPhysicalPixels: this.displayMetrics.windowPhysicalPixels,
-        screenPhysicalPixels: this.displayMetrics.screenPhysicalPixels,
-      }
+      Dimensions: this.getDimensionsPayload()
     };
   }
 }

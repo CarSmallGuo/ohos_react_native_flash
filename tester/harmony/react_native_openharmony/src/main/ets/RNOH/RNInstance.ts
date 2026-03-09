@@ -82,6 +82,7 @@ export type LifecycleEventArgsByEventName = {
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
   WINDOW_REACT_DRAG: [isWindowRectDrag: boolean];
+  SURFACE_SIZE_CHANGE: [];
 }
 
 export type StageChangeEventArgsByEventName = {
@@ -1058,6 +1059,11 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowSizeChange(windowSize: window.Size) {
     this.lifecycleEventEmitter.emit("WINDOW_SIZE_CHANGE", windowSize);
     this.postMessageToCpp("WINDOW_SIZE_CHANGE", windowSize);
+  }
+
+  public updateSurfaceDimensions(widthPx: number, heightPx: number) {
+    this.displayMetricsManager.updateSurfaceSize(widthPx, heightPx);
+    this.lifecycleEventEmitter.emit("SURFACE_SIZE_CHANGE");
   }
 
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {
