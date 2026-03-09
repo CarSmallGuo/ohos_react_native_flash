@@ -2758,70 +2758,15 @@ diff --git a/packages/react-native/Libraries/Vibration/Vibration.js b/packages/r
 index 86b00c898a1331279b51bcfcbdfceeb881a6a7cb..0e55e7e2114a5e3f4e7f34b54e475ed31f09881d 100644
 --- a/packages/react-native/Libraries/Vibration/Vibration.js
 +++ b/packages/react-native/Libraries/Vibration/Vibration.js
-@@ -8,9 +8,11 @@
-  * @format
-  */
- 
-+import Delegate from './delegates/VibrationDelegate';
- import NativeVibration from './NativeVibration';
- 
- const Platform = require('../Utilities/Platform').default;
-+const DELEGATE = new Delegate({});
- 
- /**
-  * Vibration API
-@@ -74,7 +76,7 @@ const Vibration = {
+@@ -74,7 +74,7 @@ const Vibration = {
      pattern?: number | Array<number> = _default_vibration_length,
      repeat?: boolean = false,
    ) {
 -    if (Platform.OS === 'android') {
-+    if (Platform.OS === 'android' || DELEGATE.shouldUseAndroidImplementation()) {
++    if (Platform.OS === 'android' || Platform.OS === 'harmony') {
        if (typeof pattern === 'number') {
          NativeVibration.vibrate(pattern);
        } else if (Array.isArray(pattern)) {
-@@ -101,7 +103,7 @@ const Vibration = {
-    * See https://reactnative.dev/docs/vibration#cancel
-    */
-   cancel: function () {
--    if (Platform.OS === 'ios') {
-+    if (Platform.OS === 'ios' || !DELEGATE.shouldUseAndroidImplementation()) {
-       _vibrating = false;
-     } else {
-       NativeVibration.cancel();
-diff --git a/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..4840a463418a14a6617e1a77c5507bd9d454e7df
---- /dev/null
-+++ b/packages/react-native/Libraries/Vibration/delegates/BaseVibrationDelegate.ts
-@@ -0,0 +1,11 @@
-+/**
-+ * @format
-+ */
-+
-+export type VibrationDelegateContext = {};
-+
-+export abstract class BaseVibrationDelegate {
-+  constructor(protected ctx: VibrationDelegateContext) {}
-+
-+  abstract shouldUseAndroidImplementation(): boolean;
-+}
-diff --git a/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts b/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts
-new file mode 100644
-index 0000000000000000000000000000000000000000..9eb1887d930e9eb993c95ab3fba39934cac6c2dc
---- /dev/null
-+++ b/packages/react-native/Libraries/Vibration/delegates/VibrationDelegate.ts
-@@ -0,0 +1,11 @@
-+/**
-+ * @format
-+ */
-+import {BaseVibrationDelegate} from './BaseVibrationDelegate';
-+import {UnsupportedByPlatformError} from '../../../delegates/DelegateError';
-+
-+export default class VibrationDelegate extends BaseVibrationDelegate {
-+  override shouldUseAndroidImplementation(): boolean {
-+    throw new UnsupportedByPlatformError();
-+  }
-+}
 diff --git a/packages/react-native/ReactCommon/cxxreact/TraceSection.h b/packages/react-native/ReactCommon/cxxreact/TraceSection.h
 index 8b5cf045dd12e9b82aefe658561fc26d6e29eaea..809510ee4103bcaee655b7a73e310241f79a1f0e 100644
 --- a/packages/react-native/ReactCommon/cxxreact/TraceSection.h
