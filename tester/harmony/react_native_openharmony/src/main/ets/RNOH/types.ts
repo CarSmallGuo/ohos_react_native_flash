@@ -52,6 +52,7 @@ export type PointerEvents = "auto" | "none" | "box-none" | "box-only"
 export type DisplayMetrics = {
   windowPhysicalPixels: PhysicalPixels,
   screenPhysicalPixels: PhysicalPixels,
+  surfacePhysicalPixels?: PhysicalPixels,
 };
 
 export type PhysicalPixels = {

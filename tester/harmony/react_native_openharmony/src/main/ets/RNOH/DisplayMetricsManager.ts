@@ -94,6 +94,22 @@ export class DisplayMetricsManager {
     this.updateDisplayMetrics()
   }
 
+  public updateSurfaceSize(widthPx: number, heightPx: number) {
+    const win = this.displayMetrics.windowPhysicalPixels;
+    this.displayMetrics.surfacePhysicalPixels = {
+      width: widthPx,
+      height: heightPx,
+      top: win.top,
+      left: win.left,
+      decorHeight: win.decorHeight,
+      scale: win.scale,
+      fontScale: win.fontScale,
+      densityDpi: win.densityDpi,
+      xDpi: win.xDpi,
+      yDpi: win.yDpi,
+    };
+  }
+
   public updateDisplayMetrics() {
     try {
       let displayInstance: display.Display;
@@ -157,7 +173,8 @@ export class DisplayMetricsManager {
           densityDpi: customDensityDpi,
           xDpi: displayInstance.xDPI,
           yDpi: displayInstance.yDPI
-        }
+        },
+        surfacePhysicalPixels: this.displayMetrics.surfacePhysicalPixels,
       };
     } catch (err) {
       this.logger.error('Failed to update display size ' + JSON.stringify(err));
