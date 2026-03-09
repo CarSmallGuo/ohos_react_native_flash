@@ -26,14 +26,21 @@ export class DeviceInfoTurboModule extends TurboModule {
     this.displayMetrics = initialDisplayMetrics;
     const updateDisplayMetrics = () => {
       this.displayMetrics = this.ctx.getDisplayMetrics();
-      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.displayMetrics);
+      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.getDimensionsPayload());
       this.ctx.rnInstance.postMessageToCpp("CONFIGURATION_UPDATE",this.displayMetrics);
+    }
+    const updateSurfaceMetrics = () => {
+      this.displayMetrics = this.ctx.getDisplayMetrics();
+      this.ctx.rnInstance.emitDeviceEvent("didUpdateDimensions", this.getDimensionsPayload());
     }
     this.cleanUpCallbacks.push(
       this.ctx.rnInstance.subscribeToLifecycleEvents("CONFIGURATION_UPDATE", updateDisplayMetrics)
     )
     this.cleanUpCallbacks.push(
       this.ctx.rnInstance.subscribeToLifecycleEvents("WINDOW_SIZE_CHANGE", updateDisplayMetrics)
+    )
+    this.cleanUpCallbacks.push(
+      this.ctx.rnInstance.subscribeToLifecycleEvents("SURFACE_SIZE_CHANGE", updateSurfaceMetrics)
     )
   }
 
@@ -57,15 +64,26 @@ export class DeviceInfoTurboModule extends TurboModule {
     });
     return mataHalfLeading;
  }
+  /**
+   * Returns the dimensions payload for JS. If surfacePhysicalPixels is set
+   * (i.e. RNSurface occupies a sub-area of the window, e.g. foldable split-screen),
+   * it is used as windowPhysicalPixels so that Dimensions.get('window')
+   * returns the actual RN content area size.
+   */
+  private getDimensionsPayload() {
+    return {
+      windowPhysicalPixels: this.displayMetrics?.surfacePhysicalPixels
+        ?? this.displayMetrics?.windowPhysicalPixels,
+      screenPhysicalPixels: this.displayMetrics?.screenPhysicalPixels,
+    }
+  }
+
   getConstants() {
     if (!this.displayMetrics) {
       this.ctx.logger.error("DeviceInfoTurboModule::getConstants: JS Display Metrics not set");
     }
     return {
-      Dimensions: {
-        windowPhysicalPixels: this.displayMetrics.windowPhysicalPixels,
-        screenPhysicalPixels: this.displayMetrics.screenPhysicalPixels,
-      }
+      Dimensions: this.getDimensionsPayload()
     };
   }
 }

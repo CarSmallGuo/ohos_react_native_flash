@@ -82,6 +82,7 @@ export type LifecycleEventArgsByEventName = {
   RELOAD: [{ reason: string | undefined }];
   WINDOW_SIZE_CHANGE: [windowSize: window.Size];
   WINDOW_REACT_DRAG: [isWindowRectDrag: boolean];
+  SURFACE_SIZE_CHANGE: [];
 }
 
 export type StageChangeEventArgsByEventName = {
@@ -1058,6 +1059,19 @@ export class RNInstanceImpl implements RNInstance {
   public onWindowSizeChange(windowSize: window.Size) {
     this.lifecycleEventEmitter.emit("WINDOW_SIZE_CHANGE", windowSize);
     this.postMessageToCpp("WINDOW_SIZE_CHANGE", windowSize);
+  }
+
+  /**
+   * Updates the surface dimensions reported by Dimensions.get('window') to reflect
+   * the actual RNSurface layout area instead of the full system window size.
+   * This is needed for scenarios like foldable devices where the RN surface
+   * only occupies a portion of the screen (e.g. right half in split mode).
+   * Unlike updateWindowSize, this does NOT modify windowPhysicalPixels so that
+   * Modal and other full-screen components continue working correctly.
+   */
+  public updateSurfaceDimensions(widthPx: number, heightPx: number) {
+    this.displayMetricsManager.updateSurfaceSize(widthPx, heightPx);
+    this.lifecycleEventEmitter.emit("SURFACE_SIZE_CHANGE");
   }
 
   public onWindowStageChange(windowStageEvent: window.WindowStageEventType) {
