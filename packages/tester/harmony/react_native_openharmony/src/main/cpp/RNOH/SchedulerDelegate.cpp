@@ -11,6 +11,67 @@
 #include "RNOH/Performance/RNOHMarker.h"
 
 namespace rnoh {
+
+struct CreateBuckets {
+  facebook::react::ShadowViewMutationList movableCreates;
+  facebook::react::ShadowViewMutationList deferredTail;
+  size_t deferredCreateCount{0};
+};
+
+static facebook::react::Tag getTargetTagImpl(
+    const facebook::react::ShadowViewMutation& m) {
+  using M = facebook::react::ShadowViewMutation;
+  switch (m.type) {
+    case M::Create:
+    case M::Insert:
+    case M::Update:
+      return m.newChildShadowView.tag;
+    case M::Remove:
+    case M::Delete:
+      return m.oldChildShadowView.tag;
+    default:
+      return (m.oldChildShadowView.tag != 0) ? m.oldChildShadowView.tag
+                                             : m.newChildShadowView.tag;
+  }
+}
+
+static inline facebook::react::Tag getTargetTag(
+    const facebook::react::ShadowViewMutation& m) {
+  return getTargetTagImpl(m);
+}
+
+static CreateBuckets bucketizeCreateMutations(
+    const facebook::react::ShadowViewMutationList& all) {
+  using M = facebook::react::ShadowViewMutation;
+
+  CreateBuckets out;
+  out.movableCreates.reserve(all.size());
+  out.deferredTail.reserve(all.size());
+
+  // If a non-create mutation for a tag appears before its Create in the same
+  // transaction, that Create must not be moved ahead.
+  std::unordered_set<facebook::react::Tag> seenNonCreateTags;
+  seenNonCreateTags.reserve(all.size());
+
+  for (const auto& m : all) {
+    const auto tag = getTargetTag(m);
+    if (m.type == M::Create) {
+      if (seenNonCreateTags.find(tag) != seenNonCreateTags.end()) {
+        out.deferredTail.push_back(m);
+        ++out.deferredCreateCount;
+      } else {
+        out.movableCreates.push_back(m);
+      }
+      continue;
+    }
+
+    out.deferredTail.push_back(m);
+    seenNonCreateTags.insert(tag);
+  }
+
+  return out;
+}
+
 SchedulerDelegate::~SchedulerDelegate() {
   DLOG(INFO) << "~SchedulerDelegate";
 }
@@ -145,23 +206,15 @@ void SchedulerDelegate::performTransaction(
         int taskId = random();
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
-        auto allMutations = transaction.getMutations();
-        facebook::react::ShadowViewMutationList sliceableMutations;
-        facebook::react::ShadowViewMutationList otherMutations;
+        auto createBuckets =
+            bucketizeCreateMutations(transaction.getMutations());
+        auto& sliceableMutations = createBuckets.movableCreates;
+        auto& otherMutations = createBuckets.deferredTail;
         // The reason for using 70 here is that the average time for each
         // mutation creation is about 60 microseconds,and the time for 70 is 4.2
         // milliseconds which corresponds to the length of half a frame
         size_t maxSliceSize = 70;
         std::vector<facebook::react::ShadowViewMutationList> slicesOfMutations;
-        auto it = allMutations.begin();
-        while (it != allMutations.end()) {
-          if (it->type == facebook::react::ShadowViewMutation::Create) {
-            sliceableMutations.push_back(*it);
-          } else {
-            otherMutations.push_back(*it);
-          }
-          ++it;
-        }
         size_t sliceableMutationsSize = sliceableMutations.size();
         if (sliceableMutationsSize > 0) {
           slicesOfMutations.reserve(
