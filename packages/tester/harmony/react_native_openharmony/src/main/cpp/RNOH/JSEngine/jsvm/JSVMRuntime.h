@@ -259,19 +259,19 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  	  head = new JSVMPointerValue(nullptr);
  	  isJsThread = true;
  	}
- 	 
- 	static void ReleasePointerValueList() {
- 	  if (!head) {
- 	    return;
- 	  }
- 	  while (head->next) {
- 	    head->next->CleanUp();
- 	  }
- 	  delete head;
- 	  head = nullptr;
- 	}
 
-  JSVMPointerValue(JSVM_Env env)
+  static void ReleasePointerValueList() {
+    if (!head) {
+      return;
+    }
+    while (head->next) {
+      head->next->CleanUp();
+    }
+    delete head;
+    head = nullptr;
+  }
+
+  explicit JSVMPointerValue(JSVM_Env env)
       : env(env),
         refcount(1),
         reference(nullptr),
