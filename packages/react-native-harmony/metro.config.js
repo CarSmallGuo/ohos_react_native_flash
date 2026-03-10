@@ -355,45 +355,33 @@ function createHarmonyMetroConfig(options) {
              * Special-case patch:
              *
              * VirtualizedList lives in a standalone package in the React Native
-             * monorepo (`@react-native/virtualized-list`). Because of that,
-             * the generic interop redirect logic does not catch its
-             * internal relative import:
+             * monorepo (`@react-native/virtualized-lists`). Because of that,
+             * the generic redirect logic does not catch its internal relative import:
              *
              *   "./VirtualizedList"
              *
-             * When this import originates from inside the VirtualizedList package,
-             * we explicitly redirect it to the patched implementation provided
-             * by the Harmony interop package:
-             *
-             *   @react-native-oh/<interop-package>/patched-virtualized-list/VirtualizedList
-             *
-             * This redirect method is required until the Metro resolution logic is
-             * refactored to properly handle such cases.
+             * We explicitly redirect this import to a patched implementation
+             * shipped in react-native-harmony.
              */
             } else if (
-              ctx.originModulePath.includes('@react-native/virtualized-lists') &&
+              (ctx.originModulePath.includes('@react-native/virtualized-lists') ||
+                ctx.originModulePath.includes(
+                  `@react-native${pathUtils.sep}virtualized-lists`
+                )) &&
               moduleName === './VirtualizedList'
             ) {
-              const rnInteropLibraryPackage = getHarmonyPackageByAliasMap(nodeModulesPaths)[reactNativeHarmonyPackageName];
+              const newModuleName =
+                `${reactNativeHarmonyPackageName}` +
+                `${pathUtils.sep}patched-virtualized-list` +
+                `${pathUtils.sep}VirtualizedList`;
 
-              // if interop exists in node_modules lets replace the path
-              if (rnInteropLibraryPackage) {
-                const newModuleName =
-                  `@react-native-oh` +
-                  (reactNativeInteropLibraryPackagePattern ??
-                    getRNInteropLibraryPackagePattern(
-                      rnInteropLibraryPackage.name
-                    )) +
-                  `patched-virtualized-list${pathUtils.sep}VirtualizedList`;
-
-                try {
-                  return ctx.resolveRequest(
-                    ctx,
-                    newModuleName,
-                    HARMONY_PLATFORM_NAME
-                  );
-                } catch {}
-              }
+              try {
+                return ctx.resolveRequest(
+                  ctx,
+                  newModuleName,
+                  HARMONY_PLATFORM_NAME
+                );
+              } catch {}
             } else {
             /**
              * Replace `react-native-foo` with `react-native-harmony-foo` if a package has harmony directory and proper package.json configuration e.g.
