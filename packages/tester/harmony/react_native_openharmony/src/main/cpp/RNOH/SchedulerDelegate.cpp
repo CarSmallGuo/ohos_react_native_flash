@@ -124,6 +124,12 @@ struct TwoBatchSplit {
   facebook::react::ShadowViewMutationList batchB;
 };
 
+struct CreateBuckets {
+  facebook::react::ShadowViewMutationList movableCreates;
+  facebook::react::ShadowViewMutationList deferredTail;
+  size_t deferredCreateCount{0};
+};
+
 using SteadyClock = std::chrono::steady_clock;
 
 // ---- SchedulerDelegate tuning constants (avoid magic numbers) ----
@@ -273,6 +279,49 @@ static inline bool isStructuralWithParent(
     const facebook::react::ShadowViewMutation& m) {
   using M = facebook::react::ShadowViewMutation;
   return m.type == M::Insert || m.type == M::Remove;
+}
+
+static CreateBuckets bucketizeCreateMutations(
+    const facebook::react::ShadowViewMutationList& all) {
+  using M = facebook::react::ShadowViewMutation;
+
+  CreateBuckets out;
+  out.movableCreates.reserve(all.size());
+  out.deferredTail.reserve(all.size());
+
+  // If a non-create mutation for a tag appears before its Create in the same
+  // transaction, that Create must not be moved ahead.
+  std::unordered_set<facebook::react::Tag> seenNonCreateTags;
+  seenNonCreateTags.reserve(all.size());
+
+  for (const auto& m : all) {
+    const auto tag = getTargetTag(m);
+    if (m.type == M::Create) {
+      if (seenNonCreateTags.find(tag) != seenNonCreateTags.end()) {
+        out.deferredTail.push_back(m);
+        ++out.deferredCreateCount;
+      } else {
+        out.movableCreates.push_back(m);
+      }
+      continue;
+    }
+
+    out.deferredTail.push_back(m);
+    seenNonCreateTags.insert(tag);
+  }
+
+  return out;
+}
+
+static bool containsCreateMutation(
+    const facebook::react::ShadowViewMutationList& mutations) {
+  using M = facebook::react::ShadowViewMutation;
+  for (const auto& m : mutations) {
+    if (m.type == M::Create) {
+      return true;
+    }
+  }
+  return false;
 }
 
 static TwoBatchSplit splitNonCreateMutationsIntoTwoBatches(
@@ -632,11 +681,13 @@ void SchedulerDelegate::performTransaction(
                       ffrt::job_partner_attr()
                           .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
                           .qos(THREAD_PRIORITY_LEVEL_5));
+          auto createBuckets = bucketizeCreateMutations(transaction->getMutations());
           ShadowViewMutationList paraCreateMutationList;
           ShadowViewMutationList otherCreateMutationList;
-          ShadowViewMutationList otherMutationList;
-          for (uint64_t i = 0; i < transaction->getMutations().size(); ++i) {
-            auto const& mutation = transaction->getMutations()[i];
+          auto otherMutationList = std::move(createBuckets.deferredTail);
+
+          for (uint64_t i = 0; i < createBuckets.movableCreates.size(); ++i) {
+            auto const& mutation = createBuckets.movableCreates[i];
             if (mutation.type == facebook::react::ShadowViewMutation::Create) {
               if (parallelComponentHandles.find(
                       mutation.newChildShadowView.componentHandle) !=
@@ -644,7 +695,7 @@ void SchedulerDelegate::performTransaction(
                   ComponentNameManager::getInstance().hasComponentName(
                       mutation.newChildShadowView.componentName)) {
                 paraCreateMutationList.push_back(mutation);
-                job_partner->submit([this, &mutation] {
+                job_partner->submit([this, mutation] {
                   try {
                     this->m_mountingManager.lock()->handleMutation(mutation);
                   } catch (std::exception const& e) {
@@ -655,8 +706,6 @@ void SchedulerDelegate::performTransaction(
               } else {
                 otherCreateMutationList.push_back(mutation);
               }
-            } else {
-              otherMutationList.push_back(mutation);
             }
           }
           job_partner->wait();
@@ -705,7 +754,11 @@ void SchedulerDelegate::performTransaction(
             return;
           }
 
-          auto split = splitNonCreateMutationsIntoTwoBatches(otherMutationList);
+          const bool hasCreateInDeferredTail =
+              containsCreateMutation(otherMutationList);
+          auto split = hasCreateInDeferredTail
+              ? TwoBatchSplit{false, otherMutationList, {}}
+              : splitNonCreateMutationsIntoTwoBatches(otherMutationList);
           if (split.enabled) {
             auto batchA = std::move(split.batchA);
             auto batchB = std::move(split.batchB);
@@ -747,23 +800,14 @@ void SchedulerDelegate::performTransaction(
                   .c_str());
           return;
         }
-        auto allMutations = transaction->getMutations();
-        facebook::react::ShadowViewMutationList sliceableMutations;
-        facebook::react::ShadowViewMutationList otherMutations;
+        auto createBuckets = bucketizeCreateMutations(transaction->getMutations());
+        auto& sliceableMutations = createBuckets.movableCreates;
+        auto& otherMutations = createBuckets.deferredTail;
         // The reason for using 70 here is that the average time for each
         // mutation creation is about 60 microseconds,and the time for 70 is 4.2
         // milliseconds which corresponds to the length of half a frame
         size_t maxSliceSize = 70;
         std::vector<facebook::react::ShadowViewMutationList> slicesOfMutations;
-        auto it = allMutations.begin();
-        while (it != allMutations.end()) {
-          if (it->type == facebook::react::ShadowViewMutation::Create) {
-            sliceableMutations.push_back(*it);
-          } else {
-            otherMutations.push_back(*it);
-          }
-          ++it;
-        }
         size_t sliceableMutationsSize = sliceableMutations.size();
         if (sliceableMutationsSize > 0) {
           slicesOfMutations.reserve(
