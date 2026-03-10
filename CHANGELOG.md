@@ -1,5 +1,33 @@
 # Changelog
 
+## v.0.77.58
+
+
+- fixed: Fix the issue of page jitter caused by loop calls,([edc691bb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/edc691bb15dd3ea4eae158dea2b127d99965b6b0))
+- Feat: Added compatibility guide for rn version 0.61,([70946c29e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/70946c29e45097c928cbaf5367a9a6d73672b666))
+- fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(77).,([629073ab8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/629073ab8e7e27080345e1695e4dc86530838b4f))
+- fix: JSVMPointerValue crash,([3683e2ab3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3683e2ab3ea78ff77612a35ecf75753119a7dde2))
+- fix:Fix the issue where RTL is not displayed when setting text.,([d644fec1e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d644fec1eac8e6219aca84439a92836b73d84076))
+- update: 更新文件 ImageComponentInstance.cpp,([d0ccdc681](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d0ccdc68100b66a7e597b2c16df04207a4a64239))
+- update: 更新文件 ImageNode.cpp,([1ea7c59be](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1ea7c59beea79096efb88dd9ced17b371ebccd04))
+- Fix: add ReactFabric-prod-batch.js,([70259df2f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/70259df2f27c409d5c22313a04e15beee7909120))
+- feat: preserve comments in oh-package.json5 during autolinking,([a484b2602](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a484b260250c2f83f89e8e41f3de67bd9847b065))
+- update: 更新文件 ImageNode.cpp,([e3a7b97ac](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e3a7b97acf27687fc41ff0de4efeb5896b919a0a))
+- Fix: Inconsistent Slide Animation Due to Incorrect Modal Height,([0c649301b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0c649301b01a5318fd32c860d80489a01ee4898a))
+- update: 更新文件 规格类FAQ.md,([9faa9fa72](https://gitcode.com/openharmony-sig/ohos_react_native/commit/9faa9fa72c56824ce5bdd130a9f97abf1200b9f8))
+- update: 更新文件 ImageNode.cpp,([1f5cfac47](https://gitcode.com/openharmony-sig/ohos_react_native/commit/1f5cfac47479b44351a27fd17ea44a6d57a5d1ae))
+- fix: Click Unresponsiveness in Custom ArkTS Components After Keyboard Popup​.,([a0d608cb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a0d608cb1d77de2873489b8d39e9b369b772f059))
+- add:RNOH Image enables Orientation.AUTO by default(77).,([3cc1076af](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3cc1076afe974420894699198bb9aa38db73fbd1))
+- fix:Disable parallelization of special equipment.,([e3e06a730](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e3e06a730521e8dc71c606618f95dcf248ad5b63))
+- fix:Fixes stuttering caused by join suspension waiting.,([408e5eaa0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/408e5eaa0806af0bf5aef15a437b2cc8fdab9727))
+- fix: httpClient cannot use custom protocol,([ea2af9eec](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ea2af9eec21f44ef2316c3ee7753ab5e0499fef9))
+- fix:Modify modal pop-up properties to restore logic,([c8d8e679a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c8d8e679a677dcffc02161e82d0fcfc1d486bcc0))
+- fix:The issue of NativeNodeApi::getInstance() being overridden by a symbol of the same name in a third-party library,([6a8d3d8f8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6a8d3d8f8bd49d1b275d9a8cb90e3e443808d862))
+- fix: The system modification does not trigger the change event of the JS side Dimensions for display size,([134897888](https://gitcode.com/openharmony-sig/ohos_react_native/commit/13489788837221c9b6ab23cdfd4bfaf977fde3ff))
+- fix: use setSize instead of setLayoutRect for RefreshControl child,([13c2a68c1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/13c2a68c16f0dbed0cdd5fbde057c6ce8af3f9b5))
+- fix：ScrollView overScrollMode 属性失效,([0ed990158](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0ed99015834ae3d038a96e9b6941186141ab1ffc))
+- fix:Fixed the logic for handling padding property scaling.,([262dcc8b6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/262dcc8b69fd216b4a6f9e3a95c1a5fdf6f56e6b))
+
 ## v.0.77.49
 
 - [chore]: updated to version 6.1.0.300(0.77.49),([25e8a61ad](https://gitcode.com/openharmony-sig/ohos_react_native/commit/25e8a61ad2860c4d4783f20eea422de976449714))
