@@ -2,7 +2,14 @@
 
 ## v.0.77.58
 
-
+- [chore]: updated to version 6.1.0.316(0.77.58),([fc3377bd0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fc3377bd02cbd2fc2c52ef0f4da9056b50658677))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([b79148ba1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b79148ba1d8e7f70b88f09d8d11b32952bf8b866))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([06b1b7794](https://gitcode.com/openharmony-sig/ohos_react_native/commit/06b1b7794eba13d014c6ffbfc35e11a823b32365))
+- fix:修复JSVM看不到JS ERROR文件名的问题,([01e7d155a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/01e7d155a875aaec1cee7a49138784ea71b41867))
+- fix: libjsvm.so Mapping error77,([f306b0fb6](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f306b0fb6826c361cb2fa5a9938a130b16832242))
+- fix: libjsvm.so Mapping error77,([dc48269d4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dc48269d44fee93e938e3420e133d313960242d9))
+- fix: libjsvm.so Mapping error77,([df5bb8ef1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/df5bb8ef13fbd071ead83b93a29db96cb005d9c4))
+- fixed: Fix sliding crash issue,([d37c68305](https://gitcode.com/openharmony-sig/ohos_react_native/commit/d37c683056c9c828a66780c98b26ff04cdffe361))
 - fixed: Fix the issue of page jitter caused by loop calls,([edc691bb1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/edc691bb15dd3ea4eae158dea2b127d99965b6b0))
 - Feat: Added compatibility guide for rn version 0.61,([70946c29e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/70946c29e45097c928cbaf5367a9a6d73672b666))
 - fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(77).,([629073ab8](https://gitcode.com/openharmony-sig/ohos_react_native/commit/629073ab8e7e27080345e1695e4dc86530838b4f))
