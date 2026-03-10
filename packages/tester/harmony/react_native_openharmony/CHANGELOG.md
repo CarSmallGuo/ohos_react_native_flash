@@ -2,7 +2,19 @@
 
 ## Internal: v0.82.17
 
-
+- [chore]: updated to version 6.1.0.316(0.82.17),([5ff693789](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5ff693789a37b0207918a216ddb37037f9b65339))
+- fix: libjsvm.so Mapping error82,([431297d2e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/431297d2e8a4d56cdd4e33b7a482c80e9300a2cc))
+- fix: libjsvm.so Mapping error82,([a8addd54e](https://gitcode.com/openharmony-sig/ohos_react_native/commit/a8addd54e2ef001a2a93a6c9334bbc54ecfd8b8a))
+- fix: libjsvm.so Mapping error82,([3fad9c7b5](https://gitcode.com/openharmony-sig/ohos_react_native/commit/3fad9c7b584a5d5626c654efdf096aa77af80c43))
+- fix: libjsvm.so Mapping error82,([200180882](https://gitcode.com/openharmony-sig/ohos_react_native/commit/200180882dcc0d156675b0a880890b009cdeb11a))
+- fixed: Fix sliding crash issue,([13806f11a](https://gitcode.com/openharmony-sig/ohos_react_native/commit/13806f11ab3b57b4fcfafb6b3eb541b67792f230))
+- fixed: Fix sliding crash issue,([e57f8f899](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e57f8f899b81340edc4cba40b38c7be5881d6335))
+- fixed: Fix sliding crash issue,([0163954f1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/0163954f1b477575a25a81ed2f55079d7caa4a25))
+- fix: libjsvm.so Mapping error82,([e6806d895](https://gitcode.com/openharmony-sig/ohos_react_native/commit/e6806d89588f4b1215bbe227720dad562628f74a))
+- fixed: Fix sliding crash issue,([64512bf98](https://gitcode.com/openharmony-sig/ohos_react_native/commit/64512bf98504461d3643ab032adfc53274bb4f9b))
+- fix: libjsvm.so Mapping error82,([c7199cea0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/c7199cea06384d983d59150f39dddc6cce515ff6))
+- fix: libjsvm.so Mapping error82,([6eed7d298](https://gitcode.com/openharmony-sig/ohos_react_native/commit/6eed7d298b497da6707674c97062eebd62e1bfa0))
+- fix:修复JSVM看不到JS ERROR文件名的问题,([74a344a84](https://gitcode.com/openharmony-sig/ohos_react_native/commit/74a344a8480a27d7a51f265639280b1713fc5688))
 - fix:HostObjectProxy Enumerator crash,([b5e91d3ee](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b5e91d3eec946fc77e7be61141593e4ea239457e))
 - fix: Obfuscation makes the method name unrecognizable, resulting in a crash from an undefined error(82).,([267143411](https://gitcode.com/openharmony-sig/ohos_react_native/commit/2671434116bd5b60adf5719a3304012341a789a4))
 - fix: JSVMPointerValue crash,([7029f4747](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7029f47479d2a476a29c28e90a8dc18cb29ae1f0))
