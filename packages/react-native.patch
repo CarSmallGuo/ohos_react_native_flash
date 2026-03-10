@@ -15589,3 +15589,16 @@ index 15eeeb36b..b64274ab0 100644
    ReactFabric = require('../implementations/ReactFabric-prod');
  }
 
+diff --git a/packages/virtualized-lists/Lists/VirtualizedList.js b/packages/virtualized-lists/Lists/VirtualizedList.js
+index 37b70ad74fb061b2345c2f9e09dd59847d6c07e1..d5eb8c23155c541fadbb3abdea36d59c2ec52311 100644
+--- a/packages/virtualized-lists/Lists/VirtualizedList.js
++++ b/packages/virtualized-lists/Lists/VirtualizedList.js
+@@ -1551,6 +1551,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
+     // and only if onStartReached is not being executed
+     if (
+       onEndReached &&
++      this.state.cellsAroundViewport.last > 0 &&
+       this.state.cellsAroundViewport.last === getItemCount(data) - 1 &&
+       isWithinEndThreshold &&
+       this._listMetrics.getContentLength() !== this._sentEndForContentLength
+       
