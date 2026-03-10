@@ -207,7 +207,7 @@ void SchedulerDelegate::performTransaction(
         std::string taskTrace =
             "#RNOH::TaskExecutor::runningTask t" + std::to_string(taskId);
         auto createBuckets =
-            bucketizeCreateMutations(transaction->getMutations());
+            bucketizeCreateMutations(transaction.getMutations());
         auto& sliceableMutations = createBuckets.movableCreates;
         auto& otherMutations = createBuckets.deferredTail;
         // The reason for using 70 here is that the average time for each
