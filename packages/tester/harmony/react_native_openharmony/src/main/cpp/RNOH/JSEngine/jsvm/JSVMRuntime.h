@@ -274,8 +274,13 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  	                                    prev(nullptr), next(nullptr) {}
 
   ~JSVMPointerValue() {
+    // env and reference are set to nullptr here to avoid double free.
+    // CleanUp() calls OH_JSVM_DeleteReference and then delete this (which
+    // triggers this destructor), so we must not free them again.
     env = nullptr;
     reference = nullptr;
+    next = nullptr;
+    prev = nullptr;
   }
 
   JSVM_Value GetValue() const {
@@ -298,7 +303,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   void CleanUp() {
     react_native_assert(isJsThread && "Should be called in js thread");
     // Has been cleaned up
-    if (!env) {
+    if (unlikely(!env)) {
       return;
     }
 
@@ -312,8 +317,6 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
 
     // Clean up js resource
     OH_JSVM_DeleteReference(env, reference);
-    env = nullptr;
-    reference = nullptr;
     next = nullptr;
     prev = nullptr;
 
@@ -324,7 +327,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     if (--refcount == 0) {
       // Case1: jsi::Value is deconstructed after its corresponding JSVMRuntime
       // has been deconstructed. Resource has already been released, just delete.
-      if (!env) {
+      if (unlikely(!env)) {
         delete this;
         return;
       }
