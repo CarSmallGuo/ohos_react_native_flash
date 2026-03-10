@@ -681,7 +681,8 @@ void SchedulerDelegate::performTransaction(
                       ffrt::job_partner_attr()
                           .max_parallelism(MAX_THREAD_NUM_MUTATION_CREATE)
                           .qos(THREAD_PRIORITY_LEVEL_5));
-          auto createBuckets = bucketizeCreateMutations(transaction->getMutations());
+          auto createBuckets =
+              bucketizeCreateMutations(transaction->getMutations());
           ShadowViewMutationList paraCreateMutationList;
           ShadowViewMutationList otherCreateMutationList;
           auto otherMutationList = std::move(createBuckets.deferredTail);
@@ -800,7 +801,8 @@ void SchedulerDelegate::performTransaction(
                   .c_str());
           return;
         }
-        auto createBuckets = bucketizeCreateMutations(transaction->getMutations());
+        auto createBuckets =
+            bucketizeCreateMutations(transaction->getMutations());
         auto& sliceableMutations = createBuckets.movableCreates;
         auto& otherMutations = createBuckets.deferredTail;
         // The reason for using 70 here is that the average time for each
