@@ -133,13 +133,20 @@ Value JSVMRuntime::evaluateJavaScript(
   // Memory leaks! OH_JSVM_ReleaseScript not available on NEXT-DB3
   auto script = std::make_shared<JSVM_Script>();
 
-  CALL_JSVM_AND_THROW(OH_JSVM_CompileScript(
+  JSVM_ScriptOrigin origin{
+      .sourceMapUrl = nullptr,
+      .resourceName = sourceURL.c_str(),
+      .resourceLineOffset = 0,
+      .resourceColumnOffset = 0,
+  };
+  CALL_JSVM_AND_THROW(OH_JSVM_CompileScriptWithOrigin(
       env,
       *jsSrc,
       cache.empty() ? nullptr : cache.data(),
       cache.size(),
       true,
       &cacheRejected,
+      &origin,
       script.get()));
 
   // 执行js代码
