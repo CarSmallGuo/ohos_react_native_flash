@@ -264,15 +264,19 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  	  if (!head) {
  	    return;
  	  }
- 	  while(head->next) {
+ 	  while (head->next) {
  	    head->next->CleanUp();
  	  }
  	  delete head;
  	  head = nullptr;
  	}
- 	 
- 	   JSVMPointerValue(JSVM_Env env) : env(env),refcount(1),reference(nullptr), 
- 	                                    prev(nullptr), next(nullptr) {}
+
+  JSVMPointerValue(JSVM_Env env)
+      : env(env),
+        refcount(1),
+        reference(nullptr),
+        prev(nullptr),
+        next(nullptr) {}
 
   ~JSVMPointerValue() {
     // env and reference are set to nullptr here to avoid double free.

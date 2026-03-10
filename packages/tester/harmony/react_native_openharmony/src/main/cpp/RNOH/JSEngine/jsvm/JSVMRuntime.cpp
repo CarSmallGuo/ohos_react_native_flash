@@ -799,10 +799,9 @@ Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
   JSVM_Value val = static_cast<const JSVMPointerValue*>(
                        JSVMRuntime::getPointerValue(weakObj))
                        ->GetValue();
-
-                       if (val == nullptr) {
-                         return Value::undefined();
-                       }
+  if (val == nullptr) {
+    return Value::undefined();
+  }
 
   return make<Object>(JSVMPointerValue::New<false>(env, val));
 }
