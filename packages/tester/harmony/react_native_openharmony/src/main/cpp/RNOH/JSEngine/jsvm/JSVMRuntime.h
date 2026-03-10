@@ -8,7 +8,9 @@
 #ifndef JSVMRUNTIME_H
 #define JSVMRUNTIME_H
 #include <cxxreact/MessageQueueThread.h>
+#include <react/debug/react_native_assert.h>
 #include <jsi/instrumentation.h>
+#include <atomic>
 #include <chrono>
 #include <deque>
 #include <iosfwd>
@@ -243,19 +245,49 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   template <bool isWeak>
   static JSVMPointerValue* New(JSVM_Env env, const JSVM_Value value) {
     JSVMPointerValue* ptr = new JSVMPointerValue(env);
-    if (isWeak) {
-      OH_JSVM_CreateReference(env, value, 0, &(ptr->reference));
-    } else {
-      OH_JSVM_CreateReference(env, value, 1, &(ptr->reference));
-    }
+    OH_JSVM_CreateReference(env, value, isWeak ? 0 : 1, &(ptr->reference));
+
+    ptr->next = head->next;
+ 	  ptr->prev = head;
+ 	  if (head->next) {
+ 	    head->next->prev = ptr;
+ 	  }
+ 	  head->next = ptr;
+
     return ptr;
   }
 
-  JSVMPointerValue(JSVM_Env env) : reference(nullptr), env(env), refcount(1) {}
+  static void init() {
+ 	  head = new JSVMPointerValue(nullptr);
+ 	  isJsThread = true;
+ 	}
+ 	 
+ 	static void ReleasePointerValueList() {
+ 	  if (!head) {
+ 	    return;
+ 	  }
+ 	  while(head->next) {
+ 	    head->next->CleanUp();
+ 	  }
+ 	  delete head;
+ 	  head = nullptr;
+ 	}
+
+  JSVMPointerValue(JSVM_Env env)
+      : env(env),
+        refcount(1),
+        reference(nullptr),
+        prev(nullptr),
+        next(nullptr) {}
 
   ~JSVMPointerValue() {
+    // env and reference are set to nullptr here to avoid double free.
+    // CleanUp() calls OH_JSVM_DeleteReference and then delete this (which
+    // triggers this destructor), so we must not free them again.
     env = nullptr;
     reference = nullptr;
+    next = nullptr;
+    prev = nullptr;
   }
 
   JSVM_Value GetValue() const {
@@ -275,30 +307,61 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
  private:
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
 
+  void CleanUp() {
+    react_native_assert(isJsThread && "Should be called in js thread");
+    // Has been cleaned up
+    if (unlikely(!env)) {
+      return;
+    }
+
+    // Unlink
+    react_native_assert(prev && "prev must not be null");
+    prev->next = next;
+
+    if (next) {
+      next->prev = prev;
+    }
+
+    // Clean up js resource
+    OH_JSVM_DeleteReference(env, reference);
+    next = nullptr;
+    prev = nullptr;
+
+    delete this;
+  }
+
   void invalidate() noexcept override {
     if (--refcount == 0) {
+      // Case1: jsi::Value is deconstructed after its corresponding JSVMRuntime
+      // has been deconstructed. Resource has already been released, just delete.
+      if (unlikely(!env)) {
+        delete this;
+        return;
+      }
       if (!unlikely(!isJsThread)) {
-        OH_JSVM_DeleteReference(env, reference);
+        CleanUp();
       } else {
         void* data = nullptr;
         OH_JSVM_GetInstanceData(env, &data);
         facebook::react::MessageQueueThread* jsQueue =
             static_cast<facebook::react::MessageQueueThread*>(data);
-        jsQueue->runOnQueue([env = this->env, reference = this->reference]() {
-          OH_JSVM_DeleteReference(env, reference);
+        jsQueue->runOnQueue([this]() {
+          CleanUp();
         });
       }
-      delete this;
     }
   }
 
   JSVM_Ref reference;
   JSVM_Env env;
-  uint64_t refcount;
+  std::atomic<uint64_t> refcount;
+  JSVMPointerValue* prev;
+  JSVMPointerValue* next;
 
  private:
   friend class JSVMRuntime;
   friend class JSVMConverter;
+  static thread_local JSVMPointerValue* head;
   static thread_local bool isJsThread;
 };
 
