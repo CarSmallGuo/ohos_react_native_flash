@@ -31,7 +31,7 @@ std::mutex JSVMRuntime::codeCacheMtx;
 std::unordered_map<std::string, std::vector<uint8_t>> JSVMRuntime::codeCacheL2 =
     {};
 thread_local bool JSVMPointerValue::isJsThread = false;
-thread_local JSVMPointerValue *JSVMPointerValue::head = nullptr;
+thread_local JSVMPointerValue* JSVMPointerValue::head = nullptr;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
     : hostObjectClass(nullptr), instrumentation_(*this) {

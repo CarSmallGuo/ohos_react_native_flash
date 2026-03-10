@@ -8,8 +8,8 @@
 #ifndef JSVMRUNTIME_H
 #define JSVMRUNTIME_H
 #include <cxxreact/MessageQueueThread.h>
-#include <react/debug/react_native_assert.h>
 #include <jsi/instrumentation.h>
+#include <react/debug/react_native_assert.h>
 #include <atomic>
 #include <chrono>
 #include <deque>
@@ -248,30 +248,30 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     OH_JSVM_CreateReference(env, value, isWeak ? 0 : 1, &(ptr->reference));
 
     ptr->next = head->next;
- 	  ptr->prev = head;
- 	  if (head->next) {
- 	    head->next->prev = ptr;
- 	  }
- 	  head->next = ptr;
+    ptr->prev = head;
+    if (head->next) {
+      head->next->prev = ptr;
+    }
+    head->next = ptr;
 
     return ptr;
   }
 
   static void init() {
- 	  head = new JSVMPointerValue(nullptr);
- 	  isJsThread = true;
- 	}
- 	 
- 	static void ReleasePointerValueList() {
- 	  if (!head) {
- 	    return;
- 	  }
- 	  while(head->next) {
- 	    head->next->CleanUp();
- 	  }
- 	  delete head;
- 	  head = nullptr;
- 	}
+    head = new JSVMPointerValue(nullptr);
+    isJsThread = true;
+  }
+
+  static void ReleasePointerValueList() {
+    if (!head) {
+      return;
+    }
+    while (head->next) {
+      head->next->CleanUp();
+    }
+    delete head;
+    head = nullptr;
+  }
 
   explicit JSVMPointerValue(JSVM_Env env)
       : env(env),
@@ -333,7 +333,8 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   void invalidate() noexcept override {
     if (--refcount == 0) {
       // Case1: jsi::Value is deconstructed after its corresponding JSVMRuntime
-      // has been deconstructed. Resource has already been released, just delete.
+      // has been deconstructed. Resource has already been released, just
+      // delete.
       if (unlikely(!env)) {
         delete this;
         return;
@@ -345,9 +346,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
         OH_JSVM_GetInstanceData(env, &data);
         facebook::react::MessageQueueThread* jsQueue =
             static_cast<facebook::react::MessageQueueThread*>(data);
-        jsQueue->runOnQueue([this]() {
-          CleanUp();
-        });
+        jsQueue->runOnQueue([this]() { CleanUp(); });
       }
     }
   }
