@@ -394,6 +394,15 @@ function createHarmonyMetroConfig(options) {
                   );
                 } catch {}
               }
+            // No interop package – fall back to react-native-harmony's own
+            // patched wrapper that fixes the onEndReached double-trigger bug.
+            try {
+              return ctx.resolveRequest(
+                ctx,
+                `${reactNativeHarmonyPackageName}/patched-virtualized-list/VirtualizedList`,
+                HARMONY_PLATFORM_NAME
+              );
+            } catch {}
             } else {
             /**
              * Replace `react-native-foo` with `react-native-harmony-foo` if a package has harmony directory and proper package.json configuration e.g.
