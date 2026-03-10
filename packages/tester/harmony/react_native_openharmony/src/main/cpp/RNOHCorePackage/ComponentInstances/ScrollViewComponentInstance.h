@@ -226,6 +226,7 @@ class ScrollViewComponentInstance
   void onEmitOnScrollEndDragEvent();
   void onEmitOnScrollEvent();
   void onDraggingScrollStop();
+  void onDraggingScrollDragStop();
   // ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 
   facebook::react::Float getFrictionFromDecelerationRate(
