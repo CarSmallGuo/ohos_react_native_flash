@@ -272,9 +272,9 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
   }
 
   explicit JSVMPointerValue(JSVM_Env env)
-      : env(env),
+      : reference(nullptr),
+        env(env),
         refcount(1),
-        reference(nullptr),
         prev(nullptr),
         next(nullptr) {}
 
