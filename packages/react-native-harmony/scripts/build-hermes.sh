@@ -10,12 +10,15 @@ HERMES_V1_ENABLED=${HERMES_V1_ENABLED:-false}
 HERMES_REPO_URL="https://github.com/facebook/hermes.git"
 
 # NOTE: these variables should be kept in sync with the React Native version RNOH is based off of
-REACT_NATIVE_VERSION="0.82.1"
-HERMES_TAG="hermes-2025-09-01-RNv0.82.0-265ef62ff3eb7289d17e366664ac0da82303e101"
+REACT_NATIVE_VERSION="0.84.1"
+HERMES_TAG="hermes-v0.15.1"
+# 515c2b4d8c5214003bb93314df7e52fc2d4f177f
 HERMES_V1_BRANCH="250829098.0.0-stable"
-HERMES_V1_COMMIT="76dc37932b176d196c39d52a3ca759e8b5ce7a68"
-HERMES_V1_VERSION="250829098.0.1"
-
+HERMES_V1_COMMIT="7f41c52586c320ef8341fa3a7ba10c6c3212bc6f"
+HERMES_V1_VERSION="250829098.0.9"
+#HERMES_VERSION_NAME=0.15.1
+HERMES_V1_VERSION_NAME=250829098.0.9
+# https://github.com/facebook/react-native/tree/v0.84.1/packages/react-native/sdks/hermes-engine
 
 SCRIPT_PATH=$(realpath "$0")
 SCRIPT_DIR=$(dirname "$SCRIPT_PATH")

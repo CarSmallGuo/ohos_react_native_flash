@@ -15,7 +15,7 @@ Add the Hermes V1 compiler package override to your root `package.json`.
 ```json
 "pnpm": {
   "overrides": {
-    "hermes-compiler": "250829098.0.1"
+    "hermes-compiler": "250829098.0.9"
   }
 }
 ```
