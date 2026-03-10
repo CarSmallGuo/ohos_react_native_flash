@@ -10,6 +10,7 @@
 #include <cxxreact/MessageQueueThread.h>
 #include <react/debug/react_native_assert.h>
 #include <jsi/instrumentation.h>
+#include <atomic>
 #include <chrono>
 #include <deque>
 #include <iosfwd>
@@ -347,7 +348,7 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
 
   JSVM_Ref reference;
   JSVM_Env env;
-  uint64_t refcount;
+  std::atomic<uint64_t> refcount;
   JSVMPointerValue* prev;
   JSVMPointerValue* next;
 
