@@ -63,13 +63,13 @@ void IdleScrollViewInternalState::onScroll() {
 };
 
 void DraggingScrollViewInternalState::onDragStop() {
-   m_instance->onDraggingScrollDragStop();
+  m_instance->onDraggingScrollDragStop();
 };
 
 void ScrollViewComponentInstance::onDraggingScrollDragStop() {
-    onEmitOnScrollEndDragEvent();
-    auto state = std::make_unique<SettlingScrollViewInternalState>(this);
-    onChangeInternalState(std::move(state));
+  onEmitOnScrollEndDragEvent();
+  auto state = std::make_unique<SettlingScrollViewInternalState>(this);
+  onChangeInternalState(std::move(state));
 };
 
 void DraggingScrollViewInternalState::onScroll() {
@@ -83,13 +83,13 @@ void DraggingScrollViewInternalState::onScrollStart() {
 };
 
 void DraggingScrollViewInternalState::onScrollStop() {
-    m_instance->onDraggingScrollStop();
+  m_instance->onDraggingScrollStop();
 };
 
 void ScrollViewComponentInstance::onDraggingScrollStop() {
-    onEmitOnScrollEndDragEvent();
-    auto state = std::make_unique<IdleScrollViewInternalState>(this);
-    onChangeInternalState(std::move(state));
+  onEmitOnScrollEndDragEvent();
+  auto state = std::make_unique<IdleScrollViewInternalState>(this);
+  onChangeInternalState(std::move(state));
 };
 
 void SettlingScrollViewInternalState::onDragStart() {
