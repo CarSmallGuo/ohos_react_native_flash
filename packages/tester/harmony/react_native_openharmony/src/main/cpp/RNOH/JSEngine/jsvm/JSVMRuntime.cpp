@@ -23,6 +23,7 @@ std::mutex JSVMRuntime::codeCacheMtx;
 std::unordered_map<std::string, std::vector<uint8_t>> JSVMRuntime::codeCacheL2 =
     {};
 thread_local bool JSVMPointerValue::isJsThread = false;
+thread_local JSVMPointerValue* JSVMPointerValue::head = nullptr;
 
 JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
     : hostObjectClass(nullptr), instrumentation_(*this) {
@@ -50,7 +51,7 @@ JSVMRuntime::JSVMRuntime(folly::dynamic initOptions)
     }
   }
 
-  JSVMPointerValue::isJsThread = true;
+  JSVMPointerValue::init();
   memset(&options, 0, sizeof(options));
   OH_JSVM_CreateVM(&options, &vm);
   OH_JSVM_OpenVMScope(vm, &vmScope);
@@ -72,6 +73,7 @@ JSVMRuntime::JSVMRuntime(
 
 JSVMRuntime::~JSVMRuntime() {
   microtaskQueue_.clear();
+  JSVMPointerValue::ReleasePointerValueList();
   OH_JSVM_CloseEnvScope(env, envScope);
   OH_JSVM_DestroyEnv(env);
   OH_JSVM_CloseVMScope(vm, vmScope);
@@ -100,13 +102,20 @@ Value JSVMRuntime::evaluateJavaScript(
   // Memory leaks! OH_JSVM_ReleaseScript not available on NEXT-DB3
   auto script = std::make_shared<JSVM_Script>();
 
-  CALL_JSVM_AND_THROW(OH_JSVM_CompileScript(
+  JSVM_ScriptOrigin origin{
+      .sourceMapUrl = nullptr,
+      .resourceName = sourceURL.c_str(),
+      .resourceLineOffset = 0,
+      .resourceColumnOffset = 0,
+  };
+  CALL_JSVM_AND_THROW(OH_JSVM_CompileScriptWithOrigin(
       env,
       *jsSrc,
       cache.empty() ? nullptr : cache.data(),
       cache.size(),
       true,
       &cacheRejected,
+      &origin,
       script.get()));
 
   // 执行js代码
@@ -797,9 +806,7 @@ Value JSVMRuntime::lockWeakObject(const WeakObject& weakObj) {
   JSVM_Value val = static_cast<const JSVMPointerValue*>(
                        JSVMRuntime::getPointerValue(weakObj))
                        ->GetValue();
-  bool isNull = true;
-  OH_JSVM_IsNull(env, val, &isNull);
-  if (isNull) {
+  if (val == nullptr) {
     return Value::undefined();
   }
 
