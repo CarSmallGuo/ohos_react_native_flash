@@ -90,7 +90,8 @@ void ScrollViewComponentInstance::onDraggingScrollStop() {
     onEmitOnScrollEndDragEvent();
     auto state = std::make_unique<IdleScrollViewInternalState>(this);
     onChangeInternalState(std::move(state));
-}
+};
+
 void SettlingScrollViewInternalState::onDragStart() {
   m_instance->onEmitOnScrollBeginDragEvent();
   m_instance->onChangeInternalState(
