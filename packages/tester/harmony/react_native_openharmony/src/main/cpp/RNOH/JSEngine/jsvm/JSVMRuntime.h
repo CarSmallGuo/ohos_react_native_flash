@@ -222,6 +222,7 @@ class JSVMRuntime : public Runtime {
 
     void writeBasicBlockProfileTraceToFile(const std::string&) const override {}
     void dumpProfilerSymbolsToFile(const std::string&) const override {}
+    void dumpOpcodeStats(std::ostream& os) const override {}
 
    private:
     JSVMRuntime& runtime_;
