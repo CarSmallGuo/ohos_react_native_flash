@@ -11,6 +11,26 @@
     {
       "name": "EntryAbility_label",
       "value": "RN Tester"
+    },
+    {
+      "name": "permission_pasteboard_reason",
+      "value": "需要获取您的剪切板信息以提供相关服务"
+    },
+    {
+      "name": "permission_location_reason",
+      "value": "需要获取您的位置信息以提供位置相关服务"
+    },
+    {
+      "name": "permission_network_reason",
+      "value": "需要获取网络信息以提供网络相关服务"
+    },
+    {
+      "name": "permission_wifi_reason",
+      "value": "需要获取WiFi信息以提供WiFi相关服务"
+    },
+    {
+      "name": "permission_file_reason",
+      "value": "需要访问文件以提供相关服务"
     }
   ]
 }
