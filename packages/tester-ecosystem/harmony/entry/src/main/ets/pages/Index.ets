@@ -149,11 +149,11 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent)
 struct Index {
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined
   @State shouldShow: boolean = false
-  private logger!: RNOHLogger
+  private logger: RNOHLogger | undefined = undefined
 
   aboutToAppear() {
     this.logger = this.rnohCoreContext!.logger.clone("Index")
-    const stopTracing = this.logger.clone("aboutToAppear").startTracing()
+    const stopTracing = this.logger!.clone("aboutToAppear").startTracing()
     this.shouldShow = true
     stopTracing()
   }
