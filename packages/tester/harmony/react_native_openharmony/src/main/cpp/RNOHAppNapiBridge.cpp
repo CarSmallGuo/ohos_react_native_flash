@@ -93,7 +93,6 @@ std::unordered_map<int, std::unique_ptr<NapiTaskRunner>>
     WORKER_TASK_RUNNER_BY_RN_INSTANCE_ID;
 std::mutex WORKER_DATA_MTX;
 
-auto UI_TICKER = std::make_shared<UITicker>();
 static auto CLEANUP_RUNNER = std::make_unique<ThreadTaskRunner>("RNOH_CLEANUP");
 
 napi_value invoke(napi_env env, std::function<napi_value()> operation) {
@@ -422,7 +421,6 @@ static napi_value onCreateRNInstance(napi_env env, napi_callback_info info) {
           arkJS.call<3>(commandDispatcher, napiArgsArray);
         },
         featureFlagRegistry,
-        UI_TICKER,
         jsResourceManager,
         shouldEnableDebugger,
         std::move(fontPathByFontFamily),

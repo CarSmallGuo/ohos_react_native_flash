@@ -77,6 +77,7 @@ class RNInstanceCAPI final : public RNInstanceInternal {
             std::move(FontRegistry),
             std::move(jsEngineProvider),
             std::move(inspectorHostTarget),
+            arkTSMessageHub,
             hspModuleName),
         m_arkTSMessageHub(std::move(arkTSMessageHub)),
         m_componentInstanceRegistry(std::move(componentInstanceRegistry)),
