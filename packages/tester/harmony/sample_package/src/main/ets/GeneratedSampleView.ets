@@ -1,11 +1,11 @@
-import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
+﻿import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { RNC } from "./generated"
 import { getDirectProps } from "./GeneratedSampleViewUtils"
 
 @Component
 export struct GeneratedSampleView {
   public static readonly NAME = RNC.GeneratedSampleViewArkTS.NAME
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   @State private descriptorWrapper: RNC.GeneratedSampleViewArkTS.DescriptorWrapper = {
   } as RNC.GeneratedSampleViewArkTS.DescriptorWrapper

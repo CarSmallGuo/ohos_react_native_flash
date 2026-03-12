@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -24,7 +24,7 @@ export struct RNOHErrorDialog {
    * Don't use this prop because anything passed will be overwritten
    * in aboutToAppear method.
    */
-  public controller!: CustomDialogController
+  public controller: CustomDialogController | null = null
   private isOpened: boolean = false
   private cleanUpListeners: (() => void)[] = []
 
@@ -51,15 +51,17 @@ export struct RNOHErrorDialog {
     this.cleanUpListeners.push(this.ctx!.devToolsController.eventEmitter.subscribe(
       "NEW_ERROR",
       (_err) => {
-        if (!this.isOpened) {
-          this.controller.open()
+        if (!this.isOpened && this.controller) {
+          if (this.controller) { this.controller.open() }
           this.isOpened = true
         }
       }))
     this.cleanUpListeners.push(this.ctx!.devToolsController.eventEmitter.subscribe(
       "DISMISS_RNOH_ERROR_DIALOG",
       () => {
-        this.controller.close()
+        if (this.controller) {
+          this.controller.close()
+        }
         this.isOpened = false
       }))
   }
@@ -76,9 +78,9 @@ const GUTTER = 16
 
 @CustomDialog
 struct RNOHErrorCustomDialog {
-  public controller!: CustomDialogController
-  public devToolsController!: DevToolsController
-  public safeAreaInsetsProvider!: SafeAreaInsetsProvider
+  public controller: CustomDialogController
+  public devToolsController: DevToolsController = {} as DevToolsController
+  public safeAreaInsetsProvider: SafeAreaInsetsProvider = {} as SafeAreaInsetsProvider
   public onClose: () => void = () => {
   }
   private cleanUpListeners: (() => void)[] = []

@@ -1,4 +1,4 @@
-import {
+﻿import {
   AnyJSBundleProvider,
   MetroJSBundleProvider,
   RNApp,
@@ -31,7 +31,7 @@ struct PressCounter {
 struct TransparentPage {
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined
   @State shouldShow: boolean = false
-  private logger!: RNOHLogger
+  private logger: RNOHLogger = {} as RNOHLogger
 
   aboutToAppear() {
     this.logger = this.rnohCoreContext!.logger.clone("Index")

@@ -55,7 +55,7 @@ export class DefaultHttpClient implements HttpClient {
   protected responseInterceptors: ResponseInterceptor[];
   protected requestInterceptors: RequestInterceptor[];
   protected baseRequestOptions: RequestOptions;
-  private logger: RNOHLogger;
+  private logger: RNOHLogger | undefined;
 
   constructor({ baseRequestOptions, responseInterceptors, requestInterceptors, logger }: {
     baseRequestOptions?: RequestOptions
@@ -66,7 +66,7 @@ export class DefaultHttpClient implements HttpClient {
     this.baseRequestOptions = baseRequestOptions ?? {};
     this.responseInterceptors = responseInterceptors ?? [];
     this.requestInterceptors = requestInterceptors ?? [];
-    this.logger = logger?.clone('DefaultHttpClient') ?? undefined;
+    this.logger = logger?.clone('DefaultHttpClient');
   }
 
 

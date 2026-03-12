@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -17,7 +17,7 @@ export struct RNSegmentedControl {
   public static NAME: string = GENERATED.NAME
   // ----------------------------------------
   // RN Component Interface
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   // ----------------------------------------
   // RN Component Common Private Properties

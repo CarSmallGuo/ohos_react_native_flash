@@ -1,4 +1,4 @@
-/**
+﻿/**
  * MIT License
  *
  * Copyright (C) 2025 Huawei Device Co., Ltd.
@@ -50,10 +50,10 @@ function makeBgColor(color: RNOHColor): RNOHColor {
 export struct RNProgressBar {
   public static NAME: string = GENERATED.NAME;
   // ----------------------------------------
-  public ctx!: RNOHContext;
+  public ctx: RNOHContext = {} as RNOHContext;
   public tag: number = 0;
   // ----------------------------------------
-  private logger!: RNOHLogger;
+  private logger: RNOHLogger = {} as RNOHLogger;
   @State descriptor: GENERATED.Descriptor = {} as GENERATED.Descriptor;
   @State private descriptorWrapper: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
   private cleanUpCallbacks: (() => void)[] = [];

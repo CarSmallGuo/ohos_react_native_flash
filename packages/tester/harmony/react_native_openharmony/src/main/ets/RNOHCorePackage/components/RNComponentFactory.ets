@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -40,9 +40,9 @@ export function buildRNComponent(ctx: RNComponentContext, descriptorWrapper: Des
  */
 @Component
 export struct RNComponentFactory {
-  public ctx!: RNOHContext
+  public ctx: RNOHContext = {} as RNOHContext
   public tag: number = 0
-  @BuilderParam public buildCustomComponent!: CustomComponentBuilder
+  @BuilderParam public buildCustomComponent: CustomComponentBuilder = () => {}
 
   build() {
   }

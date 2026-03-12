@@ -1,4 +1,4 @@
-/**
+﻿/**
  * MIT License
  *
  * Copyright (C) 2023 Huawei Device Co., Ltd.
@@ -33,7 +33,7 @@ export struct RNTimePickerNative {
   ctx!: RNComponentContext;
   tag: number = 0;
   // ----------------------------------------
-  private logger!: RNOHLogger;
+  private logger: RNOHLogger = {} as RNOHLogger;
   @State private descriptor: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper;
   private unregisterDescriptorChangesListener?: () => void = undefined;
   @State selectDate: Date = new Date();

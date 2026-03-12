@@ -1,4 +1,4 @@
-/**
+﻿/**
  * MIT License
  *
  * Copyright (C) 2023 Huawei Device Co., Ltd.
@@ -32,7 +32,7 @@ import { RNSlider as GENERATED } from "../patched/RNSlider"
 export struct RNSlider {
   public static NAME: string = GENERATED.NAME
   // ----------------------------------------
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   // ----------------------------------------
   @State private descriptor: GENERATED.DescriptorWrapper =

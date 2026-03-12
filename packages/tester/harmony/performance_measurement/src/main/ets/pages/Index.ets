@@ -1,4 +1,4 @@
-import {
+﻿import {
   AnyJSBundleProvider,
   ComponentBuilderContext,
   FileJSBundleProvider,
@@ -63,7 +63,7 @@ const fonts: font.FontOptions[] = [
 struct Index {
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined
   @State shouldShow: boolean = false
-  private logger!: RNOHLogger
+  private logger: RNOHLogger = {} as RNOHLogger
 
 
   aboutToAppear() {

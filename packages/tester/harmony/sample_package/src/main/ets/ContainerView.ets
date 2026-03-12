@@ -1,4 +1,4 @@
-import {
+﻿import {
   Descriptor,
   ViewBaseProps,
   RNViewBase,
@@ -15,7 +15,7 @@ export type ContainerViewDescriptor = Descriptor<"ContainerView", ContainerViewP
 @Component
 export struct ContainerView {
   public static readonly NAME = "ContainerView"
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   private currentOffset: Position = {
     x: 0,

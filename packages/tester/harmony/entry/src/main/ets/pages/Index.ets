@@ -1,4 +1,4 @@
-import {
+﻿import {
   AnyJSBundleProvider,
   ComponentBuilderContext,
   FileJSBundleProvider,
@@ -37,7 +37,7 @@ const wrappedCustomRNComponentBuilder = wrapBuilder(buildCustomRNComponent)
 struct Index {
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined
   @State shouldShow: boolean = false
-  private logger!: RNOHLogger
+  private logger: RNOHLogger = {} as RNOHLogger
 
   aboutToAppear() {
     this.logger = this.rnohCoreContext!.logger.clone("Index")

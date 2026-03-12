@@ -132,9 +132,9 @@ export class RNViewBaseAttributeModifier extends BaseAttributeModifier<ViewDescr
 @Component
 export struct RNViewBase {
   public static readonly NAME = "View";
-  @Require public ctx!: RNOHContext
+  @Require public ctx: RNOHContext = {} as RNOHContext
   @Require public tag: number = 0
-  public componentManager!: RNViewManager;
+  public componentManager: RNViewManager | null = null;
   @Prop public customAlign: Alignment = Alignment.TopStart;
   @Prop public controlsFocus: boolean = true;
   @BuilderParam public renderChildren: () => void
@@ -183,7 +183,9 @@ export struct RNViewBase {
       return;
     }
     if (descriptorWrapper.parentTag) {
-      this.componentManager.setParentTag(descriptorWrapper.parentTag);
+      if (this.componentManager) {
+        this.componentManager.setParentTag(descriptorWrapper.parentTag);
+      }
     }
     if (this.ctx instanceof RNComponentContext) {
       this.rnViewAttributeModifier = new RNViewBaseAttributeModifier(descriptorWrapper, this.ctx)

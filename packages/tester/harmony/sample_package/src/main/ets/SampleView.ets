@@ -1,4 +1,4 @@
-import {
+﻿import {
   Descriptor,
   ViewBaseProps,
   RNViewBase,
@@ -15,7 +15,7 @@ export type SampleViewDescriptor = Descriptor<"SampleView", SampleViewProps>
 @Component
 export struct SampleView {
   public static readonly NAME = "SampleView"
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   @State descriptor: SampleViewDescriptor = {} as SampleViewDescriptor
   @State fontSize: number | undefined = undefined
