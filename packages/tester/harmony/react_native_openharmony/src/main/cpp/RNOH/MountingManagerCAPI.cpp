@@ -163,14 +163,14 @@ void MountingManagerCAPI::updateComponentWithShadowView(
 }
 
 void MountingManagerCAPI::handleMutation(Mutation const& mutation) {
-  LOG(INFO) << "hyb_log Mutation (type:"
-            << getMutationNameFromType(mutation.type) << "; componentName: "
-            << (mutation.newChildShadowView.componentName != nullptr
-                    ? mutation.newChildShadowView.componentName
-                    : "null")
-            << "; newTag: " << mutation.newChildShadowView.tag
-            << "; oldTag: " << mutation.oldChildShadowView.tag
-            << "; parentTag: " << mutation.parentTag << ")";
+  DVLOG(1) << "Mutation (type:" << getMutationNameFromType(mutation.type)
+           << "; componentName: "
+           << (mutation.newChildShadowView.componentName != nullptr
+                   ? mutation.newChildShadowView.componentName
+                   : "null")
+           << "; newTag: " << mutation.newChildShadowView.tag
+           << "; oldTag: " << mutation.oldChildShadowView.tag
+           << "; parentTag: " << mutation.parentTag << ")";
 
   switch (mutation.type) {
     case facebook::react::ShadowViewMutation::Create: {
