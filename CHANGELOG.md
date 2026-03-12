@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.82.18
+
+- fix:text maxWidth(0.82).,([bf669b3c4](https://gitcode.com/openharmony-sig/ohos_react_native/commit/bf669b3c453077e626c7169cf71c11df88eb5412))
+- Fix: avoid potential dangling pointer when passing componentName to ShadowView,([ab62e9d2f](https://gitcode.com/openharmony-sig/ohos_react_native/commit/ab62e9d2fcb6f4843c9ca3ffd671d2d07b617d75))
+- fix：TextAreaNode does not unregister preview text event,([f10423875](https://gitcode.com/openharmony-sig/ohos_react_native/commit/f104238759085b0db61f09154959005db963e45a))
+- Fix: Unable to Retrieve child component Tags in ArkTS Component,([eff6a6c34](https://gitcode.com/openharmony-sig/ohos_react_native/commit/eff6a6c346156791a4d159447aec5fa5f376aba5))
+- 补充release-cmake,([129acbf0c](https://gitcode.com/openharmony-sig/ohos_react_native/commit/129acbf0c340f4c76a9f5e0b90507bdbd472c40e))
+- Fix: Unable to Retrieve child component Tags in ArkTS Component,([8ed02ddc1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/8ed02ddc1b6acb1d4541d34edbb411e1033d93e8))
+- Fix: Unable to Retrieve child component Tags in ArkTS Component,([7dfacd450](https://gitcode.com/openharmony-sig/ohos_react_native/commit/7dfacd45010250339967d6f88459f341af4ce027))
+- [chore]: updated to version 6.1.0.316(0.82.17),([dd45f6143](https://gitcode.com/openharmony-sig/ohos_react_native/commit/dd45f614334cb4f7bb7e1ba3abcfb3832dfd6da7))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([fdfa1c7e3](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fdfa1c7e35a9abb16f6079734275c1d8c93645f5))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([80314ae45](https://gitcode.com/openharmony-sig/ohos_react_native/commit/80314ae45b86cde6ec585d8093db481942ad6190))
+
 ## v0.82.17
 
 - [chore]: updated to version 6.1.0.316(0.82.17),([5ff693789](https://gitcode.com/openharmony-sig/ohos_react_native/commit/5ff693789a37b0207918a216ddb37037f9b65339))
