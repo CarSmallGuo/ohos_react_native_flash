@@ -170,9 +170,12 @@ class ArkUITypography final {
     // some devices, such as mate 70 pro.
     if (!textAlign.has_value() ||
         textAlign.value() != facebook::react::TextAlignment::Justified) {
-      OH_Drawing_TypographyLayout(
-          m_typography.get(),
-          std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get())));
+      auto longestWidth =
+          std::ceil(OH_Drawing_TypographyGetLongestLine(m_typography.get()));
+      if (std::isfinite(scaledWidth) && scaledWidth > 0) {
+        longestWidth = std::min(longestWidth, scaledWidth);
+      }
+      OH_Drawing_TypographyLayout(m_typography.get(), longestWidth);
     }
   }
 
