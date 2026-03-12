@@ -19,6 +19,8 @@
 #include "RNOH/modalshrink/GuideLayout.h"
 
 #include "ParagraphState.h"
+#include <yoga/Yoga.h>
+#include "RNOH/TextMeasurer.h"
 
 namespace facebook::react {
 
@@ -26,6 +28,8 @@ using Content = ParagraphShadowNode::Content;
 
 char const ParagraphComponentName[] = "Paragraph";
 
+thread_local LayoutContext threadLocalLayoutContext;
+    
 Content const& ParagraphShadowNode::getContent(
     LayoutContext const& layoutContext) const {
   // Check if content cache refresh is needed (for recalculating font size
@@ -127,6 +131,7 @@ void ParagraphShadowNode::setTextLayoutManager(
   ensureUnsealed();
   getStateData().paragraphLayoutManager.setTextLayoutManager(
       std::move(textLayoutManager));
+  initYogaBaselineFunc();
 }
 
 void ParagraphShadowNode::updateStateIfNeeded(Content const &content) {
@@ -145,6 +150,123 @@ void ParagraphShadowNode::updateStateIfNeeded(Content const &content) {
           content.paragraphAttributes,
           state.paragraphLayoutManager});
 }
+    
+/*
+ * Initializes the baseline function for Yoga layout engine.
+ *
+ * This function sets up the baseline callback for Text components, enabling
+ * correct baseline offset calculation when parent containers use
+ * alignItems: 'baseline'.
+ *
+ * Call timing: Called in setTextLayoutManager to ensure TextLayoutManager is set
+ */
+void ParagraphShadowNode::initYogaBaselineFunc() {
+  YGNodeSetContext(&yogaNode_, this);
+  YGNodeSetBaselineFunc(&yogaNode_, paragraphBaselineFunc);
+}
+
+void prepareEmptyPlaceholderIfNeeded(
+    const ParagraphProps &props,
+    const LayoutContext &layoutContext,
+    AttributedString &attributedString) {
+  if (attributedString.isEmpty()) {
+    // Note: zero-width space is insufficient in some cases (e.g. when we need
+    // to measure the "height" of the font).
+    // TODO T67606511: We will redefine the measurement of empty strings as part
+    // of T67606511
+    auto string = BaseTextShadowNode::getEmptyPlaceholder();
+    auto textAttributes = TextAttributes::defaultTextAttributes();
+    textAttributes.fontSizeMultiplier = layoutContext.fontSizeMultiplier;
+    textAttributes.apply(props.textAttributes);
+    attributedString.appendFragment({string, textAttributes, {}});
+  }
+}
+
+float getFontMultiplier(const ParagraphShadowNode::ConcreteProps &props,
+  const AttributedString &attributedString,
+  const LayoutContext &layoutContext) {
+  float fontMultiplier = 1.0;
+  if (!props.paragraphAttributes.allowFontScaling) {
+    return fontMultiplier;
+  }
+
+  if (attributedString.getFragments().empty()) {
+    if (!isnan(layoutContext.fontSizeMultiplier) && layoutContext.fontSizeMultiplier >= 1) {
+      return layoutContext.fontSizeMultiplier;
+    } else {
+        return fontMultiplier;
+    }
+  }
+
+  const auto &fragment = attributedString.getFragments()[0];
+  auto maxFontSizeMultiplier = fragment.textAttributes.maxFontSizeMultiplier;
+  auto fontSizeMultiplier = fragment.textAttributes.fontSizeMultiplier;
+  if (!std::isnan(fontSizeMultiplier)) {
+    if (!std::isnan(maxFontSizeMultiplier) && maxFontSizeMultiplier >= 1.0f) {
+      fontMultiplier = std::min(fontSizeMultiplier, maxFontSizeMultiplier);
+    } else {
+      fontMultiplier = fontSizeMultiplier;
+    }
+  }
+
+  return fontMultiplier;
+}
+    
+/*
+ * Baseline callback function for Yoga layout engine.
+ *
+ * This function is called by the Yoga layout engine to calculate the baseline
+ * value for Text components. The baseline value is the distance from the
+ * text baseline to the top (ascender), used for baseline alignment.
+ *
+ * @param node Reference to the Yoga node, used to get ParagraphShadowNode instance via YGNodeGetContext
+ * @param width Text width constraint, used for text measurement
+ * @param height Text height constraint, used for text measurement
+ * @return float Baseline value (ascender), which is the distance from baseline to top
+ *
+ * Notes:
+ * - Uses first line's baseline value, following CSS specification
+ * - Returns 0 for empty text to avoid layout errors
+ * - Ascender is a positive value representing distance upward from baseline
+ */
+float ParagraphShadowNode::paragraphBaselineFunc(YGNodeRef node, float width, float height) {
+  auto shadowNode = reinterpret_cast<ParagraphShadowNode const *>(YGNodeGetContext(node));
+  if (!shadowNode) {
+    return 0.0f;
+  }
+
+  auto const &state = shadowNode->getStateData();
+  auto textLayoutManager = state.paragraphLayoutManager.getTextLayoutManager();
+  if (!textLayoutManager) {
+    return 0.0f;
+  }
+
+  auto layoutMetrics = shadowNode->getLayoutMetrics();
+  auto size = Size{width, height};
+  auto layoutConstraints = LayoutConstraints{size, size, layoutMetrics.layoutDirection};
+
+  auto content = shadowNode->getContentWithMeasuredAttachments(threadLocalLayoutContext, layoutConstraints);
+  auto &attributedString = content.attributedString;
+  auto const &props = shadowNode->getConcreteProps();
+
+  // Avoid fragments is empty
+  prepareEmptyPlaceholderIfNeeded(props, threadLocalLayoutContext, attributedString);
+        
+  auto textMeasurer = static_cast<rnoh::TextMeasurer*>(textLayoutManager->getNativeTextLayoutManager());
+  auto lineMetrics = textMeasurer->getLineMetrics(
+      attributedString,
+      props.paragraphAttributes,
+      {{width, height}, {width, height}});
+
+  if (lineMetrics.empty()) {
+    return 0.0f;
+  }
+
+  // Calculate the actual fontMultiplier
+  float fontMultiplier = getFontMultiplier(props, attributedString, threadLocalLayoutContext);
+
+  return lineMetrics[0].ascender * fontMultiplier;
+}
 
 #pragma mark - LayoutableShadowNode
 
@@ -155,17 +277,7 @@ Size ParagraphShadowNode::measureContent(
       getContentWithMeasuredAttachments(layoutContext, layoutConstraints);
 
   auto attributedString = content.attributedString;
-  if (attributedString.isEmpty()) {
-    // Note: `zero-width space` is insufficient in some cases (e.g. when we need
-    // to measure the "height" of the font).
-    // TODO T67606511: We will redefine the measurement of empty strings as part
-    // of T67606511
-    auto string = BaseTextShadowNode::getEmptyPlaceholder();
-    auto textAttributes = TextAttributes::defaultTextAttributes();
-    textAttributes.fontSizeMultiplier = layoutContext.fontSizeMultiplier;
-    textAttributes.apply(getConcreteProps().textAttributes);
-    attributedString.appendFragment({string, textAttributes, {}});
-  }
+  prepareEmptyPlaceholderIfNeeded(getConcreteProps(), layoutContext, attributedString);
 
   return getStateData()
       .paragraphLayoutManager
@@ -174,6 +286,8 @@ Size ParagraphShadowNode::measureContent(
 }
 
 void ParagraphShadowNode::layout(LayoutContext layoutContext) {
+  threadLocalLayoutContext = layoutContext;
+
   ensureUnsealed();
 
   auto layoutMetrics = getLayoutMetrics();
