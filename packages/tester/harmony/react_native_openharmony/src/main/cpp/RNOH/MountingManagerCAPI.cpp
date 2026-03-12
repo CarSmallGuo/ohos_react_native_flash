@@ -294,10 +294,12 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
         isArkTSMutation = !isCAPIComponent(mutation.oldChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Insert:
-        isArkTSMutation = !isCAPIComponent(mutation.newChildShadowView);
+        isArkTSMutation = !isCAPIComponentByTag(mutation.parentTag) ||
+            !isCAPIComponent(mutation.newChildShadowView);
         break;
       case facebook::react::ShadowViewMutation::Remove:
-        isArkTSMutation = !isCAPIComponent(mutation.oldChildShadowView);
+        isArkTSMutation = !isCAPIComponentByTag(mutation.parentTag) ||
+            !isCAPIComponent(mutation.oldChildShadowView);
         break;
     }
     if (isArkTSMutation) {
@@ -307,6 +309,18 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
     }
   }
   return arkTSMutations;
+}
+
+bool MountingManagerCAPI::isCAPIComponentByTag(facebook::react::Tag parentTag) {
+  const auto& parentComponentInstance =
+      m_componentInstanceRegistry->findByTag(parentTag);
+  if (parentComponentInstance) {
+    facebook::react::ShadowView parentShadowView;
+    parentShadowView.componentName =
+        parentComponentInstance->getComponentName().c_str();
+    return isCAPIComponent(parentShadowView);
+  }
+  return false;
 }
 
 bool MountingManagerCAPI::isCAPIComponent(

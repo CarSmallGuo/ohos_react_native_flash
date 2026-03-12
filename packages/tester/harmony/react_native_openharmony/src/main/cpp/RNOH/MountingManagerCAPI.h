@@ -77,6 +77,7 @@ class MountingManagerCAPI final : public MountingManager {
   void finalizeMutationUpdates(MutationList const& mutations);
 
   MutationList getArkTSMutations(MutationList const& mutations);
+  bool isCAPIComponentByTag(facebook::react::Tag parentTag);
   bool isCAPIComponent(facebook::react::ShadowView const& shadowView);
 
   ComponentInstanceRegistry::Shared m_componentInstanceRegistry;
