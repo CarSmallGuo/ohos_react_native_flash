@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -87,8 +87,8 @@ export abstract class RNAbility extends UIAbility {
 
   private mainWindow: window.Window | undefined = undefined
   private windowStage: window.WindowStage | undefined = undefined
-  private rnInstancesCoordinator!: RNInstancesCoordinator
-  private logger!: RNOHLogger
+  private rnInstancesCoordinator: RNInstancesCoordinator = {} as RNInstancesCoordinator
+  private logger: RNOHLogger = {} as RNOHLogger
   private config: AbilityConfiguration.Configuration | undefined = undefined
   private configKeys: string[] =
     ['language', 'colorMode', 'direction', 'displayId', 'fontId', 'fontSizeScale', 'fontWeightScale']

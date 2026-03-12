@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -15,7 +15,7 @@ import { RNSurface, SurfaceConfig2 } from "./RNSurface"
  */
 @CustomDialog
 export struct LogBoxDialog {
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public initialProps: Record<string, string> = {}
   /**
    * @deprecated: do not use it (latestRNOHVersion: 0.72.39)
@@ -24,11 +24,11 @@ export struct LogBoxDialog {
   /**
    * @deprecated: do not use it (latestRNOHVersion: 0.72.39)
    */
-  public rnInstance!: RNInstance
+  public rnInstance: RNInstance = {} as RNInstance
   /**
    * @deprecated: do not use it (latestRNOHVersion 0.72.39)
    */
-  @BuilderParam public buildCustomComponent!: CustomComponentBuilder
+  @BuilderParam public buildCustomComponent: CustomComponentBuilder = () => {}
 
   build() {
     RNSurface({

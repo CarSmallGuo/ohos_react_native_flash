@@ -1,4 +1,4 @@
-import {
+﻿import {
   Descriptor,
   ViewBaseProps,
   RNViewBase,
@@ -12,7 +12,7 @@ export type BindSheetViewDescriptor = Descriptor<"BindSheetView", BindSheetViewP
 @Component
 export struct BindSheetView {
   public static readonly NAME = "BindSheetView"
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   @State showSheet: boolean = false;
 

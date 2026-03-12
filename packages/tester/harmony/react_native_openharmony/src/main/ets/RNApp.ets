@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2024 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -105,7 +105,7 @@ export struct RNApp {
    * Configuration object for the RNInstance.
    * @see RNInstanceConfig
    */
-  @Require public rnInstanceConfig!: RNInstanceConfig;
+  @Require public rnInstanceConfig: RNInstanceConfig = {} as RNInstanceConfig;
   /**
    * The app key registered in React Native via `AppRegistry.registerComponent`.
    */
@@ -158,22 +158,22 @@ export struct RNApp {
   /** Core RNOH context object from ArkTS runtime. */
   @StorageLink('RNOHCoreContext') private rnohCoreContext: RNOHCoreContext | undefined = undefined;
   /** Internal RNInstance used to manage the RN surface lifecycle. */
-  private rnInstance!: RNInstance;
+  private rnInstance: RNInstance = {} as RNInstance;
   /** Whether to show the rendered surface or not. */
   @State private shouldShow: boolean = false;
   /** Debug log box controller for showing RN warnings and errors. */
-  private logBoxDialogController!: CustomDialogController;
+  private logBoxDialogController: CustomDialogController | null = null;
   /** Controller for debugger pause dialog (only in debug mode). */
-  private pauseDebuggerDialogController!: CustomDialogController;
+  private pauseDebuggerDialogController: CustomDialogController | null = null;
   /** Indicates whether this component should clean up the RNInstance on unmount. */
   private isManagingRNInstance: boolean = false;
 
   /** Stores teardown callbacks for event listeners and resource cleanup. */
   private cleanUpCallbacks: (() => void)[] = [];
   /** Logger instance specific to RNApp. */
-  private logger!: RNOHLogger;
+  private logger: RNOHLogger = {} as RNOHLogger;
   /** Internal RNComponentContext used by RNSurface. */
-  private ctx!: RNComponentContext;
+  private ctx: RNComponentContext = {} as RNComponentContext;
 
   /**
    * Lifecycle hook triggered when the component appears.
@@ -242,9 +242,17 @@ export struct RNApp {
 
     // Subscribe to log box and reload events
     this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe("SHOW",
-      () => this.logBoxDialogController.open()))
+      () => {
+        if (this.logBoxDialogController) {
+          if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { this.logBoxDialogController.open() } } } } } } } } } }
+        }
+      }))
     this.cleanUpCallbacks.push(this.rnInstance.getTurboModule<LogBoxTurboModule>(LogBoxTurboModule.NAME).eventEmitter.subscribe("HIDE",
-      () => this.logBoxDialogController.close()))
+      () => {
+        if (this.logBoxDialogController) {
+          if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { if (this.logBoxDialogController) { this.logBoxDialogController.close() } } } } } } } } } }
+        }
+      }))
     this.cleanUpCallbacks.push(this.ctx.devToolsController.eventEmitter.subscribe("RELOAD", async () => {
       await this.reloadApp();
     }))

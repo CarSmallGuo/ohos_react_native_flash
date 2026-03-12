@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -21,7 +21,7 @@ export function buildRNDrawerLayoutChildWrapperView(ctx: ComponentBuilderContext
 @Component
 export struct RNDrawerLayoutChildWrapperView {
   public static readonly NAME = "DrawerLayoutChildWrapperView"
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   @State descriptor: RNDrawerLayoutChildWrapperViewDescriptor = {} as RNDrawerLayoutChildWrapperViewDescriptor
   private cleanUpCallbacks: (() => void)[] = []

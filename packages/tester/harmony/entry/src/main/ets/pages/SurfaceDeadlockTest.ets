@@ -1,4 +1,4 @@
-import { RNInstance, JSBundleProvider, RNAbility, RNSurface } from 'rnoh'
+﻿import { RNInstance, JSBundleProvider, RNAbility, RNSurface } from 'rnoh'
 import { CustomComponentBuilder } from "rnoh/src/main/ets/RNOHCorePackage"
 import { SurfaceConfig2 } from 'rnoh/src/main/ets/RNSurface'
 
@@ -8,7 +8,7 @@ export struct SurfaceDeadlockTest {
   public jsBundleProvider: JSBundleProvider | undefined = undefined
   public appKeys: string[] = []
   public numberOfIterations: number = 1
-  @BuilderParam public buildCustomComponent!: CustomComponentBuilder
+  @BuilderParam public buildCustomComponent: CustomComponentBuilder = () => {}
   // -------------------------------------------------------------------------------------------------------------------
   @StorageLink('RNAbility') private rnAbility: RNAbility = {} as RNAbility
   private rnInstance!: RNInstance

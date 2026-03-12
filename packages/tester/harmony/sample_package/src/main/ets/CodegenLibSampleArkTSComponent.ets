@@ -1,10 +1,10 @@
-import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
+﻿import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { CodegenLibArkTSSampleComponent as GENERATED } from "./generated/components/CodegenLibArkTSSampleComponent"
 
 @Component
 export struct CodegenLibSampleArkTSComponent {
   public static readonly NAME = GENERATED.NAME
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   @State private descriptorWrapper: GENERATED.DescriptorWrapper = {} as GENERATED.DescriptorWrapper
   private eventEmitter: GENERATED.EventEmitter | undefined = undefined

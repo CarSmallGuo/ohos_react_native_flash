@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -33,7 +33,7 @@ export struct RNPerfMonitorView {
   @State private safeAreaInsets: SafeAreaInsets | undefined = undefined
   private cleanUpCallbacks: (() => void)[] = []
   private metricsPollingInterval: number | null = null
-  private perfMonitorController!: PerfMonitorController;
+  private perfMonitorController: PerfMonitorController | null = null;
 
 
   aboutToAppear() {
@@ -66,7 +66,9 @@ export struct RNPerfMonitorView {
 
   aboutToDisappear() {
     this.stopMetricsPolling();
-    this.perfMonitorController.stop()
+    if (this.perfMonitorController) {
+      this.perfMonitorController.stop()
+    }
     this.cleanUpCallbacks.forEach(cb => cb())
   }
 
@@ -76,12 +78,14 @@ export struct RNPerfMonitorView {
     }
 
     this.metricsPollingInterval = setInterval(() => {
-      const metrics = this.perfMonitorController.getFpsMetrics()
-      this.uiFps = Math.round(metrics.uiFps)
-      this.jsFps = Math.round(metrics.jsFps)
-      this.appPss = Math.round(this.perfMonitorController.getAppPss() / 1000); // convert to MB
-      this.componentsCount = this.perfMonitorController.getComponentsCount()
-      this.jsRuntimeHeapUsage = this.perfMonitorController.getJSRuntimeHeapUsage() / 1000000 // convert to MB
+      if (this.perfMonitorController) {
+        const metrics = this.perfMonitorController.getFpsMetrics()
+        this.uiFps = Math.round(metrics.uiFps)
+        this.jsFps = Math.round(metrics.jsFps)
+        this.appPss = Math.round(this.perfMonitorController.getAppPss() / 1000); // convert to MB
+        this.componentsCount = this.perfMonitorController.getComponentsCount()
+        this.jsRuntimeHeapUsage = this.perfMonitorController.getJSRuntimeHeapUsage() / 1000000 // convert to MB
+      }
     }, METRICS_POLLING_INTERVAL_MS)
   }
 
@@ -96,12 +100,16 @@ export struct RNPerfMonitorView {
     this.visible = !this.visible;
     
     if (this.visible) {
-      this.perfMonitorController.start()
-      this.startMetricsPolling()
-      this.performanceMetrics = this.perfMonitorController.getPerformanceMetrics()
+      if (this.perfMonitorController) {
+        this.perfMonitorController.start()
+        this.startMetricsPolling()
+        this.performanceMetrics = this.perfMonitorController.getPerformanceMetrics()
+      }
     } else {
       this.stopMetricsPolling()
-      this.perfMonitorController.stop()
+      if (this.perfMonitorController) {
+        this.perfMonitorController.stop()
+      }
     }
   }
 
@@ -173,7 +181,7 @@ struct PrimaryMetric {
         .fontWeight(FontWeight.Bold)
         .fontSize(FONT_SIZE)
 
-      Text(`${this.value} ${this.suffix}`)
+      Text(${this.value} )
         .fontColor(FONT_COLOR)
         .fontSize(FONT_SIZE)
     }.padding(PADDING).constraintSize(({minWidth: this.minWidth}))
@@ -194,7 +202,7 @@ struct SecondaryMetric {
       suffix = ""
     }
     const formatted = Number.isInteger(value) ? value : value.toFixed(2);
-    return `${formatted} ${suffix}`
+    return ${formatted} 
   }
 
   // EXAMPLE_VALUE -> ExampleValue
@@ -206,7 +214,7 @@ struct SecondaryMetric {
   }
 
   build() {
-    Text(`${this.formatName(this.name)}: ${this.formatValue(this.name, this.value)}`)
+    Text(${this.formatName(this.name)}: )
       .fontColor(FONT_COLOR)
       .fontSize(FONT_SIZE)
   }

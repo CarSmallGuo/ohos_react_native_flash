@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -12,7 +12,7 @@ import { FlexibleSizeExampleView as GENERATED } from "../generated/components/Fl
 export struct RNFlexibleSizeExampleView {
   public static NAME: string = GENERATED.NAME
   // ----------------------------------------
-  public ctx!: RNComponentContext
+  public ctx: RNComponentContext = {} as RNComponentContext
   public tag: number = 0
   // ----------------------------------------
   @State private descriptor: GENERATED.DescriptorWrapper =

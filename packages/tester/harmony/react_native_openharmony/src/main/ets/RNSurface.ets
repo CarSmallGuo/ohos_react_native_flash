@@ -109,7 +109,7 @@ export struct RNSurface {
   /** 
    * Required context object. Should be of type RNComponentContext to support custom components.
    */
-  @Require public ctx!: RNOHContext | RNComponentContext;
+  @Require public ctx: RNOHContext | RNComponentContext = {} as RNOHContext;
 
   /**
    * Not Required,
@@ -120,7 +120,7 @@ export struct RNSurface {
   /**
    * Configuration object for the surface, containing either managed or unmanaged setup.
    */
-  @Require public surfaceConfig!: SurfaceConfig;
+  @Require public surfaceConfig: SurfaceConfig = {} as SurfaceConfig;
 
   /**
    * Custom constraints for the surface (e.g., maxWidth, maxHeight). 
@@ -149,7 +149,7 @@ export struct RNSurface {
   @State private shouldStartSurface: boolean = false;
 
   /** Handle object for surface rendering and interaction. */
-  private surfaceHandle!: SurfaceHandle;
+  private surfaceHandle: SurfaceHandle | null = null;
 
   /** Holds all cleanup functions to unsubscribe listeners, etc. */
   private cleanUpCallbacks: (() => void)[] = [];
@@ -158,10 +158,10 @@ export struct RNSurface {
   private shouldStopSurface: boolean = false;
 
   /** Initial props passed to the React Native surface at creation time. */
-  private initialProps!: SurfaceProps;
+  private initialProps: SurfaceProps = {} as SurfaceProps;
 
   /** Logger instance specific to RNSurface. */
-  private logger!: RNOHLogger;
+  private logger: RNOHLogger | null = null;
 
   /** Root view container used for rendering native content nodes. */
   private rootViewNodeContent: NodeContent = new NodeContent();
@@ -193,7 +193,7 @@ export struct RNSurface {
         howCanItBeFixed: ["Provide RNComponentContext instead of RNOHContext"]
       }))
     }
-    const stopTracing = this.logger.clone("aboutToAppear").startTracing();
+    const stopTracing = this.logger ? this.logger.clone("aboutToAppear").startTracing() : null;
     (this.ctx.rnInstance as RNInstanceImpl).setUIContext(this.getUIContext());
     this.ctx.rnInstance.setFrameNodeFactory(new CustomRNComponentFrameNodeFactory(this.getUIContext(), this.ctx.logger,
       () => {
@@ -201,18 +201,20 @@ export struct RNSurface {
       }))
     if (Object.keys(this.surfaceConfig).includes("surfaceHandle")) {
       this.surfaceHandle = (this.surfaceConfig as UnmanagedSurfaceConfig).surfaceHandle;
-      this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
+      if (this.surfaceHandle) {
+        this.surfaceHandle.setDisplayMode(DisplayMode.Visible);
+      }
     } else {
       this.surfaceHandle = this.ctx.rnInstance.createSurface((this.surfaceConfig as ManagedSurfaceConfig).appKey);
       this.initialProps = (this.surfaceConfig as ManagedSurfaceConfig).initialProps ?? {};
       this.shouldStartSurface = true;
       this.shouldStopSurface = true;
     }
-    const tag = this.surfaceHandle.getTag();
+    const tag = this.surfaceHandle ? this.surfaceHandle.getTag() : 0;
     this.updateViewRootTag && this.updateViewRootTag(this.ctx.rnInstance, tag);
     this.cleanUpCallbacks.push(this.ctx.rnInstance.cppEventEmitter.subscribe("RNOH::ROOT_COMPONENT_DIMENSIONS_CHANGED",
       (payload: RootComponentDimensionsChangedPayload) => {
-        if (payload.surfaceId === this.surfaceHandle.getTag()) {
+        if (this.surfaceHandle && payload.surfaceId === this.surfaceHandle.getTag()) {
           this.rootComponentSize = { width: payload.width, height: payload.height }
         }
       }))
@@ -222,10 +224,12 @@ export struct RNSurface {
         this.isWindowRectDrag = isWindowRectDrag;
       })
     )
-    this.surfaceHandle.attachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag(),
-      this.rootViewNodeContent);
-    this.surfaceHandle.setUIContext(this.ctx.rnInstance.getId(), this.getUIContext())
-    stopTracing()
+    if (this.surfaceHandle) {
+      this.surfaceHandle.attachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag(),
+        this.rootViewNodeContent);
+      this.surfaceHandle.setUIContext(this.ctx.rnInstance.getId(), this.getUIContext())
+    }
+    stopTracing && stopTracing()
   }
 
   /**
@@ -239,19 +243,21 @@ export struct RNSurface {
       this.timerId = undefined;
     }
     (async () => {
-      const stopTracing = this.logger.clone("aboutToDisappear").startTracing()
+      const stopTracing = this.logger ? this.logger.clone("aboutToDisappear").startTracing() : null;
       this.cleanUpCallbacks.forEach(cb => cb())
-      if (this.shouldStopSurface) {
+      if (this.shouldStopSurface && surfaceHandle) {
         if (!surfaceHandle.isDestroyed()) {
-          // It's possible for the ability to clean up before us. This is acceptable.
+          // It's possible for ability to clean up before us. This is acceptable.
           await surfaceHandle.stop();
           surfaceHandle.destroy();
         }
-      } else if (surfaceHandle?.getDisplayMode() === DisplayMode.Visible) {
+      } else if (surfaceHandle && surfaceHandle.getDisplayMode() === DisplayMode.Visible) {
         surfaceHandle.setDisplayMode(DisplayMode.Suspended);
       }
-      this.surfaceHandle.detachRootView(this.ctx.rnInstance.getId(), this.surfaceHandle.getTag())
-      stopTracing()
+      if (surfaceHandle) {
+        surfaceHandle.detachRootView(this.ctx.rnInstance.getId(), surfaceHandle.getTag())
+      }
+      stopTracing && stopTracing()
     })()
   }
 
@@ -275,14 +281,17 @@ export struct RNSurface {
       fontSizeMultiplier: this.ctx.getDisplayMetrics().screenPhysicalPixels.fontScale,
       isRTL,
     }
-    if (this.shouldStartSurface) {
-      this.surfaceHandle.setDisplayMode(DisplayMode.Visible)
-      this.surfaceHandle.start(surfaceContext, this.initialProps)
-      this.shouldStartSurface = false
-    } else {
-      this.surfaceHandle.updateConstraints(surfaceContext);
+    if (this.surfaceHandle) {
+      if (this.shouldStartSurface) {
+        this.surfaceHandle.setDisplayMode(DisplayMode.Visible)
+        this.surfaceHandle.start(surfaceContext, this.initialProps)
+        this.shouldStartSurface = false
+      } else {
+        this.surfaceHandle.updateConstraints(surfaceContext);
+      }
+      return this.surfaceHandle.measure(surfaceContext)
     }
-    return this.surfaceHandle.measure(surfaceContext)
+    return { width: 0, height: 0 }
   }
 
   /**
@@ -291,7 +300,7 @@ export struct RNSurface {
    */
   override onMeasureSize(selfLayoutInfo: GeometryInfo, children: Array<Measurable>,
     constraint: ConstraintSizeOptions): SizeResult {
-    if (this.surfaceHandle.isDestroyed()) {
+    if (!this.surfaceHandle || this.surfaceHandle.isDestroyed()) {
       return {width: 0, height: 0};
     }
     if (!this.isWindowRectDrag) {
@@ -312,20 +321,12 @@ export struct RNSurface {
             maxWidth: constraint.maxWidth as number,
             maxHeight: constraint.maxHeight as number,
           });
-      }, this.surfaceConstraintsDebounceTimeInMs);
-    }
-    const measuredSize = this.currentMeasuredSize;
-    const newSize: Size =
-      { width: measuredSize?.width || selfLayoutInfo.width, height: measuredSize?.height || selfLayoutInfo.height };
-    children.forEach((child) => {
-      child.measure({
-        minHeight: newSize.height,
-        minWidth: newSize.width,
-        maxWidth: newSize.width,
-        maxHeight: newSize.height
       });
-    });
-    return newSize;
+    }
+    return {
+      width: this.currentMeasuredSize?.width ?? 0,
+      height: this.currentMeasuredSize?.height ?? 0,
+    };
   }
 
   /**
@@ -356,4 +357,3 @@ export struct RNSurface {
     .hitTestBehavior(HitTestMode.Transparent)
   }
 }
-

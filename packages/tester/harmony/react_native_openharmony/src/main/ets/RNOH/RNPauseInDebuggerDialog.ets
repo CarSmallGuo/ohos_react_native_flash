@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Copyright (c) 2025 Huawei Technologies Co., Ltd.
  *
  * This source code is licensed under the MIT license found in the
@@ -20,7 +20,7 @@ export struct RNPauseInDebuggerDialog {
    * The RNOH execution context injected into the component.
    * Provides access to runtime information such as safe area insets, RN instance, and event subscriptions.
    */
-  @Require public ctx!: RNOHContext;
+  @Require public ctx: RNOHContext = {} as RNOHContext;
 
   /**
    * The message content displayed inside the pause dialog.
@@ -31,17 +31,17 @@ export struct RNPauseInDebuggerDialog {
   /**
    * Internal controller used to open or close the custom dialog.
    */
-  private controller!: CustomDialogController;
+  private controller: CustomDialogController | null = null;
 
   /**
    * Reference to the callback unsubscribing from the OPEN_DEBUGGER_PAUSED_DIALOG event.
    */
-  private openCallback!: () => void;
+  private openCallback: () => void = () => {};
 
   /**
    * Reference to the callback unsubscribing from the CLOSE_DEBUGGER_PAUSED_DIALOG event.
    */
-  private closeCallback!: () => void;
+  private closeCallback: () => void = () => {};
 
   /**
    * Lifecycle method called before the component appears.
@@ -67,13 +67,17 @@ export struct RNPauseInDebuggerDialog {
     const internalDevToolsController = this.ctx.devToolsController as InternalDevToolsController;
     this.openCallback = internalDevToolsController.inspectorEventEmitter.subscribe(
       "OPEN_DEBUGGER_PAUSED_DIALOG", payload => {
-      this.controller.open();
+      if (this.controller) {
+        if (this.controller) { this.controller.open(); }
+      }
       this.message = payload.message;
     });
 
     this.closeCallback = internalDevToolsController.inspectorEventEmitter.subscribe(
       "CLOSE_DEBUGGER_PAUSED_DIALOG", () => {
-      this.controller.close();
+      if (this.controller) {
+        if (this.controller) { this.controller.close(); }
+      }
     });
   }
 
@@ -94,8 +98,8 @@ export struct RNPauseInDebuggerDialog {
 
 @CustomDialog
 struct PauseInDebuggerCustomDialog {
-  @Require public message!: string
-  @Require public onResume!: () => void
+  @Require public message: string = ''
+  @Require public onResume: () => void = () => {}
   public controller: CustomDialogController
 
   build() {
@@ -122,10 +126,3 @@ struct PauseInDebuggerCustomDialog {
       .borderColor('rgb(181, 181, 158)')
   }
 }
-
-
-
-
-
-
-
