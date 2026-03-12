@@ -314,7 +314,7 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponentByTag(facebook::react::Tag parentTag) {
   const auto& parentComponentInstance =
       m_componentInstanceRegistry->findByTag(parentTag);
-  if (!parentComponentInstance) {
+  if (parentComponentInstance) {
     facebook::react::ShadowView parentShadowView;
     parentShadowView.componentName =
         parentComponentInstance->getComponentName().c_str();
