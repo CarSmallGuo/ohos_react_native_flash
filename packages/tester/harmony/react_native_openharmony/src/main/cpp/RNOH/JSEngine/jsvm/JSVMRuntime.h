@@ -264,9 +264,23 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     if (!head) {
       return;
     }
-    while (head->next) {
-      head->next->CleanUp();
+
+    // Walk the list starting from the first real node after the sentinel,
+    // unlink each node and delete it. We intentionally do NOT call any JSVM
+    // APIs here (such as OH_JSVM_DeleteReference). JSVM environment teardown
+    // is responsible for cleaning up VM-side references.
+    JSVMPointerValue* current = head->next;
+    while (current) {
+      JSVMPointerValue* next = current->next;
+
+      // Detach from the list.
+      current->prev = nullptr;
+      current->next = nullptr;
+
+      delete current;
+      current = next;
     }
+
     delete head;
     head = nullptr;
   }
@@ -304,29 +318,6 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
 
  private:
   enum { WEAK_REF_COUNT = 0, STRONG_REF_COUNT = 1, DUPLICATE_REF_COUNT = 2 };
-
-  void CleanUp() {
-    react_native_assert(isJsThread && "Should be called in js thread");
-    // Has been cleaned up
-    if (unlikely(!env)) {
-      return;
-    }
-
-    // Unlink
-    react_native_assert(prev && "prev must not be null");
-    prev->next = next;
-
-    if (next) {
-      next->prev = prev;
-    }
-
-    // Clean up js resource
-    OH_JSVM_DeleteReference(env, reference);
-    next = nullptr;
-    prev = nullptr;
-
-    delete this;
-  }
 
   void invalidate() noexcept override {
     if (--refcount == 0) {
