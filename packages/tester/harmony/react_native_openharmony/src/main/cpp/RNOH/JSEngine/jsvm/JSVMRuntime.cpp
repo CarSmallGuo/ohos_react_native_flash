@@ -81,11 +81,15 @@ JSVMRuntime::JSVMRuntime(
 
 JSVMRuntime::~JSVMRuntime() {
   microtaskQueue_.clear();
-  JSVMPointerValue::ReleasePointerValueList();
   OH_JSVM_CloseEnvScope(env, envScope);
   OH_JSVM_DestroyEnv(env);
   OH_JSVM_CloseVMScope(vm, vmScope);
   OH_JSVM_DestroyVM(vm);
+  // NOTE:
+  // JSVM environment destruction will clean up VM-side references for us.
+  // At this point we must not call any JSVM APIs using `env` anymore.
+  // We only need to delete the C++ wrapper nodes and unlink the list.
+  JSVMPointerValue::ReleasePointerValueList();
 }
 
 void JSVMRuntime::notifyMemoryPressure(JSVM_MemoryPressureLevel level) {

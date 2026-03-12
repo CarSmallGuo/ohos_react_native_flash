@@ -266,9 +266,23 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
     if (!head) {
       return;
     }
-    while (head->next) {
-      head->next->CleanUp();
+
+    // Walk the list starting from the first real node after the sentinel,
+    // unlink each node and delete it. We intentionally do NOT call any JSVM
+    // APIs here (such as OH_JSVM_DeleteReference). JSVM environment teardown
+    // is responsible for cleaning up VM-side references.
+    JSVMPointerValue* current = head->next;
+    while (current) {
+      JSVMPointerValue* nextNode = current->next;
+
+      // Detach from the list.
+      current->prev = nullptr;
+      current->next = nullptr;
+
+      delete current;
+      current = nextNode;
     }
+
     delete head;
     head = nullptr;
   }
