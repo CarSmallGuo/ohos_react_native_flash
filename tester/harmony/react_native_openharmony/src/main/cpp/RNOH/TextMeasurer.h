@@ -37,6 +37,10 @@ class TextMeasurer : public facebook::react::TextLayoutManagerDelegate {
       facebook::react::ParagraphAttributes paragraphAttributes,
       facebook::react::LayoutConstraints layoutConstraints) override;
 
+  float calcEffectiveFontMultiplier(
+      facebook::react::TextAttributes const& textAttributes,
+      facebook::react::ParagraphAttributes const& paragraphAttributes) const;
+    
   void dealTextCase(
       facebook::react::AttributedString& attributedString,
       facebook::react::ParagraphAttributes const& paragraphAttributes);

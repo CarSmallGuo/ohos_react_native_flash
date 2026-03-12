@@ -81,6 +81,27 @@ TextMeasurement TextMeasurer::measure(
     }
 }
 
+float TextMeasurer::calcEffectiveFontMultiplier(
+    facebook::react::TextAttributes const& textAttributes,
+    facebook::react::ParagraphAttributes const& paragraphAttributes) const {
+    if (!paragraphAttributes.allowFontScaling) {
+        return 1.0f;
+    }
+
+    float fontMultiplier = m_fontScale;
+    float maxFontSizeMultiplier = paragraphAttributes.maxFontSizeMultiplier;
+
+    // 优先使用 fragment 自身的 maxFontSizeMultiplier
+    if (!std::isnan(textAttributes.maxFontSizeMultiplier)) {
+        maxFontSizeMultiplier = textAttributes.maxFontSizeMultiplier;
+    }
+    if (!std::isnan(maxFontSizeMultiplier) && maxFontSizeMultiplier >= 1.0f) {
+        fontMultiplier = std::min(m_fontScale, maxFontSizeMultiplier);
+    }
+
+    return fontMultiplier;
+}
+
 void TextMeasurer::dealTextCase(
     facebook::react::AttributedString& attributedString,
     facebook::react::ParagraphAttributes const& paragraphAttributes) {
@@ -96,17 +117,7 @@ void TextMeasurer::dealTextCase(
             if (fragment.textAttributes.textTransform.has_value()) {
                 textCaseTransform(fragment.string, fragment.textAttributes.textTransform.value());
             }
-            float fontMultiplier = 1.0;
-            if (paragraphAttributes.allowFontScaling) {
-                fontMultiplier = m_fontScale;
-                float maxFontSizeMultiplier = paragraphAttributes.maxFontSizeMultiplier;
-                if (!isnan(fragment.textAttributes.maxFontSizeMultiplier)) {
-                    maxFontSizeMultiplier = fragment.textAttributes.maxFontSizeMultiplier;
-                }
-                if (!isnan(maxFontSizeMultiplier) && maxFontSizeMultiplier >= 1) {
-                    fontMultiplier = std::min(m_fontScale, maxFontSizeMultiplier);
-                }
-            }
+            float fontMultiplier = calcEffectiveFontMultiplier(fragment.textAttributes, paragraphAttributes);
             fragment.textAttributes.fontSize *= fontMultiplier;
         }
     }
