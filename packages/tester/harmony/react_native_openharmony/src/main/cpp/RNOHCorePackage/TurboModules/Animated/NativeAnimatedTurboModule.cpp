@@ -348,6 +348,14 @@ void NativeAnimatedTurboModule::startDisplaySoloist() {
   m_isDisplaySoloistRegistered.store(true);
 }
 
+void NativeAnimatedTurboModule::onMessageReceived(const ArkTSMessage& payload) {
+  if (payload.name == "FOREGROUND") {
+    startDisplaySoloist();
+  } else if (payload.name == "BACKGROUND") {
+    stopDisplaySoloist();
+  }
+}
+
 jsi::Value queueAndExecuteBatchedOperations(
     facebook::jsi::Runtime& rt,
     react::TurboModule& turboModule,
@@ -508,7 +516,8 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
             }
           },
           [this]() { this->stopDisplaySoloist(); },
-          m_ctx.displayMetricsManager) {
+          m_ctx.displayMetricsManager),
+      ArkTSMessageHub::Observer(std::move(ctx.arkTSMessageHub)) {
   methodMap_ = {
       {"startOperationBatch", {0, rnoh::startOperationBatch}},
       {"finishOperationBatch", {0, rnoh::finishOperationBatch}},
@@ -539,9 +548,7 @@ NativeAnimatedTurboModule::NativeAnimatedTurboModule(
 }
 
 NativeAnimatedTurboModule::~NativeAnimatedTurboModule() {
-  if (IsAtLeastApi20()) {
-    this->stopDisplaySoloist();
-  }
+  stopDisplaySoloist();
   if (m_initializedEventListener) {
     m_ctx.eventDispatcher->unregisterExpiredListeners();
   }
@@ -710,17 +717,14 @@ void NativeAnimatedTurboModule::runUpdates(long long frameTimeNanos) {
           }
           self->setNativeProps(tagsToUpdate);
         });
-  } catch (const std::exception& e) {
+  } catch (std::exception& e) {
     LOG(ERROR) << "Error in animation update: " << e.what();
-    if (!IsAtLeastApi20()) {
-      this->requestAnimationFrame();
-    }
   }
 }
 
 void NativeAnimatedTurboModule::setNativeProps(
     PropUpdatesList const& tagsToUpdate) {
-  if (auto instance = m_ctx.safeInstance.lock(); instance != nullptr) {
+  if (auto instance = m_ctx.instance.lock(); instance != nullptr) {
     for (auto const& [tag, props] : tagsToUpdate) {
       instance->synchronouslyUpdateViewOnUIThread(tag, props);
     }
@@ -731,7 +735,7 @@ void NativeAnimatedTurboModule::setNativeProps(
 void NativeAnimatedTurboModule::setNativeProps(
     facebook::react::Tag tag,
     folly::dynamic const& props) {
-  if (auto instance = m_ctx.safeInstance.lock(); instance != nullptr) {
+  if (auto instance = m_ctx.instance.lock(); instance != nullptr) {
     instance->synchronouslyUpdateViewOnUIThread(tag, props);
     return;
   }
@@ -741,7 +745,7 @@ void NativeAnimatedTurboModule::emitAnimationEndedEvent(
     facebook::jsi::Runtime& rt,
     facebook::react::Tag animationId,
     bool finished,
-    std::optional<double> value) {
+    double value) {
   emitDeviceEvent(
       rt,
       "onNativeAnimatedModuleAnimationFinished",
@@ -750,9 +754,7 @@ void NativeAnimatedTurboModule::emitAnimationEndedEvent(
         jsi::Object param(rt);
         param.setProperty(rt, "animationId", animationId);
         param.setProperty(rt, "finished", finished);
-        if (value.has_value()) {
-          param.setProperty(rt, "value", value.value());
-        }
+        param.setProperty(rt, "value", value);
         args.emplace_back(std::move(param));
       });
 }
@@ -796,13 +798,9 @@ void NativeAnimatedTurboModule::handleComponentEvent(
     std::string const& eventName,
     folly::dynamic payload) {
   auto lock = acquireLock();
-  try {
-    auto propUpdates =
-        m_animatedNodesManager.handleEvent(tag, eventName, payload);
-    setNativeProps(propUpdates);
-  } catch (const std::exception& e) {
-    LOG(ERROR) << "handleEvent Error in animation update: " << e.what();
-  }
+  auto propUpdates =
+      m_animatedNodesManager.handleEvent(tag, eventName, payload);
+  setNativeProps(propUpdates);
 }
 
 std::weak_ptr<facebook::react::CallbackWrapper>
@@ -817,7 +815,7 @@ NativeAnimatedTurboModule::EndCallback
 NativeAnimatedTurboModule::wrapEndCallbackWithJSInvoker(
     EndCallback&& endCallback) {
   return [jsInvoker = this->jsInvoker_, endCallback = std::move(endCallback)](
-             bool finished, std::optional<double> value) mutable {
+             bool finished, double value) mutable {
     jsInvoker->invokeAsync(
         [finished, value, endCallback = std::move(endCallback)] {
           endCallback(finished, value);

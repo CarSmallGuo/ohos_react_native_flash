@@ -8,19 +8,17 @@
 #pragma once
 
 #include <folly/Function.h>
-#include <glog/logging.h>
 #include <chrono>
 #include <functional>
-#include <future>
 #include <mutex>
-#include <unordered_set>
 #include "NativeVsyncHandle.h"
+#include "RNOH/ArkTSMessageHub.h"
 
 namespace rnoh {
 /**
  * @internal
  */
-class UITicker {
+class UITicker : public ArkTSMessageHub::Observer {
   using Task = folly::Function<void()>;
 
  public:
@@ -32,7 +30,9 @@ class UITicker {
     self->tick(std::chrono::steady_clock::now());
   }
 
-  UITicker() : m_vsyncHandle("UITicker") {}
+  explicit UITicker(ArkTSMessageHub::Shared arkTsMessageHub)
+      : m_vsyncHandle("UITicker"),
+        ArkTSMessageHub::Observer(std::move(arkTsMessageHub)) {}
 
   using Shared = std::shared_ptr<UITicker>;
 
@@ -68,14 +68,33 @@ class UITicker {
   std::vector<Task> m_tasks;
   std::unordered_map<int, std::function<void(Timestamp)>> m_listenerById;
   std::mutex listenersMutex;
+  bool m_isPaused = false;
   NativeVsyncHandle m_vsyncHandle;
   int m_nextListenerId = 0;
 
   void requestNextTick() {
     m_vsyncHandle.requestFrame(onTick, this);
   }
-
+  void onMessageReceived(const ArkTSMessage& payload) override {
+    if (payload.name == "FOREGROUND") {
+      onForeground();
+    } else if (payload.name == "BACKGROUND") {
+      onBackground();
+    }
+  };
+  void onForeground() {
+    if (m_isPaused) {
+      m_isPaused = false;
+      this->requestNextTick();
+    }
+  };
+  void onBackground() {
+    m_isPaused = true;
+  };
   void tick(Timestamp timestamp) {
+    if (m_isPaused) {
+      return;
+    }
     {
       auto lock = std::lock_guard(m_taskMtx);
       for (auto& task : m_tasks) {
