@@ -36,7 +36,7 @@ if(NOT DEFINED USE_HERMES)
 endif()
 message("USE_HERMES is set to: ${USE_HERMES}")
 if(USE_HERMES)
-    target_link_libraries(rnoh INTERFACE react-native-openharmony::hermes react-native-openharmony::hermestooling)
+    target_link_libraries(rnoh INTERFACE react-native-openharmony::hermesvm react-native-openharmony::hermestooling)
     target_compile_definitions(rnoh INTERFACE USE_HERMES=1)
 else()
     target_link_libraries(rnoh INTERFACE react-native-openharmony::jsvmtooling)
@@ -57,6 +57,11 @@ target_include_directories(
     ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/yoga
     ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/components/view/platform/cxx
     ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/graphics/platform/cxx
+    ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/imagemanager/platform/cxx
+    ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/components/text/platform/cxx
+    ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/textlayoutmanager/platform/cxx
+    ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/jsitooling
+    ${RNOH_CPP_DIR}/third-party/rn/ReactCommon/react/renderer/components/scrollview/platform/cxx
     ${RNOH_CPP_DIR}/third-party/hermes/API
     ${RNOH_CPP_DIR}/third-party/hermes/public
     ${RNOH_CPP_DIR}/third-party/folly
