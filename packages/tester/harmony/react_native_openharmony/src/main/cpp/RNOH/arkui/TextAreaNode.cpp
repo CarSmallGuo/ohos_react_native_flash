@@ -43,7 +43,7 @@ TextAreaNode::TextAreaNode(const ArkUINode::Context::Shared& context)
 
 TextAreaNode::~TextAreaNode() {
   if (IsAtLeastApi15()) {
-    registerNodeEvent(NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT);
+    unregisterNodeEvent(NODE_TEXT_AREA_ON_CHANGE_WITH_PREVIEW_TEXT);
   }
   for (auto eventType : TEXT_AREA_NODE_EVENT_TYPES) {
     unregisterNodeEvent(eventType);
