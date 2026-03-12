@@ -1,5 +1,13 @@
 # Changelog
 
+## v.0.77.59
+
+- fix：TextAreaNode does not unregister preview text event,([62cc0645b](https://gitcode.com/openharmony-sig/ohos_react_native/commit/62cc0645b2e0cb85ccb146040d07916f5073c0be))
+- [chore]: updated to version 6.1.0.316(0.77.58),([4916b08fa](https://gitcode.com/openharmony-sig/ohos_react_native/commit/4916b08fa4a6766863f572aad0ac9c88a385698f))
+- [chore]: updated to version 6.1.0.316(0.77.58),([fc3377bd0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fc3377bd02cbd2fc2c52ef0f4da9056b50658677))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([b79148ba1](https://gitcode.com/openharmony-sig/ohos_react_native/commit/b79148ba1d8e7f70b88f09d8d11b32952bf8b866))
+- Fix: Prevent unsafe reordering of Fabric Create mutations,([06b1b7794](https://gitcode.com/openharmony-sig/ohos_react_native/commit/06b1b7794eba13d014c6ffbfc35e11a823b32365))
+
 ## v.0.77.58
 
 - [chore]: updated to version 6.1.0.316(0.77.58),([fc3377bd0](https://gitcode.com/openharmony-sig/ohos_react_native/commit/fc3377bd02cbd2fc2c52ef0f4da9056b50658677))
