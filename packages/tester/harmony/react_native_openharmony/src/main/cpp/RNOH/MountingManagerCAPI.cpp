@@ -314,13 +314,13 @@ auto MountingManagerCAPI::getArkTSMutations(MutationList const& mutations)
 bool MountingManagerCAPI::isCAPIComponentByTag(facebook::react::Tag parentTag) {
   const auto& parentComponentInstance =
       m_componentInstanceRegistry->findByTag(parentTag);
-  if (parentComponentInstance) {
-    facebook::react::ShadowView parentShadowView;
-    parentShadowView.componentName =
-        parentComponentInstance->getComponentName().c_str();
-    return isCAPIComponent(parentShadowView);
+  if (!parentComponentInstance) {
+    return false;
   }
-  return false;
+  std::string componentName = parentComponentInstance->getComponentName();
+  facebook::react::ShadowView parentShadowView;
+  parentShadowView.componentName = componentName.c_str();
+  return isCAPIComponent(parentShadowView);
 }
 
 bool MountingManagerCAPI::isCAPIComponent(
