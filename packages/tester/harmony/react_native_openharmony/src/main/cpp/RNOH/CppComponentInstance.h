@@ -22,6 +22,7 @@
 #include "RNOH/ApiVersionCheck.h"
 #include "RNOH/Assert.h"
 #include "RNOH/ComponentInstance.h"
+#include "RNOH/arkui/TextInputNodeBase.h"
 
 using facebook::react::isZero;
 
@@ -487,7 +488,19 @@ class CppComponentInstance : public ComponentInstance,
     }
 
     if (props->accessibilityActions != old->accessibilityActions) {
-      localRoot.setAccessibilityActions(props->accessibilityActions);
+      if (dynamic_cast<TextInputNodeBase*>(&localRoot) == nullptr) {
+        localRoot.setAccessibilityActions(props->accessibilityActions);
+      } else {
+        std::vector<facebook::react::AccessibilityAction> filteredActions;
+        filteredActions.reserve(props->accessibilityActions.size());
+        for (const auto& action : props->accessibilityActions) {
+          if (action.name != "copy" && action.name != "cut" &&
+              action.name != "paste") {
+            filteredActions.push_back(action);
+          }
+        }
+        localRoot.setAccessibilityActions(filteredActions);
+      }
     }
 
     if (!isTransformManagedByAnimated) {
