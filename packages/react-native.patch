@@ -15589,3 +15589,92 @@ index 15eeeb36b..b64274ab0 100644
    ReactFabric = require('../implementations/ReactFabric-prod');
  }
 
+diff --git a/packages/react-native/Libraries/AppState/AppState.d.ts b/packages/react-native/Libraries/AppState/AppState.d.ts
+index 6333c8190565ceacbfa780e30d145465a86203e3..bdb472d633203ccaa0ed5b1028b30e70d1634136 100644
+--- a/packages/react-native/Libraries/AppState/AppState.d.ts
++++ b/packages/react-native/Libraries/AppState/AppState.d.ts
+@@ -32,7 +32,7 @@ import {NativeEventSubscription} from '../EventEmitter/RCTNativeAppEventEmitter'
+  *
+  * @see https://reactnative.dev/docs/appstate#app-states
+  */
+-export type AppStateEvent = 'change' | 'memoryWarning' | 'blur' | 'focus';
++export type AppStateEvent = 'change' | 'memoryWarning' | 'memoryLevelChange' | 'blur' | 'focus';
+ export type AppStateStatus =
+   | 'active'
+   | 'background'
+@@ -40,6 +40,11 @@ export type AppStateStatus =
+   | 'unknown'
+   | 'extension';
+ 
++export interface AppStateMemoryLevelInfo {
++  level: number;
++  levelName: string;
++}
++
+ export interface AppStateStatic {
+   currentState: AppStateStatus;
+   isAvailable: boolean;
+@@ -49,9 +54,19 @@ export interface AppStateStatic {
+    * type and providing the handler
+    */
+   addEventListener(
+-    type: AppStateEvent,
++    type: 'change',
+     listener: (state: AppStateStatus) => void,
+   ): NativeEventSubscription;
++
++  addEventListener(
++    type: 'memoryWarning' | 'blur' | 'focus',
++    listener: () => void,
++  ): NativeEventSubscription;
++
++  addEventListener(
++    type: 'memoryLevelChange',
++    listener: (info: AppStateMemoryLevelInfo) => void,
++  ): NativeEventSubscription;
+ }
+ 
+ export const AppState: AppStateStatic;
+diff --git a/packages/react-native/Libraries/AppState/AppState.js b/packages/react-native/Libraries/AppState/AppState.js
+index f82afa0f614245e5c0fe8396bf3ff37f83bb65b0..6322cc6ca78e1d0b61226c9d1487946ca8199e81 100644
+--- a/packages/react-native/Libraries/AppState/AppState.js
++++ b/packages/react-native/Libraries/AppState/AppState.js
+@@ -16,9 +16,15 @@ import NativeAppState from './NativeAppState';
+ 
+ export type AppStateValues = 'inactive' | 'background' | 'active';
+ 
++export type AppStateMemoryLevelInfo = {
++  level: number,
++  levelName: string,
++};
++
+ type AppStateEventDefinitions = {
+   change: [AppStateValues],
+   memoryWarning: [],
++  memoryLevelChange: [AppStateMemoryLevelInfo],
+   blur: [],
+   focus: [],
+ };
+@@ -27,6 +33,7 @@ type NativeAppStateEventDefinitions = {
+   appStateDidChange: [{app_state: AppStateValues}],
+   appStateFocusChange: [boolean],
+   memoryWarning: [],
++  memoryLevelChange: [AppStateMemoryLevelInfo],
+ };
+ 
+ /**
+@@ -108,6 +115,14 @@ class AppState {
+         // $FlowIssue[invalid-tuple-arity] Flow cannot refine handler based on the event type
+         const memoryWarningHandler: () => void = handler;
+         return emitter.addListener('memoryWarning', memoryWarningHandler);
++      case 'memoryLevelChange':
++        // $FlowIssue[invalid-tuple-arity] Flow cannot refine handler based on the event type
++        const memoryLevelChangeHandler: AppStateMemoryLevelInfo => void =
++          handler;
++        return emitter.addListener(
++          'memoryLevelChange',
++          memoryLevelChangeHandler,
++        );
+       case 'blur':
+       case 'focus':
+         // $FlowIssue[invalid-tuple-arity] Flow cannot refine handler based on the event type
