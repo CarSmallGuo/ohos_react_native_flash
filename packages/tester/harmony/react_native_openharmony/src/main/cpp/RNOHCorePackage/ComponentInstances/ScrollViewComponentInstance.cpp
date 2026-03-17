@@ -269,14 +269,11 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
     float offset,
     int32_t scrollNodeState) {
   m_onScrollCallsAfterFrameBeginCallCounter = 0;
-  if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
+  if ((!m_props->scrollEnabled && offset == 0) ||
+      shouldDisableScrollInteraction()) {
     m_recentScrollFrameOffset = 0;
     m_internalState = std::make_unique<CancelingScrollViewInternalState>(this);
     m_scrollNode.setEnableScrollInteraction(false);
-    return 0;
-  }
-  if (!m_props->scrollEnabled) {
-    m_recentScrollFrameOffset = 0;
     return 0;
   }
   m_recentScrollFrameOffset = offset;
