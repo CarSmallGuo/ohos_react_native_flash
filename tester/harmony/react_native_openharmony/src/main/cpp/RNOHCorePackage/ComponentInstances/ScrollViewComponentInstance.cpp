@@ -464,7 +464,8 @@ float ScrollViewComponentInstance::onScrollFrameBegin(
   // This is just an approximate judgment.
   // If you need an accurate result, you should assign the value in onTouchEvent.
   m_isPointerLikelyUp = arkUIScrollState != ScrollState::SCROLL;
-  if (!m_props->scrollEnabled || shouldDisableScrollInteraction()) {
+  if ((!m_props->scrollEnabled || shouldDisableScrollInteraction()) &&
+      offset == 0) {
     m_recentScrollFrameOffset = 0;
     m_scrollState = ScrollState::CANCELING;
     m_scrollNode.setEnableScrollInteraction(false);
