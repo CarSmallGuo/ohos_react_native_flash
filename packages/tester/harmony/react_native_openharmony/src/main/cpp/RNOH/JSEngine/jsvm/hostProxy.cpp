@@ -14,7 +14,8 @@
 
 namespace jsvm {
 
-std::deque<HostObjectProxy::GetterContext> HostObjectProxy::getterStack;
+thread_local std::deque<HostObjectProxy::GetterContext>
+    HostObjectProxy::getterStack;
 
 JSVM_PropertyHandlerConfigurationStruct HostObjectProxy::propertyCfg = {
     .genericNamedPropertyGetterCallback = HostObjectProxy::Getter,
