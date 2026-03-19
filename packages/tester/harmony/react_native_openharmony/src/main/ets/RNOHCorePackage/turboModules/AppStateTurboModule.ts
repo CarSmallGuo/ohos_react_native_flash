@@ -61,6 +61,15 @@ export class AppStateTurboModule extends AnyThreadTurboModule {
       },
 
       onMemoryLevel: (level: AbilityConstant.MemoryLevel) => {
+        const memoryLevelNames = [
+          'MEMORY_LEVEL_MODERATE',
+          'MEMORY_LEVEL_LOW',
+          'MEMORY_LEVEL_CRITICAL',
+        ];
+        this.ctx.rnInstance.emitDeviceEvent("memoryLevelChange", {
+          level,
+          levelName: memoryLevelNames[level] ?? 'UNKNOWN',
+        });
         if (level == AbilityConstant.MemoryLevel.MEMORY_LEVEL_CRITICAL) {
           this.ctx.rnInstance.emitDeviceEvent("memoryWarning", null);
         }
