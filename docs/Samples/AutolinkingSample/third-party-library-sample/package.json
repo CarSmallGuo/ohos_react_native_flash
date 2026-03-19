@@ -22,7 +22,7 @@
   ],
   "devDependencies": {
     "@react-native-community/cli": "15.0.1",
-    "@react-native-oh/react-native-harmony-cli": "file:../react-native-oh/react-native-oh-react-native-harmony-cli-0.77.22.tgz",
+    "@react-native-oh/react-native-harmony-cli": "file:../react-native-oh/react-native-oh-react-native-harmony-cli-0.77.59.tgz",
     "react": "18.3.1",
     "react-native": "0.77.1"
   },

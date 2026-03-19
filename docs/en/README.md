@@ -23,7 +23,7 @@ This section targets developers who want to create a new RNOH application, RNOH 
 
 ## Useful Links
 
-- [RN Libraries compatible with RNOH](https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88) - Centralized place that lists adapted RN libraries compatible with RNOH. If you plan to add the OpenHarmony platform to your RN project, consider evaluating your project's dependencies against the supported libraries.
+- [RN Libraries compatible with RNOH](https://gitcode.com/OpenHarmony-RN/usage-docs) - Centralized place that lists adapted RN libraries compatible with RNOH. If you plan to add the OpenHarmony platform to your RN project, consider evaluating your project's dependencies against the supported libraries.
 - [Supported RN API](./supported-api.md) — Overview of RNOH Compliance with React Native JS API
 - [Project Samples](./appendix.md) — Curated collection of project examples to help you understand how to integrate RNOH in OH application.
 - [RNOH Architecture](./architecture.md) — Peek under the hood of RNOH.
