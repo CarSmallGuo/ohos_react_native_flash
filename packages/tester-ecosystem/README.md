@@ -2,7 +2,7 @@
 
 The Ecosystem Tester verifies that the provided RNOH version does not introduce compile-time errors in projects that use common RNOH libraries. Based on the results of testing, RNOH maintainers can evaluate impact of removing deprecated software elements belonging to the native API.
 
-https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88
+https://gitcode.com/OpenHarmony-RN/usage-docs
 
 NOTE: If you are a library maintainer and the status of your library in the table below is outdated, please create a MR.
 
