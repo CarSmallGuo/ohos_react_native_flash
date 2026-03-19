@@ -360,7 +360,11 @@ class JSVMPointerValue : public JSVMRuntime::PointerValue {
         OH_JSVM_GetInstanceData(env, &data);
         facebook::react::MessageQueueThread* jsQueue =
             static_cast<facebook::react::MessageQueueThread*>(data);
-        jsQueue->runOnQueue([this]() { CleanUp(); });
+        jsQueue->runOnQueue([this]() {
+          if (head) {
+            CleanUp();
+          }
+        });
       }
     }
   }

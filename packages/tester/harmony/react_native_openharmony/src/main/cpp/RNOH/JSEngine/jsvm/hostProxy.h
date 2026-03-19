@@ -92,7 +92,7 @@ class HostObjectProxy : public HostProxy {
     JSVM_Value obj;
     JSVM_Value key;
   };
-  static std::deque<GetterContext> getterStack;
+  static thread_local std::deque<GetterContext> getterStack;
   std::shared_ptr<HostObject> hostObject;
   JSVMRuntime& rt;
 };
