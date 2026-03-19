@@ -115,6 +115,99 @@ index 0000000000000000000000000000000000000000..07f3fc1313ea7920ee76e64b52a77d8a
 +    options?: AlertDelegateOptions,
 +  ): void;
 +}
+diff --git a/packages/react-native/Libraries/AppState/AppState.d.ts b/packages/react-native/Libraries/AppState/AppState.d.ts
+index 6333c819056..bdb472d6332 100644
+--- a/packages/react-native/Libraries/AppState/AppState.d.ts
++++ b/packages/react-native/Libraries/AppState/AppState.d.ts
+@@ -32,7 +32,7 @@ import {NativeEventSubscription} from '../EventEmitter/RCTNativeAppEventEmitter'
+  *
+  * @see https://reactnative.dev/docs/appstate#app-states
+  */
+-export type AppStateEvent = 'change' | 'memoryWarning' | 'blur' | 'focus';
++export type AppStateEvent = 'change' | 'memoryWarning' | 'memoryLevelChange' | 'blur' | 'focus';
+ export type AppStateStatus =
+   | 'active'
+   | 'background'
+@@ -40,6 +40,11 @@ export type AppStateStatus =
+   | 'unknown'
+   | 'extension';
+ 
++export interface AppStateMemoryLevelInfo {
++  level: number;
++  levelName: string;
++}
++
+ export interface AppStateStatic {
+   currentState: AppStateStatus;
+   isAvailable: boolean;
+@@ -49,9 +54,19 @@ export interface AppStateStatic {
+    * type and providing the handler
+    */
+   addEventListener(
+-    type: AppStateEvent,
++    type: 'change',
+     listener: (state: AppStateStatus) => void,
+   ): NativeEventSubscription;
++
++  addEventListener(
++    type: 'memoryWarning' | 'blur' | 'focus',
++    listener: () => void,
++  ): NativeEventSubscription;
++
++  addEventListener(
++    type: 'memoryLevelChange',
++    listener: (info: AppStateMemoryLevelInfo) => void,
++  ): NativeEventSubscription;
+ }
+ 
+ export const AppState: AppStateStatic;
+diff --git a/packages/react-native/Libraries/AppState/AppState.js b/packages/react-native/Libraries/AppState/AppState.js
+index 7c018733ff7..42170f531cd 100644
+--- a/packages/react-native/Libraries/AppState/AppState.js
++++ b/packages/react-native/Libraries/AppState/AppState.js
+@@ -29,6 +29,11 @@ export type AppStateStatus =
+   | 'extension'
+   | 'unknown';
+ 
++export type AppStateMemoryLevelInfo = {
++  level: number,
++  levelName: string,
++};
++
+ /**
+  * change - This even is received when the app state has changed.
+  * memoryWarning - This event is used in the need of throwing memory warning or releasing it.
+@@ -38,6 +43,7 @@ export type AppStateStatus =
+ type AppStateEventDefinitions = {
+   change: [AppStateStatus],
+   memoryWarning: [],
++  memoryLevelChange: [AppStateMemoryLevelInfo],
+   blur: [],
+   focus: [],
+ };
+@@ -48,6 +54,7 @@ type NativeAppStateEventDefinitions = {
+   appStateDidChange: [{app_state: AppStateStatus}],
+   appStateFocusChange: [boolean],
+   memoryWarning: [],
++  memoryLevelChange: [AppStateMemoryLevelInfo],
+ };
+ 
+ /**
+@@ -129,6 +136,14 @@ class AppStateImpl {
+         // $FlowFixMe[invalid-tuple-arity] Flow cannot refine handler based on the event type
+         const memoryWarningHandler: () => void = handler;
+         return emitter.addListener('memoryWarning', memoryWarningHandler);
++      case 'memoryLevelChange':
++        // $FlowFixMe[invalid-tuple-arity] Flow cannot refine handler based on the event type
++        const memoryLevelChangeHandler: AppStateMemoryLevelInfo => void =
++          handler;
++        return emitter.addListener(
++          'memoryLevelChange',
++          memoryLevelChangeHandler,
++        );
+       case 'blur':
+       case 'focus':
+         // $FlowFixMe[invalid-tuple-arity] Flow cannot refine handler based on the event type
 diff --git a/packages/react-native/Libraries/Animated/createAnimatedComponent.js b/packages/react-native/Libraries/Animated/createAnimatedComponent.js
 index 345c1ac29ab3ea3036371170db98500b7e35f680..b77d5101a050e50510c4d1ea5ecd1937bf5e6a09 100644
 --- a/packages/react-native/Libraries/Animated/createAnimatedComponent.js
