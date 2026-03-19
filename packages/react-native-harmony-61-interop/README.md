@@ -6,7 +6,7 @@ This package is designed for React Native application developers maintaining a p
 
 This guide assumes the reader has prepared a React Native OpenHarmony (RNOH) development environment and has run their first RNOH app.
 
-The reader is also expected to identify external libraries used by their RN 61 project that support RNOH 0.77 and provide a compatible API. A list of libraries compatible with RNOH is available here: [RNOH libraries overview](https://gitee.com/react-native-oh-library/usage-docs#rnoh-%E4%B8%89%E6%96%B9%E5%BA%93%E6%80%BB%E8%A7%88).
+The reader is also expected to identify external libraries used by their RN 61 project that support RNOH 0.77 and provide a compatible API. A list of libraries compatible with RNOH is available here: [RNOH libraries overview](https://gitcode.com/OpenHarmony-RN/usage-docs).
 
 
 ## Project Structure
