@@ -30,8 +30,8 @@
     "harmony.tar.gz"
   ],
   "peerDependencies": {
-    "react": "*",
-    "react-native": "*"
+    "react": "18.3.1",
+    "react-native": "0.77.1"
   },
   "devDependencies": {
     "@types/react": "^18.2.47",
