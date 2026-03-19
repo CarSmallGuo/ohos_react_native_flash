@@ -672,7 +672,8 @@ void SchedulerDelegate::performTransaction(
                   });
             };
 
-        if (IsParallelizationEnabled()) {
+        if (IsParallelizationEnabled() &&
+            (deviceType() != "isFoldableDevice")) {
           facebook::react::SystraceSection s(
               "#RNOH::SchedulerDelegate::didMount");
           auto job_partner =
@@ -736,8 +737,9 @@ void SchedulerDelegate::performTransaction(
 
           const bool inConfigChangeWindow =
               splitMutation && isInConfigChangeWindow();
-          const bool inLoadWindow = IsSpecialEquipment() || (!splitMutation) ||
-              inConfigChangeWindow || isInInitialLoadWindow(surfaceId);
+          const bool inLoadWindow = (deviceType() != "phone") ||
+              (!splitMutation) || inConfigChangeWindow ||
+              isInInitialLoadWindow(surfaceId);
           if (inLoadWindow) {
             auto allOther = std::move(otherMutationList);
             performOnMainThread(
