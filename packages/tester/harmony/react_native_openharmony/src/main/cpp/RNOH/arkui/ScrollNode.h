@@ -152,6 +152,14 @@ class ScrollNode : public ArkUINode {
   ScrollNode& setFriction(float friction);
 
   /**
+   * @brief Setting the limit of the fling speed.
+   *
+   * @param flingSpeedLimit The limit of the fling speed.
+   * @return ScrollNode& Reference to the ScrollNode object.
+   */
+  ScrollNode& setFlingSpeedLimit(float flingSpeedLimit);
+
+  /**
    * @brief Set edge sliding effect.
    *
    * @param bounces Whether the scroll node bounces.
