@@ -89,8 +89,8 @@ Add `package.json` to the `RTNCalculator` directory.
   },
   "devDependencies": {
     "@types/react": "^18.2.47",
-    "react": "18.2.0",
-    "react-native": "0.72.5"
+    "react": "18.3.1",
+    "react-native": "0.77.1"
   },
   "dependencies": {}
 }
