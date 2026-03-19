@@ -609,7 +609,7 @@ export class RNInstanceImpl implements RNInstance {
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
     cacheDir?: string,
-    private shouldEnableModalContentShrink: boolean = true,
+    private shouldEnableModalContentShrink: boolean = false,
     private shouldEnableBackgroundGC: boolean = false,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
