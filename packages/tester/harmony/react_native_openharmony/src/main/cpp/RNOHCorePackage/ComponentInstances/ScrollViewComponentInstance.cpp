@@ -667,19 +667,26 @@ void ScrollViewComponentInstance::updateContentClippedSubviews() {
 facebook::react::Float
 ScrollViewComponentInstance::getFrictionFromDecelerationRate(
     facebook::react::Float decelerationRate) {
-  // default deceleration rate and friction values differ between ArkUI and RN
-  // so we adapt the decelerationRate accordingly to resemble iOS behaviour
-  // iOS's UIScrollView supports only two values of decelerationRate
-  // called 'normal' and 'fast' and maps all other to the nearest of those two
-  facebook::react::Float IOS_NORMAL = 0.998;
-  facebook::react::Float IOS_FAST = 0.99;
-  facebook::react::Float ARKUI_FAST = 2;
-  facebook::react::Float ARKUI_NORMAL = 0.75;
-  if (decelerationRate < (IOS_NORMAL + IOS_FAST) / 2) {
-    return ARKUI_FAST;
-  } else {
+  constexpr facebook::react::Float ARKUI_NORMAL = 0.75f;
+  constexpr facebook::react::Float ARKUI_FAST = 2.0f;
+  constexpr facebook::react::Float HARMONY_NORMAL = 0.997f;
+  constexpr facebook::react::Float HARMONY_FAST = 0.992f;
+
+  // 1. Robustness check: Fallback to default (Normal) for out of bounds [0, 1)
+  // friction must be > 0, so decelerationRate must be strictly < 1.0.
+  if (decelerationRate < 0.0f || decelerationRate >= 1.0f) {
     return ARKUI_NORMAL;
   }
+
+  // 2. Fast path for most common scenarios (normal and fast presets)
+  if (std::abs(decelerationRate - HARMONY_NORMAL) < 0.00001f) {
+    return ARKUI_NORMAL;
+  }
+  if (std::abs(decelerationRate - HARMONY_FAST) < 0.00001f) {
+    return ARKUI_FAST;
+  }
+
+  return 250.0f * (1.0f - decelerationRate);
 }
 
 void ScrollViewComponentInstance::scrollToEnd(bool animated) {
