@@ -605,7 +605,7 @@ export class RNInstanceImpl implements RNInstance {
     backPressHandler?: () => void,
     private jsvmInitOptions?: ReadonlyArray<JSVMInitOption>,
     private hspModuleName?: string,
-    private shouldEnableModalContentShrink: boolean = true,
+    private shouldEnableModalContentShrink: boolean = false,
     private shouldEnableBackgroundGC: boolean = false,
   ) {
     this.logMarker("REACT_INSTANCE_INIT_START")
