@@ -197,6 +197,22 @@ void TouchEventDispatcher::findTargetAndSendTouchEvent(
 
     auto touch = convertTouchPointToReactTouch(
         activeTouch, eventTarget, timestampSeconds, rootTarget);
+        
+    if (!touch.has_value()) {
+      // Original target is lost (unmounted). Attempt to find a new target at the same coordinates.
+      auto [newTarget, newPoint] = findTargetForTouchPoint(
+        Point{.x = static_cast<facebook::react::Float>(activeTouch.nodeX),
+              .y = static_cast<facebook::react::Float>(activeTouch.nodeY)},
+        rootTarget);
+
+      if (newTarget != nullptr) {
+        // Update the mapping table to bind this touch ID to the newly discovered component
+        // Recalculate coordinates based on the new target's coordinate space.
+        m_touchTargetByTouchId[activeTouch.id] = newTarget;
+        touch = convertTouchPointToReactTouch(activeTouch, newTarget, timestampSeconds, rootTarget);
+      }
+    }
+        
     if (!touch.has_value() ||
         touchEvent.action == UI_TOUCH_EVENT_ACTION_CANCEL) {
       Point rootPoint{
