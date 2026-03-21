@@ -33,7 +33,18 @@ if(SPLIT_MUTATION_ENABLE)
 endif()
 
 add_compile_options("-Wno-error=unused-command-line-argument")
+add_compile_options(
+ 	     "-fstack-protector-strong"
+ 	     "-fPIC"
+ 	 )
 
+add_link_options(
+ 	      "-Wl,-z,relro"
+ 	      "-Wl,-z,now"
+ 	      "-Wl,-z,noexecstack"
+ 	      "-pie"
+ 	 ) 	 
+ 	 
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include)
 
