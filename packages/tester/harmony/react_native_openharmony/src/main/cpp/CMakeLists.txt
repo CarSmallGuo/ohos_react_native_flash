@@ -20,7 +20,33 @@ if(NOT DEFINED USE_HERMES)
 endif()
 message("USE_HERMES is set to: ${USE_HERMES}")
 
+set(CMAKE_SKIP_BUILD_RPATH TRUE)
+
 add_compile_options("-Wno-error=unused-command-line-argument")
+
+add_compile_options(
+    "-fstack-protector-strong"
+    "-fPIC"
+)
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    add_link_options(
+        "-Wl,-z,relro"
+        "-Wl,-z,now"
+        "-Wl,-z,noexecstack"
+        "-pie"
+        "-Wl,--build-id"
+    )
+    message(STATUS "Release build: Symbols will be separated for debugging")
+else()
+    add_link_options(
+        "-Wl,-z,relro"
+        "-Wl,-z,now"
+        "-Wl,-z,noexecstack"
+        "-pie"
+    )
+    message(STATUS "Debug build: Symbols retained for debugging")
+endif()
 
 # @internal
 option(ENABLE_COMPILE_OPTIMIZATIONS "Enable or disable compiler

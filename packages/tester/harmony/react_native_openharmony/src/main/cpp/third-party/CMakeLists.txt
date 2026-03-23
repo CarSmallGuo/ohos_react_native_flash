@@ -74,6 +74,6 @@ target_sources(
  )
 
 target_link_libraries(folly PUBLIC Boost::context Boost::algorithm
-                                   Boost::intrusive fmt::fmt glog double-conversion fast_float)
+                                   fmt::fmt glog double-conversion fast_float)
 
 add_subdirectory("rn")
