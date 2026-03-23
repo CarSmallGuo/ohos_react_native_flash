@@ -1,9 +1,12 @@
 {
   "name": "@react-native-oh/react-native-harmony-61-interop",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.61.16",
   "description": "",
   "main": "index.js",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "scripts": {
     "setup": "pnpm codegen-lib",
     "prepack": "pnpm build",
@@ -12,13 +15,13 @@
   },
   "files": [
     "compat",
-    "harmony",
     "Libraries",
     "patched-virtualized-list",
     "polyfills",
     "src",
     "index.js",
-    "README.md"
+    "README.md",
+    "./react_native_harmony_61_interop.har"  
   ],
   "keywords": [],
   "author": "",
