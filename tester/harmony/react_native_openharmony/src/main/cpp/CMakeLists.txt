@@ -33,7 +33,25 @@ if(SPLIT_MUTATION_ENABLE)
 endif()
 
 add_compile_options("-Wno-error=unused-command-line-argument")
-
+# 安全编译选项：
+# -fstack-protector-strong: 启用强栈保护，防止栈溢出攻击
+# -fPIC: 生成位置无关代码，用于共享库
+add_compile_options(
+ 	     "-fstack-protector-strong"
+ 	     "-fPIC"
+ 	 )
+# 安全链接选项：
+# -Wl,-z,relro: 将只读重定位段标记为只读后重定位
+# -Wl,-z,now: 立即解析所有符号，防止延迟绑定攻击
+# -Wl,-z,noexecstack: 标记栈不可执行，防止代码注入攻击
+# -pie: 生成位置无关可执行文件
+add_link_options(
+ 	      "-Wl,-z,relro"
+ 	      "-Wl,-z,now"
+ 	      "-Wl,-z,noexecstack"
+ 	      "-pie"
+ 	 ) 	 
+ 	 
 include_directories(${NATIVERENDER_ROOT_PATH}
                     ${NATIVERENDER_ROOT_PATH}/include)
 

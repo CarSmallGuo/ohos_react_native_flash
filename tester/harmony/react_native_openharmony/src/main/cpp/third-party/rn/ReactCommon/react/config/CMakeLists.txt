@@ -13,9 +13,18 @@ add_compile_options(
         -Wall
         -Wpedantic
         -Wno-gnu-zero-variadic-macro-arguments
-        -DLOG_TAG=\"Fabric\")
+        -DLOG_TAG=\"Fabric\"
+        -fstack-protector-strong
+        -fPIC)
 
 file(GLOB react_config_SRC CONFIGURE_DEPENDS *.cpp)
 add_library(react_config SHARED ${react_config_SRC})
 
 target_include_directories(react_config PUBLIC ${REACT_COMMON_DIR})
+
+target_link_options(react_config PRIVATE
+    "-Wl,-z,relro"
+    "-Wl,-z,now"
+    "-Wl,-z,noexecstack"
+    "-pie"
+)
