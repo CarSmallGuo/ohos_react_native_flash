@@ -1,6 +1,6 @@
 {
   "name": "@rnoh/hvigor-plugin",
-  "version": "0.77.59",
+  "version": "0.77.61",
   "description": "",
   "main": "dist/index.js",
   "scripts": {
