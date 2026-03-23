@@ -172,7 +172,7 @@ class GuideLayout {
   // Modal -> L1 -> L2 -> L3 -> L4 -> L5
   float topDistance_ = 0.0f;
 
-  bool enableModalContentShrink_ = true;
+  bool enableModalContentShrink_ = false;
 
   // Keyboard height from ArkTS layer (0 = hidden)
   float keyboardHeight_ = 0.0f;

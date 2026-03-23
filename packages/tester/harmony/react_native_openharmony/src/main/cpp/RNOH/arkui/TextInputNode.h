@@ -23,9 +23,18 @@ class TextInputNodeDelegate {
   virtual ~TextInputNodeDelegate() = default;
 
   /**
+   * @brief Callback that is called when the text input's text changes.You only
+   * need to overwrite one of these onChange methods, it is recommended to use
+   * onChange(std::string text, std::string extendStr), which supports the input
+   * @param node The text input's node.
+   * @param text The text input's text.
+   */
+  virtual void onChange(ArkUINode* node, const std::string& text) {}
+  /**
    * @brief Callback that is called when the text input's text changes.
    * @param node The text input's node.
    * @param text The text input's text.
+   * @param extendStr The preview text area's text.
    */
   virtual void onChange(
       ArkUINode* node,
@@ -94,6 +103,7 @@ class TextInputNodeDelegate {
    * @Deprecated: use onChange(ArkUINode*, const std::string&).
    * Deprecated when preparing 0.77 for release.
    */
+  virtual void onChange(std::string text) {}
   virtual void onChange(std::string text, std::string extendStr = "") {}
 
   /**

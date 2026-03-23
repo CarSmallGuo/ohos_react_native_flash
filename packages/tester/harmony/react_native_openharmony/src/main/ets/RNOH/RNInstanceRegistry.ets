@@ -140,7 +140,7 @@ export class RNInstanceRegistry {
       options.jsvmInitOptions,
       options.hspModuleName,
       this.cacheDir,
-      options.enableModalContentShrink ?? true,
+      options.enableModalContentShrink ?? false,
       options.enableBackgroundGC ?? false,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);
