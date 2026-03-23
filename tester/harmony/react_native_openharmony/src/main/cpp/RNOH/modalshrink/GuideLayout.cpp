@@ -551,7 +551,7 @@ bool GuideLayout::checkModalNeedsScaling(
         continue;
       }
       float childTop = YGNodeLayoutGetTop(child);
-      float childHeight = findMaxContentHeight(child, screenHeight);
+      float childHeight = YGNodeLayoutGetHeight(child);
       float childBottom = childTop + childHeight;
       if (childBottom > maxContentHeight) {
         maxContentHeight = childBottom;
@@ -582,11 +582,11 @@ bool GuideLayout::checkModalNeedsScaling(
   // Calculate top distance: L4.top + L5.top
   float topDist = calculateTopDistance(L4);
 
-  bool needsScale = maxContentHeight > screenHeight + 0.5;
+  bool needsScale = maxContentHeight > screenHeight + 10;
 
   // Additional scaling condition: if topDistance_ < 30
   constexpr float MIN_TOP_THRESHOLD = 30.0f;
-  bool needsScaleForSmallTop = (topDist < MIN_TOP_THRESHOLD);
+  bool needsScaleForSmallTop = (topDist < MIN_TOP_THRESHOLD&& topDist ! = 0);
   float newScaleFactor = scaleFactor_;
   if (needsScale) {
     // Auto-calculate scale factor: available height / content height
