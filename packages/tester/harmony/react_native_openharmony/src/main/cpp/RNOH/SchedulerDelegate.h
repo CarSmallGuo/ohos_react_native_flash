@@ -52,6 +52,7 @@ class SchedulerDelegate final : public facebook::react::SchedulerDelegate {
       override;
 
   static void markConfigurationChange();
+  static void notifyModalVisibilityChanged(bool visible);
 
   void schedulerDidRequestPreliminaryViewAllocation(
       const ShadowNode& shadowView) override;
