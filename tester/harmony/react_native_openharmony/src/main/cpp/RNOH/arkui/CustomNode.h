@@ -40,7 +40,8 @@ class CustomNode : public ArkUINode {
  protected:
   CustomNodeDelegate* m_customNodeDelegate;
   int32_t m_activeScrollChildId = -1;
-
+  std::weak_ptr<class TaskExecutor> m_taskExecutor;
+  
  public:
   explicit CustomNode(const ArkUINode::Context::Shared& context = nullptr);
   ~CustomNode() override;

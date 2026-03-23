@@ -15,6 +15,7 @@
 #include "RNOH/ComponentInstance.h"
 #include "RNOH/CppComponentInstance.h"
 #include "RNOH/ApiVersionCheck.h"
+#include "RNOH/TaskExecutor/TaskExecutor.h"
 #include <chrono>
 
 namespace rnoh {
@@ -54,6 +55,8 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_MEASURE, 89, userCallback_));
   maybeThrow(NativeNodeApi::getInstance()->registerNodeCustomEvent(
       m_nodeHandle, ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT, 90, userCallback_));
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
+      m_nodeHandle, NODE_ON_SIZE_CHANGE, 0, this));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would 
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -100,6 +103,18 @@ void CustomNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     EventArgs& eventArgs) {
   ArkUINode::onNodeEvent(eventType, eventArgs);
+if (eventType == ArkUI_NodeEventType::NODE_ON_SIZE_CHANGE) {
+    float oldW = eventArgs[0].f32;
+    float oldH = eventArgs[1].f32;
+    float newW = eventArgs[2].f32;
+    float newH = eventArgs[3].f32;
+    // skip the initial render
+    if (oldW > 0 || oldH > 0) {
+        if (std::abs(newW - oldW) > 0.1f || std::abs(newH - oldH) > 0.1f) {
+            startDebounceTimer(); 
+        }
+    }
+}
   if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
       eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
       eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
@@ -183,19 +198,21 @@ CustomNode& CustomNode::setFocusable(bool focusable) {
 }
 
 void CustomNode::startDebounceTimer() {
-  // Cancel any existing timer
-  m_timerCancelled = true;
-  m_timerCV.notify_all();
-
-  // Detach previous thread
-  if (m_debounceThread.joinable()) {
-    m_debounceThread.detach();
+  if (IsAtLeastApi24()){
+    // Cancel any existing timer
+    m_timerCancelled = true;
+    m_timerCV.notify_all();
+  
+    // Detach previous thread
+    if (m_debounceThread.joinable()) {
+      m_debounceThread.detach();
+    }
+  
+    // Start new timer
+    m_timerCancelled = false;
+    m_timerRunning = true;
+    m_debounceThread = std::thread(&CustomNode::debounceTimerFunc, this);
   }
-
-  // Start new timer
-  m_timerCancelled = false;
-  m_timerRunning = true;
-  m_debounceThread = std::thread(&CustomNode::debounceTimerFunc, this);
 }
 
 void CustomNode::stopDebounceTimer() {
@@ -220,7 +237,22 @@ void CustomNode::debounceTimerFunc() {
   
   // Timer completed without being cancelled - this is the last insertChild
   if (m_timerRunning && !m_timerCancelled) {
-     NativeNodeApi::getInstance()->markDirty(getArkUINodeHandle(), ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+    auto nodeHandle = getArkUINodeHandle();
+    
+    // Try to get TaskExecutor from weak_ptr
+    auto taskExecutor = m_taskExecutor.lock();
+    if (taskExecutor) {
+      // Post markDirty to the main thread using TaskExecutor
+      LOG(INFO) << "CustomNode: Scheduling markDirty on main thread via TaskExecutor";
+      taskExecutor->runTask(TaskThread::MAIN, [nodeHandle]() {
+        NativeNodeApi::getInstance()->markDirty(nodeHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+        LOG(INFO) << "CustomNode: markDirty executed on main thread";
+      });
+    } else {
+      // Fallback: call markDirty directly (may cause crash if not on main thread)
+      LOG(WARNING) << "CustomNode: TaskExecutor not available, calling markDirty directly (may crash)";
+      NativeNodeApi::getInstance()->markDirty(nodeHandle, ArkUI_NodeDirtyFlag::NODE_NEED_MEASURE);
+    }
   }
   
   m_timerRunning = false;
