@@ -1,15 +1,15 @@
 [submodule "native/rnoh/src/main/cpp/folly"]
 	path = tester/harmony/react_native_openharmony/src/main/cpp/third-party/folly
-	url = https://github.com/facebook/folly
+	url = https://gitcode.com/GitHub_Trending/fol/folly.git
 [submodule "native/rnoh/src/main/cpp/fmt"]
 	path = tester/harmony/react_native_openharmony/src/main/cpp/third-party/fmt
-	url = https://github.com/fmtlib/fmt
+	url = https://gitcode.com/gh_mirrors/fmt5/fmt.git
 [submodule "native/rnoh/src/main/cpp/third-party/hermes"]
 	path = tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes
-	url = https://github.com/facebook/hermes
+	url = https://gitcode.com/gh_mirrors/hermes/hermes.git
 [submodule "native/rnoh/src/main/cpp/third-party/boost"]
 	path = tester/harmony/react_native_openharmony/src/main/cpp/third-party/boost
-	url = https://github.com/boostorg/boost.git
+	url = https://gitcode.com/gh_mirrors/bo/boost.git
 [submodule "native/rnoh/src/main/cpp/third-party/libevent-sub"]
 	path = tester/harmony/react_native_openharmony/src/main/cpp/third-party/libevent
-	url = https://github.com/libevent/libevent
+	url = https://gitcode.com/gh_mirrors/li/libevent.git
