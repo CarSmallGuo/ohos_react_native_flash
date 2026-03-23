@@ -13,11 +13,20 @@ add_compile_options(
         -Wall
         -Wpedantic
         -Wno-gnu-zero-variadic-macro-arguments
-        -DLOG_TAG=\"Fabric\")
+        -DLOG_TAG=\"Fabric\"
+        -fstack-protector-strong
+        -fPIC)
 
 file(GLOB react_render_debug_SRC CONFIGURE_DEPENDS *.cpp)
 add_library(react_render_debug SHARED ${react_render_debug_SRC})
 
 target_include_directories(react_render_debug PUBLIC ${REACT_COMMON_DIR})
+
+target_link_options(react_render_debug PRIVATE
+    "-Wl,-z,relro"
+    "-Wl,-z,now"
+    "-Wl,-z,noexecstack"
+    "-pie"
+)
 
 target_link_libraries(react_render_debug folly_runtime)
