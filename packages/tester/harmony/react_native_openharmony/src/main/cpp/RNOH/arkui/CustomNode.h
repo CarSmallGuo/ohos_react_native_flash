@@ -12,6 +12,7 @@
 #include <mutex>
 #include <thread>
 #include "ArkUINode.h"
+#include "RNOH/TaskExecutor/TaskExecutor.h"
 
 // When the enum is available, use it; otherwise use the known integer value
 #ifdef NODE_ON_CUSTOM_OVERFLOW_SCROLL
@@ -66,6 +67,7 @@ class CustomNode : public ArkUINode {
  protected:
   CustomNodeDelegate* m_customNodeDelegate;
   int32_t m_activeScrollChildId = -1;
+  std::weak_ptr<class TaskExecutor> m_taskExecutor;
 
   /**
    * @brief Called when ArkUI_NodeCustomEventType is
@@ -202,17 +204,9 @@ class CustomNode : public ArkUINode {
 
   int32_t m_measuredWidth = 0;
   int32_t m_measuredHeight = 0;
+  std::optional<TaskExecutor::DelayedTask> m_delayedMeasureTask;
 
-  // Debounce timer for insertChild
-  std::thread m_debounceThread;
-  std::atomic<bool> m_timerRunning{false};
-  std::atomic<bool> m_timerCancelled{false};
-  std::mutex m_timerMutex;
-  std::condition_variable m_timerCV;
-
-  void startDebounceTimer();
-  void stopDebounceTimer();
-  void debounceTimerFunc();
+  void delayMeasure();
 };
 
 } // namespace rnoh
