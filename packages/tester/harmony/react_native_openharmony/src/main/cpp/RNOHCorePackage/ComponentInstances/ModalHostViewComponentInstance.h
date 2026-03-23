@@ -31,6 +31,7 @@ class ModalHostViewComponentInstance
   std::shared_ptr<UIInputEventHandler> m_touchHandler;
   std::shared_ptr<ArkTSMessageHandler> m_displaySizeChangeHandler;
   std::optional<ScreenOrientation> m_screenOrientation;
+  bool m_modalVisibilityReported{false};
 
  private:
   void updateDisplayRect(
@@ -42,6 +43,7 @@ class ModalHostViewComponentInstance
 
  public:
   ModalHostViewComponentInstance(Context context);
+  ~ModalHostViewComponentInstance() override;
 
   std::weak_ptr<UIInputEventHandler> getUIInputEventHandler() override {
     return m_touchHandler;
