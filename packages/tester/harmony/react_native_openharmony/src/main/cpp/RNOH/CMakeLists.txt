@@ -59,3 +59,18 @@ if(ALL_CONTAINERS_CLICKABLE)
   target_compile_definitions(rnoh_core
                              PUBLIC ALL_CONTAINERS_CLICKABLE)
 endif()
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    find_program(OBJCOPY llvm-objcopy)
+    if(NOT OBJCOPY)
+        find_program(OBJCOPY objcopy)
+    endif()
+    if(OBJCOPY)
+        add_custom_command(TARGET rnoh_core POST_BUILD
+            COMMAND ${OBJCOPY} --only-keep-debug $<TARGET_FILE:rnoh_core> $<TARGET_FILE:rnoh_core>.sym
+            COMMAND ${OBJCOPY} --strip-debug $<TARGET_FILE:rnoh_core>
+            COMMAND ${OBJCOPY} --add-gnu-debuglink=$<TARGET_FILE:rnoh_core>.sym $<TARGET_FILE:rnoh_core>
+            COMMENT "Separating debug symbols for rnoh_core"
+        )
+    endif()
+endif()
