@@ -1,27 +1,27 @@
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/boost"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/boost
-	url = https://github.com/boostorg/boost.git
+	url = https://gitcode.com/gh_mirrors/bo/boost.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fmt"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fmt
-	url = https://github.com/fmtlib/fmt.git
+	url = https://gitcode.com/gh_mirrors/fmt5/fmt.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/folly"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/folly
-	url = https://github.com/facebook/folly.git
+	url = https://gitcode.com/GitHub_Trending/fol/folly.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/double-conversion"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/double-conversion
-	url = https://github.com/google/double-conversion.git
+	url = https://gitcode.com/gh_mirrors/do/double-conversion.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/glog"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/glog
-	url = https://github.com/google/glog.git
+	url = https://gitcode.com/gh_mirrors/glog6/glog.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/libevent"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/libevent
-	url = https://github.com/libevent/libevent.git
+	url = https://gitcode.com/gh_mirrors/li/libevent.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fast_float"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/fast_float
-	url = https://github.com/fastfloat/fast_float.git
+	url = https://gitcode.com/gh_mirrors/fa/fast_float.git
 [submodule "packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes"]
 	path = packages/tester/harmony/react_native_openharmony/src/main/cpp/third-party/hermes
-	url = https://github.com/facebook/hermes.git
+	url = https://gitcode.com/gh_mirrors/hermes/hermes.git
 [submodule "packages/react-native"]
 	path = packages/react-native
-	url = https://github.com/facebook/react-native
+	url = https://gitcode.com/GitHub_Trending/re/react-native.git
