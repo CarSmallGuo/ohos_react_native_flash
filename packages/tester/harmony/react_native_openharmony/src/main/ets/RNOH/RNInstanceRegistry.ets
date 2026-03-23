@@ -133,7 +133,7 @@ export class RNInstanceRegistry {
       options.backPressHandler,
       options.jsvmInitOptions,
       options.hspModuleName,
-      options.enableModalContentShrink ?? true,
+      options.enableModalContentShrink ?? false,
       options.enableBackgroundGC ?? false,
     );
     rnInstance.setUIAbilityContext(this.uiAbilityContext);

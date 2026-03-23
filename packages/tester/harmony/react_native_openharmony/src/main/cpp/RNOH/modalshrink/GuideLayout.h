@@ -174,7 +174,7 @@ class GuideLayout {
   // Modal -> L1 -> L2 -> L3 -> L4 -> L5
   float topDistance_ = 0.0f;
 
-  bool enableModalContentShrink_ = true;
+  bool enableModalContentShrink_ = false;
 
   // Track all node Tags in Modal subtree (used for font scaling judgment)
   std::unordered_set<int32_t> modalSubtreeTags_;
