@@ -5,7 +5,7 @@
 | 名称                                           | 版本号    | 是否发布npm仓 | npm地址 |
 | ---------------------------------------------- | --------- |------------- |---------|
 | react-native-harmony.tgz                       | 0.72.130  |   暂未发布   |  内部转测版本  |
-| react-native-harmony-cli.tgz                   | 0.0.42    |   暂未发布   |  内部转测版本  |
+| react-native-harmony-cli.tgz                   | 0.0.43    |   暂未发布   |  内部转测版本  |
 | react_native_openharmony-6.1.0.319.har         | 0.72.130  |   暂未发布   |
 | react_native_openharmony_release-6.1.0.319.har | 6.1.0.319 |   暂未发布   |
 
