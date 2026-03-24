@@ -67,6 +67,8 @@ CustomNode::CustomNode(const ArkUINode::Context::Shared& context)
       ARKUI_NODE_CUSTOM_EVENT_ON_LAYOUT,
       ON_LAYOUT_TARGET_ID,
       this));
+  maybeThrow(NativeNodeApi::getInstance()->registerNodeEvent(
+      m_nodeHandle, NODE_ON_SIZE_CHANGE, 0, this));
   /**
    * This is for 2in1 CustomNode focusing problem, focusing would
    * raise the component and setting ZIndex as 2^31-1, which would
@@ -105,6 +107,18 @@ void CustomNode::onNodeEvent(
     ArkUI_NodeEventType eventType,
     EventArgs& eventArgs) {
   ArkUINode::onNodeEvent(eventType, eventArgs);
+  if (eventType == ArkUI_NodeEventType::NODE_ON_SIZE_CHANGE) {
+    float oldW = eventArgs[0].f32;
+    float oldH = eventArgs[1].f32;
+    float newW = eventArgs[2].f32;
+    float newH = eventArgs[3].f32;
+    // skip the initial render
+    if (oldW > 0 || oldH > 0) {
+      if (std::abs(newW - oldW) > 0.01f || std::abs(newH - oldH) > 0.01f) {
+        delayMeasure();
+      }
+    }
+  }
   if (eventType == ArkUI_NodeEventType::NODE_ON_CLICK &&
       eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_TOUCH_SCREEN &&
       eventArgs[3].i32 != UI_INPUT_EVENT_SOURCE_TYPE_MOUSE) {
