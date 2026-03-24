@@ -10,6 +10,7 @@
 #include <react/renderer/components/image/ImageProps.h>
 #include <react/renderer/components/image/ImageState.h>
 #include <react/renderer/core/ConcreteState.h>
+#include <yoga/style/Style.h>
 #include <sstream>
 #include <string_view>
 
@@ -244,6 +245,22 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
           m_rawProps.alt.value());
     } else {
       this->getLocalRootArkUINode().resetAccessibilityText();
+    }
+  }
+
+  if (m_layoutMetrics.frame.size.width == 0 &&
+      m_layoutMetrics.frame.size.height == 0 &&
+      m_layoutMetrics != facebook::react::EmptyLayoutMetrics) {
+    auto realPsf = m_deps->displayMetricsManager->getDisplayMetrics()
+                       .windowPhysicalPixels.scale;
+    auto wDim = props->yogaStyle.dimension(facebook::yoga::Dimension::Width);
+    auto hDim = props->yogaStyle.dimension(facebook::yoga::Dimension::Height);
+    float wVp = wDim.isPoints() ? wDim.value().unwrap() : 0;
+    float hVp = hDim.isPoints() ? hDim.value().unwrap() : 0;
+    if (realPsf > 1.0f && (wVp > 0 || hVp > 0)) {
+      facebook::react::Size correctedSize{wVp, hVp};
+      this->getLocalRootArkUINode().setLayoutRect(
+          m_layoutMetrics.frame.origin, correctedSize, realPsf);
     }
   }
 }
