@@ -9,6 +9,8 @@
 #include <native_drawing/drawing_point.h>
 #include <native_drawing/drawing_text_typography.h>
 #include <native_drawing/drawing_types.h>
+#include <react/renderer/components/view/YogaStylableProps.h>
+#include <yoga/style/Style.h>
 #include "react/renderer/graphics/Color.h"
 #include "react/renderer/graphics/Size.h"
 
@@ -335,10 +337,31 @@ void StyledStringWrapper::addTextFragment(
 }
 void StyledStringWrapper::addAttachment(
     const facebook::react::AttributedString::Fragment& fragment) {
+  auto layoutSize = fragment.parentShadowView.layoutMetrics.frame.size;
+  float width = layoutSize.width * m_scale;
+  float height = layoutSize.height * m_scale;
+
+  // In Release builds, Fabric may send zero-size layoutMetrics for inline
+  // images inside <Text>. Fall back to the yoga-declared point dimensions.
+  if (width == 0 && height == 0 && fragment.parentShadowView.props) {
+    auto* yogaProps = dynamic_cast<const facebook::react::YogaStylableProps*>(
+        fragment.parentShadowView.props.get());
+    if (yogaProps) {
+      auto wDim = yogaProps->yogaStyle.dimension(facebook::yoga::Dimension::Width);
+      auto hDim = yogaProps->yogaStyle.dimension(facebook::yoga::Dimension::Height);
+      if (wDim.isPoints()) {
+        width = wDim.value().unwrap() * m_scale;
+      }
+      if (hDim.isPoints()) {
+        height = hDim.value().unwrap() * m_scale;
+      }
+    }
+  }
+
   // using placeholder span for inline views
   OH_Drawing_PlaceholderSpan inlineView = {
-      fragment.parentShadowView.layoutMetrics.frame.size.width * m_scale,
-      fragment.parentShadowView.layoutMetrics.frame.size.height * m_scale,
+      width,
+      height,
       // align to the line's baseline
       ALIGNMENT_ABOVE_BASELINE,
       TEXT_BASELINE_ALPHABETIC,

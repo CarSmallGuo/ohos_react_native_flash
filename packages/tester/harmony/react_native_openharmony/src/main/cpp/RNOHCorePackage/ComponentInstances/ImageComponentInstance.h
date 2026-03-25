@@ -62,6 +62,8 @@ class ImageComponentInstance
 
  public:
   ImageComponentInstance(Context context);
+  void onLayoutChanged(
+      facebook::react::LayoutMetrics const& layoutMetrics) override;
   void onPropsChanged(SharedConcreteProps const& props) override;
   void onStateChanged(SharedConcreteState const& state) override;
   void onEventEmitterChanged(

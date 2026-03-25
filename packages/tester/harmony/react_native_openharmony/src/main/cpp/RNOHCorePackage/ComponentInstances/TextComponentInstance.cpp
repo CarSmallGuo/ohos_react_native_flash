@@ -12,6 +12,7 @@
 #include <react/renderer/core/ConcreteState.h>
 #include <memory>
 #include <sstream>
+#include "RNOH/ComponentInstanceRegistry.h"
 #include "RNOH/TextConversions.h"
 #include "RNOH/TextMeasurer.h"
 #include "react/renderer/attributedstring/primitives.h"
@@ -153,6 +154,96 @@ void TextComponentInstance::onFinalizeUpdates() {
       parent && !parent->getAccessibilityGroup()) {
     m_textNode.setAccessibilityMode(
         ArkUI_AccessibilityMode::ARKUI_ACCESSIBILITY_MODE_ENABLED);
+  }
+
+  if (!m_textStorage || m_state == nullptr) {
+    return;
+  }
+  auto const& fragments =
+      m_state->getData().attributedString.getFragments();
+  auto attachments = m_textStorage->arkUITypography.getAttachments();
+  if (attachments.empty()) {
+    return;
+  }
+  auto registry = std::dynamic_pointer_cast<ComponentInstanceRegistry>(
+      m_deps->componentInstanceRegistry.lock());
+  if (!registry) {
+    return;
+  }
+  auto allCIs = registry->getAll();
+  size_t attachIdx = 0;
+  for (auto const& fragment : fragments) {
+    if (!fragment.isAttachment()) {
+      continue;
+    }
+    if (attachIdx >= attachments.size()) {
+      break;
+    }
+    auto const& attachFrame = attachments[attachIdx].frame;
+    auto fragmentTag = fragment.parentShadowView.tag;
+    auto ci = registry->findByTag(fragmentTag);
+    if (ci) {
+      auto ciLayoutMetrics = ci->getLayoutMetrics();
+      if (ciLayoutMetrics.frame.size.width == 0 &&
+          ciLayoutMetrics.frame.size.height == 0 &&
+          ciLayoutMetrics != facebook::react::EmptyLayoutMetrics) {
+        facebook::react::Point absOrigin{
+            m_layoutMetrics.frame.origin.x +
+                m_layoutMetrics.contentInsets.left + attachFrame.origin.x,
+            m_layoutMetrics.frame.origin.y + m_layoutMetrics.contentInsets.top};
+        ci->getLocalRootArkUINode().setLayoutRect(
+            absOrigin,
+            attachFrame.size,
+            m_layoutMetrics.pointScaleFactor);
+      }
+    } else {
+      auto const& viewShadow = fragment.parentShadowView.layoutMetrics;
+      facebook::react::Point viewAbsOrigin{
+          m_layoutMetrics.frame.origin.x + viewShadow.frame.origin.x,
+          m_layoutMetrics.frame.origin.y + viewShadow.frame.origin.y};
+
+      std::vector<ComponentInstance::Shared> candidates;
+      constexpr float kOriginTolerance = 1.0f;
+      for (auto const& candidate : allCIs) {
+        if (candidate->getComponentName() != "Image") {
+          continue;
+        }
+        auto lm = candidate->getLayoutMetrics();
+        bool isZeroSize =
+            lm.frame.size.width == 0 && lm.frame.size.height == 0;
+        bool notEmpty = (lm != facebook::react::EmptyLayoutMetrics);
+        bool sameAbsOrigin =
+            std::abs(lm.frame.origin.x - viewAbsOrigin.x) <
+                kOriginTolerance &&
+            std::abs(lm.frame.origin.y - viewAbsOrigin.y) < kOriginTolerance;
+        if (isZeroSize && notEmpty && sameAbsOrigin) {
+          candidates.push_back(candidate);
+        }
+      }
+
+      if (!candidates.empty()) {
+        std::sort(
+            candidates.begin(),
+            candidates.end(),
+            [](ComponentInstance::Shared const& a,
+               ComponentInstance::Shared const& b) {
+              return a->getTag() < b->getTag();
+            });
+        size_t n = candidates.size();
+        float childHeight = attachFrame.size.height / static_cast<float>(n);
+        float childWidth = attachFrame.size.width;
+        float baseX = viewAbsOrigin.x;
+        float baseY = viewAbsOrigin.y;
+        for (size_t i = 0; i < n; i++) {
+          facebook::react::Point childOrigin{baseX,
+                                             baseY + i * childHeight};
+          facebook::react::Size childSize{childWidth, childHeight};
+          candidates[i]->getLocalRootArkUINode().setLayoutRect(
+              childOrigin, childSize, m_layoutMetrics.pointScaleFactor);
+        }
+      }
+    }
+    attachIdx++;
   }
 }
 

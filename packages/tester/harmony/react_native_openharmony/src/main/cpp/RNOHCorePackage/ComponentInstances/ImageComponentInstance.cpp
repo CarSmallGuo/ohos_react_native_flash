@@ -167,6 +167,18 @@ void ImageComponentInstance::dispatchEvent(
   m_eventEmitter->dispatchEvent(eventTypeString, payloadFactory);
 }
 
+void ImageComponentInstance::onLayoutChanged(
+    facebook::react::LayoutMetrics const& layoutMetrics) {
+  bool const frameIsZero = (layoutMetrics.frame.size.width == 0 &&
+                             layoutMetrics.frame.size.height == 0);
+  if (frameIsZero && layoutMetrics != facebook::react::EmptyLayoutMetrics) {
+    m_layoutMetrics = layoutMetrics;
+    markBoundingBoxAsDirty();
+    return;
+  }
+  CppComponentInstance::onLayoutChanged(layoutMetrics);
+}
+
 void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   CppComponentInstance::onPropsChanged(props);
 
@@ -251,16 +263,12 @@ void ImageComponentInstance::onPropsChanged(SharedConcreteProps const& props) {
   if (m_layoutMetrics.frame.size.width == 0 &&
       m_layoutMetrics.frame.size.height == 0 &&
       m_layoutMetrics != facebook::react::EmptyLayoutMetrics) {
-    auto realPsf = m_deps->displayMetricsManager->getDisplayMetrics()
-                       .windowPhysicalPixels.scale;
     auto wDim = props->yogaStyle.dimension(facebook::yoga::Dimension::Width);
     auto hDim = props->yogaStyle.dimension(facebook::yoga::Dimension::Height);
     float wVp = wDim.isPoints() ? wDim.value().unwrap() : 0;
     float hVp = hDim.isPoints() ? hDim.value().unwrap() : 0;
-    if (realPsf > 1.0f && (wVp > 0 || hVp > 0)) {
-      facebook::react::Size correctedSize{wVp, hVp};
-      this->getLocalRootArkUINode().setLayoutRect(
-          m_layoutMetrics.frame.origin, correctedSize, realPsf);
+    if (wVp > 0 || hVp > 0) {
+      this->getLocalRootArkUINode().setWidth(wVp).setHeight(hVp);
     }
   }
 }
