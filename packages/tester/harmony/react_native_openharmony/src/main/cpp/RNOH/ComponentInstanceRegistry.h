@@ -65,7 +65,19 @@ class ComponentInstanceRegistry : public ComponentInstance::Registry {
     auto tag = componentInstance->getTag();
     m_componentInstanceByTag.emplace(tag, std::move(componentInstance));
   }
-
+  /**
+   * @brief Returns all component instances in the registry.
+   * Used for scanning orphaned inline-view nodes in Release builds.
+   */
+  std::vector<ComponentInstance::Shared> getAll() const {
+    assertMainThread();
+    std::vector<ComponentInstance::Shared> result;
+    result.reserve(m_componentInstanceByTag.size());
+    for (auto const& [tag, ci] : m_componentInstanceByTag) {
+      result.push_back(ci);
+    }
+    return result;
+  }
   void updateTagById(
       facebook::react::Tag tag,
       const std::string& id,
